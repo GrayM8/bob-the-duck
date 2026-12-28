@@ -1,0 +1,27 @@
+# open-wigeon
+
+A small walking robot, based on the look of [Open Duck Mini v2](https://github.com/apirrone/Open_Duck_Mini), with its own software for talking, music, navigation and spatial awareness.
+
+**Status:** planning. No parts or layouts are final and nothing has been built yet.
+
+## Layout
+
+| Folder | What goes in it |
+|---|---|
+| `robot/` | Runs on the robot: motors, balance, sensors, camera, audio in and out, safety |
+| `server/` | Runs off the robot: agent, speech, music, navigation planning, memory |
+| `shared/` | What both sides must agree on: messages, joint names, limits, robot model |
+| `training/` | Simulation and walking policies |
+| `hardware/` | 3D files, wiring, parts list, build page |
+| `tools/` | Setup, calibration, bench tests, deploying to the robot |
+| `docs/` | Decisions and notes |
+
+A folder appears once something goes in it.
+
+Anything that has to keep working when the wifi drops belongs in `robot/`.
+
+Code and files taken from other projects are listed in [IMPORTS.md](IMPORTS.md).
+
+## License
+
+[MIT](LICENSE), except for files taken or adapted from other projects. Those keep their original license, which is named in [IMPORTS.md](IMPORTS.md) and, where the format allows, at the top of the file.

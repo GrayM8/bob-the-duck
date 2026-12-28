@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Duck Mini build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a bench reference for one builder
+   IDEA an engineering datasheet for the duck: cutaway, harness, power path, pinout, parts checklist
+   PICTURE front cutaway of the duck, every part drawn where it mounts and numbered, harness drawn by wire type
+   COLOUR white ground, black ink, cobalt strip and servo bus; wires red 7.4 V, orange 5 V, purple I2C, teal SPI, magenta I2S, green GPIO
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT laptop: cobalt strip with live totals, cutaway left (sticky) with numbered parts right; phone: strip, cutaway, chips, list */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e8ecf8);--mute:light-dark(#545c70,#9aa3b8);--zone:light-dark(#eef2ff,#11182e);--rule:light-dark(#d3daf0,#253052);--cobalt:light-dark(#1240e0,#6f8cff);--part:light-dark(#fff,#0e1427);--duck:light-dark(#e3e9fb,#18213f);--w74:light-dark(#d92027,#ff5a5f);--w5:light-dark(#d97000,#ffa53d);--wbus:light-dark(#1240e0,#6f8cff);--wusb:light-dark(#0b0d12,#e8ecf8);--wi2c:light-dark(#7b2ff2,#b38bff);--wspi:light-dark(#0a8f9c,#3fd4dd);--wi2s:light-dark(#c2185b,#ff6fa5);--wgpio:light-dark(#08884a,#3ddc84);--gnd:light-dark(#8b93a7,#6b7590);--warn:light-dark(#d92027,#ff5a5f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:16px;max-width:32ch}
+h3{font-size:19px;margin:0 0 8px}
+p{margin:0}
+a{color:var(--cobalt)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.zone{background:var(--zone)}
+.strip{background:#1240e0;color:#fff}
+.head{display:grid;gap:24px;align-items:end}
+.strip h1{font-size:clamp(32px,4.4vw,50px);max-width:16ch}
+.lede{margin:14px 0 0;max-width:60ch;font-size:17px;color:#dfe6ff}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin:0;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.25)}
+.figs div{background:#1240e0;padding:12px 14px}
+.figs dt{font-size:13px;color:#cdd7ff}
+.figs dd{margin:2px 0 0;font:600 clamp(26px,3vw,34px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.figs small{display:block;font-size:13px;color:#cdd7ff}
+@media(min-width:900px){.head{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.stage{display:grid;gap:24px}
+@media(min-width:860px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fig-duck{position:sticky;top:16px;align-self:start}}
+.fig-duck{margin:0;background:var(--zone);border:1px solid var(--rule);border-radius:6px;padding:12px}
+#duck{display:block;width:100%;height:auto;max-height:min(800px,84vh);margin:0 auto}
+.shell{fill:var(--duck);stroke:var(--ink);stroke-width:1.6;transition:fill .2s}
+.shell.sel{fill:color-mix(in srgb,var(--cobalt) 18%,var(--duck))}
+.ant{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.pt{fill:var(--part);stroke:var(--ink);stroke-width:1.3;transition:fill .2s,stroke-width .2s}
+.pt.led{fill:light-dark(#ffd84a,#ffd84a)}
+.pt.sole{fill:light-dark(#8b93a7,#4a5577)}
+.pt.sel{fill:color-mix(in srgb,var(--cobalt) 28%,var(--part));stroke:var(--cobalt);stroke-width:3}
+.pt.led.sel{fill:#ffd84a}
+.pt.link{stroke-width:2.4}
+.wire{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s,stroke-width .2s}
+.wire.off{opacity:.1}
+.wire.hot{stroke-width:4}
+.badge{cursor:pointer}
+.badge circle{fill:var(--ink);stroke:var(--bg);stroke-width:2.5}
+.badge text{fill:var(--bg);font:700 14px "Space Grotesk",sans-serif;text-anchor:middle;dominant-baseline:central}
+.badge line{stroke:var(--ink);stroke-width:1.3}
+.badge.on circle{fill:var(--cobalt)}
+.badge:focus-visible{outline:none}.badge:focus-visible circle{stroke:var(--cobalt);stroke-width:4}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;min-height:2.9em}
+figcaption b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{font:500 14px Inter,sans-serif;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px 7px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:36px}
+.chip i{width:18px;height:4px;border-radius:2px;background:var(--c)}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
+.parts{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.parts button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;width:100%;padding:10px 8px;border-bottom:1px solid var(--rule);cursor:pointer}
+.parts button:hover{background:var(--zone)}
+.parts button:focus-visible{outline:2px solid var(--cobalt);outline-offset:-2px}
+.parts button[aria-pressed=true]{background:color-mix(in srgb,var(--cobalt) 12%,var(--bg))}
+.num{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 14px "Space Grotesk",sans-serif}
+[aria-pressed=true] .num{background:var(--cobalt)}
+.parts b{font-weight:600}
+.add{display:inline-block;margin-left:6px;font:600 12px Inter,sans-serif;color:var(--cobalt);border:1px solid var(--cobalt);border-radius:999px;padding:0 7px;vertical-align:1px}
+.mnt{display:block;font-size:14px;color:var(--cobalt);font-weight:500}
+.wr{display:block;font-size:14px;color:var(--mute);line-height:1.45}
+.off-robot{font-size:14px;color:var(--mute);margin-top:12px}
+.flow{display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.node{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:9px 12px;font-size:15px}
+.node b{display:block;font-weight:600}.node span{font-size:13px;color:var(--mute)}
+.row>i{font-style:normal;color:var(--mute)}
+.tag{font:600 13px Inter,sans-serif;color:#fff;background:var(--c);padding:3px 8px;border-radius:4px;white-space:nowrap}
+.branches{display:grid;gap:10px;padding-left:18px;border-left:3px solid var(--w74);margin-left:6px}
+.charge{border-top:1px dashed var(--rule);padding-top:10px}
+.charge>span{font-size:14px;color:var(--mute)}
+.notes{margin:20px 0 0;padding-left:20px;max-width:75ch}
+.notes li{margin-bottom:6px}
+.two{display:grid;gap:40px}
+@media(min-width:960px){.two{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+.chain{margin-bottom:16px}
+.chain p{margin:0 0 6px;font-weight:600;font-size:15px}
+.chain p span{font-weight:400;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sv{border:1.5px solid var(--wbus);border-radius:6px;padding:5px 9px;font-size:14px;background:var(--bg)}
+.sv b{font-family:"Space Grotesk",sans-serif;color:var(--wbus);margin-right:5px}
+.links i{width:10px;height:2px;background:var(--wbus)}
+.pins{display:grid;grid-template-columns:minmax(0,1fr) 30px 30px minmax(0,1fr);gap:4px 6px;font-size:13px;align-items:center;max-width:500px}
+.pins .l{text-align:right}
+.pin{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 11px Inter,sans-serif;border:1.5px solid var(--rule);color:var(--mute);background:var(--bg)}
+.pin.u{background:var(--c);border-color:var(--c);color:#fff}
+.pin.opt{background:var(--bg);color:var(--ink);border:2px dashed var(--c)}
+.pins .dim{color:var(--mute)}
+.pins .on{color:var(--ink);font-weight:500}
+.pins em{font-style:normal;color:var(--cobalt);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:0 0 14px}
+.key span{display:inline-flex;gap:6px;align-items:center}
+.small{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 10px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:500 15px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sum{font-size:15px;color:var(--mute)}
+.sum b{color:var(--ink);white-space:nowrap}
+#status{font-size:14px;color:var(--cobalt);min-height:1.4em;margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:8px 10px;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.g td{font:600 16px "Space Grotesk",sans-serif;background:color-mix(in srgb,var(--zone) 60%,var(--bg));border-bottom:1px solid var(--rule);padding-top:12px}
+tr.g td span{font:500 14px Inter,sans-serif;color:var(--mute);float:right}
+.bom td:first-child{width:44px}
+.bom input{width:22px;height:22px;accent-color:var(--cobalt);margin:2px 0 0;cursor:pointer}
+.bom label{cursor:pointer;font-weight:500}
+.nt{display:block;font-size:14px;color:var(--mute)}
+.bom tr.done label{text-decoration:line-through;color:var(--mute)}
+.warn{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:16px 18px}
+.card.hot{border-color:var(--warn);box-shadow:inset 3px 0 0 var(--warn)}
+.card p{font-size:15px;color:var(--mute)}
+.src{display:grid;gap:6px;padding-left:20px;margin:0}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 4px}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.stack td.w{display:block}.stack td.w::before{content:none}.stack tr.g td::before{content:none}.stack tr.g td{display:block}.bom td:first-child{width:auto}.pins{gap:4px 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="strip band"><div class="wrap head">
+  <div>
+    <h1>Open Duck Mini v2 build sheet</h1>
+    <p class="lede">One 2S battery feeds two rails: 7.4 V straight to the servo adapter and its 14 bus servos, and 5 V through a UBEC in the head to a Radxa Zero 3W. The head adds a camera, a depth sensor and stereo mics to the stock build.</p>
+  </div>
+  <dl class="figs">
+    <div><dt>Estimated total</dt><dd id="fTotal">$618</dd><small id="fBought">$0 bought so far</small></div>
+    <div><dt>Still to buy</dt><dd id="fLeft">$618</dd><small>36 parts before tax and shipping, plus 2 optional extras</small></div>
+    <div><dt>Bus servos</dt><dd>14</dd><small>plus 2 spares, $224 of the bill</small></div>
+    <div><dt>Rails</dt><dd>7.4 / 5 V</dd><small>servos / logic</small></div>
+  </dl>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap stage">
+  <figure class="fig-duck">
+    <svg id="duck" viewBox="80 20 440 770" role="img" aria-label="Front cutaway of the Open Duck Mini showing where every part mounts and how the wiring runs">
+      <g>
+        <path class="ant" d="M222 98L212 46M378 98L388 46"/>
+        <circle class="shell" data-c="18" cx="212" cy="40" r="7"/><circle class="shell" data-c="18" cx="388" cy="40" r="7"/>
+        <rect class="shell" data-c="18" x="258" y="220" width="84" height="84" rx="8"/>
+        <rect class="shell" data-c="18" x="150" y="95" width="300" height="130" rx="44"/>
+        <path class="shell" data-c="18" d="M215 295H385Q425 295 425 335V440Q425 490 375 492H225Q175 490 175 440V335Q175 295 215 295Z"/>
+        <rect class="shell" data-c="18" x="230" y="546" width="20" height="64" rx="6"/><rect class="shell" data-c="18" x="350" y="546" width="20" height="64" rx="6"/>
+        <rect class="shell" data-c="18" x="230" y="638" width="20" height="64" rx="6"/><rect class="shell" data-c="18" x="350" y="638" width="20" height="64" rx="6"/>
+        <rect class="shell" data-c="18" x="178" y="724" width="114" height="20" rx="10"/><rect class="shell" data-c="18" x="308" y="724" width="114" height="20" rx="10"/>
+      </g>
+      <g>
+        <rect class="pt" data-c="1" x="206" y="98" width="32" height="14" rx="3"/><rect class="pt" data-c="1" x="362" y="98" width="32" height="14" rx="3"/>
+        <rect class="pt" data-c="2" x="258" y="104" width="84" height="26" rx="4"/><rect class="pt" data-c="2" x="284" y="107" width="32" height="20" rx="2"/>
+        <rect class="pt" data-c="3" x="412" y="132" width="24" height="52" rx="4"/>
+        <rect class="pt" data-c="4" x="290" y="138" width="20" height="16" rx="3"/><circle class="pt" data-c="4" cx="300" cy="146" r="4"/>
+        <rect class="pt" data-c="4" x="286" y="160" width="28" height="10" rx="2"/>
+        <circle class="pt" data-c="5" cx="152" cy="126" r="5"/><circle class="pt" data-c="5" cx="448" cy="126" r="5"/>
+        <circle class="pt" data-c="6" cx="235" cy="182" r="20"/><circle class="pt led" data-c="6" cx="235" cy="182" r="9"/>
+        <circle class="pt" data-c="6" cx="365" cy="182" r="20"/><circle class="pt led" data-c="6" cx="365" cy="182" r="9"/>
+        <circle class="pt" data-c="6" cx="300" cy="190" r="8"/><circle class="pt led" data-c="6" cx="300" cy="190" r="3"/>
+        <circle class="pt" data-c="7" cx="182" cy="150" r="15"/><rect class="pt" data-c="7" x="170" y="172" width="28" height="14" rx="3"/>
+        <rect class="pt" data-c="8" x="284" y="208" width="32" height="14" rx="3"/><rect class="pt" data-c="8" x="288" y="232" width="24" height="16" rx="3"/><rect class="pt" data-c="8" x="288" y="278" width="24" height="16" rx="3"/>
+        <circle class="pt" data-c="9" cx="300" cy="227" r="5"/><circle class="pt" data-c="9" cx="240" cy="492" r="6"/><circle class="pt" data-c="9" cx="360" cy="492" r="6"/>
+        <rect class="pt" data-c="10" x="270" y="312" width="100" height="34" rx="4"/><rect class="pt" data-c="10" x="370" y="322" width="10" height="12" rx="2"/>
+        <rect class="pt" data-c="11" x="222" y="316" width="40" height="26" rx="4"/>
+        <rect class="pt" data-c="12" x="214" y="398" width="172" height="22" rx="11"/><rect class="pt" data-c="12" x="214" y="424" width="172" height="22" rx="11"/>
+        <rect class="pt" data-c="13" x="196" y="452" width="48" height="18" rx="3"/><rect class="pt" data-c="13" x="282" y="452" width="48" height="18" rx="3"/>
+        <rect class="pt" data-c="14" x="409" y="362" width="12" height="26" rx="3"/><rect class="pt" data-c="14" x="402" y="330" width="20" height="12" rx="2"/>
+        <rect class="pt" data-c="15" x="222" y="498" width="36" height="14" rx="3"/><rect class="pt" data-c="15" x="220" y="514" width="40" height="14" rx="3"/><rect class="pt" data-c="15" x="218" y="530" width="44" height="16" rx="3"/><rect class="pt" data-c="15" x="218" y="610" width="44" height="28" rx="5"/><rect class="pt" data-c="15" x="220" y="702" width="40" height="22" rx="5"/>
+        <rect class="pt" data-c="16" x="342" y="498" width="36" height="14" rx="3"/><rect class="pt" data-c="16" x="340" y="514" width="40" height="14" rx="3"/><rect class="pt" data-c="16" x="338" y="530" width="44" height="16" rx="3"/><rect class="pt" data-c="16" x="338" y="610" width="44" height="28" rx="5"/><rect class="pt" data-c="16" x="340" y="702" width="40" height="22" rx="5"/>
+        <rect class="pt sole" data-c="17" x="178" y="744" width="114" height="6" rx="3"/><rect class="pt sole" data-c="17" x="308" y="744" width="114" height="6" rx="3"/>
+        <rect class="pt" data-c="17" x="196" y="738" width="14" height="8" rx="2"/><rect class="pt" data-c="17" x="256" y="738" width="14" height="8" rx="2"/><rect class="pt" data-c="17" x="330" y="738" width="14" height="8" rx="2"/><rect class="pt" data-c="17" x="390" y="738" width="14" height="8" rx="2"/>
+      </g>
+      <g id="wires"></g>
+      <g id="badges"></g>
+    </svg>
+    <figcaption id="cap">Front cutaway, so the duck's right leg is on your left. Tap a number, a part or a wire type to trace it.</figcaption>
+  </figure>
+  <div>
+    <div class="chips" id="chips"></div>
+    <ol class="parts" id="list"></ol>
+    <p class="off-robot">Not on the robot: the 2 spare servos, the Xbox controller and the standalone 18650 charger.</p>
+  </div>
+</div></section>
+
+<section class="band zone"><div class="wrap">
+  <h2>Power runs one way: cells, BMS, switch, then two rails</h2>
+  <div class="flow">
+    <div class="row">
+      <div class="node"><b>2× 18650</b><span>in series, 7.4 V nominal, 8.4 V full</span></div><i>→</i>
+      <div class="node"><b>2S BMS</b><span>balance lead between the cells</span></div><i>→</i>
+      <div class="node"><b>Power switch</b><span>cuts both rails</span></div><i>→</i>
+      <div class="node"><b>XT30</b><span>pack to harness</span></div>
+    </div>
+    <div class="branches">
+      <div class="row"><span class="tag" style="--c:var(--w74)">7.4 V</span><div class="node">5.5 × 2.1 mm barrel jack</div><i>→</i><div class="node">Servo adapter</div><i>→</i><div class="node">14× STS3215</div></div>
+      <div class="row"><span class="tag" style="--c:var(--w74)">7.4 V</span><div class="node">Up the neck to the UBEC in the head, a fixed 5 V regulator</div><i>→</i><span class="tag" style="--c:var(--w5)">5 V</span><div class="node">Radxa pins 2 and 4, ground on 6</div></div>
+      <div class="row"><span class="tag" style="--c:var(--w5)">5 V</span><div class="node">Separate leads from the UBEC</div><i>→</i><div class="node">Antenna servos, amp, depth sensor board</div></div>
+      <div class="row"><span class="tag" style="--c:var(--w5)">3.3 V</span><div class="node">Radxa pins 1 and 17</div><i>→</i><div class="node">IMU, mics, depth sensor mode pin</div></div>
+      <div class="row charge"><div class="node">USB-C charger</div><i>→</i><div class="node">BMS output side</div><span>charges the pack through the BMS</span></div>
+    </div>
+  </div>
+  <ul class="notes">
+    <li>Charge both cells to the same voltage before they go in the holder, and use the strongest cells you can find (30 A rated).</li>
+    <li>A full pack is 8.4 V against the servos' 7.4 V rating. Everyone runs it this way, but <a href="https://github.com/apirrone/Open_Duck_Mini/issues/51">issue #51</a> asking about it was closed without a reply.</li>
+    <li>Measure the UBEC's output (5.0 V) before connecting the Radxa. The board's input only tolerates about 5.5 V. The UBEC stops holding 5 V below about 6 V in, so recharge when the pack reaches about 6.4 V.</li>
+    <li>Header pins 2 and 4 are the same 5 V net as the Radxa's USB-C 1 port, with no diode between them, so never plug USB-C 1 into a computer while the battery is on. USB-C 2 is the host port for the servo adapter.</li>
+    <li>Keep the antenna servos and amp off the header's 5 V pins: their current peaks are too much for header contacts. Put a 470–1000 µF capacitor across the antenna servos' supply.</li>
+    <li>The harness runs through the neck in the cable sleeve: battery voltage up to the UBEC, USB-C down to the adapter, plus the IMU and foot switch wires. Measure the USB-C run with the neck at full travel before buying the cable.</li>
+  </ul>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>All 14 big servos share one bus, and IDs do the addressing</h2>
+    <div id="chains"></div>
+    <ul class="notes">
+      <li>Set each servo's ID before you build. The setup script moves it to zero, then fit the horn as straight as you can; small errors get calibrated out.</li>
+      <li>Buy the 7.4 V STS3215, sold as 19 kg·cm (C001), not the 12 V one. The adapter shows up as <code>/dev/ttyACM0</code>. Buy 2 first and check their speed: <a href="https://github.com/apirrone/Open_Duck_Mini/issues/48">issue #48</a> reports slow leg joints on some builds.</li>
+      <li>Blue Loctite 243 on every metal-into-servo screw, none on the plastic ones.</li>
+      <li>The adapter's ports sit on the same bus, so chain order is up to you.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>The header: nine pins to walk, the rest for the head</h2>
+    <div class="key"><span><i class="pin u" style="--c:var(--wgpio);width:14px;height:14px"></i>needed to walk</span><span><i class="pin opt" style="--c:var(--wgpio);width:14px;height:14px"></i>head extras</span><span><i class="pin u" style="--c:var(--gnd);width:14px;height:14px"></i>ground</span><span><em style="color:var(--cobalt);font-weight:600">new</em> your add-ons</span></div>
+    <div class="pins" id="pins"></div>
+    <p class="small" style="margin-top:12px">Pin numbers are physical positions; names on unused pins are the Raspberry Pi names from the Open Duck pin map. On the Radxa Zero 3W the functions come from overlays: I²C3-M0 on 3 and 5, SPI3-M1 on 19, 21, 23 and 24, I²S3-M0 on 12, 35, 38 and 40, and PWM8-M0 and PWM9-M0 on 16 and 18. Pins 32 and 33 have no PWM on this board, so the antennas moved to 16 and 18 and the eyes moved to 32 and 33. The camera uses the ribbon connector.</p>
+  </div>
+</div></section>
+
+<section class="band zone" id="parts"><div class="wrap">
+  <h2>Parts checklist: 36 parts, about $618</h2>
+  <p class="small">Rough US prices for December 2026, before tax, shipping and tariffs. Tick parts as you buy them; the totals in the blue strip follow along. Ticks are saved in this browser only.</p>
+  <div class="bar">
+    <p class="sum" id="sum">Bought <b>$0</b> of <b>$618</b>. <b>$618</b> left to buy.</p>
+    <div class="btns">
+      <button type="button" class="btn" id="hide" aria-pressed="false">Hide bought</button>
+      <button type="button" class="btn" id="copy">Copy what's left</button>
+      <button type="button" class="btn" id="clear">Clear ticks</button>
+    </div>
+  </div>
+  <p id="status" role="status"></p>
+  <div class="scroll"><table class="bom stack"><thead><tr><th>Got it</th><th>Part</th><th class="n">Qty</th><th class="n">Each</th><th class="n">Total</th><th>Where to buy</th></tr></thead><tbody id="bom"></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Before you order</h2>
+  <div class="warn">
+    <div class="card hot"><h3>Test two servos first</h3><p>An open GitHub issue (<a href="https://github.com/apirrone/Open_Duck_Mini/issues/48">#48</a>) reports some builders' C001 leg joints moving only 31–49% as far as the walking policy commands. The C001 still matches the parts list and the servo model the policy trained on, but the author hasn't answered.</p></div>
+    <div class="card"><h3>The Radxa needs a software port, but a bounded one</h3><p>Use Radxa OS bookworm (Debian 12, vendor 6.1 kernel, Python 3.11): the runtime's pinned packages need Python 3.10–3.12. The runtime already uses Adafruit Blinka, which supports this board, but the pin names differ, so the GPIO lines need renaming. The antennas need sysfs PWM, the camera code needs V4L2 instead of picamzero, and audio needs a copy of Radxa's I²S3 overlay with its line that disables the IMU's I²C bus removed. Run audio at 48 kHz through dmix and dsnoop, and disable ModemManager so it leaves the servo adapter alone.</p></div>
+    <div class="card"><h3>New parts need mounts</h3><p>The camera, depth sensor and mics have no place in the stock CAD. Copy the Onshape document and add mounts before printing the head.</p></div>
+    <div class="card"><h3>Test power, pairing and heat early</h3><p>One user's Radxa Zero 3W wouldn't boot from header power on a carrier board, and microduck had gamepad pairing trouble with this board's radio. Bench-test both before building the head around them. Vent the head: a Zero 3 at 95 °C throttles to a fraction of its speed, and the UBEC, camera and board all share that shell.</p></div>
+    <div class="card"><h3>Check fit and lengths in the CAD</h3><p>The guide still doesn't count the M3 screws. Check that the Radxa's USB-C plugs and camera cable clear the head shell, and measure the USB-C run through the neck. The runtime's left and right labels for the eyes and antennas are swapped against the guide's pin map, so pick one when porting.</p></div>
+  </div>
+</div></section>
+
+<footer class="band zone"><div class="wrap">
+  <h3>Sources</h3>
+  <ul class="src">
+    <li><a href="https://github.com/apirrone/Open_Duck_Mini">Open Duck Mini repo</a>, with the CAD, policies and <a href="https://github.com/apirrone/Open_Duck_Mini/blob/v2/docs/open_duck_mini_v2_wiring_diagram.drawio">official wiring diagram</a> (UBEC in the head, switch after the BMS)</li>
+    <li><a href="https://github.com/apirrone/Open_Duck_Mini/blob/v2/docs/assembly_guide.md">Assembly guide and pin map</a> and the <a href="https://docs.google.com/spreadsheets/d/1gq4iWWHEJVgAA_eemkTEsshXqrYlFxXAPwO515KpCJc">official parts list</a></li>
+    <li><a href="https://github.com/pollen-robotics/microduck">Microduck</a>, the source of the Radxa, camera and depth sensor upgrades</li>
+    <li><a href="https://radxa.com/products/zeros/zero3w">Radxa Zero 3W</a> and the <a href="https://aiyprojects.readthedocs.io/en/latest/voice.html">AIY Voice Kit</a> (amp and mic pairing)</li>
+    <li><a href="https://docs.radxa.com/en/zero/zero3/hardware-design/hardware-interface">Radxa Zero 3 pinout</a>, <a href="https://github.com/radxa-pkg/radxa-overlays/tree/main/arch/arm64/boot/dts/rockchip/overlays">Radxa overlays</a> and <a href="https://dl.radxa.com/zero3/docs/hw/3w/radxa_zero_3w_v1.12_schematic.pdf">Zero 3W schematic</a></li>
+    <li><a href="https://www.st.com/resource/en/datasheet/vl53l8cx.pdf">VL53L8CX datasheet</a> and <a href="https://www.st.com/resource/en/data_brief/satel-vl53l8.pdf">SATEL-VL53L8 board brief</a></li>
+    <li>Bearing size measured from <code>roll_bearing.stl</code> in the official CAD export; <a href="https://tnkr.ai/open-duck-mini/open-duck-mini-v2/kit">Tnkr full kit</a> ($600)</li>
+  </ul>
+</div></footer>
+</main>
+
+<script>
+{
+const T={p74:['Battery 7.4 V','var(--w74)'],p5:['5 V','var(--w5)'],bus:['Servo bus','var(--wbus)'],usb:['USB / camera','var(--wusb)'],i2c:['I²C','var(--wi2c)'],spi:['SPI','var(--wspi)'],i2s:['I²S audio','var(--wi2s)'],gpio:['GPIO / PWM','var(--wgpio)']};
+const C=[
+ {id:1,n:'Antenna servos ×2',m:'Top of the head',w:'Two SG90 9 g servos. PWM on header pins 16 and 18, the Radxa\'s only free PWM pins. 5 V straight from the UBEC, with a 470–1000 µF capacitor at the servos.',b:[300,54],l:[222,98],l2:[378,98]},
+ {id:2,n:'Radxa Zero 3W',a:1,m:'Head, where the stock Pi Zero sits',w:'The brain, with a stick-on heatsink and header pins. 5 V in on pins 2 and 4, ground on pin 6. Its USB-C 2 port, the USB 3.0 host, runs down the neck to the servo adapter. Runs Radxa OS bookworm.',b:[300,117]},
+ {id:3,n:'UBEC, 5 V',m:'Head, on the base plate',w:'Battery voltage up the neck from the switch. Fixed 5 V: measure it before connecting anything. Separate 5 V leads go to the Radxa header, the antenna servos, the amp and the depth sensor board.',b:[488,170],l:[436,170]},
+ {id:4,n:'Camera and depth sensor',a:1,m:'Front of the head',w:'IMX219 camera on the 22-pin ribbon connector, through a 22-to-15-pin cable. VL53L8CX on its full SATEL board, powered from 5 V: SPI on pins 19, 21, 23 and 24 at 3 MHz or less, LPn on pin 29, interrupt on pin 31.',b:[272,152],l:[290,146],l2:[286,165]},
+ {id:5,n:'Stereo mics ×2',a:1,m:'One on each side of the head',w:'ICS-43434 breakouts on I²S: clock pins 12 and 35 shared with the amp, data on pin 38. One SEL to ground, one to 3.3 V. Run audio at 48 kHz, 64 bit clocks per frame.',b:[112,126],l:[147,126]},
+ {id:6,n:'Eyes and headlamp',m:'Head front',w:'Two LEDs behind 30 mm diffusers on pins 32 and 33, each through a resistor. The headlamp LED sits in its reflector on pin 22, switched by a small MOSFET.',b:[362,240],l:[365,202],l2:[306,196]},
+ {id:7,n:'Speaker and amp',m:'Head, left side',w:'MAX98357A amp on I²S pins 12, 35 and 40, 5 V straight from the UBEC, driving a small 4 Ω speaker.',b:[112,206],l:[170,180],l2:[168,156]},
+ {id:8,n:'Neck and head servos ×4',m:'Neck and head mechanism',w:'Bus IDs 30 to 33: neck pitch, head pitch, head yaw, head roll.',b:[300,263]},
+ {id:9,n:'6804ZZ bearings ×3',m:'Hips and head',w:'20×32×7 mm, measured from the official CAD model. Two in the trunk at the hips, one in the head.',b:[300,506],l:[246,494],l2:[354,494]},
+ {id:10,n:'Servo adapter',m:'Body, top',w:'Waveshare Bus Servo Adapter (A). Battery voltage in by its 5.5 × 2.1 mm barrel jack, USB-C from the Radxa (it shows up as /dev/ttyACM0), bus out to all 14 servos.',b:[340,329]},
+ {id:11,n:'IMU (BNO055)',m:'Trunk',w:'I²C on pins 3 and 5, 3.3 V from pin 1, ground on pin 9. You set its orientation later in config.',b:[242,329]},
+ {id:12,n:'Battery',m:'Front of the body',w:'Two Molicel P30B 18650 cells in a 2S holder.',b:[300,422]},
+ {id:13,n:'BMS and charger',m:'Body, under the cells',w:'2S BMS with its balance lead between the cells. The USB-C charging board feeds its output side.',b:[306,461]},
+ {id:14,n:'Switch and XT30',m:'Body, right side',w:'The switch follows the BMS and cuts both rails. The XT30 joins pack to harness, then the wire splits to the servo adapter and up the neck.',b:[488,360],l:[421,375],l2:[422,336]},
+ {id:15,n:'Right leg servos ×5',m:'Hip, knee and ankle, on your left here',w:'Bus IDs 10 to 14: hip yaw, hip roll, hip pitch, knee, ankle.',b:[176,624],l:[218,624]},
+ {id:16,n:'Left leg servos ×5',m:'Hip, knee and ankle',w:'Bus IDs 20 to 24, in the same order.',b:[424,624],l:[382,624]},
+ {id:17,n:'Feet',m:'Bottom of each foot',w:'TPU soles, and two SS-10 switches per foot, at toe and heel, press-fit to close on touchdown and wired in parallel. Right foot on pin 13, left on pin 15, ground on pin 9.',b:[300,766],l:[292,748],l2:[308,748]},
+ {id:18,n:'Shell, harness and hardware',m:'Everywhere',w:'PLA shell and frame, M3 screws in heat-set inserts, Loctite on metal-to-metal screws, the cable sleeve, hookup wire, the USB-C cable, LED resistors and the servo capacitor.',b:[488,440],l:[425,440]}
+];
+const W=[
+ {t:'p74',c:[12,13],d:'M306 446V452'},
+ {t:'p74',c:[13],d:'M244 461H282'},
+ {t:'p74',c:[13,14],d:'M330 461H415V388'},
+ {t:'p74',c:[14],d:'M415 362V342'},
+ {t:'p74',c:[14,10],d:'M402 336H380'},
+ {t:'p74',c:[14,3],d:'M412 330V300H336V216H424V184'},
+ {t:'p5',c:[3,2],d:'M418 132V122H342'},
+ {t:'p5',c:[3,1],d:'M430 132V106H394'},
+ {t:'gpio',c:[2,1],d:'M258 106H238M342 106H362'},
+ {t:'gpio',c:[2,6],d:'M258 128H235V162M342 129H365V162M324 130V190H308'},
+ {t:'gpio',c:[2,17],d:'M268 130V200H276V306H266V739H270'},
+ {t:'gpio',c:[2,17],d:'M332 130V204H328V308H384V352H334V739H330'},
+ {t:'i2c',c:[2,11],d:'M262 130V204H270V300H252V316'},
+ {t:'usb',c:[2,10],d:'M274 130V196H282V312'},
+ {t:'usb',c:[2,4],d:'M300 130V138',sw:6},
+ {t:'spi',c:[2,4],d:'M318 130V165H314'},
+ {t:'i2s',c:[2,7],d:'M258 122H206V179H198M184 172V165'},
+ {t:'i2s',c:[2,5],d:'M258 114H152V121M342 114H448V121'},
+ {t:'bus',c:[10,15],d:'M290 346V380H252V710'},
+ {t:'bus',c:[10,16],d:'M350 346V710'},
+ {t:'bus',c:[10,8],d:'M320 312V215H316M320 240H312M320 286H312'}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const wg=$('wires'),bg=$('badges');
+wg.innerHTML=W.map(w=>'<path class="wire" d="'+w.d+'" style="stroke:'+T[w.t][1]+(w.sw?';stroke-width:'+w.sw+'px':'')+'"/>').join('');
+bg.innerHTML=C.map(c=>{const x=c.b[0],y=c.b[1];const ln=p=>p?'<line x1="'+x+'" y1="'+y+'" x2="'+p[0]+'" y2="'+p[1]+'"/>':'';return '<g class="badge" data-c="'+c.id+'" tabindex="0" role="button" aria-label="'+esc(c.n)+'">'+ln(c.l)+ln(c.l2)+'<circle cx="'+x+'" cy="'+y+'" r="13"/><text x="'+x+'" y="'+(y+1)+'">'+c.id+'</text></g>'}).join('');
+$('chips').innerHTML='<button class="chip" data-t="all" aria-pressed="true">All wires</button>'+Object.entries(T).map(([k,v])=>'<button class="chip" data-t="'+k+'" aria-pressed="false" style="--c:'+v[1]+'"><i></i>'+v[0]+'</button>').join('');
+$('list').innerHTML=C.map(c=>'<li><button data-c="'+c.id+'" aria-pressed="false"><span class="num">'+c.id+'</span><span><b>'+esc(c.n)+'</b>'+(c.a?'<span class="add">new</span>':'')+'<span class="mnt">'+esc(c.m)+'</span><span class="wr">'+esc(c.w)+'</span></span></button></li>').join('');
+let sel=0,typ='all';
+const cap=$('cap'),capDefault=cap.innerHTML;
+function apply(){
+  const linked=new Set();
+  W.forEach(w=>{if(w.c.includes(sel))w.c.forEach(i=>linked.add(i))});
+  [...wg.children].forEach((el,i)=>{const w=W[i];const on=(!sel||w.c.includes(sel))&&(typ==='all'||w.t===typ);el.classList.toggle('off',!on);el.classList.toggle('hot',!!sel&&on)});
+  document.querySelectorAll('#duck .pt,#duck .shell').forEach(el=>{const id=+el.dataset.c;el.classList.toggle('sel',id===sel);el.classList.toggle('link',!!sel&&id!==sel&&linked.has(id))});
+  bg.querySelectorAll('.badge').forEach(el=>el.classList.toggle('on',+el.dataset.c===sel));
+  document.querySelectorAll('#list button').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.c===sel)));
+  document.querySelectorAll('.chip').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.t===typ)));
+  if(sel){const c=C.find(x=>x.id===sel);cap.textContent='';const b=document.createElement('b');b.textContent=c.id+'. '+c.n;cap.append(b,' · '+c.m+'. '+c.w)}else cap.innerHTML=capDefault;
+}
+const pick=id=>{sel=sel===id?0:id;apply()};
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.c)});
+$('duck').addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(t)pick(+t.dataset.c)});
+bg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const t=e.target.closest('[data-c]');if(t)pick(+t.dataset.c)}});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){typ=b.dataset.t;apply()}});
+apply();
+
+const chains=[
+ ['Right leg',' · one bus port',[['hip yaw',10],['hip roll',11],['hip pitch',12],['knee',13],['ankle',14]]],
+ ['Left leg',' · another port',[['hip yaw',20],['hip roll',21],['hip pitch',22],['knee',23],['ankle',24]]],
+ ['Neck and head',' · same bus, up the neck',[['neck pitch',30],['head pitch',31],['head yaw',32],['head roll',33]]]
+];
+$('chains').innerHTML=chains.map(([n,s,list])=>'<div class="chain"><p>'+n+'<span>'+s+'</span></p><div class="links">'+list.map(([j,id])=>'<span class="sv"><b>'+id+'</b>'+j+'</span>').join('<i></i>')+'</div></div>').join('');
+
+const std=['3V3','5V','GPIO 2','5V','GPIO 3','GND','GPIO 4','GPIO 14','GND','GPIO 15','GPIO 17','GPIO 18','GPIO 27','GND','GPIO 22','GPIO 23','3V3','GPIO 24','GPIO 10','GND','GPIO 9','GPIO 25','GPIO 11','GPIO 8','GND','GPIO 7','GPIO 0','GPIO 1','GPIO 5','GND','GPIO 6','GPIO 12','GPIO 13','GND','GPIO 19','GPIO 16','GPIO 26','GPIO 20','GND','GPIO 21'];
+const U={1:['3.3 V · IMU','p5'],2:['5 V in · from UBEC','p5'],4:['5 V in · from UBEC','p5'],3:['SDA · IMU','i2c'],5:['SCL · IMU','i2c'],6:['GND · UBEC return','gnd'],9:['GND · IMU, feet','gnd'],13:['Right foot','gpio'],15:['Left foot','gpio'],
+ 12:['I²S clock · amp, mics','i2s',1],14:['GND · LEDs','gnd',1],16:['PWM · left antenna','gpio',1],17:['3.3 V · mics, depth mode pin','p5',1,1],18:['PWM · right antenna','gpio',1],29:['Depth LPn','gpio',1,1],31:['Depth interrupt','gpio',1,1],
+ 19:['SPI MOSI · depth','spi',1,1],21:['SPI MISO · depth','spi',1,1],22:['Headlamp','gpio',1],23:['SPI clock · depth','spi',1,1],24:['SPI select · depth','spi',1,1],25:['GND · depth','gnd',1,1],
+ 32:['Left eye','gpio',1],33:['Right eye','gpio',1],35:['I²S frame · amp, mics','i2s',1],38:['I²S data in · mics','i2s',1,1],39:['GND · mics','gnd',1,1],40:['I²S data out · amp','i2s',1]};
+const col=t=>t==='gnd'?'var(--gnd)':T[t][1];
+const cell=(p,side)=>{const u=U[p];const lab=u?esc(u[0])+(u[3]?' <em>new</em>':''):std[p-1];const dot=u?'<span class="pin '+(u[2]&&u[1]!=='gnd'?'opt':'u')+'" style="--c:'+col(u[1])+'">'+p+'</span>':'<span class="pin">'+p+'</span>';const txt='<span class="'+side+' '+(u?'on':'dim')+'">'+lab+'</span>';return side==='l'?txt+dot:dot+txt};
+let ph='';for(let r=0;r<20;r++){ph+=cell(2*r+1,'l')+cell(2*r+2,'r')}
+$('pins').innerHTML=ph;
+
+const S={brain:'Servos and brain',power:'Power',print:'Printing and hardware',head:'Head add-ons',extra:'If needed, not in the total'};
+const P=[
+["servos","brain","Feetech STS3215 servo, 7.4 V / 19 kg·cm (sold as C001, 1:345)",16,14,"WowRobo","https://shop.wowrobo.com/products/feetech-sts3215-c001-servo-7-4v-19-5kg-high-torque-servo-for-so-arm100-101","14 plus 2 spares. Test 2 first (issue #48). Price from an earlier check; the site was rate-limiting on 11 Dec. Single units elsewhere run $23–34."],
+["adapter","brain","Waveshare Bus Servo Adapter (A)",1,4.99,"Waveshare","https://www.waveshare.com/bus-servo-adapter-a.htm","Plus shipping from Waveshare. Power goes in through a 5.5 × 2.1 mm DC jack or a screw terminal."],
+["radxa","brain","Radxa Zero 3W, 4 GB RAM, 32 GB eMMC, header soldered (RS107-D4E32H1W15)",1,50.99,"Arace Tech","https://arace.tech/products/radxa-zero-3w?variant=42524996731060","Out of stock at every US-shipping store checked on 11 Dec 2026 (Arace, Allnet, ameriDroid, Amazon): watch for a restock. Replaces the stock Pi Zero 2W, so no microSD card. Run Radxa OS bookworm (Python 3.11)."],
+["heatsink","brain","Radxa Heatsink 5519A for ZERO 3W/3E (copper, with thermal pad)",1,2.5,"Arace Tech","https://arace.tech/products/heatsink-5519a-for-radxa-zero-3w-radxa-zero-3e","Official part for this board. The head is closed up, so it runs warm."],
+["bno055","brain","Adafruit BNO055 9-DOF IMU breakout (#2472)",1,34.95,"Adafruit","https://www.adafruit.com/product/2472","Avoid cheap clones: the walking policy leans on this sensor."],
+["footsw","brain","Omron SS-10 foot contact switch",4,2.5,"LCSC","https://www.lcsc.com/product-detail/C6301773.html","Two per foot, at toe and heel, wired in parallel. Price not confirmed: LCSC shows it once you pick a quantity."],
+["sg90","brain","TowerPro SG92R 9 g micro servo (SG90 size)",2,5.95,"Adafruit","https://www.adafruit.com/product/169","For the two antennas. 2.5 kg·cm, 3–6 V."],
+["cells","power","Molicel P30B 18650 cell, 3000 mAh, flat top",2,6.99,"18650 Battery Store","https://www.18650batterystore.com/products/molicel-p30b-18650-3000mah-36a-battery","Sale price ($8.99 regular). Charge both to the same voltage before installing them."],
+["holder","power","SparkFun 2×18650 battery holder, wire leads (PRT-12900)",1,1.95,"SparkFun","https://www.sparkfun.com/battery-holder-2x18650-wire-leads.html","Wired in series (7.4 V). The BMS needs the middle tap: solder a lead to the strap between the cells."],
+["bms","power","UMLIFE 2S 10 A BMS board with balancing, 5-pack",1,9,"Amazon","https://www.amazon.com/dp/B099WH5DZV","Price not confirmed. Probably larger than the official BMS holder (40.6 × 15.9 mm), so check the fit before printing it."],
+["ubec","power","Pololu 5 V 5.5 A step-down regulator D36V50F5 (#4091)",1,44.95,"Pololu","https://www.pololu.com/product/4091","Our UBEC. Fixed 5 V; holds it at 5 A down to about 6 V in, so recharge when the pack reaches about 6.4 V. Check that it fits the UBEC spot in the head. Stock is rationed; backorders allowed."],
+["switch","power","Pololu Big MOSFET Slide Switch with reverse voltage protection, HP (#2815)",1,8.49,"Pololu","https://www.pololu.com/product/2815","Rated 6 A continuous. It switches the + line and needs its own ground wire; the stock switch sits on the − side. The stock tiny slide switch isn't rated for this current."],
+["charger","power","Adeept USB-C 2S charge module (5 V in, 8.4 V out), 2-pack",1,10,"Amazon","https://www.amazon.com/dp/B0BWTK7SVN","Same part as the official list. Price not confirmed. Can reach about 70 °C while charging, so leave it some air."],
+["barrel","power","SparkFun DC barrel plug, male, 5.5 × 2.1 mm (PRT-11476)",2,1.25,"SparkFun","https://www.sparkfun.com/dc-barrel-jack-plug-male.html","Fits the servo adapter's DC jack. No current rating listed and these plugs are usually good for about 5 A, so the adapter's screw terminal is the safer path for servo power."],
+["xt30","power","Amass XT30-U connectors, 5 pairs",1,7.69,"GetFPV","https://www.getfpv.com/amass-xt30-u-lipo-connector-set-5-pairs.html","Need 1 pair. Genuine Amass, 15 A continuous. Stock unclear; the same set is on Amazon as B0BJKVDD3H."],
+["cap","power","Nichicon 1000 µF 16 V electrolytic capacitor (UFW1C102MPD)",1,0.63,"DigiKey","https://www.digikey.com/en/products/detail/nichicon/UFW1C102MPD/1964110","Across the antenna servos' 5 V supply."],
+["pla","print","Prusament PLA, 1 kg, 1.75 mm",1,25.49,"Prusa","https://www.prusa3d.com/product/prusament-pla-prusa-galaxy-black-1kg/","About 500 g used, at 15% infill. Any PLA works. Ships from the EU, or use the page's US warehouse button."],
+["tpu","print","Prusament TPU 95A, 500 g, 1.75 mm",1,27.99,"Prusa","https://www.prusa3d.com/product/prusament-tpu-95a-jet-black-500g-nfc/","Only for the two foot soles, at 40% infill. Any 95A TPU works."],
+["inserts","print","ruthex M3 heat-set inserts, M3 × 5.7 mm, 100-pack",1,9.99,"Amazon","https://www.amazon.com/dp/B08BCRZZS3","4.6 mm outside diameter, the same size as the official list's inserts."],
+["screws","print","VGBUY M3 socket-head screw kit, stainless, 6–30 mm",1,9.99,"Amazon","https://www.amazon.com/dp/B0D1XJ766V","Has 20 each of M3×6 and M3×10. The build uses about 40–50 screws, so add a single-size pack if you run short of one length."],
+["bearings","print","uxcell 6804ZZ bearings, 20 × 32 × 7 mm, 5-pack",1,8.69,"Amazon","https://www.amazon.com/dp/B0FSRSMQTP","Need 3. Size measured from the official CAD model."],
+["loctite","print","Loctite 243 blue threadlocker, 6 ml",1,10.34,"Amazon","https://www.amazon.com/dp/B004L439FE","Metal-to-metal screws only, never the plastic ones."],
+["sleeve","print","Alex Tech braided sleeving, 25 ft each of 1/4 in and 1/2 in",1,9.99,"Amazon","https://www.amazon.com/dp/B07RZXSJBM","Over the wires through the neck and legs. The 1/2 in size lets USB-C and servo plugs through."],
+["usbc15","print","Adafruit slim right-angle USB-C to USB-C cable, 150 mm (#6371)",1,7.5,"Adafruit","https://www.adafruit.com/product/6371","From the Radxa's USB-C 2 host port to the servo adapter, through the neck. Measure with the neck at full travel; if 15 cm is short, the SUNGUY 1 ft right-angle cable (Amazon B07H96FWY9) is the next size up."],
+["wire","print","TUOFENG 22 AWG silicone wire kit, 6 colours",1,16,"Amazon","https://www.amazon.com/dp/B07G2JWYDW","Price not confirmed. Not in the official list."],
+["heatshrink","print","Adafruit heat-shrink pack, 3 sizes, 6 colours (#1649)",1,4.95,"Adafruit","https://www.adafruit.com/product/1649",""],
+["camera","head","Radxa Camera 8M 219 (IMX219), with ZERO 3W cable",1,15.99,"Arace Tech","https://arace.tech/products/radxa-camera-8m-219","Comes with the 22-to-15-pin cable that fits the Radxa, so no separate cable. Reported to work on Radxa's 5.10 kernel images; some newer 6.1 images have failed to load it."],
+["depth","head","ST SATEL-VL53L8 breakout (VL53L8CX), pack of 2",1,31.64,"Mouser","https://www.mouser.com/ProductDetail/STMicroelectronics/SATEL-VL53L8?qs=Jm2GQyTW%2FbjVYJXNfumfrw%3D%3D","You use one board of the two. Keep it whole: its regulators and level shifters let it run from 5 V with 3.3 V logic. Don't snap off the mini board."],
+["mics","head","Adafruit ICS-43434 I2S MEMS mic breakout (#6049)",2,8.95,"Adafruit","https://www.adafruit.com/product/6049","Stereo pair: SEL to ground on one, to 3.3 V on the other. Discontinued, so buy both now; Adafruit's suggested replacement is the SPH0645 breakout (#3421)."],
+["amp","head","Adafruit MAX98357A I2S 3 W amplifier (#3006)",1,5.95,"Adafruit","https://www.adafruit.com/product/3006",""],
+["speaker","head","Adafruit speaker, 40 mm, 4 Ω 5 W (#3968)",1,4.95,"Adafruit","https://www.adafruit.com/product/3968","40 mm across and 20 mm deep: check it fits the head. The enclosed 3 W speaker (#3351) is out of stock."],
+["leds","head","Adafruit 1 W cool white LED on a heatsink star (#518)",3,3.95,"Adafruit","https://www.adafruit.com/product/518","Two eyes and the headlamp. The official build used bare 1 W LEDs; these come on 20 mm star boards, so check they fit behind the eyes and the reflector."],
+["resistors","head","SparkFun resistor kit, 1/4 W, 500 pieces",1,9.95,"SparkFun","https://www.sparkfun.com/resistor-kit-1-4w-500-total.html","For the eye LEDs' resistors. The page shows both backorder and in stock, so check before ordering."],
+["mosfet","head","IRLB8721 logic-level N-channel MOSFET, TO-220",1,2.81,"DigiKey","https://www.digikey.com/en/products/detail/infineon-technologies/IRLB8721PBF/2127670","Switches the headlamp LED from a 3.3 V pin. Marked obsolete but in stock; Adafruit #355 is the same part when it's in stock."],
+["diffusers","head","Clear acrylic discs, 30 mm × 2 mm, 80-pack (eye diffusers)",1,13.19,"Amazon","https://www.amazon.com/dp/B0H3NC1YTH","Need 4. The official part is the same 30 mm disc; earlier lists said 33 mm, which is the eye's outer size. Few left in stock; backup is B0DNSVKRHV."],
+["reflector","head","Aluminum flashlight reflector, 20 mm × 12 mm, 7 mm LED hole",1,3,"AliExpress","https://www.aliexpress.com/item/1005004447866125.html","The official part, sized for the 20 mm pocket in the reflector mount. Price not confirmed (about €2 in the official list)."],
+["gamepad","extra","Xbox Wireless Controller, Carbon Black",1,49.06,"Microsoft Store","https://www.microsoft.com/en-us/d/xbox-wireless-controller/8xn59crbsqgz","Sale price; list price $64.99. The robot pairs one over Bluetooth. Skip if you own one."],
+["charger18","extra","XTAR SC2 2-bay 18650 charger",1,12.99,"18650 Battery Store","https://www.18650batterystore.com/products/xtar-sc2","Brings both cells to the same voltage before you install them. Full speed needs a QC 3.0 USB adapter."],
+["header","extra","Adafruit 2×20 male pin header (#2822)",1,0.95,"Adafruit","https://www.adafruit.com/product/2822","Only if you buy the Radxa without a soldered header ($44.99 at Arace). Needs soldering."]
+];
+const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const KEY='odm-build-sheet-ticks-v1';
+let got=new Set();
+try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(a))got=new Set(a)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...got]))}catch(e){}};
+let hide=false;
+const line=p=>p[3]*p[4];
+function totals(){
+  const core=P.filter(p=>p[1]!=='extra').reduce((s,p)=>s+line(p),0);
+  const bought=P.filter(p=>got.has(p[0])).reduce((s,p)=>s+line(p),0);
+  const left=P.filter(p=>p[1]!=='extra'&&!got.has(p[0])).reduce((s,p)=>s+line(p),0);
+  $('fTotal').textContent=usd(core);$('fBought').textContent=usd(bought)+' bought so far';$('fLeft').textContent=usd(left);
+  $('sum').innerHTML='Bought <b>'+usd(bought)+'</b> of <b>'+usd(core)+'</b>. <b>'+usd(left)+'</b> left to buy.';
+}
+function render(){
+  let h='';
+  for(const k of Object.keys(S)){
+    const items=P.filter(p=>p[1]===k);
+    const sub=items.reduce((s,p)=>s+line(p),0);
+    h+='<tr class="g"><td colspan="6">'+esc(S[k])+'<span>'+usd(sub)+'</span></td></tr>';
+    for(const p of items){
+      if(hide&&got.has(p[0]))continue;
+      const on=got.has(p[0]);
+      const where=p[6]?'<a href="'+esc(p[6])+'">'+esc(p[5])+'</a>':esc(p[5]);
+      h+='<tr class="'+(on?'done':'')+'"><td data-l="Got it"><input type="checkbox" id="c-'+esc(p[0])+'"'+(on?' checked':'')+'></td>'
+        +'<td class="w"><label for="c-'+esc(p[0])+'">'+esc(p[2])+'</label>'+(p[7]?'<span class="nt">'+esc(p[7])+'</span>':'')+'</td>'
+        +'<td class="n" data-l="Qty">'+p[3]+'</td><td class="n" data-l="Each">'+usd(p[4])+'</td><td class="n" data-l="Total">'+usd(line(p))+'</td>'
+        +'<td data-l="Where to buy">'+where+'</td></tr>';
+    }
+  }
+  $('bom').innerHTML=h;
+}
+$('bom').addEventListener('change',e=>{
+  const t=e.target;if(!t.matches('input[type=checkbox]'))return;
+  const id=t.id.slice(2);
+  if(t.checked)got.add(id);else got.delete(id);
+  save();totals();
+  if(hide&&t.checked)render();else t.closest('tr').classList.toggle('done',t.checked);
+});
+$('hide').addEventListener('click',()=>{hide=!hide;$('hide').setAttribute('aria-pressed',String(hide));$('hide').textContent=hide?'Show bought':'Hide bought';render()});
+$('copy').addEventListener('click',()=>{
+  const txt=P.filter(p=>!got.has(p[0])).map(p=>p[3]+' × '+p[2]+' ('+usd(line(p))+', '+p[5]+')'+(p[1]==='extra'?' [if needed]':'')).join('\n');
+  const st=$('status');
+  if(!navigator.clipboard){st.textContent="Copying isn't available here. Select the table instead.";return}
+  navigator.clipboard.writeText(txt).then(()=>{st.textContent='Copied the parts you still need.'},()=>{st.textContent="Copying isn't available here. Select the table instead."});
+});
+let arm=0;
+$('clear').addEventListener('click',()=>{
+  const b=$('clear');
+  if(!arm){arm=setTimeout(()=>{arm=0;b.textContent='Clear ticks'},3000);b.textContent='Tap again to clear';return}
+  clearTimeout(arm);arm=0;b.textContent='Clear ticks';got.clear();save();render();totals();$('status').textContent='Cleared all ticks.';
+});
+render();totals();
+}
+</script>
+</body>
+</html>
