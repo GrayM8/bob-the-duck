@@ -116,10 +116,10 @@ def add(name: str, points, faces, look) -> bpy.types.Object:
 # --- The robot
 
 
-def export_model() -> dict:
-    """Have hardware/model write its newest files, and return its list of parts by id."""
+def export_model(*layout: str) -> dict:
+    """Have hardware/model write its newest files, and return its list of parts by id. layout: such as "--legs", "new"."""
     clean = {name: value for name, value in os.environ.items() if name != "VIRTUAL_ENV"}
-    subprocess.run(["uv", "run", "export.py"], cwd=MODEL, env=clean, check=True)
+    subprocess.run(["uv", "run", "export.py", *layout], cwd=MODEL, env=clean, check=True)
     about = json.loads((MODEL / "_out" / "robot.json").read_text(encoding="utf-8"))
     return {part["id"]: part for part in about["parts"]}
 
@@ -127,10 +127,10 @@ def export_model() -> dict:
 class Robot:
     """Every part of the robot, to pose and look at. Leaves out the room kept for loose wires."""
 
-    def __init__(self, model):
+    def __init__(self, model, *layout: str):
         self.mover = Mover(model)
         self.parts = []  # (object, the link it is on, its place at rest)
-        about = export_model()
+        about = export_model(*layout)
         bpy.ops.import_scene.gltf(filepath=str(MODEL / "_out" / "robot.glb"))
         # The importer expects y up and turns everything, so this turns it back, from mm to m.
         upright = Matrix.Scale(0.001, 4) @ Matrix.Rotation(math.radians(-90), 4, "X")

@@ -7,12 +7,14 @@
     uv run photo.py              # all of them
     uv run photo.py hero open    # only these
     uv run photo.py hero --samples 40 --out somewhere   # quicker and grainier
+    uv run photo.py hero foot --head new --legs new     # with the new head (build it first) and our own lower legs
 
 `open` shows the back with the tail off.
 """
 
 import argparse
 import math
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -40,8 +42,18 @@ SHOTS = {
     "side": Shot(90, 5, (-0.03, 0, 0.25), 1.5, 82, (1200, 1500)),
     "back": Shot(215, 14, (-0.03, 0, 0.25), 1.5, 82, (1200, 1500)),
     "face": Shot(24, 7, (0.05, 0, 0.385), 0.75, 85, (1400, 1000), blur=8),
+    "foot": Shot(-52, 14, (0.0, -0.09, 0.07), 0.75, 120, (1400, 1000), blur=11),
+    "heel": Shot(-125, 16, (-0.02, -0.09, 0.07), 0.75, 120, (1400, 1000), blur=11),
     "open": Shot(208, 24, (-0.08, 0, 0.23), 0.95, 70, (1400, 1500), blur=None),
 }
+
+
+def wear_new_head(robot: Robot):
+    """Swap today's head for the one that ../design/new_head.py built."""
+    sys.path.insert(0, str(Path(__file__).parent))  # there is a new_head.py in ../design too
+    from new_head import dress
+
+    dress(robot, "new_head")
 
 
 def main():
@@ -51,6 +63,8 @@ def main():
     parser.add_argument("shots", nargs="*", metavar="shot", help=", ".join(SHOTS))
     parser.add_argument("--samples", type=int, default=160)
     parser.add_argument("--out", type=Path, default=OUT)
+    for part in ("head", "shell", "legs"):
+        parser.add_argument(f"--{part}", choices=("today", "new"), default="today")
     args = parser.parse_args()
     if unknown := set(args.shots) - set(SHOTS):
         parser.error(f"no shot called {', '.join(unknown)}. There are: {', '.join(SHOTS)}")
@@ -59,7 +73,9 @@ def main():
     for name in args.shots or SHOTS:
         shot = SHOTS[name]
         scene = start(args.samples, shot.size)
-        robot = Robot(model)
+        robot = Robot(model, "--shell", args.shell, "--legs", args.legs)
+        if args.head == "new":
+            wear_new_head(robot)
         robot.stand(model, **(LOOKING if shot.looking else {}))
         if name == "open":
             for part in TAIL:
