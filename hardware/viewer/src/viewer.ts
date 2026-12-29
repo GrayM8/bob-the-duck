@@ -14,7 +14,7 @@ import { Tags } from "./tags.ts";
 import type { Line } from "./tags.ts";
 import { gap, hit, overlap, tree } from "./touch.ts";
 import type { Hit } from "./touch.ts";
-import { View } from "./view.ts";
+import { corners, View } from "./view.ts";
 import type { ViewName } from "./view.ts";
 import { clash, mm } from "./words.ts";
 
@@ -165,7 +165,7 @@ export class Viewer {
   zoomTo(ids: Iterable<string> | null) {
     // Measure where things will be, not where they are on the way there.
     const { robot } = this;
-    if (ids) this.view.frame(robot.boxOf(ids), 1.9);
+    if (ids) this.view.frame(robot.cornersOf(ids), 1.9);
     else this.view.frame(this.settled());
     this.wake();
   }
@@ -174,17 +174,17 @@ export class Viewer {
     const { robot } = this;
     if (!area) return this.zoomTo(null);
     robot.preview({ ...this.shown, apart: { ...this.shown.apart, [area]: 1 } });
-    this.view.frame(robot.boxOf(robot.parts.filter((part) => part.area === area).map(({ id }) => id)), 1.12);
+    this.view.frame(robot.cornersOf(robot.parts.filter((part) => part.area === area).map(({ id }) => id)), 1.12);
     robot.preview(this.shown);
     this.stale = true;
     this.wake();
   }
   /** Where all visible parts end up once nothing moves any more. */
-  private settled(): Box3 {
-    if (this.tool === "steps") return this.robot.bounds;
+  private settled(): Vector3[] {
+    if (this.tool === "steps") return this.robot.cornersOf();
     this.robot.preview(this.shown);
     this.stale = true;
-    return this.robot.bounds.clone();
+    return this.robot.cornersOf();
   }
 
   // --- Clashes
@@ -196,7 +196,7 @@ export class Viewer {
     if (!clash) return this.zoomTo(null);
     const at = new Vector3(...clash.at);
     const size = Math.max(14, Math.min(60, Math.abs(clash.gap) * 6 + 24));
-    this.view.frame(new Box3().setFromCenterAndSize(at, new Vector3(size, size, size)), 1.5);
+    this.view.frame(corners(new Box3().setFromCenterAndSize(at, new Vector3(size, size, size))), 1.5);
   }
 
   // --- Building it step by step
@@ -226,7 +226,7 @@ export class Viewer {
     const { building } = this.robot;
     if (!building) return;
     const so = [...building.order].filter(([, when]) => when.step <= this.step).map(([id]) => id);
-    this.view.frame(this.robot.boxOf(so), 1.25);
+    this.view.frame(this.robot.cornersOf(so), 1.25);
   }
 
   // --- Measuring
@@ -364,7 +364,7 @@ export class Viewer {
       const was = robot.spread;
       this.before.copy(robot.bounds);
       const going = robot.step(this.shown, dt);
-      if (robot.spread !== was) view.follow(this.before, robot.bounds);
+      if (robot.spread !== was) view.follow(this.before, robot.bounds, robot.cornersOf());
       this.cuts.update(this.shown);
       if (!going) this.glowNow();
       this.stale = going;

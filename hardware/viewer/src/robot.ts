@@ -11,6 +11,7 @@ import { inOrder, pose, standing } from "./pose.ts";
 import type { Angles } from "./pose.ts";
 import { CASTS, PICKED, POINTED, SEEN } from "./stage.ts";
 import type { Showing, State } from "./state.ts";
+import { corners } from "./view.ts";
 import { Tube } from "./wire.ts";
 
 type Common = {
@@ -286,14 +287,12 @@ export class Robot {
     tube.update();
   }
 
-  /** Where these things are now. */
-  boxOf(ids: Iterable<string>): Box3 {
-    const all = new Box3();
-    for (const id of ids) {
-      const thing = this.things.get(id);
-      if (thing) all.union(box.copy(thing.mesh.geometry.boundingBox!).applyMatrix4(thing.mesh.matrix));
-    }
-    return all;
+  /** The corners of these things' boxes, or of everything in sight, where they are now. */
+  cornersOf(ids?: Iterable<string>): Vector3[] {
+    const things = ids ? [...ids].flatMap((id) => this.things.get(id) ?? []) : this.parts.filter((part) => part.mesh.visible);
+    const found: Vector3[] = [];
+    for (const { mesh } of things) for (const corner of corners(mesh.geometry.boundingBox!)) found.push(corner.applyMatrix4(mesh.matrix));
+    return found;
   }
   /** Where a point of the robot at rest is now, on this part. */
   placeOn(id: string, at: Vec, into = new Vector3()): Vector3 {

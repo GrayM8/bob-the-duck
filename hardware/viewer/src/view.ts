@@ -1,7 +1,7 @@
 // The camera: walks around a point on the robot.
 
-import { Box3, Vector3 } from "three";
-import type { PerspectiveCamera } from "three";
+import { Vector3 } from "three";
+import type { Box3, PerspectiveCamera } from "three";
 
 /** Degrees around the robot from straight ahead toward its left, and up. */
 export const VIEWS = {
@@ -11,6 +11,12 @@ export type ViewName = keyof typeof VIEWS;
 export type Insets = { left: number; right: number; top: number; bottom: number };
 
 const RAD = Math.PI / 180;
+/** The eight corners of a box. */
+export const corners = ({ min, max }: Box3, into: Vector3[] = []) => {
+  for (let k = 0; k < 8; k++) into.push(new Vector3(k & 1 ? max.x : min.x, k & 2 ? max.y : min.y, k & 4 ? max.z : min.z));
+  return into;
+};
+
 type Spot = { at: Vector3; around: number; up: number; far: number };
 
 export class View {
@@ -58,15 +64,15 @@ export class View {
     return (2 * this.goal.far * Math.tan((this.camera.fov / 2) * RAD)) / this.height;
   }
   /** Follows a robot that grows or shrinks as it comes apart. */
-  follow(from: Box3, to: Box3) {
+  follow(from: Box3, to: Box3, points: Vector3[]) {
     if (from.isEmpty() || to.isEmpty()) return;
-    const by = this.fit(to) / this.fit(from);
+    const by = this.fit(corners(to)).far / this.fit(corners(from)).far;
     const before = from.getCenter(new Vector3()), after = to.getCenter(new Vector3());
     for (const spot of [this.goal, this.now]) {
       spot.far = Math.min(8000, Math.max(30, spot.far * by));
       spot.at.sub(before).multiplyScalar(by).add(after);
     }
-    if (this.whole) this.frame(to);
+    if (this.whole) this.frame(points);
   }
   turn(name: ViewName) {
     const [around, up] = VIEWS[name];
@@ -74,36 +80,41 @@ export class View {
     this.goal.around = this.now.around + ((((around - this.now.around) % 360) + 540) % 360) - 180;
     this.goal.up = up;
   }
-  /** Moves so that `box` fills the free part of the picture. */
-  frame(box: Box3, room = 1.06) {
-    if (box.isEmpty()) return;
+  /** Moves so that these points fill the free part of the picture. */
+  frame(points: Vector3[], room = 1.05) {
+    if (!points.length) return;
     this.whole = room < 1.1;
-    box.getCenter(this.goal.at);
-    this.goal.far = Math.min(8000, this.fit(box, room));
+    const { at, far } = this.fit(points, room);
+    this.goal.at.copy(at);
+    this.goal.far = Math.min(8000, Math.max(30, far));
   }
-  /** How far away the camera must be to see all of `box`. */
-  private fit(box: Box3, room = 1.06): number {
+  /** Where to look, and from how far, to see all of these points. */
+  private fit(points: Vector3[], room = 1.05): { at: Vector3; far: number } {
     const around = this.goal.around * RAD, up = this.goal.up * RAD;
     const back = new Vector3(Math.cos(around) * Math.cos(up), Math.sin(around) * Math.cos(up), Math.sin(up));
     const side = new Vector3(-Math.sin(around), Math.cos(around), 0);
     const high = new Vector3().crossVectors(back, side);
     const { left, right, top, bottom } = this.insets;
     const tall = Math.tan((this.camera.fov / 2) * RAD);
-    const freeY = (tall * Math.max(80, this.height - top - bottom)) / this.height;
-    const freeX = (tall * Math.max(80, this.width - left - right)) / this.height;
-    const middle = box.getCenter(new Vector3());
-    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((k) =>
-      new Vector3(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z).sub(middle));
-    let far = 30;
-    for (const corner of corners) {
-      const near = corner.dot(back);
-      far = Math.max(far, near + (Math.abs(corner.dot(side)) * room) / freeX, near + (Math.abs(corner.dot(high)) * room) / freeY);
+    const freeX = (tall * Math.max(80, this.width - left - right)) / this.height / room;
+    const freeY = (tall * Math.max(80, this.height - top - bottom)) / this.height / room;
+    const spots = points.map((point) => ({ x: point.dot(side), y: point.dot(high), near: point.dot(back) }));
+    const middle = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
+    let x = middle(spots.map((spot) => spot.x)), y = middle(spots.map((spot) => spot.y));
+    const near = middle(spots.map((spot) => spot.near));
+    let far = 0;
+    for (let k = 0; k < 4; k++) {
+      far = Math.max(...spots.map((spot) => spot.near - near + Math.max(Math.abs(spot.x - x) / freeX, Math.abs(spot.y - y) / freeY)));
+      // What is closer looks bigger, so the middle of the picture is not quite the middle of the points
+      x += middle(spots.map((spot) => (spot.x - x) / (far + near - spot.near))) * far;
+      y += middle(spots.map((spot) => (spot.y - y) / (far + near - spot.near))) * far;
     }
-    return far;
+    const at = new Vector3().addScaledVector(side, x).addScaledVector(high, y).addScaledVector(back, near);
+    return { at, far };
   }
-  inset(insets: Insets, box: Box3) {
+  inset(insets: Insets, points: Vector3[]) {
     this.insets = insets;
-    if (this.whole) this.frame(box);
+    if (this.whole) this.frame(points);
   }
   /** No gliding for the next step. */
   cutTo() {

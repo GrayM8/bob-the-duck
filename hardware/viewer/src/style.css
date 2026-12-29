@@ -52,7 +52,7 @@ body {
   cursor: grab;
 }
 #stage:active { cursor: grabbing; }
-#stage:focus-visible { outline: 2px solid var(--bill); outline-offset: -3px; }
+.keyboard #stage:focus-visible { outline: 2px solid var(--bill); outline-offset: -3px; }
 body:not(.ready) #stage { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) { #stage { transition: opacity 0.5s; } }
 

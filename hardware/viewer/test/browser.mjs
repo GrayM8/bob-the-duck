@@ -128,7 +128,7 @@ await check("the slider takes it apart in layers", async () => {
   await page.mouse.move(x + width - 1, y + height / 2, { steps: 12 });
   await page.mouse.up();
   await still(page);
-  const off = await get(page, () => Object.fromEntries(bob.robot.parts.map((part) => [part.id, Math.round(bob.robot.boxOf([part.id]).min.distanceTo(part.box.min))])));
+  const off = await get(page, () => Object.fromEntries(bob.robot.parts.map((part) => [part.id, Math.round(bob.robot.cornersOf([part.id])[0].distanceTo(part.box.min))])));
   assert.ok(off.chest > 20 && off.hood > 60 && off.left_thigh_cover > 20, JSON.stringify(off));
   assert.ok(off.deck < 2);
   await picture(page, "apart");

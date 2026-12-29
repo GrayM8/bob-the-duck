@@ -95,6 +95,9 @@ export class Panels {
     };
     viewer.onchange = () => this.refresh();
     addEventListener("keydown", (event) => this.key(event));
+    // The big picture gets a frame when somebody tabs to it, not on every click
+    addEventListener("keydown", () => document.body.classList.add("keyboard"), true);
+    addEventListener("pointerdown", () => document.body.classList.remove("keyboard"), true);
     addEventListener("resize", () => this.fit());
     new ResizeObserver(() => this.fit()).observe(at("bottom"));
     for (const id of ["top", "bottom"]) at(id).hidden = false;
@@ -114,8 +117,8 @@ export class Panels {
     document.body.style.setProperty("--bottom", `${bottom}px`);
     document.body.classList.toggle("busy", !!viewer.tool);
     viewer.view.inset(narrow
-      ? { left: 0, right: 0, top: at("sample").hidden ? 64 : 112, bottom }
-      : { left: this.list.hidden ? 0 : this.list.offsetWidth + 16, right: innerWidth > 1250 && viewer.tool !== "steps" ? 320 : 0, top: 50, bottom }, viewer.robot.bounds);
+      ? { left: 0, right: 0, top: at("sample").hidden ? 92 : 136, bottom }
+      : { left: this.list.hidden ? 0 : this.list.offsetWidth + 16, right: innerWidth > 1250 && viewer.tool !== "steps" ? 320 : 0, top: 50, bottom }, viewer.robot.cornersOf());
     viewer.wake();
   }
 
