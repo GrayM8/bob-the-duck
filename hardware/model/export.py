@@ -4,6 +4,7 @@
     uv run export.py --step   robot.step too
 """
 
+import hashlib
 import json
 import struct
 import sys
@@ -13,8 +14,10 @@ import numpy as np
 
 import joints
 import shapes
-from core import Item, Part, turned
+from core import Item, Part, Robot, turned
 from robot import robot
+
+CLASHES = shapes.OUT / "clashes.json"  # what check.py found, and for which robot
 
 # How each finish looks: metallic, roughness, see-through.
 FINISH = {
@@ -180,6 +183,22 @@ def part_entry(item: Item) -> dict:
     }  # fmt: skip
 
 
+def mark(model: Robot) -> str:
+    """Changes whenever a part's shape or place does."""
+    places = [(i.id, shapes.fingerprint(i.part), i.on, i.at, i.turn, i.may_touch, i.held_by, i.order) for i in model.items]
+    return hashlib.md5(repr((places, model.wires)).encode()).hexdigest()
+
+
+def clashes(model: Robot) -> list[dict]:
+    """What check.py found, if it looked at this very robot."""
+    if CLASHES.exists():
+        saved = json.loads(CLASHES.read_text(encoding="utf-8"))
+        if saved["mark"] == mark(model):
+            return saved["clashes"]
+    print("The robot changed since the last check: run check.py to find out what clashes.")
+    return []
+
+
 def main():
     start = time.time()
     model = robot()
@@ -193,7 +212,7 @@ def main():
         "bodies": joints.bodies(),
         "parts": [part_entry(item) for item in model.items],
         "wires": [],
-        "clashes": [],
+        "clashes": clashes(model),
         "steps": [{"title": s.title, "text": s.text, "tool": s.tool, "adds": list(s.adds)} for s in model.steps],
     }
     (shapes.OUT / "robot.json").write_text(json.dumps(about, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

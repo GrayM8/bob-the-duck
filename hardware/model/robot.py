@@ -71,8 +71,8 @@ def servos() -> list[Item]:
         servo, horn, back = f"{joint}_servo", f"{joint}_horn", f"{joint}_free_horn"
         items += [
             Item(servo, replace(motion.STS3215, name=f"{name} servo"), case, area, place, turn, tidy(along), 40, may_touch=(horn, back)),
-            Item(horn, motion.DRIVE_HORN, horns, area, place, turn, tidy(shaft), 38, may_touch=(servo,)),
-            Item(back, motion.FREE_HORN, horns, area, place, turn, tidy(-shaft), 38, may_touch=(servo,)),
+            Item(horn, replace(motion.DRIVE_HORN, name=f"{name} servo's driving horn"), horns, area, place, turn, tidy(shaft), 38, may_touch=(servo,)),
+            Item(back, replace(motion.FREE_HORN, name=f"{name} servo's free horn"), horns, area, place, turn, tidy(-shaft), 38, may_touch=(servo,)),
         ]
     return items
 
@@ -88,7 +88,7 @@ def head() -> list[Item]:
         Item("lens_left", ours("lens_left", "Left eye ring", "The wide round rim of the robot's left eye."), "head", "head", pull=FRONT, order=1),
         Item("lens_right", ours("lens_right", "Right eye ring", "The square, longer rim of the robot's right eye."), "head", "head", pull=FRONT, order=1),
         Item("head_bearing_mount", ours("bearing_mount", "Head bearing holder", "Holds the bearing the back of the head tilts on."), "head", "head", pull=BACK, order=30),
-        Item("head_bearing", hardware.bearing(), "head", "head", (-40.1, 0.1, 193.85), (0, -90, 0), BACK, 29, ("head_bearing_mount",), ("head_bearing_mount", "head_neck_link")),
+        Item("head_bearing", replace(hardware.bearing(), name="Head bearing"), "head", "head", (-40.1, 0.1, 193.85), (0, -90, 0), BACK, 29, ("head_bearing_mount",), ("head_bearing_mount", "head_neck_link")),
         Item("head_servo_mount", stock("head_servo_mount", "head_roll_mount", "Head servo holder", "Fixes the head to the servo that tilts it.", 12.0), "head", "head", (-19, 0.1, 64.79), pull=UP, order=28, may_touch=("head_roll_servo",)),
         Item("computer", box("computer", "Computer", "Runs the robot: balance, walking, camera, sound and Wi-Fi.", (66, 31, 10), 20, maker="Radxa Zero 3W", note="Only the room kept for a Radxa Zero 3W. The parts review suggests a Raspberry Pi 5, which is bigger."), "head", "head", (33, 48, 219), pull=UP, order=12, decided=False),
         Item("regulator", power.regulator(), "head", "head", (56, 28, 197.5), pull=UP, order=13, decided=False),
@@ -103,10 +103,10 @@ def head() -> list[Item]:
         glass = f"{side}_eye_glass"
         items += [
             Item(f"head_pad_{side}", ours(f"head_pad_{side}", f"{side.capitalize()} corner cap", "Black cap on the head's corner. It comes off to reach the eye's USB port."), "head", "head", pull=(0, s * 0.707, 0.707), order=1),
-            Item(f"{side}_eye", box("eye_screen", "Eye screen", "A round screen that draws one eye. It has its own small processor.", (8, 38, 38), 8.3, "#1b1c1f", maker="Waveshare RP2350-Touch-LCD-1.28", round_front=True), "head", "head", (90, s * 51, 207.5), pull=BACK, order=14, may_touch=(glass,), decided=False),
-            Item(glass, replace(box("eye_glass", "Eye glass", "The dark glass of the eye screen, where the picture shows.", (1.3, 32.4, 32.4), 0, "#08090b", "glass", round_front=True), maker="Part of the eye screen"), "head", "head", (94.15, s * 51, 207.5), pull=FRONT, order=13, may_touch=(f"{side}_eye",), decided=False),
-            Item(f"{side}_microphone", box("microphone", "Microphone", "Hears you. Two of them can tell which side a sound comes from.", (15, 3, 15), 1, "#1d5fa8", maker="Adafruit 6049"), "head", "head", (78, s * 88, 195), pull=into(side), order=14, decided=False),
-            Item(f"{side}_antenna_servo", stand_ins.ANTENNA_SERVO, "head", "antennas", (-60.86, 33.24 if s > 0 else -33.04, 187.6), (s * 76.31, 3.69, s * -165.19), into(side), 20, decided=False),
+            Item(f"{side}_eye", box("eye_screen", f"{side.capitalize()} eye screen", "A round screen that draws one eye. It has its own small processor.", (8, 38, 38), 8.3, "#1b1c1f", maker="Waveshare RP2350-Touch-LCD-1.28", round_front=True), "head", "head", (90, s * 51, 207.5), pull=BACK, order=14, may_touch=(glass,), decided=False),
+            Item(glass, replace(box("eye_glass", f"{side.capitalize()} eye glass", "The dark glass of the eye screen, where the picture shows.", (1.3, 32.4, 32.4), 0, "#08090b", "glass", round_front=True), maker="Part of the eye screen"), "head", "head", (94.15, s * 51, 207.5), pull=FRONT, order=13, may_touch=(f"{side}_eye",), decided=False),
+            Item(f"{side}_microphone", box("microphone", f"{side.capitalize()} microphone", "Hears you. Two of them can tell which side a sound comes from.", (15, 3, 15), 1, "#1d5fa8", maker="Adafruit 6049"), "head", "head", (78, s * 88, 195), pull=into(side), order=14, decided=False),
+            Item(f"{side}_antenna_servo", replace(stand_ins.ANTENNA_SERVO, name=f"{side.capitalize()} antenna servo"), "head", "antennas", (-60.86, 33.24 if s > 0 else -33.04, 187.6), (s * 76.31, 3.69, s * -165.19), into(side), 20, decided=False),
             Item(f"{side}_antenna_hub", ours(f"antenna_{side}_base", f"{side.capitalize()} antenna hub", "Turns with the antenna servo and holds the antenna."), f"{side}_antenna", "antennas", pull=out(side), order=2),
             Item(f"{side}_antenna", ours(f"antenna_{side}_rod", f"{side.capitalize()} antenna", "Moves to show mood."), f"{side}_antenna", "antennas", pull=(-0.26, 0, 0.97), order=1, held_by=(f"{side}_antenna_hub",), may_touch=(f"{side}_antenna_hub",)),
         ]
@@ -169,8 +169,8 @@ def body() -> list[Item]:
         Item("trunk_top_back", ours("trunk_top_back", "Rear deck", "The back half of the body's frame. The battery cradle hangs below it."), "trunk", "body", pull=BACK, order=20, may_touch=("trunk_top_front", "battery_cradle")),
         Item("trunk_top_front", ours("trunk_top_front", "Front deck", "The front half of the body's frame. It holds the neck servo and both hip turn servos."), "trunk", "body", pull=UP, order=21, may_touch=("trunk_top_back", "trunk_bottom")),
         Item("trunk_bottom", ours("trunk_bottom", "Hip carrier", "The bottom of the body's frame. It holds the two bearings the legs hang from."), "trunk", "body", pull=DOWN, order=22, may_touch=("trunk_top_front", "left_hip_bearing", "right_hip_bearing")),
-        Item("left_hip_bearing", hardware.bearing(), "trunk", "body", (-19, 35, -20.39), pull=DOWN, order=19, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "left_hip_lower")),
-        Item("right_hip_bearing", hardware.bearing(), "trunk", "body", (-19, -35, -20.39), pull=DOWN, order=19, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "right_hip_lower")),
+        Item("left_hip_bearing", replace(hardware.bearing(), name="Left hip bearing"), "trunk", "body", (-19, 35, -20.39), pull=DOWN, order=19, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "left_hip_lower")),
+        Item("right_hip_bearing", replace(hardware.bearing(), name="Right hip bearing"), "trunk", "body", (-19, -35, -20.39), pull=DOWN, order=19, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "right_hip_lower")),
     ]
 
 
@@ -186,12 +186,12 @@ def leg(side: str) -> list[Item]:
     p = lambda name: f"{side}_{name}"
 
     def shell(id, body, name, purpose, pull, order, **more):
-        return Item(p(id), ours(p(id), name, purpose), p(body), area, pull=pull, order=order, **more)
+        return Item(p(id), ours(p(id), f"{Side} {name.lower()}", purpose), p(body), area, pull=pull, order=order, **more)
 
     def frame(id, file, body, name, purpose, weight, at, pull, order, **more):
         touch = tuple(p(other) for other in more.pop("touch", ()))
         look = {k: more.pop(k) for k in ("material", "finish") if k in more}
-        return Item(p(id), stock(f"stock_{file}", file, name, purpose, weight, **look), p(body), area, at, pull=pull, order=order, may_touch=touch, **more)
+        return Item(p(id), stock(f"stock_{file}", file, f"{Side} {name.lower()}", purpose, weight, **look), p(body), area, at, pull=pull, order=order, may_touch=touch, **more)
 
     return [
         shell("hip_cap", "thigh", "Hip cap", "Covers the hip servo's horn.", away, 1),
@@ -221,5 +221,44 @@ STEPS = [
 ]
 
 
+# Parts that are screwed together, lie on each other or lap over each other on purpose. "*" stands for
+# left and right. The checker only complains about these when they overlap by more than a tight fit.
+MEET = {
+    "trunk_top_front": "trunk_bottom trunk_top_back neck_pitch_servo *_hip_yaw_servo",
+    "trunk_top_back": "servo_adapter motion_sensor",
+    "trunk_mid": "trunk_front trunk_tail pan_front pan_rear neck_collar",
+    "trunk_front": "neck_collar pan_front",
+    "trunk_tail": "pan_rear",
+    "neck_left_plate": "neck_pitch_horn head_pitch_servo",
+    "neck_right_plate": "neck_pitch_free_horn head_pitch_servo",
+    "neck_head_link": "head_pitch_horn head_pitch_free_horn head_yaw_horn head_yaw_free_horn",
+    "head_neck_link": "head_yaw_servo head_roll_horn head_roll_free_horn",
+    "head_servo_mount": "head_roll_servo",
+    "head_hood": "head_cowl head_tray head_face head_pad_*",
+    "head_cowl": "head_tray",
+    "head_face": "head_tray lens_left lens_right sensor_window",
+    "*_hip_upper": "*_hip_yaw_horn *_hip_yaw_free_horn *_hip_roll_servo",
+    "*_hip_lower": "*_hip_roll_servo",
+    "*_hip_bracket": "*_hip_roll_horn *_hip_roll_free_horn *_hip_pitch_servo *_hip_collar",
+    "*_thigh_outer_plate": "*_hip_pitch_horn *_hip_pitch_free_horn *_thigh_spacer *_knee_servo",
+    "*_thigh_inner_plate": "*_hip_pitch_horn *_hip_pitch_free_horn *_thigh_spacer *_knee_servo",
+    "*_shin_plate": "*_knee_horn *_knee_free_horn *_shin_spacer *_ankle_servo",
+    "*_shin_inner_plate": "*_knee_horn *_knee_free_horn *_shin_spacer *_ankle_servo",
+    "*_foot_shell": "*_ankle_horn *_ankle_free_horn *_toe_cap *_foot_plate *_sole",
+    "*_toe_cap": "*_sole *_foot_plate",
+    "*_hip_ring": "*_hip_cap",
+}
+
+
+def meet(items: list[Item]) -> list[Item]:
+    """Writes MEET into the items' may_touch."""
+    partners: dict[str, list[str]] = {}
+    for one, others in MEET.items():
+        for side in ("left", "right"):
+            partners.setdefault(one.replace("*", side), []).extend(others.replace("*", side).split())
+    return [replace(i, may_touch=tuple(dict.fromkeys(i.may_touch + tuple(partners.pop(i.id, ()))))) for i in items]
+
+
 def robot() -> Robot:
-    return Robot(items=[*body(), *neck(), *head(), *leg("left"), *leg("right"), *servos()], wires=[], steps=STEPS)
+    items = [*body(), *neck(), *head(), *leg("left"), *leg("right"), *servos()]
+    return Robot(items=meet(items), wires=[], steps=STEPS)

@@ -144,6 +144,7 @@ class Wire:
     carries: str = ""  # such as "11.1 V", "5 V", "servo data and power"
     gauge: str = ""  # such as "18 AWG"
     part: Part | None = None  # the bought cable, if it is one
+    long: float | None = None  # mm from end to end, if it is bought in one length
 
 
 @dataclass(frozen=True)

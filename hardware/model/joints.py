@@ -51,6 +51,7 @@ def _measure() -> list[dict]:
                     "axis": [round(float(v), 4) + 0.0 for v in axis],
                     "min": round(float(low), 1),
                     "max": round(float(high), 1),
+                    "stand": round(float(np.degrees(sim.STAND.get(joint.name, 0))), 1) + 0.0,
                 },
             }
         )
@@ -85,15 +86,24 @@ def spin(axis, degrees: float) -> np.ndarray:
     return np.eye(3) + np.sin(a) * across + (1 - np.cos(a)) * across @ across
 
 
-def pose(angles: dict[str, float]) -> dict[str, tuple[np.ndarray, np.ndarray]]:
-    """How each body moves from rest for these joint angles, in degrees: a point p goes to R p + t."""
+@lru_cache
+def above(body: str) -> tuple[dict, ...]:
+    """A body and everything it hangs from, topmost first."""
+    entry = next(b for b in bodies() if b["id"] == body)
+    return (*(above(entry["parent"]) if entry["parent"] else ()), entry)
+
+
+def pose(angles: dict[str, float], only: tuple[str, ...] = ()) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """How each body moves from rest for these joint angles, in degrees: a point p goes to R p + t.
+    With `only`, just for those bodies and what they hang from."""
     moved = {}
-    for body in bodies():
-        if body["joint"] is None:
-            moved[body["id"]] = np.eye(3), np.zeros(3)
+    for body in [b for one in only for b in above(one)] or bodies():
+        if body["id"] in moved:
             continue
-        turn, shift = moved[body["parent"]]
-        at = np.array(body["joint"]["at"])
-        own = spin(body["joint"]["axis"], angles.get(body["joint"]["name"], 0))
-        moved[body["id"]] = turn @ own, turn @ (at - own @ at) + shift
+        joint = body["joint"]
+        turn, shift = moved[body["parent"]] if joint else (np.eye(3), np.zeros(3))
+        if joint and angles.get(joint["name"]):
+            at, own = np.array(joint["at"]), spin(joint["axis"], angles[joint["name"]])
+            turn, shift = turn @ own, turn @ (at - own @ at) + shift
+        moved[body["id"]] = turn, shift
     return moved

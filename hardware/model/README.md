@@ -16,6 +16,8 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 
 `uv run export.py` writes everything into `_out/`. The first run takes about a minute, later ones a few seconds.
 
+`uv run check.py` looks for parts that don't fit, prints them worst first and adds them to `robot.json`. It takes about a minute. It moves every joint through its whole range, tries every plug and screwdriver, and measures how sharply wires bend. Parts that are meant to touch are listed in `robot.py`.
+
 ## Rules for parts
 - **Say where the shape comes from:** `maker file`, `maker drawing`, `measured`, `estimated` or `placeholder`. Never pass off a guess as fact. The viewer stripes estimates and placeholders.
 - **Pick the best part first, then make room for it.** Never turn a part down because of the space the design keeps for it.
@@ -37,8 +39,8 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
     "ports": [{"name": "power", "at": [0, 0, 0], "out": [1, 0, 0], "plug": "SH1.0 12-pin", "pins": ["GND", "5 V"]}]
   }],
   "wires": [{"id": "...", "name": "...", "from": "left_eye.power", "to": "regulator.out", "path": [["head", 0, 0, 0]], "d": 1.5, "flat": null, "color": "#222222", "carries": "5 V", "gauge": "22 AWG", "length": 140, "price": null, "link": ""}],
-  "clashes": [{"a": "camera", "b": "head_roll_servo", "gap": -1.2, "at": [0, 0, 0], "ok": false, "note": ""}],  // below 0 they overlap
+  "clashes": [{"a": "camera", "b": "head_roll_servo", "gap": -1.2, "at": [0, 0, 0], "ok": false, "note": "", "pose": {"head_roll": 30}}],  // worst first; below 0 they overlap; "pose" is left out if they clash at rest
   "steps": [{"title": "...", "text": "...", "tool": "...", "adds": ["..."]}]
 }
 ```
-Joint angles are in degrees. `stand` is a joint's angle when Bob stands (`STAND` in `training/sim.py`); the viewer opens in that pose, or straight-legged where it is missing. `"sample": true` at the top marks made-up data, and the viewer then says so in a banner. Every wire point names the body it moves with.
+Joint angles are in degrees. `stand` is a joint's angle when Bob stands (`STAND` in `training/sim.py`); the viewer opens in that pose, or straight-legged where it is missing. `"sample": true` at the top marks made-up data, and the viewer then says so in a banner. Every wire point names the body it moves with. A clash's `at` is where to look, with the joints turned as in its `pose`. `ok` clashes are meant to be, such as a screw in its thread.

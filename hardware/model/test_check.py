@@ -1,0 +1,125 @@
+"""The checker has to catch these made-up mistakes, and stay quiet about what is fine."""
+
+from functools import partial
+
+import numpy as np
+import pytest
+
+import check
+import joints
+from core import Body, Item, Part, Port, Robot, Room, Shape, Wire
+
+
+def boxes(*blocks):
+    """Bodies from (size, middle) pairs."""
+    from build123d import Box, Pos
+
+    return [Body("block", Pos(*middle) * Box(*size), "#888888") for size, middle in blocks]
+
+
+def room(size, middle):
+    from build123d import Box, Pos
+
+    return [Room("a plug", Pos(*middle) * Box(*size))]
+
+
+def part(*blocks, id="block", kind="printed", **more):
+    name = f"test_{id}_{abs(hash((blocks, id)))}"
+    return Part(name, "Block", kind, "frame", "", partial(boxes, *blocks), Shape("placeholder"), 1, **more)
+
+
+def cube(size, middle=(0, 0, 0), **more):
+    return part(((size,) * 3, middle), **more)
+
+
+def look(*items, wires=()):
+    return [clash for clash in check.check(Robot(list(items), list(wires))) if not clash.ok]
+
+
+def test_overlap_is_measured():
+    (clash,) = look(Item("a", cube(10), "trunk", "body"), Item("b", cube(10), "trunk", "body", at=(8, 0, 0)))
+    assert clash.gap == pytest.approx(-2, abs=0.01)
+    assert clash.at == pytest.approx((4, 0, 0), abs=0.01)
+
+
+def test_small_gaps_are_reported_and_bigger_ones_are_not():
+    a = Item("a", cube(10), "trunk", "body")
+    (clash,) = look(a, Item("b", cube(10), "trunk", "body", at=(10.6, 0, 0)))
+    assert clash.gap == pytest.approx(0.6, abs=0.01)
+    assert clash.at[0] == pytest.approx(5.3, abs=0.01)
+    assert not look(a, Item("b", cube(10), "trunk", "body", at=(11.1, 0, 0)))
+
+
+def test_turn_counts():
+    a = Item("a", part(((20, 4, 4), (0, 0, 0))), "trunk", "body")
+    b = part(((20, 4, 4), (0, 0, 0)), id="other")
+    assert not look(a, Item("b", b, "trunk", "body", at=(0, 8, 0)))
+    assert look(a, Item("b", b, "trunk", "body", at=(0, 8, 0), turn=(0, 0, 90)))
+
+
+def test_a_part_hidden_inside_another_is_found():
+    (clash,) = look(Item("a", cube(20), "trunk", "body"), Item("b", cube(4, id="small"), "trunk", "body"))
+    assert clash.gap == pytest.approx(-4, abs=0.01)
+
+
+def test_a_part_in_a_hollow_is_fine():
+    walls = part(((20, 20, 2), (0, 0, 9)), ((20, 20, 2), (0, 0, -9)), id="walls")
+    assert not look(Item("a", walls, "trunk", "body"), Item("b", cube(10), "trunk", "body"))
+
+
+def test_parts_that_may_touch_can_touch_but_not_sink_in():
+    a = Item("a", cube(10), "trunk", "body", may_touch=("b",))
+    assert not look(a, Item("b", cube(10), "trunk", "body", at=(10, 0, 0)))
+    assert not look(a, Item("b", cube(10), "trunk", "body", at=(9.8, 0, 0)))
+    assert look(a, Item("b", cube(10), "trunk", "body", at=(9, 0, 0)))
+
+
+def test_a_clash_only_while_moving_is_found():
+    """The neck leans back 33 degrees about y at (1, 90): a block above it swings onto one behind."""
+    neck = next(body["joint"] for body in joints.bodies() if body["id"] == "neck_lower")
+    above = Item("above", cube(10), "neck_lower", "neck", at=(1, 0, 150))
+    angle = np.radians(neck["max"])
+    behind = (1 - 60 * np.sin(angle), 0, 90 + 60 * np.cos(angle))
+    (clash,) = look(above, Item("behind", cube(10), "trunk", "body", at=behind))
+    assert clash.gap < -5
+    assert clash.pose["neck_pitch"] > 20
+    assert clash.at == pytest.approx(behind, abs=5)  # in the robot frame, with the neck turned
+    assert not look(above, Item("front", cube(10), "trunk", "body", at=(75, 0, 90)))
+
+
+def test_something_in_the_way_of_a_plug():
+    socket = cube(10, id="socket", rooms=partial(room, (10, 4, 4), (10, 0, 0)))
+    a = Item("a", socket, "trunk", "body")
+    (clash,) = look(a, Item("b", cube(4), "trunk", "body", at=(14, 0, 0)))
+    assert "a plug" in clash.note
+    assert not look(a, Item("b", cube(4), "trunk", "body", at=(14, 6, 0)))
+
+
+def test_a_port_facing_a_wall():
+    board = cube(10, id="board", ports=(Port("usb", (5, 0, 0), (1, 0, 0), "USB-C"),))
+    a = Item("a", board, "trunk", "body")
+    (clash,) = look(a, Item("wall", cube(10), "trunk", "body", at=(20, 0, 0)))
+    assert "usb" in clash.note
+    assert not look(a, Item("wall", cube(10), "trunk", "body", at=(-20, 0, 0)))
+
+
+def test_a_screw_the_screwdriver_cannot_reach():
+    screw = Item("screw", part(((3, 3, 10), (0, 0, 0)), id="screw", kind="screw"), "trunk", "body", order=5)
+    screw = Item(**{**vars(screw), "part": Part(**{**vars(screw.part), "id": "screw_" + screw.part.id})})
+    roof = dict(on="trunk", area="body", at=(0, 0, 40))
+    assert "screwdriver" in look(screw, Item("roof", cube(10), **roof, order=9))[0].note
+    assert not look(screw, Item("roof", cube(10), **roof, order=1))  # comes off before the screw
+    assert not look(screw, Item("roof", cube(10), **{**roof, "at": (0, 0, 120)}, order=9))
+
+
+def wired(via, **more):
+    a = Item("a", cube(10, ports=(Port("out", (5, 0, 0), (1, 0, 0)),)), "trunk", "body")
+    b = Item("b", cube(10, id="b", ports=(Port("in", (-5, 0, 0), (-1, 0, 0)),)), "trunk", "body", at=(100, 0, 0))
+    return look(a, b, wires=[Wire("w", "Wire", "a.out", "b.in", via, **more)])
+
+
+def test_wires_that_bend_too_sharply_or_are_too_short():
+    assert not wired((), d=2)
+    assert "radius" in wired((("trunk", (50, 0, 0)), ("trunk", (50, 0, 6)), ("trunk", (56, 0, 6))), d=3)[0].note
+    assert "too short" in wired((), d=2, long=80)[0].note
+    assert not wired((), d=2, long=95)
