@@ -1,0 +1,81 @@
+# /// script
+# requires-python = ">=3.12,<3.13"
+# dependencies = ["build123d==0.15.0", "numpy", "scipy", "python-fcl", "manifold3d"]
+# ///
+"""Checks the battery cradle and its bar, with the same tests as ../design/check_frame.py and a few of their own.
+
+    uv run check_cradle.py          after `uv run ../design/design.py --no-pictures --no-check`, which places the rest of the robot
+"""
+import sys
+from dataclasses import replace
+from pathlib import Path
+
+HERE = Path(__file__).parent
+sys.path[:0] = [str(HERE), str(HERE.parent / "design"), str(HERE.parents[1] / "model")]
+import check_frame as cf
+import numpy as np
+from battery_cradle import *
+from trunk_top_back import CRADLE
+
+BATTERY = box(-128, -56, -29, 29, 10, 31)
+WIRES = [((-128, y, 20.5), (BACK + 3, y, 20.5)) for y in (4, -4)]
+OLD = {"battery_cradle", "battery_bar", "charging_jack", "switch_board", *cf.PARTS}
+MINE = "trunk_bottom", "trunk_top_front", "trunk_top_back"
+
+
+def volume(a, b):
+    both = a & b
+    return sum(s.volume for s in both.solids()) if both else 0
+
+
+def lines(cradle, bar):
+    yield from ((s, "cradle " + w, t) for s, w, t in [*cf.check_solid(cradle), *cf.check_walls(cradle), *cf.check_print(cradle, UP, False)])
+    yield from ((s, "bar " + w, t) for s, w, t in [*cf.check_solid(bar), *cf.check_walls(bar), *cf.check_print(bar, UP_BAR, False)])
+    c, b = cradle.whole, bar.whole
+    for i, (x, y) in enumerate(CRADLE, 1):
+        s = cf.spec.Screw(f"C{i}", (x, y, DECK), (0, 0, -1), "M3x16", None, "battery_cradle", 0)
+        yield from cf.check_insert(cradle, s, {})
+    yield from cf.check_insert(cradle, cf.spec.Screw("bar", (*EAR, PRONGS[0][0] - .05), (0, 0, -1), "M3x8", None, "battery_cradle", 0), {})
+
+    # sliding out
+    hit = max(volume(BATTERY.moved(Location((-d, 0, 0))), c) for d in range(0, 100, 10))
+    yield cf.judge(hit < .01, "BATTERY", f"slides out backward past {hit:.1f} mm3 of the cradle")
+    wires = [rod(1.7, *w) for w in WIRES]
+    worst = max(sum(volume(b.moved(Location((0, d, 0))), q) for q in (BATTERY, c, *wires)) for d in range(0, 80, 4))
+    yield cf.judge(worst < .01, "BAR", f"goes in from the left, past {worst:.1f} mm3 of cradle, battery and wires")
+    room = min(w.distance_to(b) for w in wires)
+    yield cf.judge(room >= 1.5, "WIRES", f"{room:.1f} mm between the bar and the battery's wires")
+    away = min(BATTERY.distance_to(q) for q in (c, b))
+    yield cf.judge(away >= FOAM - .05, "FOAM", f"{away:.2f} mm round the battery")
+
+    # jack and switch
+    jy, jz = JACK
+    jack = rod(7.94, (BACK - 3, jy, jz), (BACK + JACK_PLATE, jy, jz)) + rod(11, (BACK + JACK_PLATE, jy, jz), (BACK + JACK_PLATE + 2.7, jy, jz)) + rod(8.4, (BACK + JACK_PLATE, jy, jz), (BACK + JACK_PLATE + 15.2, jy, jz))
+    yield cf.judge(volume(jack, c) < .01, "JACK", f"plate {JACK_PLATE} thick, hole {JACK_HOLE}")
+    board, finger, solder = SWITCH * box(-10.41, 10.41, 0, 23.0, -1.67, .1), SWITCH * box(-6, 6, -12, -1, -5, 7), SWITCH * box(-9.5, 9.5, 17, 22.86, -8, -1.57)
+    yield cf.judge(volume(board, c) < .01, "SWITCH", f"groove {GROOVE[0]} x {GROOVE[1]} x {GROOVE[2]}, {volume(board, c):.1f} mm3 in the way")
+    for what, q in (("finger", finger), ("solder and wires", solder)):
+        yield cf.judge(volume(q, c) < .05, "SWITCH", f"room for {what}: {volume(q, c):.2f} mm3 in the way")
+
+    # everything round it
+    robot = cf.Robot()
+    others = {n: p[1:3] for n, p in robot.pieces.items() if p[0] == "trunk" and n not in OLD and not any(cf.fnmatch(n, k) for k in cf.SKIP)}
+    others |= {n: cf.load(HERE / "_out" / f"{n}.step").mesh for n in MINE}
+    for name, part in (("cradle", cradle), ("bar", bar)):
+        me, clean = cf.solid_mesh(*part.mesh), True
+        for n, mesh in others.items():
+            both = me ^ cf.solid_mesh(*mesh)
+            if both.volume() > .5:
+                clean = False; q = both.bounding_box()
+                yield cf.BAD, name + " NEIGHBOUR", f"{both.volume():.1f} mm3 inside {n}, round {cf.spot((np.array(q[:3]) + q[3:]) / 2)}"
+        if clean: yield cf.OK, name + " NEIGHBOUR", "clear of everything fixed to the body"
+    yield from ((s, "cradle " + w, t) for s, w, t in cf.check_moving("trunk_top_back", cradle, robot, {}))
+
+
+if __name__ == "__main__":
+    fails = 0
+    for state, what, words in lines(cf.load(HERE / "_out" / "battery_cradle.step"), cf.load(HERE / "_out" / "battery_bar.step")):
+        fails += state == cf.BAD
+        print(f"  {state:5}{what:20} {words}", flush=True)
+    print(f"\nFAILED: {fails} things to fix" if fails else "\nAll good")
+    sys.exit(bool(fails))
