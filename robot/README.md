@@ -73,7 +73,12 @@ How it works:
 - Black and shiny things leave gaps in the camera's picture. A gap that starts above floor it does see counts as something standing there.
 - When it still walks into something, it feels that: its body leans forward and its neck is pressed back. It steps back and stays away from that spot for five minutes.
 
-**Glass is invisible to the camera.** It walks into a glass door gently, feels it and turns away. Better put a strip of tape or stickers on glass doors, 12 to 30 cm above the floor.
+In 48 homes it had never seen, with a person walking about, it bumped into something once in about 20 minutes, nearly always brushing the person's shoes with its foot, and never fell. That held with all furniture black or shiny. Blind it bumps more than 50 times in 10 minutes. Two things turned out to matter:
+
+- **The camera has to look about 28 degrees down.** At 12 degrees it can't see the floor near its feet, and it got stuck nine times as often.
+- **Glass is invisible to the camera.** A door with a frame at the bottom is no problem. Into glass that goes down to the floor it walks at walking speed, feels it, steps back and turns away, about twice in 10 minutes in homes with such a door. A strip of tape or stickers 12 to 30 cm above the floor stops that.
+
+A small distance sensor (VL53L8CX) next to the camera made no difference that could be measured, not even at the glass door: it only sees glass it faces squarely. The simulated floor is flat and dry, there is no sunlight, and how badly the camera sees black things is a guess, so check all of this on the real robot.
 
 ## What is where
 
