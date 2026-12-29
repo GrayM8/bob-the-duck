@@ -295,9 +295,9 @@ class Design:
             done[name].save(folder / f"{name}.png"); sheet.paste(done[name], ((i % 3) * w, 90 + (i // 3) * h))
         sheet.resize((3 * w * 2 // 3, (2 * h + 90) * 2 // 3), Image.LANCZOS).save(folder / "sheet.png")
 
-    def save(self):
-        """Write pictures, checks.txt and design.pkl into _out."""
-        folder = OUT; t = time.time()
+    def save(self, folder=OUT):
+        """Write pictures, checks.txt and design.pkl into a folder."""
+        folder.mkdir(parents=True, exist_ok=True); t = time.time()
         pickle.dump(dict(name=self.name, idea=self.idea, pieces=self.pieces, base={k: self.base[k] for k in ("zero", "home", "look")}, boxes=self.boxes, removed=self.removed), open(folder / "design.pkl", "wb"))
         if "--no-pictures" not in sys.argv: self.pictures(folder)
         if "--no-check" not in sys.argv:

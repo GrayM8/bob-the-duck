@@ -9,6 +9,7 @@
 
     uv run design.py    rebuild every part, check it, and draw it into _out/
     uv run export.py    then write the parts and weights the simulator uses
+    uv run design.py --new    the same for the next version of body, thigh covers and neck, into _out/new/
 
 Where the electronics sit comes from training/our_robot.toml. The engraved "02" uses a Windows font.
 """
@@ -157,13 +158,13 @@ def put(name, body, shape, color, finish="plastic"):
     if len(L) > 1: print(f"   {name}: {len(L)} solids, dropping", [round(x.volume) for x in L[1:8]])
     if not L[0].is_valid: print("   BROKEN SOLID", name)
     P_.append((name, body, *triangles(L[0]), color, finish))
-def build(fn):
+def build(fn, new=False):
     global P_
     here = OUT / "parts"; here.mkdir(parents=True, exist_ok=True)
-    key = hashlib.md5((LIB_SRC + repr([(np.round(n, 6).tolist(), round(float(k), 5)) for h in (HELM, TRUNK) for n, k in h.pl]) + repr((XH, STEP, EYE_Y, EYE_Z, XF, XT)) + inspect.getsource(fn) + (inspect.getsource(leg) if "leg" in fn.__name__ else "")).encode()).hexdigest()[:16]; f = here / f"{fn.__name__}_{key}.pkl"
+    key = hashlib.md5((LIB_SRC + repr([(np.round(n, 6).tolist(), round(float(k), 5)) for h in (HELM, TRUNK) for n, k in h.pl]) + repr((XH, STEP, EYE_Y, EYE_Z, XF, XT)) + inspect.getsource(fn) + (inspect.getsource(leg) if "leg" in fn.__name__ else "") + repr(new)).encode()).hexdigest()[:16]; name = fn.__name__ + "_new" * new; f = here / f"{name}_{key}.pkl"
     if f.exists(): return pickle.load(open(f, "rb"))
-    t = time.time(); P_ = []; fn(); print(f"built {fn.__name__}: {len(P_)} parts, {time.time() - t:.1f} s", flush=True)
-    for o in here.glob(f"{fn.__name__}_*.pkl"): o.unlink()
+    t = time.time(); P_ = []; fn(new) if fn in CHANGED else fn(); print(f"built {name}: {len(P_)} parts, {time.time() - t:.1f} s", flush=True)
+    for o in here.glob(f"{name}_{'?' * 16}.pkl"): o.unlink()
     pickle.dump(P_, open(f, "wb")); return P_
 LIB_SRC = Path(__file__).read_text(encoding="utf-8").split("# === PARTS ===")[0]
 # === PARTS ===
@@ -237,32 +238,35 @@ BODY = dict(side=[(70, 92), (52, 110), (XT, 110), (-136, 110 - 74 * T15), (-150,
             front=[(60, 90), (40, 110), (-40, 110), (-60, 90), (-50, -34), (50, -34)], bevel=2.4, mid=(-40, 0, 45))
 TAPER = [((-1 / 16, s, z), (XT, s * 60, 90)) for s in (1, -1) for z in (-10 / 124, 1)]   # the tail narrows towards the back, so the thighs clear it when the hips turn
 TRUNK = Hull(**BODY, extra=TAPER)
-def trunk():
-    KEEL = Hull(**BODY, extra=TAPER + [((-1 / 16, s, -math.tan(math.radians(17.5))), (XT, s * 52.3, 4.6)) for s in (1, -1)])   # the rear pan leans in below its top edge, for the same reason
-    HIP = Region("side", [(XT, -90), (XT, 14), (-44, 32), (4, 32), (22, 14), (22, -90)], -90, 90)
+def trunk(new=False):
+    """new: 3 mm of room for the legs at every hip angle the rules in training/sim.py allow."""
+    front_x, lean, flat = (24.5, 24, 35.5) if new else (22, 17.5, 39)   # front edge of the hip opening, how far the rear belly leans in, half the width of its flat floor
+    KEEL = Hull(**BODY, extra=TAPER + [((-1 / 16, s, -math.tan(math.radians(lean))), (XT, s * 52.3, 4.6)) for s in (1, -1)])   # the rear pan leans in below its top edge, for the same reason
+    HIP = Region("side", [(XT, -90), (XT, 14), (-44, 32), (4, 32), (front_x, 36 - front_x), (front_x, -90)], -90, 90)
     NECK = Region("top", cut45(-42, 45, -31, 31, 9), 80, 140); up = box(-300, 300, -300, 300, 6, 300)
     skin = (TRUNK.layer(-2.4, 0) & up) - NECK(0) - HIP(4.4)
     front, tail = skin & box(XF, 300, -300, 300, -300, 300), skin & box(-300, XT, -300, 300, -300, 300)
     # the tail slides back 5 mm to clear the lip, then lifts off over the switch and the charging jack, which stay on the cradle
     # the dark saddle the neck and hips hang from: middle section, hip arch and a hidden flange behind the white edges
     arch = lambda a, b, t: (HIP(t) - HIP(0)) & TRUNK.layer(a, b) & box(-300, 300, -300, 300, 5.4, 300)
-    mid = fuse(((TRUNK.layer(-STEP - 2.4, -STEP) & up) - NECK(0) - HIP(2)) & box(XT + .4, XF - .4, -300, 300, 20, 300), ((TRUNK.layer(-STEP - 2.4, -STEP - .5) & up) - NECK(0) - HIP(2)) & box(XT - 4.4, XF + 7, -300, 300, 20, 300), arch(-STEP - 2.4, -STEP - .5, 9), arch(-3.6, -1, 3.8)) - box(20, 28, -90, 90, 0, 7.4)
-    pan = lambda h: (h(0) - h(-2.4) - (h(-2.2) & box(-300, 300, -39, 39, -90, 90))) & box(-300, 300, -90, 90, -90, 4.6)   # 2.4 mm sides on a 2.2 mm floor
+    mid = fuse(((TRUNK.layer(-STEP - 2.4, -STEP) & up) - NECK(0) - HIP(2)) & box(XT + .4, XF - .4, -300, 300, 20, 300), ((TRUNK.layer(-STEP - 2.4, -STEP - .5) & up) - NECK(0) - HIP(2)) & box(XT - 4.4, XF + 7, -300, 300, 20, 300), arch(-STEP - 2.4, -STEP - .5, 9), arch(-3.6, -1, 3.8)) - box(front_x - 2, front_x + 6, -90, 90, 0, 7.4)
+    pan = lambda h, w=39: (h(0) - h(-2.4) - (h(-2.2) & box(-300, 300, -w, w, -90, 90))) & box(-300, 300, -90, 90, -90, 4.6)   # 2.4 mm sides on a 2.2 mm floor
     wall = lambda x0, x1, z: box(x0, x1, -90, 90, -90, z) & TRUNK(-1)
-    rear = fuse(pan(KEEL) & box(-300, XT, -90, 90, -90, 90), wall(XT - 2.2, XT, 4.6) & KEEL(-1), KEEL.layer(-4.2, -2.8) & box(-300, XT - 9, -90, 90, 0, 9.5), KEEL.layer(-4.2, -2) & box(-300, XT - 9, -90, 90, 0, 4))
-    pan = fuse(pan(TRUNK) & box(22, 300, -90, 90, -90, 90), wall(22, 24.2, 4.6))
+    rear = fuse(pan(KEEL, flat) & box(-300, XT, -90, 90, -90, 90), wall(XT - 2.2, XT, 4.6) & KEEL(-1), KEEL.layer(-4.2, -2.8) & box(-300, XT - 9, -90, 90, 0, 9.5), KEEL.layer(-4.2, -2) & box(-300, XT - 9, -90, 90, 0, 4))
+    pan = fuse(pan(TRUNK) & box(front_x, 300, -90, 90, -90, 90), wall(front_x, front_x + 2.2, 4.6))
     # chest: one raised cover; under it the dark pan climbs into the armour as the air intake for the hip drives
     CP = Region("front", [(-29, 86), (29, 86), (39, 76), (45, 53), (36, 44), (-36, 44), (-45, 53), (-39, 76)], 20, 100)
     front = fuse(front, TRUNK.skin(CP, -1, 1.8)); front = screws(TRUNK, front, "front", [(-35, 53), (35, 53), (-29.5, 77), (29.5, 77)], 20, 100, depth=-.5)
     IN = Region("front", [(-60, 6.8), (-60, 0), (60, 0), (60, 6.8), (46, 6.8), (30, 36), (-30, 36), (-46, 6.8)], 20, 100)
     front = front - TRUNK.skin(IN, -5, 5); lv = fuse(TRUNK.skin(IN, -2.8, 0, -.8), TRUNK.skin(IN, -4.4, -2.7, 3) & box(26.6, 300, -46, 46, 8, 60))
     for k in range(3): lv = lv - Region("front", rectp(-25 - k * 4, 25 + k * 4, 26 - k * 8, 29.4 - k * 8), 20, 100)(0)
-    pan = fuse(pan, lv, TRUNK.skin(Region("front", rectp(-50, 50, 0, 38), 26, 100), -7.6, -5.8) & box(24, 100, -50, 50, 0, 60), box(24, 100, -46, 46, 1, 3) & TRUNK(-1))
+    pan = fuse(pan, lv, TRUNK.skin(Region("front", rectp(-50, 50, 0, 38), 26, 100), -7.6, -5.8) & box(front_x + 2, 100, -50, 50, 0, 60), box(front_x + 2, 100, -46, 46, 1, 3) & TRUNK(-1))
     put("pan_front", "trunk", pan, DARK); put("pan_rear", "trunk", rear, DARK)
     for s in (1, -1):
         lo, hi = sorted((s * 20, s * 90)); R = lambda pts: Region("side", pts, lo, hi)
         mid = fuse(mid, TRUNK.skin(R(cut45(-57, 9, 42, 81, 7)), -STEP - 3.3, -STEP - 2)) - TRUNK.skin(R(cut45(-54, 6, 44, 78, 7)), -STEP - .9, 5)
-        mid = fuse(mid, TRUNK.skin(R(cut45(-47, 9, 25, 49, 5, "0011")), -STEP - 1, 1.9) - HIP(0)) - box(-43.6, 5.6, *sorted((s * 20, s * 54.8)), 24, 46.5)   # raised over the hip block, which swings out when the leg turns
+        out, cut = (1.3, 12) if new else (1.9, 5)   # raised over the hip block, which swings out when the leg turns. New: lower and more cut off, because the leg swings past outside
+        mid = fuse(mid, TRUNK.skin(R(cut45(-47, 9, 25, 49, cut, "0011")), -STEP - 1, out) - HIP(0)) - (prism("side", cut45(-43.6, 5.6, 24, 46.5, 12, "0011"), *sorted((s * 20, s * 54.8))) if new else box(-43.6, 5.6, *sorted((s * 20, s * 54.8)), 24, 46.5))
         for q in slots(6, -46 + 3 * T15, 53, 72): mid = mid - R(q)(0)
         # grips to pull the tail off by
         for k in range(4): tail = fuse(tail, TRUNK.skin(R(rectp(-124 + k * 7, -120.6 + k * 7, 34, 62)), -1, 1.4))
@@ -304,7 +308,7 @@ def power():
     f = back + 3.05; put("charging_jack", "trunk", fuse(disc("front", JACK, 3.97, f - 5.7, f + 1), disc("front", JACK, 5.5, f, f + 2.7), disc("front", JACK, 4.2, f, f + 7.8), disc("front", JACK, 4, f, f + 15.2), disc("front", JACK, 5.8, back - 2.45, back - .05)) - disc("front", JACK, 2.85, f - 6, f + 3.3) + disc("front", JACK, 1, f - 3.9, f + 4), BLACK)   # Same Sky PJ-005A: goes in from inside, washer and nut outside
     put("switch_board", "trunk", fuse(SWITCH * box(-10.16, 10.16, 0, 22.86, -1.57, 0), SWITCH * box(-7, 7.1, 9, 17.5, -.1, 2.4), SWITCH * box(-3.85, 3.85, .6, 4.2, -.1, 1.4), SWITCH * box(.1, 1.4, -.9, 1, .1, 1.2)), "#1f5a34")
 
-def neck():
+def neck(new=False):
     arc = Pos(1, 0, 90) * Rot(90, 0, 0) * (Cylinder(39.5, 55) - Cylinder(37.3, 60))   # shutter: a drum round the neck pivot closes the slot at every angle
     arc = arc & prism("side", [(1, 90)] + [(1 + 90 * math.sin(a), 90 + 90 * math.cos(a)) for a in np.linspace(math.radians(-58), math.radians(73), 7)], -40, 40)
     P = [(-20, 109), (22, 109), (15, 141), (15, 156), (-13, 156), (-13, 141)]
@@ -318,7 +322,7 @@ def neck():
     for z in (126, 132): body = body - prism("side", rectp(-60, 60, z, z + 2.2), -21, 21).intersect(fuse(box(-40, -18, -30, 30, 90, 150), box(20, 40, -30, 30, 90, 150)))
     put("neck_yoke", "neck_lower", body, DARK)
 
-def leg(side):
+def leg(side, new=False):
     s, L = (1, "left") if side > 0 else (-1, "right"); m = (lambda q: q) if s > 0 else mirror_y
     def add(name, body, shape, *a): put(f"{L}_{name}", f"{L}_{body}", m(shape), *a)
     arm = slab("side", cut45(-49, 10, -19, 21, 8), 63, 66.4, 1.4) - prism("side", rectp(-42.8, 5.8, -15.6, 15.6), 40, 80)
@@ -359,11 +363,12 @@ def leg(side):
     add("toe_cap", "foot", f & TOE(-.5), DARK, "rubber"); f = f - TOE(0)
     for p in around((-35, -157.4), 7.5, 4, math.pi / 4): f = f - disc("side", p, 1.4, 114, 130)
     add("foot_shell", "foot", f, WHITE)
-def left_leg(): leg(1)
-def right_leg(): leg(-1)
+def left_leg(new=False): leg(1, new)
+def right_leg(new=False): leg(-1, new)
+CHANGED = {trunk, neck, left_leg, right_leg}   # what looks different in the next version
 
 SECTIONS = [head, trunk, power, neck, left_leg, right_leg]
-def make():
+def make(new=False):
     d = Design("Datum", "Clean industrial: closed off-white armour over dark machinery, 15 and 45 degree planes, one accent where hands and drives are")
     d.remove(*[n for n, p in d.pieces.items() if p["kind"] == "shell"])
     for n, p in d.pieces.items():
@@ -372,7 +377,7 @@ def make():
         elif "servo" in n or "middlecase" in n or "switch" in n: d.recolor(n, BLACK)
         else: d.recolor(n, DARK)
     for fn in SECTIONS:
-        for name, body, v, f, color, finish in build(fn):
+        for name, body, v, f, color, finish in build(fn, new):
             if name in MODS: d.pieces[name].update(v=v, f=f)   # a frame part with our screw holes in it
             else: d.add(name, body, (v, f), color, finish)
     for n, box in (("charging_jack", "charging jack"), ("switch_board", "power switch")): d.pieces[n].update(kind="skeleton", new=False); del d.boxes[box]   # drawn in their real shape instead
@@ -385,7 +390,7 @@ def report(d):
         for n, (bb, size, at) in d.boxes.items():
             if bb == b: pcs.append(("box " + n, np.array([[at[i] + size[i] / 2 * (1 if k >> i & 1 else -1) for i in range(3)] for k in range(8)])))
         for e in H.poke(pcs, b, t)[:12]: print("  sticks out", b, *e)
-d = make()
+d = make("--new" in sys.argv)
 if __name__ == "__main__":
     if "--report" in sys.argv: report(d)
-    d.save()
+    d.save(OUT / "new" if "--new" in sys.argv else OUT)

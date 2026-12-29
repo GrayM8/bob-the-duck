@@ -4,6 +4,7 @@ coordinates of their published file."""
 
 import sys
 import tomllib
+from dataclasses import replace
 from functools import lru_cache, partial
 from pathlib import Path
 
@@ -52,7 +53,7 @@ def _design() -> dict:
 
 
 @lru_cache
-def _section(function: str) -> dict:
+def _section(function: str, new: bool = False) -> dict:
     drawn = {}
     space = _design()
 
@@ -60,16 +61,19 @@ def _section(function: str) -> dict:
         drawn[name] = max(shape.solids(), key=lambda solid: solid.volume), color, finish
 
     space["put"] = keep
-    space[function]()
+    space[function](*([True] if new else []))
     return drawn
 
 
-def _ours(name: str) -> list[Body]:
+def _drawn_by(name: str) -> str:
+    return next(f for starts, f in DRAWN_BY.items() if name.startswith(starts))
+
+
+def _ours(name: str, new: bool = False) -> list[Body]:
     if name in MODS and name != "trunk_top_back":
         solid, color, finish = _design()["kit"].solid(name), BLACK, "plastic"
     else:
-        function = next(f for starts, f in DRAWN_BY.items() if name.startswith(starts))
-        solid, color, finish = _section(function)[name]
+        solid, color, finish = _section(_drawn_by(name), new)[name]
     return [Body(name, solid, color, finish)]
 
 
@@ -104,6 +108,13 @@ def ours(id: str, name: str, purpose: str) -> Part:
         grams=_weights()[id]["grams"],
         material="TPU" if "toe_cap" in id else "PLA",
     )
+
+
+def next_version(part: Part) -> Part:
+    """The same part as the next version of the body has it (design.py --new), or the part itself if nothing changes."""
+    if part.id in MODS or getattr(part.bodies, "func", None) is not _ours or _drawn_by(part.id) not in ("trunk", "neck", "left_leg", "right_leg"):
+        return part
+    return replace(part, id=f"{part.id}_new", bodies=partial(_ours, part.id, True))
 
 
 def stock(id: str, file: str, name: str, purpose: str, grams: float, material="PLA", color=BLACK, finish="plastic") -> Part:

@@ -14,7 +14,7 @@ from check import bend
 from core import Item, Question, Robot, Step, Wire, turn_for, turned
 from parts import hardware, motion, power, stand_ins
 from parts import head as head_parts
-from parts.printed import ours, stock
+from parts.printed import next_version, ours, stock
 from parts.stand_ins import box
 from screws import tidy, with_screws
 
@@ -459,9 +459,15 @@ def meet(items: list[Item]) -> list[Item]:
     return [replace(i, may_touch=tuple(dict.fromkeys(i.may_touch + tuple(partners.pop(i.id, ()))))) for i in items]
 
 
-def robot(head_layout: str = "today") -> Robot:
-    """The whole robot, with today's head or the new one (see HEADS)."""
-    items = with_screws(wiring.fit_into([*body(), *neck(), *head(head_layout), *leg("left"), *leg("right"), *servos()]))
+SHELLS = ("today", "new")  # new: the next version of body, thigh covers and neck, until the owner has seen it
+
+
+def robot(head_layout: str = "today", shell: str = "today") -> Robot:
+    """The whole robot, with today's head or the new one (see HEADS), and today's shell or the next one."""
+    items = [*body(), *neck(), *head(head_layout), *leg("left"), *leg("right"), *servos()]
+    if shell == "new":
+        items = [replace(item, part=next_version(item.part)) for item in items]
+    items = with_screws(wiring.fit_into(items))
     cables = [*wires(items), *wiring.wires()]
     plan = steps([thing.id for thing in (*items, *cables)])
     return Robot(last_in_first_out(meet(items), plan), cables, plan, QUESTIONS)

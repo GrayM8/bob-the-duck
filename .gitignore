@@ -37,3 +37,4 @@ robot/page/src/messages.ts
 
 # Pictures of the strength checks
 hardware/model/_out/
+__tracked_surface.stl

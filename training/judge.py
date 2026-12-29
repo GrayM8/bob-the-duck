@@ -66,6 +66,7 @@ class Setup:
     getup_limit: float | None = None  # the same, until it stands again
     weight: float = 0.0  # percent added to the whole robot
     delay: float = 0.0  # ms until the robot feels something
+    rein_in: bool = False  # keep the legs to the rules at LIMITS in sim.py
 
 
 class TestBob(Bob):
@@ -122,6 +123,7 @@ def robot_for(setup: Setup) -> TestBob:
     bob = TestBob(model, Path(setup.walk), Path(setup.getup) if setup.getup else None)
     mujoco.mj_setConst(model, bob.data)
     bob.LATE = round(setup.delay / 1000 / SIM_DT)
+    bob.REIN_IN = setup.rein_in
     if setup.getup_limit:
         bob.GETUP_FORCE = setup.getup_limit / 100 / servo["force_limit"]
     bob.TOP_SPEED = np.full(3, 9.0)  # judge what was asked for, not what drive() allows
@@ -508,6 +510,7 @@ def main():
     parser.add_argument("--limit", type=float, help="percent of its force a servo may use")
     parser.add_argument("--getup-limit", type=float, help="the same, until it stands again")
     parser.add_argument("--delay", type=float, default=0, help="ms until it feels something")
+    parser.add_argument("--rein-in", action="store_true", help="keep the legs to the rules at LIMITS in sim.py")
     parser.add_argument("--tries", type=int, default=120, help="how many get-ups")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--hard", action="store_true", help="get-ups with a different robot each try")
@@ -531,6 +534,7 @@ def main():
         getup_limit=args.getup_limit,
         weight=args.weight,
         delay=args.delay,
+        rein_in=args.rein_in,
     )
     rated = args.rated or our_robot()["servo"]["rated_torque"]
     if args.what == "walk":

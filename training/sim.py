@@ -98,6 +98,38 @@ LIMITS = {
     "right_knee": (-0.74, 1.571),
     "right_ankle": (-0.94, 1.04),
 }
+# Turned together, the joints of a leg must stop earlier, or the leg gets within 3 mm of the body
+# (hardware/model/leg_room.py measures it). In degrees:
+#   a foot may turn up to 24, less what the leg leans out,
+#   and outward up to 65, less what the thigh is swung back,
+#   and knee and ankle together may bend up to 130, or the toes reach the thigh cover.
+TURN_AND_LEAN, TURN_AND_SWING, KNEE_AND_ANKLE = 24, 65, 130
+
+
+def most_turn(lean_out: float, back: float) -> tuple[float, float]:
+    """How far a foot may turn in and out, in degrees, for a lean and a swing of the leg."""
+    most = float(np.clip(TURN_AND_LEAN - max(lean_out, 0), 0, np.degrees(LIMITS["left_hip_yaw"][1])))
+    return most, float(np.clip(TURN_AND_SWING - max(back, 0), 0, most))
+
+
+def rein_in(targets: np.ndarray, angles: np.ndarray | None = None) -> np.ndarray:
+    """Servo targets that keep to the rules above, in rad. angles: where the joints are now."""
+    kept = targets.copy()
+    for side, sign in (("left", 1), ("right", -1)):  # the right hip's joints count the other way
+        turn, lean, swing, knee, ankle = (
+            JOINTS.index(f"{side}_{joint}")
+            for joint in ("hip_yaw", "hip_roll", "hip_pitch", "knee", "ankle")
+        )
+        toe_in, toe_out = np.radians(
+            most_turn(*np.degrees([-sign * kept[lean], -sign * kept[swing]]))
+        )
+        kept[turn] = sign * np.clip(sign * kept[turn], -toe_in, toe_out)
+        bent = kept[knee] if angles is None else max(kept[knee], angles[knee])
+        bent = min(bent, LIMITS[f"{side}_knee"][1])
+        kept[ankle] = min(kept[ankle], np.radians(KNEE_AND_ANKLE) - bent)
+    return kept
+
+
 SOLID = {
     "trunk": "trunk_assembly",
     "head": "head_assembly",
@@ -469,6 +501,7 @@ class Bob(Duck):
     STUCK = 5.0  # s, then it lets itself drop and tries again
     CALM = 0.5  # rad/s, turning slower than this counts as holding still
     CLOSE = 0.2  # rad, how near the walk's stance every joint must be to walk on
+    REIN_IN = False  # True keeps the legs' joints to the rules at LIMITS
     ACTION_SCALE = 0.25
     MEMORY = 4  # how many past ticks the policies see, now included
 
@@ -546,6 +579,8 @@ class Bob(Duck):
             self.targets = np.clip(
                 self.stand + GETUP_SCALE * self.action, self.low, self.high
             )
+        if self.REIN_IN:
+            self.targets = rein_in(self.targets, self.data.qpos[self.qpos])
         self.data.ctrl[self.ctrl] = self.targets
         self.time += TICK
 
