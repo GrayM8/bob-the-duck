@@ -144,11 +144,13 @@ def foot_cover():
     shape = HULL.layer(-WALL, 0) & block(-300, TOE, -300, 300, RIM, 0)
     lip = HULL.layer(-WALL - 2.3, -WALL - 0.3) & block(TOE - 4, TOE + 11, -300, 300, STEP + 2.1, 0)
     shape = shape + lip + (HULL.layer(-WALL - 2.3, -1) & block(TOE - 4, TOE, -300, 300, STEP + 2.1, 0))
+    for k in range(1, 5):  # it grows out of the wall in small steps, so it prints without support, standing on the heel
+        shape += HULL.layer(-WALL - 0.46 * k, -1) & block(TOE - 6.4 + 0.48 * k, TOE - 3, -300, 300, STEP + 2.1, 0)
     inside = HULL(-1.0)
     for x, y in COVER_BOLTS[:2]:  # posts for the front screws, with a slope behind them so they print without support
         post = upright(x, y, 9.4, DECK + 0.1, -160) + block(x - 4.7, x, y - 4.7, y + 4.7, DECK + 0.1, -160)
         shape += post & inside
-    shape -= block(X - 24, X + 24, SIDES[0] - 0.3, SIDES[1] + 0.3, -168.5, 0) + block(X - 29, X + 29, 72.6, 109.4, -178, 0)  # the servo and the arms
+    shape -= block(X - 24, X + 24, SIDES[0] - 0.3, SIDES[1] + 0.3, -168.5, 0)  # the servo and the arms
     shape -= block(X - 26.4, X + 26.4, SIDES[0] - 0.3, SIDES[1] + 0.3, -190, -168.5)
     x, y = COVER_BOLTS[2]  # this post stands in a notch behind the servo's swing
     shape += block(x - 16, x + 4.8, y - 5.4, y + 5.4, DECK + 0.1, -172) & inside
@@ -193,7 +195,7 @@ def turned(profile, start):
     return Pos(X, start, Z) * Rot(-90, 0, 0) * revolve(Plane.XZ * make_face(Polyline(*[(r, h) for r, h in profile], close=True)), Axis.Z)
 
 
-GUARD_SIDE = [(-11, -95), (-11, -138), (-20, -156), (-43, -156), (-52, -138), (-52, -95)]
+GUARD_SIDE = [(-11, -95), (-11, -138), (-20, -156), (-46, -156), (-58.5, -138.8), (-58.5, -95)]
 GUARD_IN, GUARD_OUT = 117.0, 119.2  # y of its outer wall
 
 
@@ -201,8 +203,11 @@ def shin_guard():
     """The white cover of the shin, held by two screws to the outer shin plate. It ends on circles round the knee and the ankle."""
     g = GUARD_OUT
     hull = Hull(side=GUARD_SIDE, top=[(100, 66), (100, g), (-160, g), (-160, 66)], front=[(66, -60), (66, -200), (g, -200), (g, -60)], extra=chamfer_ring(GUARD_SIDE, g, 8), bevel=2, mid=(-35, 93, -125))
-    shape = hull.layer(-WALL, 0) - block(-200, -13.5, 0, 70, -300, 200) - block(-200, -19, 0, GUARD_IN, -300, 200) - block(-200, 200, 0, 66.1, -300, 200)
-    shape = shape - block(-200, 200, 0, 200, -100, 0) - block(-200, 200, 0, GUARD_IN, -200, -133.5)
+    shape = hull.layer(-WALL, 0) - block(-200, -13.5, 0, 70, -300, 200) - block(-51.1, -19, 0, GUARD_IN, -300, 200) - block(-200, 200, 0, 66.1, -300, 200)
+    shape -= block(-200, -40, 0, 111.6, -300, 200)  # behind, only the facet that goes round the plate's edge
+    shape = shape - block(-200, 200, 0, 200, -100, 0) - block(-30, 200, 0, GUARD_IN, -200, -133.5)
+    # and it ends in one straight cut, clear of the heel when the foot points down
+    shape -= plate([(-70, -129.5, 0), (-59.5, -129.5, 0), (-47.5, -145.5, 0), (-47.5, -170, 0), (-70, -170, 0)], 100, 130)
     face = -legs.OUTER + legs.THICK
     for u, w in legs.GUARD:
         shape += across(u, legs.KNEE[1] + w, 7.0, face, GUARD_IN + 0.5)
@@ -211,7 +216,7 @@ def shin_guard():
         shape -= across(u, legs.KNEE[1] + w, rules.CLEARANCE["M2"], 100, 130) + across(u, legs.KNEE[1] + w, 4.6, face + 2.3, 130)
     shape = shape - across(0, legs.KNEE[1], 79, 108, 140) - across(0, Z, 39, 60, 140)
     # a tongue over the wires, up to the round edge of the thigh cover
-    tongue = Pos(X, 0, legs.KNEE[1]) * plate([(8.6, -41, 0), (8.6, -35.6, 0), (4, -31, 0), (-4, -31, 0), (-8.6, -35.6, 0), (-8.6, -41, 0)], GUARD_IN, GUARD_OUT)
+    tongue = Pos(X, 0, legs.KNEE[1]) * plate([(8.6, -41, 0), (8.6, -37.0, 0), (5, -33.4, 0), (-5, -33.4, 0), (-8.6, -37.0, 0), (-8.6, -41, 0)], GUARD_IN, GUARD_OUT)
     return shape + tongue
 
 
