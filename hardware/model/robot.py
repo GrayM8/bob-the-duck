@@ -9,6 +9,7 @@ from fnmatch import fnmatchcase
 
 import numpy as np
 
+import wiring
 from check import bend
 from core import Item, Question, Robot, Step, Wire, turn_for, turned
 from parts import hardware, motion, power, stand_ins
@@ -226,11 +227,10 @@ def body() -> list[Item]:
         Item("battery_cradle", ours("battery_cradle", "Battery cradle", "Holds the battery, the charging jack and the power switch, so the tail comes off without wires."), "trunk", "body", pull=DOWN, order=11, held_by=CRADLE_SCREWS, may_touch=("trunk_top_back", "battery_bar", "charging_jack", "power_switch", "jack_washer")),
         Item("charging_jack", power.jack(), "trunk", "body", (-142.1, -30, 46), pull=FRONT, order=10, held_by=("jack_nut",), may_touch=("battery_cradle", "jack_washer", "jack_nut")),
         Item("jack_washer", power.jack_washer(), "trunk", "body", (-145.1, -30, 46), pull=BACK, order=6, held_by=("jack_nut",), may_touch=("battery_cradle", "charging_jack", "jack_nut")),
-        Item("jack_nut", power.jack_nut(), "trunk", "body", (-145.4, -30, 46), pull=BACK, order=5, may_touch=("jack_washer", "charging_jack")),
+        Item("jack_nut", power.jack_nut(), "trunk", "body", (-145.6, -30, 46), pull=BACK, order=5, may_touch=("jack_washer", "charging_jack")),
         Item("power_switch", power.power_switch(), "trunk", "body", (-134.92, -0.65, 88.25), turn_for((1, 0, 1), (1, 0, -1)), (-0.707, 0, 0.707), 7, held_by=("trunk_tail",), may_touch=("battery_cradle",)),
         *cradle_screws(),
         Item("body_wiring", box("body_wiring", "Room for the body's wires", "Stands for the weight and room of the wires in the body until they are drawn one by one.", (14, 40, 24), 30, "#5b5e63", layer="wire", kind="wire", note="Not a part. A guess at how much room and weight the wires need."), "trunk", "body", (-120, 5, 50), pull=BACK, order=7, decided=False),
-        Item("servo_adapter", motion.SERVO_ADAPTER, "trunk", "body", (-84.55, 0, 58.79), pull=UP, order=12, decided=False),
         Item("motion_sensor", motion.IMU, "trunk", "body", (-87.1, 0, 44.79), (180, 0, 0), DOWN, 12, decided=False),
         Item("trunk_top_back", ours("trunk_top_back", "Rear deck", "The back half of the body's frame. The battery cradle hangs below it."), "trunk", "body", pull=BACK, order=20, may_touch=("trunk_top_front", "battery_cradle")),
         Item("trunk_top_front", ours("trunk_top_front", "Front deck", "The front half of the body's frame. It holds the neck servo and both hip turn servos."), "trunk", "body", pull=(-0.707, 0, 0.707), order=21, may_touch=("trunk_top_back", "trunk_bottom")),
@@ -283,12 +283,12 @@ def leg(side: str) -> list[Item]:
 
 
 # ---------------------------------------------------------------- wires
-# The servos in a row, each plugged into the one before. The neck's row still needs a place to start:
-# the servo board has two sockets, and both are taken by the legs.
+# The servos in a row, each plugged into the one before. The first servo of each row gets its power and data
+# from wiring.py, and so does each ankle's second socket. The sockets named here are the ones that leaves free.
 ROWS = {
-    "right leg": ["servo_adapter.servo 1", *(f"right_{joint}_servo" for joint in ("hip_yaw", "hip_roll", "hip_pitch", "knee", "ankle"))],
-    "left leg": ["servo_adapter.servo 2", *(f"left_{joint}_servo" for joint in ("hip_yaw", "hip_roll", "hip_pitch", "knee", "ankle"))],
-    "neck": ["neck_pitch_servo.b", "head_pitch_servo", "head_yaw_servo", "head_roll_servo"],
+    "right leg": ["right_hip_yaw_servo.a", "right_hip_roll_servo", "right_hip_pitch_servo", "right_knee_servo", "right_ankle_servo.b"],
+    "left leg": ["left_hip_yaw_servo.b", "left_hip_roll_servo", "left_hip_pitch_servo", "left_knee_servo", "left_ankle_servo.a"],
+    "neck": ["neck_pitch_servo.a", "head_pitch_servo", "head_yaw_servo", "head_roll_servo"],
 }
 
 
@@ -318,10 +318,11 @@ def wires(items: list[Item]) -> list[Wire]:
             """Which of its two sockets each cable goes into. They do the same, so take the nearer way."""
             if not rest:
                 return 0, []
-            ways = []
+            ways, (two, _, only) = [], rest[0].partition(".")
             for into, onward in (("a", "b"), ("b", "a")):
-                far, others = shortest(rest[0], onward, rest[1:])
-                ways.append((far + np.linalg.norm(leave(known[one], start)[0] - leave(known[rest[0]], into)[0]), [(one, start, rest[0], into), *others]))
+                if only in ("", into):
+                    far, others = shortest(two, onward, rest[1:])
+                    ways.append((far + np.linalg.norm(leave(known[one], start)[0] - leave(known[two], into)[0]), [(one, start, two, into), *others]))
             return min(ways, key=lambda way: way[0])
 
         for one, start, two, end in shortest(first, start, names[1:])[1]:
@@ -361,15 +362,16 @@ STEPS = [
     Step("Neck cover", "Push it up over the neck from below. Later the body is in its way.", ("neck_yoke",), "", "head"),
     Step("Neck onto the body", "Screw the neck plates to the horns of the neck servo.", ("neck_pitch_*horn*", "head_pitch_servo_cable"), "2.5 mm hex key"),
     Step("Legs onto the hips", "Screw the hip brackets to the horns of the hip side servos, front and back.", ("*_hip_roll_*horn_screw_*", "*_hip_pitch_servo_cable"), "2.5 mm hex key"),
-    Step("Servo board and motion sensor", "The servo board goes on top of the rear deck and the motion sensor under it. The sensor must not wobble, or the robot has a wrong idea of which way is up.", ("servo_adapter", "motion_sensor", "*_hip_yaw_servo_cable"), "Small Phillips screwdriver"),
+    Step("Servo board and motion sensor", "The servo board goes on top of the rear deck and the motion sensor under it. The sensor must not wobble, or the robot has a wrong idea of which way is up.", ("servo_adapter", "motion_sensor"), "Small Phillips screwdriver"),
     Step("Charging jack and power switch", "Solder the jack's wires first. Push it through the cradle's back plate from the inside and tighten its nut outside. Slide the switch board into its groove.", ("battery_cradle", "charging_jack", "jack_washer", "jack_nut", "power_switch"), "Soldering iron, small wrench", "cradle"),
     Step("Battery cradle", "Hang it under the rear deck with four long screws from above.", ("cradle_screw_*", "body_wiring"), "2.5 mm hex key"),
+    Step("Connectors and power wires", "Solder and join the wires in the order of `uv run wiring.py`, which also says how long to cut each. Leave the fuse out until everything else is checked. No part here has a mount yet.", ("fuse_holder", "battery_plug_*", "*_connector_*", "data_connector", "*_data_resistor", "servo_capacitor", *(wire.id for wire in wiring.wires() if not wire.id.startswith("regulator_"))), "Soldering iron, wire stripper"),
     Step("Head floor", "It carries everything else in the head. How it is fastened isn't designed yet.", ("head_tray",)),
-    Step("Head electronics", "Computer, regulator, sound and antenna servos. Their places are only ideas so far.", ("computer", "regulator", "speaker", "speaker_amp", "*_microphone", "head_wiring", "spare_board", "ears_board", "microphone_ring", "*_antenna_servo", "*_antenna_arm", "*_antenna_horn")),
+    Step("Head electronics", "Computer, regulator, sound and antenna servos. Their places are only ideas so far.", ("computer", "regulator", "regulator_*", "speaker", "speaker_amp", "*_microphone", "head_wiring", "spare_board", "ears_board", "microphone_ring", "*_antenna_servo", "*_antenna_arm", "*_antenna_horn")),
     Step("Face", "Put the eyes, the camera and the distance sensors into the face plate, then the rings and the camera cover in front.", ("head_face", "*_eye", "camera", "depth_sensor", "depth_camera", "heat_plate", "bumper_sensor", "headlamp", "lens_*", "sensor_window")),
     Step("Close the head", "First the back, then the hood. The black corner caps cover the eyes' USB ports.", ("head_cowl", "head_hood", "head_pad_*")),
     Step("Antennas", "Push the rods into the hubs and the hubs onto the antenna servos.", ("*_antenna_hub", "*_antenna")),
-    Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the switch is off before you plug it in.", ("battery", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
+    Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the switch is off before you plug it in, and put the fuse in last.", ("battery", "fuse", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
     Step("Body covers", "The middle first, then both halves of the belly, the chest, the neck collar and the tail.", ("trunk_mid", "pan_front", "pan_rear", "trunk_front", "neck_collar", "trunk_tail", "battery_latch")),
     Step("Leg covers", "Thigh covers with their caps and rings, then the shin guards.", ("*_thigh_shell", "*_hip_ring", "*_hip_cap", "*_knee_cap", "*_shin_guard")),
 ]  # fmt: skip
@@ -459,7 +461,7 @@ def meet(items: list[Item]) -> list[Item]:
 
 def robot(head_layout: str = "today") -> Robot:
     """The whole robot, with today's head or the new one (see HEADS)."""
-    items = with_screws([*body(), *neck(), *head(head_layout), *leg("left"), *leg("right"), *servos()])
-    cables = wires(items)
+    items = with_screws(wiring.fit_into([*body(), *neck(), *head(head_layout), *leg("left"), *leg("right"), *servos()]))
+    cables = [*wires(items), *wiring.wires()]
     plan = steps([thing.id for thing in (*items, *cables)])
     return Robot(last_in_first_out(meet(items), plan), cables, plan, QUESTIONS)

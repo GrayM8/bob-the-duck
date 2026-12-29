@@ -17,10 +17,10 @@ def boxes(*blocks):
     return [Body("block", Pos(*middle) * Box(*size), "#888888") for size, middle in blocks]
 
 
-def room(size, middle):
+def room(size, middle, name="a plug"):
     from build123d import Box, Pos
 
-    return [Room("a plug", Pos(*middle) * Box(*size))]
+    return [Room(name, Pos(*middle) * Box(*size))]
 
 
 def part(*blocks, id="block", kind="printed", **more):
@@ -101,6 +101,19 @@ def test_a_port_facing_a_wall():
     (clash,) = look(a, Item("wall", cube(10), "trunk", "body", at=(20, 0, 0)))
     assert "usb" in clash.note
     assert not look(a, Item("wall", cube(10), "trunk", "body", at=(-20, 0, 0)))
+
+
+def test_what_belongs_in_a_room_is_not_in_the_way():
+    plug = cube(10, id="plug", rooms=partial(room, (20, 10, 10), (15, 0, 0), "other half on its way in"))
+    other = cube(10, id="other")
+    assert look(Item("plug", plug, "trunk", "body"), Item("other", other, "trunk", "body", at=(12, 0, 0)))
+    assert not look(Item("plug", plug, "trunk", "body", may_touch=("other",)), Item("other", other, "trunk", "body", at=(12, 0, 0)))
+
+
+def test_levers_only_need_room_until_the_next_part_goes_on():
+    lever = cube(10, id="lever", rooms=partial(room, (10, 10, 20), (0, 0, 15), "levers open"))
+    for order, bad in ((1, False), (3, True)):  # the lid comes off first, or last
+        assert bool(look(Item("lever", lever, "trunk", "body", order=2), Item("lid", cube(10, id="lid"), "trunk", "body", at=(0, 0, 12), order=order))) == bad
 
 
 def screw():

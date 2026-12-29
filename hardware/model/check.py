@@ -295,7 +295,9 @@ def rooms(solids: list[Solid]) -> list[Clash]:
         item = solid.item
         for room in shapes.build(item.part).rooms:
             space = Solid(f"{item.id} {room.name}", [room], item)
-            skip = gone(item, solids) if "screwdriver" in room.name else set()  # needed only while it is open
+            skip = gone(item, solids) if "screwdriver" in room.name or "levers" in room.name else set()  # needed only while it is open
+            if room.name.startswith(("other half", "wires")):  # what belongs in there
+                skip |= set(item.may_touch)
             for other, depth, where in in_the_way(space.whole, solids, {item.id} | skip):
                 found.append(Clash(item.id, other.id, -depth, tuple(where), f"In the room kept for: {room.name}."))
     return found
@@ -313,7 +315,7 @@ def ports(solids: list[Solid]) -> list[Clash]:
             size = next((size for name, size in PLUGS.items() if name in port.plug), None)
             if size:
                 start, out = way @ port.at + item.at, way @ port.out
-                for other, depth, where in in_the_way(rod(start + 0.5 * out, out, *size), solids, {item.id}):
+                for other, depth, where in in_the_way(rod(start + 0.5 * out, out, *size), solids, {item.id, *item.may_touch}):
                     found.append(Clash(item.id, other.id, -depth, tuple(where), f"In the way of the plug for {port.name}."))
     return found
 

@@ -1,10 +1,12 @@
 """The robot's lists make sense, and the exported files say the same."""
 
+import inspect
 import json
 import struct
 import subprocess
 import sys
 import tomllib
+from functools import partial
 
 import numpy as np
 import pytest
@@ -49,16 +51,33 @@ def test_every_part_is_explained(model):
 
 def test_parts_with_the_same_id_have_the_same_shape(model):
     """The exporter draws one shape for each part id."""
+
+    def recipe(make):
+        """The function that draws the part, and the values it was given."""
+        if isinstance(make, partial):
+            return recipe(make.func), make.args, tuple(make.keywords.items())
+        make = inspect.unwrap(make)
+        return make.__code__, tuple(repr(cell.cell_contents) for cell in make.__closure__ or ())
+
     made = {}
     for item in model.items:
-        shape = made.setdefault(item.part.id, item.part.bodies)
-        assert shape is item.part.bodies or getattr(shape, "args", None) == getattr(item.part.bodies, "args", 0), item.id
+        assert made.setdefault(item.part.id, recipe(item.part.bodies)) == recipe(item.part.bodies), item.id
 
 
 def test_every_shape_is_closed(model):
     for item in model.items:
         for body in shapes.build(item.part).bodies:
             assert body.closed and body.volume > 0, f"{item.id}: {body.name}"
+
+
+def test_no_servo_socket_is_used_twice(model):
+    """Half cables share a plug: plus, minus and data of one chain go into one socket."""
+    used = {}
+    for wire in model.wires:
+        for end in (wire.start, wire.end):
+            if "_servo." in end:
+                used.setdefault(end, set()).add(wire.id.rsplit("_", 1)[0] if wire.carries != "11.1 V, ground and servo data" else wire.id)
+    assert {end: ids for end, ids in used.items() if len(ids) > 1} == {}
 
 
 def test_wires_end_on_real_ports(model):
