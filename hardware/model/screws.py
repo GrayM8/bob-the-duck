@@ -12,6 +12,7 @@ from core import Item, turn_for, turned
 from parts import hardware, stand_ins
 
 HORN = hardware.screw("M3", 6, "button")  # nine of these come with each servo
+SHORT = hardware.screw("M3", 5, "button")  # for thin plates: a 6 mm screw goes through the free horn and scrapes the servo
 CASE = hardware.servo_case_screw(6)  # eight of these too
 
 
@@ -86,7 +87,8 @@ def servo_screws(items: dict[str, Item]) -> list[Item]:
         way, servo = turned(items[horn].turn), horn.replace("_free_horn", "_servo").replace("_horn", "_servo")
         for n, hole in enumerate(items[horn].part.holes[:4], 1):
             out = way @ hole.out
-            found.append(screw(f"{horn}_screw_{n}", HORN, items[plate], way @ hole.at + items[horn].at + seat * out, out, (horn, servo)))
+            bolt = SHORT if horn.startswith(("neck", "head")) else HORN  # the neck's plates are thin, and one kind is easier than two
+            found.append(screw(f"{horn}_screw_{n}", bolt, items[plate], way @ hole.at + items[horn].at + seat * out, out, (horn, servo)))
             found[-1] = replace(found[-1], held_by=(horn,))
     for servo, seats in cases().items():
         way, n = turned(items[servo].turn), 0

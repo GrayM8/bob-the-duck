@@ -127,6 +127,7 @@ class Item:
     held_by: tuple[str, ...] = ()  # ids of the screws, clips or parts that hold it
     may_touch: tuple[str, ...] = ()  # ids it is meant to touch
     decided: bool = True  # False while its place is only an idea
+    after: tuple[str, ...] = ()  # parts of other areas that have to come off before it
 
 
 @dataclass(frozen=True)

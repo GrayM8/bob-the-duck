@@ -12,9 +12,9 @@ import numpy as np
 import wiring
 from check import bend
 from core import Item, Question, Robot, Step, Wire, turn_for, turned
-from parts import hardware, motion, power, stand_ins
+from parts import adapted, hardware, motion, power, stand_ins
 from parts import head as head_parts
-from parts.printed import next_version, ours, stock
+from parts.printed import next_version, only_new, ours, stock
 from parts.stand_ins import box
 from screws import tidy, with_screws
 
@@ -181,12 +181,29 @@ HEADS = {"today": today, "new": new_head}
 
 
 # ---------------------------------------------------------------- neck
-def neck() -> list[Item]:
+def neck_cover() -> list[Item]:
+    """The next version: two halves that go on from the sides when everything under them is in, each with one screw."""
+    x, z = 1, 107  # NECK_SCREW in design.py
+    items = []
+    for side, s, face in (("left", 1, 23.15), ("right", -1, -21.75)):
+        half, plate, bolt, pocket = f"neck_yoke_{side}", f"neck_{side}_plate", f"neck_cover_screw_{side}", f"neck_cover_insert_{side}"
+        way = turn_for(FRONT, (0, 0, -s))  # out of the plate
+        items += [
+            Item(half, only_new(half, f"{side.capitalize()} half of the neck cover", "Hides the neck's servos and closes the gap in the body at every angle.", 15.0), "neck_lower", "neck", pull=out(side), order=2,
+                 held_by=(bolt,), may_touch=("neck_yoke_left", "neck_yoke_right", plate, pocket), after=("neck_collar", "trunk_tail", "battery_latch", "trunk_front", "pan_front", "pan_rear", "trunk_mid")),
+            Item(bolt, hardware.screw("M3", 10, "button"), "neck_lower", "neck", (x, s * 26.6, z), way, out(side), 1, may_touch=(half, plate, pocket)),
+            Item(pocket, hardware.insert("M3"), "neck_lower", "neck", (x, face, z), way, out(side), 9, held_by=(plate,), may_touch=(half, plate, bolt)),
+        ]  # fmt: skip
+    return items
+
+
+def neck(shell: str = "today") -> list[Item]:
     at = (-19, 0.1, 64.89)
+    yoke = Item("neck_yoke", ours("neck_yoke", "Neck cover", "Hides the neck's servo and closes the gap in the body at every angle."), "neck_lower", "neck", pull=DOWN, order=2)
     return [
-        Item("neck_yoke", ours("neck_yoke", "Neck cover", "Hides the neck's servo and closes the gap in the body at every angle."), "neck_lower", "neck", pull=DOWN, order=2),
-        Item("neck_left_plate", stock("neck_left_plate", "neck_left_sheet", "Left neck plate", "One of two arms that carry the head from the body.", 6.0), "neck_lower", "neck", at, pull=LEFT, order=10),
-        Item("neck_right_plate", stock("neck_right_plate", "neck_right_sheet", "Right neck plate", "One of two arms that carry the head from the body.", 5.6), "neck_lower", "neck", at, pull=RIGHT, order=10),
+        *([yoke] if shell == "today" else neck_cover()),
+        Item("neck_left_plate", adapted.neck_plate("left"), "neck_lower", "neck", pull=LEFT, order=10),
+        Item("neck_right_plate", adapted.neck_plate("right"), "neck_lower", "neck", pull=RIGHT, order=10),
         Item("neck_head_link", stock("neck_head_link", "head_pitch_to_yaw", "Nod and turn link", "Joins the servo that nods the head to the one that turns it.", 12.5), "neck_upper", "neck", at, pull=UP, order=8),
         Item("head_neck_link", stock("head_neck_link", "head_yaw_to_roll", "Turn and tilt link", "Joins the servo that turns the head to the one that tilts it.", 18.9), "neck_yaw", "neck", (-19, 0.1, 64.79), pull=UP, order=6, may_touch=("head_bearing",)),
     ]
@@ -361,6 +378,7 @@ STEPS = [
     Step("Head nod servo and neck plates", "Put both horns on the nod servo, screw them into the link, then screw the two neck plates to the servo.", ("head_pitch_servo", "head_pitch_servo_screw_*", "head_pitch_*horn*", "head_yaw_servo_cable", "neck_left_plate", "neck_right_plate"), "2.5 mm hex key", "head"),
     Step("Neck cover", "Push it up over the neck from below. Later the body is in its way.", ("neck_yoke",), "", "head"),
     Step("Neck onto the body", "Screw the neck plates to the horns of the neck servo.", ("neck_pitch_*horn*", "head_pitch_servo_cable"), "2.5 mm hex key"),
+    Step("Neck cover, two halves", "Plug in the neck's cables first. Bring the halves together from the left and the right, so the tongues of the left one slide under the right one, and put in one screw on each side.", ("neck_yoke_*", "neck_cover_screw_*"), "2 mm hex key"),
     Step("Legs onto the hips", "Screw the hip brackets to the horns of the hip side servos, front and back.", ("*_hip_roll_*horn_screw_*", "*_hip_pitch_servo_cable"), "2.5 mm hex key"),
     Step("Servo board and motion sensor", "The servo board goes on top of the rear deck and the motion sensor under it. The sensor must not wobble, or the robot has a wrong idea of which way is up.", ("servo_adapter", "motion_sensor"), "Small Phillips screwdriver"),
     Step("Charging jack and power switch", "Solder the jack's wires first. Push it through the cradle's back plate from the inside and tighten its nut outside. Slide the switch board into its groove.", ("battery_cradle", "charging_jack", "jack_washer", "jack_nut", "power_switch"), "Soldering iron, small wrench", "cradle"),
@@ -383,7 +401,8 @@ def steps(ids: list[str]) -> list[Step]:
     for step in STEPS:
         adds = tuple(id for id in left if any(fnmatchcase(id, name) for name in step.adds))
         left = [id for id in left if id not in adds]
-        filled.append(replace(step, adds=adds))
+        if adds or not step.adds:  # leave out steps for parts this version doesn't have
+            filled.append(replace(step, adds=adds))
     assert not left, f"No step adds {', '.join(left)}"
     return filled
 
@@ -464,7 +483,7 @@ SHELLS = ("today", "new")  # new: the next version of body, thigh covers and nec
 
 def robot(head_layout: str = "today", shell: str = "today") -> Robot:
     """The whole robot, with today's head or the new one (see HEADS), and today's shell or the next one."""
-    items = [*body(), *neck(), *head(head_layout), *leg("left"), *leg("right"), *servos()]
+    items = [*body(), *neck(shell), *head(head_layout), *leg("left"), *leg("right"), *servos()]
     if shell == "new":
         items = [replace(item, part=next_version(item.part)) for item in items]
     items = with_screws(wiring.fit_into(items))

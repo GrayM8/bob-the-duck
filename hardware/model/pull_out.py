@@ -25,7 +25,7 @@ FAR = 20  # mm
 def gone_before(item: Item, items: list[Item]) -> set[str]:
     """What is already off when it is this part's turn, and what comes off together with it."""
     off = {other.id for other in items if other.area == item.area and other.order < item.order}
-    off |= set(item.held_by)
+    off |= set(item.held_by) | set(item.after)
     if item.part.layer != "shell":
         off |= {other.id for other in items if other.area != item.area or other.part.layer == "shell"}
     rides = {item.id}  # parts held by this one stay on it

@@ -110,9 +110,14 @@ def ours(id: str, name: str, purpose: str) -> Part:
     )
 
 
+def only_new(id: str, name: str, purpose: str, grams: float) -> Part:
+    """A part that only the next version of the body has."""
+    return replace(ours("neck_yoke", name, purpose), id=f"{id}_new", bodies=partial(_ours, id, True), grams=grams)
+
+
 def next_version(part: Part) -> Part:
     """The same part as the next version of the body has it (design.py --new), or the part itself if nothing changes."""
-    if part.id in MODS or getattr(part.bodies, "func", None) is not _ours or _drawn_by(part.id) not in ("trunk", "neck", "left_leg", "right_leg"):
+    if part.id in MODS or part.id.endswith("_new") or getattr(part.bodies, "func", None) is not _ours or _drawn_by(part.id) not in ("trunk", "neck", "left_leg", "right_leg"):
         return part
     return replace(part, id=f"{part.id}_new", bodies=partial(_ours, part.id, True))
 

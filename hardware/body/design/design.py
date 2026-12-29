@@ -243,7 +243,7 @@ def trunk(new=False):
     front_x, arch_x, lean, flat = (25.5, 7, 24, 35.5) if new else (22, 4, 17.5, 39)   # front edge of the hip opening, front end of its flat top, how far the rear belly leans in, half the width of its flat floor
     KEEL = Hull(**BODY, extra=TAPER + [((-1 / 16, s, -math.tan(math.radians(lean))), (XT, s * 52.3, 4.6)) for s in (1, -1)])   # the rear pan leans in below its top edge, for the same reason
     HIP = Region("side", [(XT, -90), (XT, 14), (-44, 32), (arch_x, 32), (front_x, 32 + arch_x - front_x), (front_x, -90)], -90, 90)
-    NECK = Region("top", cut45(-42, 45, -31, 31, 9), 80, 140); up = box(-300, 300, -300, 300, 6, 300)
+    NECK = Region("top", cut45(-42, 45, -31, 31, 6.5 if new else 9), 80, 140); up = box(-300, 300, -300, 300, 6, 300)   # new: more room at the corners for the neck cover
     skin = (TRUNK.layer(-2.4, 0) & up) - NECK(0) - HIP(4.4)
     front, tail = skin & box(XF, 300, -300, 300, -300, 300), skin & box(-300, XT, -300, 300, -300, 300)
     # the tail slides back 5 mm to clear the lip, then lifts off over the switch and the charging jack, which stay on the cradle
@@ -308,7 +308,9 @@ def power():
     f = back + 3.05; put("charging_jack", "trunk", fuse(disc("front", JACK, 3.97, f - 5.7, f + 1), disc("front", JACK, 5.5, f, f + 2.7), disc("front", JACK, 4.2, f, f + 7.8), disc("front", JACK, 4, f, f + 15.2), disc("front", JACK, 5.8, back - 2.45, back - .05)) - disc("front", JACK, 2.85, f - 6, f + 3.3) + disc("front", JACK, 1, f - 3.9, f + 4), BLACK)   # Same Sky PJ-005A: goes in from inside, washer and nut outside
     put("switch_board", "trunk", fuse(SWITCH * box(-10.16, 10.16, 0, 22.86, -1.57, 0), SWITCH * box(-7, 7.1, 9, 17.5, -.1, 2.4), SWITCH * box(-3.85, 3.85, .6, 4.2, -.1, 1.4), SWITCH * box(.1, 1.4, -.9, 1, .1, 1.2)), "#1f5a34")
 
+NECK_SCREW = 1, 107   # side view: where a screw holds each half of the neck cover to its neck plate
 def neck(new=False):
+    if new: return neck_halves()
     arc = Pos(1, 0, 90) * Rot(90, 0, 0) * (Cylinder(39.5, 55) - Cylinder(37.3, 60))   # shutter: a drum round the neck pivot closes the slot at every angle
     arc = arc & prism("side", [(1, 90)] + [(1 + 90 * math.sin(a), 90 + 90 * math.cos(a)) for a in np.linspace(math.radians(-58), math.radians(73), 7)], -40, 40)
     P = [(-20, 109), (22, 109), (15, 141), (15, 156), (-13, 156), (-13, 141)]
@@ -321,6 +323,35 @@ def neck(new=False):
         for p in around((1, 156), 8.2, 6): body = body - disc("side", p, 1.3, *sorted((s * 29.4, s * 40)))
     for z in (126, 132): body = body - prism("side", rectp(-60, 60, z, z + 2.2), -21, 21).intersect(fuse(box(-40, -18, -30, 30, 90, 150), box(20, 40, -30, 30, 90, 150)))
     put("neck_yoke", "neck_lower", body, DARK)
+
+def neck_halves():
+    """The neck cover in a left and a right half that meet on a fine line down the middle. They go on last, over the plugs and
+    the horns' screws. Each prints lying on its cheek, without supports."""
+    at, seam, c = (1, 0, 90), .15, 2   # neck pivot, half the gap between the halves, the bevel round the cheeks
+    fan = lambda x, z, a0, a1: prism("side", [(x, z)] + [(x + 90 * math.sin(a), 90 + 90 * math.cos(a)) for a in np.linspace(math.radians(a0), math.radians(a1), 7)], -40, 40)
+    drum = lambda r0, r1, y0, y1: ring("side", at, [(r0, y0), (r1, y0), (r1, y1), (r0, y1)])
+    shutter = drum(37.3, 39.5, -26, 26) & fan(1, 90, -58, 73)
+    cheek = ring("side", at, [(0, 24), (39.5, 24), (39.5, 28.4 - c), (39.5 - c, 28.4), (0, 28.4)]) & fan(1, 92, -58, 73)
+    P = [(-20, 109), (22, 109), (15, 141), (15, 156), (-13, 156), (-13, 141)]
+    blade = fuse(slab("side", P, 24, 28.4, 1), slab("side", around((1, 156), 15.13, 48), 24, 28.4, 1))
+    band = prism("side", [(-20, 122), (22, 122), (19.5, 137), (-17.5, 137)], -25, 25) - prism("side", [(-18, 100), (20, 100), (17.2, 140), (-15.2, 140)], -23.8, 23.8)
+    shutter = shutter - box(-15, 17, -23.8, 23.8, 100, 140)
+    for s, side in ((1, "left"), (-1, "right")):
+        m = (lambda q: q) if s > 0 else mirror_y; plate = 23.15 if s > 0 else 21.75   # how far out this side's neck plate reaches
+        half = fuse(shutter, band) & box(-60, 60, seam, 60, 0, 200)
+        half = fuse(half, cheek, blade)
+        x, z = NECK_SCREW; half = fuse(half, disc("side", (x, z), 4.5, plate + .1, 25), prism("side", rectp(-11, 13, 129, 135), plate + .1, 25),   # rests on the plate at the screw and at the top
+                    *[prism("side", [(x0, 105), (x0 + 2 * k, 105), (x0 + 3.7 * k, 117), (x0 + 1.7 * k, 117)], plate - 2, 25) for x0, k in ((14.8, 1), (-12.8, -1))])   # and grips its two edges, so one screw is enough
+        half = half - disc("side", (x, z), 1.7, 20, 30) - disc("side", (x, z), 3.05, 26.6, 30)
+        for z0 in (126, 132): half = half - prism("side", rectp(-60, 60, z0, z0 + 2.2), 3.5, 21).intersect(fuse(box(-40, -18, -30, 30, 90, 150), box(20, 40, -30, 30, 90, 150)))   # the vents leave a rib beside the seam
+        for x0, x1 in ((-60, 1), (1, 60)):   # a fine line where the halves meet
+            half = half - (fuse(drum(38.9, 41, -1, .75) & fan(1, 90, -58, 73), prism("side", [(-21, 122), (23, 122), (20.5, 138), (-18.5, 138)], -1, .75) - prism("side", [(-19.35, 118), (21.35, 118), (18.75, 140), (-16.75, 140)], -2, 2)) & box(x0, x1, -5, 5, 0, 200))
+        half = half - (ring("side", (1, 0, 156), [(11.4, 27.8), (12.6, 27.8), (12.6, 30), (11.4, 30)]))   # the hub, drawn with a line
+        for p in around((1, 156), 8.2, 6): half = half - disc("side", p, 1.3, 27.6, 30)
+        if s < 0: half = half - box(-9.6, 11.6, 23, 26.8, 139.3, 144.6)   # the nod servo's two plugs
+        else: half = fuse(half, *[(drum(35.3, 37.4, -4, 5) & fan(1, 90, a, a + 14)) - drum(36, 38, -5, seam) for a in (30, -44)],
+                         *[fuse(prism("side", [(x - k * 1.1, 126.5), (x, 126.5), (x - k * .28, 130.5), (x - k * 1.38, 130.5)], -4, 5), prism("side", [(x - k, 126.5), (x + k * .6, 126.5), (x + k * .32, 130.5), (x - k * 1.28, 130.5)], seam, 5)) for x, k in ((17.93, 1), (-15.93, -1))])   # tongues that slide under the other half
+        put(f"neck_yoke_{side}", "neck_lower", m(half), DARK)
 
 def leg(side, new=False):
     s, L = (1, "left") if side > 0 else (-1, "right"); m = (lambda q: q) if s > 0 else mirror_y
