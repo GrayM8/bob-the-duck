@@ -21,28 +21,25 @@ It prints a margin for each case, the weakest spot, how far the part bends and t
 
 ## The short answer
 - **Shell: ASA. Frame: nylon with carbon fiber (PA612-CF15). Soles: TPU 95A.** Not PLA: it is almost gone at 60 °C, and the servos get that hot.
-- **Ordinary walking decides, not falls.** The leg plates are bent hard at every step, 7,200 times an hour, and ASA tires. A shin plate of 4.4 mm ASA has a third of the margin it needs. 6 mm of carbon nylon passes every case.
+- **For the leg plates, ordinary walking decides, not falls.** They are bent hard at every step, 7,200 times an hour, and ASA tires. A 6 mm shin plate in ASA has less than half of what it needs. In carbon nylon it passes every case.
+- **For the trunk, falls decide.** Its plain blocks pass in carbon nylon with the sizes below, but not in ASA.
 
-### First version, 29 December: what is still open
-| Open | Until then |
-|---|---|
-| Recorded with the old head and full servo force. Being redone with the new head (732 g) and 60% force for getting up | The new head weighs about 1.5 times the old one: add 50% to the neck and head loads and 15% to the legs. Take the getting-up loads as they are: too high, so safe |
-| `trunk_top_front`, `trunk_top_back`, the ranking of today's parts, ribs, and how thick the head's push-off spot must be | Use the stress table below |
+**Still open on 29 December:** the ranking of today's stock parts, `trunk_top_front` with thicker neck walls, and a better `trunk_top_back`. Use the stress table below until then.
 
 ## Loads
-986 simulated runs: 52 walks in all directions, 200 shoves, 600 falls with 554 get-ups, 120 drops. Force in N, then bending and twisting together in N·m, at the drive horn. The ordinary step is the middle of all walks, the rest are the 99% values. `loads.json` has the worst moments in full.
+766 simulated runs with the new head (732 g) and 60% servo force for getting up: 52 walks in all directions, 200 shoves, 400 falls with 389 get-ups, 100 drops. Force in N, then bending and twisting together in N·m, at the drive horn. The ordinary step is the middle of all walks, the rest are the 99% values. `loads.json` has the worst moments in full.
 
 | Joint | Ordinary step | Hardest of walking and shoves | Getting up | Falling | Dropped 10 cm | Dropped 20 cm |
 |---|---|---|---|---|---|---|
-| Hip yaw | 88, 2.5 | 102, 3.6 | 180, 8.5 | 398, 12.2 | 265, 7.4 | 360, 9.1 |
-| Hip roll | 91, 4.7 | 106, 5.8 | 186, 6.5 | 413, 11.0 | 274, 10.3 | 372, 13.8 |
-| Hip pitch | 94, 4.1 | 107, 5.5 | 196, 7.8 | 423, 17.9 | 278, 18.0 | 379, 25.3 |
-| Knee | 104, 4.6 | 131, 6.5 | 106, 5.9 | 241, 9.1 | 283, 14.3 | 422, 21.0 |
-| Ankle | 123, 4.0 | 201, 5.3 | 173, 5.6 | 313, 6.7 | 320, 9.7 | 599, 13.2 |
-| Neck pitch | 42, 3.5 | 48, 4.2 | 93, 5.6 | 182, 12.2 | 160, 8.8 | 233, 11.2 |
-| Head pitch | 37, 2.1 | 43, 2.5 | 108, 5.7 | 209, 6.8 | 140, 5.2 | 203, 7.1 |
-| Head yaw | 36, 1.0 | 42, 1.4 | 113, 8.2 | 226, 11.3 | 136, 4.3 | 197, 8.6 |
-| Head roll | 31, 1.1 | 36, 1.6 | 164, 6.5 | 358, 13.7 | 134, 5.0 | 290, 10.7 |
+| Hip yaw | 87, 2.6 | 114, 3.9 | 122, 5.1 | 392, 12.2 | 302, 7.3 | 390, 8.6 |
+| Hip roll | 90, 4.7 | 118, 6.2 | 128, 4.7 | 406, 10.4 | 311, 10.9 | 401, 14.6 |
+| Hip pitch | 93, 3.9 | 120, 5.9 | 137, 5.0 | 413, 17.7 | 319, 19.3 | 404, 26.8 |
+| Knee | 104, 4.7 | 143, 6.8 | 101, 5.5 | 226, 9.2 | 319, 15.9 | 426, 22.3 |
+| Ankle | 130, 3.8 | 203, 5.8 | 141, 4.3 | 321, 7.0 | 391, 10.0 | 508, 13.4 |
+| Neck pitch | 46, 3.7 | 56, 4.8 | 141, 8.9 | 202, 11.8 | 177, 9.8 | 274, 13.1 |
+| Head pitch | 42, 2.3 | 51, 2.9 | 148, 4.5 | 254, 7.6 | 160, 6.1 | 249, 8.4 |
+| Head yaw | 41, 1.0 | 50, 1.7 | 158, 9.4 | 271, 12.5 | 157, 8.5 | 244, 8.7 |
+| Head roll | 37, 1.4 | 45, 2.4 | 300, 8.3 | 381, 14.0 | 237, 9.4 | 330, 12.0 |
 
 - A blocked servo pushes with at most 3.09 N·m on a full battery (30 kg·cm at 12 V on its datasheet). A hard landing twists a joint several times harder than that, because the motor's spinning rotor is geared 345 to 1. Past some point the servo's gears give first. Nobody publishes where.
 - Peaks in the joints last 10 to 40 ms, on the shell 2 to 4 ms.
@@ -52,12 +49,12 @@ It prints a margin for each case, the weakest spot, how far the part bends and t
 
 | Part | Getting up | Falling |
 |---|---|---|
-| `head_hood` | 143 / 633 / 808, in 90% of get-ups | 485 / 1,380 / 1,520 |
-| Black corner pads | 171 / 608 / 617 | 291 / 1,090 / 1,320 |
-| Antenna hubs | 33 / 460 / 540 | 568 / 1,170 / 1,280 |
-| `trunk_tail` | 25 / 157 / 162 | 496 / 986 / 1,050 |
-| `head_cowl` | 197 / 323 / 338 | 227 / 778 / 815 |
-| Thigh shells | 86 / 163 / 166 | 243 / 542 / 704 |
+| `head_hood` | 170 / 852 / 935, in 91% of get-ups | 509 / 1,550 / 2,010 |
+| Black corner pads | 138 / 515 / 533 | 287 / 1,210 / 1,220 |
+| Antenna hubs | 54 / 162 / 165 | 679 / 1,410 / 1,760 |
+| `trunk_tail` | 29 / 139 / 172 | 556 / 989 / 1,040 |
+| `head_cowl` | 168 / 266 / 325 | 275 / 697 / 761 |
+| Thigh shells | 41 / 130 / 138 | 225 / 486 / 506 |
 
 ### How sure
 The loads depend on how much things give, and that is partly assumed. The same falls and walks again with other guesses, compared with the table:
@@ -112,21 +109,40 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 | Hardest of walking, getting up | 12 | 6.6 | 25 | 12 |
 | Falls, 10 cm drop, blocked servo | 16 | 8.8 | 33 | 16 |
 
-**What the plainest blocks need,** from `strength.py`:
+**What the plainest blocks need,** from `strength.py`. The number is the worst margin divided by what that case needs: 1.0 is just enough.
 
-| Part | In ASA | In PA612-CF15 |
+| Part | Shape | ASA | PA612-CF15 |
+|---|---|---|---|
+| `left_shin_plate`, 26 wide | 6 mm flat | 0.44 | **1.0** |
+| | **8 mm flat**, screw heads sunk so the grip stays 3.5 | 0.48 | **1.3** |
+| `right_shin_plate`, 26 wide | **4.4 mm flat** | 0.63 | **1.3** |
+| | 6 mm flat | 0.87 | 1.8 |
+| `trunk_bottom` | Bearing rings 20.4 in radius with a 6 mm floor under the bearing, rim at z -15.4, square notch | 0.53 | 0.69 |
+| | **The same with an 8 mm floor, rim at z -14.4, sloping ends on the notch and a hollow column with 4 mm walls** | 0.75 | **1.25** |
+| `bearing_mount` | **4 mm of wall round the bearing, 9 mm deep** | **2.2** | 4.6 |
+| `trunk_top_front` | The plain block of `test_check_frame.py`. Its weak spot is the thin wall beside the neck servo, about 2.5 mm at the case screws | 0.54 | 0.95 |
+| `trunk_top_back` | The plain block, screws where FRAME.md has them: **far too weak.** The battery hangs on a 4 mm tab and pulls with up to 270 N in a fall | 0.08 | 0.14 |
+
+**Shell panels** in ASA at 40 °C, 60 x 60 mm, pushed on a 10 mm spot:
+
+| Panel | Breaks at | Weight |
 |---|---|---|
-| `left_shin_plate`, 26 wide | Can't pass: 4.4 mm reaches 0.35 of what it needs, 6 mm 0.41, and 12 mm ribs on its edges don't help, because the horn's four screws are the weak spot | **6 mm flat, passes everything** |
-| `right_shin_plate`, 26 wide | 4.4 mm reaches 0.71 of what it needs. About 6 to 7 mm, not checked yet | **4.4 mm** (scaled from ASA, not run) |
-| `trunk_bottom` | Reaches 0.48 with the sizes on the right | Bearing rings with 4 mm of wall and a 6 mm floor under the bearing, column walls 4 mm. About 1.0 of what it needs (scaled from ASA, not run), so go up from there. Slope the ends of the notch in the rim: that is the weak spot |
-| `bearing_mount` | **4 mm of wall round the bearing, 9 mm deep, passes everything** | |
+| 2 mm | 170 N | 7.7 g |
+| 3 mm | 350 N | 11.6 g |
+| 4 mm | 600 N | 15.4 g |
+| 5 mm | 890 N | 19.3 g |
+| 2.4 mm with ribs 2.4 x 8 every 15 mm | 860 N | 16.2 g |
+| 3 mm with ribs 2.4 x 8 every 15 mm | 1,000 N | 18.5 g |
+| 3 mm with ribs 2.4 x 8 every 10 mm | 1,270 N | 22.6 g |
 
 **Rules**
 - **Layers:** lay every part so the bending runs along the layers. An L printed standing up holds half as much.
 - **Inside corners:** 2 mm radius on a 3 mm wall holds 15% more than a sharp corner, 4 mm 21%. Use 2 or more everywhere, 3 to 4 at the root of arms.
-- **Width beats thickness.** A plate bent in its own plane, as the shin plates are at every step, gains with the square of its width.
-- **Hollow is fine:** `trunk_bottom` with 4 mm walls is as strong as solid, because its bearing rings fail first.
-- **The head's push-off spot:** put 5 to 6 mm of TPU 95A at 40% infill over it. Four times softer means 40% less push.
+- **Ribs beat thickness on panels:** at the same weight, ribs hold 40% more than a flat 4 mm. On the shin plate they don't help, because the horn's four screws are its weak spot.
+- **Width beats thickness** in plates bent in their own plane, as the shin plates are: strength grows with the square of the width.
+- **Hollow is fine:** `trunk_bottom` with 4 mm walls is as strong as solid. Its bearing rings fail first.
+- **Hang loads beside or under their screws, never above:** put `trunk_top_back`'s lower screws at the height of the shelf.
+- **The head's push-off spot** gets up to 850 N when getting up and 1,550 N in a fall. Put 5 to 6 mm of TPU 95A at 40% infill over it (about 40% less push), and 3 mm of ASA with ribs every 10 mm behind it.
 
 ## Screws
 Holes, bosses and gaps are in [`design_rules.py`](design_rules.py). What they hold:
@@ -136,7 +152,7 @@ Holes, bosses and gaps are in [`design_rules.py`](design_rules.py). What they ho
 | M3 x 5.7 insert, 1.6 mm of wall round it | [1,775 N in PLA](https://www.cnckitchen.com/blog/threaded-inserts-for-3d-prints-cheap-vs-expensive), [1,167 N in PETG](https://www.cnckitchen.com/blog/helicoils-threaded-insets-and-embedded-nuts-in-3d-prints-strength-amp-strength-assessment). No test found for ASA or carbon nylon | 500 N |
 | The same in a boss that stands up on the printer | It splits between layers at [55 to 70%](https://link.springer.com/article/10.1007/s40194-023-01610-7) of that | 300 N |
 
-Largest pulls so far, in a fall: `trunk_bottom`'s four screws 240 to 350 N and 185 N sideways each, `bearing_mount`'s two 110 N and 155 N. The left knee's horn screws take up to 620 N sideways each in a 20 cm drop.
+Largest pulls, in falls: `trunk_bottom`'s four screws up to 320 N and 180 N sideways each, `bearing_mount`'s two up to 100 N and 130 N. The left knee's horn screws take up to 630 N sideways each in a 20 cm drop, the two into the leg spacer 570 N.
 
 ## Today's parts, weakest first
 | Part | Reaches, in ASA | In PA612-CF15 | Weakest in |

@@ -27,6 +27,8 @@ from sim import JOINTS, LIMITS, STAND, TICK
 
 WORKERS = 9
 RECORD = 4e-4  # s between the moments that are written down
+HEAD = 732, (22, -3, 206)  # g, and its middle in mm: the new head, with everything in and on it
+GETUP_FORCE = 0.6  # share of the servos' force it may use while getting up, to spare the battery
 STALL_12V6 = 2.94 * 12.6 / 12  # N·m, 30 kg·cm at 12 V on the datasheet, on a full battery
 GRAVITY = 9.81
 
@@ -57,8 +59,27 @@ SPRINGS = {"sole": 1.5e5, "shell": 3.0e5}
 PHYSICAL = Setup("physical", dt=2e-4, spring=SPRINGS, flex=100.0, tilt=300.0)
 
 
+def the_robot() -> dict:
+    """Our robot with the head's weight and middle as in HEAD, whatever our_robot.toml has in it so far."""
+    robot = sim.our_robot()
+    model = sim.build_model(robot)
+    data = mujoco.MjData(model)
+    data.qpos[:] = 0
+    data.qpos[3] = 1
+    mujoco.mj_forward(model, data)
+    head = model.body("head_assembly").id
+    parts = [b for b in range(model.nbody) if head in (b, up := model.body_parentid[b], model.body_parentid[up])]
+    grams = model.body_mass[parts] * 1000
+    at = ((data.xipos[parts] - data.body("base").xpos) * 1000 * grams[:, None]).sum(0)
+    more = HEAD[0] - grams.sum()
+    place = (np.array(HEAD[1]) * HEAD[0] - at) / more
+    robot["part"].append(dict(name="more in the head", on="head", grams=more, size=[10, 10, 10], at=place.tolist()))
+    return robot
+
+
 def make(setup: Setup) -> sim.Bob:
     """Our robot with these contact settings."""
+    robot = the_robot()
     plain = sim.robot_spec
 
     def flexible(robot=None):
@@ -84,7 +105,7 @@ def make(setup: Setup) -> sim.Bob:
 
     sim.robot_spec = flexible if setup.flex else plain
     try:
-        model = sim.build_model(sim.our_robot())
+        model = sim.build_model(robot)
     finally:
         sim.robot_spec = plain
     floor = model.geom("floor").id
@@ -113,6 +134,7 @@ class Recorder:
         self.steps = round(TICK / setup.dt)
         self.every = max(1, round(RECORD / setup.dt))  # write down every so many steps
         self.force = np.zeros(6)
+        self.full = m.actuator_forcerange.copy()
 
         # the zero pose, in mm from the base point
         q = d.qpos.copy()
@@ -150,7 +172,7 @@ class Recorder:
         self.clear()
 
     def clear(self):
-        self.rows, self.phase = [], []
+        self.rows, self.phase, self.limp = [], [], False
 
     def push_back(self):
         """Spring contact with the floor: normal force k·x·(1 + c·v), and friction."""
@@ -225,6 +247,8 @@ class Recorder:
 
     def tick(self, record=True):
         self.robot.think()
+        share = 0 if self.limp else GETUP_FORCE if self.robot.doing == "getting up" else 1
+        self.m.actuator_forcerange[:] = self.full * share
         for i in range(self.steps):
             self.step(record and i % self.every == 0)
 
@@ -344,7 +368,7 @@ def fall(r: Recorder, command, wait, shove, limp=False):
             r.robot.drive(*command)
         r.tick(record=False)
     if limp:  # the power goes: no torque, only the friction and rotors of the servos
-        r.m.actuator_forcerange[:] = 0
+        r.limp = True
     r.robot.shove(*shove)
     after = 0
     for i in range(int((1.5 if limp else 9.0) / TICK)):
@@ -415,7 +439,6 @@ def run(job):
         _recorder.clear()
         _recorder[key] = Recorder(setup)
     r = _recorder[key]
-    ranges = r.m.actuator_forcerange.copy()
     try:
         h = (walk if kind in STEADY else globals()[kind])(r, **args)
         out = reduce(h, kind)
@@ -423,7 +446,6 @@ def run(job):
         out["stayed up"] = not r.robot.down
     except Exception as error:  # one bad run must not lose the rest
         out = {"ok": False, "error": repr(error)}
-    r.m.actuator_forcerange[:] = ranges
     out.update(kind=kind, args=args, setup=setup.name, limp=bool(limp))
     return out
 
@@ -681,7 +703,7 @@ if __name__ == "__main__":
     what, out = sys.argv[1], Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
     if what == "record":
-        pickle.dump(simulate(PHYSICAL, falls=600, shoves=200, drops=60), open(out / "runs.pkl", "wb"))
+        pickle.dump(simulate(PHYSICAL, falls=400, shoves=200, drops=50), open(out / "runs.pkl", "wb"))
     elif what == "settings":
         settings(out)
     elif what == "write":

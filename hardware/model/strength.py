@@ -390,8 +390,8 @@ class Part:
             H = []; on = None
             for w in case["loads"]: h = self.hold(w, on); on = h["on"]; H.append(h)
             F = np.array([h["f"] for h in H]); a, c = self.use(F, case.get("left", 1.0)); both = np.maximum(a, c); i, p = np.unravel_index(both.argmax(), both.shape); r = dict(
-                margin_along=float(1 / a.max()), margin_across=float(1 / c.max()), load=int(i), at=self.P[p].round(1).tolist(), at_screw=bool(at_screw[p]),
-                margin_elsewhere=float(1 / both[:, ~at_screw].max()), at_elsewhere=self.P[~at_screw][both[:, ~at_screw].max(0).argmax()].round(1).tolist(),
+                margin_along=float(1 / max(a.max(), 1e-3)), margin_across=float(1 / max(c.max(), 1e-3)), load=int(i), at=self.P[p].round(1).tolist(), at_screw=bool(at_screw[p]),
+                margin_elsewhere=float(1 / max(both[:, ~at_screw].max(), 1e-3)), at_elsewhere=self.P[~at_screw][both[:, ~at_screw].max(0).argmax()].round(1).tolist(),
                 lost=max(max(h["lost"].values()) for h in H), used=both.max(0), F=F[i], bend=float(max(self.bend(h) for h in H)), screws=self.screws(F))
             out[name] = r
         return out
@@ -439,13 +439,19 @@ def shape_of(part):
     p = pickle.load(open(made, "rb"))["pieces"][part.piece]; return p["v"], p["f"]
 
 
-def judge(name, shape=None, material="ASA", temp=None, size=None, fine=None, picture=True, **how):
+def solve(name, shape=None, material="ASA", temp=None, size=None, fine=None, **how):
+    """The part, solved for a push on every screw and face. This takes the time; judging it is quick."""
+    from frame_parts import ALL
+    part = ALL[name]; hot = part.temp if temp is None else temp
+    return Part(shape if shape is not None else shape_of(part), part.holds, MATERIALS[material.split(",")[0]].at(hot), replace(part.how, **how), size or part.mesh[0], fine or part.mesh[1], name=name, drill=() if shape is not None else part.drill)
+
+
+def judge(name, shape=None, material="ASA", temp=None, size=None, fine=None, picture=True, body=None, **how):
     """Check one part of frame_parts.py against every load. Returns {case: result}, each with margin, needs and ok. material: a name, or
-    several with commas; the part is solved in the first one, and the others only change what it can take."""
+    several with commas; the part is solved in the first one, and the others only change what it can take. body: from solve(), to save time."""
     from frame_parts import ALL
     from loads import CASES, on_part
-    part = ALL[name]; names = material.split(","); first = MATERIALS[names[0]]; hot = part.temp if temp is None else temp
-    body = Part(shape if shape is not None else shape_of(part), part.holds, first.at(hot), replace(part.how, **how), size or part.mesh[0], fine or part.mesh[1], name=name, drill=() if shape is not None else part.drill)
+    part = ALL[name]; names = material.split(","); hot = part.temp if temp is None else temp; body = body or solve(name, shape, material, temp, size, fine, **how)
     out = {}; rows = {c: on_part(part.loads, c) for c in CASES}
     for n in names[::-1]:
         m = MATERIALS[n]; body.material = m.at(hot); often = m.tired * m.left(hot - 10) / m.left(hot)   # a part is about 10 degrees cooler on an ordinary walk than at its worst
