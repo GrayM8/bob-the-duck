@@ -9,10 +9,9 @@ import numpy as np
 import simulated  # noqa: F401  finds the training folder
 from sensors import DepthCamera, ToF, World
 from sim import TICK
-from wander import Sight
+from wander import Sight, feet_of_gaps
 
 MAKES = {"depth camera": DepthCamera, "small sensor": ToF}
-POINTS = {"depth camera": 2, "small sensor": 1}
 
 # When it walks into something it keeps pushing: its body leans forward and the head is
 # pressed back. Averaged over one left and one right step, neither happens on free floor.
@@ -24,7 +23,7 @@ NECK = 0.02  # N·m in the servo at the bottom of the neck. Freely 0.16, pushing
 class Senses:
     """Call tick() after every tick of the robot."""
 
-    def __init__(self, bob, world: World, sensors: list[str], seed: int, **options):
+    def __init__(self, bob, world: World, sensors: list[str], seed: int, options: dict):
         self.bob, self.world = bob, world
         self.rng = rng = np.random.default_rng([seed, 7])
         self.sensors = {name: MAKES[name](rng, **options.get(name, {})) for name in sensors}
@@ -89,5 +88,9 @@ class Senses:
         nod, tilt = self.head_off[name] + self.lean_off
         wrong = np.array([[1, 0, nod], [0, 1, -tilt], [-nod, tilt, 1]])
         start = wrong @ level @ (place - [*middle[:2], 0])
+        dense = name == "depth camera"
+        gaps = None
+        if dense:
+            gaps = feet_of_gaps(np.isnan(reach).reshape(sensor.shape)).ravel() & sensor.sure
         return Sight(start, sensor.beams @ (wrong @ level @ turn).T, reach, where,
-                     POINTS[name], dense=len(reach) > 1000)
+                     points=2 if dense else 1, dense=dense, gaps=gaps)

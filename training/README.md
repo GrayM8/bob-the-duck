@@ -14,6 +14,7 @@ uv run judge.py stand     # what each leg servo holds while standing still
 uv run level_head.py      # can the neck keep the head level while it walks?
 uv run clearance.py drive   # how close the legs get to the body and each other in random driving
 uv run clearance.py limits  # what each joint bumps into first, and at what angle
+uv run rooms.py 5         # look at furnished home number 5
 ```
 
 - `walk.onnx`: our trained walk. It moves the legs, stays up when shoved, and leaves the head free to look around.
@@ -24,6 +25,8 @@ uv run clearance.py limits  # what each joint bumps into first, and at what angl
 - `drive.py`: the window you drive it in
 - `judge.py`: measures a trained policy. It can also try other servos, less servo force (`--limit 80`), more weight, late sensors or a slippery floor: `uv run judge.py --help`
 - `clearance.py`: gaps between moving parts, exact to the real shapes. `sim_shapes.py` takes those shapes out of the simulator, for this and the tools in `hardware/body/`.
+- `rooms.py`: furnished homes to wander in, a different one for every number, with what is hard for a small robot: thin legs, gaps under the sofa and bed, cables, rugs, slippers, somebody's feet and a glass door
+- `sensors.py`: what the depth camera (RealSense D421) and the small distance sensor (ST VL53L8CX) would report in them, with their noise, gaps and blind spots. Every number has its source next to it. The wandering that uses them is in [`robot/`](../robot/).
 - `learn/`: how the walk and the get-up are trained
 - `open_duck/`: files from the Open Duck Mini project, unchanged. See [IMPORTS.md](../IMPORTS.md).
 

@@ -44,7 +44,7 @@ class Echo:
 
 
 class World:
-    """The home as light sees it. Glass is left out: neither sensor sees it at an angle."""
+    """The home as light sees it. Light goes through glass, so glass is looked at separately."""
 
     def __init__(self, home: Home):
         spec = mujoco.MjSpec()
@@ -60,12 +60,13 @@ class World:
         self.gloss = np.array([one.gloss for one in stuff])
         self.width = np.array([FAR] + [thing.width for thing in home.things])
 
-    def look(self, start: np.ndarray, ways: np.ndarray) -> Echo:
-        """Follow rays from one point along these unit vectors."""
+    def look(self, start: np.ndarray, ways: np.ndarray, glass: bool = False) -> Echo:
+        """Follow rays from one point along these unit vectors, to the first thing behind
+        any glass, or only to the glass itself."""
         many = len(ways)
         what, distance = np.zeros(many, np.int32), np.zeros(many)
         normal = np.zeros(3 * many)
-        groups = np.array([1, 0, 0, 0, 0, 0], np.uint8)
+        groups = np.array([not glass, glass, 0, 0, 0, 0], np.uint8)
         mujoco.mj_multiRay(
             self.model, self.data, start.astype(float), ways.astype(float).ravel(), groups, True,
             -1, what, distance, normal, many, FAR,
@@ -121,8 +122,10 @@ class ToF:
     PULSE = 0.3  # two things in a zone closer together than this read as one, in between
     LOST = 0.06  # share of readings it throws out for no visible reason [Oxford]
 
-    def __init__(self, rng: np.random.Generator, need: float = ON_A_ROBOT):
-        self.rng, self.need = rng, need
+    def __init__(self, rng: np.random.Generator, need: float = ON_A_ROBOT, glass: bool = True):
+        # Glass flashes back 90 % of the light head-on and 2.5 % at 10 degrees (see STUFF), so
+        # it shows in the one zone that looks at it squarely, if there is one.
+        self.rng, self.need, self.glass = rng, need, glass
         self.left, self.up = fan(self.VIEW, self.VIEW, self.ZONES, self.ZONES, flat=False)
         self.beams = unit(*np.meshgrid(self.left, self.up)).reshape(-1, 3)
         # One sensor differs from the next: 1 cm or so and 2 % after calibration [Oxford].
@@ -147,6 +150,11 @@ class ToF:
             echo = world.look(place, ways[some].reshape(-1, 3) @ turn.T)
             distance[some] = echo.distance.reshape(zones * zones, -1)
             light[some] = echo.shine.reshape(zones * zones, -1)
+        if self.glass:
+            place, turn = poses[-1]
+            echo = world.look(place, ways.reshape(-1, 3) @ turn.T, glass=True)
+            distance = np.hstack([distance, echo.distance.reshape(zones * zones, -1)])
+            light = np.hstack([light, echo.shine.reshape(zones * zones, -1)])
         light = light / np.maximum(distance, 0.02) ** 2 / rays**2
 
         # Take the closest group of echoes. When it is too weak, try the next one.
@@ -168,7 +176,8 @@ class ToF:
 
 
 class DepthCamera:
-    """RealSense D421 at 480 x 270, which it can do from the closest distance.
+    """RealSense D421 at 480 x 270, which it can do from the closest distance. It looks
+    through glass: https://arxiv.org/abs/2608.29881 got a D435 past glass 1 time in 10.
 
     We work with blocks of 4 x 4 pixels, like the software on the robot would."""
 
@@ -192,6 +201,9 @@ class DepthCamera:
         self.beams = unit(left, up).reshape(-1, 3)
         self.along = self.beams[:, 0]  # depth is measured straight ahead, not along the ray
         self.column = np.tile((np.arange(across) + 0.5) * self.BLOCK, (down, 1))
+        # Its right eye never sees what is close at the left edge, so nothing there means
+        # nothing. This is that strip for everything beyond 25 cm.
+        self.sure = self.column.ravel() > self.focal * self.BASELINE / 0.25
         # One surface matches better than the next, all the time, so a hole stays a hole.
         self.luck = rng.lognormal(0, 0.7, 1000)
 

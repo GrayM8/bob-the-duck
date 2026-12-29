@@ -44,7 +44,8 @@ class Trial:
     home: int
     sensors: str
     minutes: float = 5.0
-    down: float = 20.0  # degrees the sensors look down
+    down: float = 20.0  # degrees the depth camera looks down
+    small_down: float = 15.0  # and the small sensor
     tape: bool = False  # across the glass door
     dark: bool = False  # everything black or shiny
     stroll: bool = False  # the person walks about
@@ -61,8 +62,10 @@ class Bump:
     when: float
     speed: float  # m/s when they touched
     side: float  # degrees from straight ahead, by where it was touched
+    moving: bool  # the person's foot was on its way when they touched
+    last: float  # s, when they last touched
     push: float = 0.0  # N, the hardest 10 ms
-    last: float = 0.0
+    recent: np.ndarray = field(default_factory=lambda: np.zeros(5))
 
 
 class Wandering:
@@ -78,7 +81,8 @@ class Wandering:
 
         def furnish(spec):
             for name in names:
-                mount(spec, name, math.radians(trial.down))
+                down = trial.down if name == "depth camera" else trial.small_down
+                mount(spec, name, math.radians(down))
             rooms.furnish(spec, self.home)
 
         robot = our_robot()
@@ -90,13 +94,12 @@ class Wandering:
         self.bob = bob = Bob(build_model(robot, furnish))
         rooms.stand_at(bob, *self.home.start)
         self.world = World(self.home)
-        self.senses = Senses(bob, self.world, names, trial.home, **trial.options)
+        self.senses = Senses(bob, self.world, names, trial.home, trial.options)
         self.control, self.wander = Control(), Wander(trial.settings, trial.home)
         self.thing = np.full(bob.model.ngeom, -1)  # which thing a shape is, or -1
         for i in range(len(self.home.things)):
             self.thing[bob.model.geom(f"home {i}").id] = i
         self.bumps, self.touching = [], {}
-        self.steps_felt = np.zeros(5)
         self.falls, self.rescues, self.down_for = [], 0, 0.0
         self.path, self.stuck, self.stuck_since = [], 0, None
         self.now, self.was_down = 0.0, False
@@ -173,14 +176,16 @@ class Wandering:
         what = self.home.things[thing]
         bump = Bump(
             what.kind, what.stuff, model.body(body).name, self.now,
-            float(np.hypot(*bob.data.qvel[:2])), (side + 180) % 360 - 180, last=self.now,
+            float(np.hypot(*bob.data.qvel[:2])), (side + 180) % 360 - 180,
+            bool(what.kind == "person" and self.person and self.person.swing), self.now,
         )
-        bump.recent = np.zeros(5)
         self.bumps.append(bump)
         return bump
 
     def near(self) -> str:
-        """The nearest thing on the floor, as the likely cause of a fall."""
+        """What it touches as it falls, or else what stands nearest: the likely cause."""
+        if self.touching:
+            return next(iter(self.touching))
         x, y = self.bob.position[:2]
         return min(self.home.things, key=lambda t: distance_to(t, x, y)).kind
 
@@ -251,7 +256,7 @@ def run(trial: Trial) -> dict:
         "sensors": trial.sensors,
         "minutes": trial.minutes,
         "bumps": [
-            {k: getattr(b, k) for k in ("kind", "stuff", "part", "when", "speed", "side", "push")}
+            {k: getattr(b, k) for k in ("kind", "stuff", "part", "when", "speed", "side", "moving", "push")}
             for b in one.bumps
         ],
         "falls": one.falls,
@@ -314,6 +319,8 @@ def main():
     parser.add_argument("--set", nargs="+", default=[], metavar="NAME=VALUE",
                         help="settings of the wandering, or down, tape and feel")
     parser.add_argument("--rate", type=int, help="pictures a second from the depth camera")
+    parser.add_argument("--no-glass", action="store_true",
+                        help="let the small sensor look through glass even head-on")
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--save", help="file to write everything to, as JSON")
     args = parser.parse_args()
@@ -322,7 +329,9 @@ def main():
     for one in args.set:
         name, value = one.split("=")
         (wander if name in Settings.__dataclass_fields__ else other)[name] = float(value)
-    options = {"depth camera": {"rate": args.rate}} if args.rate else {}
+    options = {"small sensor": {"glass": not args.no_glass}}
+    if args.rate:
+        options["depth camera"] = {"rate": args.rate}
     trial = Trial(0, "", args.minutes, settings=Settings(**wander), options=options, **other)
     homes = range(args.first, args.first + args.homes)
     trials = [replace(trial, home=home, sensors=name) for name in args.sensors for home in homes]

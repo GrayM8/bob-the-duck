@@ -54,7 +54,7 @@ STUFF = {
     "white plastic": Stuff("#efefec", 0.50, 0.9),
     "black plastic": Stuff("#222327", 0.027, 0.4),
     "tape": Stuff("#e08a3c", 0.50),
-    "glass": Stuff("#a9c8d6", 0.0),
+    "glass": Stuff("#a9c8d6", 0.0, 0.9),
 }
 LEGS = ("light wood", "black metal", "steel", "brown veneer")
 FLOOR = "parquet"
@@ -252,8 +252,10 @@ def make_home(number: int, tape: bool = False, dark: bool = False) -> Home:
     wall(west, east, north, north + 0.1)
     wall(west, hinge, south - 0.1, south)
     wall(hinge + glass, east, south - 0.1, south)
-    wall(hinge, hinge + glass, south - 0.06, south - 0.05, "glass door", "glass", 0.04)
-    wall(hinge, hinge + glass, south - 0.08, south - 0.03, "glass door", "white plastic", 0, 0.04)
+    # Every other home has a door with a frame at the bottom, the others glass to the floor.
+    frame = 0.05 if number % 2 else 0.005
+    wall(hinge, hinge + glass, south - 0.06, south - 0.05, "glass door", "glass", frame)
+    wall(hinge, hinge + glass, south - 0.08, south - 0.03, "glass door", "white plastic", 0, frame)
     if tape:
         wall(hinge, hinge + glass, south - 0.05, south - 0.049, "glass door", "tape", 0.12, 0.3)
 

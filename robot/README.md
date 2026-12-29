@@ -55,12 +55,33 @@ The page only says where the controls are. Everything that keeps the robot safe 
 
 The camera is on only while somebody watches, and the page says so.
 
+## Wandering
+
+`wander.py` lets the robot walk around by itself without bumping into things. It isn't connected to the page yet, so for now it only runs in tests in the simulator:
+
+```
+uv run judge_wander.py --homes 20 --minutes 5
+```
+
+That lets it wander through 20 different furnished homes and counts what it bumps into, how hard, how often it falls or gets stuck, and how much of the floor it gets to. `--set stroll=1` lets the person in the home walk about, `--set dark=1` makes all furniture black or shiny, and `--with small` tries another sensor.
+
+How it works:
+
+- The depth camera sees thousands of points. The robot finds the floor in them, and everything that sticks out of it by more than about 2 cm is in the way, up to its own height. Tables it walks under.
+- All of it goes into a small map of the nearest 2 m that stays put while the robot walks, so it remembers the chair leg that is now beside it.
+- Ten times a second it looks along every direction for the longest free way, and prefers where it hasn't been lately. Floor it hasn't seen doesn't count as free. When it isn't sure, it stops and looks around.
+- Black and shiny things leave gaps in the camera's picture. A gap that starts above floor it does see counts as something standing there.
+- When it still walks into something, it feels that: its body leans forward and its neck is pressed back. It steps back and stays away from that spot for ten minutes.
+
+**Glass is invisible to the camera.** It walks into a glass door gently, feels it and turns away. Better put a strip of tape or stickers on glass doors, 12 to 30 cm above the floor.
+
 ## What is where
 
 - `robot.py`: what the rest may ask of a robot. `simulated.py` answers it with the simulator, in the room from `room.py`.
 - `control.py`: the rules above. It runs in the robot's own thread, together with the walking.
 - `server.py`: the web server and one WebSocket per page. Messages are defined in [`shared/`](../shared/).
 - `video.py`: the camera, encoded once as H.264 and sent to everybody watching with WebRTC. Sound can go over the same connection later.
+- `wander.py`: walking around by itself, see above. `senses.py` gives it what the simulated robot senses, and `judge_wander.py` tests it in many homes.
 - `page/`: the page, in TypeScript. `main.py` builds it when it changed.
 
 ## Tests
@@ -71,4 +92,4 @@ uv run pytest
 cd page && npm test
 ```
 
-`test_control.py` has the safety rules, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.
+`test_control.py` has the safety rules, `test_wander.py` the wandering, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.

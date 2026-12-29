@@ -25,13 +25,26 @@ class Sight:
     at: np.ndarray  # x, y and facing: where the robot thought it was at that moment
     points: int = 2  # how many readings in one spot it takes to believe something is there
     dense: bool = True  # enough readings to find the floor in them
+    gaps: np.ndarray | None = None  # which readings are the foot of a gap, see below
+
+
+def feet_of_gaps(empty: np.ndarray) -> np.ndarray:
+    """Black and shiny things leave gaps in a depth camera's picture. Where a gap starts
+    above floor that it does see, something probably stands. Takes which spots of a picture
+    are empty, row by row from the top, and tells which are such a start."""
+    rows = len(empty)
+    count = np.vstack([np.zeros((1, empty.shape[1]), int), empty.cumsum(axis=0)])
+    row = np.arange(rows)
+    above = count[row + 1] - count[np.maximum(row - 5, 0)]
+    below = count[np.minimum(row + 4, rows)] - count[row + 1]
+    return empty & (above >= 5) & (below <= 1)
 
 
 @dataclass(frozen=True)
 class Settings:
     speed: float = 0.25  # m/s, when the way is free
     turning: float = 0.8  # rad/s, on the spot
-    side: float = 0.18  # half the width it needs. Its feet and head reach 0.14 to a side.
+    side: float = 0.20  # half the width it needs. Its feet and head reach 0.14 to a side.
     stop: float = 0.28  # it stops this far from something, measured from its middle
     brake: float = 1.3  # s, how early it slows down: speed = way left / brake
     enough: float = 0.55  # a way at least this long is worth walking
@@ -48,6 +61,8 @@ class Nearby:
     HEAD = 0.46  # what is higher than this, the robot walks under
     SURE = 0.5  # from here on something counts as being there
     HIT, FLOOR = 0.35, 0.03  # quick to believe in trouble, slow to believe it is gone
+    GAP = 0.15  # a hint only, so it takes a few pictures
+    GAPS_TO = 1.2  # up to this far, further away the floor has holes of its own
 
     def __init__(self):
         self.there = np.zeros((self.MANY, self.MANY))  # 0 nothing to 1 certainly something
@@ -92,22 +107,34 @@ class Nearby:
             self.find_floor(spots, away)
             high = high - self.tilt[0] - spots[:, :2] @ self.tilt[1:]
             slack = 0.015 + 0.015 * away
-        x, y, facing = sight.at
-        c, s = math.cos(facing), math.sin(facing)
-        world = np.stack([x + c * spots[:, 0] - s * spots[:, 1],
-                          y + s * spots[:, 0] + c * spots[:, 1]], axis=1)
-        cell = self.cells(world)
+        square = self.squares(spots, sight.at)
+        # Things it could hit, and holes in the floor, like a stair down.
+        trouble = ((high > slack) & (high < self.HEAD)) | (high < -0.05 - slack)
+        flat = self.count(square[np.abs(high) <= slack])
+        hit = self.count(square[trouble]) >= sight.points
+        self.there[hit] += self.HIT
+        self.there[(flat > 0) & ~hit] -= self.FLOOR
+        if sight.gaps is not None:
+            ways = sight.ways[sight.gaps & (sight.ways[:, 2] < -0.1)]
+            spots = sight.start + ways * (sight.start[2] / -ways[:, 2])[:, None]
+            spots = spots[np.hypot(spots[:, 0], spots[:, 1]) < self.GAPS_TO]
+            self.there[self.count(self.squares(spots, sight.at)) >= 2] += self.GAP + self.FLOOR
+        np.clip(self.there, 0, 1, out=self.there)
+        self.floor |= (flat > 0) & ~hit
+
+    def squares(self, spots: np.ndarray, at: np.ndarray) -> np.ndarray:
+        """The squares these spots, seen from the robot, are in. Spots off the map are left out
+        by giving them a square of their own."""
+        c, s = math.cos(at[2]), math.sin(at[2])
+        cell = self.cells(np.stack([at[0] + c * spots[:, 0] - s * spots[:, 1],
+                                    at[1] + s * spots[:, 0] + c * spots[:, 1]], axis=1))
         inside = (np.abs(cell - self.middle) < self.MANY // 2 - 1).all(axis=1)
         square = (cell[:, 0] % self.MANY) * self.MANY + cell[:, 1] % self.MANY
-        # Things it could hit, and holes in the floor, like a stair down.
-        trouble = inside & (((high > slack) & (high < self.HEAD)) | (high < -0.05 - slack))
-        flat = inside & (np.abs(high) <= slack)
-        size = self.MANY**2
-        hit = np.bincount(square[trouble], minlength=size).reshape(self.there.shape) >= sight.points
-        flat = (np.bincount(square[flat], minlength=size).reshape(self.there.shape) > 0) & ~hit
-        self.there[hit] = np.minimum(self.there[hit] + self.HIT, 1.0)
-        self.there[flat] = np.maximum(self.there[flat] - self.FLOOR, 0.0)
-        self.floor |= flat
+        return np.where(inside, square, self.MANY**2)
+
+    def count(self, squares: np.ndarray) -> np.ndarray:
+        """How many of these fall into each square of the map."""
+        return np.bincount(squares, minlength=self.MANY**2 + 1)[:-1].reshape(self.there.shape)
 
     def find_floor(self, spots: np.ndarray, away: np.ndarray):
         """Lays a plane through what is nearly floor, a little better with every picture."""
@@ -197,7 +224,9 @@ class Wander:
             self.felt.append((x + 0.17 * math.cos(facing) - side * math.sin(facing),
                               y + 0.17 * math.sin(facing) + side * math.cos(facing), self.now))
         self.felt = self.felt[-100:]
-        self.backing = self.BACK_OFF
+        behind = np.abs(turn_between(facing + math.pi, self.WAYS)).argmin()
+        room = self.look_along(x, y)[0][behind] > 0.15 + 0.15 * self.BACK_OFF + 0.05
+        self.backing = self.BACK_OFF if room else 0.2
         self.way = None
 
     def think(self, x, y, facing):
@@ -246,13 +275,13 @@ class Wander:
         if len(things):
             along = c * things[:, 0] + s * things[:, 1]
             beside = np.abs(-s * things[:, 0] + c * things[:, 1])
-            in_the_way = (beside < want.side) & (along > 0)
+            in_the_way = (beside < want.side) & (along > -0.1)  # its heels swing out too
             free = np.minimum(free, np.where(in_the_way, along, np.inf).min(axis=1))
         if want.blind:
             return free, free
         steps = np.arange(want.near, self.AS_FAR + want.stop, 0.08)
         known = np.ones((len(self.WAYS), len(steps)), bool)
-        for beside in (-0.1, 0.0, 0.1):
+        for beside in (-0.9 * want.side, 0.0, 0.9 * want.side):
             known &= self.map.seen(x + c * steps - s * beside, y + s * steps + c * beside)
         first = np.where(known.all(axis=1), len(steps), (~known).argmax(axis=1))
         far = np.append(steps, self.AS_FAR + want.stop)[first]

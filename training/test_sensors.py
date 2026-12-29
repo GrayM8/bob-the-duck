@@ -60,11 +60,16 @@ def test_the_depth_camera_is_blind_up_close(rng):
     assert np.isfinite(look(ToF(rng), wall("wall paint", 0.12))).any()
 
 
-def test_both_look_through_glass(rng):
-    behind = Thing("wall", BOX, "wall paint", (0.95, 0, 1.5), (0.05, 2, 1.5))
-    glass = Thing("glass door", BOX, "glass", (0.4, 0, 1.5), (0.005, 2, 1.5))
-    for sensor in (ToF(rng), DepthCamera(rng)):
-        assert np.nanmin(look(sensor, World(Home([glass, behind])))) > 0.7
+def test_only_the_small_sensor_sees_glass_and_only_head_on(rng):
+    def nearest(sensor, turn):
+        behind = Thing("wall", BOX, "wall paint", (0.95, 0, 1.5), (0.05, 2, 1.5))
+        c, s = np.cos(turn), np.sin(turn)
+        glass = Thing("glass door", BOX, "glass", (0.5 * c, 0.5 * s, 1.5), (0.005, 1, 1.5), turn)
+        return np.nanmin(look(sensor, World(Home([glass, behind])), 5))
+
+    assert nearest(ToF(rng), 0) < 0.55
+    assert nearest(ToF(rng), np.radians(40)) > 0.7
+    assert nearest(DepthCamera(rng), 0) > 0.8
 
 
 def test_a_black_leg_gives_far_fewer_points_than_a_wooden_one(rng):
