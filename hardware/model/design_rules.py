@@ -34,7 +34,7 @@ FLAT = {"M2": Head(4.7, 1.35, 1.3), "M2.5": Head(5.88, 1.69, 1.5), "M3": Head(6.
 NUT = {"M2": (4.0, 1.6), "M2.5": (5.0, 2.0), "M3": (5.5, 2.4), "M4": (7.0, 3.2)}  # across flats, tall
 
 CLEARANCE = {"M2": 2.5, "M2.5": 3.0, "M3": 3.4, "M4": 4.5}  # the screw drops through
-PILOT = {"M2": 1.8, "M2.5": 2.25, "M3": 2.7, "M4": 3.65}  # a machine screw cuts its own thread; hole upright on the printer
+PILOT = {"M2": 1.8, "M2.5": 2.2, "M3": 2.7, "M4": 3.55}  # a machine screw cuts its own thread; hole upright on the printer
 PILOT_SIDEWAYS = {"M2": 2.1, "M2.5": 2.5, "M3": 2.9, "M4": 3.75}  # the same, round hole lying on its side
 PILOT_TAPPING = {"M2": 1.75, "M2.5": 2.1, "M3": 2.5}  # self-tapping screws for plastic, hole upright
 PILOT_TAPPING_SIDEWAYS = {"M2": 2.0, "M2.5": 2.35, "M3": 2.95}
@@ -73,7 +73,7 @@ WALL = 1.6  # thinnest wall that carries load: 4 lines
 WALL_THIN = 0.9  # thinnest wall at all: 2 lines
 OVERHANG = 45  # steepest slope from upright that prints without support
 BRIDGE = 5.0  # longest flat ceiling between two walls that stays clean
-TEXT = (6.0, 0.6)  # raised numbers: least height of the letters, how far they stand out
+TEXT = (5.0, 0.6)  # raised numbers: least height of the letters, how far they stand out
 
 
 # ---------------------------------------------------------------- bearings
@@ -179,7 +179,7 @@ WHY = {
     "FLAT": Why("ISO 10642.", (FASTEN + "din_en_iso_10642",)),
     "NUT": Why("ISO 4032, largest sizes.", (FASTEN + "din_en_iso_4032",)),
     "CLEARANCE": Why("ISO 273, medium. M2 and M2.5 get 0.1 more, because small holes lose as much as big ones: all still pass their screw when printed 0.35 small.", ("https://law.resource.org/pub/in/bis/S01/is.1821.1987.pdf",), True),
-    "PILOT": Why("Between the PLA and PETG figures of one guide that gives no test method. Nobody publishes ASA. M3 agrees with a pull-out test at 2.7.", (FORUM,), True),
+    "PILOT": Why("Rounded from the PLA and PETG figures of one guide that gives no test method. No figures for ASA were found. M3 agrees with a pull-out test at 2.7.", (FORUM,), True),
     "PILOT_SIDEWAYS": Why("As PILOT.", (FORUM,), True),
     "PILOT_TAPPING": Why("As PILOT.", (FORUM,), True),
     "PILOT_TAPPING_SIDEWAYS": Why("As PILOT.", (FORUM,), True),

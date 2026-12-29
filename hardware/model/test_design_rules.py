@@ -35,6 +35,16 @@ def test_pilot_holes_give_the_thread_something_to_bite(size):
     assert r.PILOT_SIDEWAYS[size] - max(r.SHRINKS) < r.THREAD[size]
 
 
+def test_pilot_holes_stay_near_the_published_ones():
+    """The guide's figures (PETG, PLA) for a hole upright on the printer and one on its side: see WHY["PILOT"]."""
+    upright = {"M2": (1.74, 1.84), "M2.5": (2.20, 2.30), "M3": (2.72, 2.72), "M4": (3.55, 3.55)}
+    sideways = {"M2": 2.10, "M2.5": 2.50, "M3": 2.90, "M4": 3.75}
+    for size, (low, high) in upright.items():
+        assert low - 0.021 <= r.PILOT[size] <= high and r.PILOT_SIDEWAYS[size] == sideways[size]
+    for size, (low, high) in {"M2": (1.65, 1.80), "M2.5": (2.05, 2.20), "M3": (2.40, 2.55)}.items():
+        assert low <= r.PILOT_TAPPING[size] <= high
+
+
 def test_the_frame_uses_the_same_numbers():
     """hardware/body/design/frame_spec.py has its own table. If this fails, the two have drifted apart."""
     sys.path.insert(0, str(Path(__file__).parents[1] / "body" / "design"))

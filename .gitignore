@@ -17,6 +17,7 @@ Thumbs.db
 
 # Design previews and caches
 hardware/body/design/_out/
+hardware/model/_out/
 
 # Training runs
 training/learn/logs/
