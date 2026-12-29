@@ -40,6 +40,6 @@ Newest first. Parts and layouts are not final.
 
 ## Open questions
 - How does the robot stay awake while charging, and later use a walk-on charging mat? The charger only knows the pack is full when nothing else draws power, so the robot's computer would have to watch the battery and switch the charger off.
-- Should the neck keep the head level while walking? A simple version cut the sway from 20 to about 5 degrees in simulation.
+- Should the neck keep the head level while walking? A simple version cut the sway from 19 to about 3 degrees in simulation (`training/level_head.py`).
 - Is the depth sensor enough for navigation? Microduck's notes say theirs mostly sees under 1 m.
 - What do the robot and server say to each other? The page that drives it has its [messages](../shared/messages.json), the server doesn't yet.
