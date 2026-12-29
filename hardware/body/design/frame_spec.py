@@ -77,8 +77,9 @@ SERVOS = {
 class Screw:
     """at: on the face where the two sides meet. through: our part under the head. hold: our part with the insert. step: when in ORDER it goes in.
     gap: how far our part's face may stay off the meeting face. round: how much of the way round the hole has to be solid.
-    washer: how thick a metal washer under the head is. It keeps the plastic from giving way under the screw."""
-    id: str; at: tuple; way: tuple; into: str; through: str | None; hold: str | None; step: int; gap: tuple = (-.02, .06); round: float = .9; washer: float = 0
+    washer: how thick a metal washer under the head is. It keeps the plastic from giving way under the screw.
+    middle, thick: a third part that the screw passes on its way and clamps, and its thickness there."""
+    id: str; at: tuple; way: tuple; into: str; through: str | None; hold: str | None; step: int; gap: tuple = (-.02, .06); round: float = .9; washer: float = 0; middle: str | None = None; thick: float = 0.0
 
 
 def back(v): return tuple(-x for x in v)
@@ -109,7 +110,7 @@ SCREWS = [
     *[Screw(f"P{n}{i}{k + 1}", (x, y * far, z), (0, y * way, 0), "insert", f"{side}_foot_{arm}_arm", f"{side}_foot_plate", 1) for n, side, y in LEGS for i, far, way, arm in (("", FOOT_OUT, -1, "outer"), ("i", FOOT_IN, 1, "inner")) for k, (x, z) in enumerate(((-52.56, -183.4), (-17.56, -183.4), (-35.06, -178.6)))],
     *[Screw(f"B{i + 1}", (-45.3, y, 214.6), (0, 0, -1), "insert", "head_cowl", "bearing_mount", 1) for i, y in enumerate((23.5, -23.5))],
 ]
-FREE = {"J1": "the joint between trunk_bottom and trunk_top_front", "J2": "the joint between the two top parts", "B": "the joint between bearing_mount and the head shell", "board": "the servo board", "sensor": "the motion sensor"}   # ours to move, if both sides agree
+FREE = {"J1": "the joint between trunk_bottom and trunk_top_front", "J2": "the joint between the two top parts", "B": "the joint between bearing_mount and the head shell", "C": "the feet of the battery cradle", "board": "the servo board", "sensor": "the motion sensor"}   # ours to move, if both sides agree
 ORDER = {   # what is on the bench when a screw of that step goes in, besides the parts of earlier steps
     1: ("trunk_top_front", "trunk_top_back", "*_shin_servo*", "*_thigh_servo*", "*_thigh_*_sheet", "neck_yaw_*", "head_roll_bearing"),
     2: ("trunk_servo_1",), 3: ("trunk_servo_[23]",), 4: ("*_hip_roll_motor*", "*_hip_servo*", "*_hip_*palonier"), 5: ("trunk_bottom", "trunk_roll_bearing*", "*_bracket_*"), 6: ("battery_cradle", "charging_jack", "switch_board"),

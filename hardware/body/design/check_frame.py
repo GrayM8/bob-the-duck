@@ -15,7 +15,9 @@
 
 Shapes are STEP or BREP files in robot coordinates: mm, x forward, y to the robot's left, z up. --moved file.json moves the
 screws that are ours to choose, for example {"J1": [[10, 8, 44.79], [10, -8, 44.79]], "board": [-2, 0, 0]}: new places for a
-joint between our own parts, or a shift for a board. --supports allows printed supports. Ends with exit code 1 if anything fails.
+joint between our own parts, or a shift for a board. "change" in it gives a screw other values, for example {"change": {"J1.3":
+{"hold": "trunk_top_back", "middle": "trunk_top_front", "thick": 4.1}}}. --swap battery_cradle=new.step checks against a new shape
+of a part we don't check here. --supports allows printed supports. Ends with exit code 1 if anything fails.
 """
 import ast, json, math, pickle, sys
 from fnmatch import fnmatch
@@ -167,7 +169,7 @@ def check_head(part, s, notes):
     if narrow < lo - .01: bad.append(f"the hole is only {narrow:.2f} mm round this axis, wants {lo} to {hi} (too small or off by up to {(across - narrow) / 2:.2f} mm)")
     elif wide > hi + .01: bad.append(f"the hole is {wide:.2f} mm wide, wants {lo} to {hi}")
     if (thin := np.quantile(wall, 1 - s.round)) < k["wall"] - .01: bad.append(f"only {thin:.2f} mm of wall round the hole, wants {k['wall']}")
-    fits = [L for L in lengths if least - .02 <= L - grip <= (most or 99) + .02]
+    grip += s.thick; fits = [L for L in lengths if least - .02 <= L - grip <= (most or 99) + .02]
     if most is None: depth = notes.get(("depth", s.id), 6.7); most = depth - .2; fits = [L for L in lengths if least <= L - grip <= most]
     if not fits: L = min(lengths, key=lambda L: abs(L - grip - (least + most) / 2)); bad.append(f"grips {grip:.2f} mm, so a {kind}x{L} reaches {L - grip:.2f} mm into the {s.into}: wants {least} to {most:.1f}")
     v, c = common(part.solid, driver(s, seat, max(k["room"], WASHER[0] + .3) if s.washer else k["room"]))
@@ -184,7 +186,7 @@ def driver(s, seat, room):
 
 def check_insert(part, s, notes):
     """The side that holds the heat-set insert."""
-    at, way = np.array(s.at, float), np.array(s.way, float); around = ring(way); lo, _, hi = INSERT["hole"]; bad = []; wall, wide, narrow = [], [], []
+    way = np.array(s.way, float); at = np.array(s.at, float) + way * s.thick; around = ring(way); lo, _, hi = INSERT["hole"]; bad = []; wall, wide, narrow = [], [], []
     rim = [part.runs(at + u * 2.9, way, -1.5, 9) for u in around]; off = [min((q[0] for q in r), key=abs) if r else 9 for r in rim]
     if np.quantile(np.abs(off), .75) > .06: bad.append(f"no flat face round the hole at {spot(at)}, where the parts meet")
     for d in (.4, 2, 4, 5.6):
@@ -195,6 +197,16 @@ def check_insert(part, s, notes):
     if depth < INSERT["deep"] - .01: bad.append(f"the hole is {depth:.2f} mm deep, wants {INSERT["deep"]} or more")
     if np.quantile(wall, .05) < INSERT["wall"] - .01: bad.append(f"only {np.quantile(wall, .05):.2f} mm of wall round the insert, wants {INSERT['wall']}")
     yield judge(not bad, s.id + " insert", "; ".join(bad) or f"M3 insert: hole {min(narrow):.2f}, {depth:.1f} deep, wall {np.quantile(wall, .05):.1f}")
+
+
+def check_middle(part, s):
+    """A part the screw only passes, clamped between the two it joins: a clear hole, and flat plastic on both sides."""
+    kind = INTO[s.into][0]; k = SCREW[kind]; at, way = np.array(s.at, float), np.array(s.way, float); around = ring(way); lo, _, hi = k["hole"]; bad = []
+    r = 2 * np.array([[h[0][0] if (h := part.runs(at + way * s.thick * f, u, 0, 30)) else np.inf for u in around] for f in (.2, .8)])
+    if r.min() < lo - .01 or np.quantile(r, .7) > hi + .01: bad.append(f"the hole is {r.min():.2f} to {np.quantile(r, .7):.2f} mm, wants {lo} to {hi}")
+    runs = [[q for q in part.runs(at + u * k["press"], way, -3, s.thick + 3) if q[0] < s.thick / 2 < q[1]] for u in around]; ends = np.array([q[0] for q in runs if q])
+    if len(ends) < .9 * len(around) or abs(np.median(ends, axis=0) - (0, s.thick)).max() > .06 or np.ptp(ends, axis=0).max() > .06: bad.append(f"it is not {s.thick} mm thick and flat round the hole at {spot(at)}")
+    yield judge(not bad, s.id + " between", "; ".join(bad) or f"clamped: hole {r.min():.2f}, {s.thick} thick")
 
 
 def check_way_in(part, name, s, robot, given, notes, order):
@@ -399,6 +411,8 @@ def check(name, part, robot, given, screws, moved, order, up=None, supports=Fals
     for s in mine:
         if s.hold in names: yield from check_insert(part, s, notes)
         elif s.hold and given != "old" and s.hold in given: list(check_insert(given[s.hold], s, notes))   # how deep the other side's hole is
+    for s in screws:
+        if s.middle in names: yield from check_middle(part, s)
     for s in mine:
         if s.through in names: yield from check_head(part, s, notes); yield from check_way_in(part, name, s, robot, given, notes, order)
     for b in SEATS:
@@ -408,11 +422,14 @@ def check(name, part, robot, given, screws, moved, order, up=None, supports=Fals
 
 
 def rearrange(screws, moved):
+    change = moved.get("change", {})
     for key, places in moved.items():
+        if key == "change": continue
         assert key in FREE, f"{key} is fixed by a part we don't make. These can move: {', '.join(FREE)}"
         if key in ("board", "sensor"): continue
-        first = next(s for s in screws if s.id.startswith(key + ".")); screws = [s for s in screws if not s.id.startswith(key + ".")] + [replace(first, id=f"{key}.{i + 1}", at=tuple(p)) for i, p in enumerate(places)]
-    return screws
+        mine = lambda s: s.id.rstrip("0123456789").rstrip(".") == key; first = next(filter(mine, screws)); screws = [s for s in screws if not mine(s)] + [replace(first, id=f"{first.id[:-1]}{i + 1}", at=tuple(p)) for i, p in enumerate(places)]
+    assert not (wrong := change.keys() - {s.id for s in screws}), f"no such screw: {wrong}"
+    return [replace(s, **change.get(s.id, {})) for s in screws]
 
 
 def load(file):
@@ -429,8 +446,9 @@ def way_up(text):
 
 def main(args):
     robot = Robot(); moved = json.loads(Path(args[args.index("--moved") + 1]).read_text(encoding="utf-8")) if "--moved" in args else {}; todo = {}; ups = {}
-    for a in args:
+    for i, a in enumerate(args):
         if "=" not in a: continue
+        if args[i - 1] == "--swap": n, file = a.split("=", 1); v, f = load(file).mesh; robot.pieces[n] = robot.pieces[n][0], v, f, robot.pieces[n][3]; robot.geo[n] = bvh(v, f); continue
         name, file = a.split("=", 1); file, _, up = file.partition("@"); assert all(n in PARTS for n in name.split("+")), f"{name}: the parts are {', '.join(PARTS)}"; todo[name] = load(file); ups[name] = way_up(up) if up else None
     screws, order, given = rearrange(SCREWS, moved), ORDER, {n: p for name, p in todo.items() for n in name.split("+")}
     if "--old" in args: screws, order, given, todo = [s for s in SCREWS if s.id[:2] not in ("J1", "J2")] + spec.OLD_J1 + spec.OLD_J2, spec.OLD_ORDER, "old", {n: old_part(n) for n in OLD}
