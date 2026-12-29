@@ -3,7 +3,7 @@
     uv run judge.py walk                     # speed, drift, servo heat, battery current, shoves
     uv run judge.py walk new.onnx --grip 0.3 # another policy, on a slippery floor
     uv run judge.py walk --stall 1.91 --no-load 5.45 --rated 0.7 --heavier 30
-    uv run judge.py walk --head 220          # with 220 g more in the head
+    uv run judge.py walk --head 300 --foot 6 # with the next head and feet, see next_robot()
     uv run judge.py walk --limit 80 --weight 10 --delay 20   # weaker, heavier, slower to feel
     uv run judge.py getup                    # from drops and shoves, and what the head takes
     uv run judge.py getup --hard             # each try with other weights, delays and noise
@@ -24,8 +24,8 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-from sim import GETUP, JOINTS, SIM_DT, STAND, STEP_PERIOD, STEPS_PER_TICK, TICK, WALK
-from sim import Bob, add_to_head, build_model, our_robot
+from sim import GETUP, JOINTS, SIM_DT, STAND, STEPS_PER_TICK, TICK, WALK
+from sim import Bob, build_model, next_robot, our_robot
 
 COMMANDS = {  # forward and sideways m/s, turn rad/s
     "standing": (0, 0, 0),
@@ -61,19 +61,22 @@ class Setup:
     no_load: float | None = None
     heavier: float = 0.0  # percent added to our printed shells
     head: float = 0.0  # grams added in the head
+    foot: float = 0.0  # mm the feet sit further forward
+    inertia: float = 0.0  # percent added to what the servos' own motors and gears weigh in turning
     grip: float | None = None
     limit: float | None = None  # percent of its force a servo may use
     getup_limit: float | None = None  # the same, until it stands again
     weight: float = 0.0  # percent added to the whole robot
     delay: float = 0.0  # ms until the robot feels something
     rein_in: bool = False  # keep the legs to the rules at LIMITS in sim.py
+    period: float | None = None  # s for one left and one right step
 
 
 class TestBob(Bob):
-    """Can feel things late, and use less force until it stands again."""
+    """Can feel things late."""
 
     LATE = 0  # simulation steps until the policy gets to see what the sensors felt
-    GETUP_FORCE = 1.0  # share of what it may use while walking
+    FEET_FORWARD = 0.0  # m
 
     def reset(self):
         self.felt = deque(maxlen=self.LATE + 1)
@@ -92,19 +95,10 @@ class TestBob(Bob):
     def sense(self) -> list[np.ndarray]:
         return [part.copy() for part in self.felt[0]] if self.felt else super().sense()
 
-    def start(self, doing: str):
-        super().start(doing)
-        self.set_force(1.0 if doing == "walking" else self.GETUP_FORCE)
-
-    def set_force(self, share: float):
-        if not hasattr(self, "full_force"):
-            self.full_force = self.model.actuator_forcerange.copy()
-        self.model.actuator_forcerange[:] = self.full_force * share
-
 
 @cache  # once for each process
 def robot_for(setup: Setup) -> TestBob:
-    robot = our_robot()
+    robot = next_robot(setup.head, setup.foot)
     servo = robot["servo"]
     servo["stall_torque"] = setup.stall or servo["stall_torque"]
     servo["no_load_speed"] = setup.no_load or servo["no_load_speed"]
@@ -113,17 +107,18 @@ def robot_for(setup: Setup) -> TestBob:
     for part in robot["body"]["part"].values():
         if part["file"].startswith("shell"):
             part["grams"] *= 1 + setup.heavier / 100
-    if setup.head:
-        add_to_head(robot, setup.head)
     model = build_model(robot)
     if setup.grip:
         model.geom("floor").friction[0] = setup.grip
     model.body_mass[:] *= 1 + setup.weight / 100
     model.body_inertia[:] *= 1 + setup.weight / 100
+    model.dof_armature[:] *= 1 + setup.inertia / 100
     bob = TestBob(model, Path(setup.walk), Path(setup.getup) if setup.getup else None)
     mujoco.mj_setConst(model, bob.data)
     bob.LATE = round(setup.delay / 1000 / SIM_DT)
     bob.REIN_IN = setup.rein_in
+    bob.FEET_FORWARD = setup.foot / 1000
+    bob.STEP_PERIOD = setup.period or bob.STEP_PERIOD
     if setup.getup_limit:
         bob.GETUP_FORCE = setup.getup_limit / 100 / servo["force_limit"]
     bob.TOP_SPEED = np.full(3, 9.0)  # judge what was asked for, not what drive() allows
@@ -153,12 +148,12 @@ def steps(robot: Bob):
         yield
 
 
-def clearance(robot: Bob) -> list[float]:
+def clearance(robot: TestBob) -> list[float]:
     """How high the lowest corner of each sole is over the floor, in m."""
-    data = robot.data
+    data, corners = robot.data, SOLE_CORNERS + [robot.FEET_FORWARD, 0, 0]
     turns = [data.xmat[foot].reshape(3, 3) for foot in robot.feet]
     return [
-        float((data.xpos[foot] + SOLE_CORNERS @ turn.T)[:, 2].min())
+        float((data.xpos[foot] + corners @ turn.T)[:, 2].min())
         for foot, turn in zip(robot.feet, turns, strict=True)
     ]
 
@@ -199,7 +194,7 @@ def walk(task) -> dict:
         contacts = robot.data.contact.geom[: robot.data.ncon]
         rubbing += bool((contacts != robot.floor).all(1).any())
     window = round(0.1 / SIM_DT)
-    cycle = round(STEP_PERIOD / TICK)
+    cycle = round(robot.STEP_PERIOD / TICK)
     cycles = np.array(heights[: len(heights) // cycle * cycle]).reshape(-1, cycle, 2)
     return {
         "forward": moved[0] / 10,
@@ -457,7 +452,8 @@ def judge_stand(setup: Setup, rated: float):
     weight = model.body_subtreemass[base] * 9.81
 
     def soles():
-        return [data.xpos[foot] + data.xmat[foot].reshape(3, 3) @ SOLE for foot in feet]
+        sole = SOLE + [setup.foot / 1000, 0, 0]
+        return [data.xpos[foot] + data.xmat[foot].reshape(3, 3) @ sole for foot in feet]
 
     def pose(knee, hip):
         """Feet flat. Returns how far the robot's middle is ahead of the middle of its soles."""
@@ -505,12 +501,15 @@ def main():
     parser.add_argument("--rated", type=float, help="torque a servo can hold for long, N·m")
     parser.add_argument("--heavier", type=float, default=0, help="percent to add to the shells")
     parser.add_argument("--head", type=float, default=0, help="grams to add in the head")
+    parser.add_argument("--foot", type=float, default=0, help="mm to move the feet forward")
+    parser.add_argument("--inertia", type=float, default=0, help="percent to add to the servos' own")
     parser.add_argument("--weight", type=float, default=0, help="percent to add to all of it")
     parser.add_argument("--grip", type=float, help="floor grip, 0.6 if left out")
-    parser.add_argument("--limit", type=float, help="percent of its force a servo may use")
-    parser.add_argument("--getup-limit", type=float, help="the same, until it stands again")
+    parser.add_argument("--limit", type=float, help="percent of its force a servo may use, 80 if left out")
+    parser.add_argument("--getup-limit", type=float, help="the same until it stands again, 60 if left out")
     parser.add_argument("--delay", type=float, default=0, help="ms until it feels something")
     parser.add_argument("--rein-in", action="store_true", help="keep the legs to the rules at LIMITS in sim.py")
+    parser.add_argument("--period", type=float, help="s for a left and a right step, as in training")
     parser.add_argument("--tries", type=int, default=120, help="how many get-ups")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--hard", action="store_true", help="get-ups with a different robot each try")
@@ -529,12 +528,15 @@ def main():
         no_load=args.no_load,
         heavier=args.heavier,
         head=args.head,
+        foot=args.foot,
+        inertia=args.inertia,
         grip=args.grip,
         limit=args.limit,
         getup_limit=args.getup_limit,
         weight=args.weight,
         delay=args.delay,
         rein_in=args.rein_in,
+        period=args.period,
     )
     rated = args.rated or our_robot()["servo"]["rated_torque"]
     if args.what == "walk":

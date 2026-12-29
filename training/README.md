@@ -33,6 +33,17 @@ uv run rooms.py 5         # look at furnished home number 5
 
 What the simulation leaves out so far: the sensors are perfect, nothing is delayed, the floor is flat and hard, and the antennas don't touch anything. On the stock robot, parts also pass through each other. The real robot will have a harder time.
 
+## To measure on a real servo
+
+The heat of the ankles depends on how hard it is for a servo to spin up its own motor and gears. [BAM](https://github.com/Rhoban/bam/tree/main/bam/params/feetech_sts3215_12V) measured 0.023 to 0.028 kg m² on a 12 V STS3215, and we use 0.027. To check ours, with one servo, the 12 V supply, a stiff arm of about 150 mm and weights of 200 and 500 g:
+
+1. Clamp the servo with its shaft pointing up, so that weight plays no part. Turn its acceleration limit off (registers 85, then 41, to 0) and use the open-loop (PWM) mode at half power.
+2. Let it spin up from rest and record angle and time as fast as the bus allows, for half a second: with the bare horn, with 200 g and with 500 g at 150 mm. Three times each.
+3. It soon turns at a constant speed. Draw that straight line back to the angle it started from. The time from the first movement to that crossing is T.
+4. T grows with weight x arm². The slope of that line is 1 / D, and the servo's own inertia is D x T of the bare horn. Expect about 20 ms for the bare horn. The arm itself counts as a third of its weight at its end.
+
+Then see whether the heat is real: follow the ankle's movement from our walk for 20 minutes with nothing on the horn, and compare its current and temperature with holding 0.5 kg at 200 mm, which is the most the maker allows for long.
+
 ## Training a walk
 
 This needs Linux or WSL and an NVIDIA graphics card. About 4,000 copies of the robot practice at once with [mjlab](https://github.com/mujocolab/mjlab), each with slightly different weights, servos, floor grip and delays, and they get shoved now and then. One run takes about 40 minutes on an RTX 4070 SUPER.

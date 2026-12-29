@@ -14,7 +14,7 @@
 stall_torque = 2.72   # N·m, scaled from 12 V on its datasheet
 no_load_speed = 4.36  # rad/s, scaled the same way
 rated_torque = 0.98   # N·m it can hold without overheating
-force_limit = 1.0     # share of its force a servo may use
+force_limit = 0.8     # share of its force it may ever use, stored in the servo itself
 
 [[part]]
 name = "battery"

@@ -112,6 +112,15 @@ def most_turn(lean_out: float, back: float) -> tuple[float, float]:
     return most, float(np.clip(TURN_AND_SWING - max(back, 0), 0, most))
 
 
+def keep_head(neck, nod, tilt):
+    """The nod, in rad, that keeps the head's shell off the neck, for angles as numpy or torch.
+
+    The rule and its measurements are in hardware/body/README.md."""
+    tilt = abs(tilt)
+    nod = nod.clip(tilt - np.radians(60), np.radians(60) - tilt)
+    return (neck + nod).clip(2 * tilt - np.radians(55), np.radians(30) - tilt / 2) - neck
+
+
 def rein_in(targets: np.ndarray, angles: np.ndarray | None = None) -> np.ndarray:
     """Servo targets that keep to the rules above, in rad. angles: where the joints are now."""
     kept = targets.copy()
@@ -151,12 +160,16 @@ def our_robot() -> dict:
     return robot
 
 
-def add_to_head(robot: dict, grams: float) -> dict:
-    """The parts picked for the head since weigh about 220 g more than those in our_robot.toml.
-
-    This stands in for them. With 220 g, the head's middle ends up where they put it."""
-    lump = {"name": "more in the head", "on": "head", "grams": grams, "size": [10, 10, 10]}
-    robot["part"].append(lump | {"at": [5, -10, 208]})
+def next_robot(head=300.0, feet=6.0) -> dict:
+    """Our robot with what is designed but not in our_robot.toml yet: a head that weighs about
+    300 g more, and feet that sit 6 mm further forward under the ankles. The walk and the
+    get-up are trained for this one."""
+    robot = our_robot()
+    if head:
+        # Placed so that the middle of the head ends up where new_head.py puts it.
+        lump = {"name": "more in the head", "on": "head", "grams": head, "size": [150, 110, 50]}
+        robot["part"].append(lump | {"at": [19, -12, 210]})
+    robot["feet_forward"] = feet
     return robot
 
 
@@ -244,6 +257,15 @@ def add_parts(spec: mujoco.MjSpec, parts: list[dict]):
         )
 
 
+def move_feet(spec: mujoco.MjSpec, forward: float):
+    """Shift both feet, with everything on them, by some mm relative to the ankles."""
+    for name in (SOLID["left_foot"], SOLID["right_foot"]):
+        foot = spec.body(name)  # its own x points forward
+        foot.ipos = foot.ipos + [forward / 1000, 0, 0]
+        for thing in [*foot.geoms, *foot.bodies]:
+            thing.pos = thing.pos + [forward / 1000, 0, 0]
+
+
 def moving_part(body: mujoco.MjsBody) -> str:
     """The link that something is fixed to."""
     while not body.joints and body.name != "trunk_assembly":
@@ -275,6 +297,7 @@ def robot_spec(robot: dict | None = None) -> mujoco.MjSpec:
     if robot:
         swap_body(spec, robot["body"])
         add_parts(spec, robot["part"])
+        move_feet(spec, robot.get("feet_forward", 0))
 
     base = spec.body("base")
     base.add_site(name="imu", pos=[-0.08, 0.0, 0.05])
@@ -503,7 +526,9 @@ class Bob(Duck):
     CLOSE = 0.2  # rad, how near the walk's stance every joint must be to walk on
     REIN_IN = False  # True keeps the legs' joints to the rules at LIMITS
     ACTION_SCALE = 0.25
+    STEP_PERIOD = STEP_PERIOD
     MEMORY = 4  # how many past ticks the policies see, now included
+    GETUP_FORCE = 0.75  # of that limit, so 60 % of full force, to go easy on the battery
 
     def __init__(
         self,
@@ -515,7 +540,9 @@ class Bob(Duck):
         self.head = np.array([JOINTS.index(joint) for joint in HEAD])
         self.low, self.high = np.array([LIMITS[joint] for joint in JOINTS]).T
         self.getup = load_policy(getup) if getup else None
-        super().__init__(model or build_model(our_robot()), policy)
+        model = model or build_model(our_robot())
+        self.full_force = model.actuator_forcerange.copy()
+        super().__init__(model, policy)
 
     def reset(self):
         stand = np.array([STAND.get(joint, 0.0) for joint in JOINTS])
@@ -538,6 +565,8 @@ class Bob(Duck):
         self.time = 0.0
         self.steady = 0.0  # s
         self.seen = None
+        share = 1.0 if doing == "walking" else self.GETUP_FORCE
+        self.model.actuator_forcerange[:] = self.full_force * share
 
     def drive(self, forward=0.0, sideways=0.0, turn=0.0):
         self.command[:] = np.clip([forward, sideways, turn], -self.TOP_SPEED, self.TOP_SPEED)
@@ -558,7 +587,7 @@ class Bob(Duck):
         now = [turning, down, (angles - self.stand)[joints], speeds[joints], self.action]
         if walking:
             moving = np.linalg.norm(self.command[:2]) > 0.03 or abs(self.command[2]) > 0.1
-            phase = 2 * np.pi * self.time / STEP_PERIOD
+            phase = 2 * np.pi * self.time / self.STEP_PERIOD
             clock = np.array([np.sin(phase), np.cos(phase)]) * moving
             now += [self.command, self.head_pose, clock]
         now = [np.array(part, dtype=np.float32) for part in now]
@@ -581,6 +610,9 @@ class Bob(Duck):
             )
         if self.REIN_IN:
             self.targets = rein_in(self.targets, self.data.qpos[self.qpos])
+        if self.REIN_IN or self.doing == "walking":  # today's get-up can't do without it yet
+            neck, nod, _, tilt = self.head
+            self.targets[nod] = keep_head(*self.targets[[neck, nod, tilt]])
         self.data.ctrl[self.ctrl] = self.targets
         self.time += TICK
 

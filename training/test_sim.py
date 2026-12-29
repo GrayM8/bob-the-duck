@@ -159,6 +159,17 @@ def test_stays_down_without_the_get_up_policy():
     assert bob.fallen
 
 
+def test_the_head_keeps_to_its_rule():
+    rng = np.random.default_rng(0)
+    neck, nod, tilt = (rng.uniform(*sim.LIMITS[j], 2000) for j in ("neck_pitch", "head_pitch", "head_roll"))
+    kept = sim.keep_head(neck, nod, tilt)
+    lean, tip = np.degrees(neck + kept), np.degrees(np.abs(tilt))
+    assert (lean >= -(55 - 2 * tip) - 1e-6).all() and (lean <= 30 - tip / 2 + 1e-6).all()
+    assert (np.degrees(np.abs(kept)) + tip <= 60 + 1e-6).all()
+    fine = np.array([0.0, 0.3, 0.1])
+    assert sim.keep_head(*fine) == pytest.approx(0.3)
+
+
 def test_the_legs_keep_to_the_rules_for_joints_turned_together():
     rng = np.random.default_rng(0)
     low, high = np.array([sim.LIMITS[joint] for joint in sim.JOINTS]).T
