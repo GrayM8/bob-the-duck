@@ -77,6 +77,10 @@ FLAT = copy.copy(HELM)  # the same, but its underside stays level when the rest 
 FLAT.pl, FLAT.c = [(n, k + STEP * (n[2] < -0.999)) for n, k in HELM.pl], {}
 
 
+RIM_LINE = copy.copy(HELM)  # straight up from the inside of the hood's lower rim. What stands on the floor stays within it, so the hood lifts off
+RIM_LINE.pl, RIM_LINE.c = [(np.array([n[0], n[1], 0]) / math.hypot(n[0], n[1]), (k - 3.0 - n[2] * SPLIT) / math.hypot(n[0], n[1])) for n, k in HELM.pl if math.hypot(n[0], n[1]) > 0.1 and n[2] < 0.05], {}
+
+
 def half_width(x):
     return 98 - (NOSE - 18 - x) * SLOPE
 
@@ -97,13 +101,15 @@ def floor_line(z):
 
 
 # ---------------------------------------------------------------- where the bought parts sit
-EYE = (102.2, 58, 208.5)  # middle of the left eye's glass
-DEPTH = (88.5, 0, 220.5)  # front of the depth camera's metal base
-CAMERA = (101.0, 0 if SMALL_SENSOR else 14, 198.0)  # front of the camera's board, on the lens axis
-LAMP = (94.2, -25 if SMALL_SENSOR else -14, 198.0)  # front of the headlamp's star; its reflector ends 12 further
-BUMPER = (99.5, 25, 198.0)  # front of the bumper sensor's board; the sensor itself ends 1.8 further
+EYE = (104.7, 58, 208.5)  # middle of the left eye's glass
+DEPTH = (92.0, 0, 221.5)  # front of the depth camera's metal base; behind it are the tilt servo's plugs, which end at 88
+CAMERA = (103.0, 0 if SMALL_SENSOR else 14, 196.5)  # front of the camera's board, on the lens axis
+LAMP = (96.7, -25 if SMALL_SENSOR else -14, 196.5)  # front of the headlamp's star; its reflector ends 12 further
+BUMPER = (102.0, 25, 196.5)  # front of the bumper sensor's board; the sensor itself ends 1.8 further
+COMPUTER = (34.8, -52, 205.5)  # middle of the Pi's board: its memory card comes out behind the right eye
+REGULATOR = (-44.4, -55, 200)
 RING = (43.8, 0, 238.2)  # middle of the microphone ring, on the side its parts are on
-CARRIER, SKIN = 103.0, 103.2  # flat front of the carrier, back of the face
+CARRIER, SKIN = 105.5, 105.7  # flat front of the carrier, back of the face
 LENS_FRONT = DEPTH[0] + 7.2
 LENSES = (-25, 25)  # the depth camera's, across
 SEES = 75, 50  # degrees, depth camera
@@ -125,13 +131,13 @@ def heat_plate():
     plate = box(x, x + 2, -47.5, 47.5, z - 16, z + 16) + box(x, x + 2, y - 9, y + 9, z - 18.6, z - 16)
     plate = plate + box(x, back, y - 9, y + 9, z - 18.6, z - 16.6) + box(back - 2, back, y - 9, y + 9, LAMP[2] - 14, z - 16.6)
     for s in (1, -1):
-        plate = plate - [disc("front", (s * 43.5, z + 12 * k), 1.7, 60, 88) for k in (1, -1)] - disc("front", (y + s * 5.77, LAMP[2] - 10), 1.7, 88, 100)
-    return plate
+        plate = plate - [disc("front", (s * 43.5, z + 12 * k), 1.7, 60, 90) for k in (1, -1)] - disc("front", (y + s * 5.77, LAMP[2] - 10), 1.7, 91, 100)
+    return plate - box(x - 1, x + 3, -11.2, 11.2, z - 17, 211.6)  # open where the tilt servo's plugs are
 
 
 def layout():
     """Every bought part of the head, from the robot's new layout, with the places the face asks for."""
-    moved = {"depth_camera": DEPTH, "camera": CAMERA, "headlamp": LAMP, "bumper_sensor": BUMPER, "microphone_ring": RING, "heat_plate": (0, 0, 0)}
+    moved = {"depth_camera": DEPTH, "camera": CAMERA, "headlamp": LAMP, "bumper_sensor": BUMPER, "microphone_ring": RING, "computer": COMPUTER, "regulator": REGULATOR, "heat_plate": (0, 0, 0)}
     found = []
     for item in robot("new").items:
         if item.on not in ("head", "left_antenna", "right_antenna") or item.part.kind != "bought" or item.id.startswith(("head_", "computer_")):
@@ -268,11 +274,13 @@ EAR_TOP, EAR_SEAT = 223.8, 222.0  # of those holes: their upper end, and where a
 ROOF_SCREWS = [(x, s * 38) for x in (27, 76.5) for s in (1, -1)]  # hood to deck
 BEARING_SCREWS = [(-45.3, s * 23.5) for s in (1, -1)]  # back to bearing holder
 BEARING_TOP = 214.6
-SIDE_SCREWS = [(93, 195), (22, 195)]  # hood to floor: x, z
-BACK_SCREW = (-34.5, 195)  # back to floor, between the USB plugs and the regulator
+SIDE_SCREWS = [(22, 195)]  # hood to floor, from the side: x, z
+LOW_SCREWS = [(90, s * 85) for s in (1, -1)]  # hood to floor, from below: there the hood's rim turns in, and a post on the floor would lock it
+BACK_SCREW = (-35.3, 195)  # back to floor, between the USB plugs and the regulator
+LOW_SEAT = 180.0  # height of their heads
 MIC_SPOTS = [(RING[0] + a, b) for a in (22, -22) for b in (22, -22)]
 CAP_SCREW = 81.5  # x of the corner cap's front screw: just behind the opening for the USB plug
-FEET = [(97, s * 73) for s in (1, -1)]  # the carrier stands on these
+FEET = [(99.5, s * 73) for s in (1, -1)]  # the carrier stands on these
 NECK_OPENING = (51, 59)  # the hole in the floor, front to back and side to side, each way from the middle
 
 
@@ -282,6 +290,7 @@ def hood(parts):
     opening = Region("front", OPENING, 80, 145)
     frame = box(SKIN + 2.0, 145, -200, 200, 100, 300)
     shape = fuse(HELM.layer(-2.6, 0) - opening(0), (opening(2.4) - opening(0)) & HELM(-2.5) & frame, HELM(-2) & frame & box(0, 145, -72, 72, 232 + UP, 300)) & far
+    shape = shape - [box(SKIN - 0.4, SKIN + 2.0, *sorted((s * 80, s * 90.4)), SPLIT - 1, 194) for _, s in SIDES]  # so the rim passes the edge of the face when the hood lifts off
     # roof: one panel, seven small holes over each microphone and a screw in each corner
     shape = shape - loop(HELM, Region("top", cut45(15, 90, -47, 47, 13), 200, 300))
     for x, y in MIC_SPOTS:
@@ -299,6 +308,10 @@ def hood(parts):
             shape = shape - at(place, side_out(s)) * rules.screw_hole("M3", 8, "button", 1.0)
             parts.screw(f"side_{side}_{k}", place, side_out(s), 8)
         shape = cap(parts, shape, side, s)
+        x, y = LOW_SCREWS[0][0], s * LOW_SCREWS[0][1]
+        post = prism("front", [(s * a, b) for a, b in ((81, 183.05), (94, 183.05), (94, 203), (81, 190))], x - 4.2, x + 4.2) & HELM(-1)
+        shape = fuse(shape, post) - at((x, y, 183.05), -Z) * rules.insert_pocket("M3")
+        parts.screw(f"low_{side}", (x, y, LOW_SEAT), -Z, 8, 0)
     parts.put("head_hood", shape, WHITE)
 
 
@@ -417,7 +430,7 @@ def tray(parts):
     up = box(-300, 300, -300, 300, 177, 300)
     floor = fuse(
         HELM.layer(-2.4, 0) & low(ROOF, 300, SPLIT - 0.8), FLAT.layer(-STEP - 2.4, -STEP) & low(-300, ROOF + 3, SPLIT - 0.8), HELM.layer(-STEP - 2.8, -2) & low(ROOF - 4, ROOF + 3, SPLIT - 0.8),
-        HELM.layer(-5, -3) & low(ROOF + 9, 94, SPLIT + 4) & up, HELM.layer(-5, -2.2) & low(ROOF + 9, 94, 181) & up,
+        (RIM_LINE(0) - RIM_LINE(-2)) & low(ROOF + 9, 94, SPLIT + 4) & up, HELM.layer(-5, -2.2) & low(ROOF + 9, 94, 181) & up,
         HELM.layer(-STEP - 4.8, -STEP - 2.8) & low(-46, ROOF - 1, SPLIT + 4) & up, HELM.layer(-STEP - 4.8, -STEP - 2) & low(-46, ROOF - 1, 181) & up,
         (HELM(0) - Pos(-6, 0, 0) * HELM(-1)) & low(94, 300, SPLIT - 0.8),
     )  # fmt: skip
@@ -426,13 +439,17 @@ def tray(parts):
         for x, z, deep in [(x, z, 2.9) for x, z in SIDE_SCREWS] + [(*BACK_SCREW, STEP + 2.7)]:
             place = np.array([x, s * half_width(x), z]) - out * deep
             flat = at(place, out)
-            post = fuse(flat * Pos(0, 0, -4.2) * Box(9, 9.4, 8.4), flat * Pos(0, -9, -4.2) * Box(9, 10, 8.4)) & HELM(-deep)
+            post = fuse(flat * Pos(0, 0, -4.2) * Box(8, 9.4, 8.4), flat * Pos(0, -9, -4.2) * Box(8, 10, 8.4)) & HELM(-deep)
             floor = fuse(floor, post) - flat * rules.insert_pocket("M3")
     for x, y in FEET:
         floor = fuse(floor, Pos(x, y, 176.4) * Cylinder(5, 12) & HELM(0)) - at((x, y, 170), -Z) * rules.screw_hole("M3", 20, "socket", 9)
         parts.screw(f"foot_{'left' if y > 0 else 'right'}", (x, y, 170), -Z, 10, 9, head="socket")
+    floor = floor - (box(ROOF + 0.2, 300, -300, 300, SPLIT - 0.75, 300) - RIM_LINE(0))
+    for x, y in LOW_SCREWS:
+        floor = floor - box(x - 5, x + 5, *sorted((math.copysign(80.4, y), math.copysign(99, y))), SPLIT - 0.75, 210)  # the hood's own post
+        floor = fuse(floor, Pos(x, y, 176.1) * Cylinder(5.4, 12.2) & HELM(0)) - at((x, y, 172), -Z) * rules.screw_hole("M3", 20, "button", LOW_SEAT - 172)
     # the lower front corners of the computer and the hearing board; screws in the deck hold their upper edges
-    for y0, y1, edge, x0, x1 in ((-52, -50.6, 177.5, 75.4, 79.4), (48.3, 49.8, 181.4, 75, 80)):
+    for y0, y1, edge, x0, x1 in ((-52, -50.6, 177.5, 73.2, 77.2), (48.3, 49.8, 181.4, 75, 80)):
         floor = fuse(floor, box(x0, x1, y0 - (2.2 if y0 < 0 else 1.8), y1 + (1.8 if y0 < 0 else 2.2), 171, edge + 2.2)) - box(x0 - 1, x1 + 1, y0 - 0.15, y1 + 0.15, edge - 0.2, edge + 5)
     # two air slots in the chin, for the depth camera's heat plate behind it
     ribs = [box(90, 130, y - 1, y + 1, 170, 183) & HELM(-1.2) for y in (-14, 0, 14)]  # behind them, so the printer never has to bridge far
@@ -441,7 +458,7 @@ def tray(parts):
     a, b = NECK_OPENING
     turns = np.linspace(0, 2 * math.pi, 64, endpoint=False)
     hole = [prism("top", [((a + g) * math.cos(t), (b + g) * math.sin(t)) for t in turns], z0, z1) for g, z0, z1 in ((0, 150, 178), (0.9, 150, 171.8), (1.8, 150, 171.2), (2.7, 150, 170.6), (3.6, 150, 170.05))]
-    parts.put("head_tray", floor - hole - box(-28, -7, -90, -60, 176.5, 189), BLACK)  # and room for the computer's USB plugs
+    parts.put("head_tray", floor - hole - (box(-30, -9, -90, -60, 176.5, 189) & FLAT(-STEP - 2.5)), BLACK)  # and room for the computer's USB plugs
 
 
 # ---------------------------------------------------------------- the deck under the roof
@@ -460,9 +477,9 @@ def deck(parts):
     for x, y in ((43.8, -31.25), (16.7, 15.6)):
         shape = fuse(shape, Pos(x, y, RING[2] - 1) * Cylinder(1.45, 4.6))
     # upper edge of the computer (M2.5) and of the hearing board (M3)
-    for x in (18, 76):
+    for x in (COMPUTER[0] - 19, COMPUTER[0] + 39):
         shape = fuse(shape, box(x - 4, x + 4, -50.4, -42, low, 234.0) - box(x - 9, x + 9, -51, -48.6, low - 1, 227.4)) - at((x, -50.4, 230), -Y) * rules.insert_pocket("M2.5")  # clear of the cooler's pins
-        parts.screw(f"computer_{x}", (x, -52, 230), -Y, 6, 0, "M2.5", "socket")
+        parts.screw(f"computer_{round(x)}", (x, -52, 230), -Y, 6, 0, "M2.5", "socket")
     for x in (14.8, 77.2):
         shape = fuse(shape, box(x - 4.3, x + 4.3, 42, 48.1, low, 233.8)) - at((x, 48.1, 229.6), Y) * rules.insert_pocket("M3")
         parts.screw(f"ears_{round(x)}", (x, 49.8, 229.6), Y, 6, 0)
@@ -496,46 +513,46 @@ def carrier(parts):
     cut = []
     for side, s in SIDES:
         c = s * EYE[1], EYE[2]
-        add.append(round_(c, 20.6, 95.7, CARRIER))
+        add.append(round_(c, 20.6, 98.2, CARRIER))
         cut.append(round_(c, 18.45, 80, 120))
         across, down = eye_axes(s)
         for k, angle in enumerate(CLIPS[s]):
             way = across * math.cos(math.radians(angle)) + down * math.sin(math.radians(angle))
             spot = c[0] + way[1] * 20.9, c[1] + way[2] * 20.9
-            add.append(round_(spot, 3.2, 95.7, CARRIER))
+            add.append(round_(spot, 3.2, 98.2, CARRIER))
             cut.append(round_(spot, rules.PILOT["M3"] / 2, 90, CARRIER - 0.6))
-            parts.screw(f"eye_{side}_{k}", (95.2, *spot), -X, 6, 0)
-        for way, wide, deep in ((-down, 15, 99.6), (down, 17, 99.8)):  # the USB plug and the wires
+            parts.screw(f"eye_{side}_{k}", (97.7, *spot), -X, 6, 0)
+        for way, wide, deep in ((-down, 15, 102.1), (down, 17, 102.3)):  # the USB plug and the wires
             cut.append(at((0, *c), way, (1, 0, 0)) * Pos(0, 90, 24) * Box(wide, 2 * (deep - 90), 16))
     # a black box round the depth camera's lenses, with one calm slot in front of them
     z = DEPTH[2]
-    add.append(box(94.4, CARRIER, -36, 36, z - 8.8, z + 8.8))
-    cut += [round_((y, z), 4.2, 90, 97) for y in LENSES]
-    projector = funnel((DEPTH[0] + 5, -0.3, z), (1.8, 2.0), SEES, DEPTH[0] + 3, 97, 0.3)  # its place is a guess: check it on the real one
+    add.append(box(DEPTH[0] + 5.9, CARRIER, -36, 36, z - 8.8, z + 8.8))
+    cut += [round_((y, z), 4.2, 90, 99.5) for y in LENSES]
+    projector = funnel((DEPTH[0] + 5, -0.3, z), (1.8, 2.0), SEES, DEPTH[0] + 3, 99.5, 0.3)  # its place is a guess: check it on the real one
     cut.append(projector)
-    cut.append(funnel((LENS_FRONT, 0, z), (27.8, 4.2), SEES, LENS_FRONT + 0.3, 110, 0.3) & box(90, 120, -35, 35, z - 7.5, z + 7.5))
-    foam = box(DEPTH[0] + 3, 94.3, -34, 34, z - 7, z + 8.8) - [box(80, 96, y - 4.4, y + 4.4, z - 4.3, z + 4.3) for y in LENSES] - projector - box(80, DEPTH[0] + 5.3, -2.6, 2.0, z - 2.4, z + 2.4)
+    cut.append(funnel((LENS_FRONT, 0, z), (27.8, 4.2), SEES, LENS_FRONT + 0.3, 112.5, 0.3) & box(90, 120, -35, 35, z - 7.5, z + 7.5))
+    foam = box(DEPTH[0] + 3, DEPTH[0] + 5.8, -34, 34, z - 7, z + 8.8) - [box(80, 98.5, y - 4.4, y + 4.4, z - 4.3, z + 4.3) for y in LENSES] - projector - box(80, DEPTH[0] + 5.3, -2.6, 2.0, z - 2.4, z + 2.4)
     parts.put("depth_foam", foam, FOAM, "rubber")  # black foam that covers the green board
     # camera: a window for its lens and chips; two flat M2 screws with nuts below, two pegs above
     _, cy, cz = CAMERA
-    cut += [box(90, CAMERA[0] + 0.15, cy - 12.8, cy + 12.8, 186, cz + 14.7), box(90, 120, cy - 6.6, cy + 6.6, cz - 6.6, cz + 13.1)]
+    cut += [box(90, CAMERA[0] + 0.15, cy - 12.8, cy + 12.8, 184.5, cz + 14.7), box(90, 120, cy - 6.6, cy + 6.6, cz - 6.6, cz + 13.1)]
     for side, s in SIDES:
         cut.append(at((CARRIER, cy + s * 10.5, cz - 0.1), X) * rules.screw_hole("M2", 6, "flat"))
         parts.screw(f"camera_{side}", (CARRIER, cy + s * 10.5, cz - 0.1), X, 6, 0.3, "M2", "flat")
     # bumper sensor: a small open hole; two flat M2 screws with nuts
     if SMALL_SENSOR:
         bx, by, bz = BUMPER
-        cut += [box(90, bx + 1.9, by - 11.8, by + 11.8, bz - 6.8, bz + 6.8), funnel((bx + 1.8, by, bz), (1.6, 3.3), (46, 46), bx + 1.8, 110)]
+        cut += [box(90, bx + 1.9, by - 11.8, by + 11.8, bz - 6.8, bz + 6.8), funnel((bx + 1.8, by, bz), (1.6, 3.3), (46, 46), bx + 1.8, 112.5)]
         for s in (1, -1):
             cut.append(at((CARRIER, by + s * 8.95, bz + 3.85), X) * rules.screw_hole("M2", 6, "flat"))
             parts.screw(f"bumper_{s}", (CARRIER, by + s * 8.95, bz + 3.85), X, 6, 0.3, "M2", "flat")
         pad = box(bx + 1.2, bx + 1.85, by - 7.5, by + 7.5, bz - 5.8, bz + 5.8) - box(90, 120, by - 2.3, by + 2.3, bz - 3.8, bz + 3.8)
         parts.put("bumper_foam", pad, FOAM, "rubber")  # hides the green board and keeps its own light from leaking back
     # lamp: a closed sleeve, so no light gets inside the head
-    add.append(round_(LAMP[1:], 11.9, 95.0, CARRIER))
+    add.append(round_(LAMP[1:], 11.9, 97.5, CARRIER))
     # screws from the front, the depth camera's two posts, and the feet
     for y, z in FACE_SCREWS + EDGE_SCREWS:
-        add.append(round_((y, z), 3.7, 96, CARRIER))
+        add.append(round_((y, z), 3.7, 98.5, CARRIER))
         cut.append(at((CARRIER, y, z), X) * rules.insert_pocket("M3"))
     for s in (1, -1):
         y, z = s * 43.5, DEPTH[2] + 12
@@ -547,11 +564,11 @@ def carrier(parts):
         add.append(Pos(x, y, 187.1) * Cylinder(4.0, 7.6) + box(x, CARRIER, y - 4, y + 4, 183.3, 190.9))
         cut.append(at((x, y, 183.3), -Z) * rules.insert_pocket("M3"))
     solid = fuse(*add) - cut - round_(LAMP[1:], 10.25, 80, 120)
-    solid = fuse(solid, *[round_((cy + y, cz + 12.4), 0.95, CAMERA[0] - 1.3, 102) for y in (10.5, -10.5)])
+    solid = fuse(solid, *[round_((cy + y, cz + 12.4), 0.95, CAMERA[0] - 1.3, 104.5) for y in (10.5, -10.5)])
     parts.put("face_carrier", solid & HELM(-3) & box(80, 120, -200, 200, 183.3, 300), BLACK, "matte")
     # the small cone that guards the camera's lens
-    guard = ring("front", (0, cy, cz), [(4.8, 103.1), (10.4, 103.1), (10.4, 104.4), (8.8, 104.4), (8.8, 109.4), (7.4, 110.8), (6.2, 110.8), (4.8, 109.6)])
-    parts.put("camera_ring", guard - box(90, 105.8, cy - 6.0, cy + 6.0, cz - 6.0, cz + 6.0), BLACK, "matte")
+    guard = ring("front", (0, cy, cz), [(4.8, 105.6), (10.4, 105.6), (10.4, 106.9), (8.8, 106.9), (8.8, 110.3), (7.6, 111.5), (6.2, 111.5), (4.8, 110.3)])
+    parts.put("camera_ring", guard - box(90, 108.3, cy - 6.0, cy + 6.0, cz - 6.0, cz + 6.0), BLACK, "matte")
 
 
 # ---------------------------------------------------------------- the face
@@ -562,8 +579,8 @@ RIM = 23.0  # outside of the eye rings
 def face(parts):
     """White. One plate with everything on one grid: the depth camera's slot on top, lamp, camera and small sensor in
     equal rims below, and between the eyes a quiet cover whose sides follow their rings. Prints flat on its back."""
-    front = 106.6
-    plate = prism("front", OPENING, SKIN, SKIN + 1.8, 2.1) & HELM(-2.9) & box(0, 200, -200, 200, SPLIT - 0.6, 300)
+    front = 109.1
+    plate = prism("front", OPENING, SKIN, SKIN + 1.8, 1.0) & HELM(-2.9) & box(0, 200, -200, 200, SPLIT - 0.6, 300)
 
     def cover(x0, x1, t=0.0):
         return prism("front", cut45(-47, 47, 183.8, 233.8, 5), x0, x1, t) - eye_holes(RIM + GAP - t, x0 - 1, x1 + 1)
@@ -571,17 +588,17 @@ def face(parts):
     solid = fuse(plate, cover(SKIN, front - 1.2), stepped(cover, front, 1.2))
     # his left eye: a wide round rim, sloped outside so the depth camera sees past it, with a fine groove
     y, z = EYE[1], EYE[2]
-    solid = fuse(solid, ring("front", (0, y, z), [(17.2, SKIN), (RIM, SKIN), (RIM, 104.6), (20.2, 108.4), (18.6, 108.4), (17.2, 104.2)]))
-    solid = solid - ring("front", (0, y, z), [(RIM - 0.55, 106.6), (21.0, 106.6), (21.0, 105.5), (RIM - 0.55, 105.5)])
+    solid = fuse(solid, ring("front", (0, y, z), [(17.2, SKIN), (RIM, SKIN), (RIM, 107.0), (20.0, 110.0), (18.6, 110.0), (17.2, 106.7)]))
+    solid = solid - ring("front", (0, y, z), [(RIM - 0.55, 109.1), (21.0, 109.1), (21.0, 108), (RIM - 0.55, 108)])
     # his right eye keeps its square plate and the longer rim
-    square = slab("front", [(-y + a, z + b) for a, b in cut45(-22.4, 22.4, -22.4, 22.4, 9)], SKIN, 106.0, 1.2) - cover(90, 130, GAP)
-    solid = fuse(solid, square, ring("front", (0, -y, z), [(17.2, SKIN), (20.4, SKIN), (20.4, 108.2), (19.9, 108.9), (18.4, 108.9), (17.2, 105.6)]))
-    solid = solid - ring("front", (0, -y, z), [(21.0, 107.0), (20.4, 107.0), (20.4, 106.9), (19.8, 106.9), (19.8, 107.7), (21.0, 107.7)])
+    square = slab("front", [(-y + a, z + b) for a, b in cut45(-22.4, 22.4, -22.4, 22.4, 9)], SKIN, 108.5, 1.2) - cover(90, 130, GAP)
+    solid = fuse(solid, square, ring("front", (0, -y, z), [(17.2, SKIN), (20.4, SKIN), (20.4, 109.8), (19.9, 110.4), (18.4, 110.4), (17.2, 107.4)]))
+    solid = solid - ring("front", (0, -y, z), [(21.0, 109.3), (20.4, 109.3), (20.4, 109.2), (19.9, 109.2), (19.9, 109.5), (21.0, 109.5)])
     # three equal rims, or two
     rims = (CAMERA[1:], LAMP[1:], BUMPER[1:]) if SMALL_SENSOR else (CAMERA[1:], LAMP[1:])
-    solid = fuse(solid, *[ring("front", (0, *c), [(5, 104), (11, 104), (11, 107.4), (10.4, 108.0), (5, 108.0)]) for c in rims])
+    solid = fuse(solid, *[ring("front", (0, *c), [(5, 106.5), (11, 106.5), (11, 109.4), (10.4, 110.0), (5, 110.0)]) for c in rims])
     slot = funnel((LENS_FRONT, 0, DEPTH[2]), (27.75, 2.75), SEES, SKIN - 0.1, front + 0.1, 0.6)
-    solid = solid - slot - [round_(c, 9.0) for c in rims] - round_(LAMP[1:], 10.4, 90, LAMP[0] + 12.5) - ring("front", (0, *LAMP[1:]), [(0, 106), (9.7, 106), (9.7, 106.8), (10.8, 108.1), (0, 108.1)]) - round_(CAMERA[1:], 10.7, 90, 104.6) - eye_holes(17.2)
+    solid = solid - slot - [round_(c, 9.0) for c in rims] - round_(LAMP[1:], 10.4, 90, LAMP[0] + 12.5) - ring("front", (0, *LAMP[1:]), [(0, 108.5), (9.7, 108.5), (9.7, 109.3), (10.8, 110.6), (0, 110.6)]) - round_(CAMERA[1:], 10.7, 90, 107.1) - eye_holes(17.2)
     for spots, surface, sunk, long in ((FACE_SCREWS, front, 1.0, 8), (EDGE_SCREWS, SKIN + 1.8, 0, 6)):
         for y, z in spots:
             solid = solid - at((surface, y, z), X) * rules.screw_hole("M3", 12, "button", sunk)
@@ -598,6 +615,18 @@ def DEPTH_AT(x):
 # Which way is up on the printer, for every printed part.
 PRINT_UP = {"head_hood": -Face(Z + X * 0.01).out, "head_cowl": X, "head_tray": Z, "head_deck": Z, "bearing_mount": X, "face_carrier": -X, "head_face": X, "camera_ring": X, "head_pad_left": (0, 1, 1), "head_pad_right": (0, -1, 1),
             "antenna_left_base": Y, "antenna_right_base": -Y, "antenna_left_rod": Y, "antenna_right_rod": Y}  # fmt: skip
+
+
+# What comes off together, in this order, and which way. Its screws are out before.
+TAKE_OFF = (
+    (("head_pad_left",), (0, 1, 1)),
+    (("head_pad_right",), (0, -1, 1)),
+    (("head_hood", "head_pad_left", "head_pad_right"), Z),
+    (("head_face", "camera_ring"), X),
+    (("face_carrier", "left_eye", "right_eye", "camera", "depth_camera", "heat_plate", "headlamp", "bumper_sensor", "depth_foam", "bumper_foam"), X),
+    (("head_cowl", "speaker", "left_antenna_servo", "right_antenna_servo", "left_antenna_horn", "right_antenna_horn", "antenna_left_base", "antenna_right_base", "antenna_left_rod", "antenna_right_rod"), -X),
+    (("head_deck", "computer", "ears_board", "microphone_ring"), Z),
+)
 
 
 def build():

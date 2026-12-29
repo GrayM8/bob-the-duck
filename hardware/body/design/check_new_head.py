@@ -191,6 +191,27 @@ def near_neck(new, rest):
     return lines
 
 
+def take_off(new, rest):
+    """Can every piece come off in a straight line, in the order of TAKE_OFF? Slides each 40 mm."""
+    there = {id: s for id, s in {**new, **{s.id: s for s in rest}}.items() if not id.startswith("screw") and not s.item.part.kind == "screw"}
+    lines = []
+    for names, way in new_head.TAKE_OFF:
+        way = np.array(way, float) / np.linalg.norm(way)
+        moving = [there[n] for n in names if n in there]
+        others = [s for id, s in there.items() if id not in names]
+        worst = {}
+        for far in (0.5, *range(1, 41)):
+            move = np.eye(3), way * far
+            for part, other in product(moving, others):
+                if check.close(other, part.low + move[1], part.high + move[1], 0) and check.gap(other, part, move)[0] == 0:
+                    deep, _, where = check.overlap(other.whole, part.whole, move)
+                    if deep > max(0.05, worst.get((part.id, other.id), (0,))[0]):
+                        worst[part.id, other.id] = deep, far, where.round().astype(int).tolist()
+        lines.append(f"{names[0]}{' and what it carries' if len(names) > 1 else ''}, straight {'up' if way[2] > 0.9 else 'forward' if way[0] > 0 else 'back' if way[0] < 0 else 'out'}: " + ("; ".join(f"{a} caught by {b}, {d:.1f} mm deep after {f} mm at {w}" for (a, b), (d, f, w) in worst.items()) or "free"))
+        there = {id: s for id, s in there.items() if id not in names or names[0].startswith("head_pad")}
+    return lines
+
+
 # ---------------------------------------------------------------- printing
 def printing(new, printed):
     """For every printed part: its size on the printer, walls that are too thin, and faces that hang in the air."""
@@ -219,13 +240,14 @@ def printing(new, printed):
 
 
 # ---------------------------------------------------------------- light
-LOOKS = ("sees", "light", "clear in front", "ribbon", "plug", "wires")
+LOOKS = ("sees", "light", "clear in front", "ribbon", "plug", "wires", "card")
 
 
 def views(new):
-    """What stands in the way of lenses, eyes, lamp, plugs and ribbons."""
+    """What stands in the way of lenses, eyes, lamp, plugs, ribbons and the memory card. The corner caps are off when an eye is plugged in."""
     lines = []
-    for item in new_head.layout():
+    tilt = next(item for item in robot().items if item.id == "head_roll_servo")
+    for item in [*new_head.layout(), tilt]:
         id = item.id
         for room in shapes.build(item.part).rooms if id != "heat_plate" else []:
             if not any(word in room.name for word in LOOKS) or id == "speaker":
@@ -239,7 +261,7 @@ def views(new):
                 if inside.volume() > 0.05:
                     low, high = np.array(inside.bounding_box()).reshape(2, 3)
                     blocked.append(f"{name} ({inside.volume():.1f} mm3 at {np.round((low + high) / 2).astype(int).tolist()})")
-            near = min((check.gap(space, other)[0], name) for name, other in new.items() if name != id and other.item.on == "head" and check.close(space, other.low, other.high, 15)) if not blocked else None
+            near = min((check.gap(space, other)[0], name) for name, other in new.items() if name != id and other.item.on == "head" and not (name.startswith("head_pad") and "USB-C" in room.name) and check.close(space, other.low, other.high, 15)) if not blocked else None
             lines.append(f"{id}, {room.name}: " + (", ".join(blocked) or f"clear, {near[0]:.1f} mm to {near[1]}"))
     return lines
 
@@ -404,7 +426,7 @@ def main():
         lines.append(f"{side} corner cap: front flat within {found['front']:.3f} mm, back within {found['back']:.3f}, chamfer {found['short']:.1f}, margins to the face's edges {found['margins']} mm")
     lines += folded(new) or ["no groove, vent or panel runs over an edge"]
     lines += ["", "THE NECK AND THE BODY", *moving(new, rest), "today's head, to compare", *moving(todays_head(), rest), *near_neck(new, rest)]
-    lines += ["", "PRINTING", *printing(new, printed)]
+    lines += ["", "TAKING IT APART", *take_off(new, rest), "", "PRINTING", *printing(new, printed)]
     lines += ["", "VIEWS, LIGHT, PLUGS AND RIBBONS", *views(new), f"lamp straight into the camera: {lamp_to_camera(new):.1f}% of the lines"]
     lines += ["", "BEHIND THE FLOOR, mm (below 0 it touches first)", ", ".join(f"{n} {d}" for d, n in floor(new)[:8])]
     text = "\n".join(lines)
