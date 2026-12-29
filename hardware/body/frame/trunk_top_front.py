@@ -14,22 +14,23 @@ BAY_ROOF, ROOF = 81.09, 84.2
 IN, OUTSIDE = 22.44, 47.6            # sides of a bay; the servo is 22.64 to 47.36
 WALL, SHELL = 2.8, 2.2               # wall between bay and middle, and the outer one
 YAW, SHAFT = 35, -19
-NECK_BACK, NECK_SIDE, NECK_FRONT, NECK_FLOOR, NECK_TOP = -11.56, 16.2, 13.56, 54.69, 72.5
+NECK_BACK, NECK_SIDE, NECK_FRONT, NECK_FLOOR, NECK_TOP = -11.56, 16.0, 14.2, 54.69, 72.5   # the pocket: 16.2 on the left, 16.0 on the right
 J1_FRONT, J1_REAR = [(13, 17.5), (13, -17.5)], [(-49, 15.5), (-49, -15.5)]
-J2 = [(12.5, 77.5), (-12.5, 77.5)]   # y, z on the back face
+J2 = [(12.5, 75.3), (-12.5, 75.3)]   # y, z on the back face
 
 
 def middle():
     inner = IN - WALL
     side = box(BACK, NOSE, 0, IN, FLOOR, BAY_FLOOR)                       # floor
-    side += box(BACK, -9.2, 0, IN, BAY_ROOF, ROOF)                        # roof
+    side += box(BACK, NECK_BACK, 0, IN, BAY_ROOF, ROOF)                   # roof
     side += prism("side", [(BACK, FLOOR), (NOSE, FLOOR), (NOSE, BAY_FLOOR), (NECK_FRONT, BAY_FLOOR), (NECK_FRONT, NECK_TOP), (-2, NECK_TOP), (-9.2, 82), (-9.2, ROOF), (BACK, ROOF)], inner, IN)
     # neck pocket: thick sides, and a pad behind each corner of the servo
     side += prism("top", [(NECK_BACK, 11), (NECK_BACK, NECK_SIDE), (NECK_FRONT, NECK_SIDE), (NECK_FRONT, IN), (NECK_BACK - 9, IN), (NECK_BACK - 9, inner)], BAY_FLOOR - 1, NECK_TOP)
     side += prism("top", [(NECK_BACK, 11), (NECK_BACK, IN), (NECK_BACK - 9, IN), (NECK_BACK - 9, inner)], BAY_FLOOR - 1, ROOF - 1)
-    side += prism("side", [(-20, BAY_FLOOR - 1), (-20, BAY_FLOOR), (-20 + NECK_FLOOR - BAY_FLOOR, NECK_FLOOR), (NECK_FRONT, NECK_FLOOR), (NECK_FRONT, BAY_FLOOR), (NOSE, BAY_FLOOR), (NOSE, BAY_FLOOR - 1)], 4, IN - 1)
+    side += prism("side", [(-20, BAY_FLOOR - 1), (-20, BAY_FLOOR), (-20 + NECK_FLOOR - BAY_FLOOR, NECK_FLOOR), (NECK_FRONT, NECK_FLOOR), (NECK_FRONT, BAY_FLOOR - 1)], 4, IN - 1)
+    side += box(NECK_FRONT - 1, NOSE, 13.5, IN - .6, BAY_FLOOR - 1, NECK_FLOOR)                                  # round the front inserts
     # bosses for the two upper screws of the back part
-    side += prism("top", [(BACK, 7), (BACK, 18), (BACK + 9, 18), (BACK + 9, 9.5), (BACK + 6.5, 7)], 72.8, ROOF - 1)
+    side += prism("top", [(BACK, 7.8), (BACK, 16.85), (BACK + 8.6, 16.85), (BACK + 8.6, 9.5), (BACK + 6.9, 7.8)], 71.2, ROOF - 1)
     return side
 
 
@@ -48,10 +49,10 @@ def openings(k):
     """What the servo on side k (1 left, -1 right) needs."""
     y = k * YAW
     s = [rod(21.2, (SHAFT, y, FLOOR - 1), (SHAFT, y, BAY_FLOOR + 1)), box(SHAFT, 30, y - 10.6, y + 10.6, FLOOR - 1, BAY_FLOOR + 1),      # horn, slides in from the front
-         Pos(SHAFT, y, FLOOR - .01) * Cone(11.45, 10.6, .85, align=(Align.CENTER, Align.CENTER, Align.MIN)),
+         Pos(SHAFT, y, FLOOR - .01) * Cone(11.85, 10.6, 1.9, align=(Align.CENTER, Align.CENTER, Align.MIN)),
          box(-54.4, 30, y - 7.2, y + 7.2, 47.7, BAY_FLOOR + 1),                                                                              # label plate
          rod(21.2, (SHAFT, y, BAY_ROOF - 1), (SHAFT, y, ROOF + 1)), box(SHAFT, 30, y - 10.6, y + 10.6, BAY_ROOF - 1, ROOF + 1),            # a free horn may stay on
-         box(-49, 30, y - 9.45, y + 9.45, BAY_ROOF - 1, ROOF + 1)]                                                                        # rear cover and plugs
+         box(-49, 30, y - 9.45, y + 9.45, BAY_ROOF - 1, ROOF + 1), box(-36.3, -30, y - 10.1, y + 10.1, BAY_ROOF - 1, ROOF + 1)]           # rear cover, plugs
     for d in (10.25, -10.25):
         for x, seat in ((-27.3, 46.68), (-48, 46.3)):
             s += [rod(2.5, (x, y + d, FLOOR - 1), (x, y + d, BAY_FLOOR + 1)), rod(4.8, (x, y + d, FLOOR - 1), (x, y + d, seat))]
@@ -63,11 +64,15 @@ def openings(k):
 def build():
     s = both(middle() + bay())
     cuts = openings(1) + openings(-1)
+    cuts.append(box(NECK_BACK, 30, 0, 16.2, NECK_FLOOR, 99))
+    cuts.append(box(-9.1, 30, -30, -14, NECK_TOP, 99))                    # the neck servo's plugs
     # neck servo: its raised label (left) and cover (right) slide past, and its four lower screws
-    cuts += [box(1 - 7.2, 1 + 7.2, 10, 17.45, NECK_FLOOR + .1, 99), box(1 - 9.45, 1 + 9.45, -18.1, -10, 60, 99)]
+    cuts += [box(1 - 7.2, 1 + 7.2, 10, 17.45, NECK_FLOOR, 99), box(1 - 9.45, 1 + 9.45, -18.1, -10, 60, 99)]
     for x in (11.25, -9.25):
         for k, z, seat in ((1, 61, 18.7), (-1, 57.25, 18.45)):
             cuts += [lying(2.5, (x, k * 10, z), (x, k * 30, z), UP), lying(4.8, (x, k * seat, z), (x, k * 30, z), UP)]
+            if x > 0:
+                cuts.append(box(x, x + 5, k * seat, k * 30, z - 2.4, z + 2.4))   # no sliver in front of the head
     for x, y in J1_FRONT:
         cuts.append(lying(4.2, (x, y, FLOOR - 1), (x, y, FLOOR + 7.6), UP))
     for x, y in J1_REAR:

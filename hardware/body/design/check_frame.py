@@ -322,6 +322,7 @@ def check_moving(name, part, robot, heads):
         joints = list(sweep); near = [n for n, p in robot.pieces.items() if p[0] in TREE.keys() | {"trunk"} and moved_by(p[0], own, joints) and n not in PARTS and "palonier" not in n]; seen = set()
         ball = {n: ((p := robot.pieces[n][1]).min(0) / 2 + p.max(0) / 2, np.linalg.norm(np.ptp(p, 0)) / 2) for n in near}
         for angles in product(*(np.linspace(*robot.limits[j], k) for j, k in sweep.items())):
+            if "neck_pitch" in joints and not spec.LEAN[0] <= math.degrees(angles[0] + angles[1]) <= spec.LEAN[1]: continue   # the software forbids it
             M = robot.moves(own, dict(zip(joints, angles)))
             for n in near:
                 body = robot.pieces[n][0]; m = M[body]; key = (n, *np.round(m, 6).ravel()); so_far = best.get(n, (3,))[0]

@@ -17,15 +17,17 @@ HALF, WALL = 13.2, 2.4             # the column: half its width, and its walls
 NOSE, TAIL = 17.8, -53.8           # its ends at the top
 SIDE = [(4, FOOT), (4, -14), (NOSE, 36), (NOSE, FACE), (TAIL, FACE), (TAIL, 40.6), (-50.2, 35), (-40, -14), (-40, FOOT)]   # seen from the side
 HOLLOW = [(4 - WALL, FOOT + WALL), (4 - WALL, -13.7), (NOSE - 2.6, 36.3), (NOSE - 2.6, FACE + 1), (TAIL + 3, FACE + 1), (TAIL + 3, 39.8), (-47.7, 34.6), (-40 + WALL, -13.7), (-40 + WALL, FOOT + WALL)]
-WINDOW = [(-24, -7, 2), (-12, -7, 2), (-3, 9, 4), (-3, 15, 4), (-15, 31, 2), (-21, 31, 2), (-33, 15, 4), (-33, 9, 4)]   # in both side walls: lighter, and a way through for wires
+WINDOW = [(-21, 1, 3), (-15, 1, 3), (-5, 13, 4), (-5, 18, 4), (-15, 32, 2), (-21, 32, 2), (-31, 18, 4), (-31, 13, 4)]   # in both side walls: lighter, and a way through for wires
 AX = -19, 35                       # left bearing's axis
 ROUND = 20.3                       # outside radius of a bearing ring
 FLATS = {                          # the hip bracket passes in front and behind: a leaning flat on the ring for each
-    3: (18.1, .33, 26),            # degrees from straight ahead toward the outside: distance from the axis at the rim, how much it
+    -4: (18.05, .33, 26),           # degrees from straight ahead toward the outside: distance from the axis at the rim, how much it
+    12: (18.1, .33, 30),
     28: (18.3, .33, 30),           # grows per mm further down, and how far toward the middle (y) the flat goes
     132: (18.3, .08, 30),
-    150: (17.15, .35, 30),
-    175: (17.1, .35, 28),
+    146: (17.2, .35, 30),
+    163: (17.05, .35, 29),
+    180: (17.1, .35, 28),
 }
 
 
@@ -46,8 +48,9 @@ def foot():
     x, y = AX
     s = Pos(x, y, FOOT) * extrude(Circle(ROUND), RIM - FOOT)
     s -= Pos(x, y, FOOT) * (extrude(Circle(40), 4.6) - Cone(18.7, ROUND + .1, 4.6, align=(Align.CENTER, Align.CENTER, Align.MIN)))   # lower down the hip comes closer from the side
-    s += prism("top", [(-1.2, 0), (-1.2, y - 2), (-36.8, y - 2), (-36.8, 0)], FOOT, RIM)
-    pocket = prism("top", [(-4.4, HALF), (-4.4, 21.5), (-33.4, 21.5), (-33.4, HALF)], FOOT + 2.4, 0) - rod(2 * 16.075 + 6.4, (x, y, -60), (x, y, 10))
+    # the arm's front and back walls run straight into those of the tube
+    s += prism("top", [(4, 0), (4, HALF), (-1, 29), (-37, 31), (-40, HALF), (-40, 0)], FOOT, RIM)
+    pocket = prism("top", [(.9, HALF), (-2.2, 24.5), (-34.6, 24.5), (-36.8, HALF)], FOOT + 2.4, 0) - rod(2 * 16.075 + 6.4, (x, y, -60), (x, y, 10))
     return s - pocket
 
 

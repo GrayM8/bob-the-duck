@@ -137,6 +137,7 @@ GOES_IN = [   # part, servo, ways it may come in from
 
 # ------------------------------------------------------------------ room that has to stay empty: part, what for, shapes. "board" and "sensor" ones move with those
 L, R, N, AL, AR, KL, KR = (SERVOS[k] for k in ("left yaw", "right yaw", "neck", "left ankle", "right ankle", "left knee", "right knee"))
+LEAN = (-40, 30)   # degrees: how far neck and nod together may lean the head forward (minus) or back. The robot's software keeps to it, or the head would hit the body
 KEEP_OUT = [
     *[("trunk_top_front", f"{n} yaw servo: its two plugs and their wires, straight up", [s.plugs(-15.9, -30)]) for n, s in (("left", L), ("right", R))],
     *[("trunk_top_front", f"{n} yaw servo: end of its rear shaft", [s.rod(7, -19, -16)]) for n, s in (("left", L), ("right", R))],
