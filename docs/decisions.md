@@ -5,6 +5,18 @@ Newest first. Parts and layouts are not final.
 ## 2026-12-29
 - **12 V servos in every joint** (Feetech STS3215-C018) instead of the 7.4 V ones. They cost the same. In simulation they walk faster and stay within what they can hold for long at 0.25 m/s, and the 7.4 V ones don't.
 - **A ready-made battery pack** (three lithium cells in a row, 11.1 V, protection built in) instead of loose cells in holders. Less to wire and nothing to shake loose. The servo adapter, 5 V regulator and power switch we picked can all take the higher voltage.
+- **Our own lower legs and feet,** drawn from what they have to do and not from the old parts. Nothing joined the foot to the ankle until now. They wait behind a switch until the owner has seen them (`--legs new` in [`hardware/model/`](../hardware/model/)).
+  - **The left leg mirrors the right one.** For that the left knee and ankle servos sit turned half round: the driving horn faces the other leg and the sockets face out, as on the right. The servo fits both ways, a test compares every hole, horn and socket. **Those two servos then turn the other way.** [`shared/servos.json`](../shared/servos.json) says which way each servo's horn turns when its joint's angle grows. Which way the servo itself counts still has to be measured on a real one.
+  - **Frame of carbon nylon** (Polymaker Fiberon PA612-CF15), not ASA: ASA tires. The plate on the knee's driving horn takes the most. Calculated at 60 °C with careful numbers for plastic that has soaked up moisture. 1.0 is just enough, we want 1.5:
+
+    | Plate | Weight | Reaches | Weakest in |
+    |---|---|---|---|
+    | Ours, carbon nylon | 15 g | **1.55** | A 10 cm drop |
+    | Ours, ASA | 13 g | 0.72 | Ordinary steps, thousands an hour |
+    | The same outline in 1.6 mm aluminum, without the printed cup it needs for the servo | 10 g | 1.63 | A 10 cm drop |
+
+    So aluminum gains next to nothing here and needs one more part. It stays drawn as a fallback. The other printed parts reach 1.49 (outer shin plate), 1.53 (foot plate), 1.84 and 1.99 (foot arms). The loads themselves are only right to within x 0.65 to x 1.4.
+  - **The feet sit 6 mm further forward** under the ankles (`FOOT_FORWARD` in [`frame_spec.py`](../hardware/body/design/frame_spec.py), `feet_forward` in the simulation). With 300 g more in the head he then gets up in 40 of 40 simulated tries, against 31 of 40 with the feet where they were (`uv run judge.py getup --head 300 --foot 6 --tries 40` in [`training/`](../training/)). With the feet there, knee and ankle together may bend up to 128 degrees, or the toes come closer than 3 mm to the thigh cover. `KNEE_AND_ANKLE` in `training/sim.py` still says 130, which leaves 1.3 mm.
 - **The battery, charging jack and power switch stay in the body** on one printed cradle, instead of on the tail. The tail comes off without any wires on it.
 - **No bigger knee servos.** The STS3250 costs several times more, and at 12 V the ankles are the hottest joint, not the knees.
 - **Our own walk** replaces the borrowed one. It leaves the head free to move, so the head can look around on its own.

@@ -1,6 +1,8 @@
-# What the six frame parts have to do
+# What the frame parts have to do
 
 Six parts of the frame still come from community mods: `trunk_bottom`, `trunk_top_front`, `trunk_top_back`, `left_shin_plate`, `right_shin_plate` and `bearing_mount`. We are replacing them with our own. This page says what the new ones must do. It never says what they should look like. **Don't open, trace or measure the old parts: everything you need is here.**
+
+The lower legs, the feet and the head's bearing holder are drawn: see [`../frame/`](../frame/) and [the README](../README.md#our-own-frame-parts). There the left leg is the right one's mirror image, which it isn't in the published robot, and the feet have a frame of their own.
 
 | File | What it holds |
 |---|---|
@@ -12,7 +14,7 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 
 **How sure:** A = the maker's drawing or file, and a second source agrees. B = one good source, or two that differ a little. C = estimated, measure it first.
 
-## Rules for all six
+## Rules for all of them
 - One closed solid. Walls 1.6 or more. Printable without supports is the goal; `--supports` allows them.
 - Same few screws everywhere: **M3 socket head** into metal, **PA2 x 6** (comes with the servo) into servo cases, **M2.5** into plain plastic for boards.
 - No screw may be trapped behind something fitted earlier.
@@ -32,7 +34,7 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 | Between a servo's two mounting faces | 32.0 | **32.2** | 32.5 | The screws pull it closed |
 
 ## Every connection
-"Grip" is the plastic between the screw's head and the face where the parts meet. All places are exact to 0.01 in the published model. The two legs differ on purpose: the left plate is on the knee servo's splined horn, the right plate on its free horn.
+"Grip" is the plastic between the screw's head and the face where the parts meet. All places are exact to 0.01 in the published model. The lower legs mirror each other: on both, the outer plates and arms are on the free horns and the inner ones on the splined driving horns, and the servos' sockets face out. The rows give the right leg; the left one has +y and the same x and z.
 
 | Id | Part | Holes: center on the meeting face | Head to tip | Screw | Grip | Goes into |
 |---|---|---|---|---|---|---|
@@ -47,20 +49,21 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 | C1-4 | trunk_top_back | x -73 and -101, y ±20.5, z 47.77 | -z | M3 x 16 | 7 to 11 | Inserts in the battery cradle |
 | board | trunk_top_back | x -66.05 and -103.05, y ±14, z 58.79 | -z | M2.5 x 6 | | Pilot holes in our part |
 | sensor | trunk_top_back | x -76.94 and -97.26, y ±10.16, z 44.79 | +z | M2.5 x 6 | | Pilot holes in our part, or slots with nuts |
-| KL1-4 | left_shin_plate | 14 circle round x -35.06, z -78.72: ±7 in x, ±7 in z. y 109.05 | -y | M3 x 6 | 2.5 to 4.0, aim 3.5 | Knee servo's drive horn |
-| SL1-2 | left_shin_plate | x -27.06 and -43.06, y 109.05, z -99.05 | -y | M3 x 8 | 2.4 to 4.0 | Inserts in the leg spacer |
-| ALc, d | left_shin_plate | x -24.81 and -45.31, y 105.9, z -128.37 | -y | PA2 x 6 | 2.2 to 3.0 | Ankle servo, drive side |
-| KR1-4 | right_shin_plate | Same circle, y -109.25 | +y | M3 x 6 | **3.3 to 4.0**, aim 3.5 | Knee servo's free horn |
-| SR1-2 | right_shin_plate | x -27.06 and -43.06, y -109.25, z -99.05 | +y | M3 x 8 | 2.4 to 4.0 | Inserts in the leg spacer |
-| ARc, d | right_shin_plate | x -24.81 and -45.31, y -107.3, z -124.62 | +y | PA2 x 6 | 1.5 to 3.0 | Ankle servo, rear side |
-| B1-2 | bearing_mount | x -45.34, y 23.6 and -23.4, z 214.62 | +z | M3 | | **Open:** nothing in the head shell yet |
+| KR1-4 | right_shin_plate | 14 circle round x -35.06, z -78.72: ±7 in x, ±7 in z. y -109.35 | +y | M3 x 8, 0.5 washer | 5.3 to 6.0 with the washer | Knee servo's free horn |
+| KRi1-4 | right_shin_inner_plate | Same circle, y -72.15 | -y | M3 x 8, 0.5 washer | 4.5 to 6.0 with the washer | Knee servo's drive horn |
+| SR1-2, SRi1-2 | both plates | x -27.06 and -43.06, z -99.05 | into the spacer | M3 x 10 | 3 to 5.5 | Inserts in right_shin_spacer, 37.2 long |
+| ARc, d | right_shin_plate | x -24.81 and -45.31, y -107.3, z -124.62 | +y | PA2 x 6 | 2.2 to 3.0 | Ankle servo, rear side |
+| ARic, d | right_shin_inner_plate | x -24.81 and -45.31, y -75.3, z -128.37 | -y | PA2 x 6 | 2.2 to 3.0 | Ankle servo, drive side |
+| FR1-4, FRi1-4 | right_foot_outer_arm, right_foot_inner_arm | 14 circle round x -35.06, z -157.37, y -109.35 and -72.15 | toward the servo | M3 x 8, 0.5 washer | As at the knee | Ankle servo's horns |
+| PR1-3, PRi1-3 | both arms | x -52.56 and -17.56 at z -183.4, x -35.06 at z -178.6, y -107.4 and -75.2 | into the plate | M3 x 10 outside, M3 x 12 inside | 4 to 7 | Inserts in right_foot_plate |
+| B1-2 | the posts of the new head's back | x -45.3, y ±23.5, z 214.6 | -z | M3 x 16 | | Inserts in bearing_mount, holes 8 or more deep |
 
 | Bearing 6804ZZ | Part | Shoulder, center | Comes out | Seat |
 |---|---|---|---|---|
 | Hip, left and right | trunk_bottom | x -19, y ±35, z -20.38 (-0.15, +0.05) | +z | Bore 5 deep or more, opening behind it 25 to 30 so only the outer ring is held, wall 2 |
 | Head roll | bearing_mount | x -48.0 to -46.2, y 0.1, z 193.85 | +x | Same |
 
-J1 and J2 join two of our own parts, so they can move if both sides agree: give the checker `--moved`. So can the boards and B.
+J1 and J2 join two of our own parts, so they can move if both sides agree: give the checker `--moved`. So can the boards.
 
 ## Part by part
 **trunk_bottom** carries the two hip bearings under the trunk. The bearings only take sideways push: 75 N walking, about 163 N in a fall, 60 below the J1 joint. So it is a stiff lever: 4.5 N m at J1 walking, about 10 in a fall.
@@ -80,14 +83,20 @@ J1 and J2 join two of our own parts, so they can move if both sides agree: give 
 - The motion sensor hangs under the shelf. It must not rattle or bend: a loose mount gives the robot a wrong idea of down.
 - Top of the shelf to z 47.77 is the C grip.
 
-**left_shin_plate, right_shin_plate** tie the knee horn, the leg spacer and the ankle servo together on the outside of each lower leg.
-- Horn and spacer touch one plane. The ankle servo sits 3.15 further in on the left, 1.95 on the right.
-- The left plate takes the whole knee: 7.1 N m walking, 7.8 falling, against the servo's 2.9 N m stall. The right plate mostly steadies.
-- A slab x -48 to -22, z -138 to -67.5, clears everything. Wider hits the thigh shell, longer hits the foot shell. At the ankle (z -133 to -122) it can be x -49.5 to -20.7.
-- Left: clear 6.5 wide, 2.4 deep for the end of the knee's center screw. Right: clear 7.6 wide, 2.4 deep for the rear shaft and its screw.
-- Right only: the ankle's plugs face out. Keep a channel 8 wide, 2.4 deep from the ankle servo up to z -119.
+**The shin plates** tie the knee horns, the spacer and the ankle servo together on both sides of the lower leg.
+- The inner plate takes the knee's whole twist, the outer one steadies and carries the ankle's wires.
+- Horn and spacer touch one plane. The ankle servo sits 3.15 further in on the inside, 2.05 on the outside.
+- The knee servo's two plugs swing past the outer plate, from 83 degrees behind straight up to 131 in front of it. There it must stay within 11.1 of the axis. Between it and the thigh cover are 7 mm of room, out to 22 from the axis.
+- Beside the knee the plates may reach 26 back, but only up to 95 degrees behind straight down, and 18 forward between 45 and 95 degrees. The outer one is pinched at z -102 by the thigh cover's rear wall.
+- Clear 7 wide, 2.6 deep for the end of the knee's center screw inside, and 8.2 wide, 3 deep for the rear shaft and its screw outside.
 
-**bearing_mount** holds the back of the head on its roll bearing. In a fall or get-up it takes about 219 N, the head's highest load. Nothing holds it in the shell yet. Screw it to the roof (B, needs bosses with inserts in `head_cowl`), or make it part of the shell.
+**The foot's plate and arms** hold the ankle servo's two horns like a fork.
+- Outside, the ankle's plugs swing past from 100 degrees behind straight up to 106 in front of it: stay within 11.1 of the axis there.
+- `FOOT_FORWARD` in `frame_spec.py` is how far the whole foot sits forward of the published one: 6 mm. The arms stay with the servo.
+
+**Horn height** is the one size nobody has measured. The free horn slides 0.9 on its shaft, so parts that are 37.2 apart fit horns that stand 36.3 to 37.2 apart when pushed in. The sources below give 36.3 to 37.25, so only the two largest sizes together would be 0.05 too tight, which the plates give. If yours don't fit, print the spacer in another length, or put `horn_shim` under the free horn's plate and arm.
+
+**bearing_mount** holds the back of the head on its roll bearing. In a fall it takes about 380 N, 450 in the worst one ([LOADS.md](../../model/LOADS.md), newer than the table below). That is the head's highest load. Two long screws come down through the back of the head into its inserts. The speaker is 2 behind it and the head's link 1 in front.
 
 ## Loads
 Largest single moment in our simulation (`LOADS`). The simulated floor is hard, so the fall numbers are rough: design for twice the walking number and at least the fall number.
@@ -168,8 +177,6 @@ So the new ones don't repeat it.
 - **Keep the three-way trunk split.** Joining front and back saves four screws, but on plain blocks it needs supports under about 860 mm2.
 - **Hollow trunk_top_front's middle** into ribs: the biggest weight saving here, and a place for the wires.
 - **Four J1 screws** (as in the table), 56 apart front to back, instead of two and a hook 37 apart. It also frees every trapped screw.
-- **One shin plate drawing with two settings** (horn side, ankle step), not two drawings.
-- **bearing_mount as part of the head shell's back half**: no joint to fail at the head's highest load, if the shell still prints well.
 
 ## Sources
 [Feetech STS3215-C018](https://www.feetechrc.com/525603.html) ([drawing](https://akizukidenshi.com/goodsaffix/STS3215-C018.pdf), [older 7.4 V sheet](https://core-electronics.com.au/attachments/uploads/sts3215-smart-servo-datasheet-translated.pdf)) · Waveshare [servo model](https://files.waveshare.com/upload/5/59/ST3215-3D.zip), [servo questions](https://docs.waveshare.com/ST3215_Servo/FAQ), [board](https://docs.waveshare.com/Bus_Servo_Adapter_A) · [NSK 6804ZZ](https://www.nsk.com/engineering/6804zzp6-apn.html) · [ruthex sheet](https://www.igo3d.com/mediafiles/Sonstiges/Ruthex/ruthex_Datenblatt_RX-Serie.pdf) · CNC Kitchen on [insert holes](https://www.cnckitchen.com/blog/are-our-heat-set-insert-datasheets-wrong) and [setting them](https://www.cnckitchen.com/blog/tips-and-tricks-for-heat-set-inserts) · [Adafruit #2472](https://www.adafruit.com/product/2472) · Bambu [hole size, H2D against P1S](https://forum.bambulab.com/t/undersized-holes-on-h2d-compared-to-p1s/206484), [round hole correction](https://wiki.bambulab.com/en/software/bambu-studio/manual/auto-circle-contour-compensation), [shrinkage](https://wiki.bambulab.com/en/knowledge-sharing/3d-prints-shrinkage) · [bearing fits](https://meshra.ai/blog/3d-printed-bearing-mount-that-fits) · [Open Duck Mini](https://github.com/apirrone/Open_Duck_Mini) guides and issues 3, 17 and 33 · [SO-101 build guide](https://huggingface.co/docs/lerobot/en/so101)

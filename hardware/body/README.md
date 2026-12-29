@@ -1,7 +1,7 @@
 # The robot's body
 
 - `shell/`: the 39 shell parts, our own design
-- `frame/`: 6 frame parts from two community mods, mostly hidden by the shell. See [IMPORTS.md](../../IMPORTS.md). The rest of the frame is stock Open Duck Mini v2.
+- `frame/`: 6 frame parts from two community mods, mostly hidden by the shell. See [IMPORTS.md](../../IMPORTS.md). The rest of the frame is stock Open Duck Mini v2. The `.py` files there draw the parts that will replace them: see [below](#our-own-frame-parts)
 - `body.toml`: which part goes where, its color and its estimated weight. The simulator reads this.
 - `design/`: the design itself, as code. `uv run design.py` rebuilds and checks the parts, then `uv run export.py` updates everything above.
 - `design/walls.py`: how thick the walls of each printed part are, thinnest first
@@ -39,6 +39,48 @@ Boxes that match its outside, in the form `training/learn/getup.py` uses: middle
 ([87, 0, 202], [44, 191, 31], -0.2),
 ([-56, 0, 218], [103, 105, 4], -23.9),
 ```
+
+## Our own frame parts
+
+Lower legs, feet and the head's bearing holder, drawn in `frame/`. **Not switched on yet:** the robot keeps today's legs until the owner has approved these.
+
+| File | What it draws |
+|---|---|
+| `frame/legs.py` | Two shin plates and the spacer between them. Also the aluminum version of the inner plate, as STEP and as a DXF for a laser cutter, and a shim for the horns |
+| `frame/feet.py` | Foot plate, two arms, foot cover, toe cap, ankle cap and shin guard |
+| `frame/bearing.py` | The holder of the head's rear bearing |
+| `frame/wires.py` | The way of the ankle's wires, and how their loop at the knee bends |
+
+`uv run --project ../../model legs.py` in that folder writes the STEP files into `_out/`, and the same goes for the others. To see them on the robot: `uv run export.py --legs new` in [`hardware/model/`](../model/), or `uv run photo.py hero foot --legs new` in `pictures/`. [FRAME.md](design/FRAME.md) says what the parts have to do and [LOADS.md](../model/LOADS.md) how strong they must be.
+
+### How a lower leg works
+- The left leg is the mirror image of the right one. For that, the left knee and ankle servos sit turned half round, and turn the other way. The robot's software finds that in [`shared/servos.json`](../../shared/servos.json).
+- The black parts carry the robot. The white ones and the round cap only cover, so a cracked cover doesn't stop him.
+- **The wires** to the ankle go from the knee servo's front socket backward round the knee in a loop of 48 mm, down a channel in the outer shin plate, and into the ankle servo. A cable tie holds them in the channel. Nothing pulls or rubs as the knee bends. Wrap them in black tape or heat-shrink where they pass from cover to cover: two slits of 1 to 3 mm stay open there. The way is 104 mm long from plug to plug and the cable from the box is 150: shorten it.
+- **Horn height** is the one size nobody has measured. The free horn slides 0.9 mm on its shaft, and that covers the sizes we found. If it doesn't, only the spacer has to be printed again, in another length, or a shim goes under the free horn's plate and arm.
+
+### Printing
+
+| Part, for each leg | Plastic | Way up | Weight |
+|---|---|---|---|
+| Both shin plates, both foot arms | Carbon nylon, 100% infill | Lying on their outer face | 11, 15, 9 and 12 g |
+| Spacer, foot plate | Carbon nylon, 100% infill | Lying flat, ribs up | 9 and 25 g |
+| Shin guard, ankle cap | ASA, white and black | On their outer face | 6 and 4 g |
+| Foot cover | White ASA | Standing on its heel, with a thin support under the front edge of the opening | 16 g |
+| Toe cap | Black TPU | On its rear face | 6 g |
+| `bearing_mount`, once | Black ASA, 100% infill | On its back, the bearing's hole up | 9 g |
+
+The rest needs no supports. Carbon nylon means Polymaker Fiberon PA612-CF15: about 160 g for both legs, from a 1 kg spool for about $50. It takes a hardened nozzle, a dry box and 16 hours in an oven at 100 degrees C afterwards. LOADS.md has the details. The rest of the spool is for the trunk's frame, which needs it too.
+
+### Building a leg
+1. Press in the brass inserts: four in the spacer, eight in the foot plate, three in the foot cover.
+2. Inner shin plate onto the knee's driving horn, with a washer under each screw. Spacer onto it. Plug the ankle's cable into the knee servo's front socket.
+3. Outer shin plate onto the free horn and the spacer.
+4. Horns onto the ankle servo. Slide it up between the plates and hold it with four of its own small screws. Lay the wires into the channel, plug them in, tie them down.
+5. Foot on the bench: arms onto the plate, toe cap onto its two studs, cover over them, three screws from below, sole last.
+6. Foot onto the ankle's horns, four screws with washers on each side. Then ankle cap and shin guard.
+
+**To change an ankle servo,** take off ankle cap and shin guard, undo the foot's eight horn screws and the four small ones, unplug it and slide it down. The leg stays on the robot.
 
 ## How far the new head may move
 
