@@ -8,7 +8,7 @@
     uv run photo.py hero open    # only these
     uv run photo.py hero --samples 40 --out somewhere   # quicker and grainier
 
-`open` shows the back with the tail off, in made-up colors that tell the parts apart.
+`open` shows the back with the tail off.
 """
 
 import argparse
@@ -16,16 +16,9 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
-from scene import OUT, Robot, backdrop, camera, lights, look_from, material, render, sim, start
+from scene import OUT, Robot, backdrop, camera, lights, look_from, render, sim, start
 
 LOOKING = {"neck_pitch": 0.15, "head_pitch": -0.22, "head_yaw": 0.45, "head_roll": 0.22}
-UNDER_TAIL = {  # its parts, and the colors to show them in
-    "battery": "#2f6fde",
-    "battery_cradle": "#6b7078",
-    "battery_bar": "#c8643c",
-    "charging jack": "#c9a24a",
-    "power switch": "#2f8f5b",
-}
 TAIL = ("trunk_tail", "battery_latch")
 
 
@@ -66,13 +59,11 @@ def main():
     for name in args.shots or SHOTS:
         shot = SHOTS[name]
         scene = start(args.samples, shot.size)
-        robot = Robot(model, show=UNDER_TAIL if name == "open" else ())
+        robot = Robot(model)
         robot.stand(model, **(LOOKING if shot.looking else {}))
         if name == "open":
             for part in TAIL:
                 robot[part].hide_render = True
-            for part, color in UNDER_TAIL.items():
-                robot[part].data.materials[0] = material(color)
         sheet, rig = backdrop(), lights()
         sheet.rotation_euler[2] = math.radians(shot.around)
         rig.rotation_euler[2] = math.radians(shot.around - 35)

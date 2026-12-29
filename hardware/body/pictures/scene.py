@@ -1,9 +1,13 @@
 """The studio that photo.py and film.py share: the robot, its materials, the floor and the lights.
 
-This is Blender as a Python package, so there is nothing else to install.
+This is Blender as a Python package, so there is nothing else to install. The robot comes from
+hardware/model, with every part that is modeled so far.
 """
 
+import json
 import math
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -13,9 +17,10 @@ from mathutils import Matrix, Vector
 
 HERE = Path(__file__).parent
 OUT = HERE / "_out"  # not in git
+MODEL = HERE.parents[1] / "model"
 sys.path.insert(0, str(HERE.parents[2] / "training"))
 import sim  # noqa: E402
-from sim_shapes import Mover, robot_shapes, straight  # noqa: E402
+from sim_shapes import Mover, straight  # noqa: E402
 
 SAND, LINES, HAZE = "#cfc6b8", "#a79c8c", "#d3cabd"
 FINISHES = {  # roughness, metal or not, shine
@@ -24,6 +29,8 @@ FINISHES = {  # roughness, metal or not, shine
     "metal": (0.32, 1, 0.5),
     "rubber": (0.85, 0, 0.2),
     "glass": (0.08, 0, 0.6),
+    "board": (0.4, 0, 0.5),
+    "glow": (0.3, 0, 0.5),
 }
 
 
@@ -78,6 +85,9 @@ def material(color: str, finish: str = "plastic"):
     look.inputs["Roughness"].default_value = rough
     look.inputs["Metallic"].default_value = metal
     look.inputs["Specular IOR Level"].default_value = shine
+    if finish == "glow":
+        look.inputs["Emission Color"].default_value = linear(color)
+        look.inputs["Emission Strength"].default_value = 2.2
     edges = nodes.new("ShaderNodeBevel")  # edges catch the light, as on a real part
     edges.samples = 6
     edges.inputs["Radius"].default_value = 0.0006
@@ -106,85 +116,61 @@ def add(name: str, points, faces, look) -> bpy.types.Object:
 # --- The robot
 
 
-def disc(middle, radius: float, thick: float) -> tuple[np.ndarray, list]:
-    """A round pane facing forward."""
-    around = np.linspace(0, 2 * np.pi, 96, endpoint=False)
-    ring = np.c_[np.zeros(96), radius * np.cos(around), radius * np.sin(around)]
-    points = np.vstack([ring + middle, ring + middle + [thick, 0, 0]])
-    sides = [(i, (i + 1) % 96, 96 + (i + 1) % 96, 96 + i) for i in range(96)]
-    return points, [*sides, tuple(range(96)), tuple(range(96, 192))]
-
-
-def finish_of(name: str) -> str:
-    if "palonier" in name:  # the servos' round metal discs
-        return "metal"
-    return "rubber" if "foot_bottom" in name or "toe_cap" in name else "plastic"
+def export_model() -> dict:
+    """Have hardware/model write its newest files, and return its list of parts by id."""
+    clean = {name: value for name, value in os.environ.items() if name != "VIRTUAL_ENV"}
+    subprocess.run(["uv", "run", "export.py"], cwd=MODEL, env=clean, check=True)
+    about = json.loads((MODEL / "_out" / "robot.json").read_text(encoding="utf-8"))
+    return {part["id"]: part for part in about["parts"]}
 
 
 class Robot:
-    """Every visible part of our robot. The electronics are left out, apart from the eye
-    screens and the parts named in `show`, because so far they are only boxes."""
+    """Every part of the robot, to pose and look at. Leaves out the room kept for loose wires."""
 
-    def __init__(self, model, show=()):
+    def __init__(self, model):
         self.mover = Mover(model)
-        self.parts = []  # (object, the link it is on)
-        for shape in robot_shapes(model):
-            points, faces = shape.points, shape.triangles.tolist()
-            color, finish = shape.color, finish_of(shape.name)
-            if "eye screen" in shape.name:
-                low, high = points.min(0), points.max(0)
-                middle = [high[0] - 0.5, *(low + high)[1:] / 2]
-                (points, faces), finish = disc(middle, 16.2, 1.3), "glass"
-            elif shape.kind == "electronics" and shape.name not in show:
+        self.parts = []  # (object, the link it is on, its place at rest)
+        about = export_model()
+        bpy.ops.import_scene.gltf(filepath=str(MODEL / "_out" / "robot.glb"))
+        # The importer expects y up and turns everything, so this turns it back, from mm to m.
+        upright = Matrix.Scale(0.001, 4) @ Matrix.Rotation(math.radians(-90), 4, "X")
+        for thing in list(bpy.context.selected_objects):
+            if about[thing.name]["kind"] == "wire":
+                bpy.data.objects.remove(thing)
                 continue
-            look = material("#9a9a9e" if finish == "metal" else color, finish)
-            thing = add(shape.name, (points / 1000).tolist(), faces, look)
-            self.smooth(thing)
-            self.parts.append((thing, shape.link))
-
-    @staticmethod
-    def smooth(thing):
-        import bmesh
-
-        mesh = bmesh.new()
-        mesh.from_mesh(thing.data)
-        bmesh.ops.remove_doubles(mesh, verts=mesh.verts, dist=2e-6)
-        mesh.to_mesh(thing.data)
-        mesh.free()
-        thing.data.shade_smooth()
-        thing.data.set_sharp_from_angle(angle=math.radians(32))
+            for slot in thing.material_slots:
+                finish, color = slot.material.name.split()[:2]
+                slot.material = material(color[:7], finish)
+            self.parts.append((thing, about[thing.name]["body"], upright @ thing.matrix_world))
 
     def copy(self) -> "Robot":
         """Another one of the same, to pose on its own."""
         twin = object.__new__(Robot)
         twin.mover, twin.parts = self.mover, []
-        for thing, link in self.parts:
+        for thing, link, rest in self.parts:
             new = thing.copy()
             bpy.context.scene.collection.objects.link(new)
-            twin.parts.append((new, link))
+            twin.parts.append((new, link, rest))
         return twin
 
     def __getitem__(self, name: str):
-        return next(thing for thing, _ in self.parts if thing.name == name)
+        return next(thing for thing, *_ in self.parts if thing.name == name)
 
-    def pose(self, places: dict, aside=0.0):
-        """Put every part where its link is: what Mover returns, moved to the left by m."""
-        for thing, link in self.parts:
-            turn, shift = places[link]
-            x, y, z = shift / 1000
-            thing.matrix_world = Matrix(
-                [[*turn[i], at] for i, at in enumerate((x, y + aside, z))] + [[0, 0, 0, 1]]
-            )
+    def pose(self, places: dict, aside=0.0, up=0.0):
+        """Put every part where its link is: what Mover returns, moved to the left and up by m."""
+        moves = {}
+        for link, (turn, shift) in places.items():
+            x, y, z = shift / 1000 + [0, aside, up]
+            moves[link] = Matrix([[*turn[i], at] for i, at in enumerate((x, y, z))] + [[0, 0, 0, 1]])
+        for thing, link, rest in self.parts:
+            thing.matrix_world = moves[link] @ rest
 
     def stand(self, model, **angles: float):
         """Pose it on the floor with these joint angles, in rad."""
         places = self.mover(straight(model, **{**sim.STAND, **angles}))
-        lowest = min(
-            (np.array([corner[:] for corner in thing.bound_box]) @ turn.T + shift / 1000)[:, 2].min()
-            for thing, link in self.parts
-            for turn, shift in [places[link]]
-        )
-        self.pose({link: (turn, shift - [0, 0, lowest * 1000]) for link, (turn, shift) in places.items()})
+        self.pose(places)
+        corners = (thing.matrix_world @ Vector(c) for thing, *_ in self.parts for c in thing.bound_box)
+        self.pose(places, up=-min(corner.z for corner in corners))
 
 
 # --- Floor, lights and camera

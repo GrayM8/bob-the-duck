@@ -51,7 +51,7 @@ class Recorder:
 
     def tick(self, around: float):
         self.bob.tick()
-        self.around += (around - self.around) * 0.015
+        self.around += ((around - self.around + 180) % 360 - 180) * 0.015  # the short way round
         self.at = self.at + (self.bob.position[:2] - self.at) * 0.09
         if self.ticks % EVERY == 0:
             self.frames.append(Frame([self.mover(self.bob.data)], self.at, self.around))
@@ -89,19 +89,21 @@ def getup(model, mover, policies) -> list[Frame]:
         film = Recorder(sim.Bob(model, *policies), mover, around=50)
         film.go(0.4)
         film.go(1.7, (0.35, 0, 0))
+        facing = 0.0  # degrees
         for side, push, onward, around in (
             ("back", math.pi, (0.35, 0, 0), 70),
             ("left", math.pi / 2, (0.35, 0, 0.2), 110),
             ("belly", 0, (0.3, 0, 0), 75),
         ):
-            if not knock_down(film, side, push, around, rng):
+            if not knock_down(film, side, push, around + facing, rng):
                 break
-            film.go(0.25, around=around)
-            film.go(1.7, onward, around=around)
+            facing = math.degrees(film.bob.heading)  # it often gets up facing another way
+            film.go(0.25, around=48 + facing)
+            film.go(1.7, onward, around=48 + facing)
         else:
-            film.go(0.7, head=(0, 0, 0.5, 0.2), around=48)
-            film.go(1.0, head=(0, 0.1, -0.5, -0.3), around=48)
-            film.go(0.5, around=48)
+            film.go(0.7, head=(0, 0, 0.5, 0.2), around=48 + facing)
+            film.go(1.0, head=(0, 0.1, -0.5, -0.3), around=48 + facing)
+            film.go(0.5, around=48 + facing)
             if not film.bob.down:
                 return film.frames
     raise SystemExit("It never fell the three ways this film needs.")
@@ -202,7 +204,7 @@ def main():
         if wide:
             ahead = [places["trunk"][1][0] / 1000 for places in frame.places]
             away = 2.6 + 0.6 * len(robots) + 0.8 * (max(ahead) - min(ahead))
-            look_from(eye, frame.around, 27, (x, 0.2, 0.15), away)
+            look_from(eye, frame.around, 27, (x, 0.2, 0.15), float(away))
         else:
             look_from(eye, frame.around, 9, (x - 0.02, y, 0.205), 1.9)
         rig.location = (x, y, 0)
