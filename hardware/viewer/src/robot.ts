@@ -64,7 +64,8 @@ export class Robot {
   private readonly bodies;
   private readonly angles: Angles;
   private readonly apart: Record<string, number> = {};
-  private spread = 0;
+  /** How far the areas are from each other right now, 0 to 1. */
+  spread = 0;
   private readonly plan: Plan;
   /** The part that one thing rides along with, and the ends of each wire. */
   private readonly ends = new Map<string, [PartView | undefined, PartView | undefined]>();
@@ -227,10 +228,6 @@ export class Robot {
     return names.length ? `${names.join(" and ").replace(/^./, (letter) => letter.toUpperCase())} coming off` : "";
   }
 
-  /** How far apart it is right now, in all. */
-  get apartness() {
-    return Object.values(this.apart).reduce((sum, one) => sum + one, this.spread);
-  }
 
   /** Works out `bounds` and places for when `state` is reached, then goes back to where things were. */
   preview(state: State) {

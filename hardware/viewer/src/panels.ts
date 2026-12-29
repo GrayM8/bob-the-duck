@@ -35,6 +35,7 @@ export class Panels {
   private readonly redo: HTMLButtonElement;
   private readonly back: HTMLButtonElement;
   private readonly guesses: HTMLButtonElement;
+  private readonly guessesShort: HTMLButtonElement; // on a phone, where the list is closed
   private search!: HTMLInputElement;
   private trayFor = "";
   private cardFor = "";
@@ -49,6 +50,9 @@ export class Panels {
     const { parts, sample } = robot.file;
     const guesses = parts.filter(isGuess).length;
     at("facts").textContent = `${many(parts.length, "part")}, ${weight(parts.reduce((sum, part) => sum + part.grams, 0))}`;
+    const onlyGuesses = () => history.set({ guesses: !history.now.guesses });
+    this.guessesShort = h("button", { type: "button", id: "guesses-short", onclick: onlyGuesses, "aria-pressed": "false" }, h("i", { class: "stripes" }), many(guesses, "guess", "guesses"));
+    if (guesses) at("title").append(this.guessesShort);
     at("sample").hidden = !sample;
 
     this.undo = button("undo", "Undo", () => history.undo(), { disabled: true, "aria-keyshortcuts": "Control+Z" });
@@ -69,7 +73,7 @@ export class Panels {
       button("parts", "Part list", () => this.toggleList(), { id: "list-button" }),
     );
 
-    this.guesses = h("button", { type: "button", id: "guesses", onclick: () => history.set({ guesses: !history.now.guesses }), "aria-pressed": "false" },
+    this.guesses = h("button", { type: "button", id: "guesses", onclick: onlyGuesses, "aria-pressed": "false" },
       h("i", { class: "stripes" }), h("span", {}, h("b", {}, many(guesses, "shape is a guess", "shapes are guesses")), h("small", {}, "Striped until we have the real one")));
     this.guesses.hidden = !guesses;
     this.makeList();
@@ -153,7 +157,9 @@ export class Panels {
             for (const id of ids) if (gone) hidden.delete(id); else hidden.add(id);
             history.set({ hidden });
           })),
-        h("ul", {}, ...things.map((thing) => this.row(thing))));
+        h("ul", {}, ...this.byName(things).map((some) => (some.length < 3 ? some.map((thing) => this.row(thing)) : [
+          h("li", { class: "same" }, h("details", {}, h("summary", {}, h("span", {}, some[0]!.name), h("small", {}, String(some.length))), h("ul", {}, ...some.map((thing) => this.row(thing))))),
+        ])).flat()));
       groups.append(group);
     };
     for (const area of robot.areas) {
@@ -166,6 +172,11 @@ export class Panels {
       h("label", { class: "find" }, icon("search"), this.search),
       this.guesses, layers, groups, h("p", { id: "nothing", hidden: true }, "Nothing by that name."),
     );
+  }
+  private byName(things: Thing[]): Thing[][] {
+    const groups = new Map<string, Thing[]>();
+    for (const thing of things) groups.set(thing.name, [...(groups.get(thing.name) ?? []), thing]);
+    return [...groups.values()];
   }
   private row(thing: Thing) {
     const { viewer } = this;
@@ -184,16 +195,17 @@ export class Panels {
     const wanted = this.search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const { guesses } = this.viewer.history.now;
     let any = false;
-    for (const group of this.list.querySelectorAll("details")) {
+    // Inner groups first, so that the outer ones know whether anything is left in them
+    for (const group of [...this.list.querySelectorAll("details")].reverse()) {
       let some = false;
-      for (const row of group.querySelectorAll("li")) {
+      for (const row of group.querySelectorAll<HTMLElement>("li[data-id]")) {
         const thing = this.viewer.robot.things.get(row.dataset.id!)!;
         const text = `${thing.name} ${thing.id.replace(/_/g, " ")} ${thing.area} ${thing.layer} ${thing.part ? `${thing.part.maker} ${thing.part.material}` : thing.wire.carries}`.toLowerCase();
         const fits = wanted.every((word) => text.includes(word)) && (!guesses || thing.stripes > 0);
         row.hidden = !fits;
         some ||= fits;
       }
-      group.hidden = !some;
+      (group.closest<HTMLElement>(".same") ?? group).hidden = !some;
       if (wanted.length || guesses) group.open = some;
       any ||= some;
     }
@@ -213,6 +225,7 @@ export class Panels {
     this.back.hidden = !changed || viewer.tool === "steps";
     if (this.guesses.getAttribute("aria-pressed") !== String(now.guesses)) {
       press(this.guesses, now.guesses);
+      press(this.guessesShort, now.guesses);
       this.find();
     }
     for (const [layer, one] of this.layerButtons) {
@@ -257,8 +270,7 @@ export class Panels {
     if (same) card.scrollTop = scrollTop;
     if (!same && !this.narrow) {
       const row = this.rows.get(thing.id)!;
-      const group = row.closest("details")!;
-      group.open = true;
+      for (let group = row.closest("details"); group; group = group.parentElement!.closest("details")) group.open = true;
       row.scrollIntoView({ block: "nearest" });
     }
   }
@@ -292,10 +304,9 @@ export class Panels {
     });
     const bad = viewer.robot.file.clashes.filter((clash) => !clash.ok && (clash.a === part.id || clash.b === part.id));
     const holders = part.held_by.map((id) => viewer.robot.things.get(id)).filter((one) => !!one);
-    const byName = new Map<string, Thing[]>();
-    for (const one of holders) byName.set(one.name, [...(byName.get(one.name) ?? []), one]);
     return [
       h("h2", {}, part.name),
+      h("p", { class: "where" }, upper(part.area)),
       part.purpose ? h("p", { class: "purpose" }, part.purpose) : null,
       h("div", { class: "actions" },
         this.action("Hide", now.hidden.has(part.id), () => viewer.hide(part.id)),
@@ -317,9 +328,9 @@ export class Panels {
         } }, h("b", {}, words.clash(clash)), this.nameOf(clash.a === part.id ? clash.b : clash.a))),
         plugs.length ? h("h3", {}, "Plugs into") : null,
         plugs.length ? h("ul", { class: "plugs" }, ...plugs) : null,
-        byName.size ? h("h3", {}, "Held by") : null,
-        byName.size ? h("ul", { class: "plugs" }, ...[...byName].map(([name, some]) =>
-          h("li", {}, h("button", { type: "button", class: "link", onclick: () => viewer.pick(some[0]!.id) }, some.length > 1 ? `${some.length} × ${name}` : name)))) : null),
+        holders.length ? h("h3", {}, "Held by") : null,
+        holders.length ? h("ul", { class: "plugs" }, ...this.byName(holders).map((some) =>
+          h("li", {}, h("button", { type: "button", class: "link", onclick: () => viewer.pick(some[0]!.id) }, some.length > 1 ? `${some.length} × ${some[0]!.name}` : some[0]!.name)))) : null),
     ].filter((node) => node !== null);
   }
 
@@ -407,6 +418,7 @@ export class Panels {
     const chips = this.chips(areas, () => this.area, (id) => {
       this.area = id;
       this.refreshTray();
+      viewer.zoomToArea(id);
     });
     const value = () => (this.area ? (history.now.apart[this.area] ?? 0) : history.now.spread);
     const { input, set } = this.slider("How far apart", 0, 1, 0.002, (far) => {
@@ -490,7 +502,10 @@ export class Panels {
       if (measuring === "points") {
         const have = measured.points.length;
         text.textContent = have === 2 ? "Click again to start over." : have ? "Now click the second point." : "Click a point on the robot.";
-      } else if (a && b) text.replaceChildren(h("b", {}, viewer.result), ` ${this.nameOf(a)} and ${this.nameOf(b)}.`);
+      } else if (a && b) {
+        const both = `${this.nameOf(a)} and ${this.nameOf(b).toLowerCase()}`;
+        text.replaceChildren(h("b", {}, viewer.result ? `${viewer.result} apart: ` : "They touch or overlap: "), `${both}.`);
+      }
       else text.textContent = a ? `${this.nameOf(a)} and …? Click the second part.` : "Click a part.";
     };
     return [chips.row, text];
@@ -501,7 +516,7 @@ export class Panels {
     const { clashes } = viewer.robot.file;
     const bad = clashes.filter((clash) => !clash.ok).sort((a, b) => a.gap - b.gap);
     const fine = clashes.filter((clash) => clash.ok);
-    if (!clashes.length) return [h("p", { class: "now" }, "Nothing overlaps or sits too close.")];
+    if (!clashes.length) return [h("p", { class: "now" }, "The model lists no clashes. That can also mean nobody has checked yet.")];
     const rows = new Map<Clash, HTMLElement>();
     const row = (clash: Clash) => {
       const one = h("button", { type: "button", onclick: () => viewer.showClash(viewer.clash === clash ? null : clash) },

@@ -6,7 +6,7 @@ import type { Clash, Step, Vec } from "./format.ts";
 import type { Loaded } from "./load.ts";
 import * as look from "./look.ts";
 import { Robot } from "./robot.ts";
-import type { PartView, Thing, WireView } from "./robot.ts";
+import type { PartView, Thing } from "./robot.ts";
 import { Stage } from "./stage.ts";
 import { History, start, withId } from "./state.ts";
 import type { State } from "./state.ts";
@@ -166,6 +166,16 @@ export class Viewer {
     else this.view.frame(this.settled());
     this.wake();
   }
+  /** Fills the picture with one area as it will be once it is all apart. */
+  zoomToArea(area: string) {
+    const { robot } = this;
+    if (!area) return this.zoomTo(null);
+    robot.preview({ ...this.shown, apart: { ...this.shown.apart, [area]: 1 } });
+    this.view.frame(robot.boxOf(robot.parts.filter((part) => part.area === area).map(({ id }) => id)), 1.12);
+    robot.preview(this.shown);
+    this.stale = true;
+    this.wake();
+  }
   /** Where all visible parts end up once nothing moves any more. */
   private settled(): Box3 {
     if (this.tool === "steps") return this.robot.bounds;
@@ -235,7 +245,7 @@ export class Viewer {
     this.result = "";
     if (a && b) {
       const between = gap(a, b);
-      this.result = between ? `${mm(between.far)} between them` : "They touch or overlap";
+      this.result = between ? mm(between.far) : "";
       this.gapLine = between && { from: between.from, to: between.to };
     } else this.gapLine = null;
     this.refresh();
@@ -251,7 +261,7 @@ export class Viewer {
 
   private label() {
     const { robot, tags } = this;
-    const wire = robot.things.get(this.picked) as WireView | undefined;
+    const thing = robot.things.get(this.picked);
     if (this.tool === "measure") {
       const points = this.measured.points.map(({ id, at }) => at.clone().applyMatrix4(robot.things.get(id)!.mesh.matrix));
       const [a, b] = points;
@@ -262,7 +272,7 @@ export class Viewer {
       if (a) return tags.show([{ at: a, text: "", kind: "dot" }]);
       if (this.gapLine) {
         const { from, to } = this.gapLine;
-        return tags.show([{ at: from, text: "", kind: "dot" }, { at: to, text: "", kind: "dot" }, { at: from.clone().lerp(to, 0.5), text: this.result.replace(" between them", ""), kind: "far" }], [this.gapLine]);
+        return tags.show([{ at: from, text: "", kind: "dot" }, { at: to, text: "", kind: "dot" }, { at: from.clone().lerp(to, 0.5), text: this.result, kind: "far" }], [this.gapLine]);
       }
       return tags.show([]);
     }
@@ -271,12 +281,19 @@ export class Viewer {
       const { gap: far } = this.clash;
       return tags.show([{ at, text: far < 0 ? `${mm(-far)} overlap` : far > 0 ? mm(far) : "Touching", kind: "bad" }]);
     }
-    if (wire?.wire) {
-      const [from, to] = robot.endsOf(wire.id);
+    if (thing?.wire) {
+      const [from, to] = robot.endsOf(thing.id);
       return tags.show([
-        { at: wire.tube.points[0]!, text: from?.name ?? wire.wire.from, kind: "end" },
-        { at: wire.tube.points.at(-1)!, text: to?.name ?? wire.wire.to, kind: "end" },
+        { at: thing.tube.points[0]!, text: from?.name ?? thing.wire.from, kind: "end" },
+        { at: thing.tube.points.at(-1)!, text: to?.name ?? thing.wire.to, kind: "end" },
       ]);
+    }
+    // From where a picked part belongs to where it is now
+    if (thing?.part && !this.tool?.match(/steps/)) {
+      const { box, part } = thing;
+      const from = box.getCenter(new Vector3()).applyMatrix4(robot.places.get(part.body)!);
+      const to = box.getCenter(new Vector3()).applyMatrix4(thing.mesh.matrix);
+      if (from.distanceTo(to) > 10) return tags.show([], [{ from, to, home: true }]);
     }
     tags.show([]);
   }
@@ -343,10 +360,10 @@ export class Viewer {
       }
     }
     if (this.stale) {
-      const wasApart = robot.apartness;
+      const was = robot.spread;
       this.before.copy(robot.bounds);
       const going = robot.step(this.shown, dt);
-      if (robot.apartness !== wasApart) view.follow(this.before, robot.bounds);
+      if (robot.spread !== was) view.follow(this.before, robot.bounds);
       this.cuts.update(this.shown);
       if (!going) this.glowNow();
       this.stale = going;

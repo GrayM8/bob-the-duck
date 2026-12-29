@@ -5,7 +5,7 @@ import type { Camera } from "three";
 import { at, h } from "./dom.ts";
 
 export type Tag = { at: Vector3; text: string; kind?: "bad" | "end" | "far" | "dot" };
-export type Line = { from: Vector3; to: Vector3 };
+export type Line = { from: Vector3; to: Vector3; home?: boolean };
 
 const point = new Vector3();
 
@@ -19,6 +19,7 @@ export class Tags {
     this.tags = tags.map((tag) => ({ tag, element: h("span", { class: `tag ${tag.kind ?? ""}` }, tag.text) }));
     this.box.replaceChildren(...this.tags.map(({ element }) => element));
     this.lines = lines.map((line) => ({ line, element: document.createElementNS("http://www.w3.org/2000/svg", "line") }));
+    for (const { line, element } of this.lines) if (line.home) element.classList.add("home");
     this.svg.replaceChildren(...this.lines.map(({ element }) => element));
   }
   /** Puts them where their points are on the screen now. */

@@ -3,7 +3,6 @@
 import { BufferAttribute, BufferGeometry, Color, Matrix3, Mesh, SRGBColorSpace, Vector3 } from "three";
 import type { MeshStandardMaterial, Object3D } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import type { RobotFile } from "./format.ts";
 
 /** One solid of a part, such as a board or a chip: a run of its triangles in one color. */
@@ -21,7 +20,7 @@ declare global {
 export async function load(progress: (share: number) => void): Promise<Loaded> {
   const [text, model] = location.protocol === "file:" ? await fromScript() : await fromServer(progress);
   const file = JSON.parse(text) as RobotFile;
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(model, "");
+  const gltf = await new GLTFLoader().parseAsync(model, "");
   const shapes = new Map<string, Shape>();
   gltf.scene.updateMatrixWorld(true);
   // The loader tidies up names, so look the real ones up in the file.

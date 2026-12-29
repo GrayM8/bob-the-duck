@@ -37,6 +37,7 @@ async function open(options, url = address) {
   });
   await page.goto(url);
   await page.waitForFunction(() => window.bob);
+  if (slow) await page.evaluate(() => (bob.stage.samples = 10));
   await still(page);
   return page;
 }
@@ -232,7 +233,7 @@ await check("measures points and gaps", async () => {
   await page.mouse.click(a.x, a.y);
   await page.mouse.click(b.x, b.y);
   await still(page);
-  assert.match(await text(page, "#tray"), /31 mm between them/);
+  assert.match(await text(page, "#tray"), /31 mm apart: Chest and thigh cover/);
   await picture(page, "measure");
   await page.keyboard.press("d");
 });

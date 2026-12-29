@@ -50,7 +50,7 @@ const lighting = /* glsl */ `
   uniform sampler2DShadow keyMap, skyMap;
   uniform mat4 keyMatrix, skyMatrix;
   uniform float still, texel, grain, night;
-  const float KEY = 1.75, SKY = 0.62;
+  const float KEY = 1.32, SKY = 0.56;
 
   float lit(sampler2DShadow map, mat4 matrix, vec3 at, vec3 normal, bool soft) {
     vec3 spot = (matrix * vec4(at + normal * grain * 1.6, 1.0)).xyz;
