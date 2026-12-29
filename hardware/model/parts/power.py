@@ -8,7 +8,7 @@ from math import atan2, degrees
 
 from build123d import (
     Align, Axis, Box, Circle, Compound, Cylinder, FilletPolyline, Plane, Polyline, Pos, RegularPolygon, Rot, SlotOverall, Torus,
-    chamfer, extrude, fillet, make_face, sweep,
+    chamfer, extrude, fillet, loft, make_face, sweep,
 )
 from core import Body, Hole, Part, Port, Room, Shape
 
@@ -70,7 +70,7 @@ def battery():
         Shape("estimated", "https://liionwholesale.com/products/3s1p-3-7v-3500mah-18650-battery-with-wires-and-connector-lg-mj1-cell-inside", 3,
               "Drawn at 72 x 58 x 21, the largest size in our notes from the seller's page. The cells are to LG's datasheet. "
               "The board's place, the wrap's color, the side the wires leave from, their size (22 AWG) and length (about 80 mm) "
-              "and the weight are guesses: measure the pack when it arrives."),
+              "and the weight are guesses: measure the pack when it arrives. A similar pack, Tenergy's 31013-13, is 71 x 55 x 20 and 150 g."),
         155, maker="Liion Wholesale 3s1pmj1", price=26.99,
         link="https://liionwholesale.com/products/3s1p-3-7v-3500mah-18650-battery-with-wires-and-connector-lg-mj1-cell-inside",
         ports=(Port("plus", (-length / 2 - 1, 4, 0), (-1, 0, 0), "bare wire 22 AWG", ("+",)),
@@ -81,44 +81,41 @@ def battery():
 # ---------------------------------------------------------------- charging jack
 
 JACK_THREAD, JACK_THREAD_LENGTH = 7.94, 5.7  # 5/16-32
-JACK_NUT, JACK_WASHER = 2.1, 0.3  # thick
-JACK_LINK = "https://www.sameskydevices.com/product/resource/pj-005a.pdf"
+JACK_WASHER, JACK_NUT = 0.5, 2.0  # thick
 JACK_HOLE = 8.6  # in the printed plate: the thread can be 8.24, and holes print up to 0.35 small
-JACK_PLATE = 2.4  # the plate's thickness there. Thread left over past the nut: 0.9, and 0.3 if thread and nut are both at their worst
-JACK_EARS = 5.0, 11.0  # wide, tall: a pocket this shape, 0.2 larger all round, keeps the jack from turning
-JACK_TAGS = {"plus": (4.0, 0), "minus": (0, -3.4), "switched": (-4.0, 0)}  # terminals 1, 2 and 3
+JACK_PLATE = 2.4  # the plate's thickness there: 0.8 of thread is left past the nut, and none is missing at the worst sizes allowed
+JACK_LINK = "https://www.sameskydevices.com/product/resource/pj-005a.pdf"
+JACK_TAGS = {"plus": (3.8, 0), "minus": (0, -4.0), "switched": (-4.4, 0)}  # terminals 1, 2 and 3
 
 
 def jack():
     """Origin: the middle of the flange's front face, which rests on the inside of the plate. x points into the robot."""
 
     def bodies():
-        shell = rod(JACK_THREAD / 2, (-JACK_THREAD_LENGTH, 0, 0), (0, 0, 0)) + rod(5.3, (0, 0, 0), (2.7, 0, 0))
-        shell += rod(JACK_EARS[1] / 2, (0, 0, 0), (2.7, 0, 0)) & bar(0, 2.7, -JACK_EARS[0] / 2, JACK_EARS[0] / 2, -6, 6)  # two ears make it 11.0 up and down
-        inside = rod(5.7 / 2, (-JACK_THREAD_LENGTH, 0, 0), (3.8, 0, 0))
-        plastic = rod(8.41 / 2, (2.7, 0, 0), (7.8, 0, 0)) - inside
-        for z0, z1 in ((1.7, 3.5), (-3.2, -1.7)):
-            plastic += bar(7.8, 10.4, -2.4, 2.4, z0, z1) & rod(8.41 / 2, (7, 0, 0), (11, 0, 0))
-        pin = rod(1.0, (-3.9, 0, 0), (3.8, 0, 0)) - bar(-4, 3, -2, 2, -0.325, 0.325)
+        shell = rod(JACK_THREAD / 2, (-JACK_THREAD_LENGTH, 0, 0), (0, 0, 0)) + rod(5.4, (0, 0, 0), (2.5, 0, 0))
+        inside = rod(5.7 / 2, (-JACK_THREAD_LENGTH, 0, 0), (4.4, 0, 0))
+        plastic = rod(4.12, (2.5, 0, 0), (8, 0, 0)) + rod(3.2, (8, 0, 0), (10, 0, 0)) - inside
+        pin = rod(1.0, (-3.2, 0, 0), (4.4, 0, 0)) - bar(-4, 3, -2, 2, -0.325, 0.325)
         tags = []
         for y, z in JACK_TAGS.values():
-            tag = bar(7.8, 13.8, -1.4, 1.4, -0.15, 0.15) + Pos(13.8, 0, 0) * Cylinder(1.4, 0.3)
-            slot = bar(12.0, 13.4, -0.6, 0.6, -1, 1) + Pos(12.0, 0, 0) * Cylinder(0.6, 2) + Pos(13.4, 0, 0) * Cylinder(0.6, 2)
+            tag = bar(8, 14.1, -1.4, 1.4, -0.15, 0.15) + Pos(14.1, 0, 0) * Cylinder(1.4, 0.3)
+            slot = bar(12.05, 13.35, -0.6, 0.6, -1, 1) + Pos(12.05, 0, 0) * Cylinder(0.6, 2) + Pos(13.35, 0, 0) * Cylinder(0.6, 2)
             tags.append(Pos(0, y, z) * Rot(degrees(atan2(z, y)) + 90, 0, 0) * (tag - slot))
         return [
             Body("threaded shell", shell - inside, STEEL, "metal"),
-            Body("plastic body", plastic, BLACK),
+            Body("plastic body", plastic - group(*tags), BLACK),
             Body("center pin", pin, SILVER, "metal"),
             Body("solder tags", group(*tags), SILVER, "metal"),
         ]
 
     return Part(
         "jack", "Charging jack", "bought", "electronics", "Where the charger plugs in.", bodies,
-        Shape("maker drawing", JACK_LINK, 0.3,
-              "The tags' distance from the middle (4.0, 3.4 for minus), the plastic posts and the two ears on the flange are scaled off the drawing. The weight is a guess."),
+        Shape("maker drawing", JACK_LINK, 0.5,
+              "Drawing of May 27, 2026. Older stock may follow the 2017 one: flange 11.0 by 2.7, tags 0.3 shorter, nut 2.1 and washer 0.3 thick. "
+              "The body's width (8.2) is scaled off the drawing. The weight is a guess."),
         5, maker="Same Sky PJ-005A", price=3.13,
         link="https://www.digikey.com/en/products/detail/same-sky-formerly-cui-devices/PJ-005A/165838",
-        ports=(Port("charger", (-JACK_THREAD_LENGTH, 0, 0), (-1, 0, 0), "5.5 x 2.1 mm round plug, 9 mm deep", ("+ in the middle", "- outside")),
+        ports=(Port("charger", (-JACK_THREAD_LENGTH, 0, 0), (-1, 0, 0), "5.5 x 2.1 mm round plug, 10.1 mm deep", ("+ in the middle", "- outside")),
                *(Port(name, (12.7, y, z), (1, 0, 0), "solder tag 2.8 mm", (number,))
                  for (name, (y, z)), number in zip(JACK_TAGS.items(), ("1", "2", "3")))),
         rooms=lambda: [Room("charger plug", rod(7, (-JACK_THREAD_LENGTH - 40, 0, 0), (-JACK_THREAD_LENGTH - 0.5, 0, 0)))],
@@ -129,27 +126,26 @@ def jack_washer():
     """Origin: the middle of the face that rests on the outside of the plate. It goes toward -x."""
     return Part(
         "jack_washer", "Charging jack washer", "bought", "screw", "Spreads the nut's pressure on the plate.",
-        lambda: [Body("washer", rod(5.05, (-JACK_WASHER, 0, 0), (0, 0, 0), 4.05), STEEL, "metal")],
-        Shape("maker drawing", JACK_LINK, 0.3), 0.1, maker="Comes with the PJ-005A",
+        lambda: [Body("washer", rod(5.45, (-JACK_WASHER, 0, 0), (0, 0, 0), 4.2), STEEL, "metal")],
+        Shape("maker drawing", JACK_LINK, 0.5, "The weight is a guess."), 0.2, maker="Comes with the PJ-005A",
     )
 
 
 def jack_nut():
-    """Origin: the middle of the face that meets the washer. It goes toward -x. 10 mm across its flats."""
+    """Origin: the middle of the face that meets the washer. It goes toward -x. 10.8 mm from corner to corner."""
 
     def bodies():
-        nut = along_x(RegularPolygon(5, 6, major_radius=False) - Circle(JACK_THREAD / 2 + 0.02), -JACK_NUT, 0)
-        return [Body("nut", nut & rod(5.6, (-JACK_NUT, 0, 0), (0, 0, 0)), STEEL, "metal")]
+        return [Body("nut", along_x(RegularPolygon(5.4, 6) - Circle(JACK_THREAD / 2 + 0.02), -JACK_NUT, 0), STEEL, "metal")]
 
     return Part("jack_nut", "Charging jack nut", "bought", "screw", "Holds the charging jack in its plate.", bodies,
-                Shape("maker drawing", JACK_LINK, 0.3, "Corners trimmed to 11.2 across, scaled off the drawing."), 0.5, maker="Comes with the PJ-005A, 5/16-32")
+                Shape("maker drawing", JACK_LINK, 0.5, "The weight is a guess."), 0.5, maker="Comes with the PJ-005A, 5/16-32")
 
 
 # ---------------------------------------------------------------- switch
 
 SWITCH_BOARD = 20.32, 22.86, 1.57  # each edge can be 0.3 off
 SWITCH_GROOVE = 21.0, 23.4, 2.0  # wide, deep, thick, in the printed holder: the largest board, plus 0.2 on each side to slide
-SWITCH_LINK = "https://www.pololu.com/file/0J1407/big-mosfet-slide-switch-with-reverse-voltage-protection-dimensions.pdf"
+SWITCH_LINK = "https://www.pololu.com/product/2815/resources"
 SWITCH_SMALL = ("in", "in", "ground", "ground")  # the first four small holes on each side, counted from the big holes
 
 
@@ -168,30 +164,30 @@ def power_switch():
         pads += [Pos(x, y, 0.025) * Cylinder(0.85, 0.05) for x, y in small]
         chips, legs = [], []
         for x in (-3.68, 3.68):
-            chips.append(bar(x - 3.37, x + 3.37, 10.0, 15.9, 0.05, 2.4))
-            legs.append(bar(x - 2.73, x + 2.73, 15.9, 17.5, 0, 0.9))
-            legs += [bar(x + a, x + a + 0.9, 7.2, 10.0, 0, 0.9) for a in (-2.73, 1.83)]
+            chips.append(bar(x - 3.3, x + 3.3, 10.05, 16.0, 0.05, 2.39))
+            legs.append(bar(x - 2.73, x + 2.73, 16.0, 17.5, 0, 0.89))
+            legs += [bar(x + a, x + a + 0.89, 7.2, 10.05, 0, 0.9) for a in (-2.73, 1.84)]
         return [
             Body("board", board - group(*drill), GREEN, "board"),
             Body("solder pads", group(*[p - group(*drill) for p in pads]), SILVER, "metal"),
             Body("switching transistors", group(*chips), BLACK),
             Body("transistor legs", group(*legs), SILVER, "metal"),
-            Body("slide switch", bar(-3.35, 3.35, 0.6, 3.2, 0, 1.4), STEEL, "metal"),
-            Body("slider", bar(0.1, 1.42, -0.92, 0.6, 0.1, 1.2), BLACK),
+            Body("slide switch", bar(-3.33, 3.33, 0.6, 3.21, 0, 1.4), STEEL, "metal"),
+            Body("slider", bar(0.1, 1.4, -0.9, 0.6, 0.1, 1.2), BLACK),
             Body("light", bar(4.95, 5.75, 1.1, 2.7, 0, 0.6), "#7ee04a", "glow"),
             Body("small parts", group(bar(-6.5, -4.7, 5.05, 6.4, 0, 1.1), bar(-8.1, -5.9, 1.5, 2.8, 0, 1.0),
                                       bar(4.85, 5.8, 4.1, 5.85, 0, 0.5), bar(6.25, 7.2, 4.1, 5.85, 0, 0.5)), "#2b2c30"),
         ]
 
     top = (0, 0, 1)
-    ports = [Port(name, (x, big_y, -thick), (0, 0, -1), "solder hole 2.18 mm", (pin,))
+    # A wire can go in from either side. Ours come from the parts' side for plus and from below for ground.
+    ports = [Port(name, (x, big_y, -thick if "ground" in name else 0), (0, 0, -1 if "ground" in name else 1), "solder hole 2.18 mm", (pin,))
              for (name, x), pin in zip(big.items(), ("VIN", "GND", "GND", "VOUT"))]
     ports += [Port(f"small_{'in' if s < 0 else 'out'}_{i + 1}", (s * 8.89, 17.78 - 2.54 * i, -thick), (0, 0, -1), "solder hole 1.02 mm",
                    (("VIN" if s < 0 else "VOUT") if i < 2 else "GND",)) for s in (-1, 1) for i in range(4)]
     return Part(
         "power_switch", "Power switch", "bought", "electronics", "Turns the robot on and off, and blocks a battery put on backward.", bodies,
-        Shape("maker drawing", SWITCH_LINK, 0.3,
-              "The slider's height and the small parts are scaled off the drawing. Its travel isn't given. Drawn switched on: toward the VOUT side."),
+        Shape("maker file", SWITCH_LINK, 0.3, "Our own shape, measured from Pololu's 3D file. How far the slider travels isn't given. Drawn switched on: toward the VOUT side."),
         2.7, maker="Pololu 2815", price=8.49, link="https://www.pololu.com/product/2815",
         ports=tuple(ports),
         holes=tuple(Hole((x, big_y, 0), top, 2.18, "wire up to 14 AWG, or M2") for x in big.values()),
@@ -224,9 +220,9 @@ def regulator():
         coil = bar(-11.75, -1.75, -6.15, 4.85, 0.2, 3.8)
         coil = fillet(coil.edges().filter_by(Axis.Z) + coil.faces().sort_by(Axis.Z)[-1].edges(), 0.6)
         cans = [can(1.0, 8.65, "#4aa7d8"), can(8.1, 4.2, BLACK)]
-        ceramic = [bar(x, x + 1.85, 8.25, 11.7, 0, 1.6) for x in (-12.1, -9.95, -7.75, -5.6)]
-        under = [bar(-2.55 + x, 0.95 + x, y, y + 1.8, -thick - 1.8, -thick) for x in (-1.9, 2.7) for y in (-4.2, -6.4)]
-        under += [bar(-11.5, -8.05, y, y + 1.8, -thick - 1.8, -thick) for y in (-0.9, 1.4, 3.7)]
+        ceramic = [bar(x, x + 1.8, 8.28, 11.68, 0, 1.8) for x in (-12.08, -9.92, -7.76, -5.6)]
+        under = [bar(x, x + 3.4, y, y + 1.8, -thick - 1.8, -thick) for x in (-5.56, -1.01) for y in (-6.11, -3.95)]
+        under += [bar(-11.53, -8.13, y, y + 1.8, -thick - 1.8, -thick) for y in (-0.77, 1.51, 3.8)] + [bar(-10.3, -8.5, 8.13, 11.53, -thick - 1.8, -thick)]
         return [
             Body("board", bar(-half, half, -half, half, -thick, 0) - group(*drill), GREEN, "board"),
             Body("solder pads", group(*[p - group(*drill) for p in pads]), GOLD, "metal"),
@@ -235,10 +231,10 @@ def regulator():
             Body("capacitor feet", group(*[c[0] for c in cans]), BLACK),
             Body("capacitor cans", group(*[c[1] for c in cans]), STEEL, "metal"),
             *[Body(f"capacitor mark {i + 1}", c[2][0], c[2][1]) for i, c in enumerate(cans)],
-            Body("transistor", bar(2.7, 8.9, -7.35, -0.6, 0.05, 2.4), BLACK),
-            Body("transistor legs", group(bar(1.4, 2.7, -6.7, -1.25, 0, 0.6), bar(8.9, 11.7, -6.7, -5.8, 0, 0.8), bar(8.9, 11.7, -2.1, -1.2, 0, 0.8)), SILVER, "metal"),
+            Body("transistor", bar(2.85, 8.8, -7.24, -0.64, 0.05, 2.39), BLACK),
+            Body("transistor legs", group(bar(1.35, 2.85, -6.67, -1.21, 0, 0.89), bar(8.8, 11.7, -6.67, -5.78, 0, 0.8), bar(8.8, 11.7, -2.1, -1.21, 0, 0.8)), SILVER, "metal"),
             Body("small capacitors", group(*ceramic, *under), TAN),
-            Body("control chip", bar(-2.25, 2.75, 0.55, 5.55, -thick - 0.9, -thick), BLACK),
+            Body("control chip", bar(-2.25, 2.75, 0.55, 5.55, -thick - 0.8, -thick), BLACK),
         ]
 
     pins = {"out": "VOUT", "ground": "GND", "in": "VIN"}
@@ -251,8 +247,7 @@ def regulator():
         ports.append(Port(name_, (x, -10.16, -thick), (0, 0, -1), "two solder holes 1.02 mm, 2.54 apart", (pins[name],)))
     return Part(
         "regulator", "5 volt regulator", "bought", "electronics", "Turns battery power into 5 volts for the computer, eyes and sound.", bodies,
-        Shape("maker drawing", REGULATOR_LINK, 0.3,
-              "The heights of the coil (3.8), transistor (2.4) and small parts are scaled off the drawing. The tallest parts, 6.1 above and 1.8 below, are its own numbers."),
+        Shape("maker file", REGULATOR_LINK, 0.3, "Our own shape, measured from Pololu's 3D file for this family of boards. The smallest parts are left out."),
         7, maker="Pololu D36V50F5, 4091", price=44.95, link="https://www.pololu.com/product/4091",
         ports=tuple(ports), holes=tuple(Hole((x, y, 0), (0, 0, 1), 2.18, "M2 clearance") for x, y in screws),
         rooms=lambda: [Room("solder", bar(-7.5, 7.5, -half, -7.8, -thick - 3, -thick))],
@@ -261,9 +256,9 @@ def regulator():
 
 # ---------------------------------------------------------------- battery plug
 
-XT30_LINK = "https://www.rotorama.com/assets/docs/b44c1efac18d74bc06d6cbcc02bbcd47/45426-1/manual-xt30u-en.pdf"
-XT30_NOTE = ("Length, width and solder ends follow the maker's drawing of the joined pair (20.1 +-0.5 x 10.2 +-0.3). "
-             "The thickness (5.2), the inside and the weight are guesses.")
+XT30_LINK = "https://www.lcsc.com/product-detail/C99101.html"
+XT30_NOTE = ("Outside sizes, contacts and solder ends are from Amass's catalog, page 13, linked on that page. The wall thickness inside is scaled off its drawing. The weight is a guess. "
+             "Amass rates it for 15 A and 18 AWG wire.")
 
 
 def _xt30_outline(shrink=0.0):
@@ -286,13 +281,14 @@ def xt30_female():
     plugged together. x = 0 is where the housings meet. This half is on the -x side, with its wires toward -x."""
 
     def bodies():
-        housing = along_x(_xt30_outline(), -3.45, 0) + along_x(_xt30_outline(0.95), 0, 8)
-        housing -= group(*[rod(1.25, (-4, y, 0), (9, y, 0)) for y in (2.5, -2.5)])
-        sockets = group(*[rod(1.25, (-3.45, y, 0), (7.6, y, 0), 1.0) for y in (2.5, -2.5)])
-        return [Body("housing", housing, XT_YELLOW), Body("contacts", sockets, GOLD, "metal"), _xt30_cups(-3.45, -6.4)]
+        barrels = along_x(_xt30_outline(0.8), 0, 6) - bar(-1, 7, -0.9, 0.9, 0.6, 3) - bar(-1, 7, -0.9, 0.9, -3, -0.6)
+        housing = along_x(_xt30_outline(), -3.4, 0) + barrels
+        housing -= group(*[rod(1.25, (-4, y, 0), (7, y, 0)) for y in (2.5, -2.5)])
+        sockets = group(*[rod(1.25, (-3.4, y, 0), (5.7, y, 0), 1.0) for y in (2.5, -2.5)])
+        return [Body("housing", housing, XT_YELLOW), Body("contacts", sockets, GOLD, "metal"), _xt30_cups(-3.4, -6.4)]
 
     return Part("xt30_female", "Battery plug, battery's half", "bought", "electronics", "Joins the battery to the robot. Pull it apart to be sure the power is off.",
-                bodies, Shape("estimated", XT30_LINK, 0.5, XT30_NOTE), 1.4, maker="Amass XT30U-F", price=1.0,
+                bodies, Shape("maker drawing", XT30_LINK, 0.5, XT30_NOTE), 1.4, maker="Amass XT30U-F", price=1.0,
                 link="https://www.getfpv.com/amass-xt30-u-lipo-connector-set-5-pairs.html",
                 ports=(Port("plus", (-6.4, 1.9, 0), (-1, 0, 0), "solder cup", ("+",)), Port("minus", (-6.4, -1.9, 0), (-1, 0, 0), "solder cup", ("-",)),
                        Port("plug", (0, 0, 0), (1, 0, 0), "XT30", ("+", "-"))))
@@ -302,13 +298,13 @@ def xt30_male():
     """The robot's half, with two pins inside a shell. Same origin as the other half; its wires go toward +x."""
 
     def bodies():
-        housing = along_x(_xt30_outline(), 0, 10.73) - along_x(_xt30_outline(0.8), -1, 8.4)
-        housing -= group(*[rod(1.0, (8, y, 0), (11, y, 0)) for y in (2.5, -2.5)])
-        pins = group(*[rod(1.0, (0.8, y, 0), (10.73, y, 0)) - bar(0, 6, y - 0.15, y + 0.15, -2, 2) for y in (2.5, -2.5)])
-        return [Body("housing", housing, XT_YELLOW), Body("pins", pins, GOLD, "metal"), _xt30_cups(10.73, 13.7)]
+        housing = along_x(_xt30_outline(), 0, 10.7) - along_x(_xt30_outline(0.6), -1, 6.8)
+        housing -= group(*[rod(1.0, (6, y, 0), (11, y, 0)) for y in (2.5, -2.5)])
+        pins = group(*[rod(1.0, (0.8, y, 0), (10.7, y, 0)) - bar(0, 5, y - 0.15, y + 0.15, -2, 2) for y in (2.5, -2.5)])
+        return [Body("housing", housing, XT_YELLOW), Body("pins", pins, GOLD, "metal"), _xt30_cups(10.7, 13.7)]
 
     return Part("xt30_male", "Battery plug, robot's half", "bought", "electronics", "Joins the battery to the robot. Pull it apart to be sure the power is off.",
-                bodies, Shape("estimated", XT30_LINK, 0.5, XT30_NOTE), 1.4, maker="Amass XT30U-M", price=1.0,
+                bodies, Shape("maker drawing", XT30_LINK, 0.5, XT30_NOTE), 1.4, maker="Amass XT30U-M", price=1.0,
                 link="https://www.getfpv.com/amass-xt30-u-lipo-connector-set-5-pairs.html",
                 ports=(Port("plus", (13.7, 1.9, 0), (1, 0, 0), "solder cup", ("+",)), Port("minus", (13.7, -1.9, 0), (1, 0, 0), "solder cup", ("-",)),
                        Port("plug", (0, 0, 0), (-1, 0, 0), "XT30", ("+", "-"))),
@@ -334,37 +330,39 @@ def fuse():
                 ports=(Port("in", (-4.05, 0, -4), (0, 0, -1), "blade 2.8 mm"), Port("out", (4.05, 0, -4), (0, 0, -1), "blade 2.8 mm")))
 
 
-FUSE_IN_HOLDER = (0, 0, 9.5)  # where the fuse's origin sits
+FUSE_IN_HOLDER = (0, 0, 6.5)  # where the fuse's origin sits
 
 
 def fuse_holder():
     """Origin: the middle, on the wires' center line. The wires run along x and the lid lifts off toward +z."""
+    half, low, shoulder, collar = 28, -6.7, 7.3, 11.3  # 56 long, 14 tall to the shoulder, 18 to the rim under the lid
 
     def bodies():
-        block = bar(-10.5, 10.5, -5.5, 5.5, -5.5, 8)
-        block = fillet(block.edges().filter_by(Axis.X), 1.5)
-        neck = Pos(0, 0, 8) * extrude(SlotOverall(17, 8), amount=4.5)
-        room = Pos(0, 0, 9.4) * extrude(SlotOverall(14, 5), amount=4) + bar(-5.6, -2.5, -0.6, 0.6, 1.5, 10) + bar(2.5, 5.6, -0.6, 0.6, 1.5, 10)
-        grips = [rod(r, (s * a, 0, 0), (s * b, 0, 0)) for s in (-1, 1) for a, b, r in
-                 ((10.5, 13, 3.4), (13, 14, 2.6), (14, 15.5, 3.2), (15.5, 16.5, 2.5), (16.5, 18, 3.0), (18, 19, 2.4), (19, 20.5, 2.8))]
-        lid = Pos(0, 0, 8.2) * extrude(SlotOverall(20, 11), amount=12.3) - Pos(0, 0, 8.1) * extrude(SlotOverall(17.3, 8.3), amount=4.6)
-        lid -= Pos(0, 0, 12) * extrude(SlotOverall(14, 5), amount=7)
-        strap = bar(9.8, 14.5, -1.5, 1.5, 9.2, 10.4) + bar(13.3, 14.5, -1.5, 1.5, 2.8, 9.2)
+        side = make_face(Polyline((-12.1, low + 1.5), (-10.6, low), (10.6, low), (12.1, low + 1.5), (11.4, shoulder), (-11.4, shoulder), close=True))
+        block = Pos(0, 5.5, 0) * extrude(Plane((0, 0, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * side, amount=11)
+        rim = Pos(0, 0, shoulder) * extrude(SlotOverall(19.4, 8), amount=collar - shoulder)
+        room = Pos(0, 0, 6.4) * extrude(SlotOverall(14, 5), amount=6) + bar(-5.6, -2.5, -0.6, 0.6, -1.5, 7) + bar(2.5, 5.6, -0.6, 0.6, -1.5, 7)
+        grips = []
+        for s in (-1, 1):
+            grips.append(rod(4.25, (s * 11.5, 0, 0), (s * 20, 0, 0)))
+            grips += [rod(3.4 if i % 2 == 0 else 4.25, (s * (20 + i * 8 / 7), 0, 0), (s * (20 + (i + 1) * 8 / 7), 0, 0)) for i in range(7)]
+        lid = loft([Pos(0, 0, shoulder + 0.1) * SlotOverall(22, 11), Pos(0, 0, shoulder + 17) * SlotOverall(18.6, 10)])
+        lid -= Pos(0, 0, shoulder) * extrude(SlotOverall(19.7, 8.3), amount=collar - shoulder + 0.3) + Pos(0, 0, collar) * extrude(SlotOverall(14, 5), amount=8)
+        strap = bar(10.4, 14.6, -1.5, 1.5, shoulder + 0.9, shoulder + 2.1) + bar(13.4, 14.6, -1.5, 1.5, 5, shoulder + 0.9) + bar(10.8, 14.6, -1.5, 1.5, 4.4, 5.6)
         return [
-            Body("holder", block + neck - room + group(*grips), "#26272a", "rubber"),
-            Body("lid", lid + strap, "#2f3034", "rubber"),
-            Body("wires", group(rod(1.1, (-26, 0, 0), (-20.5, 0, 0)), rod(1.1, (20.5, 0, 0), (26, 0, 0))), WIRE_BLACK, "rubber"),
+            Body("holder", block + rim - room + group(*grips), "#26272a", "rubber"),
+            Body("lid", lid + (strap - block), "#2f3034", "rubber"),
         ]
 
     return Part("fuse_holder", "Fuse holder", "bought", "electronics", "Holds the fuse in the battery's plus wire, close to the plug.", bodies,
-                Shape("estimated", "https://www.littelfuse.com/FHM", 4,
-                      "No drawing found. Sized from a photo by its wire and its fuse: about 41 x 11 x 26 mm, could be 4 mm off. "
-                      "From the datasheet: 18 AWG black wires, 3.7 in (94 mm) long. Only their first few mm are drawn here. The weight is a guess."),
+                Shape("maker drawing", "https://www.manualsdir.com/manuals/291897/littelfuse-fhm-series.html", 1.5,
+                      "From Littelfuse's 2012 catalog sheet: 56 long, 14 and 18 tall without the lid, lid 22 x 17. How thick it is (11) isn't on it: guessed from a photo. "
+                      "The width of the block (24) and the grips are scaled off the drawing. Its black 18 AWG wires, 94 mm long, aren't drawn. The weight is a guess."),
                 12, maker="Littelfuse 0FHM0003ZXJS", price=6.96,
                 link="https://www.digikey.com/en/products/detail/littelfuse-commercial-vehicle-products/0FHM0003ZXJS/29571868",
-                ports=(Port("in", (-26, 0, 0), (-1, 0, 0), "bare wire 18 AWG, 94 mm"), Port("out", (26, 0, 0), (1, 0, 0), "bare wire 18 AWG, 94 mm"),
+                ports=(Port("in", (-half, 0, 0), (-1, 0, 0), "bare wire 18 AWG, 94 mm"), Port("out", (half, 0, 0), (1, 0, 0), "bare wire 18 AWG, 94 mm"),
                        Port("fuse", FUSE_IN_HOLDER, (0, 0, 1), "MINI blade fuse")),
-                rooms=lambda: [Room("lid and fuse coming out", bar(-11, 15, -7, 7, 21, 40))])
+                rooms=lambda: [Room("lid and fuse coming out", bar(-11, 14, -6, 6, shoulder + 17.5, shoulder + 34))])
 
 
 # ---------------------------------------------------------------- small parts
@@ -387,6 +385,22 @@ def diode(span=12.7):
                       f"Body 4.06 to 5.21 long and 2.00 to 2.72 across, legs 0.71 to 0.864: drawn in the middle of each. Legs drawn bent {span:g} apart and cut to 8 mm, as we'd fit them."),
                 0.3, maker="Diodes Incorporated 1N5817-T", price=0.39, link="https://www.digikey.com/en/products/detail/diodes-incorporated/1N5817-T/22052",
                 ports=(Port("in", (-half, 0, -8), (0, 0, -1), "wire leg", ("anode",)), Port("out", (half, 0, -8), (0, 0, -1), "wire leg, banded end", ("cathode",))))
+
+
+def data_resistor():
+    """Origin: the middle of the body, which lies along x with its legs straight."""
+
+    def bodies():
+        body = rod(1.0, (-2.6, 0, 0), (2.6, 0, 0)) + rod(1.2, (-3.15, 0, 0), (-1.7, 0, 0)) + rod(1.2, (1.7, 0, 0), (3.15, 0, 0))
+        bands = [(-2.4, "#d9701f"), (-1.1, "#d9701f"), (0.1, "#6b3f22"), (2.4, GOLD)]  # 330 ohm, 5 percent
+        rings = [(x, rod(1.23 if abs(x) > 1.7 else 1.03, (x - 0.25, 0, 0), (x + 0.25, 0, 0)), color) for x, color in bands]
+        legs = group(rod(0.3, (-8.5, 0, 0), (-3.15, 0, 0)), rod(0.3, (3.15, 0, 0), (8.5, 0, 0)))
+        return [Body("body", body - group(*[r[1] for r in rings]), "#d8c39a"), *[Body(f"band {i + 1}", r[1], r[2]) for i, r in enumerate(rings)], Body("legs", legs, SILVER, "metal")]
+
+    return Part("data_resistor", "Data wire resistor, 330 ohm", "bought", "electronics", "Protects the servos' data line if a ground wire comes loose.", bodies,
+                Shape("estimated", "https://www.sparkfun.com/resistor-kit-1-4w-500-total.html", 0.3, "The usual size of a quarter watt resistor (6.3 x 2.4 mm, legs 0.6): not measured. Legs drawn cut to 5 mm."),
+                0.2, maker="330 ohm, 1/4 W, from the resistor kit", price=0.02, link="https://www.sparkfun.com/resistor-kit-1-4w-500-total.html",
+                ports=(Port("in", (-8.5, 0, 0), (-1, 0, 0), "wire leg 0.6 mm"), Port("out", (8.5, 0, 0), (1, 0, 0), "wire leg 0.6 mm")))
 
 
 def _capacitor(length, color, print_color):
@@ -490,4 +504,4 @@ def wire_18awg():
 
 
 ALL = (battery, jack, jack_washer, jack_nut, power_switch, regulator, xt30_female, xt30_male, fuse, fuse_holder, diode,
-       servo_capacitor, antenna_capacitor, charger_plug, charger, wire_18awg)
+       servo_capacitor, antenna_capacitor, data_resistor, charger_plug, charger, wire_18awg)

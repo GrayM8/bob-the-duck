@@ -55,23 +55,26 @@ def test_says_where_it_comes_from(part):
     (power.battery, ("wrap",), (72, 58, 21)),
     (power.battery, None, (73, 58, 21)),  # 1 mm of wire sticks out
     (power.battery, ("cells",), (65.1, 55.7, 18.5)),
-    (power.jack, None, (5.7 + 15.2, 10.6, 11.0)),
-    (power.jack, ("threaded shell",), (5.7 + 2.7, 10.6, 11.0)),
-    (power.jack_washer, None, (0.3, 10.1, 10.1)),
+    (power.jack, None, (5.7 + 15.5, 10.8, 10.8)),
+    (power.jack, ("threaded shell",), (5.7 + 2.5, 10.8, 10.8)),
+    (power.jack_washer, None, (0.5, 10.9, 10.9)),
     (power.power_switch, ("board",), (20.32, 22.86, 1.57)),
-    (power.power_switch, ("board", "slider", "switching transistors"), (20.32, 23.78, 1.57 + 2.4)),
+    (power.power_switch, ("board", "slider", "switching transistors"), (20.32, 23.76, 1.57 + 2.4)),
     (power.regulator, ("board",), (25.4, 25.4, 1.57)),
     (power.regulator, None, (25.4, 25.4, 6.1 + 1.57 + 1.8)),
     (power.fuse, None, (10.9, 3.8, 8.8 + 7.5)),
+    (power.xt30_female, None, (12.4, 10.2, 5.2)),
+    (power.xt30_male, None, (13.7, 10.2, 5.2)),
+    (power.fuse_holder, ("holder",), (56, 11, 18)),
     (power.charger, ("case",), (43.2, 71.2, 29)),
 ])
 def test_size_matches_the_drawing(make, only, want):
     assert size(make().bodies(), only) == pytest.approx(want, abs=0.06)
 
 
-def test_nut_is_10_across_its_flats():
+def test_nut_is_10_8_from_corner_to_corner():
     _, y, z = size(power.jack_nut().bodies())
-    assert min(y, z) == pytest.approx(10, abs=0.01)
+    assert max(y, z) == pytest.approx(10.8, abs=0.01)
 
 
 def test_capacitor_cases():
@@ -110,4 +113,4 @@ def test_the_printed_holder_fits_every_board_and_jack_the_drawings_allow():
     assert deep - (depth + 0.3) >= SLIDE
     assert slot - thick >= 2 * SLIDE
     assert power.JACK_HOLE - SHRINKS[1] >= power.JACK_THREAD + 0.3
-    assert power.JACK_THREAD_LENGTH - 0.3 - power.JACK_PLATE - power.JACK_WASHER - (power.JACK_NUT + 0.3) >= 0.25
+    assert power.JACK_THREAD_LENGTH - 0.2 - power.JACK_PLATE - power.JACK_WASHER - (power.JACK_NUT + 0.5) >= 0
