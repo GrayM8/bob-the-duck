@@ -1,0 +1,113 @@
+# What our robot changes on the stock Open Duck Mini v2. Not final: edit, then run
+# `uv run pytest` and `uv run drive.py` to see what it does to the walking.
+#
+# on     "body" or "head"
+# grams  weight added on top of the stock robot
+# size   mm: front to back, side to side, up and down
+# at     mm from the robot's base point to the middle of the part: forward, left, up,
+#        with the robot standing straight-legged and looking ahead
+#
+# Places are where the parts fit inside our own body, hardware/body/. Mounts and cables are
+# not designed yet.
+
+[servo]  # Feetech STS3215-C001 at 7.4 V, from its datasheet
+stall_torque = 1.91   # N·m
+no_load_speed = 5.45  # rad/s
+
+[[part]]
+name = "two more battery cells"
+on = "body"
+grams = 94  # Molicel P30B, 47 g each at most
+size = [38, 66, 19]
+at = [-85, 0, -6]
+
+[[part]]
+name = "holder for them"
+on = "body"
+grams = 15  # guess
+size = [38, 66, 2]
+at = [-85, 0, 5]
+
+[[part]]
+name = "body wiring"
+on = "body"
+grams = 30  # guess
+size = [40, 40, 20]
+at = [-83, 0, 20]
+
+[[part]]
+name = "computer"
+on = "head"
+grams = 20  # guess: Radxa Zero 3W with heatsink, less the 10 g Pi it replaces
+size = [66, 31, 10]
+at = [33, 48, 219]
+
+[[part]]
+name = "regulator"
+on = "head"
+grams = 7  # Pololu D36V50F5
+size = [26, 26, 10]
+at = [56, 28, 199]
+
+[[part]]
+name = "speaker"
+on = "head"
+grams = 27.3  # Adafruit 3968
+size = [41, 21, 41]
+at = [36, -71, 203]
+
+[[part]]
+name = "speaker amp"
+on = "head"
+grams = 1.2  # Adafruit 3006
+size = [18, 3, 19]
+at = [43, -57, 199]
+
+[[part]]
+name = "left eye screen"
+on = "head"
+grams = 8.3  # Adafruit 6178, 1.28 inch round
+size = [8, 38, 38]
+at = [90, 51, 207.5]
+
+[[part]]
+name = "right eye screen"
+on = "head"
+grams = 8.3
+size = [8, 38, 38]
+at = [90, -51, 207.5]
+
+[[part]]
+name = "camera"
+on = "head"
+grams = 4  # guess
+size = [9, 25, 24]
+at = [89.8, 10.4, 207.3]
+
+[[part]]
+name = "depth sensor"
+on = "head"
+grams = 4  # guess
+size = [6, 20, 30]
+at = [91.3, -12.6, 207.5]
+
+[[part]]
+name = "left microphone"
+on = "head"
+grams = 1  # guess
+size = [15, 3, 15]
+at = [78, 88, 195]
+
+[[part]]
+name = "right microphone"
+on = "head"
+grams = 1  # guess
+size = [15, 3, 15]
+at = [78, -88, 195]
+
+[[part]]
+name = "head wiring"
+on = "head"
+grams = 20  # guess
+size = [40, 30, 20]
+at = [20, 45, 195]

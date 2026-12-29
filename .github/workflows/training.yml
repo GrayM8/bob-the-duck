@@ -3,9 +3,9 @@ name: Simulation
 on:
   push:
     branches: [main]
-    paths: ["training/**", ".github/workflows/training.yml"]
+    paths: ["training/**", "hardware/body/**", ".github/workflows/training.yml"]
   pull_request:
-    paths: ["training/**", ".github/workflows/training.yml"]
+    paths: ["training/**", "hardware/body/**", ".github/workflows/training.yml"]
 
 permissions:
   contents: read

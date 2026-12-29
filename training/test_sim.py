@@ -1,12 +1,15 @@
+from itertools import combinations
+
+import mujoco
 import numpy as np
 import pytest
 
-from sim import TICK, Duck
+from sim import TICK, Duck, build_model, our_robot
 
 
-@pytest.fixture(scope="module")
-def duck():
-    return Duck()
+@pytest.fixture(scope="module", params=["stock", "ours"])
+def duck(request):
+    return Duck(build_model(our_robot() if request.param == "ours" else None))
 
 
 def run(duck, seconds, **command):
@@ -51,6 +54,33 @@ def test_survives_a_small_shove(duck):
     for _ in range(int(3 / TICK)):
         duck.tick()
     assert not duck.fallen
+
+
+def test_our_parts_are_where_the_file_says():
+    robot = our_robot()
+    model, stock, parts = build_model(robot), build_model(), robot["part"]
+    data = mujoco.MjData(model)
+    data.qpos[:] = 0
+    data.qpos[3] = 1
+    mujoco.mj_forward(model, data)
+    for part in parts:
+        body = data.body(part["name"])
+        assert np.allclose(body.xpos * 1000, part["at"], atol=0.1)
+        assert np.allclose(body.xmat.reshape(3, 3), np.eye(3), atol=0.01)
+
+    printed = robot["body"]["part"].values()
+    added = sum(part["grams"] for part in [*parts, *printed]) / 1000
+    taken_off = sum(
+        stock.body(name).mass[0] - link["mass"]
+        for name, link in robot["body"]["link"].items()
+    )
+    assert model.body_mass.sum() == pytest.approx(stock.body_mass.sum() - taken_off + added)
+
+
+def test_our_parts_do_not_overlap():
+    for one, other in combinations(our_robot()["part"], 2):
+        gap = np.abs(np.subtract(one["at"], other["at"])) - np.add(one["size"], other["size"]) / 2
+        assert gap.max() >= 0, f"{one['name']} overlaps {other['name']}"
 
 
 def test_notices_a_fall(duck):

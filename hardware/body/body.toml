@@ -1,0 +1,352 @@
+# Our printed body, for the simulator. Written from the 3D design, so change the design and not this file.
+#
+# [link]  one moving section of the stock robot after taking off the printed parts we replace: what is left of its
+#         weight (kg), its centre (m), its inertia (kg m2) and the turn to the axes of that inertia
+# [part]  one printed part. The files are in mm, placed as on the robot standing straight-legged and looking ahead
+#         (x forward, y left, z up, from the base point). Weights are estimates: 1 mm of solid wall, 15% infill, PLA.
+
+# Servo cases, only for looks: the published model has just a slice of each. Place and size in mm.
+servos = [
+  { on = "trunk_assembly", at = [1.0, -0.3, 77.5], size = [24.7, 28.7, 45.2] },
+  { on = "trunk_assembly", at = [-31.5, -35.0, 65.3], size = [45.2, 24.7, 28.7] },
+  { on = "trunk_assembly", at = [-31.5, 35.0, 65.3], size = [45.2, 24.7, 28.7] },
+  { on = "hip_roll_assembly", at = [-19.4, 35.0, 12.4], size = [28.7, 24.7, 45.2] },
+  { on = "left_roll_to_pitch_assembly", at = [-22.6, 89.7, -0.1], size = [45.2, 28.7, 24.7] },
+  { on = "knee_and_ankle_assembly", at = [-35.1, 89.6, -66.2], size = [24.7, 28.7, 45.2] },
+  { on = "knee_and_ankle_assembly_2", at = [-35.1, 89.5, -144.9], size = [24.7, 28.7, 45.2] },
+  { on = "neck_pitch_assembly", at = [1.0, -0.3, 143.5], size = [24.7, 28.7, 45.2] },
+  { on = "neck_yaw_assembly", at = [13.5, 0.1, 193.6], size = [45.2, 24.7, 28.7] },
+  { on = "head_assembly", at = [61.4, 0.1, 206.4], size = [28.7, 24.7, 45.2] },
+  { on = "hip_roll_assembly_2", at = [-19.4, -35.0, 12.4], size = [28.7, 24.7, 45.2] },
+  { on = "right_roll_to_pitch_assembly", at = [-22.6, -89.7, -0.1], size = [45.2, 28.7, 24.7] },
+  { on = "knee_and_ankle_assembly_3", at = [-35.1, -91.6, -66.2], size = [24.7, 28.7, 45.2] },
+  { on = "knee_and_ankle_assembly_4", at = [-35.1, -91.7, -144.9], size = [24.7, 28.7, 45.2] },
+]
+
+[link.trunk_assembly]
+replaces = ["body_front", "body_back", "body_middle_bottom", "battery_pack_lid", "body_middle_top", "trunk_bottom", "trunk_top"]
+mass = 0.28901
+center = [-0.05481, -0.00020, 0.04368]
+inertia = [1.0996e-03, 1.0162e-03, 4.8364e-04]
+turn = [0.55558, 0.42621, 0.43721, 0.56438]
+
+[link.knee_and_ankle_assembly]
+replaces = ["left_cache"]
+mass = 0.06778
+center = [-0.00043, -0.06094, 0.01945]
+inertia = [3.0078e-05, 2.1627e-05, 1.0336e-05]
+turn = [0.57350, 0.80961, 0.12504, -0.00017]
+
+[link.knee_and_ankle_assembly_2]
+replaces = ["left_knee_to_ankle_left_sheet"]
+mass = 0.06548
+center = [0.00001, -0.06034, 0.02020]
+inertia = [4.0084e-05, 3.5586e-05, 1.4632e-05]
+turn = [0.64206, 0.76665, 0.00001, 0.00024]
+
+[link.foot_assembly]
+replaces = ["foot_side", "foot_top"]
+mass = 0.03699
+center = [0.01189, -0.03062, 0.01957]
+inertia = [2.8442e-05, 2.6530e-05, 3.0435e-06]
+turn = [0.51410, 0.49122, 0.50915, 0.48495]
+
+[link.head_assembly]
+replaces = ["head_bot_sheet", "head"]
+mass = 0.10542
+center = [0.00748, 0.00036, 0.02339]
+inertia = [3.2333e-04, 3.1415e-04, 2.2771e-05]
+turn = [0.64131, -0.07738, -0.05793, 0.76117]
+
+[link.left_antenna_holder]
+replaces = ["antenna", "left_antenna_holder"]
+mass = 0.00010
+center = [-0.00547, 0.00833, -0.00234]
+inertia = [3.5808e-08, 3.3679e-08, 2.4416e-09]
+turn = [0.51532, 0.48193, -0.51202, 0.48992]
+
+[link.right_antenna_holder]
+replaces = ["right_antenna_holder", "antenna"]
+mass = 0.00010
+center = [-0.00547, -0.00847, -0.00234]
+inertia = [3.6396e-08, 3.4255e-08, 2.4401e-09]
+turn = [0.48187, 0.51532, -0.48987, 0.51213]
+
+[link.knee_and_ankle_assembly_3]
+replaces = ["right_cache"]
+mass = 0.06778
+center = [-0.00043, 0.06094, 0.02039]
+inertia = [2.9950e-05, 2.1807e-05, 9.9571e-06]
+turn = [0.81393, 0.56580, 0.00595, -0.13175]
+
+[link.knee_and_ankle_assembly_4]
+replaces = ["left_knee_to_ankle_right_sheet"]
+mass = 0.06588
+center = [0.00001, -0.06057, 0.01603]
+inertia = [3.8864e-05, 3.4829e-05, 1.4116e-05]
+turn = [0.77908, 0.62693, -0.00013, 0.00045]
+
+[link.foot_assembly_2]
+replaces = ["foot_side", "foot_top"]
+mass = 0.03699
+center = [0.01189, -0.03062, 0.01957]
+inertia = [2.8442e-05, 2.6530e-05, 3.0435e-06]
+turn = [0.51410, 0.49122, 0.50915, 0.48495]
+
+[part.bearing_mount]
+file = "frame/bearing_mount.obj"
+on = "head_assembly"
+color = "#17181a"
+grams = 5.4
+
+[part.trunk_top_back]
+file = "frame/trunk_top_back.obj"
+on = "trunk_assembly"
+color = "#17181a"
+grams = 14.8
+
+[part.trunk_top_front]
+file = "frame/trunk_top_front.obj"
+on = "trunk_assembly"
+color = "#17181a"
+grams = 55.2
+
+[part.trunk_bottom]
+file = "frame/trunk_bottom.obj"
+on = "trunk_assembly"
+color = "#17181a"
+grams = 37.9
+
+[part.left_shin_plate]
+file = "frame/left_shin_plate.obj"
+on = "knee_and_ankle_assembly_2"
+color = "#17181a"
+grams = 7.9
+
+[part.right_shin_plate]
+file = "frame/right_shin_plate.obj"
+on = "knee_and_ankle_assembly_4"
+color = "#17181a"
+grams = 7.5
+
+[part.head_pad_left]
+file = "shell/head_pad_left.obj"
+on = "head_assembly"
+color = "#17181a"
+grams = 3.0
+
+[part.head_pad_right]
+file = "shell/head_pad_right.obj"
+on = "head_assembly"
+color = "#17181a"
+grams = 3.0
+
+[part.head_hood]
+file = "shell/head_hood.obj"
+on = "head_assembly"
+color = "#e6e5e0"
+grams = 85.3
+
+[part.head_cowl]
+file = "shell/head_cowl.obj"
+on = "head_assembly"
+color = "#e6e5e0"
+grams = 76.6
+
+[part.head_tray]
+file = "shell/head_tray.obj"
+on = "head_assembly"
+color = "#17181a"
+grams = 77.7
+
+[part.head_face]
+file = "shell/head_face.obj"
+on = "head_assembly"
+color = "#e6e5e0"
+grams = 15.4
+
+[part.lens_left]
+file = "shell/lens_left.obj"
+on = "head_assembly"
+color = "#e6e5e0"
+grams = 4.6
+
+[part.lens_right]
+file = "shell/lens_right.obj"
+on = "head_assembly"
+color = "#e6e5e0"
+grams = 7.6
+
+[part.sensor_window]
+file = "shell/sensor_window.obj"
+on = "head_assembly"
+color = "#e6e5e0"
+grams = 4.1
+
+[part.antenna_left_base]
+file = "shell/antenna_left_base.obj"
+on = "left_antenna_holder"
+color = "#17181a"
+grams = 2.6
+
+[part.antenna_left_rod]
+file = "shell/antenna_left_rod.obj"
+on = "left_antenna_holder"
+color = "#17181a"
+grams = 1.4
+
+[part.antenna_right_base]
+file = "shell/antenna_right_base.obj"
+on = "right_antenna_holder"
+color = "#17181a"
+grams = 2.6
+
+[part.antenna_right_rod]
+file = "shell/antenna_right_rod.obj"
+on = "right_antenna_holder"
+color = "#17181a"
+grams = 1.4
+
+[part.pan_front]
+file = "shell/pan_front.obj"
+on = "trunk_assembly"
+color = "#17181a"
+grams = 48.6
+
+[part.pan_rear]
+file = "shell/pan_rear.obj"
+on = "trunk_assembly"
+color = "#17181a"
+grams = 49.6
+
+[part.battery_latch]
+file = "shell/battery_latch.obj"
+on = "trunk_assembly"
+color = "#17181a"
+grams = 2.7
+
+[part.trunk_front]
+file = "shell/trunk_front.obj"
+on = "trunk_assembly"
+color = "#e6e5e0"
+grams = 55.4
+
+[part.trunk_mid]
+file = "shell/trunk_mid.obj"
+on = "trunk_assembly"
+color = "#17181a"
+grams = 49.9
+
+[part.trunk_tail]
+file = "shell/trunk_tail.obj"
+on = "trunk_assembly"
+color = "#e6e5e0"
+grams = 86.7
+
+[part.neck_collar]
+file = "shell/neck_collar.obj"
+on = "trunk_assembly"
+color = "#17181a"
+grams = 9.7
+
+[part.neck_yoke]
+file = "shell/neck_yoke.obj"
+on = "neck_pitch_assembly"
+color = "#17181a"
+grams = 30.1
+
+[part.left_hip_collar]
+file = "shell/left_hip_collar.obj"
+on = "left_roll_to_pitch_assembly"
+color = "#17181a"
+grams = 4.7
+
+[part.left_thigh_shell]
+file = "shell/left_thigh_shell.obj"
+on = "knee_and_ankle_assembly"
+color = "#e6e5e0"
+grams = 60.6
+
+[part.left_hip_ring]
+file = "shell/left_hip_ring.obj"
+on = "knee_and_ankle_assembly"
+color = "#17181a"
+grams = 6.9
+
+[part.left_hip_cap]
+file = "shell/left_hip_cap.obj"
+on = "knee_and_ankle_assembly"
+color = "#17181a"
+grams = 8.0
+
+[part.left_knee_cap]
+file = "shell/left_knee_cap.obj"
+on = "knee_and_ankle_assembly"
+color = "#17181a"
+grams = 3.5
+
+[part.left_shin_guard]
+file = "shell/left_shin_guard.obj"
+on = "knee_and_ankle_assembly_2"
+color = "#e6e5e0"
+grams = 7.6
+
+[part.left_toe_cap]
+file = "shell/left_toe_cap.obj"
+on = "foot_assembly"
+color = "#17181a"
+grams = 4.7
+
+[part.left_foot_shell]
+file = "shell/left_foot_shell.obj"
+on = "foot_assembly"
+color = "#e6e5e0"
+grams = 21.9
+
+[part.right_hip_collar]
+file = "shell/right_hip_collar.obj"
+on = "right_roll_to_pitch_assembly"
+color = "#17181a"
+grams = 4.7
+
+[part.right_thigh_shell]
+file = "shell/right_thigh_shell.obj"
+on = "knee_and_ankle_assembly_3"
+color = "#e6e5e0"
+grams = 60.6
+
+[part.right_hip_ring]
+file = "shell/right_hip_ring.obj"
+on = "knee_and_ankle_assembly_3"
+color = "#17181a"
+grams = 6.9
+
+[part.right_hip_cap]
+file = "shell/right_hip_cap.obj"
+on = "knee_and_ankle_assembly_3"
+color = "#17181a"
+grams = 8.0
+
+[part.right_knee_cap]
+file = "shell/right_knee_cap.obj"
+on = "knee_and_ankle_assembly_3"
+color = "#17181a"
+grams = 3.5
+
+[part.right_shin_guard]
+file = "shell/right_shin_guard.obj"
+on = "knee_and_ankle_assembly_4"
+color = "#e6e5e0"
+grams = 7.6
+
+[part.right_toe_cap]
+file = "shell/right_toe_cap.obj"
+on = "foot_assembly_2"
+color = "#17181a"
+grams = 4.7
+
+[part.right_foot_shell]
+file = "shell/right_foot_shell.obj"
+on = "foot_assembly_2"
+color = "#e6e5e0"
+grams = 21.9

@@ -1,10 +1,12 @@
-"""The stock Open Duck Mini v2 in MuJoCo, driven by its own trained walking policy.
+"""The Open Duck Mini v2 in MuJoCo, driven by its own trained walking policy.
 
 The files in open_duck/ are used exactly as published. Everything the simulator needs on
-top of them (floor, servos, motion sensor, what may collide) is added here in code.
+top of them (floor, servos, motion sensor, what may collide) is added here in code. What
+our robot changes is listed in our_robot.toml, and its printed body is in hardware/body/.
 """
 
 import re
+import tomllib
 from pathlib import Path
 
 import mujoco
@@ -14,6 +16,8 @@ import onnxruntime as ort
 HERE = Path(__file__).parent
 ROBOT = HERE / "open_duck" / "robot_motors.xml"
 POLICY = HERE / "open_duck" / "BEST_WALK_ONNX_2.onnx"
+BODY = HERE.parent / "hardware" / "body"
+BLACK = "#17181a"
 
 SIM_DT = 0.002
 STEPS_PER_TICK = 10  # the policy runs at 50 Hz
@@ -56,7 +60,103 @@ GAIT_TICKS = 27  # one full left-right step cycle, 0.54 s
 MAX_COMMAND = np.array([0.15, 0.2, 1.0])
 
 
-def build_model() -> mujoco.MjModel:
+def our_robot() -> dict:
+    robot = tomllib.loads((HERE / "our_robot.toml").read_text(encoding="utf-8"))
+    robot["body"] = tomllib.loads((BODY / "body.toml").read_text(encoding="utf-8"))
+    return robot
+
+
+def place_on(spec: mujoco.MjSpec):
+    """Returns a function that fixes something to a link, given where it is when the robot
+    stands straight: mm from the base point, forward, left and up."""
+    model = spec.compile()
+    data = mujoco.MjData(model)
+    data.qpos[:] = 0
+    data.qpos[3] = 1
+    mujoco.mj_forward(model, data)
+    base = data.body("base").xpos
+
+    def place(link, name, at=(0, 0, 0)):
+        frame = data.body(link)
+        return spec.body(link).add_body(
+            name=name,
+            pos=frame.xmat.reshape(3, 3).T @ (base + np.array(at) / 1000 - frame.xpos),
+            quat=frame.xquat * [1, -1, -1, -1],
+        )
+
+    return place
+
+
+def plastic(spec: mujoco.MjSpec, color: str) -> str:
+    """The material for one filament color, like "#e6e5e0"."""
+    if not spec.material(color):
+        rgba = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)] + [1]
+        spec.add_material(name=color, rgba=rgba, roughness=0.45, metallic=0, specular=0.3)
+    return color
+
+
+def swap_body(spec: mujoco.MjSpec, body: dict):
+    """Take off the stock robot's printed shells and put ours on."""
+    place = place_on(spec)
+    for name, link in body["link"].items():
+        bare = spec.body(name)
+        bare.mass, bare.ipos = link["mass"], link["center"]
+        bare.inertia, bare.iquat = link["inertia"], link["turn"]
+        for geom in list(bare.geoms):
+            if geom.meshname in link["replaces"]:
+                spec.delete(geom)
+    drop_unused_meshes(spec)
+
+    # What is left of the stock robot is the frame, which we print in black.
+    for geom in spec.geoms:
+        geom.material = plastic(spec, BLACK)
+        geom.rgba = [0.5, 0.5, 0.5, 1]  # MuJoCo's "not set", so the material decides
+
+    for name, part in body["part"].items():
+        spec.add_mesh(
+            name=name,
+            file=str(BODY / part["file"]),
+            scale=[0.001] * 3,
+            inertia=mujoco.mjtMeshInertia.mjMESH_INERTIA_EXACT,
+        )
+        place(part["on"], name).add_geom(
+            type=mujoco.mjtGeom.mjGEOM_MESH,
+            meshname=name,
+            mass=part["grams"] / 1000,
+            material=plastic(spec, part["color"]),
+        )
+
+    for i, servo in enumerate(body["servos"]):
+        place(servo["on"], f"servo {i}", servo["at"]).add_geom(
+            type=mujoco.mjtGeom.mjGEOM_BOX,
+            size=np.array(servo["size"]) / 2000,
+            mass=0,
+            material=plastic(spec, BLACK),
+        )
+
+
+def add_parts(spec: mujoco.MjSpec, parts: list[dict]):
+    """Put in the electronics. They only show through the openings in the face."""
+    place = place_on(spec)
+    for part in parts:
+        link = {"body": "trunk_assembly", "head": "head_assembly"}[part["on"]]
+        place(link, part["name"], part["at"]).add_geom(
+            type=mujoco.mjtGeom.mjGEOM_BOX,
+            size=np.array(part["size"]) / 2000,
+            mass=part["grams"] / 1000,
+            material=plastic(spec, BLACK),
+        )
+
+
+def drop_unused_meshes(spec: mujoco.MjSpec):
+    used = {geom.meshname for geom in spec.geoms}
+    for mesh in list(spec.meshes):
+        if mesh.name not in used:
+            spec.delete(mesh)
+
+
+def build_model(robot: dict | None = None) -> mujoco.MjModel:
+    """The stock robot, or ours with build_model(our_robot())."""
     # The published file has the servo bodies commented out, which leaves gaps in the neck
     # and legs. Put the small middle casing back.
     xml = re.sub(
@@ -67,10 +167,11 @@ def build_model() -> mujoco.MjModel:
     spec.option.timestep = SIM_DT
 
     # It also lists the larger casings without using them, so we don't ship those.
-    used = {geom.meshname for geom in spec.geoms}
-    for mesh in list(spec.meshes):
-        if mesh.name not in used:
-            spec.delete(mesh)
+    drop_unused_meshes(spec)
+
+    if robot:
+        swap_body(spec, robot["body"])
+        add_parts(spec, robot["part"])
 
     # Every part can touch the floor, so falls look right. Parts don't collide with each
     # other: the published shapes overlap at the joints.
@@ -82,8 +183,8 @@ def build_model() -> mujoco.MjModel:
         name="floor",
         type=mujoco.mjtTexture.mjTEXTURE_2D,
         builtin=mujoco.mjtBuiltin.mjBUILTIN_CHECKER,
-        rgb1=[0.80, 0.82, 0.84],
-        rgb2=[0.72, 0.74, 0.77],
+        rgb1=[0.80, 0.77, 0.73],
+        rgb2=[0.76, 0.73, 0.69],
         width=512,
         height=512,
     )
@@ -91,8 +192,8 @@ def build_model() -> mujoco.MjModel:
         name="sky",
         type=mujoco.mjtTexture.mjTEXTURE_SKYBOX,
         builtin=mujoco.mjtBuiltin.mjBUILTIN_GRADIENT,
-        rgb1=[0.93, 0.95, 0.98],
-        rgb2=[0.62, 0.70, 0.80],
+        rgb1=[0.76, 0.73, 0.69],
+        rgb2=[0.60, 0.57, 0.54],
         width=512,
         height=3072,
     )
@@ -111,18 +212,21 @@ def build_model() -> mujoco.MjModel:
         friction=[0.6, 0.005, 0.0001],
     )
     world.add_light(
-        pos=[1.0, -1.0, 3.0],
-        dir=[-0.3, 0.3, -1.0],
+        pos=[0.9, 0.8, 3.0],
+        dir=[-0.3, -0.27, -1.0],
         type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL,
-        diffuse=[0.7, 0.7, 0.7],
+        diffuse=[0.4, 0.4, 0.4],
+        specular=[0.1, 0.1, 0.1],
         castshadow=True,
     )
-    spec.visual.headlight.ambient = [0.35, 0.35, 0.35]
-    spec.visual.headlight.diffuse = [0.35, 0.35, 0.35]
+    spec.visual.headlight.ambient = [0.55, 0.55, 0.55]
+    spec.visual.headlight.diffuse = [0.25, 0.25, 0.25]
+    spec.visual.headlight.specular = [0.0, 0.0, 0.0]
+    spec.visual.rgba.haze = [0.76, 0.73, 0.69, 1]
     spec.visual.global_.offwidth = 1920
     spec.visual.global_.offheight = 1080
     spec.visual.quality.shadowsize = 8192
-    spec.visual.map.shadowclip = 2.0
+    spec.visual.map.shadowclip = 8.0
     spec.stat.extent = 1.0
 
     base = spec.body("base")
@@ -135,9 +239,15 @@ def build_model() -> mujoco.MjModel:
             name=name, type=kind, objtype=mujoco.mjtObj.mjOBJ_SITE, objname="imu"
         )
 
+    max_torque, damping = SERVO_MAX_TORQUE, SERVO_DAMPING
+    if robot:
+        # A servo loses torque as it speeds up, down to none at its no-load speed.
+        max_torque = robot["servo"]["stall_torque"]
+        damping = max_torque / robot["servo"]["no_load_speed"]
+
     for joint in spec.joints:
         if joint.type == mujoco.mjtJoint.mjJNT_HINGE:
-            joint.damping = [SERVO_DAMPING, 0, 0]
+            joint.damping = [damping, 0, 0]
             joint.frictionloss = SERVO_FRICTION
             joint.armature = SERVO_ARMATURE
 
@@ -145,7 +255,7 @@ def build_model() -> mujoco.MjModel:
     for motor in spec.actuators:
         motor.set_to_position(kp=SERVO_KP)
         motor.forcelimited = True
-        motor.forcerange = [-SERVO_MAX_TORQUE, SERVO_MAX_TORQUE]
+        motor.forcerange = [-max_torque, max_torque]
 
     return spec.compile()
 
