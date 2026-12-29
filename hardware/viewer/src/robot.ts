@@ -10,7 +10,7 @@ import * as look from "./look.ts";
 import { inOrder, pose, standing } from "./pose.ts";
 import type { Angles } from "./pose.ts";
 import { CASTS, PICKED, POINTED, SEEN } from "./stage.ts";
-import type { Showing, State } from "./state.ts";
+import type { Cut, Showing, State } from "./state.ts";
 import { corners } from "./view.ts";
 import { Tube } from "./wire.ts";
 
@@ -287,11 +287,19 @@ export class Robot {
     tube.update();
   }
 
-  /** The corners of these things' boxes, or of everything in sight, where they are now. */
-  cornersOf(ids?: Iterable<string>): Vector3[] {
+  /** The corners of these things' boxes, or of everything in sight, where they are now. Leaves out what is cut away. */
+  cornersOf(ids?: Iterable<string>, cuts: readonly Cut[] = []): Vector3[] {
     const things = ids ? [...ids].flatMap((id) => this.things.get(id) ?? []) : this.parts.filter((part) => part.mesh.visible);
     const found: Vector3[] = [];
-    for (const { mesh } of things) for (const corner of corners(mesh.geometry.boundingBox!)) found.push(corner.applyMatrix4(mesh.matrix));
+    for (const { mesh } of things) {
+      const own = corners(mesh.geometry.boundingBox!).map((corner) => corner.applyMatrix4(mesh.matrix));
+      const gone = cuts.some(({ on, at, flip }, k) => on && own.every((corner) => (flip ? corner.getComponent(k) < at : corner.getComponent(k) > at)));
+      if (gone) continue;
+      cuts.forEach(({ on, at, flip }, k) => {
+        if (on) for (const corner of own) corner.setComponent(k, flip ? Math.max(at, corner.getComponent(k)) : Math.min(at, corner.getComponent(k)));
+      });
+      found.push(...own);
+    }
     return found;
   }
   /** Where a point of the robot at rest is now, on this part. */

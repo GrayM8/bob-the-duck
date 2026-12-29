@@ -61,7 +61,7 @@ export const clashKind = ({ gap, note }: Pick<Clash, "gap" | "note">): keyof typ
 /** What is wrong between two parts. */
 export function clash({ gap, ok, note = "" }: Pick<Clash, "gap" | "ok"> & { note?: string }): string {
   if (ok) return gap < 0 ? `${mm(-gap)} overlap, as meant` : "Touch, as meant";
-  if (gap === 0) return "Touch";
+  if (Math.abs(gap) < 0.05) return "Touch";
   if (gap > 0) return `Only ${mm(gap)} apart`;
   return clashKind({ gap, note }) === "way" ? `${mm(-gap)} in the way` : `${mm(-gap)} overlap`;
 }

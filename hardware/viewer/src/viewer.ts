@@ -184,7 +184,7 @@ export class Viewer {
     if (this.tool === "steps") return this.robot.cornersOf();
     this.robot.preview(this.shown);
     this.stale = true;
-    return this.robot.cornersOf();
+    return this.robot.cornersOf(undefined, this.shown.cuts);
   }
 
   // --- Clashes
@@ -364,7 +364,7 @@ export class Viewer {
       const was = robot.spread;
       this.before.copy(robot.bounds);
       const going = robot.step(this.shown, dt);
-      if (robot.spread !== was) view.follow(this.before, robot.bounds, robot.cornersOf());
+      if (robot.spread !== was) view.follow(this.before, robot.bounds, robot.cornersOf(undefined, this.shown.cuts));
       this.cuts.update(this.shown);
       if (!going) this.glowNow();
       this.stale = going;

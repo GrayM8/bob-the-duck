@@ -28,6 +28,7 @@ test("clashes say how bad they are", () => {
   assert.equal(words.clash({ gap: -3.4, ok: false }), "3.4 mm overlap");
   assert.equal(words.clash({ gap: 0.4, ok: false }), "Only 0.4 mm apart");
   assert.equal(words.clash({ gap: 0, ok: true }), "Touch, as meant");
+  assert.equal(words.clash({ gap: 0.02, ok: false }), "Touch");
 });
 
 test("undo goes back one change, and a slider's whole drag counts as one", () => {

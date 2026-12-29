@@ -118,7 +118,7 @@ export class Panels {
     document.body.classList.toggle("busy", !!viewer.tool);
     viewer.view.inset(narrow
       ? { left: 0, right: 0, top: at("sample").hidden ? 92 : 136, bottom }
-      : { left: this.list.hidden ? 0 : this.list.offsetWidth + 16, right: innerWidth > 1250 && viewer.tool !== "steps" ? 320 : 0, top: 50, bottom }, viewer.robot.cornersOf());
+      : { left: this.list.hidden ? 0 : this.list.offsetWidth + 16, right: innerWidth > 1250 && viewer.tool !== "steps" ? 320 : 0, top: 50, bottom }, viewer.robot.cornersOf(undefined, viewer.shown.cuts));
     viewer.wake();
   }
 

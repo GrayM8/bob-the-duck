@@ -36,6 +36,6 @@ await click(button("Head"), 0.6); await wait(0.9);
 await go(slider.x + 10, y, 0.5); await page.mouse.down(); await go(slider.x + slider.width - 2, y, 4.5); await page.mouse.up(); await wait(0.4);
 const spot = await page.evaluate(() => { for (let y = 120; y < 640; y += 6) for (let x = 310; x < 1100; x += 6) if ([[0, 0], [8, 0], [-8, 0], [0, 5]].every(([a, b]) => bob.at({ clientX: x + a, clientY: y + b })?.thing.id === "head_hood")) return [x, y]; });
 await go(...spot, 0.5); await page.mouse.down(); await page.mouse.up(); await wait(0.5);
-await page.mouse.down(); await go(spot[0] + 330, spot[1] + 40, 1.6); await page.mouse.up(); await wait(0.5);
+await page.mouse.down(); await go(spot[0] + 190, spot[1] - 10, 1.6); await page.mouse.up(); await wait(0.5);
 await page.mouse.move(700, 790); await click(button("Put it all back"), 0.7); await page.keyboard.press("Escape"); await wait(1.8);
 console.log(n, "frames,", (n / 30).toFixed(1), "s"); await browser.close(); server.close();
