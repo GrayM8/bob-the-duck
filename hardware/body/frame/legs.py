@@ -72,15 +72,15 @@ def outer():
     """On the free horn. Narrow and round at the top, because the knee servo's two plugs swing past it."""
     step = -OUTER + SERVO - spec.LAND
     outline = [*arc(11.1, -84, 132), (14.0, -14.3, 5), (17.5, -20, 6), (17.5, -28, 8), (15.2, -36, 10), (15.2, BOTTOM, 3), (-15.0, BOTTOM, 3),
-               (-15.0, -31, 6), (-12.2, -23.6, 4), (-17.0, -19.0, 4), (-24.2, -7.4, 4)]  # fmt: skip
+               (-15.0, -32, 6), (-12.4, -26.5, 6), (-11.8, -23.2, 4), (-16.6, -19.0, 4), (-24.0, -7.4, 4)]  # fmt: skip
     shape = plate(outline, 0, THICK) + cup(step) + both(lambda s: guard_post(s))
     shape -= box(-9.7, 9.7, -9, 0.3, BOTTOM - 1, ANKLE + 30.0)  # the servo's raised rear cover
     # the wires: a channel with a mouth at each end, over the edge at the bottom, and slots for cable ties
     h = WAY / 2
-    shape -= plate([(h + 5, -11, 0), (h, -17, 6), (h, -50, 6), (h + 4, BOTTOM - 1, 0), (-h - 4, BOTTOM - 1, 0), (-h, -50, 6), (-h, -17, 6), (-h - 9, -11, 0)], WAY_FLOOR, THICK + 1)
+    shape -= plate([(h, -13, 0), (h, -51, 6), (h + 2.5, BOTTOM - 1, 0), (-h - 2.5, BOTTOM - 1, 0), (-h, -51, 6), (-h, -18, 6), (-h - 4.5, -13, 0)], WAY_FLOOR, THICK + 1)
     for w in (STRAP,):
         shape -= both(lambda s: box(*sorted((s * (h + 0.3), s * (h + 2.2))), -9, 9, w - 1.7, w + 1.7))
-    shape -= screw_holes(HORN, GRIP) + screw_holes(TIES, 3.6) + case_screws(step, 32.75)
+    shape -= screw_holes(HORN, GRIP) + screw_holes(TIES, 3.4) + case_screws(step, 32.75)
     shape -= rod(0, 0, 8.2, -1, 2.6)  # the end of the servo's rear shaft and its screw
     shape -= both(lambda s: guard_hole(s))
     return shape
@@ -92,7 +92,7 @@ GUARD = [(10.4, -34.0), (-10.4, -34.0)]  # the shin cover's two screws
 def guard_post(s):
     """A post behind the plate, deep enough for a brass insert."""
     u, w = GUARD[0 if s > 0 else 1]
-    return rod(u, w, 9.2, 5.5 - rules.INSERT["M3"].deep - 1.6, 0.1)
+    return rod(u, w, 9.2, THICK - rules.INSERT["M3"].deep - 1.6, 0.1)
 
 
 def guard_hole(s):
@@ -107,7 +107,6 @@ def inner(thick=THICK):
                (15.2, BOTTOM, 3), (-15.0, BOTTOM, 3), (-15.0, -31, 6), (-12.2, -23.6, 4), (-17.0, -19.0, 4), (-24.2, -7.5, 4), (-21, 1, 6), (-13.5, 4, 6)]  # fmt: skip
     shape = plate(outline, 0, thick) + cup(step)
     shape -= box(-7.5, 7.5, -9, -1.7, BOTTOM - 1, TOP_END + ROOM)  # the servo's raised label
-    shape -= both(lambda s: box(*sorted((s * 7.4, s * 13)), -step - 1, -step + 1.4, ANKLE + 30.4, TOP_END + ROOM))  # and its case screws
     return shape - screw_holes(HORN, GRIP) - screw_holes(TIES, GRIP) - case_screws(step, 29.0) - rod(0, 0, 7, -1, 2.6)
 
 

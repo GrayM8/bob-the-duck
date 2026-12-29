@@ -4,14 +4,14 @@
 #     "build123d==0.15.0", "trimesh==5.2.6", "python-fcl==0.7.0.11", "manifold3d==4.0.0", "scipy==1.18.1", "numpy==2.6.0",
 # ]
 # ///
-"""Checks a new design for any of the six frame parts against frame_spec.py. It looks only at what the part has to do, not at its shape.
+"""Checks a new design for any of our frame parts against frame_spec.py. It looks only at what the part has to do, not at its shape.
 
     uv run design.py --no-pictures --no-check                 once, to place the rest of the robot in _out/
-    uv run check_frame.py left_shin_plate=mine.step           one part
-    uv run check_frame.py left_shin_plate=mine.step@+y        and it prints with the robot's +y pointing up
+    uv run check_frame.py right_shin_plate=mine.step          one part
+    uv run check_frame.py right_shin_plate=mine.step@+y       and it prints with the robot's +y pointing up
     uv run check_frame.py trunk_bottom=a.step trunk_top_front=b.step       several, also against each other
     uv run check_frame.py trunk_top_front+trunk_top_back=one.step          one solid that does two jobs
-    uv run check_frame.py --old                               the parts we have now
+    uv run check_frame.py --old                               the trunk and head parts we have now
 
 Shapes are STEP or BREP files in robot coordinates: mm, x forward, y to the robot's left, z up. --moved file.json moves the
 screws that are ours to choose, for example {"J1": [[10, 8, 44.79], [10, -8, 44.79]], "board": [-2, 0, 0]}: new places for a
@@ -26,7 +26,7 @@ import fcl, manifold3d, numpy as np
 from scipy import ndimage
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
-from build123d import Box, Face, Plane, Pos, Solid, Vector, import_brep, import_step
+from build123d import Box, Face, Plane, Pos, Rot, Solid, Vector, import_brep, import_step
 from nanocct.BRepClass3d import BRepClass3d_SolidClassifier
 from nanocct.gp import gp_Dir, gp_Lin, gp_Pnt
 from nanocct.IntCurvesFace import IntCurvesFace_ShapeIntersector
@@ -36,6 +36,7 @@ from frame_spec import BEARING, BENCH, BOARD, FIT, FREE, GOES_IN, INSERT, INTO, 
 
 HERE = Path(__file__).parent
 X, Y, Z = (np.eye(3)[i] for i in range(3))
+OLD = [n for n in PARTS if "shin" not in n]   # the parts we have now that still do the same job. The lower legs changed
 THIN_AREA = 8           # mm2, largest single thin spot that is let through, for the odd corner beside a hole
 BRIDGE, HANG = 20, 30   # longest bridge in mm and largest unsupported area in mm2 without printed supports
 BED = 256               # mm, the smaller of the two printers
@@ -44,8 +45,12 @@ BED = 256               # mm, the smaller of the two printers
 # ------------------------------------------------------------------ shapes
 def block(a, b): a, b = np.minimum(a, b), np.maximum(a, b); return Pos(*((a + b) / 2)) * Box(*(b - a))
 def rod(a, b, d): a, b = np.array(a, float), np.array(b, float); return Solid.make_cylinder(d / 2, float(np.linalg.norm(b - a)), Plane(origin=tuple(a), z_dir=tuple(b - a)))
-def solid(q): return block(q.lo, q.hi) if isinstance(q, spec.Box) else rod(q.a, q.b, q.d)
-def shifted(q, by): return spec.Box(tuple(np.add(q.lo, by)), tuple(np.add(q.hi, by))) if isinstance(q, spec.Box) else spec.Rod(tuple(np.add(q.a, by)), tuple(np.add(q.b, by)), q.d)
+def solid(q):
+    if isinstance(q, spec.Turned): return Pos(*q.about) * Rot(0, -q.degrees, 0) * Pos(*(-x for x in q.about)) * block(q.box.lo, q.box.hi)
+    return block(q.lo, q.hi) if isinstance(q, spec.Box) else rod(q.a, q.b, q.d)
+def shifted(q, by):
+    if not any(by): return q
+    return spec.Box(tuple(np.add(q.lo, by)), tuple(np.add(q.hi, by))) if isinstance(q, spec.Box) else spec.Rod(tuple(np.add(q.a, by)), tuple(np.add(q.b, by)), q.d)
 def swept(q, way):
     """All the room a box or rod passes through when it is pushed this way, along one of the axes."""
     way = np.array(way, float)
@@ -75,8 +80,14 @@ class Robot:
         if not file.exists(): sys.exit("Run `uv run design.py --no-pictures --no-check` first: it places the rest of the robot.")
         d = pickle.load(open(file, "rb")); s.limits = constant("LIMITS"); s.zero = {b: frame(*f) for b, f in d["base"]["zero"].items()}
         s.pieces = {n: (p["body"], np.asarray(p["v"], float), np.asarray(p["f"], int), p["kind"]) for n, p in d["pieces"].items()}
-        for n, y in (("left_shin_leg_spacer", .2), ("right_thigh_passive_palonier", -.25)): b, v, f, k = s.pieces[n]; s.pieces[n] = b, v + [0, y, 0], f, k   # see horn_screws
+        s.mirror_left_leg()
         s.geo = {n: bvh(v, f) for n, (_, v, f, _) in s.pieces.items()}
+    def mirror_left_leg(s):
+        """The left lower leg as the right one's mirror image, and without the published shin plates and spacers that ours replace."""
+        inner = [n for n, (b, *_) in s.pieces.items() if b.endswith("_shin") and ("_sheet" in n or "leg_spacer" in n)] + [n for n, (b, _, _, k) in s.pieces.items() if b in ("left_thigh", "left_shin") and k == "skeleton" and n not in PARTS]
+        for n in inner: s.pieces.pop(n, None)
+        for n, (b, v, f, k) in list(s.pieces.items()):
+            if b in ("right_thigh", "right_shin") and k == "skeleton" and n not in PARTS: s.pieces[n.replace("right_", "left_", 1)] = b.replace("right_", "left_"), v * [1, -1, 1], f[:, ::-1], k
     def moves(s, own, q):
         """How every other body moves as seen from one body, for these joint angles."""
         F = {"trunk": s.zero["trunk"]}
@@ -91,7 +102,7 @@ def spot(p): return "(" + ", ".join(f"{x:.1f}" for x in p) + ")"
 def common(part, shapes):
     """Exact volume that a part shares with some shapes, and its middle."""
     v, c = 0.0, np.zeros(3)
-    for t in (solid(q) if isinstance(q, (spec.Box, spec.Rod)) else q for q in shapes):
+    for t in (solid(q) if isinstance(q, (spec.Box, spec.Rod, spec.Turned)) else q for q in shapes):
         for k in (part & t).solids() if (part & t) else []: v += k.volume; c += k.volume * np.array(tuple(k.center()))
     return v, c / v if v else c
 
@@ -418,7 +429,7 @@ def main(args):
         if "=" not in a: continue
         name, file = a.split("=", 1); file, _, up = file.partition("@"); assert all(n in PARTS for n in name.split("+")), f"{name}: the parts are {', '.join(PARTS)}"; todo[name] = load(file); ups[name] = way_up(up) if up else None
     screws, order, given = rearrange(SCREWS, moved), ORDER, {n: p for name, p in todo.items() for n in name.split("+")}
-    if "--old" in args: screws, order, given, todo = [s for s in SCREWS if s.id[:2] not in ("J1", "J2")] + spec.OLD_J1 + spec.OLD_J2, spec.OLD_ORDER, "old", {n: old_part(n) for n in PARTS}
+    if "--old" in args: screws, order, given, todo = [s for s in SCREWS if s.id[:2] not in ("J1", "J2")] + spec.OLD_J1 + spec.OLD_J2, spec.OLD_ORDER, "old", {n: old_part(n) for n in OLD}
     if not todo: sys.exit(__doc__)
     fails = 0
     for name, part in todo.items():

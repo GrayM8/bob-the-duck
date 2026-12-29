@@ -1,17 +1,20 @@
-"""What the six frame parts have to do, as plain numbers. FRAME.md explains them and check_frame.py checks a design against them.
+"""What our frame parts have to do, as plain numbers. FRAME.md explains them and check_frame.py checks a design against them.
 
 Millimeters, newtons, newton meters. Robot frame: x forward, y to the robot's left, z up, straight-legged. Needs nothing but Python,
 so any script can import it. A "way" is the direction a screw travels, from its head to its tip.
 """
 from dataclasses import dataclass, replace
 
-PARTS = {"trunk_bottom": "trunk", "trunk_top_front": "trunk", "trunk_top_back": "trunk", "left_shin_plate": "left_shin", "right_shin_plate": "right_shin", "bearing_mount": "head"}   # part: the moving section it belongs to
+PARTS = {"trunk_bottom": "trunk", "trunk_top_front": "trunk", "trunk_top_back": "trunk", "bearing_mount": "head",   # part: the moving section it belongs to
+         **{f"{s}_{p}": f"{s}_shin" for s in ("left", "right") for p in ("shin_plate", "shin_inner_plate", "shin_spacer")}}
 
 
 @dataclass(frozen=True)
 class Box: lo: tuple; hi: tuple
 @dataclass(frozen=True)
 class Rod: a: tuple; b: tuple; d: float   # a cylinder from a to b
+@dataclass(frozen=True)
+class Turned: box: Box; about: tuple; degrees: float   # a box turned about the y axis through a point: more is forward and up, as the knee bends
 
 
 # ------------------------------------------------------------------ sizes as drawn. A printed hole comes out 0.1 to 0.35 smaller
@@ -27,7 +30,7 @@ INSERT = dict(hole=(4.0, 4.2, 4.3), deep=6.7, wall=1.6)   # M3 heat-set insert, 
 INTO = {             # what a screw bites into: thread, lengths sold, and how far past the meeting face it must (least) and may (most) reach
     "drive horn": ("M3", (6, 8), 2.0, 3.5), "passive horn": ("M3", (6, 8), 2.0, 2.7),
     "servo front": ("PA2", (6,), 3.0, 3.8), "servo back": ("PA2", (6,), 3.0, 4.5),
-    "leg spacer": ("M3", (6, 8, 10), 4.0, 5.6), "cradle foot": ("M3", (8, 10, 12, 16, 20), 5.0, 9.0),
+    "cradle foot": ("M3", (8, 10, 12, 16, 20), 5.0, 9.0),
     "insert": ("M3", (8, 10, 12, 16, 20), 4.5, None), "head roof": ("M3", (8, 10, 12, 16), 4.5, 6.5),   # None: as deep as the hole allows
 }
 BEARING = dict(inside=20, outside=32, wide=7, bore=(32.0, 32.15, 32.3), deep=5, wall=2, opening=(25, 26, 30))   # 6804ZZ, and the seat it wants
@@ -61,8 +64,9 @@ CASE_HOLES = {"servo front": [(8.3, LAND, 10.25), (8.3, LAND, -10.25), (29, LAND
 HORN_HOLES = [(7, 0), (-7, 0), (0, 7), (0, -7)]   # M3 on a 14 circle, x and z in the servo's frame
 SERVOS = {
     "left yaw": Servo((-19, 35, 64.99), (0, 0, -1), (-1, 0, 0)), "right yaw": Servo((-19, -35, 64.99), (0, 0, -1), (-1, 0, 0)), "neck": Servo((1, .1, 90), (0, 1, 0), (0, 0, -1)),
-    "left knee": Servo((-35.06, 90, -78.72), (0, 1, 0), (0, 0, 1)), "right knee": Servo((-35.06, -91.2, -78.72), (0, 1, 0), (0, 0, 1)),
-    "left ankle": Servo((-35.06, 89.9, -157.37), (0, 1, 0), (0, 0, 1)), "right ankle": Servo((-35.06, -91.3, -157.37), (0, 1, 0), (0, 0, 1)),
+    # The left lower leg is the right one's mirror image: on both, the driving horns face the other leg and the sockets face out, under the covers
+    "left knee": Servo((-35.06, 91.2, -78.72), (0, -1, 0), (0, 0, 1)), "right knee": Servo((-35.06, -91.2, -78.72), (0, 1, 0), (0, 0, 1)),
+    "left ankle": Servo((-35.06, 91.3, -157.37), (0, -1, 0), (0, 0, 1)), "right ankle": Servo((-35.06, -91.3, -157.37), (0, 1, 0), (0, 0, 1)),
 }
 
 
@@ -84,7 +88,8 @@ def horn_screws(name, servo, part, face, into):
     s = SERVOS[servo]; return [Screw(f"{name}{i + 1}", (p[0], face, p[2]), back(s.drive) if into == "drive horn" else s.drive, into, part, None, 1) for i, (x, z) in enumerate(HORN_HOLES) for p in [s.at(x, 0, z)]]
 
 
-LEFT_LEG, RIGHT_LEG = 109.05, -109.25   # y of the plane where a shin plate meets its knee horn and leg spacer
+LEG_IN, LEG_OUT = 72.15, 109.35   # how far from the robot's middle the two shin plates meet their knee horn and the spacer. 37.2 apart: the free horn slides to fit
+LEGS = (("L", "left", 1), ("R", "right", -1))
 SCREWS = [
     *[Screw(f"J1.{i + 1}", (x, y, 44.79), (0, 0, 1), "insert", "trunk_bottom", "trunk_top_front", 5) for i, (x, y) in enumerate(grid((10, -46), (8, -8)))],
     *[Screw(f"J2.{i + 1}", (-59.11, y, z), (1, 0, 0), "insert", "trunk_top_back", "trunk_top_front", 1) for i, (z, y) in enumerate(grid((64, 78), (8, -8)))],
@@ -92,15 +97,14 @@ SCREWS = [
     *servo_screws("YL-front-", "left yaw", "trunk_top_front", 3, "servo front", range(4)), *servo_screws("YL-back-", "left yaw", "trunk_top_front", 3, "servo back", range(4)),
     *servo_screws("YR-front-", "right yaw", "trunk_top_front", 3, "servo front", range(4)), *servo_screws("YR-back-", "right yaw", "trunk_top_front", 3, "servo back", range(4)),
     *[Screw(f"C{i + 1}", (x, y, 47.77), (0, 0, -1), "cradle foot", "trunk_top_back", None, 6) for i, (x, y) in enumerate(grid((-73, -101), (20.5, -20.5)))],
-    *horn_screws("KL", "left knee", "left_shin_plate", LEFT_LEG, "drive horn"), *horn_screws("KR", "right knee", "right_shin_plate", RIGHT_LEG, "passive horn"),
-    *[Screw(f"SL{i + 1}", (x, LEFT_LEG, -99.05), (0, -1, 0), "leg spacer", "left_shin_plate", None, 1) for i, x in enumerate((-27.06, -43.06))],
-    *[Screw(f"SR{i + 1}", (x, RIGHT_LEG, -99.05), (0, 1, 0), "leg spacer", "right_shin_plate", None, 1) for i, x in enumerate((-27.06, -43.06))],
-    *servo_screws("AL", "left ankle", "left_shin_plate", 1, "servo front", (2, 3)), *servo_screws("AR", "right ankle", "right_shin_plate", 1, "servo back", (2, 3)),
+    *[q for n, side, y in LEGS for q in horn_screws(f"K{n}", f"{side} knee", f"{side}_shin_plate", y * LEG_OUT, "passive horn") + horn_screws(f"K{n}i", f"{side} knee", f"{side}_shin_inner_plate", y * LEG_IN, "drive horn")],
+    *[Screw(f"S{n}{i}{k + 1}", (x, y * far, -99.05), (0, y * way, 0), "insert", f"{side}_shin{part}_plate", f"{side}_shin_spacer", 1) for n, side, y in LEGS for i, far, way, part in (("", LEG_OUT, -1, ""), ("i", LEG_IN, 1, "_inner")) for k, x in enumerate((-27.06, -43.06))],
+    *[q for n, side, _ in LEGS for q in servo_screws(f"A{n}", f"{side} ankle", f"{side}_shin_plate", 1, "servo back", (2, 3)) + servo_screws(f"A{n}i", f"{side} ankle", f"{side}_shin_inner_plate", 1, "servo front", (2, 3))],
     *[Screw(f"B{i + 1}", (-45.34, y, 214.62), (0, 0, 1), "head roof", "bearing_mount", None, 1, (-.05, .3)) for i, y in enumerate((23.6, -23.4))],
 ]
 FREE = {"J1": "the joint between trunk_bottom and trunk_top_front", "J2": "the joint between the two top parts", "B": "the joint between bearing_mount and the head shell", "board": "the servo board", "sensor": "the motion sensor"}   # ours to move, if both sides agree
 ORDER = {   # what is on the bench when a screw of that step goes in, besides the parts of earlier steps
-    1: ("trunk_top_front", "trunk_top_back", "*shin_leg_spacer", "*_shin_*_sheet", "*_shin_servo*", "*_thigh_servo*", "*_thigh_*_sheet", "neck_yaw_*", "head_roll_bearing"),
+    1: ("trunk_top_front", "trunk_top_back", "*_shin_servo*", "*_thigh_servo*", "*_thigh_*_sheet", "neck_yaw_*", "head_roll_bearing"),
     2: ("trunk_servo_1",), 3: ("trunk_servo_[23]",), 4: ("*_hip_roll_motor*", "*_hip_servo*", "*_hip_*palonier"), 5: ("trunk_bottom", "trunk_roll_bearing*", "*_bracket_*"), 6: ("battery_cradle", "charging_jack", "switch_board"),
 }
 BENCH = {"trunk": ("trunk", "*_hip", "*_bracket"), "left_shin": ("left_thigh", "left_shin"), "right_shin": ("right_thigh", "right_shin"), "head": ("head", "neck_yaw")}   # built as separate lumps, each with these sections
@@ -119,7 +123,7 @@ BOARD = [(x, y, 58.79) for x, y in grid((-103.05, -66.05), (14, -14))]   # under
 SENSOR = {"SparkFun LSM6DSV16X": [(x, y, 44.79) for x, y in grid((-76.94, -97.26), (10.16, -10.16))]}   # top of the motion sensor board, which hangs under the shelf
 GOES_IN = [   # part, servo, ways it may come in from
     ("trunk_top_front", "neck", ((0, 0, 1), (1, 0, 0))), ("trunk_top_front", "left yaw", ((1, 0, 0), (0, 1, 0))), ("trunk_top_front", "right yaw", ((1, 0, 0), (0, -1, 0))),
-    ("left_shin_plate", "left ankle", ((0, -1, 0), (0, 0, -1))), ("right_shin_plate", "right ankle", ((0, 1, 0), (0, 0, -1))),
+    *[(f"{side}_shin{part}_plate", f"{side} ankle", ((0, 0, -1),)) for _, side, _ in LEGS for part in ("", "_inner")],   # from below, so it can be swapped with the leg on the robot
 ]
 
 
@@ -135,10 +139,10 @@ KEEP_OUT = [
     ("trunk_top_back", "servo board: heads of its screws", [Rod((x, y, 60.6), (x, y, 63), 5) for x, y, _ in BOARD]),
     ("trunk_top_back", "servo board: pins under it", [Box((-105.6, -10, 56.6), (-63.4, 10, 58.7)), Box((-98.5, -16.6, 56.6), (-70.5, 16.6, 58.7))]),   # all but the corners, where the board rests
     ("trunk_top_back", "motion sensor with its pins", [Box((-97.4, -13.6, 38.5), (-76.8, 13.6, 44.77))]),
-    ("left_shin_plate", "ankle servo: its outer horn turning", [AL.rod(21, 16.3, 22)]), ("right_shin_plate", "ankle servo: its outer horn turning", [AR.rod(21, -21, -15.4)]),
-    ("right_shin_plate", "ankle servo: its two plugs", [AR.plugs(-15.8, -30)]),
-    ("right_shin_plate", "ankle servo: its cable going up between plate and case", [Box((-39.06, -111.6, -141), (-31.06, RIGHT_LEG, -119.4))]),
-    ("left_shin_plate", "knee servo: end of its centre screw", [KL.rod(6.5, 19, 21.4)]), ("right_shin_plate", "knee servo: end of its rear shaft and its screw", [KR.rod(6.6, -19.2, -17), KR.rod(7.6, -20.4, -18.1)]),
+    *[(f"{side}_shin_plate", what, shapes) for side, K, A in (("left", KL, AL), ("right", KR, AR)) for what, shapes in (
+        ("ankle servo: its free horn turning", [A.rod(21, -21, -15.4)]), ("ankle servo: its two plugs", [A.plugs(-15.8, -30)]), ("knee servo: end of its rear shaft and its screw", [K.rod(6.6, -19.2, -17), K.rod(7.6, -20.4, -18.1)]),
+        ("knee servo: its two plugs, swinging past as the knee bends", [Turned(K.box(11.6, 16.5, -30, -16, 9.95), K.mid, -a) for a in range(-42, 91, 4)]))],
+    *[(f"{side}_shin_inner_plate", what, shapes) for side, K, A in (("left", KL, AL), ("right", KR, AR)) for what, shapes in (("ankle servo: its driving horn turning", [A.rod(21, 16.3, 22)]), ("knee servo: end of its centre screw", [K.rod(6.5, 19, 21.4)]))],
 ]
 HIP_SWING = [   # how close the hip bracket comes to a hip bearing's axis anywhere in its range: z from, z to, then the radius in front, outboard and behind
     (-24, -23, 22.6, 20.5, 20.9), (-23, -22, 23.1, 20.8, 21.2), (-22, -21, 23.0, 21.2, 21.6), (-21, -20, 21.6, 21.5, 20.5), (-20, -19, 20.8, 21.0, 19.7), (-19, -18, 20.3, 21.0, 19.1),
@@ -152,7 +156,7 @@ FACES = [
     ("trunk_top_front", "yaw servos, drive side (floor of the bay)", "z", 48.99, .26), ("trunk_top_front", "yaw servos, rear side (roof of the bay)", "z", 80.99, .26),
     ("trunk_top_front", "neck servo, drive side", "y", 16.1, .26), ("trunk_top_front", "neck servo, rear side", "y", -15.9, .26),
     ("trunk_top_back", "feet of the battery cradle", "z", 47.77, .06), ("trunk_top_back", "servo board", "z", 58.79, .06), ("trunk_top_back", "motion sensor", "z", 44.79, .06),
-    ("left_shin_plate", "knee horn and leg spacer", "y", LEFT_LEG, .06), ("left_shin_plate", "ankle servo", "y", 105.9, .26), ("right_shin_plate", "knee horn and leg spacer", "y", RIGHT_LEG, .06), ("right_shin_plate", "ankle servo", "y", -107.3, .26),
+    *[q for _, side, y in LEGS for q in ((f"{side}_shin_plate", "knee horn and spacer", "y", y * LEG_OUT, .06), (f"{side}_shin_plate", "ankle servo", "y", y * 107.3, .26), (f"{side}_shin_inner_plate", "knee horn and spacer", "y", y * LEG_IN, .06), (f"{side}_shin_inner_plate", "ankle servo", "y", y * 75.3, .26))],
     ("bearing_mount", "head shell", "z", 214.62, .3),
 ]
 
@@ -162,10 +166,10 @@ LOADS = {   # joint: part that takes it, {kind: (walking, falling)} in N or N m.
     "hip, up through the yaw servo": ("trunk_top_front", {"push": (114, 237), "tilt": (4.5, None)}),
     "hip bearing, sideways": ("trunk_bottom", {"push": (75, 163)}),
     "neck": ("trunk_top_front", {"push": (45, 171), "tilt": (2.9, 8.8)}),
-    "knee": ("left_shin_plate", {"push": (137, 147), "twist": (7.1, 7.8), "tilt": (3.2, None)}),
-    "ankle": ("left_shin_plate", {"push": (144, None), "twist": (4.8, None)}),
+    "knee": ("*_shin_inner_plate", {"push": (137, 147), "twist": (7.1, 7.8), "tilt": (3.2, None)}),
+    "ankle": ("*_shin_inner_plate", {"push": (144, None), "twist": (4.8, None)}),
     "head bearing, sideways": ("bearing_mount", {"push": (11, 219)}),
-}   # the right shin plate shares its leg's push, but the inner sheet takes the twist
+}   # the outer shin plate shares the push, but the inner one takes the twist
 SERVO_STALL = 2.94   # N m at 12 V. A fall can twist a joint harder than that
 
 
