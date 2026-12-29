@@ -10,7 +10,7 @@ takes the knee's whole twist, so it is the strong one. FRAME.md says what both h
 import sys
 from pathlib import Path
 
-from build123d import Pos, export_step
+from build123d import Axis, ExportDXF, Pos, Rot, Unit, export_step
 
 HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "design"), str(HERE.parents[1] / "model")]
@@ -91,14 +91,33 @@ def outer():
 GUARD = [(10.9, -52.0), (-10.9, -52.0)]  # the shin cover's two screws: more of the servo's own 2 x 6
 
 
+FAN = [(-9, 11.2, 0), (9, 11.2, 0), (13, 7.2, 0), (13, 0.5, 4), (17.6, -4.1, 0), (17.6, -16.5, 6), (20.5, -19.4, 0), (20.5, -26.0, 0), (15.2, -31.3, 5), (15.2, BOTTOM + 3, 0), (12.2, BOTTOM, 0),
+       (-12.0, BOTTOM, 0), (-15.0, BOTTOM + 3, 0), (-15.0, -33.5, 6), (-20.5, -28.0, 0), (-24.5, -13.0, 0), (-24.5, -8.0, 0), (-13, 3.5, 4), (-13, 7.2, 0)]  # fmt: skip
+
+
 def inner(thick=THICK):
     """On the driving horn. It fans out just below the knee, where the leg bends hardest."""
     step = 3.15
-    outline = [(-9, 11.2, 0), (9, 11.2, 0), (13, 7.2, 0), (13, 0.5, 4), (17.6, -4.1, 0), (17.6, -16.5, 6), (20.5, -19.4, 0), (20.5, -26.0, 0), (15.2, -31.3, 5), (15.2, BOTTOM + 3, 0), (12.2, BOTTOM, 0),
-               (-12.0, BOTTOM, 0), (-15.0, BOTTOM + 3, 0), (-15.0, -33.5, 6), (-20.5, -28.0, 0), (-24.5, -13.0, 0), (-24.5, -8.0, 0), (-13, 3.5, 4), (-13, 7.2, 0)]  # fmt: skip
-    shape = plate(outline, 0, thick) + cup(step)
+    shape = plate(FAN, 0, thick) + cup(step)
     shape -= box(-7.5, 7.5, -9, -1.7, BOTTOM - 1, TOP_END + ROOM)  # the servo's raised label
     return shape - screw_holes(HORN, GRIP, WASHER) - screw_holes(TIES, 4.4) - case_screws(step, 29.0) - rod(0, 0, 7, -1, 2.6)
+
+
+METAL = 1.6  # 0.063 inch, a stock size. Then 2 x 8 screws reach 3.25 into the servo; through 2 mm they would reach too little
+
+
+def metal_plate():
+    """The inner plate cut from 6061-T6 aluminum, if carbon nylon should disappoint. Takes M3 x 5 on the horn, M3 x 8
+    into the spacer and 2 x 8 into the servo."""
+    shape = plate(FAN, 0, METAL) - rod(0, 0, 7, -1, 9)
+    for u, w in HORN + TIES:
+        shape -= rod(u, w, rules.CLEARANCE["M3"], -1, 9)
+    return shape - both(lambda s: rod(s * 10.25, ANKLE + 29.0, rules.CLEARANCE["M2"], -1, 9))
+
+
+def metal_pad():
+    """What the metal plate lacks: the printed cup that holds the ankle servo's end, 3.15 thick."""
+    return inner() & box(-60, 60, -20, 0, -100, 60)
 
 
 def spacer(long=WIDE):
@@ -124,10 +143,25 @@ def parts():
     return {f"right_{name}": solid for name, solid in right.items()} | {f"left_{name}": flipped(solid) for name, solid in right.items()}
 
 
+def shim(thick=0.4):
+    """Goes between a free horn and its plate or arm, if the horns of the real servos stand closer together than we think."""
+    return rod(0, 0, 20, 0, thick) - rod(0, 0, 8.2, -1, 9) - sum((rod(u, w, rules.CLEARANCE["M3"], -1, 9) for u, w in HORN[1:]), rod(*HORN[0], rules.CLEARANCE["M3"], -1, 9))
+
+
+def spare():
+    """Parts for later: the aluminum version of the inner plate, and a shim. The left metal plate is the right one turned over."""
+    right = {"shin_metal_plate": place(metal_plate(), INNER, 1), "shin_metal_pad": place(metal_pad(), INNER, 1)}
+    return {"horn_shim": shim()} | {f"right_{name}": solid for name, solid in right.items()} | {f"left_{name}": flipped(solid) for name, solid in right.items()}
+
+
 def main():
     out = HERE / "_out"
     out.mkdir(exist_ok=True)
-    for name, solid in parts().items():
+    sheet = ExportDXF(unit=Unit.MM)  # for a laser cutter, such as SendCutSend
+    face = (Rot(90, 0, 0) * metal_plate()).faces().sort_by(Axis.Z)[-1]
+    sheet.add_shape(Pos(0, 0, -face.center().Z) * face)
+    sheet.write(out / "shin_metal_plate.dxf")
+    for name, solid in (parts() | spare()).items():
         assert solid.is_valid and len(solid.solids()) == 1, name
         export_step(solid, str(out / f"{name}.step"))
         size = solid.bounding_box().size
