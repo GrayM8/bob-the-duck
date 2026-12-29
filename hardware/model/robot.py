@@ -355,7 +355,7 @@ def wires(items: list[Item]) -> list[Wire]:
 # This is a first plan: nobody has built this robot yet.
 STEPS = [
     Step("Press in the brass inserts", "Push each insert into its hole with a soldering iron until it is level with the plastic. Let it cool before you touch it.", ("*_insert_*", "*_insert"), "Soldering iron", "body"),
-    Step("Give every servo its number", "Plug the servos into the computer one at a time and give each one its own number. It is hard to do once they are built in. Set each to the middle of its range before its horn goes on.", (), "Computer and servo board"),
+    Step("Give every servo its number", "Plug the servos into the computer one at a time and give each one its own number. It is hard to do once they are built in. Set each to the middle of its range before its horn goes on.", (), "Computer and power board"),
     Step("Deck", "Screw the rear deck onto the front deck, two screws from each side.", ("trunk_top_front", "trunk_top_back", "deck_screw_*"), "2.5 mm hex key", "body"),
     Step("Neck servo", "It goes into the front deck from above. Its screws go in through the two empty bays beside it, so do this before the hip servos. Then put on its horns.", ("neck_pitch_servo", "neck_pitch_horn", "neck_pitch_free_horn", "neck_pitch_*center_screw", "neck_pitch_servo_screw_*"), "Small Phillips screwdriver", "body"),
     Step("Hip turn servos", "Put on their horns first, then slide them in from the front. Plug in their cables now, while you can still reach the sockets.", ("*_hip_yaw_servo", "*_hip_yaw_horn", "*_hip_yaw_free_horn", "*_hip_yaw_*center_screw", "*_hip_yaw_servo_screw_*"), "Small Phillips screwdriver", "body"),
@@ -380,16 +380,16 @@ STEPS = [
     Step("Neck onto the body", "Screw the neck plates to the horns of the neck servo.", ("neck_pitch_*horn*", "head_pitch_servo_cable"), "2.5 mm hex key"),
     Step("Neck cover, two halves", "Plug in the neck's cables first. Bring the halves together from the left and the right, so the tongues of the left one slide under the right one, and put in one screw on each side.", ("neck_yoke_*", "neck_cover_screw_*"), "2 mm hex key"),
     Step("Legs onto the hips", "Screw the hip brackets to the horns of the hip side servos, front and back.", ("*_hip_roll_*horn_screw_*", "*_hip_pitch_servo_cable"), "2.5 mm hex key"),
-    Step("Servo board and motion sensor", "The servo board goes on top of the rear deck and the motion sensor under it. The sensor must not wobble, or the robot has a wrong idea of which way is up.", ("servo_adapter", "motion_sensor"), "Small Phillips screwdriver"),
+    Step("Motion sensor", "It goes under the rear deck. It must not wobble, or the robot has a wrong idea of which way is up.", ("motion_sensor",), "Small Phillips screwdriver"),
     Step("Charging jack and power switch", "Solder the jack's wires first. Push it through the cradle's back plate from the inside and tighten its nut outside. Slide the switch board into its groove.", ("battery_cradle", "charging_jack", "jack_washer", "jack_nut", "power_switch"), "Soldering iron, small wrench", "cradle"),
     Step("Battery cradle", "Hang it under the rear deck with four long screws from above.", ("cradle_screw_*", "body_wiring"), "2.5 mm hex key"),
-    Step("Connectors and power wires", "Solder and join the wires in the order of `uv run wiring.py`, which also says how long to cut each. Leave the fuse out until everything else is checked. No part here has a mount yet.", ("fuse_holder", "battery_plug_*", "*_connector_*", "data_connector", "*_data_resistor", "servo_capacitor", *(wire.id for wire in wiring.wires() if not wire.id.startswith("regulator_"))), "Soldering iron, wire stripper"),
+    Step("Power board and its wires", "Make the cables in the list of `uv run wiring.py`, which also says how long to cut each wire. Test the board on the bench first, as its README says, and take its fuse out until everything else is checked. It has no mount yet.", ("power_board", "battery_plug_*", *(wire.id for wire in wiring.wires() if not wire.id.startswith("regulator_"))), "Soldering iron, wire stripper, crimping pliers"),
     Step("Head floor", "It carries everything else in the head. How it is fastened isn't designed yet.", ("head_tray",)),
     Step("Head electronics", "Computer, regulator, sound and antenna servos. Their places are only ideas so far.", ("computer", "regulator", "regulator_*", "speaker", "speaker_amp", "*_microphone", "head_wiring", "spare_board", "ears_board", "microphone_ring", "*_antenna_servo", "*_antenna_arm", "*_antenna_horn")),
     Step("Face", "Put the eyes, the camera and the distance sensors into the face plate, then the rings and the camera cover in front.", ("head_face", "*_eye", "camera", "depth_sensor", "depth_camera", "heat_plate", "bumper_sensor", "headlamp", "lens_*", "sensor_window")),
     Step("Close the head", "First the back, then the hood. The black corner caps cover the eyes' USB ports.", ("head_cowl", "head_hood", "head_pad_*")),
     Step("Antennas", "Push the rods into the hubs and the hubs onto the antenna servos.", ("*_antenna_hub", "*_antenna")),
-    Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the switch is off before you plug it in, and put the fuse in last.", ("battery", "fuse", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
+    Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the switch is off before you plug it in, and put the fuse in last.", ("battery", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
     Step("Body covers", "The middle first, then both halves of the belly, the chest, the neck collar and the tail.", ("trunk_mid", "pan_front", "pan_rear", "trunk_front", "neck_collar", "trunk_tail", "battery_latch")),
     Step("Leg covers", "Thigh covers with their caps and rings, then the shin guards.", ("*_thigh_shell", "*_hip_ring", "*_hip_cap", "*_knee_cap", "*_shin_guard")),
 ]  # fmt: skip
@@ -444,7 +444,7 @@ QUESTIONS = {
 # left and right. The checker only complains about these when they overlap by more than a tight fit.
 MEET = {
     "trunk_top_front": "trunk_bottom trunk_top_back neck_pitch_servo *_hip_yaw_servo",
-    "trunk_top_back": "servo_adapter motion_sensor",
+    "trunk_top_back": "motion_sensor",
     "trunk_mid": "trunk_front trunk_tail pan_front pan_rear neck_collar",
     "trunk_front": "neck_collar pan_front",
     "trunk_tail": "pan_rear",

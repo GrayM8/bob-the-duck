@@ -33,7 +33,7 @@ def test_holes_are_where_the_body_expects_them():
 def test_left_is_left_and_the_front_is_the_front():
     at = {p.name: p.at for p in POWER_BOARD.ports}
     assert at["left hip"][1] > 15 and at["left ankle"][1] > 15 and at["right hip"][1] < -15 and at["right ankle"][1] < -15
-    assert at["left hip"][0] > at["left ankle"][0] and at["neck"][0] > 10 and at["head plus 1"][0] < -20 and at["battery plus"][0] < -10
+    assert at["left hip"][0] > at["left ankle"][0] and at["neck"][0] > 10 and at["head plus"][0] < -20 and at["battery plus"][0] < -10
     assert at["plug sensor"][1] >= 8.2  # the slide switch stands behind the middle of the board
 
 

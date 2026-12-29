@@ -1,0 +1,337 @@
+"""Draws the whole robot's wiring on one page, wiring.png, for people who don't know electronics.
+
+    uv run --with matplotlib wiring_picture.py
+
+What is joined in the body, and with which plugs and wires, comes from wiring.py and robot.py: the script stops if one of
+their wires or one of the head's parts is missing here. The head's own wires aren't in the model yet, so they are listed here.
+"""
+
+from pathlib import Path
+
+import matplotlib
+import numpy as np
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
+
+import robot
+import wiring
+
+plt.rcParams["font.family"] = ["Segoe UI", "Arial", "DejaVu Sans"]
+INK, SOFT, PAPER = "#22252b", "#666c77", "#fbfaf7"
+RED, BLACK, ORANGE, BLUE, VIOLET, GREEN, RIBBON, YELLOW = "#d3302b", "#26282c", "#f08a1d", "#2f6fd0", "#8a4fc4", "#2c9a63", "#8fa3b8", "#e9c94a"
+
+# Kind of cable: the colors of its wires side by side, how wide each is drawn, and what the legend says
+CABLES = {
+    "battery": ((RED, BLACK), 3.4, "Battery power, 11.1 V (9 to 12.6 V), and its ground wire"),
+    "five": ((ORANGE, BLACK), 3.0, "5 V and its ground wire"),
+    "servo": ((RED, BLACK, YELLOW), 2.1, "Servo cable: battery power, ground and data in one flat cable"),
+    "usb": ((BLUE,), 5.0, "USB: data, and 5 V for small things"),
+    "sensor": ((VIOLET,), 3.4, "Sensor cable: 3.3 V, ground and data"),
+    "ribbon": ((RIBBON,), 6.5, "Flat ribbon: camera picture or sound"),
+    "signal": ((GREEN,), 2.2, "Thin wires that only carry a signal or sound"),
+}
+drawn: set[str] = set()  # the ids of wiring.py's and robot.py's wires in the picture
+
+fig = plt.figure(figsize=(19, 15.6), dpi=140, facecolor=PAPER)
+ax = fig.add_axes((0, 0, 1, 1))
+ax.set(xlim=(0, 190), ylim=(-20, 136), aspect="equal")
+ax.axis("off")
+
+
+# ---------------------------------------------------------------- pencils
+def zone(x0, y0, x1, y1, name, color):
+    ax.add_patch(FancyBboxPatch((x0, y0), x1 - x0, y1 - y0, boxstyle="round,pad=0,rounding_size=3", fc=color, ec="none", zorder=0))
+    ax.text(x0 + 2, y1 - 1.6, name, fontsize=17, weight="bold", color=SOFT, va="top", zorder=1)
+
+
+def card(x0, y0, x1, y1, title, text="", icon=None, fc="white", size=11.5, ec=INK, dash=False, tc=INK):
+    """A part: a box with its name, a line or two about it, and a small drawing on the left."""
+    ax.add_patch(FancyBboxPatch((x0, y0), x1 - x0, y1 - y0, boxstyle="round,pad=0,rounding_size=1.2", fc=fc, ec=ec, lw=1.6, ls="--" if dash else "-", zorder=5))
+    left = x0 + 1.4
+    if icon:
+        icon(x0 + 4.6, (y0 + y1) / 2)
+        left = x0 + 9
+    ax.text(left, y1 - 1.3, title, fontsize=size, weight="bold", color=tc, va="top", zorder=8, linespacing=1.05)
+    if text:
+        ax.text(left, y1 - 1.7 - 1.72 * (title.count("\n") + 1) * size / 11.5, text, fontsize=9.3, color=tc, va="top", zorder=8, linespacing=1.18)
+
+
+def cable(kind, *points, ids=()):
+    """Straight runs with round corners. Every wire in the cable gets its own line."""
+    colors, wide, _ = CABLES[kind]
+    drawn.update(ids)
+    line = np.array(points, float)
+    step = wide / 72 * 10  # points to the drawing's units
+    ax.plot(*rounded(line).T, color=PAPER, lw=len(colors) * wide + 4, solid_capstyle="butt", zorder=3)
+    for i, color in enumerate(colors):
+        shift = (i - (len(colors) - 1) / 2) * step
+        ax.plot(*rounded(beside(line, shift)).T, color=color, lw=wide, solid_capstyle="round", solid_joinstyle="round", zorder=3.1)
+
+
+def beside(line, shift):
+    """The same way, a little to one side."""
+    ways = np.diff(line, axis=0)
+    ways /= np.linalg.norm(ways, axis=1)[:, None]
+    sides = np.stack([-ways[:, 1], ways[:, 0]], 1) * shift
+    out = [line[0] + sides[0]]
+    for p, a, b in zip(line[1:-1], sides, sides[1:]):
+        out.append(p + (a + b) / max(1e-6, 1 + (a @ b) / max(shift**2, 1e-9)) if shift else p)
+    return np.array([*out, line[-1] + sides[-1]])
+
+
+def rounded(line, r=1.8):
+    out = [line[0]]
+    for a, p, b in zip(line, line[1:], line[2:]):
+        u, v = a - p, b - p
+        reach = min(r, np.linalg.norm(u) / 2, np.linalg.norm(v) / 2)
+        s, e = p + u / np.linalg.norm(u) * reach, p + v / np.linalg.norm(v) * reach
+        t = np.linspace(0, 1, 9)[:, None]
+        out += list((1 - t) ** 2 * s + 2 * t * (1 - t) * p + t**2 * e)
+    return np.array([*out, line[-1]])
+
+
+def tag(x, y, text, ha="center", va="center", size=8.8):
+    """The plug or the thickness of a wire."""
+    ax.text(x, y, text, fontsize=size, color=INK, ha=ha, va=va, zorder=9, linespacing=1.12, bbox={"boxstyle": "round,pad=0.25", "fc": "#fffdf2", "ec": "#c9c2a4", "lw": 0.8})
+
+
+def shape(kind, *args, **look):
+    ax.add_patch(kind(*args, **({"fc": INK, "ec": "none", "zorder": 7} | look)))
+
+
+# ---------------------------------------------------------------- small drawings
+def servo_icon(x, y):
+    shape(Rectangle, (x - 2.9, y - 1.9), 5.8, 3.8, fc="#3a3d44")
+    shape(Circle, (x + 1.1, y), 1.35, fc="#c9cdd4", zorder=7.1)
+    shape(Circle, (x + 1.1, y), 0.35, fc="#3a3d44", zorder=7.2)
+
+
+def eye_icon(x, y):
+    shape(Circle, (x, y), 3.1, fc="#111215", ec="#9aa0aa", lw=1.6)
+
+
+def lens_icon(x, y):
+    shape(Rectangle, (x - 2.7, y - 2.7), 5.4, 5.4, fc="#1c3f7a")
+    shape(Circle, (x, y), 1.8, fc="#15171b", ec="#aeb4bd", lw=1.4, zorder=7.1)
+
+
+def depth_icon(x, y):
+    shape(Rectangle, (x - 3.5, y - 1.4), 7, 2.8, fc="#5d626b")
+    for i in (-2.3, 0, 2.3):
+        shape(Circle, (x + i, y), 0.8 if i else 0.5, fc="#15171b", zorder=7.1)
+
+
+def speaker_icon(x, y):
+    shape(Rectangle, (x - 2.8, y - 2.8), 5.6, 5.6, fc="#2a2b2e")
+    shape(Circle, (x, y), 2.1, fc="#6b7079", zorder=7.1)
+    shape(Circle, (x, y), 0.8, fc="#2a2b2e", zorder=7.2)
+
+
+def ring_icon(x, y):
+    shape(Circle, (x, y), 2.9, fc="none", ec="#1d6b46", lw=4.5)
+    for dx, dy in ((2.9, 0), (-2.9, 0), (0, 2.9), (0, -2.9)):
+        shape(Circle, (x + dx, y + dy), 0.55, fc="#f2c94c", zorder=7.1)
+
+
+def chip_icon(color):
+    def draw(x, y):
+        shape(Rectangle, (x - 3, y - 2.2), 6, 4.4, fc=color)
+        shape(Rectangle, (x - 1.2, y - 1.2), 2.4, 2.4, fc="#17181b", zorder=7.1)
+    return draw
+
+
+def lamp_icon(x, y):
+    shape(Circle, (x, y), 1.7, fc="#ffe27a", ec="#caa21d", lw=1.2)
+    for a in np.radians(range(0, 360, 45)):
+        ax.plot([x + 2.2 * np.cos(a), x + 3.2 * np.cos(a)], [y + 2.2 * np.sin(a), y + 3.2 * np.sin(a)], color="#caa21d", lw=1.6, zorder=7)
+
+
+def battery_icon(x, y):
+    for i in (-2.2, 0, 2.2):
+        shape(Rectangle, (x - 3.2, y + i - 0.95), 6, 1.9, fc="#3f7fd1", ec="white", lw=0.8)
+        shape(Rectangle, (x + 2.8, y + i - 0.4), 0.6, 0.8, fc="#9aa0aa")
+
+
+def jack_icon(x, y):
+    shape(Circle, (x, y), 2.8, fc="#2a2b2e")
+    shape(Circle, (x, y), 1.6, fc="#e8e8e4", zorder=7.1)
+    shape(Circle, (x, y), 0.6, fc="#c9a227", zorder=7.2)
+
+
+def switch_icon(x, y):
+    shape(FancyBboxPatch, (x - 2.6, y - 0.9), 5.2, 1.8, boxstyle="round,pad=0,rounding_size=0.8", fc="#c9cdd4")
+    shape(Circle, (x + 1.5, y), 1.4, fc="#2a2b2e", zorder=7.1)
+
+
+# ---------------------------------------------------------------- facts from the model
+WIRES = robot.robot("new").wires
+HEAD_PARTS = {item.id for item in robot.new_head()}
+
+
+def gauge(id):
+    return next(w for w in WIRES if w.id == id).gauge.removeprefix("2 x ")
+
+
+# ---------------------------------------------------------------- the page
+ax.text(4, 133, "Bob's wiring", fontsize=30, weight="bold", color=INK, va="top")
+ax.text(41, 131.9, "How everything in the robot is joined. A plan: nothing here is built or tested yet.", fontsize=13, color=SOFT, va="top")
+zone(4, 78, 186, 126, "Head", "#e9eef6")
+zone(54, 53, 136, 75, "Neck", "#f0ece2")
+zone(46, -4, 144, 50, "Body", "#e8f1ea")
+zone(4, -4, 40, 75, "Left leg", "#f5ebe6")
+zone(150, -4, 186, 75, "Right leg", "#f5ebe6")
+
+# ---- legs: each servo plugs into the one before, and the board feeds both ends
+JOINTS = ["Hip, turns", "Hip, to the side", "Hip, swings", "Knee", "Ankle"]
+assert [n.partition(".")[0].removeprefix("left_") for n in robot.ROWS["left leg"]] == ["hip_yaw_servo", "hip_roll_servo", "hip_pitch_servo", "knee_servo", "ankle_servo"]
+LEG_Y = [59.5 - 14 * i for i in range(5)]
+for side, x0 in (("left", 10), ("right", 154)):
+    for name, y in zip(JOINTS, LEG_Y):
+        card(x0, y - 4, x0 + 26, y + 4, name, "Servo", servo_icon)
+    ids = [f"{side}_{j}_servo_cable" for j in ("hip_roll", "hip_pitch", "knee", "ankle")]
+    for a, b, id in zip(LEG_Y, LEG_Y[1:], ids):
+        cable("servo", (x0 + 13, a - 4), (x0 + 13, b + 4), ids=[id])
+
+# ---- the power board
+board = (72, 13, 118, 39)
+ax.add_patch(FancyBboxPatch(board[:2], 46, 26, boxstyle="round,pad=0,rounding_size=1.4", fc="#1d5c3f", ec="#123c29", lw=2, zorder=5))
+ax.text(95, 35.6, "Power board (our own)", fontsize=15, weight="bold", color="white", ha="center", va="center", zorder=8)
+y = 32.2
+for text in ("10 A fuse", "Slide switch turns the head on and off", "The computer turns the servos on and off;\nif its program ends or crashes, they go off", "Cuts the power if something shorts", "Guards the charging", "Talks to the servos", "Measures the battery"):
+    shape(Circle, (75.4, y + 0.15), 0.5, fc="#8fe0b4", zorder=8)
+    ax.text(76.8, y + 0.95, text, fontsize=9.8, color="white", va="top", zorder=8, linespacing=1.15)
+    y -= 2.5 + 1.6 * text.count("\n")
+
+
+def socket(x, y, w=5, h=2.2, color="#efe9d9"):
+    shape(Rectangle, (x - w / 2, y - h / 2), w, h, fc=color, ec="#123c29", lw=1, zorder=6)
+
+
+# legs' cables
+for side, edge, lane, x_near, s in (("left", 72, 43, 36, -1), ("right", 118, 147, 154, 1)):
+    socket(edge, 34, 2.2, 4.4), socket(edge, 20, 2.2, 4.4)
+    cable("servo", (edge + s * 1.1, 34), (lane, 34), (lane, LEG_Y[0]), (x_near, LEG_Y[0]), ids=[f"{side}_cable"])
+    cable("servo", (edge + s * 1.1, 20), (lane, 20), (lane, LEG_Y[4]), (x_near, LEG_Y[4]), ids=[f"{side}_ankle_cable"])
+    tag(edge + s * 13, 34, f"To the hip\nservo plug, {gauge(f'{side}_cable')}"), tag(edge + s * 13, 20, f"To the ankle\nservo plug, {gauge(f'{side}_ankle_cable')}")
+
+# ---- battery, jack and switch
+card(50, -1, 76, 8, "Battery", "3 lithium cells, 11.1 V\n(12.6 V when full), 10 A", battery_icon)
+cable("battery", (76, 3.5), (84, 3.5), (84, 11.9), ids=["battery_plus", "battery_minus", "board_plus", "board_minus"])
+shape(Rectangle, (78.4, 1.9), 3.6, 3.2, fc="#e0b83c", ec="#8d7019", lw=1, zorder=6)
+tag(85.6, 0.4, f"XT30 plug: pull it to cut everything\n{gauge('board_plus')} wires", ha="left", va="center")
+socket(84, 13, 4.4, 2.0, "#c8b27a")
+card(120, 3.2, 141, 10.6, "Charging jack", "12.6 V, 2 A charger\nonly", jack_icon, size=11)
+card(120, -3.2, 141, 2.2, "Slide switch", "On and off", switch_icon, size=11)
+socket(108, 13, 7, 2.2, "#3a3d44")
+cable("battery", (110, 11.9), (110, 7.4), (120, 7.4), ids=["jack_plus", "jack_minus", "jack_sense"])
+cable("signal", (106.4, 11.9), (106.4, 4.2), (116.8, 4.2), (116.8, -0.6), (120, -0.6), ids=["switch_in", "switch_ground", "switch_out"])
+tag(99.6, 9.6, f"One locking plug\nfor all six wires,\n{gauge('jack_plus')}", size=8.4)
+
+# ---- motion sensor
+card(48.6, 37.4, 68.6, 45, "Motion sensor", "Feels balance", chip_icon("#b3261e"), size=11)
+socket(80, 39, 4.6)
+cable("sensor", (68.6, 42.6), (80, 42.6), (80, 40.1), ids=["sensor_cable"])
+tag(75, 45, "Qwiic plugs", size=8.4)
+
+# ---- up the neck
+socket(87, 39, 6, 2.2, "#3a3d44"), socket(97, 39, 4.6), socket(112, 39, 5)
+cable("battery", (87, 40.1), (87, 84.5), (79, 84.5), ids=["regulator_plus", "regulator_minus"])
+tag(87, 50.6, f"Locking plug, 4 pins\n2 + 2 wires, {gauge('regulator_plus')}")
+NECK = ["Neck", "Head, nods", "Head, turns", "Head, tilts"]
+assert [n.partition(".")[0] for n in robot.ROWS["neck"]] == ["neck_pitch_servo", "head_pitch_servo", "head_yaw_servo", "head_roll_servo"]
+spots = [(104, 56), (120, 56), (120, 65), (104, 65)]
+for name, (x, y) in zip(NECK, spots):
+    card(x, y, x + 14.6, y + 6, "", "", None)
+    servo_icon(x + 3.6, y + 3)
+    ax.text(x + 7.2, y + 3, name.replace(", ", "\n"), fontsize=9.6, weight="bold", color=INK, va="center", zorder=8, linespacing=1.05)
+cable("servo", (112, 40.1), (112, 56), ids=["neck_cable"])
+tag(112, 47.4, f"Servo plug, {gauge('neck_cable')}")
+cable("servo", (118.6, 59), (120, 59), ids=["head_pitch_servo_cable"])
+cable("servo", (127.3, 62), (127.3, 65), ids=["head_yaw_servo_cable"])
+cable("servo", (120, 68), (118.6, 68), ids=["head_roll_servo_cable"])
+
+# ---- head
+pi = (84, 97, 112, 119)
+ax.add_patch(FancyBboxPatch(pi[:2], pi[2] - pi[0], pi[3] - pi[1], boxstyle="round,pad=0,rounding_size=1.4", fc="#2b7a4b", ec="#174a2c", lw=2, zorder=5))
+ax.text(98, 115.4, "Raspberry Pi 5", fontsize=15, weight="bold", color="white", ha="center", va="center", zorder=8)
+ax.text(98, 110.8, "The robot's computer:\nbalance, walking, seeing,\nhearing, talking, Wi-Fi", fontsize=10, color="white", ha="center", va="center", zorder=8, linespacing=1.2)
+shape(Circle, (98, 102.4), 3.2, fc="#d6dae0", ec="#8b919b", lw=1.2, zorder=8)
+for a in np.radians(range(0, 360, 60)):
+    ax.plot([98, 98 + 2.6 * np.cos(a)], [102.4, 102.4 + 2.6 * np.sin(a + 0.5)], color="#8b919b", lw=2.6, zorder=8.1)
+
+card(56, 82, 79, 91, "5 V regulator", "Turns battery power\ninto 5 V, up to 5.5 A", chip_icon("#1d5fa8"))
+
+# USB and the motion sensor's cable
+cable("usb", (97, 40.1), (97, 97))
+tag(97, 71.6, "USB cable\nlocking plug below,\nUSB-A above")
+cable("sensor", (58.5, 45), (58.5, 54), (74.5, 54), (74.5, 79.5), (92, 79.5), (92, 97))
+tag(74.5, 66, "Sensor cable\nQwiic plug below,\nthe Pi's pins above")
+
+# 5 V: to the computer, to the left, to the lamp and to the hearing board
+cable("five", (79, 88.8), (88.4, 88.8), (88.4, 97))
+tag(87.2, 93.6, "the Pi's\n5 V pins,\n18 AWG", ha="right", size=8.2)
+cable("five", (47, 84.5), (47, 113.2), (43, 113.2))
+for y in (84.5, 94.5, 103.8):
+    cable("five", (47, y), (43, y))
+cable("five", (60, 91), (60, 94.5), (47, 94.5))
+tag(53.5, 94.5, "5 V", size=8.4)
+cable("five", (70, 91), (70, 107))
+cable("five", (74, 82), (74, 80.6), (133, 80.6), (133, 86.2), (138, 86.2))
+tag(133, 83.4, "5 V", size=8.4)
+
+# left: eyes, antennas, headlamp
+card(8, 109, 43, 117.5, "Left eye screen", "Waveshare round AMOLED,\nsmall plug with 12 pins", eye_icon)
+card(8, 99.7, 43, 108.2, "Right eye screen", "One signal wire feeds\nboth eyes", eye_icon)
+card(8, 90.4, 43, 98.9, "Left antenna servo", "Small 5 V servo,\n3-pin plug", servo_icon)
+card(8, 81.1, 43, 89.6, "Right antenna servo", "Never plug it into\nthe leg servos' cables", servo_icon)
+card(53, 107, 79, 116, "Headlamp", "1 watt white light, with\na resistor and a transistor", lamp_icon)
+cable("signal", (84, 104.8), (50.5, 104.8), (50.5, 115.6), (43, 115.6))
+cable("signal", (50.5, 106.4), (43, 106.4))
+shape(Circle, (50.5, 106.4), 0.55, fc=GREEN)
+cable("signal", (84, 102.6), (51.6, 102.6), (51.6, 97.2), (43, 97.2))
+cable("signal", (84, 100.4), (52.7, 100.4), (52.7, 87.6), (43, 87.6))
+cable("signal", (84, 112.4), (79, 112.4))
+tag(61.5, 102.6, "thin wires from the Pi's pins", size=8.4)
+
+# right: cameras and sound
+card(126, 110, 154, 119, "Depth camera", "Sees how far away things\nare. USB-C plug", depth_icon)
+card(126, 99, 154, 108, "Color camera", "Video for you and for\nfinding faces", lens_icon)
+card(138, 82, 164, 94, "Hearing board", "Cleans up the sound, says\nwhere it comes from, and\ndrives the speaker", chip_icon("#1d6b46"))
+card(162, 105, 184, 114, "Microphones", "Ring of four", ring_icon)
+card(168, 82, 184, 94, "Speaker", "2 W", speaker_icon, size=11)
+cable("usb", (112, 114.5), (126, 114.5))
+tag(119, 114.5, "USB", size=8.4)
+cable("ribbon", (112, 103.5), (126, 103.5))
+tag(119, 103.5, "ribbon", size=8.4)
+cable("usb", (112, 99.5), (117, 99.5), (117, 90.8), (138, 90.8))
+tag(127, 90.8, "USB, locking plug", size=8.4)
+cable("ribbon", (158, 94), (158, 109.5), (162, 109.5))
+tag(158, 99.4, "ribbon", size=8.4)
+cable("signal", (164, 88), (168, 88))
+
+# ---- legend
+ax.text(4, -7.2, "What the lines mean", fontsize=12.5, weight="bold", color=INK, va="center")
+for i, (colors, wide, text) in enumerate(CABLES.values()):
+    x, y = 4 + 62 * (i // 3), -10.2 - 2.9 * (i % 3)
+    for k, color in enumerate(colors):
+        dy = (k - (len(colors) - 1) / 2) * wide / 72 * 10
+        ax.plot([x, x + 6], [y + dy, y + dy], color=color, lw=wide, solid_capstyle="round", zorder=5)
+    ax.text(x + 8, y, text, fontsize=10.3, color=INK, va="center")
+ax.text(134, -13.2, "Each leg gets power at both ends, so little is lost on the way to the ankle.\nNot settled yet: how the computer's wire talks to the antenna servos,\nand how the 5 V is split up inside the head.", fontsize=10.3, color=SOFT, va="top", linespacing=1.25)
+
+
+def main():
+    missing = {w.id for w in WIRES} - drawn
+    assert not missing, f"Not in the picture: {sorted(missing)}"
+    known = {"computer", "depth_camera", "heat_plate", "camera", "ears_board", "microphone_ring", "speaker", "headlamp", "regulator", "bumper_sensor",
+             *(f"{side}_{part}" for side in ("left", "right") for part in ("eye", "antenna_servo", "antenna_horn"))}  # the bumper sensor is on its way out
+    assert HEAD_PARTS <= known, f"New in the head: {sorted(HEAD_PARTS - known)}"
+    file = Path(__file__).with_name("wiring.png")
+    fig.savefig(file, facecolor=PAPER)
+    print(file)
+
+
+if __name__ == "__main__":
+    main()

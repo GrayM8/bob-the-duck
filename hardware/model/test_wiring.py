@@ -1,12 +1,14 @@
 """Checks that the wiring is complete, keeps to its own rules, and that its parts have room."""
 
 import re
-from functools import partial
+import sys
 from itertools import combinations
+from pathlib import Path
 
 import pytest
 
 import wiring
+from parts.power_board import POWER_BOARD
 from robot import robot
 
 WIRES = {w.id: w for w in wiring.wires()}
@@ -36,46 +38,40 @@ def test_every_wire_ends_at_a_real_port(places):
             assert port in [p.name for p in places[name].part.ports], end
 
 
-def test_lever_connectors_hold_one_wire_in_each_place():
-    ends = [end for wire in WIRES.values() for end in (wire.start, wire.end) if "_connector_" in end or end.startswith("data_connector")]
-    assert len(ends) == len(set(ends))
+def test_every_socket_of_the_board_is_used_once():
+    used = [end.partition(".")[2] for wire in WIRES.values() for end in (wire.start, wire.end) if item(end) == "power_board"]
+    ports = {p.name for p in POWER_BOARD.ports} - {"usb"}  # that cable comes with the head
+    assert sorted(used) == sorted(ports)
 
 
-def test_plus_ground_and_data_never_meet():
-    holds = {"plus_connector": "11.1 V", "minus_connector": "ground", "data_connector": "servo data"}
+def test_wires_carry_what_their_sockets_do():
     for wire in WIRES.values():
         for end in (wire.start, wire.end):
-            for name, carries in holds.items():
-                assert not end.startswith(name) or wire.carries == carries, wire.id
+            if "minus" in end or "ground" in end:
+                assert wire.carries == "ground", wire.id
+            if "plus" in end:
+                assert wire.carries == "11.1 V", wire.id
 
 
-def test_only_data_goes_through_the_servo_board():
-    for wire in WIRES.values():
-        if "servo_adapter.servo" in wire.start + wire.end:
-            assert wire.carries == "servo data"
-
-
-def test_each_leg_is_fed_at_both_ends_from_different_connectors():
+def test_each_leg_is_fed_at_both_ends():
     for side in ("left", "right"):
-        for sign in ("plus", "minus"):
-            near, far = WIRES[f"{side}_{sign}"], WIRES[f"{side}_ankle_{sign}"]
-            assert item(near.start) == f"{side}_hip_yaw_servo" and item(far.end) == f"{side}_ankle_servo"
-            assert item(near.end) != item(far.start)
+        near, far = WIRES[f"{side}_cable"], WIRES[f"{side}_ankle_cable"]
+        assert (near.start, item(near.end)) == (f"power_board.{side} hip", f"{side}_hip_yaw_servo")
+        assert (far.start, item(far.end)) == (f"power_board.{side} ankle", f"{side}_ankle_servo")
 
 
-def test_each_chain_has_its_own_data_resistor():
-    for chain in ("left", "right", "neck"):
-        assert WIRES[f"{chain}_data"].end == f"{chain}_data_resistor.out"
-        assert f"{chain}_data_resistor" in MINE
-
-
-def test_the_fuse_comes_right_after_the_plug():
-    assert [w.id for w in WIRES.values() if "battery_plug_male.plus" in (w.start, w.end)] == ["plug_to_fuse"]
+def test_only_the_boards_own_wires_come_before_the_fuse():
+    assert [w.id for w in WIRES.values() if "battery_plug_male.plus" in (w.start, w.end)] == ["board_plus"]
+    assert WIRES["board_plus"].end == "power_board.battery plus"
 
 
 def test_added_capacitance_stays_small():
-    makers = [i.part.maker for i in wiring.items() if "capacitor" in i.part.id]
-    assert makers and sum(int(re.search(r"(\d+) uF", m)[1]) for m in makers) <= wiring.MOST_CAPACITANCE
+    sys.path.insert(0, str(Path(__file__).parents[1] / "power-board"))
+    import design
+
+    servo_side = [p for p in design.parts().values() if p.symbol.startswith("Device:C") and "VS" in p.pins.values()]
+    values = [re.match(r"(\d+)u", p.value) for p in servo_side]
+    assert len(values) == 4 and all(values) and sum(int(v[1]) for v in values) <= wiring.MOST_CAPACITANCE
 
 
 def test_wires_bought_in_one_length_are_long_enough(places):
@@ -90,17 +86,3 @@ def test_the_new_parts_have_room(places):
     pairs = [(a, b) for a, b in combinations(solids, 2) if MINE & {a.id, b.id}]
     cuts = [(c.a, c.b, round(c.gap, 2)) for c in check.at_rest(solids, pairs) if c.gap < 0]
     assert not cuts
-
-
-def test_the_later_power_board_has_room(places):
-    import check
-    from build123d import Box
-
-    from core import Body, Item, Part, Shape
-
-    at, size = wiring.POWER_BOARD
-    room = Part("power_board", "Power board", "bought", "electronics", "Room for it.", partial(lambda: [Body("room", Box(*size), wiring.RED)]), Shape("placeholder"), 0)
-    board = solid(Item("power_board", room, "trunk", "body", at))
-    others = [i for i in places.values() if i.on == "trunk" and i.part.kind != "wire" and not re.search("_connector|_resistor|servo_capacitor", i.id)]
-    for other in map(solid, others):
-        assert check.gap(board, other)[0] >= 1, other.id

@@ -27,7 +27,7 @@ GREEN, BLACK, WHITE, STEEL, GOLD, TAN = "#1d5c3f", "#1b1c1f", "#efe9d9", "#c3c7c
 # Socket on the board -> port of this part
 SERVOS = {"J3": "left hip", "J4": "left ankle", "J5": "right hip", "J6": "right ankle", "J7": "neck"}
 TAIL = ("charger plus", "plug sensor", "switch in", "charger minus", "switch ground", "switch out")
-HEAD = ("head plus 1", "head plus 2", "head minus 1", "head minus 2")
+HEAD = ("head plus", "head minus")  # two pins and two wires each, side by side
 
 # How far lying parts reach to each side along and across, and how tall they are. From KiCad's own 3D shapes, or its pads
 SMALL = {
@@ -107,7 +107,7 @@ def bodies():
         foot.append(box(x - 4.15, x + 4.15, y - 4.15, y + 4.15, 0, 1.0))
     for side, places in ((1, LAYOUT["TOP"]), (-1, LAYOUT["BACK"])):
         for ref, (x, y, turn) in places.items():
-            if ref[0] == "J" or ref in ("C11", "C12", "F1"):
+            if ref[0] == "J" or ref[:2] == "TP" or ref in ("C11", "C12", "F1"):
                 continue
             along, across, tall = SMALL[KINDS.get(ref, "R0603" if ref[0] == "R" else "C0603")]
             if turn % 180 == 0:
@@ -161,11 +161,12 @@ def ports():
     for ref, name in SERVOS.items():
         (x, y), _ = servo_place(ref)
         found.append(Port(name, (x, y, motion.SOCKET_TALL), (0, 0, 1), "Molex 5264 3-pin", motion.PLUG_PINS))
-    for ref, names, columns in (("J8", TAIL, 3), ("J2", HEAD, 2)):
-        for i, name in enumerate(names):
-            row, column = divmod(i, columns)
-            x, y = local(ref, 3 * column, -8.97)
-            found.append(Port(name, (round(x, 3), round(y, 3), 2.5 + 3 * row), (-1, 0, 0), f"Micro-Fit 3.0, {2 * columns} pins", (str(i + 1),)))
+    for i, name in enumerate(TAIL):  # pins 1 to 3 below, 4 to 6 above
+        x, y = local("J8", 3 * (i % 3), -8.97)
+        found.append(Port(name, (round(x, 3), round(y, 3), 2.5 + 3 * (i // 3)), (-1, 0, 0), "Micro-Fit 3.0, 6 pins", (str(i + 1),)))
+    for i, name in enumerate(HEAD):
+        x, y = local("J2", 1.5, -8.97)
+        found.append(Port(name, (round(x, 3), round(y, 3), 2.5 + 3 * i), (-1, 0, 0), "Micro-Fit 3.0, 4 pins", (str(2 * i + 1), str(2 * i + 2))))
     found.append(Port("usb", (*spot(*LAYOUT["TOP"]["J9"][:2]), 4.2), (0, 0, 1), "JST GH 1.25 mm, 4 pins", ("5 V", "D-", "D+", "GND")))
     found.append(Port("sensor", (*spot(*LAYOUT["TOP"]["J10"][:2]), 4.25), (0, 0, 1), "SH1.0 4-pin (Qwiic)", ("GND", "3.3 V", "SDA", "SCL")))
     found += [Port(name, (*local("J1", u, 0), -THICK - 8), (0, 0, -1), "18 AWG wire, soldered", (sign,)) for name, u, sign in (("battery plus", -3, "+"), ("battery minus", 3, "-"))]
