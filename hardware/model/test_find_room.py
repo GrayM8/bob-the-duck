@@ -1,0 +1,39 @@
+import numpy as np
+
+from find_room import Space, dots, parts_by_id, roomiest
+from shapes import from_cad
+
+
+def surface(solid):
+    points, _, faces = from_cad(solid)
+    return dots(points, faces)
+
+
+def hollow_cube():
+    """40 mm outside with 2 mm walls, open in front like a drawer."""
+    from build123d import Box, Pos
+
+    return Box(40, 40, 40) - Pos(2, 0, 0) * Box(40, 36, 36)
+
+
+def test_the_roomiest_place_is_the_middle():
+    room, places = roomiest(Space([surface(hollow_cube())]), (10, 10, 10))
+    assert room in (12, 13)
+    assert (np.abs(places) <= 5).all()
+
+
+def test_the_inside_of_a_solid_part_is_taken():
+    from build123d import Box
+
+    filled = Space([surface(hollow_cube()), surface(Box(30, 30, 30))])
+    assert roomiest(filled, (10, 10, 10)) is None
+
+
+def test_what_moves_past_takes_room():
+    way = np.array([[0, 0, z] for z in range(-18, 19)], float)
+    room, places = roomiest(Space([surface(hollow_cube())], [way]), (10, 10, 10))
+    assert room < 6 and (np.abs(places[:, :2]).max(1) > 5).all()
+
+
+def test_parts_can_be_named():
+    assert {"raspberry_pi_5", "wide_camera", "sts3215"} <= set(parts_by_id())

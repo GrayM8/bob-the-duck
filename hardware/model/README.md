@@ -14,6 +14,8 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `fit_test.py` | One small print that shows which of those fit on your printer. [How to read it](FIT_TEST.md) |
 | `check.py` | Finds parts that overlap, are too close, or can't be reached |
 | `cut.py` | Draws a true-to-scale cut through the robot, or around one part, with overlaps in pink |
+| `find_room.py` | Finds the roomiest place for a part or a box of any size, with the parts you name taken out |
+| `pull_out.py` | Slides every part out the way `robot.py` says it comes off, and tells what stops it |
 
 `uv run export.py` writes everything into `_out/`. The first run takes about a minute, later ones a few seconds.
 
