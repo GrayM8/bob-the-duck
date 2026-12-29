@@ -6,6 +6,7 @@
 - `design/`: the design itself, as code. `uv run design.py` rebuilds and checks the parts, then `uv run export.py` updates everything above.
 - `design/walls.py`: how thick the walls of each printed part are, thinnest first
 - `design/new_head.py`: the next head, with the calm face, for the better electronics. `uv run new_head.py` draws it, `uv run check_new_head.py` checks it (clashes, poses, views, taking it apart, walls, printing) and `uv run test_new_head.py` tests its outside. `design.py` keeps today's head until the new one is approved. `SMALL_SENSOR` in the file switches the small bumper sensor off; the face then has only the headlamp and the camera below the depth camera.
+- `design/test_new_shell.py`: tests of the next body and thigh covers (`uv run design.py --new`): the hip ring and the screws stay on their flat face, and no line or panel runs over an edge. `uv run test_new_shell.py`
 - `pictures/`: studio photos (`uv run photo.py`) and films of it walking, getting up or racing other walks (`uv run film.py walk`), made with Blender from the [3D model](../model/). uv installs Blender's Python package by itself, about 400 MB. It needs an NVIDIA, AMD, Intel or Apple graphics card to be quick: on an RTX 4070 SUPER, a film takes a few minutes.
 
 ## Battery, charging and switch

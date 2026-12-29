@@ -395,16 +395,10 @@ def cap(solids, side):
     return dict(front=float(np.ptp(front @ out)), back=float(np.ptp(low)), short=float(short), margins=[round(float(m), 2) for m in margins])
 
 
-def folded(solids):
-    """Places where a groove, vent or panel runs over an edge of the head: the edge isn't there on the finished part."""
-    hull, found = new_head.HELM, []
-    wide, tall = np.array(new_head.OPENING)[2:4].T  # upper right corner of the opening for the face
-    opening = lambda p: (np.abs(p[:, 1]) < 90) & (p[:, 2] < tall[1] + 1) & (np.abs(p[:, 1]) + p[:, 2] < wide[0] + tall[0] + 1) & (p[:, 0] > new_head.SKIN)  # noqa: E731
-    parts = {
-        "head_hood": (0, lambda p: (p[:, 0] > new_head.ROOF + 1) & (p[:, 2] > new_head.SPLIT + 1) & ~opening(p)),
-        "head_cowl": (-new_head.STEP, lambda p: (p[:, 0] < new_head.ROOF - 1.5) & (p[:, 2] > new_head.SPLIT + 1)),
-        "head_tray": (0, lambda p: (p[:, 0] > new_head.ROOF + 1) & (p[:, 2] < new_head.SPLIT - 2)),
-    }
+def folded(solids, hull=None, parts=None):
+    """Places where a groove, vent or panel runs over an edge: the edge isn't there on the finished part. Without a hull it
+    looks at the new head. parts: for each part, how far its face is outside the hull, and which points are on that face."""
+    hull, parts, found = hull or new_head.HELM, parts or head_faces(), []
     for name, (grown, mine) in parts.items():
         planes = [(n, k + grown) for n, k in hull.pl]
         corners = hull.verts(planes)
@@ -420,6 +414,17 @@ def folded(solids):
             if gone:
                 found.append(f"{name}: edge gone at {np.round(np.mean(gone, 0)).astype(int).tolist()}, {len(gone)} of {len(line)} spots")
     return found
+
+
+def head_faces():
+    """Which part of the new head shows which part of its hull."""
+    wide, tall = np.array(new_head.OPENING)[2:4].T  # upper right corner of the opening for the face
+    opening = lambda p: (np.abs(p[:, 1]) < 90) & (p[:, 2] < tall[1] + 1) & (np.abs(p[:, 1]) + p[:, 2] < wide[0] + tall[0] + 1) & (p[:, 0] > new_head.SKIN)  # noqa: E731
+    return {
+        "head_hood": (0, lambda p: (p[:, 0] > new_head.ROOF + 1) & (p[:, 2] > new_head.SPLIT + 1) & ~opening(p)),
+        "head_cowl": (-new_head.STEP, lambda p: (p[:, 0] < new_head.ROOF - 1.5) & (p[:, 2] > new_head.SPLIT + 1)),
+        "head_tray": (0, lambda p: (p[:, 0] > new_head.ROOF + 1) & (p[:, 2] < new_head.SPLIT - 2)),
+    }
 
 
 def off_surface(p, points, sides):

@@ -353,28 +353,36 @@ def neck_halves():
                          *[fuse(prism("side", [(x - k * 1.1, 126.5), (x, 126.5), (x - k * .28, 130.5), (x - k * 1.38, 130.5)], -4, 5), prism("side", [(x - k, 126.5), (x + k * .6, 126.5), (x + k * .32, 130.5), (x - k * 1.28, 130.5)], seam, 5)) for x, k in ((17.93, 1), (-15.93, -1))])   # tongues that slide under the other half
         put(f"neck_yoke_{side}", "neck_lower", m(half), DARK)
 
+THIGH = [(-50, 46), (-11, 46), (15, 20), (-6, -96), (-20, -110), (-49, -110), (-63, -96), (-78, 18)]   # side view, corners of the thigh cover
+THIGH_SCREWS = [(-56.5, -34), (-9.6, -34)]   # they go into posts on the outer thigh plate, see ../frame/thighs.py
+THIGH_EDGE = 9   # its bevel. The flat face inside it is this much smaller all round
+def thigh_hull(): return Hull(side=THIGH, top=[(100, 67), (100, 124), (-160, 124), (-160, 67)], front=[(67, 60), (67, -140), (124, -140), (124, 60)], extra=chamfer_ring(THIGH, 124, THIGH_EDGE), bevel=2, mid=(-35, 95, -30))
 def leg(side, new=False):
     s, L = (1, "left") if side > 0 else (-1, "right"); m = (lambda q: q) if s > 0 else mirror_y
     def add(name, body, shape, *a): put(f"{L}_{name}", f"{L}_{body}", m(shape), *a)
     arm = slab("side", cut45(-46.1, 9.2, -19, 19, 4.5) if new else cut45(-49, 10, -19, 21, 8), 63, 66.4, 1.4) - prism("side", rectp(-42.8, 5.8, -15.6, 15.6), 40, 80)
     add("hip_collar", "bracket", arm, DARK)
     # thigh: one wedge from hip to knee, open inside
-    S = [(-50, 46), (-11, 46), (15, 20), (-6, -96), (-20, -110), (-49, -110), (-63, -96), (-78, 18)]
-    TH = Hull(side=S, top=[(100, 67), (100, 124), (-160, 124), (-160, 67)], front=[(67, 60), (67, -140), (124, -140), (124, 60)], extra=chamfer_ring(S, 124, 9), bevel=2, mid=(-35, 95, -30))
+    S, TH = THIGH, thigh_hull()
     th = TH.layer(-2.2, 0) - box(-200, 200, 0, 69.4, -200, 200)
     for i in (6, 7, 0, 1) if new else (6, 7, 0):   # the open side slopes back towards the rear and top edges, to clear the body when the hip turns and leans
         (x0, z0), (x1, z1) = S[i], S[(i + 1) % 8]; k = T15 / math.hypot(x1 - x0, z1 - z0)
-        th = split(th, bisect_by=Plane(origin=(x0, 69.4 + 12, z0), z_dir=((z0 - z1) * k, -1, (x1 - x0) * k)), keep=Keep.BOTTOM)
+        th = split(th, bisect_by=Plane(origin=(x0, 69.4 + (4 if i == 1 else 12), z0), z_dir=((z0 - z1) * k, -1, (x1 - x0) * k)), keep=Keep.BOTTOM)
     th = th - box(-61, 100, 0, 117, -200, -48) - box(-200, 100, 0, 117, -200, -88)
     out = lambda pts: Region("side", pts, 110, 140)
-    th = lines(TH, th, out(strip([(-120, -44), (-64, -44), (-53, -55), (-17, -55), (-6, -44), (40, -44)], 1.3)))
-    for c, r in (((-35, 0), 33.6), ((-35, -79), 17.6)): th = th - disc("side", c, r, 123, 130)
-    th = screws(TH, th, "side", [(-62, -34), (-8, -34)], 110, 140)
+    line = out(strip([(-120, -44), (-64, -44), (-53, -55), (-17, -55), (-6, -44), (40, -44)], 1.3)); R = 28 if new else 33   # the hip ring
+    if new: th = th - (TH.skin(line, -1, 5) & prism("side", S, 110, 140, -THIGH_EDGE - 2.7))   # ends as far from the edges as the screws do
+    else: th = lines(TH, th, line)
+    for c, r in (((-35, 0), R + .6), ((-35, -79), 17.6)): th = th - disc("side", c, r, 123, 130)
+    if new:   # a seat round each screw, resting on its post, and three pegs that rest on the plate itself
+        for c in THIGH_SCREWS: th = fuse(th, disc("side", c, 5, 119.8, 122.5)) - disc("side", c, 1.7, 115, 130) - disc("side", c, 3.15, 122.4, 130)
+        th = fuse(th, *[disc("side", c, 2.5, 114.7, 122.5) for c in ((-46, 6), (-24, 6), (-45, -52.5))])
+    else: th = screws(TH, th, "side", [(-62, -34), (-8, -34)], 110, 140)
     FP = Region("front", cut45(78, 110, -38, 14, 6), -20, 60); th = th - loop(TH, FP); th = screws(TH, th, "front", [(94, 7), (94, -31)], -20, 60)
     add("thigh_shell", "thigh", th, WHITE)
-    add("hip_ring", "thigh", ring("side", (-35, 123, 0), [(25, 0), (33, 0), (33, 4), (30.5, 6.5), (25, 6.5)]), ACCENT)
-    cap = ring("side", (-35, 123, 0), [(0, 0), (24.5, 0), (24.5, 6), (22, 8.5), (12, 8.5), (10.5, 7), (0, 7)])
-    for p in around((-35, 0), 17.3, 6): cap = cap - disc("side", p, 2, 130, 140)
+    k = R / 33; add("hip_ring", "thigh", ring("side", (-35, 123, 0), [(25 * k, 0), (R, 0), (R, 4), (R - 2.5, 6.5), (25 * k, 6.5)]), ACCENT)
+    cap = ring("side", (-35, 123, 0), [(0, 0), (24.5 * k, 0), (24.5 * k, 6), (24.5 * k - 2.5, 8.5), (12 * k, 8.5), (12 * k - 1.5, 7), (0, 7)])
+    for p in around((-35, 0), 17.3 * k, 6): cap = cap - disc("side", p, 2 * k, 130, 140)
     add("hip_cap", "thigh", cap, GREY)
     kn = ring("side", (-35, 123, -79), [(0, 0), (17, 0), (17, 4), (14.8, 6.2), (7.6, 6.2), (6.4, 5), (0, 5)])
     for p in around((-35, -79), 11.2, 6): kn = kn - disc("side", p, 1.4, 127.8, 140)
