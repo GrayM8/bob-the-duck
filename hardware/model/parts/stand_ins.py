@@ -51,6 +51,18 @@ WIDE_SCREW = Part(
     maker="Comes with the Feetech STS3215",
 )
 
+HEAT_PLATE = Part(
+    id="heat_plate",
+    name="Heat plate",
+    kind="bought",
+    layer="frame",
+    purpose="An aluminum plate that carries the depth camera's heat away.",
+    bodies=partial(_box, (2, 95, 32), "#aab0b5", "metal", False),
+    shape=Shape("estimated", note="Planned size, 95 x 32 x 2 mm. Its screw holes and the tab to the headlamp aren't drawn yet."),
+    grams=16,
+    material="aluminum",
+)
+
 UNKNOWN_BOARD = Part(
     id="unknown_board",
     name="Unknown board",

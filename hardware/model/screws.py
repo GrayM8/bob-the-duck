@@ -75,9 +75,9 @@ def tidy(values) -> tuple:
     return tuple((np.round(values, 3) + 0.0).tolist())
 
 
-def screw(id: str, part, on: Item, at, out, touches: tuple[str, ...]) -> Item:
-    """A screw through `on`, taken out just before it."""
-    return Item(id, part, on.on, on.area, tidy(at), facing(out), tidy(out), on.order - 1, may_touch=(on.id, *touches))
+def screw(id: str, part, on: Item, at, out, touches: tuple[str, ...], order: int = 99) -> Item:
+    """A screw through `on`, taken out just before it, or before `order` if that comes first."""
+    return Item(id, part, on.on, on.area, tidy(at), facing(out), tidy(out), min(on.order, order) - 1, may_touch=(on.id, *touches))
 
 
 def servo_screws(items: dict[str, Item]) -> list[Item]:
@@ -87,20 +87,21 @@ def servo_screws(items: dict[str, Item]) -> list[Item]:
         for n, hole in enumerate(items[horn].part.holes[:4], 1):
             out = way @ hole.out
             found.append(screw(f"{horn}_screw_{n}", HORN, items[plate], way @ hole.at + items[horn].at + seat * out, out, (horn, servo)))
+            found[-1] = replace(found[-1], held_by=(horn,))
     for servo, seats in cases().items():
         way, n = turned(items[servo].turn), 0
         for plate, holes, seat in seats:
             for i in holes:
                 hole, n = items[servo].part.holes[i], n + 1
                 out = way @ hole.out
-                found.append(screw(f"{servo}_screw_{n}", CASE, items[plate], way @ hole.at + items[servo].at + seat * out, out, (servo,)))
+                found.append(screw(f"{servo}_screw_{n}", CASE, items[plate], way @ hole.at + items[servo].at + seat * out, out, (servo,), items[servo].order))
         # The two in the middle hold the horns on the servo.
         drive, free = items[servo.replace("_servo", "_horn")], items[servo.replace("_servo", "_free_horn")]
         top, end = drive.part.holes[4], items[servo].part.holes[9]
         out = way @ top.out
-        found.append(replace(screw(f"{drive.id}_center_screw", HORN, drive, way @ top.at + drive.at, out, (servo,)), order=drive.order - 1))
+        found.append(replace(screw(f"{drive.id}_center_screw", HORN, drive, way @ top.at + drive.at, out, (servo,)), order=drive.order - 1, held_by=(servo,)))
         out = way @ end.out
-        found.append(replace(screw(f"{free.id}_center_screw", stand_ins.WIDE_SCREW, free, way @ end.at + free.at, out, (servo,)), order=free.order - 1))
+        found.append(replace(screw(f"{free.id}_center_screw", stand_ins.WIDE_SCREW, free, way @ end.at + free.at, out, (servo,)), order=free.order - 1, held_by=(servo,)))
     return found
 
 
@@ -119,8 +120,8 @@ def spacer_screws(items: dict[str, Item]) -> list[Item]:
                     n += 1
                     face = np.array([x, middle + 18.45 * out[1], z])
                     pocket, bolt = f"{side}_{section}_spacer_insert_{n}", f"{side}_{section}_spacer_screw_{n}"
-                    found.append(screw(bolt, hardware.screw("M3", 8, "button"), plate, face + seat * out, out, (spacer.id, pocket)))
-                    found.append(Item(pocket, hardware.insert("M3"), spacer.on, spacer.area, tidy(face), facing(out), tidy(out), spacer.order + 1, (spacer.id,), (spacer.id, plate.id, bolt)))
+                    found.append(screw(bolt, hardware.screw("M3", 8, "button"), plate, face + seat * out, out, (spacer.id, pocket), spacer.order))
+                    found.append(Item(pocket, hardware.insert("M3"), spacer.on, spacer.area, tidy(face), facing(out), spacer.pull, spacer.order + 1, (spacer.id,), (spacer.id, plate.id, bolt)))
     return found
 
 
@@ -131,7 +132,7 @@ def deck_screws(items: dict[str, Item]) -> list[Item]:
     def join(name, n, long, through, into, head, out, face):
         pocket, bolt = f"{name}_insert_{n}", f"{name}_screw_{n}"
         found.append(screw(bolt, hardware.screw("M3", long), items[through], head, out, (into, pocket)))
-        found.append(Item(pocket, hardware.insert("M3"), "trunk", "body", tidy(face), facing(out), tidy(out), 30, (into,), (into, through, bolt)))
+        found.append(Item(pocket, hardware.insert("M3"), "trunk", "body", tidy(face), facing(out), items[into].pull, 30, (into,), (into, through, bolt)))
 
     for n, s in enumerate((1, -1), 1):
         join("carrier", n, 12, "trunk_top_front", "trunk_bottom", (5.28, s * 7, 51.9), (0, 0, 1), (5.28, s * 7, 44.79))
@@ -148,4 +149,6 @@ def with_screws(items: list[Item]) -> list[Item]:
     for item in found:
         if "screw" in item.id:
             held.setdefault(item.may_touch[0], []).append(item.id)
+            if item.part is CASE or "spacer" in item.id:  # it holds the servo or spacer behind too
+                held.setdefault(item.may_touch[1], []).append(item.id)
     return [replace(item, held_by=item.held_by + tuple(held.get(item.id, ()))) for item in items] + found

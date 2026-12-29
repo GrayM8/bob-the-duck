@@ -1,9 +1,11 @@
 """Writes the model for the viewer and for CAD programs into _out.
 
-    uv run export.py          robot.json and robot.glb
-    uv run export.py --step   robot.step too
+    uv run export.py              robot.json and robot.glb
+    uv run export.py --step       robot.step too
+    uv run export.py --head new   with the parts we picked for the new head
 """
 
+import argparse
 import hashlib
 import json
 import struct
@@ -16,7 +18,7 @@ import check
 import joints
 import shapes
 from core import Item, Part, Robot, Wire, turned
-from robot import robot
+from robot import HEADS, robot
 
 CLASHES = shapes.OUT / "clashes.json"  # what check.py found, and for which robot
 
@@ -245,9 +247,16 @@ def step(model: Robot):
     export_step(robot, shapes.OUT / "robot.step", write_pcurves=False)
 
 
-def main():
+def chosen_head() -> str:
+    """Today's head, unless `--head new` was asked for."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--head", choices=HEADS, default="today")
+    return parser.parse_known_args()[0].head
+
+
+def main(head: str = "today"):
     start = time.time()
-    model = robot()
+    model = robot(head)
     glb = Glb()
     for item in model.items:
         glb.add(item)
@@ -273,4 +282,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(chosen_head())

@@ -37,12 +37,12 @@ SERVOS = {
     "head_yaw": ("neck_yaw", "neck_upper", "neck", (26.5, 0.1, 203.55), (90, 0, 0)),
     "head_roll": ("head", "neck_yaw", "head", (51.4, 0.1, 219.35), (90, -90, 0)),
     "left_hip_yaw": ("trunk", "left_hip", "body", (-44.5, 35, 55.39), (-90, 0, 180)),
-    "left_hip_roll": ("left_hip", "left_bracket", "left leg", (-9.4, 35, 25.43), (-90, -90, 0)),
+    "left_hip_roll": ("left_hip", "left_bracket", "body", (-9.4, 35, 25.43), (-90, -90, 0)),
     "left_hip_pitch": ("left_bracket", "left_thigh", "left leg", (-9.56, 99.7, -0.07), (0, 0, 0)),
     "left_knee": ("left_thigh", "left_shin", "left leg", (-35.06, 99.6, -53.22), (0, -90, 0)),
     "left_ankle": ("left_shin", "left_foot", "left leg", (-35.06, 99.5, -131.87), (0, -90, 0)),
     "right_hip_yaw": ("trunk", "right_hip", "body", (-44.5, -35, 55.39), (-90, 0, 180)),
-    "right_hip_roll": ("right_hip", "right_bracket", "right leg", (-9.4, -35, 25.43), (-90, -90, 0)),
+    "right_hip_roll": ("right_hip", "right_bracket", "body", (-9.4, -35, 25.43), (-90, -90, 0)),
     "right_hip_pitch": ("right_bracket", "right_thigh", "right leg", (-9.56, -99.7, -0.07), (180, 0, 0)),
     "right_knee": ("right_thigh", "right_shin", "right leg", (-35.06, -81.6, -53.22), (0, -90, 0)),
     "right_ankle": ("right_shin", "right_foot", "right leg", (-35.06, -81.7, -131.87), (0, -90, 0)),
@@ -61,6 +61,11 @@ def joint_name(joint: str) -> str:
     return f"{side} {JOINT_NAMES[rest]}" if side in ("left", "right") else JOINT_NAMES[joint]
 
 
+# Most servos slide out along their case, and their horns come off first. These don't.
+OUT_ANOTHER_WAY = {"left_hip_yaw": FRONT, "right_hip_yaw": FRONT, "left_hip_roll": DOWN, "right_hip_roll": DOWN, "left_hip_pitch": BACK, "right_hip_pitch": BACK, "left_knee": LEFT, "right_knee": RIGHT}
+OUT_WITH_HORNS = ("left_hip_yaw", "right_hip_yaw", "left_hip_pitch", "right_hip_pitch", "head_pitch")
+
+
 def servos() -> list[Item]:
     items = []
     for joint, (case, horns, area, at, turn) in SERVOS.items():
@@ -69,10 +74,12 @@ def servos() -> list[Item]:
         shaft, along = way[:, 1], way[:, 0]  # out of the driving side, and from the shaft along the case
         place, turn = tidy(way @ SHAFT + at), turn_for(along, -way[:, 2])
         servo, horn, back = f"{joint}_servo", f"{joint}_horn", f"{joint}_free_horn"
+        pull = OUT_ANOTHER_WAY.get(joint, tidy(along))
+        ways, order = ((pull, pull), 46) if joint in OUT_WITH_HORNS else ((tidy(shaft), tidy(-shaft)), 38)
         items += [
-            Item(servo, replace(motion.STS3215, name=f"{name} servo"), case, area, place, turn, tidy(along), 40, may_touch=(horn, back)),
-            Item(horn, replace(motion.DRIVE_HORN, name=f"{name} servo's driving horn"), horns, area, place, turn, tidy(shaft), 38, may_touch=(servo,)),
-            Item(back, replace(motion.FREE_HORN, name=f"{name} servo's free horn"), horns, area, place, turn, tidy(-shaft), 38, may_touch=(servo,)),
+            Item(servo, replace(motion.STS3215, name=f"{name} servo"), case, area, place, turn, pull, 40, may_touch=(horn, back)),
+            Item(horn, replace(motion.DRIVE_HORN, name=f"{name} servo's driving horn"), horns, area, place, turn, ways[0], order, (servo,), (servo,)),
+            Item(back, replace(motion.FREE_HORN, name=f"{name} servo's free horn"), horns, area, place, turn, ways[1], order, (servo,), (servo,)),
         ]
     return items
 
@@ -92,45 +99,91 @@ def antenna_servo(side: str) -> list[Item]:
     ]
 
 
-def head() -> list[Item]:
+def head(layout: str = "today") -> list[Item]:
     items = [
         Item("head_hood", ours("head_hood", "Head hood", "The white top and front of the head. It takes the knock when the robot falls and props itself up."), "head", "head", pull=UP, order=2),
-        Item("head_cowl", ours("head_cowl", "Back of the head", "Covers the back of the head and carries the antennas."), "head", "head", pull=BACK, order=3),
+        Item("head_cowl", ours("head_cowl", "Back of the head", "Covers the back of the head and carries the antennas."), "head", "head", pull=BACK, order=3, held_by=("left_antenna_hub", "right_antenna_hub")),
         Item("head_tray", ours("head_tray", "Head floor", "The black underside that the rest of the head sits on."), "head", "head", pull=DOWN, order=5),
-        Item("head_face", ours("head_face", "Face plate", "The flat face behind the eye rings, with holes for the eyes and the camera."), "head", "head", pull=FRONT, order=4),
+        Item("head_face", ours("head_face", "Face plate", "The flat face behind the eye rings, with holes for the eyes and the camera."), "head", "head", pull=(0.707, 0, 0.707), order=4),
         Item("sensor_window", ours("sensor_window", "Camera cover", "Frames the camera and the distance sensor between the eyes."), "head", "head", pull=FRONT, order=1),
         Item("lens_left", ours("lens_left", "Left eye ring", "The wide round rim of the robot's left eye."), "head", "head", pull=FRONT, order=1),
         Item("lens_right", ours("lens_right", "Right eye ring", "The square, longer rim of the robot's right eye."), "head", "head", pull=FRONT, order=1),
         Item("head_bearing_mount", ours("bearing_mount", "Head bearing holder", "Holds the bearing the back of the head tilts on."), "head", "head", pull=BACK, order=30),
         Item("head_bearing", replace(hardware.bearing(), name="Head bearing"), "head", "head", (-40.1, 0.1, 193.85), (0, -90, 0), BACK, 29, ("head_bearing_mount",), ("head_bearing_mount", "head_neck_link")),
         Item("head_servo_mount", stock("head_servo_mount", "head_roll_mount", "Head servo holder", "Fixes the head to the servo that tilts it.", 12.0), "head", "head", (-19, 0.1, 64.79), pull=UP, order=28, may_touch=("head_roll_servo",)),
-        Item("computer", box("computer", "Computer", "Runs the robot: balance, walking, camera, sound and Wi-Fi.", (66, 31, 10), 20, maker="Radxa Zero 3W", note="Only the room kept for a Radxa Zero 3W. The parts review suggests a Raspberry Pi 5, which is bigger."), "head", "head", (33, 48, 219), pull=UP, order=12, decided=False),
-        Item("regulator", power.regulator(), "head", "head", (56, 28, 197.5), pull=UP, order=13, decided=False),
-        Item("speaker", box("speaker", "Speaker", "The robot's voice and music.", (41, 21, 41), 27.3, "#2a2b2e", maker="Adafruit 3968"), "head", "head", (36, -71, 203), pull=UP, order=12, decided=False),
-        Item("speaker_amp", box("speaker_amp", "Speaker amplifier", "Makes the computer's sound strong enough for the speaker.", (18, 3, 19), 1.2, "#1d5fa8", maker="Adafruit 3006"), "head", "head", (43, -57, 199), pull=UP, order=13, decided=False),
-        Item("camera", box("camera", "Camera", "Lets the robot see and stream video.", (9, 25, 24), 4, "#1c3f7a", maker="Radxa Camera 8M 219", note="Only the room kept for a Radxa Camera 8M 219. The parts review suggests another camera."), "head", "head", (89.8, 10.4, 207.3), pull=BACK, order=14, decided=False),
-        Item("depth_sensor", head_parts.bumper_sensor(), "head", "head", (92.4, -12.6, 207.5), turn_for(LEFT, UP), BACK, 14, decided=False),
         Item("head_wiring", box("head_wiring", "Room for the head's wires", "Stands for the weight and room of the wires in the head until they are drawn one by one.", (40, 30, 20), 20, "#5b5e63", layer="wire", kind="wire", note="Not a part. A guess at how much room and weight the wires need."), "head", "head", (20, 45, 195), pull=UP, order=11, decided=False),
-        Item("spare_board", stand_ins.UNKNOWN_BOARD, "head", "head", (47.5, -33.9, 225.9), (0, 0, -90), UP, 13, decided=False),
     ]
     for side, s in (("left", 1), ("right", -1)):
         items += [
             Item(f"head_pad_{side}", ours(f"head_pad_{side}", f"{side.capitalize()} corner cap", "Black cap on the head's corner. It comes off to reach the eye's USB port."), "head", "head", pull=(0, s * 0.707, 0.707), order=1),
-            # The USB port points at the corner cap, up and out.
-            Item(f"{side}_eye", replace(head_parts.lcd_eye(), name=f"{side.capitalize()} eye screen"), "head", "head", (94, s * 51, 207.5), turn_for((0, -1, s), (0, -s, -1)), BACK, 14, decided=False),
-            Item(f"{side}_microphone", box("microphone", f"{side.capitalize()} microphone", "Hears you. Two of them can tell which side a sound comes from.", (15, 3, 15), 1, "#1d5fa8", maker="Adafruit 6049"), "head", "head", (78, s * 88, 195), pull=into(side), order=14, decided=False),
-            *antenna_servo(side),
             Item(f"{side}_antenna_hub", ours(f"antenna_{side}_base", f"{side.capitalize()} antenna hub", "Turns with the antenna servo and holds the antenna."), f"{side}_antenna", "antennas", pull=out(side), order=2),
             Item(f"{side}_antenna", ours(f"antenna_{side}_rod", f"{side.capitalize()} antenna", "Moves to show mood."), f"{side}_antenna", "antennas", pull=(-0.26, 0, 0.97), order=1, held_by=(f"{side}_antenna_hub",), may_touch=(f"{side}_antenna_hub",)),
         ]
+    return items + HEADS[layout]()
+
+
+def today() -> list[Item]:
+    """What is inside today's head. The computer, its sound and the camera are only boxes."""
+    items = [
+        Item("computer", box("computer", "Computer", "Runs the robot: balance, walking, camera, sound and Wi-Fi.", (66, 31, 10), 20, maker="Radxa Zero 3W", note="Only the room kept for a Radxa Zero 3W. The parts review suggests a Raspberry Pi 5, which is bigger."), "head", "head", (33, 48, 219), pull=UP, order=12, decided=False),
+        Item("regulator", power.regulator(), "head", "head", (56, 28, 197.5), pull=LEFT, order=13, decided=False),
+        Item("speaker", box("speaker", "Speaker", "The robot's voice and music.", (41, 21, 41), 27.3, "#2a2b2e", maker="Adafruit 3968"), "head", "head", (36, -71, 203), pull=UP, order=12, decided=False),
+        Item("speaker_amp", box("speaker_amp", "Speaker amplifier", "Makes the computer's sound strong enough for the speaker.", (18, 3, 19), 1.2, "#1d5fa8", maker="Adafruit 3006"), "head", "head", (43, -57, 199), pull=UP, order=13, decided=False),
+        Item("camera", box("camera", "Camera", "Lets the robot see and stream video.", (9, 25, 24), 4, "#1c3f7a", maker="Radxa Camera 8M 219", note="Only the room kept for a Radxa Camera 8M 219. The parts review suggests another camera."), "head", "head", (89.8, 10.4, 207.3), pull=FRONT, order=14, decided=False),
+        Item("depth_sensor", head_parts.bumper_sensor(), "head", "head", (92.4, -12.6, 207.5), turn_for(LEFT, UP), FRONT, 14, decided=False),
+        Item("spare_board", stand_ins.UNKNOWN_BOARD, "head", "head", (47.5, -33.9, 225.9), (0, 0, -90), UP, 10, decided=False),
+    ]
+    for side, s in (("left", 1), ("right", -1)):
+        items += [
+            # The USB port points at the corner cap, up and out.
+            Item(f"{side}_eye", replace(head_parts.lcd_eye(), name=f"{side.capitalize()} eye screen"), "head", "head", (94, s * 51, 207.5), turn_for((0, -1, s), (0, -s, -1)), FRONT, 14, decided=False),
+            Item(f"{side}_microphone", box("microphone", f"{side.capitalize()} microphone", "Hears you. Two of them can tell which side a sound comes from.", (15, 3, 15), 1, "#1d5fa8", maker="Adafruit 6049"), "head", "head", (78, s * 88, 195), pull=into(side), order=14, decided=False),
+            *antenna_servo(side),
+        ]
     return items
+
+
+def new_head() -> list[Item]:
+    """The parts we picked for the new head, where the fit study put them. They need a slightly bigger
+    shell, which isn't drawn yet: until then they stick out of today's."""
+
+    def put(id, part, at, x, y, pull, order, **more):
+        return Item(id, part, "head", "head", at, turn_for(x, y), pull, order, decided=False, **more)
+
+    slope = np.radians(15)  # the back of the head
+    items = [
+        put("computer", head_parts.raspberry_pi_5(), (37, -52, 205.5), BACK, DOWN, RIGHT, 12),
+        put("depth_camera", head_parts.depth_camera(), (88, 0, 220.5), LEFT, UP, FRONT, 14, may_touch=("heat_plate",)),
+        put("heat_plate", stand_ins.HEAT_PLATE, (84, 0, 220.5), FRONT, LEFT, FRONT, 15),
+        put("camera", head_parts.wide_camera(), (101.4, 0, 200), RIGHT, DOWN, FRONT, 13),
+        put("ears_board", head_parts.ears_board(), (46, 49.8, 207.5), BACK, UP, LEFT, 12),
+        put("microphone_ring", head_parts.microphone_ring(), (43.8, 0, 238.2), LEFT, FRONT, UP, 11),
+        put("speaker", head_parts.speaker(), (-79, 0, 215), LEFT, (-np.cos(slope), 0, -np.sin(slope)), (-0.259, 0, 0.966), 11),
+        put("bumper_sensor", head_parts.bumper_sensor(), (101.7, 26.5, 196.5), DOWN, LEFT, FRONT, 13),
+        put("headlamp", head_parts.headlamp(), (94.3, -25, 197), LEFT, UP, FRONT, 13),
+        put("regulator", power.regulator(), (-42.4, -55, 200), LEFT, UP, UP, 13),
+    ]
+    spin = np.radians(55)  # turns each eye's USB port up and outward, under the corner cap
+    for side, s in (("left", 1), ("right", -1)):
+        down = (0, -s * np.sin(spin), -np.cos(spin))
+        servo, horn, name = f"{side}_antenna_servo", f"{side}_antenna_horn", side.capitalize()
+        place, turn = (-74.5, s * 61.5, 194.6), turn_for(FRONT, (0, 0, -s))  # in line with the antenna's hub
+        items += [
+            put(f"{side}_eye", replace(head_parts.amoled_eye(), name=f"{name} eye screen"), (101.7, s * 58, 208.5), np.cross(down, FRONT), down, FRONT, 14),
+            Item(servo, replace(motion.XL330, name=f"{name} antenna servo"), "head", "antennas", place, turn, into(side), 20, may_touch=(horn,), decided=False),
+            Item(horn, replace(motion.XL330_HORN, name=f"{name} antenna servo's horn"), f"{side}_antenna", "antennas", place, turn, out(side), 19, (servo,), (servo,), decided=False),
+        ]
+    return items
+
+
+HEADS = {"today": today, "new": new_head}
 
 
 # ---------------------------------------------------------------- neck
 def neck() -> list[Item]:
     at = (-19, 0.1, 64.89)
     return [
-        Item("neck_yoke", ours("neck_yoke", "Neck cover", "Hides the neck's servo and closes the gap in the body at every angle."), "neck_lower", "neck", pull=UP, order=2),
+        Item("neck_yoke", ours("neck_yoke", "Neck cover", "Hides the neck's servo and closes the gap in the body at every angle."), "neck_lower", "neck", pull=DOWN, order=2),
         Item("neck_left_plate", stock("neck_left_plate", "neck_left_sheet", "Left neck plate", "One of two arms that carry the head from the body.", 6.0), "neck_lower", "neck", at, pull=LEFT, order=10),
         Item("neck_right_plate", stock("neck_right_plate", "neck_right_sheet", "Right neck plate", "One of two arms that carry the head from the body.", 5.6), "neck_lower", "neck", at, pull=RIGHT, order=10),
         Item("neck_head_link", stock("neck_head_link", "head_pitch_to_yaw", "Nod and turn link", "Joins the servo that nods the head to the one that turns it.", 12.5), "neck_upper", "neck", at, pull=UP, order=8),
@@ -149,24 +202,24 @@ def cradle_screws() -> list[Item]:
         screw, insert = f"cradle_screw_{i}", f"cradle_insert_{i}"
         items += [
             Item(screw, hardware.screw("M3", 16), "trunk", "body", (x, y, 55.79), pull=UP, order=10, may_touch=("trunk_top_back", insert)),
-            Item(insert, hardware.insert("M3"), "trunk", "body", (x, y, 47.75), pull=UP, order=18, held_by=("battery_cradle",), may_touch=("battery_cradle", "trunk_top_back", screw)),
+            Item(insert, hardware.insert("M3"), "trunk", "body", (x, y, 47.75), pull=DOWN, order=18, held_by=("battery_cradle",), may_touch=("battery_cradle", "trunk_top_back", screw)),
         ]
     bar = (-140.55, 37.3)  # beside the battery, where design.py puts the hole
     items += [
         Item("battery_bar_screw", hardware.screw("M3", 8), "trunk", "body", (*bar, 16.9), pull=UP, order=7, may_touch=("battery_bar", "battery_bar_insert")),
-        Item("battery_bar_insert", hardware.insert("M3"), "trunk", "body", (*bar, 14.45), pull=UP, order=18, held_by=("battery_cradle",), may_touch=("battery_cradle", "battery_bar_screw", "battery_bar")),
+        Item("battery_bar_insert", hardware.insert("M3"), "trunk", "body", (*bar, 14.45), pull=DOWN, order=18, held_by=("battery_cradle",), may_touch=("battery_cradle", "battery_bar_screw", "battery_bar")),
     ]
     return items
 
 
 def body() -> list[Item]:
     return [
-        Item("trunk_tail", ours("trunk_tail", "Tail cover", "The white back of the body. It slides back, then lifts off, with no wires on it."), "trunk", "body", pull=BACK, order=2),
+        Item("trunk_tail", ours("trunk_tail", "Tail cover", "The white back of the body. It slides back, then lifts off, with no wires on it."), "trunk", "body", pull=(-0.707, 0, 0.707), order=2),
         Item("battery_latch", ours("battery_latch", "Tail catch", "The black grip on the back that the tail is pulled off by."), "trunk", "body", pull=BACK, order=1, held_by=("trunk_tail",), may_touch=("trunk_tail",)),
         Item("trunk_front", ours("trunk_front", "Chest", "The white front of the body."), "trunk", "body", pull=FRONT, order=3),
         Item("neck_collar", ours("neck_collar", "Neck collar", "The black rim around the neck opening."), "trunk", "body", pull=UP, order=1),
         Item("trunk_mid", ours("trunk_mid", "Middle of the body", "The black band over the hips that the chest and tail lap over."), "trunk", "body", pull=UP, order=6),
-        Item("pan_front", ours("pan_front", "Front belly", "Closes the body from below and lets cooling air in at the front."), "trunk", "body", pull=DOWN, order=4),
+        Item("pan_front", ours("pan_front", "Front belly", "Closes the body from below and lets cooling air in at the front."), "trunk", "body", pull=(0.707, 0, -0.707), order=4),
         Item("pan_rear", ours("pan_rear", "Rear belly", "Closes the body below the battery."), "trunk", "body", pull=DOWN, order=4),
         Item("battery_bar", ours("battery_bar", "Battery bar", "Goes across behind the battery and keeps it in."), "trunk", "body", pull=LEFT, order=8, held_by=("battery_bar_screw",), may_touch=("battery_cradle",)),
         Item("battery", power.battery(), "trunk", "body", (-92, 0, 20.5), pull=BACK, order=9, held_by=("battery_bar",)),
@@ -180,10 +233,10 @@ def body() -> list[Item]:
         Item("servo_adapter", motion.SERVO_ADAPTER, "trunk", "body", (-84.55, 0, 58.79), pull=UP, order=12, decided=False),
         Item("motion_sensor", motion.IMU, "trunk", "body", (-87.1, 0, 44.79), (180, 0, 0), DOWN, 12, decided=False),
         Item("trunk_top_back", ours("trunk_top_back", "Rear deck", "The back half of the body's frame. The battery cradle hangs below it."), "trunk", "body", pull=BACK, order=20, may_touch=("trunk_top_front", "battery_cradle")),
-        Item("trunk_top_front", ours("trunk_top_front", "Front deck", "The front half of the body's frame. It holds the neck servo and both hip turn servos."), "trunk", "body", pull=UP, order=21, may_touch=("trunk_top_back", "trunk_bottom")),
-        Item("trunk_bottom", ours("trunk_bottom", "Hip carrier", "The bottom of the body's frame. It holds the two bearings the legs hang from."), "trunk", "body", pull=DOWN, order=22, may_touch=("trunk_top_front", "left_hip_bearing", "right_hip_bearing")),
-        Item("left_hip_bearing", replace(hardware.bearing(), name="Left hip bearing"), "trunk", "body", (-19, 35, -20.39), pull=DOWN, order=19, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "left_hip_lower")),
-        Item("right_hip_bearing", replace(hardware.bearing(), name="Right hip bearing"), "trunk", "body", (-19, -35, -20.39), pull=DOWN, order=19, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "right_hip_lower")),
+        Item("trunk_top_front", ours("trunk_top_front", "Front deck", "The front half of the body's frame. It holds the neck servo and both hip turn servos."), "trunk", "body", pull=(-0.707, 0, 0.707), order=21, may_touch=("trunk_top_back", "trunk_bottom")),
+        Item("trunk_bottom", ours("trunk_bottom", "Hip carrier", "The bottom of the body's frame. It holds the two bearings the legs hang from."), "trunk", "body", pull=(0.707, 0, -0.707), order=22, may_touch=("trunk_top_front", "left_hip_bearing", "right_hip_bearing")),
+        Item("left_hip_bearing", replace(hardware.bearing(), name="Left hip bearing"), "trunk", "body", (-19, 35, -20.39), pull=DOWN, order=23, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "left_hip_lower")),
+        Item("right_hip_bearing", replace(hardware.bearing(), name="Right hip bearing"), "trunk", "body", (-19, -35, -20.39), pull=DOWN, order=23, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "right_hip_lower")),
     ]
 
 
@@ -202,9 +255,9 @@ def leg(side: str) -> list[Item]:
         return Item(p(id), ours(p(id), f"{Side} {name.lower()}", purpose), p(body), area, pull=pull, order=order, **more)
 
     def frame(id, file, body, name, purpose, weight, at, pull, order, **more):
-        touch = tuple(p(other) for other in more.pop("touch", ()))
+        touch, on_leg = tuple(p(other) for other in more.pop("touch", ())), "body" if body == "hip" else area  # the hip blocks stay on the body when the leg comes off
         look = {k: more.pop(k) for k in ("material", "finish") if k in more}
-        return Item(p(id), stock(f"stock_{file}", file, f"{Side} {name.lower()}", purpose, weight, **look), p(body), area, at, pull=pull, order=order, may_touch=touch, **more)
+        return Item(p(id), stock(f"stock_{file}", file, f"{Side} {name.lower()}", purpose, weight, **look), p(body), on_leg, at, pull=pull, order=order, may_touch=touch, **more)
 
     return [
         shell("hip_cap", "thigh", "Hip cap", "Covers the hip servo's horn.", away, 1),
@@ -212,18 +265,18 @@ def leg(side: str) -> list[Item]:
         shell("knee_cap", "thigh", "Knee cap", "Covers the knee servo's horn.", away, 1),
         shell("thigh_shell", "thigh", "Thigh cover", "The white armor of the upper leg.", away, 3, may_touch=(p("hip_ring"), p("hip_cap"), p("knee_cap"))),
         shell("shin_guard", "shin", "Shin guard", "The white armor of the lower leg.", away, 3),
-        shell("hip_collar", "bracket", "Hip collar", "Covers the inside of the hip.", inward, 6),
-        shell("foot_shell", "foot", "Foot cover", "The white top of the foot.", UP, 4),
+        shell("hip_collar", "bracket", "Hip collar", "Covers the inside of the hip.", away, 47),
+        shell("foot_shell", "foot", "Foot cover", "The white top of the foot.", BACK, 4),
         shell("toe_cap", "foot", "Toe cap", "The soft black tip of the foot.", FRONT, 3),
         shell("shin_plate", "shin", "Outer shin plate", "Joins the knee to the ankle servo on the outside.", away, 10),
         frame("shin_inner_plate", inner if s > 0 else "left_knee_to_ankle_left_sheet", "shin", "Inner shin plate", "Joins the knee to the ankle servo on the inside.", grams[inner], (-19, -0.1 if s > 0 else -181.3, 64.93), inward, 10),
-        frame("shin_spacer", "leg_spacer", "shin", "Shin spacer", "Keeps the two shin plates apart.", 5.3, (-19, low - 0.2, 64.93), FRONT, 12),
+        frame("shin_spacer", "leg_spacer", "shin", "Shin spacer", "Keeps the two shin plates apart.", 5.3, (-19, low - 0.2, 64.93), away, 12),
         frame("thigh_outer_plate", outer, "thigh", "Outer thigh plate", "Joins the hip to the knee servo on the outside.", grams[outer], (-19, low, 143.58), away, 10),
-        frame("thigh_inner_plate", inner, "thigh", "Inner thigh plate", "Joins the hip to the knee servo on the inside.", grams[inner], (-19, low, 143.58), inward, 10),
-        frame("thigh_spacer", "leg_spacer", "thigh", "Thigh spacer", "Keeps the two thigh plates apart.", 5.3, (-19, low - 0.1, 143.58), FRONT, 12),
-        frame("hip_bracket", f"{side}_roll_to_pitch", "bracket", "Hip bracket", "Joins the servo that leans the leg to the one that swings it.", 21.8, (-19, 0, 64.93), inward, 20),
-        frame("hip_upper", "roll_motor_top", "hip", "Upper hip block", "Hangs the leg from the servo that turns it.", 7.3, (-19, shift, 64.99), UP, 24),
-        frame("hip_lower", "roll_motor_bottom", "hip", "Lower hip block", "Holds the leg in the hip bearing.", 7.3, (-19, shift, 64.99), DOWN, 24, touch=("hip_bearing",)),
+        frame("thigh_inner_plate", inner, "thigh", "Inner thigh plate", "Joins the hip to the knee servo on the inside.", grams[inner], (-19, low, 143.58), inward, 43, held_by=(p("hip_pitch_free_horn"),)),
+        frame("thigh_spacer", "leg_spacer", "thigh", "Thigh spacer", "Keeps the two thigh plates apart.", 5.3, (-19, low - 0.1, 143.58), away, 12),
+        frame("hip_bracket", f"{side}_roll_to_pitch", "bracket", "Hip bracket", "Joins the servo that leans the leg to the one that swings it.", 21.8, (-19, 0, 64.93), inward, 41),
+        frame("hip_upper", "roll_motor_top", "hip", "Upper hip block", "Hangs the leg from the servo that turns it.", 7.3, (-19, shift, 64.99), DOWN, 45),
+        frame("hip_lower", "roll_motor_bottom", "hip", "Lower hip block", "Holds the leg in the hip bearing.", 7.3, (-19, shift, 64.99), BACK, 24, touch=("hip_bearing",)),
         frame("foot_plate", "foot_bottom_pla", "foot", "Foot plate", "The stiff base of the foot.", 10.2, (-18.5, -0.6 if s > 0 else -181.8, 65.43), DOWN, 9, touch=("sole",)),
         frame("sole", "foot_bottom_tpu", "foot", "Sole", "Soft grip against the floor.", 14.2, (-18.5, -0.6 if s > 0 else -181.8, 65.43), DOWN, 8, touch=("foot_plate",), material="TPU", finish="rubber"),
     ]  # fmt: skip
@@ -285,19 +338,18 @@ def wires(items: list[Item]) -> list[Wire]:
 STEPS = [
     Step("Press in the brass inserts", "Push each insert into its hole with a soldering iron until it is level with the plastic. Let it cool before you touch it.", ("*_insert_*", "*_insert"), "Soldering iron", "body"),
     Step("Give every servo its number", "Plug the servos into the computer one at a time and give each one its own number. It is hard to do once they are built in. Set each to the middle of its range before its horn goes on.", (), "Computer and servo board"),
-    Step("Bearings and hip carrier", "Press two bearings into the hip carrier. They should go in by thumb and stay in. Then screw the carrier under the front deck from above: the neck servo covers these screws later.", ("trunk_bottom", "*_hip_bearing", "trunk_top_front", "carrier_screw_*"), "2.5 mm hex key", "body"),
-    Step("Rear deck", "Screw the rear deck onto the front deck, two screws from each side.", ("trunk_top_back", "deck_screw_*"), "2.5 mm hex key", "body"),
-    Step("Neck servo", "It goes into the front deck from above. Its screws go in through the two empty bays beside it, so do this before the hip servos.", ("neck_pitch_servo", "neck_pitch_servo_screw_*"), "Small Phillips screwdriver", "body"),
+    Step("Deck", "Screw the rear deck onto the front deck, two screws from each side.", ("trunk_top_front", "trunk_top_back", "deck_screw_*"), "2.5 mm hex key", "body"),
+    Step("Neck servo", "It goes into the front deck from above. Its screws go in through the two empty bays beside it, so do this before the hip servos. Then put on its horns.", ("neck_pitch_servo", "neck_pitch_horn", "neck_pitch_free_horn", "neck_pitch_*center_screw", "neck_pitch_servo_screw_*"), "Small Phillips screwdriver", "body"),
     Step("Hip turn servos", "Put on their horns first, then slide them in from the front. Plug in their cables now, while you can still reach the sockets.", ("*_hip_yaw_servo", "*_hip_yaw_horn", "*_hip_yaw_free_horn", "*_hip_yaw_*center_screw", "*_hip_yaw_servo_screw_*"), "Small Phillips screwdriver", "body"),
     Step("Upper hip blocks", "Screw them to the horns of the hip turn servos, from below.", ("*_hip_upper", "*_hip_yaw_horn_screw_*"), "2.5 mm hex key", "body"),
-    Step("Hip side servos", "Set the lower hip blocks into the bearings, then slide in the servos and screw them to both blocks.", ("*_hip_lower", "*_hip_roll_servo", "*_hip_roll_servo_cable", "*_hip_roll_servo_screw_*", "*_hip_roll_horn", "*_hip_roll_free_horn", "*_hip_roll_*center_screw"), "Small Phillips screwdriver", "body"),
+    Step("Hip side servos", "Slide each servo up into its upper hip block and screw it in, then screw the lower hip block to it.", ("*_hip_lower", "*_hip_roll_servo", "*_hip_roll_servo_cable", "*_hip_roll_servo_screw_*", "*_hip_roll_horn", "*_hip_roll_free_horn", "*_hip_roll_*center_screw"), "Small Phillips screwdriver", "body"),
+    Step("Hip carrier", "Press the two bearings into it. They should go in by thumb and stay in. Bring it up from below, so the lower hip blocks go into the bearings, and screw it to the front deck. In this frame the neck servo covers its two screws, and the hip servos cover the neck servo's: the new frame has to fix that.", ("trunk_bottom", "*_hip_bearing", "carrier_screw_*"), "2.5 mm hex key", "body"),
     *(
         step
         for side in ("left", "right")
         for step in (
-            Step(f"{side.capitalize()} hip bracket", "Put the hip swing servo into its bracket, plug in its cable and put on both horns.", (f"{side}_hip_bracket", f"{side}_hip_pitch_servo", f"{side}_hip_pitch_servo_screw_*", f"{side}_hip_pitch_horn", f"{side}_hip_pitch_free_horn", f"{side}_hip_pitch_*center_screw"), "Small Phillips screwdriver", f"{side} leg"),
-            Step(f"{side.capitalize()} upper leg", "Screw the two thigh plates to the horns and to the spacer between them. Swing the leg to reach each screw.", (f"{side}_thigh_*plate", f"{side}_thigh_spacer", f"{side}_thigh_spacer_screw_*", f"{side}_hip_pitch_*horn_screw_*"), "2.5 mm hex key", f"{side} leg"),
-            Step(f"{side.capitalize()} knee servo", "Slide it between the thigh plates, plug it in and put on both horns.", (f"{side}_knee_servo*", f"{side}_knee_horn", f"{side}_knee_free_horn", f"{side}_knee_*center_screw"), "Small Phillips screwdriver", f"{side} leg"),
+            Step(f"{side.capitalize()} hip swing servo", "Put both horns on the servo and screw the inner thigh plate to its free horn. Plug in its cable. Then slide it into the hip bracket from the back and screw it in. The screws of the inner plate can't be reached later.", (f"{side}_hip_bracket", f"{side}_hip_collar", f"{side}_hip_pitch_servo", f"{side}_hip_pitch_servo_screw_*", f"{side}_hip_pitch_horn", f"{side}_hip_pitch_free_horn*", f"{side}_hip_pitch_*center_screw", f"{side}_thigh_inner_plate"), "Small Phillips screwdriver, 2.5 mm hex key", f"{side} leg"),
+            Step(f"{side.capitalize()} upper leg", "Screw the knee servo and the spacer to the inner thigh plate, then close it with the outer plate, which also goes onto the hip swing servo's horn.", (f"{side}_thigh_outer_plate", f"{side}_thigh_spacer", f"{side}_thigh_spacer_screw_*", f"{side}_hip_pitch_horn_screw_*", f"{side}_knee_servo*", f"{side}_knee_horn", f"{side}_knee_free_horn", f"{side}_knee_*center_screw"), "2.5 mm hex key", f"{side} leg"),
             Step(f"{side.capitalize()} lower leg", "Screw the two shin plates to the knee's horns and to the spacer, then the ankle servo between them.", (f"{side}_shin_plate", f"{side}_shin_inner_plate", f"{side}_shin_spacer", f"{side}_shin_spacer_screw_*", f"{side}_knee_*horn_screw_*", f"{side}_ankle_*"), "2.5 mm hex key", f"{side} leg"),
             Step(f"{side.capitalize()} foot", "Join the sole, the foot plate and the toe cap to the foot cover, then the foot to the ankle's horns. The foot cover has no screw holes for the horns yet: they still have to be designed.", (f"{side}_sole", f"{side}_foot_plate", f"{side}_toe_cap", f"{side}_foot_shell"), "", f"{side} leg"),
         )
@@ -306,15 +358,15 @@ STEPS = [
     Step("Head turn servo", "Screw it into the other half of the same link, plug in its cable and put on both horns.", ("head_yaw_servo", "head_yaw_servo_screw_*", "head_yaw_horn", "head_yaw_free_horn", "head_yaw_*center_screw", "head_roll_servo_cable"), "Small Phillips screwdriver", "head"),
     Step("Nod and turn link", "Screw it to the two horns of the head turn servo.", ("neck_head_link", "head_yaw_*horn_screw_*"), "2.5 mm hex key", "head"),
     Step("Head nod servo and neck plates", "Put both horns on the nod servo, screw them into the link, then screw the two neck plates to the servo.", ("head_pitch_servo", "head_pitch_servo_screw_*", "head_pitch_*horn*", "head_yaw_servo_cable", "neck_left_plate", "neck_right_plate"), "2.5 mm hex key", "head"),
-    Step("Neck onto the body", "Put the horns on the neck servo and screw the neck plates to them.", ("neck_pitch_*horn*", "head_pitch_servo_cable"), "2.5 mm hex key"),
-    Step("Legs onto the hips", "Screw the hip brackets to the horns of the hip side servos, front and back. The hip collars cover them.", ("*_hip_roll_*horn_screw_*", "*_hip_collar", "*_hip_pitch_servo_cable"), "2.5 mm hex key"),
+    Step("Neck cover", "Push it up over the neck from below. Later the body is in its way.", ("neck_yoke",), "", "head"),
+    Step("Neck onto the body", "Screw the neck plates to the horns of the neck servo.", ("neck_pitch_*horn*", "head_pitch_servo_cable"), "2.5 mm hex key"),
+    Step("Legs onto the hips", "Screw the hip brackets to the horns of the hip side servos, front and back.", ("*_hip_roll_*horn_screw_*", "*_hip_pitch_servo_cable"), "2.5 mm hex key"),
     Step("Servo board and motion sensor", "The servo board goes on top of the rear deck and the motion sensor under it. The sensor must not wobble, or the robot has a wrong idea of which way is up.", ("servo_adapter", "motion_sensor", "*_hip_yaw_servo_cable"), "Small Phillips screwdriver"),
     Step("Charging jack and power switch", "Solder the jack's wires first. Push it through the cradle's back plate from the inside and tighten its nut outside. Slide the switch board into its groove.", ("battery_cradle", "charging_jack", "jack_washer", "jack_nut", "power_switch"), "Soldering iron, small wrench", "cradle"),
     Step("Battery cradle", "Hang it under the rear deck with four long screws from above.", ("cradle_screw_*", "body_wiring"), "2.5 mm hex key"),
-    Step("Neck cover", "It goes over the neck from above, before the head is closed.", ("neck_yoke",)),
     Step("Head floor", "It carries everything else in the head. How it is fastened isn't designed yet.", ("head_tray",)),
-    Step("Head electronics", "Computer, regulator, speaker, microphones and antenna servos. Their places are only ideas so far.", ("computer", "regulator", "speaker", "speaker_amp", "*_microphone", "head_wiring", "spare_board", "*_antenna_servo", "*_antenna_arm")),
-    Step("Face", "Put the eyes, the camera and the distance sensor into the face plate, then the rings and the camera cover in front.", ("head_face", "*_eye", "camera", "depth_sensor", "lens_*", "sensor_window")),
+    Step("Head electronics", "Computer, regulator, sound and antenna servos. Their places are only ideas so far.", ("computer", "regulator", "speaker", "speaker_amp", "*_microphone", "head_wiring", "spare_board", "ears_board", "microphone_ring", "*_antenna_servo", "*_antenna_arm", "*_antenna_horn")),
+    Step("Face", "Put the eyes, the camera and the distance sensors into the face plate, then the rings and the camera cover in front.", ("head_face", "*_eye", "camera", "depth_sensor", "depth_camera", "heat_plate", "bumper_sensor", "headlamp", "lens_*", "sensor_window")),
     Step("Close the head", "First the back, then the hood. The black corner caps cover the eyes' USB ports.", ("head_cowl", "head_hood", "head_pad_*")),
     Step("Antennas", "Push the rods into the hubs and the hubs onto the antenna servos.", ("*_antenna_hub", "*_antenna")),
     Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the switch is off before you plug it in.", ("battery", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
@@ -332,6 +384,22 @@ def steps(ids: list[str]) -> list[Step]:
         filled.append(replace(step, adds=adds))
     assert not left, f"No step adds {', '.join(left)}"
     return filled
+
+
+def last_in_first_out(items: list[Item], plan: list[Step]) -> list[Item]:
+    """Sets each item's order: the robot comes apart in the opposite order of the steps. The orders
+    written with the items only count within one step."""
+    step = {id: i for i, one in enumerate(plan) for id in one.adds}
+    known = {item.id: item for item in items}
+
+    def when(item: Item) -> tuple[int, float]:
+        if item.part.id.startswith("insert_"):  # an insert stays in the part it was pressed into
+            early, order = when(known[item.held_by[0]])
+            return early, order + 0.5
+        return -step[item.id], item.order
+
+    ranks = sorted({when(item) for item in items})
+    return [replace(item, order=ranks.index(when(item)) + 1) for item in items]
 
 
 # What only a real part can tell. Where such a part overlaps something by no more than `slack`, the
@@ -389,7 +457,9 @@ def meet(items: list[Item]) -> list[Item]:
     return [replace(i, may_touch=tuple(dict.fromkeys(i.may_touch + tuple(partners.pop(i.id, ()))))) for i in items]
 
 
-def robot() -> Robot:
-    items = with_screws([*body(), *neck(), *head(), *leg("left"), *leg("right"), *servos()])
+def robot(head_layout: str = "today") -> Robot:
+    """The whole robot, with today's head or the new one (see HEADS)."""
+    items = with_screws([*body(), *neck(), *head(head_layout), *leg("left"), *leg("right"), *servos()])
     cables = wires(items)
-    return Robot(meet(items), cables, steps([thing.id for thing in (*items, *cables)]), QUESTIONS)
+    plan = steps([thing.id for thing in (*items, *cables)])
+    return Robot(last_in_first_out(meet(items), plan), cables, plan, QUESTIONS)
