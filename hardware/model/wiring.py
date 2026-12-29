@@ -15,6 +15,8 @@ getting up, 80 percent always. At full force a get-up pulls about 22 A and could
 
 Lever connectors are for the first build. POWER_BOARD is the room for one small board that would replace them.
 Places are in robot coordinates at rest. Only ideas so far: nothing here has a mount yet.
+The ways of the wires were found with the robot standing still. The six that cross joints, to the ankles and up the
+neck, kink when it moves: they still need a loop of slack at each joint, and the foot covers an opening.
 """
 
 from itertools import product
@@ -77,7 +79,7 @@ def fit_into(others: list[Item]) -> list[Item]:
 
 # ---------------------------------------------------------------- wires
 OWN = "The battery's own wire. About 80 mm and 22 AWG in our notes: measure it."
-FUSE_OWN = "The fuse holder's own wire, 94 mm. It is black: mark it red."
+FUSE_OWN = "The fuse holder's own wire, 94 mm give or take 5. It is black: mark it red."
 LINK = "Joins two connectors into one bigger one."
 HALF = "Half of a servo cable, cut. Its thickness isn't published: 22 AWG or thinner."
 DATA = "Half of a servo cable. It runs beside its own ground, and its resistor sits right at the connector."
@@ -100,7 +102,7 @@ def wires() -> list[Wire]:
         wire("battery_plus", "Battery to its plug, plus", "battery.plus", "battery_plug_female.plus", plus, OWN, "22 AWG", 80),
         wire("battery_minus", "Battery to its plug, minus", "battery.minus", "battery_plug_female.minus", minus, OWN, "22 AWG", 80),
         wire("plug_to_fuse", "Plug to fuse", "battery_plug_male.plus", "fuse_holder.in", plus, FUSE_OWN + " The fuse comes first, so everything after the plug is protected.", long=94),
-        wire("fuse_to_switch", "Fuse to switch", "fuse_holder.out", "power_switch.in", plus, FUSE_OWN, long=94),
+        wire("fuse_to_switch", "Fuse to switch", "fuse_holder.out", "power_switch.in", plus, FUSE_OWN + " This way takes 92 of it: a short one needs a piece added.", long=94),
         wire("jack_plus", "Charging jack, plus", "charging_jack.plus", "power_switch.in", plus,
              "Soldered to the fuse's wire just before the switch, under heat-shrink: the hole takes only one wire this thick. Charging works with the switch off, and goes through the fuse."),
         wire("jack_minus", "Charging jack, minus", "charging_jack.minus", "power_switch.ground_in", minus, "Meets the other minus wires on the switch, which saves a place in the connectors."),
