@@ -12,7 +12,7 @@ SIZES = {
     "depth_camera": (head.depth_camera, (-47.5, 47.5), (-16, 16), (-3, 7.2)),
     "ears_board": (head.ears_board, (-35.25, 35.25), (-28.1, 26.1), (-1.51, 8.7)),
     "microphone_ring": (head.microphone_ring, (-36.25, 36.25), (-36.25, 36.25), (-1.51, 2.05)),
-    "speaker": (head.speaker, (-32.15, 32.15), (-22.5, 22.5), (-22, 0)),
+    "speaker": (head.speaker, (-41.75, 41.75), (-16.5, 16.5), (-17.8, 0)),
     "amoled_eye": (head.amoled_eye, (-18.25, 18.28), (-18.72, 18.97), (-11.3, 0.02)),
     "lcd_eye": (head.lcd_eye, (-19.26, 19.26), (-21.6, 19.26), (-8.05, 0.02)),
     "bumper_sensor": (head.bumper_sensor, (-6.35, 6.35), (-11.45, 11.45), (-1.02, 1.82)),

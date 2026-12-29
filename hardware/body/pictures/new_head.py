@@ -6,7 +6,7 @@
 
     uv run new_head.py                      # the whole robot, the head and its details, and one sheet
     uv run new_head.py --shots head corner  # only these
-    uv run new_head.py --head today         # today's head, from the same angles; or new_head_no_bumper
+    uv run new_head.py --head today         # today's head, from the same angles
     uv run new_head.py --samples 40         # quicker and grainier
 """
 
@@ -24,7 +24,7 @@ from mathutils import Matrix
 from scene import FINISHES, OUT, Robot, add, backdrop, camera, lights, linear, look_from, material, render, sim, start
 
 BUILT = OUT.parents[1] / "design" / "_out"
-HEADS = {"today": "Today's head", "new_head": "New head", "new_head_no_bumper": "New head without the small sensor"}
+HEADS = {"today": "Today's head", "new_head": "New head"}
 FINISHES.update(board=(0.55, 0, 0.4), satin=(0.3, 0, 0.45), glow=(0.3, 0, 0.4))
 
 STAND = {"neck_pitch": 0.05, "head_pitch": -0.1}
@@ -36,6 +36,7 @@ SHOTS = {
     "head": (Shot(30, 10, (0.045, 0, 0.375), 0.85, 92, (1400, 1000), blur=11), STAND),
     "head-front": (Shot(0, 3, (0.045, 0, 0.375), 0.85, 92, (1400, 1000), blur=11), STAND),
     "head-back": (Shot(215, 24, (-0.0, 0, 0.375), 0.85, 88, (1400, 1000), blur=11), STAND),
+    "head-side": (Shot(90, 3, (0.0, 0, 0.385), 0.85, 88, (1400, 800), blur=11), {}),
     "corner": (Shot(30, 10, (0.075, 0.062, 0.388), 0.85, 205, (1400, 1180), blur=16), STAND),
     "corner-straight": (Shot(90, 45, (0.045, 0.086, 0.395), 0.85, 190, (1400, 1000), blur=16), {}),
 }

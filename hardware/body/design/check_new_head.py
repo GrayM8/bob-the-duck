@@ -7,8 +7,7 @@
 # ///
 """Does the new head fit? Checks what new_head.py built, with the real shapes of every part.
 
-    uv run check_new_head.py                 the head as it is
-    uv run check_new_head.py --no-bumper     the version without the small bumper sensor
+    uv run check_new_head.py
 
 Parts that overlap or are too close, the gaps round everything bought, the neck and the body through every
 head pose, what each lens and the lamp have in their way, whether every panel stays flat on its own face, and
@@ -47,10 +46,11 @@ def allowed(neck, nod, tilt):
 
 # Parts that are meant to touch: screwed, pressed or lying on each other.
 JOINED = {
-    "face_carrier": "head_face head_tray left_eye right_eye camera bumper_sensor depth_camera headlamp depth_foam bumper_foam camera_ring",
+    "face_carrier": "head_face head_tray left_eye right_eye camera depth_camera headlamp depth_foam camera_ring",
     "head_face": "head_tray head_hood camera_ring",
     "head_hood": "head_cowl head_tray head_deck head_pad_left head_pad_right",
-    "head_cowl": "head_tray antenna_left_base antenna_right_base left_antenna_servo right_antenna_servo speaker bearing_mount",
+    "head_cowl": "head_tray antenna_left_base antenna_right_base left_antenna_servo right_antenna_servo speaker speaker_clamp speaker_foam bearing_mount",
+    "speaker": "speaker_clamp speaker_foam",
     "head_tray": "computer ears_board",
     "head_deck": "computer ears_board microphone_ring head_servo_mount",
     "antenna_left_base": "antenna_left_rod left_antenna_horn",
@@ -59,7 +59,6 @@ JOINED = {
     "right_antenna_horn": "right_antenna_servo",
     "bearing_mount": "head_bearing",
     "depth_foam": "depth_camera",
-    "bumper_foam": "bumper_sensor",
     "heat_plate": "depth_camera headlamp",
 }
 

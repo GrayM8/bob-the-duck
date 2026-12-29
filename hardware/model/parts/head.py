@@ -420,19 +420,19 @@ def microphone_ring():
 
 
 def _speaker_bodies():
-    case = extrude(RectangleRounded(50, 45, 1.5), -22) - post(0, 0, -6, 1, 36)
-    ears = [box(*sorted((s * 24, s * 28.4)), -3.75, 3.75, -13, -9.5) + post(s * 28.4, 0, -13, -9.5, 7.5) - post(s * 28.4, 0, -14, -9, 3.4) for s in (-1, 1)]
-    return [
-        Body("case", case.fuse(*ears), BLACK),
-        Body("rubber edge", post(0, 0, -6, -1.0, 36) - post(0, 0, -7, 0, 25), "#111214", "rubber"),
-        Body("cone", post(0, 0, -6, -2.5, 25), "#2a2c30"),
-        Body("middle", post(0, 0, -2.5, -1.2, 15), "#0c0d0f", "glass"),
-    ]
+    case = extrude(RectangleRounded(60, 33, 1.5), -17.8)
+    ears = []
+    for s in (1, -1):
+        ears.append(box(*sorted((s * 29, s * 41.75)), -2.65, 11.35, -8.9, -6.8) - post(s * 36, 4.35, -10, -6, 6.8))
+        side = make_face(Polyline((s * 29, 0, -8.9), (s * 38.2, 0, -8.9), (s * 38.2, 0, -10.3), (s * 30, 0, -13.8), (s * 29, 0, -13.8), close=True))
+        ears += [Pos(0, y, 0) * extrude(side, 0.65, both=True) for y in (-2, 10.7)]
+    cone = extrude(RectangleRounded(37, 24.6, 12.2), 0.1)
+    return [Body("case", case.fuse(*ears), BLACK), Body("cone under the cloth", Pos(0, 0, -0.1) * cone, "#2a2c30")]
 
 
 @cache
 def speaker():
-    """Seeed's closed 4 ohm, 5 W speaker. Origin in the middle of its front."""
+    """Same Sky's closed 4 ohm, 2 W speaker. Origin in the middle of its cloth front; its two ears sit 4.35 mm off its middle."""
     return Part(
         id="speaker",
         name="Speaker",
@@ -441,19 +441,20 @@ def speaker():
         purpose="The robot's voice, music and sounds.",
         bodies=_speaker_bodies,
         shape=Shape(
-            "estimated",
-            "https://core-electronics.com.au/seeed-mono-enclosed-speaker-4ohm-5w.html",
-            1.5,
-            "Only 50 x 45 x 22 mm is published, by a shop. The two ears (64.5 mm over all, holes 56.8 mm apart) are read off the maker's photo with a ruler in it. "
-            "How far back the ears sit and the weight are guessed.",
+            "maker drawing",
+            "https://www.sameskydevices.com/product/resource/ces-603318-24pm.pdf",
+            0.5,
+            "How thick the ears and their ribs are is measured off the drawing. The two rubber rings in the ears are left out: take them out, the head holds the case itself. "
+            "Its wire is 65 mm long with a JST GH plug, so it needs a longer one with a PH plug for the hearing board. It gets quiet below about 500 Hz. "
+            "The hearing board's echo canceling was tuned for the Seeed 114993346 (50 x 45 x 22 mm, 5 W, $2.00): buy one too, and compare the two.",
         ),
-        grams=45,  # guess: a bare driver of this size weighs 27 g
-        maker="Seeed 114993346",
-        price=2.00,
-        link="https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/114993346/24814470",
-        ports=(Port("wire", (25, -8, -16), (1, 0, 0), "PH2.0 2-pin on its own wire"),),
-        holes=tuple(Hole((x, 0, -9.5), (0, 0, 1), 3.4, "M3 clearance") for x in (-28.4, 28.4)),
-        rooms=lambda: [Room("sound goes out", post(0, 0, 0, 5, 36))],
+        grams=27,
+        maker="Same Sky CES-603318-24PM",
+        price=7.42,
+        link="https://www.digikey.com/en/products/detail/same-sky-formerly-cui-devices/CES-603318-24PM/10821311",
+        ports=(Port("wire", (0, 0, -17.8), (0, 0, -1), "JST GH 2-pin on its own 65 mm wire"),),
+        holes=tuple(Hole((x, 4.35, -6.8), (0, 0, 1), 6.8, "through the ear") for x in (-36, 36)),
+        rooms=lambda: [Room("sound goes out", extrude(RectangleRounded(37, 24.6, 12.2), 5))],
     )
 
 

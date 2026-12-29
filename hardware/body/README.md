@@ -5,7 +5,7 @@
 - `body.toml`: which part goes where, its color and its estimated weight. The simulator reads this.
 - `design/`: the design itself, as code. `uv run design.py` rebuilds and checks the parts, then `uv run export.py` updates everything above.
 - `design/walls.py`: how thick the walls of each printed part are, thinnest first
-- `design/new_head.py`: the next head, with the calm face, for the better electronics. `uv run new_head.py` draws it, `uv run check_new_head.py` checks it (clashes, poses, views, taking it apart, walls, printing) and `uv run test_new_head.py` tests its outside. `design.py` keeps today's head until the new one is approved. `SMALL_SENSOR` in the file switches the small bumper sensor off; the face then has only the headlamp and the camera below the depth camera.
+- `design/new_head.py`: the next head, with the calm face, for the better electronics. `uv run new_head.py` draws it, `uv run check_new_head.py` checks it (clashes, poses, views, taking it apart, walls, printing) and `uv run test_new_head.py` tests its outside.
 - `design/test_new_shell.py`: tests of the next body and thigh covers (`uv run design.py --new`): the hip ring and the screws stay on their flat face, and no line or panel runs over an edge. `uv run test_new_shell.py`
 - `pictures/`: studio photos (`uv run photo.py`) and films of it walking, getting up or racing other walks (`uv run film.py walk`), made with Blender from the [3D model](../model/). uv installs Blender's Python package by itself, about 400 MB. It needs an NVIDIA, AMD, Intel or Apple graphics card to be quick: on an RTX 4070 SUPER, a film takes a few minutes.
 
@@ -18,6 +18,27 @@
 - The charging jack (Same Sky PJ-005A) goes through the back plate from the inside, with its washer and nut on the outside. The switch board slides into the grooves at the top, and the tail keeps it there.
 
 Print the cradle standing on its back plate, without supports.
+
+## The new head in numbers
+
+227 mm long, 196 wide and 70 tall without the antennas: x from -103.8 to 123 and z from 170 to 240, in mm from the base point with the robot standing straight-legged. About 703 g with everything on the head's joint, and its middle is at (29, -4, 207):
+
+| | g |
+|---|---|
+| printed parts, in ASA | 287 |
+| electronics, with the antenna servos and a 1 mm heat plate | 265 |
+| tilt servo, its holder and the bearing | 86 |
+| screws and nuts | 33 |
+| threaded inserts and wires, estimated | 32 |
+
+Boxes that match its outside, in the form `training/learn/getup.py` uses: middle, full size, degrees tipped forward. They are 1 mm off on average, and at most 5 mm too far out and 7 mm too far in.
+
+```python
+([90, 0, 208], [53, 159, 58], 11.9),
+([-86, 0, 195], [1, 135, 35], -8.7),
+([87, 0, 202], [44, 191, 31], -0.2),
+([-56, 0, 218], [103, 105, 4], -23.9),
+```
 
 ## How far the new head may move
 
