@@ -3,13 +3,14 @@
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
+import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("_out/", import.meta.url));
+const page = fileURLToPath(new URL("_out/", import.meta.url));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".glb": "model/gltf-binary" };
 
-export const serve = (port) => new Promise((ready) => {
+export const serve = (port, folder = page) => new Promise((ready) => {
+  const root = resolve(folder) + sep;
   const server = createServer(async (request, answer) => {
     const path = normalize(decodeURIComponent(new URL(request.url, "http://here").pathname)).replace(/[\\/]$/, "/index.html");
     const file = join(root, path);

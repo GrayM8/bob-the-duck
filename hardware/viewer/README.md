@@ -27,4 +27,4 @@ A striped part is a guess. Thin stripes mean an estimate, wide ones a stand-in t
 | `viewer.ts`, `state.ts`, `view.ts` | The open tool, undo, and the camera |
 | `panels.ts`, `words.ts` | The part list, the card, the trays, and their words |
 
-`npm test` checks the math and the words. `npm run look` opens the page in Chrome, tries every tool, and saves pictures in `_out/pictures`.
+`npm test` checks the math and the words. `npm run look` opens the page in Chrome with a small made-up robot, tries every tool with mouse, finger and keyboard, and saves pictures in `test/_out`.

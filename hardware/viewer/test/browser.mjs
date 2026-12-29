@@ -1,0 +1,329 @@
+// Opens the page in Chrome with a small made-up robot and tries every tool as a person would:
+// with the mouse, with a finger and with the keyboard. Saves pictures in test/_out.
+// node test/browser.mjs            CHROME=<path> picks another browser
+
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { rmSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { chromium } from "playwright-core";
+import { serve } from "../serve.mjs";
+
+const here = fileURLToPath(new URL("./", import.meta.url));
+const out = join(here, "_out"), page_ = join(out, "page");
+rmSync(out, { recursive: true, force: true });
+execFileSync(process.execPath, [join(here, "sample.ts"), join(out, "robot")], { stdio: "inherit" });
+execFileSync(process.execPath, [join(here, "../build.mjs"), join(out, "robot"), page_], { stdio: "inherit" });
+const server = await serve(0, page_);
+const address = `http://127.0.0.1:${server.address().port}/`;
+const slow = !!process.env.CI; // no graphics card there
+const browser = await chromium.launch({
+  ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" }),
+  args: slow ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--enable-gpu", ...(process.platform === "win32" ? ["--use-angle=d3d11"] : [])],
+});
+
+const problems = [];
+async function open(options, url = address) {
+  const context = await browser.newContext(options);
+  const page = await context.newPage();
+  page.setDefaultTimeout(slow ? 60000 : 10000);
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error" || /WebGL|THREE/.test(message.text())) problems.push(message.text());
+  });
+  page.on("request", (request) => {
+    if (!/^(http:\/\/127\.0\.0\.1|file:|data:|blob:)/.test(request.url())) problems.push(`asked for ${request.url()}`);
+  });
+  await page.goto(url);
+  await page.waitForFunction(() => window.bob);
+  await still(page);
+  return page;
+}
+/** Waits until nothing moves any more. */
+const still = (page) => page.waitForFunction(() => !bob.busy && !bob.stale);
+const done = (page) => page.waitForFunction(() => bob.stage.done, null, { timeout: 120000 });
+/** A spot on the screen where a part or wire can be seen. */
+async function spot(page, id) {
+  await still(page);
+  const found = await page.evaluate((id) => {
+    for (const step of [16, 5]) {
+      for (let y = 60; y < innerHeight - 60; y += step) {
+        for (let x = 4; x < innerWidth; x += step) {
+          if (document.elementFromPoint(x, y) !== bob.canvas || bob.at({ clientX: x, clientY: y })?.thing.id !== id) continue;
+          // Well inside it, not on its edge
+          if ([[3, 0], [-3, 0], [0, 3], [0, -3]].every(([a, b]) => bob.at({ clientX: x + a, clientY: y + b })?.thing.id === id)) return { x, y };
+        }
+      }
+    }
+  }, id);
+  assert.ok(found, `${id} can't be seen`);
+  return found;
+}
+const get = (page, what) => page.evaluate(what);
+const text = (page, where) => page.locator(where).innerText();
+const picture = async (page, name) => {
+  await done(page);
+  await page.screenshot({ path: join(out, `${name}.png`) });
+};
+async function check(name, run) {
+  const start = Date.now();
+  try {
+    await run();
+    console.log(`ok    ${name} (${Date.now() - start} ms)`);
+  } catch (error) {
+    console.log(`WRONG ${name}\n${error.stack}`);
+    process.exitCode = 1;
+  }
+}
+
+const page = await open({ viewport: { width: 1360, height: 860 }, colorScheme: "light" });
+
+await check("says that the data is made up", async () => {
+  assert.match(await text(page, "#sample"), /Sample data/);
+  await picture(page, "desktop");
+});
+await check("hover names a part, click shows its card, Esc closes it", async () => {
+  const { x, y } = await spot(page, "chest");
+  await page.mouse.move(x, y);
+  await page.waitForFunction(() => document.getElementById("pointer").textContent === "Chest");
+  await page.mouse.click(x, y);
+  assert.match(await text(page, "#card"), /Chest[^]*3D-printed, PLA[^]*Held by[^]*2 × M3 x 8 screw/);
+  await page.keyboard.press("Escape");
+  assert.ok(await page.locator("#card").isHidden());
+});
+await check("the picked part can be dragged off, and undo brings it back", async () => {
+  await page.waitForTimeout(400); // or it is a double click
+  const { x, y } = await spot(page, "chest");
+  await page.mouse.click(x, y);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 60, y + 40, { steps: 6 });
+  await page.mouse.move(x - 140, y + 90, { steps: 6 });
+  await page.mouse.up();
+  await still(page);
+  assert.ok(await get(page, () => bob.history.now.moved.chest));
+  assert.equal((await get(page, () => bob.at({ clientX: 0, clientY: 0 }))) ?? null, null);
+  await page.keyboard.press("Control+z");
+  assert.equal(await get(page, () => Object.keys(bob.history.now.moved).length), 0);
+});
+await check("dragging next to it turns the robot, the wheel zooms", async () => {
+  const before = await get(page, () => ({ ...bob.view.goal }));
+  await page.mouse.move(420, 600);
+  await page.mouse.down();
+  await page.mouse.move(520, 620, { steps: 4 });
+  await page.mouse.up();
+  await page.mouse.wheel(0, -300);
+  await page.waitForFunction((far) => bob.view.goal.far < far, before.far);
+  assert.notEqual((await get(page, () => bob.view.goal)).around, before.around);
+  await page.keyboard.press("r");
+});
+await check("hide, see through, only this, put back", async () => {
+  await page.keyboard.press("Escape");
+  const { x, y } = await spot(page, "hood");
+  await page.mouse.click(x, y);
+  await page.getByRole("button", { name: "Hide", exact: true }).click();
+  await still(page);
+  assert.equal(await get(page, () => bob.robot.things.get("hood").mesh.visible), false);
+  const inside = await spot(page, "camera");
+  await page.mouse.click(inside.x, inside.y);
+  await page.keyboard.press("o");
+  await still(page);
+  assert.equal(await get(page, () => bob.robot.parts.filter((part) => part.mesh.visible).length), 1);
+  await page.getByRole("button", { name: "Put it all back" }).click();
+  await page.keyboard.press("g");
+  await still(page);
+  assert.equal(await get(page, () => bob.robot.things.get("camera").showing), "ghost");
+  await page.keyboard.press("p");
+  await still(page);
+  assert.equal(await get(page, () => bob.robot.parts.every((part) => part.mesh.visible && part.showing === "solid")), true);
+  await page.keyboard.press("Escape");
+});
+await check("layers and guesses", async () => {
+  await page.getByRole("button", { name: "Shell: shown" }).click();
+  await page.getByRole("button", { name: "Shell: see-through" }).click();
+  await still(page);
+  assert.equal(await get(page, () => bob.robot.things.get("chest").mesh.visible), false);
+  await page.keyboard.press("p");
+  assert.match(await text(page, "#guesses"), /3 shapes are guesses/);
+  await page.locator("#guesses").click();
+  await still(page);
+  assert.deepEqual(await get(page, () => bob.robot.parts.filter((part) => part.showing === "solid").map((part) => part.id)), ["battery", "camera", "eye"]);
+  await picture(page, "guesses");
+  await page.locator("#guesses").click();
+});
+await check("search finds parts and wires", async () => {
+  await page.keyboard.press("/");
+  await page.keyboard.type("batt");
+  assert.deepEqual(await page.locator("#list li:visible .name").allInnerTexts(), ["Battery", "Battery to computer"]);
+  await page.locator("#list li:visible .name").first().click();
+  assert.match(await text(page, "#card"), /Estimate|estimate/i);
+  assert.match(await text(page, "#card"), /\$34\.50[^]*Plugs into[^]*to Computer/);
+  await page.keyboard.press("/");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+});
+await check("the slider takes it apart in layers", async () => {
+  await page.getByRole("button", { name: "Take apart" }).click();
+  const slider = page.getByRole("slider", { name: "How far apart" });
+  const { x, y, width, height } = await slider.boundingBox();
+  await page.mouse.move(x + 8, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x + width * 0.3, y + height / 2, { steps: 8 });
+  await still(page);
+  await page.mouse.move(x + width - 1, y + height / 2, { steps: 12 });
+  await page.mouse.up();
+  await still(page);
+  const off = await get(page, () => Object.fromEntries(bob.robot.parts.map((part) => [part.id, Math.round(bob.robot.boxOf([part.id]).min.distanceTo(part.box.min))])));
+  assert.ok(off.chest > 20 && off.hood > 60 && off.left_thigh_cover > 20, JSON.stringify(off));
+  assert.ok(off.deck < 2);
+  await picture(page, "apart");
+  await page.keyboard.press("p");
+  await page.getByRole("button", { name: "Head", exact: true }).click();
+  await slider.focus();
+  await page.keyboard.press("End");
+  await still(page);
+  assert.deepEqual(await get(page, () => bob.history.now.apart), { head: 1 });
+  await page.keyboard.press("Control+z");
+  await page.keyboard.press("a");
+});
+await check("cuts it open, and the cut faces can be picked", async () => {
+  await page.keyboard.press("c");
+  await page.keyboard.press("2");
+  await still(page);
+  assert.ok(await get(page, () => [...bob.cuts.faces.values()].filter((one) => one.face.visible).length > 5));
+  await spot(page, "battery");
+  await picture(page, "cut");
+  await page.getByRole("button", { name: "Left to right", exact: true }).click();
+  await page.keyboard.press("c");
+  await page.keyboard.press("1");
+});
+await check("joints move, and wires follow", async () => {
+  await page.keyboard.press("m");
+  await page.getByRole("slider", { name: "Head, up and down" }).focus();
+  await page.keyboard.press("End");
+  await still(page);
+  const gone = await get(page, () => {
+    const wire = bob.robot.wires.find((one) => one.id === "camera_cable");
+    return bob.robot.placeOn("camera", bob.robot.things.get("camera").part.ports[0].at).distanceTo(wire.tube.points[0]);
+  });
+  assert.ok(gone < 0.01, `the cable's end is ${gone} mm off`);
+  assert.equal(await get(page, () => bob.history.now.angles.head_pitch), 40);
+  await picture(page, "move");
+  await page.getByRole("button", { name: "Stand", exact: true }).click();
+  await page.keyboard.press("m");
+});
+await check("a wire shows both ends", async () => {
+  await get(page, () => bob.pick("camera_cable"));
+  await still(page);
+  assert.deepEqual(await page.locator(".tag").allInnerTexts(), ["Camera", "Computer"]);
+  assert.match(await text(page, "#card"), /pictures[^]*230 mm/);
+  await picture(page, "wire");
+  await page.keyboard.press("Escape");
+});
+await check("measures points and gaps", async () => {
+  await page.keyboard.press("d");
+  const a = await spot(page, "chest"), b = await spot(page, "left_thigh_cover");
+  await page.mouse.click(a.x, a.y);
+  await page.mouse.click(b.x, b.y);
+  await still(page);
+  assert.match(await text(page, ".tag.far"), /\d mm/);
+  await page.getByRole("button", { name: "Gap between two parts" }).click();
+  await page.mouse.click(a.x, a.y);
+  await page.mouse.click(b.x, b.y);
+  await still(page);
+  assert.match(await text(page, "#tray"), /31 mm between them/);
+  await picture(page, "measure");
+  await page.keyboard.press("d");
+});
+await check("shows where two parts overlap", async () => {
+  await page.keyboard.press("x");
+  await page.locator(".clashes button").first().click();
+  await page.waitForFunction(() => bob.glow.visible);
+  const wide = await get(page, () => {
+    const { geometry } = bob.glow;
+    geometry.computeBoundingBox();
+    return geometry.boundingBox.max.x - geometry.boundingBox.min.x;
+  });
+  assert.ok(wide > 4 && wide < 5, `the overlap is ${wide} mm wide`);
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: join(out, "clash.png") });
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("x");
+});
+await check("steps build it up", async () => {
+  await page.keyboard.press("b");
+  await still(page);
+  assert.equal(await get(page, () => bob.robot.parts.filter((part) => part.mesh.visible).length), 4);
+  await page.getByRole("button", { name: "Next step" }).click();
+  await still(page);
+  assert.match(await text(page, "#tray"), /Add the legs/);
+  await picture(page, "steps");
+  await page.keyboard.press("b");
+  await still(page);
+  assert.ok(await get(page, () => bob.robot.parts.every((part) => part.mesh.visible)));
+});
+await check("the dark look, and a theme set by the page around it", async () => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.waitForFunction(() => bob.stage.accent.b < 0.1);
+  await picture(page, "dark");
+  await get(page, () => (document.documentElement.dataset.theme = "light"));
+  await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === "rgb(195, 203, 205)");
+});
+if (!slow) {
+  await check("moves smoothly", async () => {
+    await page.mouse.move(420, 600);
+    await page.mouse.down();
+    for (let k = 0; k < 90; k++) await page.mouse.move(420 + k * 3, 600, { steps: 1 });
+    await page.mouse.up();
+    const times = await get(page, () => bob.times.slice(-80).sort((a, b) => a - b));
+    console.log(`      a picture every ${times[40].toFixed(1)} ms, at worst ${times.at(-3).toFixed(1)} ms`);
+    assert.ok(times[40] < 34);
+  });
+}
+
+const phone = await open({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+await check("on a phone: a tap picks, a finger turns, two fingers zoom", async () => {
+  const { x, y } = await spot(phone, "chest");
+  await phone.touchscreen.tap(x, y);
+  await phone.locator("#card").waitFor();
+  assert.match(await text(phone, "#card"), /Chest/);
+  await picture(phone, "phone");
+  const touch = await phone.context().newCDPSession(phone);
+  const fingers = (type, ...points) => touch.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+  const before = await get(phone, () => ({ ...bob.view.goal }));
+  await fingers("touchStart", [40, 150]);
+  await fingers("touchMove", [80, 150]);
+  await fingers("touchMove", [140, 160]);
+  await fingers("touchEnd");
+  const turned = await get(phone, () => ({ ...bob.view.goal }));
+  assert.notEqual(turned.around, before.around);
+  await fingers("touchStart", [150, 300], [250, 300]);
+  await fingers("touchMove", [120, 300], [280, 300]);
+  await fingers("touchMove", [80, 300], [320, 300]);
+  await fingers("touchEnd");
+  const nearer = await get(phone, () => bob.view.goal.far);
+  assert.ok(nearer < turned.far * 0.6, `${nearer} of ${turned.far}`);
+});
+await check("on a phone: nothing sticks out, and buttons are big enough", async () => {
+  for (const tool of ["Take apart", "Cut open", "Move", "Measure", "Clashes", "Build"]) {
+    await phone.getByRole("button", { name: tool }).tap();
+    const small = await get(phone, () => [...document.querySelectorAll("button, input, summary")].filter((one) => one.checkVisibility({ visibilityProperty: true })).flatMap((one) => {
+      const { width, height, left, right } = one.getBoundingClientRect();
+      const scrolls = one.closest(".chips, .bars");
+      return height < 36 && !one.matches(".link, .bars button") || (!scrolls && (left < 0 || right > innerWidth)) ? [`${one.textContent || one.ariaLabel} ${Math.round(width)}x${Math.round(height)}`] : [];
+    }));
+    assert.deepEqual(small, [], tool);
+    assert.ok(await get(phone, () => document.documentElement.scrollWidth <= innerWidth));
+    await phone.screenshot({ path: join(out, `phone-${tool.toLowerCase().replace(" ", "-")}.png`) });
+  }
+});
+await check("opens from a folder, without a web server", async () => {
+  const local = await open({ viewport: { width: 900, height: 700 }, reducedMotion: "reduce" }, pathToFileURL(join(page_, "index.html")).href);
+  assert.equal(await get(local, () => bob.robot.parts.length > 20), true);
+  assert.equal(await get(local, () => bob.view.calm), true);
+});
+await check("no errors, and nothing asked from other sites", () => assert.deepEqual(problems, []));
+
+await browser.close();
+server.close();

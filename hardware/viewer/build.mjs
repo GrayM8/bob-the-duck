@@ -1,25 +1,30 @@
 // Builds the page into _out: plain files that any web server can serve, or that open from a folder.
-// node build.mjs [folder with robot.json and robot.glb]
+// node build.mjs [folder with robot.json and robot.glb] [folder to write to]
 
 import { build } from "esbuild";
 import { access, copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { gzip } from "node:zlib";
 
 const here = new URL("./", import.meta.url);
-const out = new URL("_out/", here);
-const data = process.argv[2] ? new URL(`file:///${process.argv[2].replace(/\\/g, "/").replace(/^\/|\/$/g, "")}/`) : new URL("../model/_out/", here);
+const folder = (given, usual) => given ? pathToFileURL(resolve(given) + sep) : new URL(usual, here);
+const data = folder(process.argv[2], "../model/_out/");
+const out = folder(process.argv[3], "_out/");
 
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 await build({
-  absWorkingDir: decodeURIComponent(here.pathname.replace(/^\/(\w:)/, "$1")),
+  absWorkingDir: fileURLToPath(here),
   entryPoints: [{ in: "src/app.ts", out: "app" }, { in: "src/style.css", out: "app" }],
   bundle: true, minify: true, format: "iife", target: "es2022",
   loader: { ".woff2": "file" }, assetNames: "[name]",
-  outdir: "_out",
+  outdir: fileURLToPath(out),
 });
 for (const name of ["index.html", "icon.svg"]) await copyFile(new URL(`src/${name}`, here), new URL(name, out));
+const licenses = ["three", "three-mesh-bvh", "@fontsource/b612"].map(async (name) => `${name}\n\n${await readFile(new URL(`node_modules/${name}/LICENSE`, here), "utf8")}`);
+await writeFile(new URL("licenses.txt", out), (await Promise.all(licenses)).join("\n\n"));
 
 const names = ["robot.json", "robot.glb"];
 try {

@@ -1,8 +1,8 @@
 // What is under the pointer, how far apart two parts are, and where they overlap.
 
-import { BufferAttribute, BufferGeometry, DoubleSide, Matrix4, Ray, Raycaster, Vector3 } from "three";
+import { Box3, BufferAttribute, BufferGeometry, DoubleSide, Matrix4, Ray, Raycaster, Vector3 } from "three";
 import type { Camera, Vector4 } from "three";
-import { MeshBVH } from "three-mesh-bvh";
+import { ExtendedTriangle, MeshBVH } from "three-mesh-bvh";
 import * as look from "./look.ts";
 import type { PartView, Robot, Thing } from "./robot.ts";
 
@@ -81,16 +81,49 @@ function near(thing: Thing & { tube: { points: Vector3[]; spot(share: number, in
 /** The shortest line between two parts as they are now, or null where they overlap. */
 export function gap(one: PartView, two: PartView): { from: Vector3; to: Vector3; far: number } | null {
   const between = new Matrix4().copy(one.mesh.matrix).invert().multiply(two.mesh.matrix);
-  const first = tree(one.mesh.geometry);
-  tree(two.mesh.geometry);
-  (two.mesh.geometry as { boundsTree?: MeshBVH }).boundsTree = tree(two.mesh.geometry);
-  if (first.intersectsGeometry(two.mesh.geometry, between)) return null;
-  const from = { point: new Vector3(), distance: 0, faceIndex: 0 }, to = { point: new Vector3(), distance: 0, faceIndex: 0 };
-  first.closestPointToGeometry(two.mesh.geometry, between, from, to);
-  from.point.applyMatrix4(one.mesh.matrix);
-  to.point.applyMatrix4(one.mesh.matrix);
-  return { from: from.point, to: to.point, far: from.point.distanceTo(to.point) };
+  const line = shortest(one.mesh.geometry, two.mesh.geometry, between);
+  if (!line) return null;
+  line.from.applyMatrix4(one.mesh.matrix);
+  line.to.applyMatrix4(one.mesh.matrix);
+  return { ...line, far: line.from.distanceTo(line.to) };
 }
+
+/** The shortest line between two shapes, in the frame of the first. `between` brings the second into it. */
+export function shortest(first: BufferGeometry, second: BufferGeometry, between: Matrix4): { from: Vector3; to: Vector3 } | null {
+  const shape = tree(first);
+  if (shape.intersectsGeometry(second, between)) return null;
+  // The library's own closestPointToGeometry skips triangles it shouldn't and can come out several
+  // mm too long. It is a good first guess, so that most triangles below are ruled out at once.
+  const a = { point: new Vector3(), distance: 0, faceIndex: 0 }, b = { point: new Vector3(), distance: 0, faceIndex: 0 };
+  shape.closestPointToGeometry(second, between, a, b);
+  const from = a.point, to = b.point;
+  let best = from.distanceTo(to);
+  const index = second.index!, place = second.getAttribute("position");
+  const triangle = new ExtendedTriangle(), around = new Box3();
+  const p = new Vector3(), q = new Vector3();
+  for (let k = 0; k < index.count; k += 3) {
+    for (const [n, corner] of [triangle.a, triangle.b, triangle.c].entries()) corner.fromBufferAttribute(place, index.getX(k + n)).applyMatrix4(between);
+    triangle.needsUpdate = true;
+    around.setFromPoints([triangle.a, triangle.b, triangle.c]);
+    shape.shapecast({
+      boundsTraverseOrder: (box) => apart(box, around),
+      intersectsBounds: (_box, _leaf, far) => far! < best,
+      intersectsTriangle: (other) => {
+        const far = other.distanceToTriangle(triangle, p, q);
+        if (far < best) {
+          best = far;
+          from.copy(p);
+          to.copy(q);
+        }
+        return false;
+      },
+    });
+  }
+  return { from, to };
+}
+
+const apart = (a: Box3, b: Box3) =>
+  Math.hypot(...(["x", "y", "z"] as const).map((k) => Math.max(0, a.min[k] - b.max[k], b.min[k] - a.max[k])));
 
 const FINE = 0.8, MOST = 24000;
 

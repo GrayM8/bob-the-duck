@@ -56,10 +56,9 @@ const lighting = /* glsl */ `
     vec3 spot = (matrix * vec4(at + normal * grain * 1.6, 1.0)).xyz;
     if (any(lessThan(spot, vec3(0.0))) || any(greaterThan(spot, vec3(1.0)))) return 1.0;
     if (!soft) return textureLod(map, spot, 0.0);
-    float sum = 0.0;
-    for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++)
-      sum += textureLod(map, spot + vec3(vec2(x, y) * texel * 1.6, 0.0), 0.0);
-    return sum / 9.0;
+    #define NEAR(x, y) textureLod(map, spot + vec3(x, y, 0.0) * texel * 1.6, 0.0)
+    return (NEAR(-1.0, -1.0) + NEAR(0.0, -1.0) + NEAR(1.0, -1.0) + NEAR(-1.0, 0.0) + NEAR(0.0, 0.0) + NEAR(1.0, 0.0)
+      + NEAR(-1.0, 1.0) + NEAR(0.0, 1.0) + NEAR(1.0, 1.0)) / 9.0;
   }
   float key(vec3 at, vec3 normal) {
     float facing = dot(normal, keyWay);

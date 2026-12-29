@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { History, start, withId } from "../src/state.ts";
+import * as words from "../src/words.ts";
+
+test("numbers read well", () => {
+  assert.equal(words.weight(2470.4), "2.47 kg");
+  assert.equal(words.weight(0.55), "0.6 g");
+  assert.equal(words.mm(3.44), "3.4 mm");
+  assert.equal(words.size({ box: [[0, 0, 0], [30.4, 2.25, 10]] }), "30 × 2.3 × 10 mm");
+});
+
+test("never calls a guess exact", () => {
+  const say = (truth: "estimated" | "placeholder" | "maker file", kind: "bought" | "printed" = "bought") => words.truth({ kind, shape: { truth, link: "", tolerance: null, note: "" } });
+  assert.match(say("estimated"), /estimate/);
+  assert.match(say("placeholder"), /not the real shape/);
+  assert.match(say("maker file"), /maker/);
+  assert.match(say("maker file", "printed"), /our own design/);
+});
+
+test("joints have plain names", () => {
+  assert.equal(words.joint("left_hip_roll"), "Left hip, sideways");
+  assert.equal(words.joint("head_yaw"), "Head, left and right");
+  assert.equal(words.joint("right_antenna"), "Right antenna");
+});
+
+test("clashes say how bad they are", () => {
+  assert.equal(words.clash({ gap: -3.4, ok: false }), "3.4 mm into each other");
+  assert.equal(words.clash({ gap: 0.4, ok: false }), "Only 0.4 mm apart");
+  assert.equal(words.clash({ gap: 0, ok: true }), "Touch, as meant");
+});
+
+test("undo goes back one change, and a slider's whole drag counts as one", () => {
+  const history = new History(start({}), () => {});
+  history.set({ hidden: withId(history.now.hidden, "a", true) });
+  history.set({ spread: 0.1 }, "apart");
+  history.set({ spread: 0.7 }, "apart");
+  history.undo();
+  assert.equal(history.now.spread, 0);
+  assert.ok(history.now.hidden.has("a"));
+  history.undo();
+  assert.equal(history.now.hidden.size, 0);
+  history.redo();
+  history.redo();
+  assert.equal(history.now.spread, 0.7);
+});

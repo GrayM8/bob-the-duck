@@ -1,0 +1,31 @@
+name: Viewer
+
+on:
+  push:
+    branches: [main]
+    paths: ["hardware/viewer/**", "hardware/model/**", ".github/workflows/viewer.yml"]
+  pull_request:
+    paths: ["hardware/viewer/**", "hardware/model/**", ".github/workflows/viewer.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: hardware/viewer
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci && npm test
+      - run: npm run look # with the Chrome that is on GitHub's machines
+      - uses: actions/upload-artifact@v7.0.1
+        if: always()
+        with:
+          name: pictures
+          path: hardware/viewer/test/_out/*.png
