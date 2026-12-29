@@ -126,7 +126,7 @@ PARTS = {
     **{f"r{name}": Bought(YAGEO, f"RC0603FR-07{code}L", f"{name} ohm 1 percent 0603", 0.04, "any 1 percent 0603")
        for name, code in (("100", "100R"), ("300", "300R"), ("10", "10R"), ("27", "27R"), ("1k", "1K"), ("4k7", "4K7"), ("5k36", "5K36"), ("10k", "10K"),
                           ("27k", "27K"), ("47k", "47K"), ("82k", "82K"), ("100k", "100K"), ("820k", "820K"))},
-    "fuse_clip": Bought("Keystone", "3564", "Clip for one blade of a MINI fuse, 15 A", 0.56, "none with the same holes", "https://www.keyelco.com/userAssets/file/M65p42.pdf"),
+    "fuse_holder": Bought("Keystone", "3568", "Closed holder for a MINI blade fuse, 30 A", 1.22, "none with the same holes", "https://www.keyelco.com/userAssets/file/M65p42.pdf"),
     "fuse": Bought("Littelfuse", "0297010.WXNV", "MINI blade fuse 10 A, red", 0.40, "Eaton Bussmann ATM-10; any car parts shop", "https://docs.rs-online.com/fc43/0900766b8002e90e.pdf"),
     "servo_socket": Bought(MOLEX, "22-03-5035", "Servo socket, 3 pins 2.5 mm apart, 3 A (5267 series)", 0.33, "same number at DigiKey, Mouser, Newark", "https://www.molex.com/en-us/products/part-detail/22035035"),
     "head_socket": Bought(MOLEX, "43045-0400", "Micro-Fit 3.0 socket, 4 pins, lying down, locks", 1.15, "Wurth 662004235322; Amphenol Minitek Pwr 3.0"),
@@ -170,7 +170,7 @@ def design() -> list[Placed]:
     return [
         # ---- battery in
         Placed("J1", "Battery lead", "Battery lead", "power-board:Battery_lead", {"1": "VBAT", "2": GND}, "battery_lead", "The battery's wires. The XT30 plug hangs on them, so no plug takes room on the board."),
-        Placed("F1", "Device:Fuse", "10 A MINI", "power-board:Keystone_3564_pair", two("VBAT", "VF"), "fuse", "Melts if anything on the board fails or 12 to 20 A flows for long. The electronic fuses act first."),
+        Placed("F1", "Device:Fuse", "10 A MINI", "Fuse:Fuseholder_Blade_Mini_Keystone_3568", two("VBAT", "VF"), "fuse_holder", "Melts if anything on the board fails or 12 to 20 A flows for long. The electronic fuses act first."),
         Placed("Q1", "P-channel MOSFET", "NTMFS003P03P8Z", "Package_SO:PowerPAK_SO-8_Single", {"5": "VF", "4": "Q1_GATE", "1": "VQ", "2": "VQ", "3": "VQ"}, "pfet", "Lets nothing through if the battery is wired backward. Works both ways otherwise, so braking servos and the charger can fill the battery."),
         resistor("R1", "100k", "Q1_GATE", GND, "Turns Q1 on whenever the battery is the right way round."),
         capacitor("C1", "100n", "VQ", "Q1_GATE", "c100n", "Keeps Q1 on through short dips of the battery."),

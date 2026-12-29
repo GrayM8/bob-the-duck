@@ -1,8 +1,7 @@
-"""Writes the three pad patterns KiCad doesn't have into power-board.pretty/.
+"""Writes the two pad patterns KiCad doesn't have into power-board.pretty/.
 
-TI_RGE0024M         TI drawing 4223975/B, land pattern: https://www.ti.com/lit/ds/symlink/tps25982.pdf
-Keystone_3564_pair  Keystone catalog M65 page 42, "mounting detail for two clips"
-Battery_lead        two 18 AWG wires, each through a hole of its own first so a tug never reaches the solder
+TI_RGE0024M   TI drawing 4223975/B, land pattern: https://www.ti.com/lit/ds/symlink/tps25982.pdf
+Battery_lead  two 18 AWG wires, each through a hole of its own first so a tug never reaches the solder
 """
 
 import uuid
@@ -78,21 +77,6 @@ def efuse():
     p.save()
 
 
-def fuse():
-    p = Pattern("Keystone_3564_pair", "Two Keystone 3564 clips for one MINI blade fuse, lying along x. The fuse's blades pass through the two bare holes and end 3.9 mm below the board", "through_hole")
-    p.label("Reference", "REF**", 0, -1.1, "F.SilkS")
-    p.label("Value", "Keystone_3564_pair", 0, 6, "F.Fab")
-    for number, x in (("1", -4.1), ("2", 4.1)):
-        for y in (-3.45, 3.45):
-            p.pad(number, x, y, 3.6, 3.2, "roundrect", 2.4, THROUGH, extra=[["roundrect_rratio", 0.25]])
-        p.pad("", x, 0, 3.1, 3.1, "circle", 3.1, THROUGH, "np_thru_hole")
-        p.box(x - 3, -3.1, x + 3, 3.1, "F.Fab")
-    p.box(-5.45, -1.9, 5.45, 1.9, "F.Fab")
-    p.box(-7.25, -5.35, 7.25, 5.35, "F.CrtYd", 0.05)
-    p.text("10 A", 0, 0.7, size=1.0)
-    p.save()
-
-
 def lead():
     p = Pattern("Battery_lead", "Two 18 AWG wires. Push each up through its bare hole, then down into its pad, and solder", "through_hole")
     p.label("Reference", "REF**", 0, -6.6, "F.Fab")
@@ -100,7 +84,7 @@ def lead():
     for number, x, sign in (("1", -3, "+"), ("2", 3, "-")):
         p.pad(number, x, -3.9, 3.8, 3.8, "roundrect" if number == "1" else "circle", 1.7, THROUGH, extra=[["roundrect_rratio", 0.15]] if number == "1" else [])
         p.pad("", x, 0, 2.8, 2.8, "circle", 2.8, THROUGH, "np_thru_hole")
-        p.text(sign, 0.9 if x < 0 else -0.9, -3.9 if x < 0 else -2.2, size=1.3)
+        p.text(sign, x, -6.5, size=1.3)
         p.line(x - 1.15, -2.0, x - 1.15, -1.0, "F.Fab")
         p.line(x + 1.15, -2.0, x + 1.15, -1.0, "F.Fab")
     p.box(-5.1, -6.0, 5.1, 1.7, "F.CrtYd", 0.05)
@@ -108,4 +92,4 @@ def lead():
 
 
 if __name__ == "__main__":
-    efuse(), fuse(), lead()
+    efuse(), lead()

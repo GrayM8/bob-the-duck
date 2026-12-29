@@ -19,8 +19,8 @@ SOURCE = "https://github.com/GrayM8/bob-the-duck/tree/main/hardware/power-board"
 LAYOUT = runpy.run_path(str(Path(__file__).parents[2] / "power-board" / "layout.py"))
 WIDE, DEEP = LAYOUT["SIZE"]  # side to side, front to back
 THICK = 1.6
-CLIP_TOP = 2.0  # the fuse's body rests this high above the board
-TIPS = 3.9  # how far the fuse's blades reach out below
+HOLDER = 16.0, 6.73, 7.37  # the fuse's closed holder, Keystone 3568: long, wide, tall. The fuse rests on top of it
+LOWEST = 2.2  # how far the tallest part under the board reaches down
 WIRE_TOP = 6.0  # the battery's wires loop this high before they go down through the board
 GREEN, BLACK, WHITE, STEEL, GOLD, TAN = "#1d5c3f", "#1b1c1f", "#efe9d9", "#c3c7cc", "#d9b65c", "#a5866a"
 
@@ -82,8 +82,7 @@ def standing_socket(ref, wide, deep, tall):
 @cache
 def bodies():
     drill = [rod(*spot(x, y), 3.2, -3, 1) for x, y in LAYOUT["HOLES"]]
-    fuse_at = spot(*LAYOUT["TOP"]["F1"][:2])
-    drill += [rod(fuse_at[0], fuse_at[1] + s * 4.1, 3.1, -3, 1) for s in (-1, 1)]
+    fuse_at = local("F1", 4.96, 1.7)
     lead = [(local("J1", u, 0), local("J1", u, -3.9)) for u in (-3, 3)]
     drill += [rod(*hole, 2.8, -3, 1) for hole, _ in lead]
     outline = Polygon((-DEEP / 2, -WIDE / 2), (DEEP / 2, -WIDE / 2), (DEEP / 2, WIDE / 2), (-DEEP / 2, WIDE / 2), align=None)
@@ -116,15 +115,14 @@ def bodies():
             x, y = spot(x, y)
             z = (0, tall) if side > 0 else (-THICK - tall, -THICK)
             (chips if ref[0] in "UQD" else small).append(box(x - along / 2, x + along / 2, y - across / 2, y + across / 2, *z))
-    small.append(box(*[v for x, y in [spot(*LAYOUT["TOP"]["JP1"][:2])] for v in (x - 1.1, x + 1.1, y - 0.75, y + 0.75)], 0, 0.05)) if "JP1" in LAYOUT["TOP"] else None
+    x, y = spot(*LAYOUT["TOP"]["JP1"][:2])
+    small.append(box(x - 1.1, x + 1.1, y - 0.75, y + 0.75, 0, 0.05))
 
+    (long, wide, tall), (x, y) = HOLDER, fuse_at
     fuse = power.fuse().bodies()
-    clips = []
-    for s in (-1, 1):
-        x, y = fuse_at[0], fuse_at[1] + s * 4.1
-        clips += [box(x - 3.1, x + 3.1, y - 3.0, y + 3.0, 0, 0.5) - rod(x, y, 3.1, -1, 1), *[box(x + f * 1.75 - 0.35, x + f * 1.75 + 0.35, y - 1.5, y + 1.5, 0.5, CLIP_TOP - 0.05) for f in (-1, 1)]]
-        clips += [rod(x + f * 3.45, y, 1.9, -THICK - 1.5, 0) for f in (-1, 1)]
-    turn = Pos(*fuse_at, CLIP_TOP) * Rot(0, 0, 90)
+    turn = Pos(x, y, tall) * Rot(0, 0, 90)
+    holder = box(x - wide / 2, x + wide / 2, y - long / 2, y + long / 2, 0, tall) - [box(x - 1.9, x + 1.9, y + s * 4.05 - 2, y + s * 4.05 + 2, 0.8, tall + 1) for s in (-1, 1)]
+    metal += [rod(*local("F1", u, v), 1.5, -THICK - 1.19, 0) for u in (0, 9.92) for v in (0, 3.4)]
 
     red, black = (join([rod(*hole, power.WIRE_18, -THICK - 8, WIRE_TOP), rod(*pad, power.WIRE_18, 0, WIRE_TOP), rod(*pad, 1.2, -THICK - 1.2, 0),
                         box(min(hole[0], pad[0]), max(hole[0], pad[0]), hole[1] - power.WIRE_18 / 2, hole[1] + power.WIRE_18 / 2, WIRE_TOP - power.WIRE_18, WIRE_TOP)]) for hole, pad in lead)
@@ -133,9 +131,9 @@ def bodies():
         Body("servo sockets and cable sockets", join(shells), WHITE),
         Body("head and tail sockets", join(dark), BLACK),
         Body("contacts", join(metal), STEEL, "metal"),
-        Body("fuse clips", join(clips), GOLD, "metal"),
+        Body("fuse holder", holder, BLACK),
         Body("fuse", turn * fuse[0].solid, fuse[0].color),
-        Body("fuse blades", turn * fuse[1].solid - join(clips), fuse[1].color, "metal"),
+        Body("fuse blades", turn * fuse[1].solid, fuse[1].color, "metal"),
         Body("capacitor cans", join(cans), STEEL, "metal"),
         Body("capacitor feet", join(foot), BLACK),
         Body("chips", join(chips), BLACK),
@@ -152,10 +150,10 @@ def rooms():
         (x, y), turn = servo_place(ref)
         out.append(Room(f"{name} plug on its way in", Pos(x, y, 0) * Rot(0, 0, turn) * box(-5, 5, -3.2, 1.9, mouth, mouth + reach)))
     back = -DEEP / 2 - 1.5
-    out += [Room(f"{name} plug and its latch", box(back - 25, back, *sorted((y - wide / 2, y + wide / 2)), 0, 10.3)) for name, y, wide in (("tail", WIDE / 2 - 25.7, 10.3), ("head", WIDE / 2 - 38, 7.3))]
+    out += [Room(f"{name} plug and its latch", box(back - 25, back, *sorted((y - wide / 2, y + wide / 2)), 0, 10.3)) for name, y, wide in (("tail", local("J8", 3, 0)[1], 10.3), ("head", local("J2", 1.5, 0)[1], 7.3))]
     out += [Room(name, box(x - 4, x + 4, y - 5, y + 5, 4.3, 16)) for name, (x, y) in (("USB plug", spot(*LAYOUT["TOP"]["J9"][:2])), ("sensor plug", spot(*LAYOUT["TOP"]["J10"][:2])))]
-    fuse = spot(*LAYOUT["TOP"]["F1"][:2])
-    return [*out, Room("fingers on the fuse", box(fuse[0] - 5, fuse[0] + 5, fuse[1] - 6, fuse[1] + 6, 11, 30))]
+    x, y = local("F1", 4.96, 1.7)
+    return [*out, Room("fingers on the fuse", box(x - 5, x + 5, y - 6, y + 6, HOLDER[2] + 9, HOLDER[2] + 26))]
 
 
 def ports():
@@ -180,6 +178,6 @@ POWER_BOARD = Part(
     bodies=bodies, grams=32, maker="Our own design, hardware/power-board/", price=95, link=SOURCE,
     shape=Shape("estimated", SOURCE, 0.5,
                 "Not built yet. Outline, holes and every part's place are the board's own drawing. Heights are KiCad's 3D shapes or the makers' drawings, but the lying head and tail sockets (8.0) and the weight are guesses. "
-                "The fuse is the tallest part, 10.8 above the board, and its blades reach 3.9 below: cover them with a sheet that doesn't conduct."),
+                "The fuse is the tallest part, 16.2 above the board. Below it nothing reaches farther than 2.2, except the two battery wires, which come up from there."),
     ports=ports(), holes=tuple(Hole((*spot(x, y), 0), (0, 0, 1), 3.2, "M3 clearance") for x, y in LAYOUT["HOLES"]), rooms=rooms,
 )  # fmt: skip

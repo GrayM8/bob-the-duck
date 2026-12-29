@@ -24382,7 +24382,7 @@
 				)
 			)
 		)
-		(property "Footprint" "power-board:Keystone_3564_pair"
+		(property "Footprint" "Fuse:Fuseholder_Blade_Mini_Keystone_3568"
 			(at 66.04 33.02 0)
 			(hide yes)
 			(show_name no)
@@ -24393,7 +24393,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://docs.rs-online.com/fc43/0900766b8002e90e.pdf"
+		(property "Datasheet" "https://www.keyelco.com/userAssets/file/M65p42.pdf"
 			(at 66.04 33.02 0)
 			(hide yes)
 			(show_name no)
@@ -24415,7 +24415,7 @@
 				)
 			)
 		)
-		(property "Maker" "Littelfuse"
+		(property "Maker" "Keystone"
 			(at 66.04 33.02 0)
 			(hide yes)
 			(show_name no)
@@ -24426,7 +24426,7 @@
 				)
 			)
 		)
-		(property "Part number" "0297010.WXNV"
+		(property "Part number" "3568"
 			(at 66.04 33.02 0)
 			(hide yes)
 			(show_name no)
@@ -24437,7 +24437,7 @@
 				)
 			)
 		)
-		(property "Also fits" "Eaton Bussmann ATM-10; any car parts shop"
+		(property "Also fits" "none with the same holes"
 			(at 66.04 33.02 0)
 			(hide yes)
 			(show_name no)
