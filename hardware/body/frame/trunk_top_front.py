@@ -16,7 +16,7 @@ WALL, SHELL = 2.8, 2.2               # wall between bay and middle, and the oute
 YAW, SHAFT = 35, -19
 NECK_BACK, NECK_SIDE, NECK_FRONT, NECK_FLOOR, NECK_TOP = -11.56, 16.0, 14.2, 54.69, 72.5   # the pocket: 16.2 on the left, 16.0 on the right
 J1_FRONT, J1_REAR = [(13, 17.5), (13, -17.5)], [(-49, 15.5), (-49, -15.5)]
-J2 = [(12.5, 75.3), (-12.5, 75.3)]   # y, z on the back face
+J2 = [(12.5, 76.5), (-12.5, 76.5)]   # y, z on the back face
 
 
 def middle():
@@ -30,7 +30,7 @@ def middle():
     side += prism("side", [(-20, BAY_FLOOR - 1), (-20, BAY_FLOOR), (-20 + NECK_FLOOR - BAY_FLOOR, NECK_FLOOR), (NECK_FRONT, NECK_FLOOR), (NECK_FRONT, BAY_FLOOR - 1)], 4, IN - 1)
     side += box(NECK_FRONT - 1, NOSE, 13.5, IN - .6, BAY_FLOOR - 1, NECK_FLOOR)                                  # round the front inserts
     # bosses for the two upper screws of the back part
-    side += prism("top", [(BACK, 7.8), (BACK, 16.85), (BACK + 8.6, 16.85), (BACK + 8.6, 9.5), (BACK + 6.9, 7.8)], 71.2, ROOF - 1)
+    side += prism("top", [(BACK, 7.8), (BACK, 16.85), (BACK + 8.6, 16.85), (BACK + 8.6, 9.5), (BACK + 6.9, 7.8)], 72.6, ROOF - 1)
     return side
 
 
@@ -49,12 +49,12 @@ def openings(k):
     """What the servo on side k (1 left, -1 right) needs."""
     y = k * YAW
     s = [rod(21.2, (SHAFT, y, FLOOR - 1), (SHAFT, y, BAY_FLOOR + 1)), box(SHAFT, 30, y - 10.6, y + 10.6, FLOOR - 1, BAY_FLOOR + 1),      # horn, slides in from the front
-         Pos(SHAFT, y, FLOOR - .01) * Cone(11.85, 10.6, 1.9, align=(Align.CENTER, Align.CENTER, Align.MIN)),
+         Pos(SHAFT, y, FLOOR - .01) * Cone(12.0, 10.6, 1.9, align=(Align.CENTER, Align.CENTER, Align.MIN)),
          box(-54.4, 30, y - 7.2, y + 7.2, 47.7, BAY_FLOOR + 1),                                                                              # label plate
          rod(21.2, (SHAFT, y, BAY_ROOF - 1), (SHAFT, y, ROOF + 1)), box(SHAFT, 30, y - 10.6, y + 10.6, BAY_ROOF - 1, ROOF + 1),            # a free horn may stay on
          box(-49, 30, y - 9.45, y + 9.45, BAY_ROOF - 1, ROOF + 1), box(-36.3, -30, y - 10.1, y + 10.1, BAY_ROOF - 1, ROOF + 1)]           # rear cover, plugs
     for d in (10.25, -10.25):
-        for x, seat in ((-27.3, 46.68), (-48, 46.3)):
+        for x, seat in ((-27.3, 46.76), (-48, 46.3)):
             s += [rod(2.5, (x, y + d, FLOOR - 1), (x, y + d, BAY_FLOOR + 1)), rod(4.8, (x, y + d, FLOOR - 1), (x, y + d, seat))]
         for x in (-27.3, -51.75):
             s += [rod(2.5, (x, y + d, BAY_ROOF - 1), (x, y + d, ROOF + 1)), rod(4.8, (x, y + d, 83.75), (x, y + d, ROOF + 1))]

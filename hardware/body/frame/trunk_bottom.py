@@ -24,6 +24,7 @@ FLATS = {                          # the hip bracket passes in front and behind:
     -4: (18.05, .33, 26),           # degrees from straight ahead toward the outside: distance from the axis at the rim, how much it
     12: (18.1, .33, 30),
     28: (18.3, .33, 30),           # grows per mm further down, and how far toward the middle (y) the flat goes
+    43: (18.8, .18, 30),
     132: (18.3, .08, 30),
     146: (17.2, .35, 30),
     163: (17.05, .35, 29),
@@ -60,12 +61,12 @@ def column():
     hollow = prism("side", HOLLOW, -y, y)                   # open at the top: trunk_top_front closes the tube
     for k in (1, -1):
         # ears, with 45 degree undersides that stay inside the column's outline
-        for wide, ear, plan in ((22.2, FRONT_EAR, [(1, 13), (1, 14.5), (6.5, 22.2), (NOSE - 3.2, 22.2), (NOSE, 19), (NOSE, 13)]), (20.2, REAR_EAR, [(-38, 13), (-38, 14.5), (-43.5, 20.2), (TAIL + 3.2, 20.2), (TAIL, 17), (TAIL, 13)])):
+        for wide, ear, plan in ((22.2, FRONT_EAR, [(1, 13), (1, 14.5), (6.5, 22.2), (NOSE - 3.2, 22.2), (NOSE, 19), (NOSE, 13)]), (20.4, REAR_EAR, [(-38, 13), (-38, 14.5), (-43.7, 20.4), (TAIL + 2, 20.4), (TAIL, 18.4), (TAIL, 13)])):
             drop = FACE - ear - (wide - HALF)
             bracket = prism("front", [(k * 13, drop - .6), (k * HALF, drop), (k * wide, FACE - ear), (k * wide, FACE), (k * 13, FACE)], -60, 30)
             s += bracket & prism("top", [(x, k * y) for x, y in plan], -40, FACE) & prism("side", SIDE, -40, 40)
         for x, yy in REAR_SCREWS:   # the driver runs along the column's rear corners: keep a wall round its way
-            hollow -= rod(6.6 + 2 * WALL, (x, yy, FOOT), (x, yy, FACE + 2))
+            hollow -= rod(6.6 + 6.4, (x, yy, FOOT), (x, yy, FACE + 2))
     return s, hollow + prism("side", WINDOW, -30, 30) + prism("top", [(-28, -8, 3), (-28, 8, 3), (-8, 8, 3), (-8, -8, 3)], FOOT - 1, FOOT + 4)
 
 

@@ -17,7 +17,7 @@ CRADLE_SEAT = 55.79
 BOARD = [(x, y) for x in (-66.05, -103.05) for y in (14, -14)]   # servo board, underside at 58.79
 SENSOR = [(x, y) for x in (-76.94, -97.26) for y in (10.16, -10.16)]   # motion sensor, top at 44.79
 POWER = [(x, y) for x in (-69, -102) for y in (21.5, -21.5)]      # power board
-J1_REAR, J2 = [(-49, 15.5), (-49, -15.5)], [(12.5, 75.3), (-12.5, 75.3)]
+J1_REAR, J2 = [(-49, 15.5), (-49, -15.5)], [(12.5, 76.5), (-12.5, 76.5)]
 INSIDE, OUTSIDE = 17.05, 25.4       # beams and side plates. The servo board fits between them
 
 
@@ -38,7 +38,10 @@ def half():
     # upper beams, the frame at the back end, and the ears for the upper screws
     s += box(END, FACE, INSIDE, OUTSIDE, under, top)
     s += prism("front", [(INSIDE, lo), (INSIDE, top), (OUTSIDE, top), (OUTSIDE, 64), (34, 55.4), (34, lo)], END, END + 4)
-    s += prism("top", [(-73.5, INSIDE + 1), (-73.5, INSIDE), (-65, 8.4), (FACE, 8.4), (FACE, INSIDE + 1)], 71.2, 77.4)
+    ear = prism("top", [(-74.5, INSIDE + 1), (-74.5, INSIDE), (-65, 7.5), (FACE, 7.5), (FACE, INSIDE + 1)], 71.6, 80.4)
+    s += ear - prism("side", [(END, 77.4), (-65.4, 77.4), (-61.4, 81.4), (END, 81.4)], 0, 30)   # below the power board
+    # wide roots where the feet leave the shelf
+    s += prism("top", [(-64, 12), (-64, 2), (gap, 2), (-50, 11.6), (-50, 12)], FLOOR + .2, 53)
     return s
 
 
