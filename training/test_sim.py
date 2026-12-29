@@ -69,7 +69,7 @@ def test_survives_a_small_shove(duck):
     duck.shove(sideways=0.3)
     for _ in range(int(3 / TICK)):
         duck.tick()
-    assert not duck.fallen
+        assert not duck.fallen
 
 
 def test_our_parts_are_where_the_file_says():
@@ -99,9 +99,43 @@ def test_our_parts_do_not_overlap():
         assert gap.max() >= 0, f"{one['name']} overlaps {other['name']}"
 
 
-def test_notices_a_fall(duck):
+def knock_over(duck, **push):
     duck.reset()
-    duck.shove(forward=-2.0)
+    duck.shove(**push)
     for _ in range(int(2 / TICK)):
         duck.tick()
-    assert duck.fallen
+        if duck.fallen:
+            return
+    pytest.fail("it is still standing")
+
+
+def test_notices_a_fall(duck):
+    knock_over(duck, forward=-2.0)
+    assert duck.down
+
+
+@pytest.mark.parametrize(
+    "push", [{"forward": 2.0}, {"forward": -2.0}, {"sideways": 2.0}, {"sideways": -2.0}]
+)
+def test_gets_up_and_walks_on(push):
+    wigeon = Wigeon()
+    knock_over(wigeon, **push)
+    for _ in range(int(8 / TICK)):
+        wigeon.tick()
+        if not wigeon.down:
+            break
+    assert not wigeon.down
+    start = wigeon.position
+    wigeon.drive(forward=0.25)
+    for _ in range(int(4 / TICK)):
+        wigeon.tick()
+        assert not wigeon.down
+    assert np.linalg.norm((wigeon.position - start)[:2]) > 0.6
+
+
+def test_stays_down_without_the_get_up_policy():
+    wigeon = Wigeon(getup=None)
+    knock_over(wigeon, sideways=2.0)
+    for _ in range(int(3 / TICK)):
+        wigeon.tick()
+    assert wigeon.fallen

@@ -9,15 +9,17 @@ import numpy as np
 
 from sim import TICK, Duck, Wigeon
 
-UP, DOWN, LEFT, RIGHT, ENTER, DELETE = 265, 264, 263, 262, 257, 261
+UP, DOWN, LEFT, RIGHT, ENTER, DELETE, INSERT = 265, 264, 263, 262, 257, 261, 260
 HELP = """
   Up / Down      walk faster forward / backward
   Left / Right   turn
   Enter          stop
   Delete         shove it in a random direction
+  Insert         knock it over
   Mouse          drag to look around, scroll to zoom
 
-It gets put back on its feet 3 seconds after a fall. Close the window to quit.
+Our robot gets back up by itself. If it can't, or with the original, it is put back on its
+feet after a few seconds. Close the window to quit.
 """
 
 
@@ -33,8 +35,8 @@ def main():
             drive[2] = np.clip(drive[2] + (0.5 if key == LEFT else -0.5), -1, 1)
         elif key == ENTER:
             drive[:] = 0
-        elif key == DELETE:
-            shoves.append(np.random.uniform(0, 2 * np.pi))
+        elif key in (DELETE, INSERT):
+            shoves.append(0.4 if key == DELETE else 1.6)
 
     print(HELP)
     with mujoco.viewer.launch_passive(
@@ -50,12 +52,12 @@ def main():
         while viewer.is_running():
             duck.drive(*(drive * duck.TOP_SPEED))
             while shoves:
-                angle = shoves.pop()
-                duck.shove(0.4 * np.cos(angle), 0.4 * np.sin(angle))
+                speed, angle = shoves.pop(), np.random.uniform(0, 2 * np.pi)
+                duck.shove(speed * np.cos(angle), speed * np.sin(angle))
             duck.tick()
 
-            down_for = down_for + TICK if duck.fallen else 0.0
-            if down_for > 3:
+            down_for = down_for + TICK if duck.down else 0.0
+            if down_for > duck.PATIENCE:
                 duck.reset()
                 drive[:] = 0
                 down_for = 0.0

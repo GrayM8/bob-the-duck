@@ -4,6 +4,8 @@ Newest first. Parts and layouts are not final.
 
 ## 2026-12-29
 - **12 V servos in every joint** (Feetech STS3215-C018) instead of the 7.4 V ones. They cost the same. In simulation they walk faster and stay within what they can hold for long at 0.25 m/s, and the 7.4 V ones don't.
+- **A ready-made battery pack** (three lithium cells in a row, 11.1 V, protection built in) instead of loose cells in holders. Less to wire and nothing to shake loose. The servo adapter, 5 V regulator and power switch we picked can all take the higher voltage.
+- **The battery, charging jack and power switch stay in the body** on one printed cradle, instead of on the tail. The tail comes off without any wires on it.
 - **No bigger knee servos.** The STS3250 costs several times more, and at 12 V the ankles are the hottest joint, not the knees.
 - **Our own walk** replaces the borrowed one. It leaves the head free to move, so the head can look around on its own.
 
@@ -14,6 +16,8 @@ Newest first. Parts and layouts are not final.
   | Top speed | 0.10 m/s | 0.41 m/s | 0.50 m/s |
   | Shoves survived, of 288 | 232 | 269 | 277 |
   | Hottest servo at 0.25 m/s, against its long-term limit | 2.8x (at 0.10 m/s) | 1.7x | 0.9x |
+- **A second policy for getting up after a fall**, separate from the walk. In simulation it got up from all 500 test falls on this body and walked on, 200 of them with random weights, weaker servos, delays, noisy sensors and slippery floors. It takes about 2 s, 5 s at worst. It props itself on its forehead and swings up, so the head takes about 80 N each time and up to about 180 N, mostly on the front of the hood, and has to be built for that. Now and then an eye ring touches the floor too.
+- **Joints turn less far than on the stock robot**, because our shells are in the way: the knee stops at 42 degrees backward, the ankle at 54 to 60 degrees either way and the neck at 33 degrees forward. The simulation now uses these limits, and the robot's own parts can bump into each other.
 
 ## 2026-12-28
 - **Our own body:** closed armor in off-white and black. See [`hardware/body/`](../hardware/body/).
@@ -31,7 +35,7 @@ Newest first. Parts and layouts are not final.
 - **More compute** than the stock Pi Zero 2W. Current pick: Radxa Zero 3W, 4 GB.
 
 ## Open questions
-- The 12 V battery: three cells or six, and which protection board and charger? Can the rest of the electronics run from it?
+- How does the robot stay awake while charging, and later use a walk-on charging mat? The charger only knows the pack is full when nothing else draws power, so the robot's computer would have to watch the battery and switch the charger off.
 - Should the neck keep the head level while walking? A simple version cut the sway from 20 to about 5 degrees in simulation.
 - Is the depth sensor enough for navigation? Microduck's notes say theirs mostly sees under 1 m.
 - What do the robot and server say to each other, and what does the robot do when the link drops?

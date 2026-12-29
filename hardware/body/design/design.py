@@ -16,7 +16,8 @@ import sys, math, inspect, hashlib, pickle, time
 from pathlib import Path
 import numpy as np
 from scipy.spatial import HalfspaceIntersection
-from kit import OUT, Design, triangles
+import kit
+from kit import MODS, OUT, Design, triangles
 from build123d import *
 
 GREY = "#17181a"; WHITE, DARK, BLACK, ACCENT = "#e6e5e0", GREY, "#17181a", "#17181a"   # two colours: off-white and black
@@ -144,6 +145,12 @@ def slab(kind, pts, lo, hi, c):
     ax = {"side": Axis.Y, "top": Axis.Z, "front": Axis.X}[kind]; f = s.faces().sort_by(ax)[-1 if hi > lo else 0]
     return chamfer(f.outer_wire().edges(), c)
 
+# ------------------------------------------------------------------ power: these stay in the robot when the tail comes off
+PACK = (-92, 0, 20.5), (72, 58, 21)   # battery: middle and size
+JACK = -30, 46   # charging jack: middle (y, z)
+SWITCH = Plane((-134.92, -.65, 88.25), x_dir=(1, 0, 1), z_dir=(0, 1, 0))   # switch board: middle of the edge its slider sticks out of, y pointing into the body, parts on the robot's left
+def on_switch(a, b): return SWITCH.origin.X + (a + b) * math.sqrt(.5), SWITCH.origin.Z + (a - b) * math.sqrt(.5)   # side view point, from the board's own x and y
+
 P_ = []
 def put(name, body, shape, color, finish="plastic"):
     L = sorted(shape.solids(), key=lambda x: -x.volume)
@@ -225,21 +232,25 @@ def head():
 
 # ------------------------------------------------------------------ body: chest and tail lap over a middle section, dark pan underneath
 XF, XT = 14, -62   # shut lines, on the edges of the hip opening
-TRUNK = Hull(side=[(70, 92), (52, 110), (XT, 110), (-136, 110 - 74 * T15), (-150, 76), (-150, 0), (-136, -14), (-56, -30), (29, -30), (70 - 103 * T15, -11)],
-             top=[(76, -44), (58, -62), (-132, -62), (-152, -42), (-152, 42), (-132, 62), (58, 62), (76, 44)],
-             front=[(62, 90), (42, 110), (-42, 110), (-62, 90), (-52, -34), (52, -34)], bevel=2.4, mid=(-40, 0, 45))
+BODY = dict(side=[(70, 92), (52, 110), (XT, 110), (-136, 110 - 74 * T15), (-150, 76), (-150, 0), (-136, -14), (-56, -30), (29, -30), (70 - 103 * T15, -11)],
+            top=[(76, -44), (60, -60), (-134, -60), (-152, -42), (-152, 42), (-134, 60), (60, 60), (76, 44)],
+            front=[(60, 90), (40, 110), (-40, 110), (-60, 90), (-50, -34), (50, -34)], bevel=2.4, mid=(-40, 0, 45))
+TAPER = [((-1 / 16, s, z), (XT, s * 60, 90)) for s in (1, -1) for z in (-10 / 124, 1)]   # the tail narrows towards the back, so the thighs clear it when the hips turn
+TRUNK = Hull(**BODY, extra=TAPER)
 def trunk():
-    HIP = Region("side", [(XT, -90), (XT, 14), (-46, 30), (6, 30), (22, 14), (22, -90)], -90, 90)
+    KEEL = Hull(**BODY, extra=TAPER + [((-1 / 16, s, -math.tan(math.radians(17.5))), (XT, s * 52.3, 4.6)) for s in (1, -1)])   # the rear pan leans in below its top edge, for the same reason
+    HIP = Region("side", [(XT, -90), (XT, 14), (-44, 32), (4, 32), (22, 14), (22, -90)], -90, 90)
     NECK = Region("top", cut45(-42, 45, -31, 31, 9), 80, 140); up = box(-300, 300, -300, 300, 6, 300)
     skin = (TRUNK.layer(-2.4, 0) & up) - NECK(0) - HIP(4.4)
     front, tail = skin & box(XF, 300, -300, 300, -300, 300), skin & box(-300, XT, -300, 300, -300, 300)
-    # the tail slides back 5 mm to clear the lip, then lifts off over the switch
+    # the tail slides back 5 mm to clear the lip, then lifts off over the switch and the charging jack, which stay on the cradle
     # the dark saddle the neck and hips hang from: middle section, hip arch and a hidden flange behind the white edges
     arch = lambda a, b, t: (HIP(t) - HIP(0)) & TRUNK.layer(a, b) & box(-300, 300, -300, 300, 5.4, 300)
-    mid = fuse(((TRUNK.layer(-STEP - 2.4, -STEP) & up) - NECK(0) - HIP(2)) & box(XT + .4, XF - .4, -300, 300, 20, 300), ((TRUNK.layer(-STEP - 2.4, -STEP - .5) & up) - NECK(0) - HIP(2)) & box(XT - 4.4, XF + 7, -300, 300, 20, 300), arch(-STEP - 2.4, -STEP - .5, 9), arch(-3.6, -1, 3.8)) - box(-10, 12, -53.8, 53.8, 24, 46) - box(20, 28, -90, 90, 0, 7.4)
-    pan = TRUNK.layer(-2.2, 0) & box(-300, 300, -90, 90, -90, 4.6); wall = lambda x0, x1, z: box(x0, x1, -90, 90, -90, z) & TRUNK(-1)
-    rear = fuse(pan & box(-300, XT, -90, 90, -90, 90), wall(XT - 2.2, XT, 4.6), TRUNK.layer(-4.2, -2.8) & box(-300, XT - 9, -90, 90, -8, 9.5), TRUNK.layer(-4.2, -2) & box(-300, XT - 9, -90, 90, -8, 4)) - (box(-146, -118, -22, 22, -7.5, 40) & TRUNK(-2.2))   # clear of the battery holder
-    pan = fuse(pan & box(22, 300, -90, 90, -90, 90), wall(22, 24.2, 4.6))
+    mid = fuse(((TRUNK.layer(-STEP - 2.4, -STEP) & up) - NECK(0) - HIP(2)) & box(XT + .4, XF - .4, -300, 300, 20, 300), ((TRUNK.layer(-STEP - 2.4, -STEP - .5) & up) - NECK(0) - HIP(2)) & box(XT - 4.4, XF + 7, -300, 300, 20, 300), arch(-STEP - 2.4, -STEP - .5, 9), arch(-3.6, -1, 3.8)) - box(20, 28, -90, 90, 0, 7.4)
+    pan = lambda h: (h(0) - h(-2.4) - (h(-2.2) & box(-300, 300, -39, 39, -90, 90))) & box(-300, 300, -90, 90, -90, 4.6)   # 2.4 mm sides on a 2.2 mm floor
+    wall = lambda x0, x1, z: box(x0, x1, -90, 90, -90, z) & TRUNK(-1)
+    rear = fuse(pan(KEEL) & box(-300, XT, -90, 90, -90, 90), wall(XT - 2.2, XT, 4.6) & KEEL(-1), KEEL.layer(-4.2, -2.8) & box(-300, XT - 9, -90, 90, 0, 9.5), KEEL.layer(-4.2, -2) & box(-300, XT - 9, -90, 90, 0, 4))
+    pan = fuse(pan(TRUNK) & box(22, 300, -90, 90, -90, 90), wall(22, 24.2, 4.6))
     # chest: one raised cover; under it the dark pan climbs into the armour as the air intake for the hip drives
     CP = Region("front", [(-29, 86), (29, 86), (39, 76), (45, 53), (36, 44), (-36, 44), (-45, 53), (-39, 76)], 20, 100)
     front = fuse(front, TRUNK.skin(CP, -1, 1.8)); front = screws(TRUNK, front, "front", [(-35, 53), (35, 53), (-29.5, 77), (29.5, 77)], 20, 100, depth=-.5)
@@ -250,20 +261,48 @@ def trunk():
     put("pan_front", "trunk", pan, DARK); put("pan_rear", "trunk", rear, DARK)
     for s in (1, -1):
         lo, hi = sorted((s * 20, s * 90)); R = lambda pts: Region("side", pts, lo, hi)
-        mid = mid - TRUNK.skin(R(cut45(-54, 6, 44, 78, 7)), -STEP - .9, 5)
-        for q in slots(6, -46, 50, 72): mid = mid - R(q)(0)
+        mid = fuse(mid, TRUNK.skin(R(cut45(-57, 9, 42, 81, 7)), -STEP - 3.3, -STEP - 2)) - TRUNK.skin(R(cut45(-54, 6, 44, 78, 7)), -STEP - .9, 5)
+        mid = fuse(mid, TRUNK.skin(R(cut45(-47, 9, 25, 49, 5, "0011")), -STEP - 1, 1.9) - HIP(0)) - box(-43.6, 5.6, *sorted((s * 20, s * 54.8)), 24, 46.5)   # raised over the hip block, which swings out when the leg turns
+        for q in slots(6, -46 + 3 * T15, 53, 72): mid = mid - R(q)(0)
         # grips to pull the tail off by
         for k in range(4): tail = fuse(tail, TRUNK.skin(R(rectp(-124 + k * 7, -120.6 + k * 7, 34, 62)), -1, 1.4))
         front = screws(TRUNK, front, "side", [(24, 84)], lo, hi)
     LT = Region("front", cut45(-24, 24, 57, 73, 5), -200, -118)
     put("battery_latch", "trunk", TRUNK.skin(LT, -1.4, 3.4, -.5) - TRUNK.skin(Region("front", rectp(-18, 18, 59, 62.5), -200, -118), 1.6, 5), ACCENT); tail = fuse(tail, TRUNK.skin(LT, -3.6, -2.3, 2)) - TRUNK.skin(LT, -1.5, 5)
-    pod = prism("side", [(-104, 92), (-112.5, 101.2), (-126.2, 101.2), (-143, 84.4), (-138, 80)], -9.4, 9.4); pod = chamfer(pod.faces().sort_by(Axis.Y)[0].edges() + pod.faces().sort_by(Axis.Y)[-1].edges(), 1.6)
-    tail = fuse(tail, pod - TRUNK(-1.5)) - prism("side", [(-108.6, 90), (-108.6, 101), (-126, 116), (-146, 96), (-131, 81), (-120, 81)], -6.4, 6.4)   # pod: the power switch sits flush in its 45 degree face
-    tail = tail - TRUNK.skin(Region("front", cut45(-37, -15, 30, 45, 4), -200, -118), -1.1, 5) - box(-160, -140, -31, -21, 35.5, 39.5)   # charging port
-    mark = extrude(Plane((-170, 26, 37.5), x_dir=(0, -1, 0), z_dir=(-1, 0, 0)) * Text("02", font_size=15, font_path="C:/Windows/Fonts/bahnschrift.ttf"), amount=40, dir=(1, 0, 0))   # unit marking, engraved
+    POD = Region("side", [(-104, 92), (-112.5, 101.2), (-126.2, 101.2), (-147, 80.4), (-135, 68.4), (-104, 80)], -9.5, 9.5)
+    pod = POD(); pod = chamfer(pod.faces().sort_by(Axis.Y)[0].edges() + pod.faces().sort_by(Axis.Y)[-1].edges(), 1.4)
+    tail = fuse(tail, pod - TRUNK(-1.5)) - (POD(-2.4) & box(-200, 0, -7, 7, 0, 200))   # pod: hollow, over the top of the switch board
+    slot = lambda q, d: Plane((SWITCH.origin.X, 0, SWITCH.origin.Z), x_dir=(1, 0, 1), z_dir=(-1, 0, 1)).offset(d) * prof(cut45(-q - 2, q + 2, -q, q, 1.5))
+    tail = tail - loft([slot(2.2, .5), slot(4.7, 3)])   # a fingernail reaches the slider in its 45 degree face
+    tail = fuse(tail, slab("front", cut45(JACK[0] - 11.5, JACK[0] + 11.5, JACK[1] - 10.5, JACK[1] + 12.5, 6), -149, -151.4, 1.2)) - disc("front", (JACK[0], JACK[1] + 1), 8.7, -160, -140)   # raised rim round the charging port, open wide enough for a 14 mm plug
+    mark = extrude(Plane((-170, 30, 47), x_dir=(0, -1, 0), z_dir=(-1, 0, 0)) * Text("02", font_size=15, font_path="C:/Windows/Fonts/bahnschrift.ttf"), amount=40, dir=(1, 0, 0))   # unit marking, engraved
     tail = tail - (TRUNK.layer(-1, 5) & mark)
     put("trunk_front", "trunk", front, WHITE); put("trunk_mid", "trunk", mid, DARK); put("trunk_tail", "trunk", tail, WHITE)
     put("neck_collar", "trunk", slab("top", cut45(-48, 51, -37.5, 37.5, 12), 106, 114.5, 2) - NECK(-.6) - (TRUNK(0) & box(XF, 300, -90, 90, 0, 200)) - TRUNK(-STEP), DARK)
+
+def power():
+    """The battery cradle, which also carries the charging jack and the switch board. It prints standing on its back plate."""
+    (px, _, pz), (lx, ly, lz) = PACK; g, t = 1.5, 2.4   # foam round the pack, wall
+    x0, x1, y1, z0, z1 = px - lx / 2 - g, px + lx / 2 + g, ly / 2 + g, pz - lz / 2 - g, pz + lz / 2 + g; back, bay, deck = -145.1, x0 - 5.6, 47.75
+    lug = [(back, y1), (back, y1 + 8.5), (back + 2.7, y1 + 11.2), (bay - .9, y1 + 11.2), (bay - .9, y1)]; at = ((back + bay - .9) / 2, y1 + 6.8)   # where the bar is screwed down, beside the tube
+    c = fuse(box(back, x1 + t, -y1 - t, y1 + t, z0 - t, z1 + t), prism("front", [(-41, z1 - 6), (9, z1 - 6), (9, 71), (5, 75), (-5, 75), (-9, 71), (-9, JACK[1] + 7), (-13, JACK[1] + 11), (-36, JACK[1] + 11), (-41, JACK[1] + 6)], back, back + 3),
+             prism("side", [(back, z1), (back, 75), on_switch(-14, 1.5), on_switch(12.8, 1.5), on_switch(12.8, 25.5), on_switch(-8.7, 25.5), (-116, 58.8), (-116, z1)], -6.1, -3.7) - prism("side", cut45(-137.5, -122.5, 42, 58, 5), -9, 0),   # fin up to the switch
+             prism("top", lug, z0 - t, pz - 6.05),
+             *[prism("side", [(x - 4.75 - deck + z1, z1), (x + 4.75, z1), (x + 4.75, deck), (x - 4.75, deck)], *sorted((s * 15.75, s * 25))) for x in (-101, -73) for s in (1, -1)],   # feet up to the frame
+             *[SWITCH * box(*sorted((s * 8.7, s * 12.8)), 1.5, 25.5, -3.2, 2.55) for s in (1, -1)])
+    c = c - box(back - 1, x1, -y1, y1, z0, z1) - box(bay - .25, x0 + .25, -50, 50, pz - 6.25, pz + 6.25)   # the pack slides out backward once the bar is out
+    c = c - box(back - 1, bay - .3, 10, 27, z1 - 1, z1 + t + 1) - disc("front", JACK, 4.2, back - 1, back + 4)   # wires up to the switch; the jack's 5/16 inch thread
+    c = c - SWITCH * box(-10.31, 10.31, 0, 23.1, -1.72, .15) - SWITCH * box(-8.7, 8.7, 17, 26, -8, 0) - SWITCH * box(-10.31, 10.31, 18.5, 23.1, -8, 3)   # groove for the board, room for its solder and wires
+    for s in (1, -1):
+        for a in (-122, -89): c = c - prism("side", cut45(a, a + 25, pz - 7.5, pz + 7.5, 5), *sorted((s * (y1 - 1), s * (y1 + t + 1))))
+        for x in (-101, -73): c = c - disc("top", (x, s * 20.5), 2, deck - 9.5, deck + 1)   # M3 inserts, 4 mm holes
+    put("battery_cradle", "trunk", c - disc("top", at, 2, pz - 12, pz), DARK)
+    bar = fuse(box(bay, x0, -y1 - t, y1 + 11.2, pz - 6, pz + 6), prism("top", lug[1:4] + [(bay + 1, y1 + 11.2), (bay + 1, y1 + t + .3), (back, y1 + t + .3)], pz - 6, pz - 3.6)) - prism("top", [(x0 + 1, -17), (x0, -17), (x0 - 2.9, -14), (x0 - 2.9, 14), (x0, 17), (x0 + 1, 17)], 0, 60)   # hollow, so it can't pinch the wires
+    put("battery_bar", "trunk", bar - disc("top", at, 1.7, 0, 60), DARK)
+    put("trunk_top_back", "trunk", kit.solid("trunk_top_back") - fuse(*[disc("top", (x, y), 1.7, 40, 70) for x in (-101, -73) for y in (-20.5, 20.5)]), DARK)
+    # the bought parts, only to look at and to check against
+    f = back + 3.05; put("charging_jack", "trunk", fuse(disc("front", JACK, 3.97, f - 5.7, f + 1), disc("front", JACK, 5.5, f, f + 2.7), disc("front", JACK, 4.2, f, f + 7.8), disc("front", JACK, 4, f, f + 15.2), disc("front", JACK, 5.8, back - 2.45, back - .05)) - disc("front", JACK, 2.85, f - 6, f + 3.3) + disc("front", JACK, 1, f - 3.9, f + 4), BLACK)   # Same Sky PJ-005A: goes in from inside, washer and nut outside
+    put("switch_board", "trunk", fuse(SWITCH * box(-10.16, 10.16, 0, 22.86, -1.57, 0), SWITCH * box(-7, 7.1, 9, 17.5, -.1, 2.4), SWITCH * box(-3.85, 3.85, .6, 4.2, -.1, 1.4), SWITCH * box(.1, 1.4, -.9, 1, .1, 1.2)), "#1f5a34")
 
 def neck():
     arc = Pos(1, 0, 90) * Rot(90, 0, 0) * (Cylinder(39.5, 55) - Cylinder(37.3, 60))   # shutter: a drum round the neck pivot closes the slot at every angle
@@ -282,12 +321,15 @@ def neck():
 def leg(side):
     s, L = (1, "left") if side > 0 else (-1, "right"); m = (lambda q: q) if s > 0 else mirror_y
     def add(name, body, shape, *a): put(f"{L}_{name}", f"{L}_{body}", m(shape), *a)
-    arm = slab("side", cut45(-49, 12, -19, 21, 8), 60, 66.4, 1.4) - prism("side", rectp(-42.8, 5.8, -15.6, 15.6), 40, 80)
+    arm = slab("side", cut45(-49, 10, -19, 21, 8), 63, 66.4, 1.4) - prism("side", rectp(-42.8, 5.8, -15.6, 15.6), 40, 80)
     add("hip_collar", "bracket", arm, DARK)
     # thigh: one wedge from hip to knee, open inside
     S = [(-50, 46), (-11, 46), (15, 20), (-6, -96), (-20, -110), (-49, -110), (-63, -96), (-78, 18)]
     TH = Hull(side=S, top=[(100, 67), (100, 124), (-160, 124), (-160, 67)], front=[(67, 60), (67, -140), (124, -140), (124, 60)], extra=chamfer_ring(S, 124, 9), bevel=2, mid=(-35, 95, -30))
     th = TH.layer(-2.2, 0) - box(-200, 200, 0, 69.4, -200, 200)
+    for i in (6, 7, 0):   # the open side slopes back towards the rear and top edges, to clear the body when the hip turns and leans
+        (x0, z0), (x1, z1) = S[i], S[(i + 1) % 8]; k = T15 / math.hypot(x1 - x0, z1 - z0)
+        th = split(th, bisect_by=Plane(origin=(x0, 69.4 + 12, z0), z_dir=((z0 - z1) * k, -1, (x1 - x0) * k)), keep=Keep.BOTTOM)
     th = th - box(-61, 100, 0, 117, -200, -48) - box(-200, 100, 0, 117, -200, -88)
     out = lambda pts: Region("side", pts, 110, 140)
     th = lines(TH, th, out(strip([(-120, -44), (-64, -44), (-53, -55), (-17, -55), (-6, -44), (40, -44)], 1.3)))
@@ -320,7 +362,7 @@ def leg(side):
 def left_leg(): leg(1)
 def right_leg(): leg(-1)
 
-SECTIONS = [head, trunk, neck, left_leg, right_leg]
+SECTIONS = [head, trunk, power, neck, left_leg, right_leg]
 def make():
     d = Design("Datum", "Clean industrial: closed off-white armour over dark machinery, 15 and 45 degree planes, one accent where hands and drives are")
     d.remove(*[n for n, p in d.pieces.items() if p["kind"] == "shell"])
@@ -330,7 +372,10 @@ def make():
         elif "servo" in n or "middlecase" in n or "switch" in n: d.recolor(n, BLACK)
         else: d.recolor(n, DARK)
     for fn in SECTIONS:
-        for name, body, v, f, color, finish in build(fn): d.add(name, body, (v, f), color, finish)
+        for name, body, v, f, color, finish in build(fn):
+            if name in MODS: d.pieces[name].update(v=v, f=f)   # a frame part with our screw holes in it
+            else: d.add(name, body, (v, f), color, finish)
+    for n, box in (("charging_jack", "charging jack"), ("switch_board", "power switch")): d.pieces[n].update(kind="skeleton", new=False); del d.boxes[box]   # drawn in their real shape instead
     d.blank_screens(); d.recolor("left_screen", BLACK); d.recolor("right_screen", BLACK)
     return d
 def report(d):

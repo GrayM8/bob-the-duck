@@ -7,18 +7,19 @@ Needs [uv](https://docs.astral.sh/uv/). From this folder:
 ```
 uv run drive.py           # drive our robot around with the arrow keys
 uv run drive.py --stock   # drive the original
-uv run pytest             # check that both still walk
+uv run pytest             # check that both still walk and ours gets up after a fall
 ```
 
 - `walk.onnx`: our trained walk. It moves the legs, stays up when shoved, and leaves the head free to look around.
+- `getup.onnx`: our trained get-up. After a fall it puts the robot back on its feet from any side, using its legs and its head, and then the walk takes over.
 - `our_robot.toml`: the servos and electronics, where they go and what they weigh
 - [`../hardware/body/`](../hardware/body/): the printed body
 - `sim.py`: the simulated robot
 - `drive.py`: the window you drive it in
-- `learn/`: how the walk is trained
+- `learn/`: how the walk and the get-up are trained
 - `open_duck/`: files from the Open Duck Mini project, unchanged. See [IMPORTS.md](../IMPORTS.md).
 
-What the simulation leaves out so far: parts of the robot pass through each other, the sensors are perfect, and nothing is delayed. The real robot will have a harder time.
+What the simulation leaves out so far: the sensors are perfect, nothing is delayed, the floor is flat and hard, and the antennas don't touch anything. On the stock robot, parts also pass through each other. The real robot will have a harder time.
 
 ## Training a walk
 
@@ -31,4 +32,16 @@ uv run walk.py
 
 The result lands in `learn/logs/rsl_rl/walk/`, as an `.onnx` file. Copy it over `walk.onnx`, then run the tests and take it for a drive.
 
-What it is rewarded for is in `learn/walk.py`: following the speed it was asked for, stepping in time, lifting its feet, staying upright, and not overheating the servos.
+What the walk is rewarded for is in `learn/walk.py`: following the speed it was asked for, stepping in time, lifting its feet, staying upright, and not overheating the servos.
+
+## Training the get-up
+
+Same setup, same folder, about 30 minutes:
+
+```
+uv run getup.py
+```
+
+The result lands in `learn/logs/rsl_rl/getup/`. Copy it over `getup.onnx`.
+
+Each try starts from a robot that was dropped in a random pose and came to rest: on its back, belly, either side, standing badly, propped on its forehead, or in between. Simple boxes stand in for the shells, because they are much faster to simulate. It is rewarded for getting its weight over its feet, standing up into the walk's stance and holding still there, and it loses points for hot servos, fast or jerky moves and hard knocks. Those points start small, so it first learns to get up at all and then to do it gently.

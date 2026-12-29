@@ -7,35 +7,41 @@
 # at     mm from the robot's base point to the middle of the part: forward, left, up,
 #        with the robot standing straight-legged and looking ahead
 #
-# Places are where the parts fit inside our own body, hardware/body/. Mounts and cables are
-# not designed yet.
+# Places are where the parts fit inside our own body, hardware/body/. Only the battery,
+# charging jack and power switch have mounts so far, and cables are not designed yet.
 
 [servo]  # Feetech STS3215-C018 in every joint, on three cells in a row (11.1 V)
 stall_torque = 2.72   # N·m, scaled from 12 V on its datasheet
 no_load_speed = 4.36  # rad/s, scaled the same way
 rated_torque = 0.98   # N·m it can hold without overheating
 
-# The battery is not redesigned for 12 V yet, so these are still the weights of the old one.
 [[part]]
-name = "two more battery cells"
+name = "battery"
 on = "body"
-grams = 94  # Molicel P30B, 47 g each at most
-size = [38, 66, 19]
-at = [-85, 0, -6]
+grams = 155  # guess: Liion Wholesale 3s1pmj1, three cells in a row with their protection board
+size = [72, 58, 21]  # at most
+at = [-92, 0, 20.5]
 
 [[part]]
-name = "holder for them"
+name = "charging jack"
 on = "body"
-grams = 15  # guess
-size = [38, 66, 2]
-at = [-85, 0, 5]
+grams = 5  # guess: Same Sky PJ-005A
+size = [21, 11.6, 11.6]
+at = [-137.3, -30, 46]
+
+[[part]]
+name = "power switch"
+on = "body"
+grams = 2.6  # Pololu 2815
+size = [16, 4, 16]  # really 20 x 23 x 4, turned 45 degrees under the pod on its back
+at = [-126.8, 0, 80.2]
 
 [[part]]
 name = "body wiring"
 on = "body"
 grams = 30  # guess
-size = [40, 40, 20]
-at = [-83, 0, 20]
+size = [14, 40, 24]
+at = [-120, 5, 50]
 
 [[part]]
 name = "computer"

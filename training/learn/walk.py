@@ -44,7 +44,7 @@ FEET = {"left": "foot_assembly", "right": "foot_assembly_2"}
 STANCE = 0.55  # share of a step cycle that each foot is on the ground
 FOOT_LIFT = 0.03  # m
 HEAD_RANGE = {
-    "neck_pitch": (-0.3, 0.9),
+    "neck_pitch": (-0.3, 0.55),
     "head_pitch": (-0.7, 0.7),
     "head_yaw": (-1.5, 1.5),
     "head_roll": (-0.45, 0.45),
@@ -59,7 +59,7 @@ SPEEDS = [
 STEPS_PER_ITERATION = 24
 
 
-def training_robot(robot: dict) -> str:
+def bare_robot(robot: dict) -> mujoco.MjSpec:
     """Our robot as bare moving parts of the right weight, with simple boxes for feet.
 
     It moves exactly like the full model but simulates much faster.
@@ -99,7 +99,11 @@ def training_robot(robot: dict) -> str:
             )
         foot.add_site(name=f"{side}_sole", pos=[0.015, -0.0388, 0.0195])
     spec.compile()
-    return spec.to_xml()
+    return spec
+
+
+def training_robot(robot: dict) -> str:
+    return bare_robot(robot).to_xml()
 
 
 def combined_weights(model: mujoco.MjModel) -> dict:
@@ -248,18 +252,22 @@ class ServoHeat:
 
     def __init__(self, cfg, env):
         self.robot = env.scene["robot"]
-        ids = self.robot.find_joints(LEGS, preserve_order=True)[0]
+        names = cfg.params.get("joints", LEGS)
+        ids = self.robot.find_joints(names, preserve_order=True)[0]
         self.ids = torch.tensor(ids, device=env.device)
+        self.pairs = {}  # left and right together
+        for i, name in enumerate(names):
+            self.pairs.setdefault(name.removeprefix("left_").removeprefix("right_"), []).append(i)
         servo = cfg.params["servo"]
         self.damping = servo["stall_torque"] / servo["no_load_speed"]
         self.rated = servo["rated_torque"]
 
-    def __call__(self, env, servo):
+    def __call__(self, env, servo, joints=LEGS):
         data = self.robot.data
         torque = data.qfrc_actuator[:, self.ids] - self.damping * data.joint_vel[:, self.ids]
         heat = (torque / self.rated).square()
-        for i, joint in enumerate(("hip_yaw", "hip_roll", "hip_pitch", "knee", "ankle")):
-            env.extras["log"][f"Heat/{joint}"] = heat[:, [i, i + 5]].mean()
+        for joint, pair in self.pairs.items():
+            env.extras["log"][f"Heat/{joint}"] = heat[:, pair].mean()
         return heat.sum(dim=1)
 
 

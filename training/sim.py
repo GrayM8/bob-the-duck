@@ -17,6 +17,7 @@ HERE = Path(__file__).parent
 ROBOT = HERE / "open_duck" / "robot_motors.xml"
 POLICY = HERE / "open_duck" / "BEST_WALK_ONNX_2.onnx"
 WALK = HERE / "walk.onnx"
+GETUP = HERE / "getup.onnx"
 BODY = HERE.parent / "hardware" / "body"
 BLACK = "#17181a"
 
@@ -75,6 +76,38 @@ STAND = {
 }
 STAND_HEIGHT = 0.177  # m, floor to base
 STEP_PERIOD = 0.5  # s for one left and one right step
+
+GETUP_SCALE = 0.5  # rad the get-up policy moves a joint by for an output of 1
+
+# How far each joint of our body turns before its own parts are in the way, measured on the
+# 3D shapes. The stock robot's limits are wider. Up to there, parts can also bump into each
+# other (SOLID). The links left out overlap at the joints.
+LIMITS = {
+    "left_hip_yaw": (-0.35, 0.35),
+    "left_hip_roll": (-0.35, 0.35),
+    "left_hip_pitch": (-1.222, 0.21),
+    "left_knee": (-0.74, 1.571),
+    "left_ankle": (-0.94, 1.04),
+    "neck_pitch": (-0.349, 0.58),
+    "head_pitch": (-0.785, 0.785),
+    "head_yaw": (-1.9, 1.9),
+    "head_roll": (-0.524, 0.524),
+    "right_hip_yaw": (-0.35, 0.35),
+    "right_hip_roll": (-0.35, 0.35),
+    "right_hip_pitch": (-0.21, 1.222),
+    "right_knee": (-0.74, 1.571),
+    "right_ankle": (-0.94, 1.04),
+}
+SOLID = {
+    "trunk": "trunk_assembly",
+    "head": "head_assembly",
+    "left_thigh": "knee_and_ankle_assembly",
+    "left_shin": "knee_and_ankle_assembly_2",
+    "left_foot": "foot_assembly",
+    "right_thigh": "knee_and_ankle_assembly_3",
+    "right_shin": "knee_and_ankle_assembly_4",
+    "right_foot": "foot_assembly_2",
+}
 
 # Fastest commands the policy was trained on: forward m/s, sideways m/s, turn rad/s.
 MAX_COMMAND = np.array([0.15, 0.2, 1.0])
@@ -170,6 +203,13 @@ def add_parts(spec: mujoco.MjSpec, parts: list[dict]):
         )
 
 
+def moving_part(body: mujoco.MjsBody) -> str:
+    """The link that something is fixed to."""
+    while not body.joints and body.name != "trunk_assembly":
+        body = body.parent
+    return body.name
+
+
 def drop_unused_meshes(spec: mujoco.MjSpec):
     used = {geom.meshname for geom in spec.geoms}
     for mesh in list(spec.meshes):
@@ -220,6 +260,8 @@ def robot_spec(robot: dict | None = None) -> mujoco.MjSpec:
         motor.set_to_position(kp=SERVO_KP)
         motor.forcelimited = True
         motor.forcerange = [-max_torque, max_torque]
+        if robot:
+            joint.range = LIMITS.get(joint.name, joint.range)
 
     return spec
 
@@ -228,11 +270,15 @@ def build_model(robot: dict | None = None) -> mujoco.MjModel:
     """The stock robot, or ours with build_model(our_robot()), on an endless floor."""
     spec = robot_spec(robot)
 
-    # Every part can touch the floor, so falls look right. Parts don't collide with each
-    # other: the published shapes overlap at the joints.
+    # Every part can touch the floor, so falls look right. The stock robot's parts don't
+    # collide with each other: the published shapes overlap at the joints.
     for geom in spec.geoms:
         geom.contype = 0
         geom.conaffinity = 1
+        if robot and moving_part(geom.parent) in SOLID.values():
+            geom.contype, geom.conaffinity = 2, 3
+        elif robot and "rod" in geom.meshname:
+            geom.conaffinity = 0  # the antennas are thin and bend out of the way
 
     spec.add_texture(
         name="floor",
@@ -291,6 +337,7 @@ class Duck:
     """One simulated robot. Call tick() 50 times per simulated second."""
 
     TOP_SPEED = MAX_COMMAND
+    PATIENCE = 3.0  # s it may lie there before somebody should help it up
 
     def __init__(self, model: mujoco.MjModel | None = None, policy: Path = POLICY):
         self.model = model or build_model()
@@ -387,17 +434,33 @@ class Duck:
     def fallen(self) -> bool:
         return self.upright < 0.5
 
+    @property
+    def down(self) -> bool:
+        """Fallen, or not done getting up."""
+        return self.fallen
+
 
 class Wigeon(Duck):
-    """Our robot with the walk we trained in learn/."""
+    """Our robot with the walk and the get-up we trained in learn/."""
 
     TOP_SPEED = np.array([0.5, 0.15, 1.2])
+    PATIENCE = 15.0
+    STUCK = 5.0  # s, then it lets itself drop and tries again
+    CALM = 0.5  # rad/s, turning slower than this counts as holding still
+    CLOSE = 0.2  # rad, how near the walk's stance every joint must be to walk on
     ACTION_SCALE = 0.25
-    MEMORY = 4  # how many past ticks the policy sees, now included
+    MEMORY = 4  # how many past ticks the policies see, now included
 
-    def __init__(self, model: mujoco.MjModel | None = None, policy: Path = WALK):
+    def __init__(
+        self,
+        model: mujoco.MjModel | None = None,
+        policy: Path = WALK,
+        getup: Path | None = GETUP,  # None leaves it lying there
+    ):
         self.legs = np.array([JOINTS.index(joint) for joint in LEGS])
         self.head = np.array([JOINTS.index(joint) for joint in HEAD])
+        self.low, self.high = np.array([LIMITS[joint] for joint in JOINTS]).T
+        self.getup = ort.InferenceSession(str(getup)) if getup else None
         super().__init__(model or build_model(our_robot()), policy)
 
     def reset(self):
@@ -409,37 +472,77 @@ class Wigeon(Duck):
         mujoco.mj_forward(self.model, self.data)
 
         self.command = np.zeros(3)  # forward, sideways, turn
-        self.head_pose = np.zeros(4)  # in the order of HEAD, ours to set
-        self.action = np.zeros(len(LEGS))
         self.stand = stand
+        self.start("walking")
+
+    def start(self, doing: str):
+        """Walking, lying still after a fall, or getting up."""
+        self.doing = doing
+        self.head_pose = np.zeros(4)  # in the order of HEAD, ours to set while walking
+        self.action = np.zeros(len(LEGS) if doing == "walking" else len(JOINTS))
         self.time = 0.0
+        self.steady = 0.0  # s
         self.seen = None
 
     def drive(self, forward=0.0, sideways=0.0, turn=0.0):
         self.command[:] = np.clip([forward, sideways, turn], -self.TOP_SPEED, self.TOP_SPEED)
 
     def observe(self) -> np.ndarray:
-        moving = np.linalg.norm(self.command[:2]) > 0.03 or abs(self.command[2]) > 0.1
-        phase = 2 * np.pi * self.time / STEP_PERIOD
+        walking = self.doing == "walking"
+        joints = self.legs if walking else slice(None)
         now = [
             self.data.sensor("gyro").data,
             -self.data.body("base").xmat[6:],  # which way is down
-            (self.data.qpos[self.qpos] - self.stand)[self.legs],
-            self.data.qvel[self.qvel][self.legs],
+            (self.data.qpos[self.qpos] - self.stand)[joints],
+            self.data.qvel[self.qvel][joints],
             self.action,
-            self.command,
-            self.head_pose,
-            np.array([np.sin(phase), np.cos(phase)]) * moving,
         ]
+        if walking:
+            moving = np.linalg.norm(self.command[:2]) > 0.03 or abs(self.command[2]) > 0.1
+            phase = 2 * np.pi * self.time / STEP_PERIOD
+            clock = np.array([np.sin(phase), np.cos(phase)]) * moving
+            now += [self.command, self.head_pose, clock]
         now = [np.array(part, dtype=np.float32) for part in now]
         self.seen = (self.seen or [now] * self.MEMORY)[1:] + [now]
         return np.concatenate([part for each in zip(*self.seen, strict=True) for part in each])
 
     def think(self):
-        """Run the policy once and move the servo targets."""
-        self.action = self.policy.run(None, {"obs": self.observe()[None]})[0][0]
-        self.targets = self.stand.copy()
-        self.targets[self.legs] += self.ACTION_SCALE * self.action
-        self.targets[self.head] = self.head_pose
+        """Run the right policy once and move the servo targets."""
+        if self.getup:
+            self.choose()
+        if self.doing == "walking":
+            self.action = self.policy.run(None, {"obs": self.observe()[None]})[0][0]
+            self.targets = self.stand.copy()
+            self.targets[self.legs] += self.ACTION_SCALE * self.action
+            self.targets[self.head] = self.head_pose
+        elif self.doing == "getting up":
+            self.action = self.getup.run(None, {"obs": self.observe()[None]})[0][0]
+            self.targets = np.clip(
+                self.stand + GETUP_SCALE * self.action, self.low, self.high
+            )
         self.data.ctrl[self.ctrl] = self.targets
         self.time += TICK
+
+    @property
+    def down(self) -> bool:
+        return self.fallen or self.doing != "walking"
+
+    def choose(self):
+        """After a fall: hold still until it has come to rest, get up, then walk on."""
+        turning = np.linalg.norm(self.data.sensor("gyro").data)
+        angles = self.data.qpos[self.qpos]
+        if self.doing == "walking" and self.fallen:
+            self.start("lying")
+            self.targets = np.clip(angles, self.low, self.high)
+        elif self.doing == "lying":
+            self.steady = self.steady + TICK if turning < self.CALM else 0.0
+            if min(self.steady, self.time - 0.3) > 0.2 or self.time > 1.5:
+                self.start("getting up")
+        elif self.doing == "getting up":
+            standing = self.upright > 0.98 and np.abs(angles - self.stand).max() < self.CLOSE
+            self.steady = self.steady + TICK if standing and turning < self.CALM else 0.0
+            if self.steady > 0.4:
+                self.start("walking")
+            elif self.time > self.STUCK:
+                self.start("lying")
+                self.targets = self.stand.copy()

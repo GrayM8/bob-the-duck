@@ -1,6 +1,6 @@
 # Our printed body, for the simulator. Written from the 3D design, so change the design and not this file.
 #
-# [link]  one moving section of the stock robot after taking off the printed parts we replace: what is left of its
+# [link]  one moving section of the stock robot after taking off the parts we replace: what is left of its
 #         weight (kg), its centre (m), its inertia (kg m2) and the turn to the axes of that inertia
 # [part]  one printed part. The files are in mm, placed as on the robot standing straight-legged and looking ahead
 #         (x forward, y left, z up, from the base point). Weights are estimates: 1 mm of solid wall, 15% infill, PLA.
@@ -24,11 +24,11 @@ servos = [
 ]
 
 [link.trunk_assembly]
-replaces = ["body_front", "body_back", "body_middle_bottom", "battery_pack_lid", "body_middle_top", "trunk_bottom", "trunk_top"]
-mass = 0.28901
-center = [-0.05481, -0.00020, 0.04368]
-inertia = [1.0996e-03, 1.0162e-03, 4.8364e-04]
-turn = [0.55558, 0.42621, 0.43721, 0.56438]
+replaces = ["body_front", "usb_c_charger", "body_back", "body_middle_bottom", "power_switch", "bms", "battery_pack_lid", "body_middle_top", "trunk_bottom", "trunk_top", "cell", "holder"]
+mass = 0.20101
+center = [-0.02207, -0.00002, 0.04821]
+inertia = [4.6247e-04, 3.4050e-04, 2.5372e-04]
+turn = [0.99604, -0.02608, 0.07982, -0.02936]
 
 [link.knee_and_ankle_assembly]
 replaces = ["left_cache"]
@@ -103,7 +103,7 @@ grams = 5.4
 file = "frame/trunk_top_back.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 14.8
+grams = 15.1
 
 [part.trunk_top_front]
 file = "frame/trunk_top_front.obj"
@@ -211,13 +211,13 @@ grams = 1.4
 file = "shell/pan_front.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 48.6
+grams = 47.9
 
 [part.pan_rear]
 file = "shell/pan_rear.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 49.6
+grams = 43.4
 
 [part.battery_latch]
 file = "shell/battery_latch.obj"
@@ -229,25 +229,37 @@ grams = 2.7
 file = "shell/trunk_front.obj"
 on = "trunk_assembly"
 color = "#e6e5e0"
-grams = 55.4
+grams = 54.1
 
 [part.trunk_mid]
 file = "shell/trunk_mid.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 49.9
+grams = 52.5
 
 [part.trunk_tail]
 file = "shell/trunk_tail.obj"
 on = "trunk_assembly"
 color = "#e6e5e0"
-grams = 86.7
+grams = 84.5
 
 [part.neck_collar]
 file = "shell/neck_collar.obj"
 on = "trunk_assembly"
 color = "#17181a"
 grams = 9.7
+
+[part.battery_cradle]
+file = "shell/battery_cradle.obj"
+on = "trunk_assembly"
+color = "#17181a"
+grams = 56.6
+
+[part.battery_bar]
+file = "shell/battery_bar.obj"
+on = "trunk_assembly"
+color = "#17181a"
+grams = 3.7
 
 [part.neck_yoke]
 file = "shell/neck_yoke.obj"
@@ -259,13 +271,13 @@ grams = 30.1
 file = "shell/left_hip_collar.obj"
 on = "left_roll_to_pitch_assembly"
 color = "#17181a"
-grams = 4.7
+grams = 2.8
 
 [part.left_thigh_shell]
 file = "shell/left_thigh_shell.obj"
 on = "knee_and_ankle_assembly"
 color = "#e6e5e0"
-grams = 60.6
+grams = 53.8
 
 [part.left_hip_ring]
 file = "shell/left_hip_ring.obj"
@@ -307,13 +319,13 @@ grams = 21.9
 file = "shell/right_hip_collar.obj"
 on = "right_roll_to_pitch_assembly"
 color = "#17181a"
-grams = 4.7
+grams = 2.8
 
 [part.right_thigh_shell]
 file = "shell/right_thigh_shell.obj"
 on = "knee_and_ankle_assembly_3"
 color = "#e6e5e0"
-grams = 60.6
+grams = 53.8
 
 [part.right_hip_ring]
 file = "shell/right_hip_ring.obj"

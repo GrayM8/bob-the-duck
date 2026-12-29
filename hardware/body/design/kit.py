@@ -22,6 +22,7 @@ BODIES = {
     "neck_lower": "neck_pitch_assembly", "neck_upper": "head_pitch_to_yaw", "neck_yaw": "neck_yaw_assembly",
     "head": "head_assembly", "left_antenna": "left_antenna_holder", "right_antenna": "right_antenna_holder",
 }
+GAP_BODY, GAP_LEGS = 3, 5  # mm the legs keep from the body and from each other while walking
 WHITE, DARK, FACE, GREY, LENS = "#ebebe9", "#333436", "#3d3d42", "#9a9a9e", "#f5f3e6"
 
 # Frame parts from two community mods (see IMPORTS.md): name -> (body, colour, may be removed)
@@ -31,7 +32,8 @@ MODS = {
     "left_shin_plate": ("left_shin", DARK, False), "right_shin_plate": ("right_shin", DARK, False),
 }
 REPLACED = {"head", "head_bot_sheet", "body_front", "body_back", "body_middle_bottom", "body_middle_top", "battery_pack_lid",
-            "left_cache", "right_cache", "trunk_top", "trunk_bottom", "raspberrypizerow"}
+            "left_cache", "right_cache", "trunk_top", "trunk_bottom", "raspberrypizerow",
+            "cell", "holder", "bms", "usb_c_charger", "power_switch"}
 
 
 def solid(name):
@@ -85,25 +87,28 @@ def _build_base():
         v, f = triangles(solid(name))
         pieces[name] = dict(body=body, v=v, f=f, color=color, finish="plastic", kind="shell" if loose else "skeleton", new=False)
 
-    # Poses to check movement in: real walking in every direction, plus the head's range.
-    duck, walking = sim.Duck(sim.build_model(sim.our_robot())), []
-    for command in ((.15, 0, 0), (-.15, 0, 0), (0, .2, 0), (0, -.2, 0), (0, 0, 1), (0, 0, -1)):
-        duck.reset()
+    # Poses to check movement in: our walk in every direction and when shoved from every side, plus the head's range.
+    wigeon, walking = sim.Wigeon(), []
+    drives = [(0, 0, 0), (.15, 0, 0), (.35, 0, 0), (.5, 0, 0), (-.2, 0, 0), (0, .15, 0), (0, -.15, 0), (0, 0, 1.2), (0, 0, -1.2), (.35, 0, 1.2), (.35, 0, -1.2), (.5, 0, 1.2), (.5, 0, -1.2)]
+    shoves = [(.4 * np.cos(a), .4 * np.sin(a)) for a in np.arange(8) * np.pi / 4]
+    for start, command, shove in [(t, c, None) for t in (31, 36, 41) for c in drives] + [(20, c, s) for c in ((0, 0, 0), (.25, 0, 0)) for s in shoves]:   # set off at three moments of a step: the first turn swings the hips furthest
+        wigeon.reset()
         for i in range(140):
-            if i == 20: duck.drive(*command)
-            duck.tick()
-            if i > 80 and i % 8 == 0:
-                q = duck.data.qpos[duck.qpos].copy(); walking.append(q)
-    home = sim.HOME_POSE.copy(); poses = walking[:]
+            if i == start: wigeon.drive(*command)
+            if i == 80 and shove: wigeon.shove(*shove)
+            wigeon.tick()
+            if i % 2 and i > (80 if shove else start): walking.append(wigeon.data.qpos[wigeon.qpos].copy())
+    home = sim.HOME_POSE.copy(); poses = walking[::20]
     for pitch, look, yaw, roll in ((.5, 0, 0, 0), (-.25, 0, 0, 0), (0, .5, 0, 0), (0, -.5, 0, 0), (0, 0, 1, 0), (0, 0, -1, 0), (0, 0, 0, .35), (0, 0, 0, -.35), (.4, -.4, .8, 0), (.4, -.4, -.8, 0), (.3, .3, .5, .25), (.3, .3, -.5, -.25)):
         q = home.copy(); q[5:9] = np.clip([pitch, look, yaw, roll], limits[5:9, 0], limits[5:9, 1]); poses.append(q)
     look = home.copy(); look[5:9] = [.15, -.22, .45, .22]
     boxes = {p["name"]: (p["on"].replace("body", "trunk"), p["size"], p["at"]) for p in sim.our_robot()["part"] if "wiring" not in p["name"]}
-    pickle.dump(dict(pieces=pieces, zero=zero, home=frames(home), look=frames(look), poses=[frames(q) for q in poses], boxes=boxes), open(CACHE, "wb"))
+    pickle.dump(dict(pieces=pieces, zero=zero, home=frames(home), look=frames(look), walk=[frames(q) for q in walking], poses=[frames(q) for q in poses], boxes=boxes), open(CACHE, "wb"))
 
 
 def base():
-    if not CACHE.exists(): OUT.mkdir(exist_ok=True); _build_base()
+    made_from = [Path(__file__), *(Path(TRAINING) / n for n in ("sim.py", "walk.onnx", "our_robot.toml")), HERE.parent / "body.toml"]
+    if not CACHE.exists() or CACHE.stat().st_mtime < max(f.stat().st_mtime for f in made_from): OUT.mkdir(exist_ok=True); _build_base()
     return pickle.load(open(CACHE, "rb"))
 
 
@@ -234,6 +239,26 @@ class Design:
         for (x, y), n in sorted(count.items(), key=lambda t: -t[1]):
             tag = "MOVEMENT NEW  " if self.pieces[x]["new"] or self.pieces[y]["new"] else "movement (mod)"
             say(f"{tag} {x} hits {y} in {n} of {len(F)} poses")
+
+        # gaps while walking: the legs keep clear of the body and of each other. Convex hulls rule out most poses quickly
+        def link(b):
+            names = [n for n, p in self.pieces.items() if p["body"] == b]; vs, fs = [self.pieces[n]["v"] for n in names], [self.pieces[n]["f"] for n in names]
+            v = np.vstack(vs); hull = trimesh.convex.convex_hull(v); start = np.cumsum([0] + [len(x) for x in vs])
+            return tool(v, np.vstack([f + k for f, k in zip(fs, start)])), tool(hull.vertices, hull.faces), np.repeat(names, [len(f) for f in fs])
+        links = {b: link(b) for b in ["trunk"] + [f"{s}_{b}" for s in ("left", "right") for b in ("thigh", "shin", "foot")]}
+        def gap(a, b, fr, k):
+            r = fcl.DistanceResult(); d = fcl.distance(fcl.CollisionObject(links[a][k], tf(a, fr)), fcl.CollisionObject(links[b][k], tf(b, fr)), fcl.DistanceRequest(), r); return max(d, 0), r
+        for what, least, pairs in (("BODY", GAP_BODY, [(f"{s}_{b}", "trunk") for s in ("left", "right") for b in ("thigh", "shin")]),
+                                   ("LEGS", GAP_LEGS, [(f"left_{a}", f"right_{b}") for a, b in (("foot", "foot"), ("foot", "shin"), ("shin", "foot"), ("shin", "shin"), ("thigh", "thigh"))])):
+            best, close = (np.inf, "", ""), 0
+            for fr in self.base["walk"]:
+                low = np.inf
+                for a, b in pairs:
+                    if gap(a, b, fr, 1)[0] >= max(best[0], least): continue
+                    d, r = gap(a, b, fr, 0); low = min(low, d); best = min(best, (d, links[a][2][r.b1], links[b][2][r.b2]))
+                close += low < least
+            verdict = f"TOO CLOSE in {close} of {len(self.base['walk'])} poses" if close else "ok"
+            say(f"GAP TO {what}    {best[0]:.1f} mm at the closest, {best[1]} to {best[2]} (limit {least})   {verdict}")
         return out
 
     # ---------------------------------------------------------------- pictures
@@ -277,4 +302,5 @@ class Design:
         if "--no-pictures" not in sys.argv: self.pictures(folder)
         if "--no-check" not in sys.argv:
             lines = self.check(); (folder / "checks.txt").write_text("\n".join(lines), encoding="utf-8"); print("\n".join(lines))
+            if any("MOVEMENT NEW" in x or "TOO CLOSE" in x for x in lines): sys.exit("FAILED: parts rub or come too close when it moves")
         print(f"saved {folder} in {time.time() - t:.0f} s")
