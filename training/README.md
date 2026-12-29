@@ -8,7 +8,7 @@ Needs [uv](https://docs.astral.sh/uv/). From this folder:
 uv run drive.py           # drive our robot around with the arrow keys
 uv run drive.py --stock   # drive the original
 uv run pytest             # check that both still walk and ours gets up after a fall
-uv run judge.py walk      # speed, drift, servo load, battery current and shoves survived
+uv run judge.py walk      # speed, drift, servo heat, battery current and shoves survived
 uv run judge.py getup     # how well it gets up, and how hard its head hits the floor
 uv run judge.py stand     # what each leg servo holds while standing still
 uv run level_head.py      # can the neck keep the head level while it walks?
@@ -22,7 +22,7 @@ uv run clearance.py limits  # what each joint bumps into first, and at what angl
 - [`../hardware/body/`](../hardware/body/): the printed body
 - `sim.py`: the simulated robot
 - `drive.py`: the window you drive it in
-- `judge.py`: measures a trained policy. It can also try other servos, heavier shells or a slippery floor: `uv run judge.py --help`
+- `judge.py`: measures a trained policy. It can also try other servos, less servo force (`--limit 80`), more weight, late sensors or a slippery floor: `uv run judge.py --help`
 - `clearance.py`: gaps between moving parts, exact to the real shapes. `sim_shapes.py` takes those shapes out of the simulator, for this and the tools in `hardware/body/`.
 - `learn/`: how the walk and the get-up are trained
 - `open_duck/`: files from the Open Duck Mini project, unchanged. See [IMPORTS.md](../IMPORTS.md).

@@ -248,8 +248,9 @@ def robot_spec(robot: dict | None = None) -> mujoco.MjSpec:
     max_torque, damping = SERVO_MAX_TORQUE, SERVO_DAMPING
     if robot:
         # A servo loses torque as it speeds up, down to none at its no-load speed.
-        max_torque = robot["servo"]["stall_torque"]
-        damping = max_torque / robot["servo"]["no_load_speed"]
+        servo = robot["servo"]
+        max_torque = servo["stall_torque"] * servo["force_limit"]
+        damping = servo["stall_torque"] / servo["no_load_speed"]
 
     # The published motors take raw torque. Real servos take a target angle, so do that.
     for motor in spec.actuators:
@@ -499,16 +500,20 @@ class Bob(Duck):
     def drive(self, forward=0.0, sideways=0.0, turn=0.0):
         self.command[:] = np.clip([forward, sideways, turn], -self.TOP_SPEED, self.TOP_SPEED)
 
+    def sense(self) -> list[np.ndarray]:
+        """How it turns, which way is down, and the angle and speed of every joint."""
+        return [
+            self.data.sensor("gyro").data.copy(),
+            -self.data.body("base").xmat[6:],
+            self.data.qpos[self.qpos],
+            self.data.qvel[self.qvel],
+        ]
+
     def observe(self) -> np.ndarray:
         walking = self.doing == "walking"
         joints = self.legs if walking else slice(None)
-        now = [
-            self.data.sensor("gyro").data,
-            -self.data.body("base").xmat[6:],  # which way is down
-            (self.data.qpos[self.qpos] - self.stand)[joints],
-            self.data.qvel[self.qvel][joints],
-            self.action,
-        ]
+        turning, down, angles, speeds = self.sense()
+        now = [turning, down, (angles - self.stand)[joints], speeds[joints], self.action]
         if walking:
             moving = np.linalg.norm(self.command[:2]) > 0.03 or abs(self.command[2]) > 0.1
             phase = 2 * np.pi * self.time / STEP_PERIOD
