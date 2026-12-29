@@ -433,7 +433,7 @@ IMU_ROWS = {-11.43: ("GND", "3.3 V", "SDA", "SCL", "POCI", "CS"), 11.43: ("INT2"
 @cache
 def imu_bodies():
     pads = [(-6.35 + 2.54 * i, y) for y in IMU_ROWS for i in range(6)]
-    sheet = board(25.4, 25.4, TOP, 0, IMU_HOLES, 3.3) - [rod(x, y, 1.0, -1, 3) for x, y in pads]
+    sheet = board(25.4, 25.4, TOP, 0, IMU_HOLES, 3.05) - [rod(x, y, 1.0, -1, 3) for x, y in pads]
     rings = join([rod(x, y, 1.9, TOP, TOP + .05) + rod(x, y, 1.9, -.05, 0) - rod(x, y, 1.0, -1, 3) for x, y in pads])
     shells, metal = [], []
     for side in (1, -1):  # JST SM04B-SRSS-TB, 1 mm apart, lying down and open toward the board's edge
@@ -459,9 +459,9 @@ IMU = Part(
     id="motion_sensor", name="Motion sensor", kind="bought", layer="electronics", purpose="Feels which way is down and how fast the robot turns, so it can balance.",
     bodies=imu_bodies, grams=2.5, maker="SparkFun SEN-21325, with an ST LSM6DSV16X", price=24.54, link="https://www.sparkfun.com/sparkfun-6dof-imu-breakout-lsm6dsv16x-qwiic.html",
     shape=Shape("maker drawing", "https://docs.sparkfun.com/SparkFun_6DoF_LSM6DSV16X/assets/BoardFiles/SparkFun_6DoF_LSM6DSV16X-BoardOutline.png", .15,
-                "Outline, holes and pins are SparkFun's drawing. Thickness, hole width, socket height and weight are estimated. The sensor's x points to the board's -x, its y to -y, its z up."),
+                "Outline, holes and pins are SparkFun's drawing. Hole width from the board file. Thickness, socket height and weight are estimated. The sensor's x points to the board's -x, its y to -y, its z up."),
     ports=(*(Port(name, (s * 12.2, 0, TOP + 1.45), (s, 0, 0), "SH1.0 4-pin (Qwiic)", ("GND", "3.3 V", "SDA", "SCL")) for name, s in (("qwiic a", -1), ("qwiic b", 1))),),
-    holes=tuple(Hole((x, y, TOP), (0, 0, 1), 3.3, "M3 clearance") for x, y in IMU_HOLES),
+    holes=tuple(Hole((x, y, TOP), (0, 0, 1), 3.05, "M3 clearance") for x, y in IMU_HOLES),
     rooms=lambda: [Room(f"cable {n}", box(*sorted((s * 12.7, s * 24)), -3, 3, TOP, TOP + 3)) for n, s in (("a", -1), ("b", 1))],
 )
 
