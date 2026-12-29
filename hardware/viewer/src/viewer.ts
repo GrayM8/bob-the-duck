@@ -16,11 +16,12 @@ import { gap, hit, overlap, tree } from "./touch.ts";
 import type { Hit } from "./touch.ts";
 import { View } from "./view.ts";
 import type { ViewName } from "./view.ts";
-import { mm } from "./words.ts";
+import { clash, mm } from "./words.ts";
 
 export type Tool = "apart" | "cut" | "move" | "measure" | "clash" | "steps";
 type Measured = { points: { id: string; at: Vector3 }[]; parts: string[] };
 
+const BEATS = Math.PI; // seconds
 const CLICK = 6; // px a finger may slip and still click
 
 export class Viewer {
@@ -88,7 +89,7 @@ export class Viewer {
   get shown(): State {
     const { now } = this.history;
     if (this.tool === "steps") return { ...now, hidden: new Set(), ghosts: new Set(), layers: {}, focus: null, guesses: false, moved: {}, apart: {}, spread: 0 };
-    if (this.clash) return { ...now, focus: { ids: new Set([this.clash.a, this.clash.b]), rest: "ghost" }, guesses: false, moved: {}, apart: {}, spread: 0 };
+    if (this.clash) return { ...now, angles: { ...this.robot.rest, ...this.clash.pose }, cuts: start({}).cuts, focus: { ids: new Set([this.clash.a, this.clash.b]), rest: "ghost" }, guesses: false, moved: {}, apart: {}, spread: 0 };
     const wire = this.robot.things.get(this.picked);
     if (wire?.wire) {
       const ends = this.robot.endsOf(wire.id).flatMap((end) => (end ? [end.id] : []));
@@ -193,9 +194,7 @@ export class Viewer {
     this.picked = "";
     this.refresh();
     if (!clash) return this.zoomTo(null);
-    this.robot.preview(this.shown);
-    this.stale = true;
-    const at = this.robot.placeOn(clash.a, clash.at);
+    const at = new Vector3(...clash.at);
     const size = Math.max(14, Math.min(60, Math.abs(clash.gap) * 6 + 24));
     this.view.frame(new Box3().setFromCenterAndSize(at, new Vector3(size, size, size)), 1.5);
   }
@@ -279,9 +278,7 @@ export class Viewer {
       return tags.show([]);
     }
     if (this.clash) {
-      const at = robot.placeOn(this.clash.a, this.clash.at);
-      const { gap: far } = this.clash;
-      return tags.show([{ at, text: far < 0 ? `${mm(-far)} overlap` : far > 0 ? mm(far) : "Touching", kind: "bad" }]);
+      return tags.show([{ at: new Vector3(...this.clash.at), text: clash(this.clash), kind: "bad" }]);
     }
     if (thing?.wire) {
       const [from, to] = robot.endsOf(thing.id);
@@ -327,8 +324,10 @@ export class Viewer {
     if (this.last && this.times.push(real) > 240) this.times.shift();
     let moves = false;
     if (this.busy) moves = this.advance(dt);
-    if (this.clash && !this.robot.calm && this.glow.visible) {
-      look.light.time.value = now / 1000;
+    // A new overlap beats twice, then rests
+    const { time } = look.light;
+    if (this.glow.visible && time.value < BEATS) {
+      time.value = this.robot.calm ? BEATS : Math.min(BEATS, time.value + dt);
       moves = true;
     }
     this.stage.draw(moves || this.busy, real);
@@ -394,6 +393,7 @@ export class Viewer {
     this.glow.geometry.dispose();
     this.glow.geometry = skin;
     this.glow.visible = true;
+    look.light.time.value = 0;
   }
 
   /** Prepares for picking while nothing else is going on. */
@@ -443,7 +443,7 @@ export class Viewer {
     let from = { x: 0, y: 0 };
     let slipped = false;
     let pulling: { view: PartView; spot: Vector3; far: number; hand: Vector3; key: string } | null = null;
-    let lastTap = 0;
+    let lastTap = -Infinity;
 
     canvas.addEventListener("pointerdown", (event) => {
       canvas.focus({ preventScroll: true });
@@ -501,7 +501,7 @@ export class Viewer {
       if (this.tool === "steps") return;
       const twice = event.timeStamp - lastTap < 350;
       lastTap = event.timeStamp;
-      if (twice && found) return this.zoomTo([found.thing.id]);
+      if (twice && found && found.thing.id === this.picked) return this.zoomTo([found.thing.id]);
       this.pick(found?.thing.id ?? "");
     };
     canvas.addEventListener("pointerup", up);

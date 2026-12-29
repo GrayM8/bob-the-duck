@@ -53,9 +53,22 @@ export function joint(name: string): string {
   return upper(side ? `${side} ${text}` : text);
 }
 
+export const CLASHES = { overlap: "Overlap", way: "In the way", close: "Too close" } as const;
+/** A clash is two parts in the same place, a part in the room something else needs, or a tight gap. */
+export const clashKind = ({ gap, note }: Pick<Clash, "gap" | "note">): keyof typeof CLASHES =>
+  /^In the room/.test(note) ? "way" : gap < 0 ? "overlap" : "close";
+
 /** What is wrong between two parts. */
-export const clash = ({ gap, ok }: Pick<Clash, "gap" | "ok">) =>
-  gap < 0 ? `${mm(-gap)} into each other` : ok ? "Touch, as meant" : gap === 0 ? "Touch" : `Only ${mm(gap)} apart`;
+export function clash({ gap, ok, note = "" }: Pick<Clash, "gap" | "ok"> & { note?: string }): string {
+  if (ok) return gap < 0 ? `${mm(-gap)} overlap, as meant` : "Touch, as meant";
+  if (gap === 0) return "Touch";
+  if (gap > 0) return `Only ${mm(gap)} apart`;
+  return clashKind({ gap, note }) === "way" ? `${mm(-gap)} in the way` : `${mm(-gap)} overlap`;
+}
+
+/** The pose in which they clash, such as "Left knee at 30°". */
+export const poseText = (pose: Record<string, number> = {}) =>
+  Object.entries(pose).map(([name, angle]) => `${joint(name)}: ${Math.round(angle)}°`).join("; ");
 
 export const wireKind = ({ flat, d, gauge }: Pick<Wire, "flat" | "d" | "gauge">) =>
   [gauge, flat ? `${mm(flat[0])} wide, flat` : `${mm(d)} thick`].filter(Boolean).join(", ");

@@ -139,7 +139,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentcolor; stroke-width:
 #views button { min-height: 38px; text-align: left; }
 
 @media (hover: hover) {
-  #top button:hover:not(:disabled), #dock button:hover, #views button:hover, .layers button:hover, #list li:hover, summary:hover { background: var(--press); }
+  #top button:hover:not(:disabled), #dock button:not([aria-pressed="true"]):hover, #views button:hover, .layers button:hover, #list li:hover, summary:hover { background: var(--press); }
 }
 
 /* --- The part list */
@@ -257,7 +257,7 @@ dt { color: var(--quiet); }
   gap: 8px;
   pointer-events: none;
 }
-#list[hidden] ~ #bottom { left: var(--edge); }
+#list[hidden] ~ #bottom, .building #bottom { left: var(--edge); }
 #bottom > * { pointer-events: auto; }
 #dock { display: flex; }
 #dock button { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 78px; height: 58px; padding: 0 8px; font-size: 12.5px; border-radius: 4px; }
@@ -296,20 +296,22 @@ input[type="range"].off { opacity: 0.4; }
 .joint { display: grid; grid-template-columns: 158px 1fr 42px; align-items: center; gap: 12px; }
 .joint output { text-align: right; font-variant-numeric: tabular-nums; }
 
-.clashes { display: grid; gap: 2px; }
-.clashes button { display: grid; grid-template-columns: 158px 1fr; gap: 0 12px; width: 100%; padding: 8px 10px; text-align: left; border-radius: 4px; }
+.clashes { display: grid; gap: 2px; max-height: 25dvh; margin-top: 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.pair { display: flex; }
+.pair button { display: grid; place-items: center; width: 40px; height: 36px; border-radius: 4px; }
+.pair button:hover { background: var(--press); }
+.clashes button { display: grid; grid-template-columns: 128px 1fr; gap: 0 12px; width: 100%; padding: 8px 10px; text-align: left; border-radius: 4px; }
 .clashes button:hover { background: var(--press); }
 .clashes b { color: var(--quiet); }
 .clashes .deep b { color: var(--bad); }
 .clashes small { grid-column: 2; color: var(--quiet); }
 .clashes [aria-pressed="true"] { background: var(--press); box-shadow: inset 3px 0 var(--bad); }
-#tray summary { font-weight: 400; color: var(--quiet); }
 
 .bars { display: flex; gap: 4px; }
 .bars button { flex: 1; height: 24px; padding: 0; background: linear-gradient(var(--line), var(--line)) center / 100% 4px no-repeat; }
 .bars .done { background-image: linear-gradient(var(--ink), var(--ink)); }
 .bars [aria-current] { background-image: linear-gradient(var(--bill), var(--bill)); background-size: 100% 6px; }
-.step { display: grid; grid-template-columns: 44px 1fr 44px 44px; align-items: center; gap: 6px; min-height: 92px; }
+.step { display: grid; grid-template-columns: 44px 1fr 44px 44px; align-items: center; gap: 6px; min-height: 122px; }
 .step > button { height: 44px; display: grid; place-items: center; border-radius: 4px; }
 .step > button:hover:not(:disabled) { background: var(--press); }
 .step h2 { font-size: 19px; }
@@ -325,7 +327,7 @@ input[type="range"].off { opacity: 0.4; }
 .tag { position: absolute; top: 0; left: 0; margin: -13px 0 0 12px; padding: 3px 9px; white-space: nowrap; border-radius: 3px; background: var(--joint); color: #fff; font-weight: 700; }
 .tag::before { content: ""; position: absolute; left: -17px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--joint); border: 2px solid #fff; }
 .tag.bad { width: auto; margin: -34px 0 0 14px; background: #c4211a; }
-.tag.bad::before { display: none; }
+.tag.bad::before { left: -20px; top: 28px; background: #ff3b30; box-shadow: 0 0 0 5px #ff3b3055; }
 .tag.dot { margin: 0; padding: 0; }
 .tag.dot::before { left: -7px; top: -7px; background: var(--bill); }
 .tag.far { margin: -14px 0 0 -26px; background: var(--bill); color: #17181a; }

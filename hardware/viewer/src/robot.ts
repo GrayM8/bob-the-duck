@@ -58,6 +58,8 @@ export class Robot {
   /** Where the visible parts are now. */
   readonly bounds = new Box3();
   readonly stand: Angles;
+  /** All joints at 0. */
+  readonly rest: Angles;
   calm = false;
   building: Building | null = null;
 
@@ -76,6 +78,7 @@ export class Robot {
     this.file = file;
     this.bodies = inOrder(file.bodies);
     this.stand = standing(this.bodies);
+    this.rest = Object.fromEntries(Object.keys(this.stand).map((name) => [name, 0]));
     this.angles = { ...this.stand };
     pose(this.bodies, this.stand, this.places);
     for (const part of file.parts) {

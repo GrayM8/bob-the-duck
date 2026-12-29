@@ -55,7 +55,18 @@ export type Wire = {
   link: string;
 };
 
-export type Clash = { a: string; b: string; gap: number; at: Vec; ok: boolean; note: string };
+export type Clash = {
+  a: string;
+  b: string;
+  /** Below 0 they overlap. */
+  gap: number;
+  /** Where to look, with the joints turned as in `pose`. */
+  at: Vec;
+  ok: boolean;
+  note: string;
+  /** Joint angles in degrees. Without it, they clash at rest. */
+  pose?: Record<string, number>;
+};
 export type Step = { title: string; text: string; tool: string; adds: string[] };
 
 export type RobotFile = {

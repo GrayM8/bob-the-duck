@@ -267,7 +267,7 @@ export const overlap = new ShaderMaterial({
     varying vec3 vAt, vNormal;
     void main() {
       float rim = 1.0 - abs(dot(normalize(vNormal), normalize(cameraPosition - vAt)));
-      float beat = 0.85 + 0.15 * cos(time * 4.0);
+      float beat = 0.8 + 0.2 * cos(time * 4.0);
       gl_FragColor = vec4(vec3(1.0, 0.06, 0.03) * (0.9 + 1.6 * rim) * beat, 0.9);
     }
   `,

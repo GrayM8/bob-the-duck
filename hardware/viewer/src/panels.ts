@@ -42,6 +42,7 @@ export class Panels {
   private update: (() => void) | null = null;
   private limb = "Head and neck";
   private area = "";
+  private clashes = "";
   private wide = false; // the phone's card, opened up
 
   constructor(viewer: Viewer) {
@@ -78,7 +79,7 @@ export class Panels {
     this.guesses.hidden = !guesses;
     this.makeList();
     for (const [tool, label, name] of TOOLS) {
-      const bad = tool === "clash" ? robot.file.clashes.filter((clash) => !clash.ok).length : 0;
+      const bad = tool === "clash" ? robot.file.clashes.filter((clash) => !clash.ok && clash.gap < 0).length : 0;
       const one = h("button", { type: "button", "aria-pressed": "false", onclick: () => viewer.open(viewer.tool === tool ? null : tool) },
         icon(name), h("span", {}, label), bad ? h("b", { class: "count" }, String(bad)) : null);
       this.dock.set(tool, one);
@@ -114,7 +115,7 @@ export class Panels {
     document.body.classList.toggle("busy", !!viewer.tool);
     viewer.view.inset(narrow
       ? { left: 0, right: 0, top: at("sample").hidden ? 64 : 112, bottom }
-      : { left: this.list.hidden ? 0 : this.list.offsetWidth + 16, right: innerWidth > 1250 ? 320 : 0, top: 50, bottom }, viewer.robot.bounds);
+      : { left: this.list.hidden ? 0 : this.list.offsetWidth + 16, right: innerWidth > 1250 && viewer.tool !== "steps" ? 320 : 0, top: 50, bottom }, viewer.robot.bounds);
     viewer.wake();
   }
 
@@ -322,7 +323,8 @@ export class Panels {
             part.shape.link ? h("a", { href: part.shape.link, target: "_blank", rel: "noopener" }, "Where it comes from") : null)),
         h("dl", {}, ...facts.flatMap(([name, value]) => (value ? [h("dt", {}, name), h("dd", {}, value)] : []))),
         part.link ? h("a", { class: "shop", href: part.link, target: "_blank", rel: "noopener" }, part.kind === "bought" ? "See it at the shop" : "More about it") : null,
-        ...bad.map((clash) => h("button", { type: "button", class: "bad", onclick: () => {
+        ...bad.slice(0, 6).map((clash) => h("button", { type: "button", class: "bad", onclick: () => {
+          this.clashes = `${words.CLASHES[words.clashKind(clash)]} ${viewer.robot.file.clashes.filter((one) => !one.ok && words.clashKind(one) === words.clashKind(clash)).length}`;
           viewer.open("clash");
           viewer.showClash(clash);
         } }, h("b", {}, words.clash(clash)), this.nameOf(clash.a === part.id ? clash.b : clash.a))),
@@ -372,7 +374,7 @@ export class Panels {
 
   private refreshTray() {
     const { viewer, tray } = this;
-    const key = `${viewer.tool} ${viewer.measuring} ${this.limb} ${this.area}`;
+    const key = `${viewer.tool} ${viewer.measuring} ${this.limb} ${this.area} ${this.clashes}`;
     if (key !== this.trayFor) {
       this.trayFor = key;
       tray.hidden = !viewer.tool;
@@ -514,29 +516,53 @@ export class Panels {
   private clashTray(): Node[] {
     const { viewer } = this;
     const { clashes } = viewer.robot.file;
+    if (!clashes.length) return [h("p", { class: "now" }, "The model lists no clashes. That can also mean nobody has checked yet.")];
     const bad = clashes.filter((clash) => !clash.ok).sort((a, b) => a.gap - b.gap);
     const fine = clashes.filter((clash) => clash.ok);
-    if (!clashes.length) return [h("p", { class: "now" }, "The model lists no clashes. That can also mean nobody has checked yet.")];
+    const kinds: [string, Clash[]][] = [];
+    for (const [kind, name] of Object.entries(words.CLASHES)) {
+      const some = bad.filter((clash) => words.clashKind(clash) === kind);
+      if (some.length) kinds.push([`${name} ${some.length}`, some]);
+    }
+    if (fine.length) kinds.push([`Meant to be ${fine.length}`, fine]);
+    const now = kinds.find(([name]) => name === this.clashes) ?? kinds[0]!;
+    const chips = this.chips(kinds.map(([name]) => [name, name]), () => now[0], (name) => {
+      this.clashes = name;
+      viewer.showClash(null);
+      this.refreshTray();
+    });
     const rows = new Map<Clash, HTMLElement>();
-    const row = (clash: Clash) => {
+    const list = h("ul", { class: "clashes" }, ...now[1].map((clash) => {
+      const note = clash.note || words.poseText(clash.pose);
       const one = h("button", { type: "button", onclick: () => viewer.showClash(viewer.clash === clash ? null : clash) },
-        h("b", {}, words.clash(clash)), h("span", {}, `${this.nameOf(clash.a)} and ${this.nameOf(clash.b).toLowerCase()}`), clash.note ? h("small", {}, clash.note) : null);
-      one.classList.toggle("deep", clash.gap < 0);
+        h("b", {}, words.clash(clash)), h("span", {}, `${this.nameOf(clash.a)} and ${this.nameOf(clash.b).toLowerCase()}`), note ? h("small", {}, note) : null);
+      one.classList.toggle("deep", clash.gap < 0 && !clash.ok);
       rows.set(clash, one);
       return h("li", {}, one);
+    }));
+    this.nextClash = (way) => {
+      const at = viewer.clash ? now[1].indexOf(viewer.clash) : way > 0 ? -1 : 0;
+      viewer.showClash(now[1][(at + way + now[1].length) % now[1].length]!);
     };
-    this.update = () => rows.forEach((one, clash) => press(one, viewer.clash === clash));
+    let shown: Clash | null = null;
+    this.update = () => {
+      rows.forEach((one, clash) => press(one, viewer.clash === clash));
+      if (viewer.clash && viewer.clash !== shown) rows.get(viewer.clash)?.scrollIntoView({ block: "nearest" });
+      shown = viewer.clash;
+    };
     return [
-      bad.length ? h("ul", { class: "clashes" }, ...bad.map(row)) : h("p", { class: "now" }, "Nothing overlaps or sits too close."),
-      fine.length ? h("details", {}, h("summary", {}, `${many(fine.length, "pair")} that should touch`), h("ul", { class: "clashes" }, ...fine.map(row))) : null,
-    ].filter((node) => node !== null);
+      h("div", { class: "split" }, chips.row, h("div", { class: "pair" },
+        button("before", "Clash before", () => this.nextClash(-1)), button("next", "Next clash", () => this.nextClash(1)))),
+      list,
+    ];
   }
+  private nextClash = (_way: 1 | -1) => {};
 
   private stepsTray(): Node[] {
     const { viewer } = this;
     const { steps } = viewer;
     if (!steps.length) return [h("p", { class: "now" }, "No build steps yet.")];
-    const title = h("h2", {}), text = h("p", {}), tool = h("p", { class: "tool" });
+    const number = h("p", { class: "where" }), title = h("h2", {}), text = h("p", {}), tool = h("p", { class: "tool" });
     const play = h("button", { type: "button", onclick: () => {
       viewer.playing = !viewer.playing;
       if (viewer.playing && viewer.step === steps.length) viewer.goTo(1, true);
@@ -547,6 +573,7 @@ export class Panels {
     const bars = steps.map((step, k) => h("button", { type: "button", "aria-label": `Step ${k + 1}: ${step.title}`, title: step.title, onclick: () => viewer.goTo(k + 1) }));
     this.update = () => {
       const step = steps[viewer.step - 1]!;
+      number.textContent = `Step ${viewer.step} of ${steps.length}`;
       title.textContent = step.title;
       text.textContent = step.text;
       tool.textContent = step.tool ? `Tool: ${step.tool}` : "";
@@ -562,7 +589,7 @@ export class Panels {
     };
     return [
       h("div", { class: "bars" }, ...bars),
-      h("div", { class: "step" }, before, h("div", { "aria-live": "polite" }, title, text, tool), play, next),
+      h("div", { class: "step" }, before, h("div", { "aria-live": "polite" }, number, title, text, tool), play, next),
     ];
   }
 
@@ -576,7 +603,7 @@ export class Panels {
       ["Click", "Pick a part. Twice: go closer."],
       ["Drag the picked part", "Pull it off"],
       ["Arrows, + and −", "Turn and zoom"],
-      ["[ and ]", "Part before, next part"],
+      ["[ and ]", "Part or clash before, and the next one"],
       ["H, G, O", "Hide, see through, only this one"],
       ["F", "Closer to the picked part, or all of it"],
       ["1 to 6", "Front, left, back, right, top, below"],
@@ -636,6 +663,7 @@ export class Panels {
       this.toggleList(true);
       this.search.focus();
     } else if (key === "?") this.help();
+    else if ((key === "[" || key === "]") && viewer.tool === "clash") this.nextClash(key === "]" ? 1 : -1);
     else if (key === "[" || key === "]") this.neighbor(key === "]" ? 1 : -1);
     else if (key === "+" || key === "=") view.zoom(0.85);
     else if (key === "-") view.zoom(1.18);

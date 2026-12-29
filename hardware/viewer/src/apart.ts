@@ -22,8 +22,8 @@ export type Move = {
 };
 export type Plan = { moves: Map<string, Move>; areas: Map<string, Vec> };
 
-const GAP = 7;
-const AREA_GAP = 22;
+const GAP = 5;
+const AREA_GAP = 16;
 
 export const union = (a: Box, b: Box): Box => [
   [Math.min(a[0][0], b[0][0]), Math.min(a[0][1], b[0][1]), Math.min(a[0][2], b[0][2])],
@@ -123,7 +123,8 @@ function spread(areas: Map<string, Piece[]>, boxes: Map<string, Box>): Map<strin
     return [0, 1, 2].map((k) => (box[0][k]! + box[1][k]!) / 2) as Vec;
   };
   const offsets = new Map<string, Vec>();
-  const names = [...boxes.keys()].map((area) => ({ area, at: middle(area) }));
+  // Antennas stay with the head, or they would need a whole level of their own.
+  const names = [...boxes.keys()].filter((area) => area !== "antennas" || !boxes.has("head")).map((area) => ({ area, at: middle(area) }));
   const heart = names.find(({ area }) => area === "body") ?? names[0];
   if (!heart) return offsets;
   offsets.set(heart.area, [0, 0, 0]);
@@ -141,6 +142,7 @@ function spread(areas: Map<string, Piece[]>, boxes: Map<string, Box>): Map<strin
     offsets.set(area, [way[0] * far, way[1] * far, way[2] * far]);
     placed.push(shift(boxes.get(area)!, way, far));
   }
+  if (boxes.has("antennas") && offsets.has("head")) offsets.set("antennas", offsets.get("head")!);
   return offsets;
 }
 

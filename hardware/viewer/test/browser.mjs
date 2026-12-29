@@ -241,14 +241,14 @@ await check("measures points and gaps", async () => {
 });
 await check("shows where two parts overlap", async () => {
   await page.keyboard.press("x");
-  await page.locator(".clashes button").first().click();
+  await page.getByRole("button", { name: "Next clash" }).click();
   await page.waitForFunction(() => bob.glow.visible);
   const wide = await get(page, () => {
     const { geometry } = bob.glow;
     geometry.computeBoundingBox();
     return geometry.boundingBox.max.x - geometry.boundingBox.min.x;
   });
-  assert.ok(wide > 4 && wide < 5, `the overlap is ${wide} mm wide`);
+  assert.ok(wide > 2.5 && wide < 3.5, `the overlap is ${wide} mm wide`);
   await page.waitForTimeout(600);
   await page.screenshot({ path: join(out, "clash.png") });
   await page.keyboard.press("Escape");

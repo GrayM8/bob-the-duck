@@ -25,7 +25,7 @@ test("joints have plain names", () => {
 });
 
 test("clashes say how bad they are", () => {
-  assert.equal(words.clash({ gap: -3.4, ok: false }), "3.4 mm into each other");
+  assert.equal(words.clash({ gap: -3.4, ok: false }), "3.4 mm overlap");
   assert.equal(words.clash({ gap: 0.4, ok: false }), "Only 0.4 mm apart");
   assert.equal(words.clash({ gap: 0, ok: true }), "Touch, as meant");
 });
@@ -43,4 +43,12 @@ test("undo goes back one change, and a slider's whole drag counts as one", () =>
   history.redo();
   history.redo();
   assert.equal(history.now.spread, 0.7);
+});
+
+test("tells apart what is wrong in a clash", () => {
+  assert.equal(words.clashKind({ gap: -4.9, note: "In the room kept for: plug a." }), "way");
+  assert.equal(words.clash({ gap: -4.9, ok: false, note: "In the room kept for: plug a." }), "4.9 mm in the way");
+  assert.equal(words.clashKind({ gap: -1, note: "" }), "overlap");
+  assert.equal(words.clashKind({ gap: 0.4, note: "" }), "close");
+  assert.equal(words.poseText({ left_knee: 30.4 }), "Left knee: 30°");
 });
