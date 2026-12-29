@@ -240,9 +240,9 @@ TAPER = [((-1 / 16, s, z), (XT, s * 60, 90)) for s in (1, -1) for z in (-10 / 12
 TRUNK = Hull(**BODY, extra=TAPER)
 def trunk(new=False):
     """new: 3 mm of room for the legs at every hip angle the rules in training/sim.py allow."""
-    front_x, lean, flat = (24.5, 24, 35.5) if new else (22, 17.5, 39)   # front edge of the hip opening, how far the rear belly leans in, half the width of its flat floor
+    front_x, arch_x, lean, flat = (25.5, 7, 24, 35.5) if new else (22, 4, 17.5, 39)   # front edge of the hip opening, front end of its flat top, how far the rear belly leans in, half the width of its flat floor
     KEEL = Hull(**BODY, extra=TAPER + [((-1 / 16, s, -math.tan(math.radians(lean))), (XT, s * 52.3, 4.6)) for s in (1, -1)])   # the rear pan leans in below its top edge, for the same reason
-    HIP = Region("side", [(XT, -90), (XT, 14), (-44, 32), (4, 32), (front_x, 36 - front_x), (front_x, -90)], -90, 90)
+    HIP = Region("side", [(XT, -90), (XT, 14), (-44, 32), (arch_x, 32), (front_x, 32 + arch_x - front_x), (front_x, -90)], -90, 90)
     NECK = Region("top", cut45(-42, 45, -31, 31, 9), 80, 140); up = box(-300, 300, -300, 300, 6, 300)
     skin = (TRUNK.layer(-2.4, 0) & up) - NECK(0) - HIP(4.4)
     front, tail = skin & box(XF, 300, -300, 300, -300, 300), skin & box(-300, XT, -300, 300, -300, 300)
@@ -257,7 +257,7 @@ def trunk(new=False):
     # chest: one raised cover; under it the dark pan climbs into the armour as the air intake for the hip drives
     CP = Region("front", [(-29, 86), (29, 86), (39, 76), (45, 53), (36, 44), (-36, 44), (-45, 53), (-39, 76)], 20, 100)
     front = fuse(front, TRUNK.skin(CP, -1, 1.8)); front = screws(TRUNK, front, "front", [(-35, 53), (35, 53), (-29.5, 77), (29.5, 77)], 20, 100, depth=-.5)
-    IN = Region("front", [(-60, 6.8), (-60, 0), (60, 0), (60, 6.8), (46, 6.8), (30, 36), (-30, 36), (-46, 6.8)], 20, 100)
+    IN = Region("front", [(-60, 6.8), (-60, 0), (60, 0), (60, 6.8), (46, 6.8), (30, 36), (-30, 36), (-46, 6.8)], front_x if new else 20, 100)
     front = front - TRUNK.skin(IN, -5, 5); lv = fuse(TRUNK.skin(IN, -2.8, 0, -.8), TRUNK.skin(IN, -4.4, -2.7, 3) & box(26.6, 300, -46, 46, 8, 60))
     for k in range(3): lv = lv - Region("front", rectp(-25 - k * 4, 25 + k * 4, 26 - k * 8, 29.4 - k * 8), 20, 100)(0)
     pan = fuse(pan, lv, TRUNK.skin(Region("front", rectp(-50, 50, 0, 38), 26, 100), -7.6, -5.8) & box(front_x + 2, 100, -50, 50, 0, 60), box(front_x + 2, 100, -46, 46, 1, 3) & TRUNK(-1))
@@ -265,8 +265,8 @@ def trunk(new=False):
     for s in (1, -1):
         lo, hi = sorted((s * 20, s * 90)); R = lambda pts: Region("side", pts, lo, hi)
         mid = fuse(mid, TRUNK.skin(R(cut45(-57, 9, 42, 81, 7)), -STEP - 3.3, -STEP - 2)) - TRUNK.skin(R(cut45(-54, 6, 44, 78, 7)), -STEP - .9, 5)
-        out, cut = (1.3, 12) if new else (1.9, 5)   # raised over the hip block, which swings out when the leg turns. New: lower and more cut off, because the leg swings past outside
-        mid = fuse(mid, TRUNK.skin(R(cut45(-47, 9, 25, 49, cut, "0011")), -STEP - 1, out) - HIP(0)) - (prism("side", cut45(-43.6, 5.6, 24, 46.5, 12, "0011"), *sorted((s * 20, s * 54.8))) if new else box(-43.6, 5.6, *sorted((s * 20, s * 54.8)), 24, 46.5))
+        out, cut, top = (1.3, 12, 48.4) if new else (1.9, 5, 49)   # raised over the hip block, which swings out when the leg turns. New: lower and more cut off, because the leg swings past outside
+        mid = fuse(mid, TRUNK.skin(R(cut45(-47, 9, 25, top, cut, "0011")), -STEP - 1, out) - HIP(0)) - (prism("side", cut45(-43.6, 5.6, 24, 46.5, 12, "0011"), *sorted((s * 20, s * 54.8))) if new else box(-43.6, 5.6, *sorted((s * 20, s * 54.8)), 24, 46.5))
         for q in slots(6, -46 + 3 * T15, 53, 72): mid = mid - R(q)(0)
         # grips to pull the tail off by
         for k in range(4): tail = fuse(tail, TRUNK.skin(R(rectp(-124 + k * 7, -120.6 + k * 7, 34, 62)), -1, 1.4))
@@ -325,13 +325,13 @@ def neck(new=False):
 def leg(side, new=False):
     s, L = (1, "left") if side > 0 else (-1, "right"); m = (lambda q: q) if s > 0 else mirror_y
     def add(name, body, shape, *a): put(f"{L}_{name}", f"{L}_{body}", m(shape), *a)
-    arm = slab("side", cut45(-49, 10, -19, 21, 8), 63, 66.4, 1.4) - prism("side", rectp(-42.8, 5.8, -15.6, 15.6), 40, 80)
+    arm = slab("side", cut45(-46.1, 9.2, -19, 19, 4.5) if new else cut45(-49, 10, -19, 21, 8), 63, 66.4, 1.4) - prism("side", rectp(-42.8, 5.8, -15.6, 15.6), 40, 80)
     add("hip_collar", "bracket", arm, DARK)
     # thigh: one wedge from hip to knee, open inside
     S = [(-50, 46), (-11, 46), (15, 20), (-6, -96), (-20, -110), (-49, -110), (-63, -96), (-78, 18)]
     TH = Hull(side=S, top=[(100, 67), (100, 124), (-160, 124), (-160, 67)], front=[(67, 60), (67, -140), (124, -140), (124, 60)], extra=chamfer_ring(S, 124, 9), bevel=2, mid=(-35, 95, -30))
     th = TH.layer(-2.2, 0) - box(-200, 200, 0, 69.4, -200, 200)
-    for i in (6, 7, 0):   # the open side slopes back towards the rear and top edges, to clear the body when the hip turns and leans
+    for i in (6, 7, 0, 1) if new else (6, 7, 0):   # the open side slopes back towards the rear and top edges, to clear the body when the hip turns and leans
         (x0, z0), (x1, z1) = S[i], S[(i + 1) % 8]; k = T15 / math.hypot(x1 - x0, z1 - z0)
         th = split(th, bisect_by=Plane(origin=(x0, 69.4 + 12, z0), z_dir=((z0 - z1) * k, -1, (x1 - x0) * k)), keep=Keep.BOTTOM)
     th = th - box(-61, 100, 0, 117, -200, -48) - box(-200, 100, 0, 117, -200, -88)
