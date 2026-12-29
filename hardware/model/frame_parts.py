@@ -115,6 +115,12 @@ def m3(at, out): return Screw(at, out, 1.7, 2.75)
 def insert(at, out): return Thread(at, out, 2.1, 5.7)
 def pa2(points, out): return [Screw(p, out, 1.25, 1.9, 4.0, 6e4) for p in points]
 
+def shin(face, out, servo_y, servo_z, end):
+    """Our shin plates: four screws on a knee horn, two into the spacer and two into the ankle servo's case."""
+    x, z = -35.06, -78.72
+    return FramePart("right_shin_plate", {"right_knee": [m3((x + a, face, z + b), out) for a, b in ((7, 0), (-7, 0), (0, 7), (0, -7))],
+                                          "leg": [*(m3((x + a, face, z - 20.33), out) for a in (8, -8)), *pa2([(x + a, servo_y, servo_z) for a in (10.25, -10.25)], out)]},
+                     {"right_knee": On("right_knee", "child", end), "leg": REST}, Print(up=out, infill=1))   # 5 mm plates come out solid
 NEW = {
     "trunk_bottom": FramePart("trunk_bottom",
         {**{f"{s}_hip_yaw": [Seat((-19, y, -14.9), neg(Z), 16.07, 5.5)] for s, y in (("left", 35), ("right", -35))}, "trunk_top_front": J1(43, neg(Z), m3)},
@@ -128,8 +134,8 @@ NEW = {
     "trunk_top_back": FramePart("trunk_top_back",
         {"trunk_top_front": [m3((-61, y, z), neg(X)) for y in (-8, 8) for z in (64, 78)], "battery_cradle": [m3((x, y, 50), Z) for x in (-101, -73) for y in (-20.5, 20.5)]},
         {"battery_cradle": On("payload", "parent"), "trunk_top_front": REST}, Print(up=Z), temp=50),
-    "left_shin_plate": FramePart("left_shin_plate", **sheet("left", 109.05, 109.05, 1, 105.9, -128.4, -78.7, "left_knee", "drive"), how=Print(up=Y)),
-    "right_shin_plate": FramePart("right_shin_plate", **sheet("right", -109.25, -109.25, -1, -107.3, -124.6, -78.7, "right_knee", "second"), how=Print(up=Y)),
+    # Of the lower legs only the right one: the left is its mirror image. hardware/body/frame/legs.py draws them
+    "right_shin_plate": shin(-109.35, neg(Y), -107.3, -124.62, "second"), "right_shin_inner_plate": shin(-72.15, Y, -75.3, -128.37, "drive"),
     "bearing_mount": FramePart("bearing_mount", {"head_roll": [Seat((-47.9, .1, 193.9), X, 16.07, 7.1)], "head": [m3((-45.3, y, 212), neg(Z)) for y in (-23.4, 23.6)]},
         {"head_roll": On("head_roll", "child", "second"), "head": REST}, Print(up=X), temp=40),
 }

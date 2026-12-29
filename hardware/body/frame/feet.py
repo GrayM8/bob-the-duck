@@ -1,0 +1,211 @@
+"""The foot and the cover of the shin. In millimeters.
+
+    uv run --project ../../model feet.py       writes STEP files into _out/
+
+What carries the robot: a stiff plate under the ankle servo and an arm on each side of it, screwed to the servo's
+two horns. The arms are flat, so they print lying down and their layers can't split. The white foot cover, the
+soft toe cap and the sole only go round that. The outer arm is narrow at the top, because the servo's plugs swing
+past it as the ankle turns, and a round cap covers the plugs and wires there.
+
+Drawn for the left foot (y positive) and mirrored for the right one. a and c are x and z from the ankle's axis.
+"""
+
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).parent
+sys.path[:0] = [str(HERE), str(HERE.parent / "design"), str(HERE.parents[1] / "model")]
+
+import design_rules as rules  # noqa: E402
+import legs  # noqa: E402
+from build123d import Axis, Box, Cylinder, Plane, Pos, chamfer, export_step, extrude  # noqa: E402
+from outline import arc, flipped, plate, rod, rounded  # noqa: E402
+from parts.printed import _design  # noqa: E402
+
+D = _design()  # the shell's own drawing tools, from design.py
+Hull, T15, chamfer_ring = D["Hull"], D["T15"], D["chamfer_ring"]
+
+X, Z = legs.KNEE[0], legs.KNEE[1] + legs.ANKLE  # the ankle's axis
+IN, OUT = -legs.INNER, -legs.INNER + legs.WIDE  # y of the two horns' faces. As at the knee, the free horn slides to fit
+MIDDLE = 90.7  # y of the middle of the cover
+WALL = 2.2  # of the cover
+SIDES = MIDDLE - 26 + WALL + 0.25, MIDDLE + 26 - 1.2 - 0.25  # y where the arms end, just inside the cover's walls. Its outer wall is thinner there
+SOLE, DECK, SADDLE = -188.2, -180.2, -174.4  # heights: the sole's flat top, the top of the foot plate, and its middle, 1 below the servo's corners
+EDGE = 75.2, 106.5  # y of the foot plate's sides. The servo is thinner below its horns, so the arms can be thicker there
+KNEEL = -170.0  # height below which they are
+FOOT = SOLE - Z
+
+M3 = rules.CLEARANCE["M3"]
+HEAD = rules.BUTTON["M3"].d + rules.HEAD_ROOM
+INSERT = rules.INSERT["M3"]
+ARM_BOLTS = [(-17.5, -183.7), (17.5, -183.7), (0, -178.6)]  # a, z: M3 x 12, arm to plate
+SOLE_BOLTS = [(-45.26, 89.4), (-5.26, 89.4)]  # x, y: M3 x 8 through the sole, where the published one has its holes
+COVER_BOLTS = [(2.5, 76.5), (2.5, 104.5), (-66.5, 90.0)]  # x, y: M3 x 10 from below, hidden by the sole
+CAP_BOLTS = [(11, -11), (-11, -11)]  # a, c: two of the servo's own 2 x 6 screws
+SWING = -100, 106  # degrees from straight up, forward positive: where the plugs and their wires pass, seen from the foot
+CAP = 18.6  # radius: just inside the shin cover's round edge
+CAP_TOP = 120.4  # y: the wires need 6 beyond the plugs to turn upward
+
+
+def block(x0, x1, y0, y1, z0, z1):
+    return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
+
+
+def upright(x, y, d, z0, z1):
+    return Pos(x, y, (z0 + z1) / 2) * Cylinder(d / 2, z1 - z0)
+
+
+def across(a, z, d, y0, y1):
+    return rod(X + a, z, d, *sorted((y0, y1)))
+
+
+def at_ankle(corners, y0, y1):
+    """A flat piece with corners (a, c, radius), standing in the robot's side view."""
+    return Pos(X, 0, Z) * plate(corners, *sorted((y0, y1)))
+
+
+def flat(corners, z0, z1):
+    """A flat piece with corners (x, y, radius), lying down."""
+    return extrude(Plane((0, 0, z0)) * rounded(corners), amount=z1 - z0, dir=(0, 0, 1))
+
+
+# ---------------------------------------------------------------- what carries the robot
+HIGH = [(-26, FOOT, 2), (-26, -14, 4), (-17, -5, 4), (-17, 7.4, 3), (-7.6, 16.8, 3), (7.6, 16.8, 3), (17, 7.4, 3), (17, -5, 4), (26, -14, 4), (26, FOOT, 2)]
+NARROW = [(-26, FOOT, 2), (-26, -14.5, 4), (-18, -5.5, 4), *arc(10.9, *SWING), (18, -8.0, 4), (26, -15.5, 4), (26, FOOT, 2)]
+LOW = [(-26, FOOT, 2), (-26, KNEEL - Z, 2), (26, KNEEL - Z, 2), (26, FOOT, 2)]
+
+
+def arm(outer):
+    """One side of the fork on the ankle's horns: flat outside, thicker below the horn."""
+    horn, side, edge, out = (OUT, SIDES[1], EDGE[1], 1) if outer else (IN, SIDES[0], EDGE[0], -1)
+    shape = at_ankle(NARROW if outer else HIGH, horn, side) + at_ankle(LOW, edge, side)
+    for a, c in legs.HORN:
+        shape -= across(a, Z + c, M3, horn - out, side + out)
+        if abs(side - horn) > legs.GRIP:
+            shape -= across(a, Z + c, HEAD, horn + out * legs.GRIP, side + out)
+    shape -= across(0, Z, 8.2 if outer else 7, horn - out, horn + out * 2.6)  # the ends of the servo's shafts and their screws
+    for a, z in ARM_BOLTS:
+        shape -= across(a, z, M3, edge - out, side + out) + across(a, z, HEAD, side - out * 2.2, side + out)
+    for a, c in CAP_BOLTS if outer else ():
+        shape -= across(a, Z + c, rules.PILOT_TAPPING["M2"], side - 4.6, side + 1)
+    return shape
+
+
+def foot_plate():
+    """The stiff base: flat below for the sole, hollow with ribs above. The arms are screwed to its sides."""
+    low, high, floor = X - 26.3, X + 26.3, SOLE + 2.4
+    outline = [(27.0, 82.5, 3), (20.0, 71.5, 3), (-66.0, 71.5, 3), (-72.0, 79.0, 3), (-72.0, 101.0, 3), (-66.0, 109.0, 3), (20.0, 109.0, 3), (27.0, 97.5, 3)]
+    shape = flat(outline, SOLE, DECK) - block(low, high, 60, EDGE[0], SOLE - 1, DECK + 1) - block(low, high, EDGE[1], 120, SOLE - 1, DECK + 1)
+    shape += block(X - 25, X + 25, *EDGE, SOLE, SADDLE)
+    room = block(-69.4, low - 2.6, 74.1, 106.4, floor, 0) + block(low, high, EDGE[0] + 2.4, EDGE[1] - 2.4, floor, 0) + block(high + 2.6, TOE - 2, 74.1, 106.4, floor, 0)
+    room -= block(-80, 30, 83.0, 85.2, SOLE, 0) + block(-80, 30, 95.0, 97.2, SOLE, 0)  # ribs along the foot
+    room -= block(X - 26, X - 23.6, 60, 120, SOLE, 0) + block(X + 23.6, X + 26, 60, 120, SOLE, 0)  # and across, at the ends of the saddle
+    for a, z in ARM_BOLTS:
+        room -= block(X + a - 4.7, X + a + 4.7, EDGE[0], EDGE[0] + INSERT.deep + 1.8, SOLE, 0) + block(X + a - 4.7, X + a + 4.7, EDGE[1] - INSERT.deep - 1.8, EDGE[1], SOLE, 0)
+    for x, y in SOLE_BOLTS + COVER_BOLTS:
+        room -= upright(x, y, 9.4, SOLE, DECK)
+    shape -= room
+    shape -= block(TOE - 2, 40, 60, 120, STEP, 0)
+    for x, y in TOE_STUDS:
+        shape += upright(x, y, 7, STEP - 1, STEP + 1.9)
+    for a, z in ARM_BOLTS:
+        shape -= across(a, z, INSERT.hole, EDGE[0] - 1, EDGE[0] + INSERT.deep + 0.4) + across(a, z, INSERT.hole, EDGE[1] - INSERT.deep - 0.4, EDGE[1] + 1)
+    for x, y in SOLE_BOLTS:
+        shape -= upright(x, y, INSERT.hole, SOLE - 1, SOLE + INSERT.deep)
+    for x, y in COVER_BOLTS:
+        shape -= upright(x, y, M3, SOLE - 1, 0) + upright(x, y, HEAD, SOLE - 1, SOLE + 2.5)
+    return shape
+
+
+# ---------------------------------------------------------------- the covers
+TOE = 12.0  # x where the soft toe cap begins
+STEP = -182.2  # the plate is lower under the toe cap's shelf
+TOE_STUDS = [(17.5, 79.5), (17.5, 101.5)]
+HULL = Hull(
+    side=[(37, -189), (37, -180.5), (-18, -180.5 + 55 * T15), (-66, -180.5 + 55 * T15), (-81, -180.5), (-81, -189)],
+    top=[(x, y + MIDDLE - 90) for x, y in ((37, 80), (21, 64), (-68, 64), (-81, 77), (-81, 103), (-68, 116), (21, 116), (37, 100))],
+    front=[(y + MIDDLE - 90, z) for y, z in ((64, -189), (64, -168), (70, -162), (110, -162), (116, -168), (116, -189))],
+    bevel=2.2, mid=(-20, MIDDLE, -178),
+)  # fmt: skip
+RIM = -187.6  # height of the cover's lower edge
+AIR = block(-300, 300, -300, 300, RIM, 0)
+
+
+def foot_cover():
+    """The white shell. It only covers: three screws from below hold it to the plate, and it holds the toe cap down."""
+    shape = HULL.layer(-WALL, 0) & block(-300, TOE, -300, 300, RIM, 0)
+    lip = HULL.layer(-WALL - 2.3, -WALL - 0.3) & block(TOE - 4, 23, -300, 300, STEP + 2.1, 0)
+    shape = shape + lip + (HULL.layer(-WALL - 2.3, -1) & block(TOE - 4, TOE, -300, 300, STEP + 2.1, 0))
+    inside = HULL(-1.0)
+    for x, y in COVER_BOLTS[:2]:  # posts for the front screws, with a slope behind them so they print without support
+        post = upright(x, y, 9.4, DECK + 0.1, -160) + block(x - 4.7, x, y - 4.7, y + 4.7, DECK + 0.1, -160)
+        shape += post & inside
+    x, y = COVER_BOLTS[2]
+    shape += block(-82, x + 5, y - 5.5, y + 5.5, DECK + 0.1, -160) & inside
+    shape -= block(X - 24, X + 24, SIDES[0] - 0.3, SIDES[1] + 0.3, -172, 0) + block(-64, -6, 72.6, 109.4, -178, 0)  # the servo and the arms
+    shape -= block(X - 26.4, X + 26.4, SIDES[0] - 0.3, SIDES[1] + 0.3, -190, -172)
+    for x, y in COVER_BOLTS:
+        shape -= upright(x, y, INSERT.hole, DECK - 1, DECK + 0.1 + INSERT.deep)
+    return shape
+
+
+def toe_cap():
+    """The soft tip. Its shelf sits on two studs of the plate, under the cover's lip, so it needs no screw."""
+    shape = HULL.layer(-WALL, 0) & block(TOE + 0.5, 300, -300, 300, RIM, 0)
+    shape += HULL(-1) & block(TOE + 0.5, 300, -300, 300, STEP + 0.1, STEP + 2.0)
+    for x, y in TOE_STUDS:
+        shape -= upright(x, y, 7.6, STEP - 1, STEP + 3)
+    return shape
+
+
+def ankle_cap():
+    """Covers the plugs and the wires' turn upward. Open at the top, where the wires go to the shin."""
+    y0 = SIDES[1]
+    dome = at_ankle(arc(CAP, 0, 348), y0 + 0.05, CAP_TOP - 0.01)
+    edge = dome.faces().sort_by(Axis.Y)[-1].outer_wire().edges()
+    dome = chamfer(edge, 2.2)
+    swing = at_ankle([(0, 0, 0), *arc(60, *SWING)], 0, CAP_TOP - 1.8)
+    hollow = (at_ankle(arc(40, 0, 348), 0, CAP_TOP - 1.8) & swing) + at_ankle(arc(10.6, 0, 340), 0, CAP_TOP - 1.8)
+    dome -= hollow
+    for a, c in CAP_BOLTS:
+        dome -= across(a, Z + c, rules.CLEARANCE["M2"], 0, 200) + across(a, Z + c, 4.6, y0 + 1.9, 200)
+    return dome
+
+
+GUARD_SIDE = [(-11, -95), (-11, -138), (-20, -156), (-43, -156), (-52, -138), (-52, -95)]
+GUARD_IN = 116.6  # y of its inside
+
+
+def shin_guard():
+    """The white cover of the shin, held by two screws to the outer shin plate. It ends on circles round the knee and the ankle."""
+    hull = Hull(side=GUARD_SIDE, top=[(100, 66), (100, 119), (-160, 119), (-160, 66)], front=[(66, -60), (66, -200), (119, -200), (119, -60)], extra=chamfer_ring(GUARD_SIDE, 119, 8), bevel=2, mid=(-35, 93, -125))
+    shape = hull.layer(-WALL, 0) - block(-200, -13.5, 0, 70, -300, 200) - block(-200, -19, 0, GUARD_IN, -300, 200) - block(-200, 200, 0, 66.1, -300, 200)
+    shape = shape - block(-200, 200, 0, 200, -100, 0) - block(-200, 200, 0, GUARD_IN, -200, -140)
+    face = -legs.OUTER + legs.THICK
+    for u, w in legs.GUARD:
+        shape += across(u, legs.KNEE[1] + w, 8.6, face, GUARD_IN + 0.5)
+    for u, w in legs.GUARD:
+        shape -= across(u, legs.KNEE[1] + w, M3, 100, 130) + across(u, legs.KNEE[1] + w, HEAD, 119 - 1.3, 130)
+    shape -= block(X - 8.5, X + 8.5, 100, GUARD_IN + 0.9, -200, -126)  # the wires come up from the cap here
+    return shape - across(0, legs.KNEE[1], 79, 108, 140) - across(0, Z, 41, 60, 140)
+
+
+def parts():
+    """Every part of both feet and the shin covers, in robot coordinates."""
+    left = {"foot_plate": foot_plate(), "foot_outer_arm": arm(True), "foot_inner_arm": arm(False), "foot_shell": foot_cover(), "toe_cap": toe_cap(), "ankle_cap": ankle_cap(), "shin_guard": shin_guard()}
+    left = {name: max(solid.solids(), key=lambda s: s.volume) for name, solid in left.items() if print(name, [round(s.volume) for s in solid.solids()]) is None}
+    return {f"left_{name}": solid for name, solid in left.items()} | {f"right_{name}": flipped(solid) for name, solid in left.items()}
+
+
+def main():
+    out = HERE / "_out"
+    out.mkdir(exist_ok=True)
+    for name, solid in parts().items():
+        assert solid.is_valid, name
+        export_step(solid, str(out / f"{name}.step"))
+        size = solid.bounding_box().size
+        print(f"{name:24} {solid.volume / 1000:5.1f} cm3   {size.X:.1f} x {size.Y:.1f} x {size.Z:.1f} mm")
+
+
+if __name__ == "__main__":
+    main()

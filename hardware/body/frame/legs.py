@@ -80,7 +80,7 @@ def outer():
     shape -= plate([(h, -13, 0), (h, -51, 6), (h + 2.5, BOTTOM - 1, 0), (-h - 2.5, BOTTOM - 1, 0), (-h, -51, 6), (-h, -18, 6), (-h - 4.5, -13, 0)], WAY_FLOOR, THICK + 1)
     for w in (STRAP,):
         shape -= both(lambda s: box(*sorted((s * (h + 0.3), s * (h + 2.2))), -9, 9, w - 1.7, w + 1.7))
-    shape -= screw_holes(HORN, GRIP) + screw_holes(TIES, 3.4) + case_screws(step, 32.75)
+    shape -= screw_holes(HORN, GRIP) + screw_holes(TIES, 4.4) + case_screws(step, 32.75)
     shape -= rod(0, 0, 8.2, -1, 2.6)  # the end of the servo's rear shaft and its screw
     shape -= both(lambda s: guard_hole(s))
     return shape
@@ -104,7 +104,7 @@ def inner(thick=THICK):
     """On the driving horn. It fans out just below the knee, where the leg bends hardest."""
     step = 3.15
     outline = [(-13, 11.2, 7), (13, 11.2, 7), (14.5, -1, 10), (17.8, -6, 6), (17.6, -14, 6), (20.5, -22, 6), (19, -28, 8), (15.2, -38, 10),
-               (15.2, BOTTOM, 3), (-15.0, BOTTOM, 3), (-15.0, -31, 6), (-12.2, -23.6, 4), (-17.0, -19.0, 4), (-24.2, -7.5, 4), (-21, 1, 6), (-13.5, 4, 6)]  # fmt: skip
+               (15.2, BOTTOM, 3), (-15.0, BOTTOM, 3), (-15.0, -40, 8), (-19.5, -27, 8), (-23.0, -15, 6), (-24.5, -7.5, 4), (-21, 1, 6), (-13.5, 4, 6)]  # fmt: skip
     shape = plate(outline, 0, thick) + cup(step)
     shape -= box(-7.5, 7.5, -9, -1.7, BOTTOM - 1, TOP_END + ROOM)  # the servo's raised label
     return shape - screw_holes(HORN, GRIP) - screw_holes(TIES, GRIP) - case_screws(step, 29.0) - rod(0, 0, 7, -1, 2.6)
