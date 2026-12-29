@@ -190,6 +190,7 @@ export class Stage {
         this.resize(...this.shape);
       }
       this.count = 0;
+      this.done = false;
       this.shoot(false, 0);
       this.average(this.quick, 1);
       this.outline();
