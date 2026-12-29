@@ -5,6 +5,7 @@
 - `body.toml`: which part goes where, its color and its estimated weight. The simulator reads this.
 - `design/`: the design itself, as code. `uv run design.py` rebuilds and checks the parts, then `uv run export.py` updates everything above.
 - `design/walls.py`: how thick the walls of each printed part are, thinnest first
+- `design/new_head.py`: the next head, with the calm face, for the better electronics. `uv run new_head.py` draws it, `uv run check_new_head.py` checks it (clashes, poses, views, taking it apart, walls, printing) and `uv run test_new_head.py` tests its outside. `design.py` keeps today's head until the new one is approved. `SMALL_SENSOR` in the file switches the small bumper sensor off; the face then has only the headlamp and the camera below the depth camera.
 - `pictures/`: studio photos (`uv run photo.py`) and films of it walking, getting up or racing other walks (`uv run film.py walk`), made with Blender from the [3D model](../model/). uv installs Blender's Python package by itself, about 400 MB. It needs an NVIDIA, AMD, Intel or Apple graphics card to be quick: on an RTX 4070 SUPER, a film takes a few minutes.
 
 ## Battery, charging and switch
@@ -16,6 +17,16 @@
 - The charging jack (Same Sky PJ-005A) goes through the back plate from the inside, with its washer and nut on the outside. The switch board slides into the grooves at the top, and the tail keeps it there.
 
 Print the cradle standing on its back plate, without supports.
+
+## How far the new head may move
+
+In degrees, leaning back above 0, with the head turned as far as you like:
+
+- neck + nod: from -(55 - 2 x tilt) to 30 - tilt / 2. That is -55 to 30 with the head level, -25 to 22 at 15 of tilt and 5 to 15 at the full 30.
+- nod and tilt together at most 60, whichever way they go.
+- antennas at most 60 forward or back.
+
+In 8,000 random poses inside this rule nothing touched. `allowed()` in `design/check_new_head.py` is the same rule as code.
 
 ## Status
 

@@ -301,6 +301,9 @@ def hood(parts):
     opening = Region("front", OPENING, 80, 145)
     frame = box(SKIN + 2.0, 145, -200, 200, 100, 300)
     shape = fuse(HELM.layer(-2.6, 0) - opening(0), (opening(2.4) - opening(0)) & HELM(-2.5) & frame, HELM(-2) & frame & box(0, 145, -72, 72, 232 + UP, 300)) & far
+    # ribs behind the brow, where the robot pushes itself up from the floor (see hardware/model/LOADS.md)
+    outline = [(94, 243), (99, 235.2), (SKIN - 0.5, 235.2), (SKIN - 0.5, 238), (110, 238), (110, 243)]
+    shape = fuse(shape, *[Region("side", outline, y - 1.2, y + 1.2)(0) & HELM(-1) for y in (-64, -52, -35, -24, -12, 0, 12, 24, 35, 52, 64)])
     shape = shape - [box(SKIN - 0.4, SKIN + 2.0, *sorted((s * 80, s * 90.4)), SPLIT - 1, 194) for _, s in SIDES]  # so the rim passes the edge of the face when the hood lifts off
     # roof: one panel, seven small holes over each microphone and a screw in each corner
     shape = shape - loop(HELM, Region("top", cut45(15, 90, -47, 47, 13), 200, 300))
