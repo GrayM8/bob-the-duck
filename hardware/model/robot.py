@@ -77,7 +77,7 @@ def servos(legs: str = "today") -> list[Item]:
         shaft, along = way[:, 1], way[:, 0]  # out of the driving side, and from the shaft along the case
         place, turn = tidy(way @ SHAFT + at), turn_for(along, -way[:, 2])
         servo, horn, back = f"{joint}_servo", f"{joint}_horn", f"{joint}_free_horn"
-        pull = OUT_ANOTHER_WAY.get(joint, tidy(along))
+        pull = (new_legs.OUT if legs == "new" else {}).get(joint) or OUT_ANOTHER_WAY.get(joint, tidy(along))
         ways, order = ((pull, pull), 46) if joint in OUT_WITH_HORNS else ((tidy(shaft), tidy(-shaft)), 38)
         items += [
             Item(servo, replace(motion.STS3215, name=f"{name} servo"), case, area, place, turn, pull, 40, may_touch=(horn, back)),

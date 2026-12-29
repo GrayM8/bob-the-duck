@@ -39,17 +39,19 @@ SERVOS = {
     "left_ankle": ("left_shin", "left_foot", "left leg", (X, 81.7, -131.87), turn_for((0, 0, 1), (0, -1, 0))),
 }
 
+OUT = {"left_ankle": (0, 0, -1), "right_ankle": (0, 0, -1)}  # these servos slide out downward, with the leg still on the robot
+
 # What sits on a horn: the part, how much plastic is under each washer, and how long its four screws are
 ON_HORNS = {"knee_horn": ("shin_inner_plate", 4.9, 8), "knee_free_horn": ("shin_plate", 5.4, 8), "ankle_horn": ("foot_inner_arm", 4.9, 8), "ankle_free_horn": ("foot_outer_arm", 4.9, 8)}
-IN, OUT = (0, 1, 0), (0, -1, 0)  # toward the other leg and away from it, on the right leg
+INWARD, OUTWARD = (0, 1, 0), (0, -1, 0)  # toward the other leg and away from it, on the right leg
 UP, DOWN = (0, 0, 1), (0, 0, -1)
 # Where two parts are screwed together with brass inserts, on the right leg:
 # name, screw length, through, into, way out to the head, face the insert sits in, plastic under the head, order, places
 JOINTS = [
-    ("shin_spacer", 10, "shin_inner_plate", "shin_spacer", IN, 72.15, 4.4, 10, [(X + a, KNEE - 20.33) for a in (8, -8)]),
-    ("shin_spacer_out", 10, "shin_plate", "shin_spacer", OUT, 109.35, 4.4, 10, [(X + a, KNEE - 20.33) for a in (8, -8)]),
-    ("inner_arm", 12, "foot_inner_arm", "foot_plate", IN, 75.2, 5.85, 9, [(X - 17.5, -183.4), (X + 17.5, -183.4), (X, -178.6)]),
-    ("outer_arm", 10, "foot_outer_arm", "foot_plate", OUT, 107.4, 4.65, 9, [(X - 17.5, -183.4), (X + 17.5, -183.4), (X, -178.6)]),
+    ("shin_spacer", 10, "shin_inner_plate", "shin_spacer", INWARD, 72.15, 4.4, 10, [(X + a, KNEE - 20.33) for a in (8, -8)]),
+    ("shin_spacer_out", 10, "shin_plate", "shin_spacer", OUTWARD, 109.35, 4.4, 10, [(X + a, KNEE - 20.33) for a in (8, -8)]),
+    ("inner_arm", 12, "foot_inner_arm", "foot_plate", INWARD, 75.2, 5.85, 7, [(X - 17.5, -183.4), (X + 17.5, -183.4), (X, -178.6)]),
+    ("outer_arm", 10, "foot_outer_arm", "foot_plate", OUTWARD, 107.4, 4.65, 7, [(X - 17.5, -183.4), (X + 17.5, -183.4), (X, -178.6)]),
     ("foot_cover", 12, "foot_plate", "foot_shell", DOWN, -180.1, 5.6, 4, [(FOOT + 2.5, -76.5), (FOOT + 2.5, -104.5), (FOOT - 66.5, -90.0)]),
     ("sole", 8, "sole", "foot_plate", DOWN, -188.2, 3.0, 2, [(FOOT - 45.26, -90.25), (FOOT - 5.26, -90.25)]),
 ]  # fmt: skip
@@ -85,13 +87,13 @@ def leg(side: str) -> list[Item]:
         put("shin_inner_plate", "shin", inward, 10),
         put("shin_spacer", "shin", away, 12),
         put("shin_guard", "shin", away, 3, touch=("shin_plate",)),
-        put("foot_inner_arm", "foot", inward, 8, touch=("foot_plate", "sole")),
-        put("foot_outer_arm", "foot", away, 8, touch=("foot_plate", "sole")),
-        put("foot_plate", "foot", DOWN, 7),
-        put("foot_shell", "foot", UP, 5, touch=("foot_plate", "toe_cap", "foot_inner_arm", "foot_outer_arm")),
-        put("toe_cap", "foot", (1, 0, 0), 6, touch=("foot_plate", "foot_shell")),
+        put("foot_inner_arm", "foot", inward, 7, touch=("foot_plate", "sole")),
+        put("foot_outer_arm", "foot", away, 7, touch=("foot_plate", "sole")),
+        put("foot_plate", "foot", DOWN, 8),
+        put("foot_shell", "foot", UP, 4, touch=("foot_plate", "toe_cap", "foot_inner_arm", "foot_outer_arm")),
+        put("toe_cap", "foot", UP, 5, held_by=(p("foot_shell"),), touch=("foot_plate", "foot_shell")),
         put("ankle_cap", "foot", away, 1, touch=("foot_outer_arm", "foot_shell")),
-        put("sole", "foot", DOWN, 3, touch=("foot_plate", "foot_shell", "toe_cap"), look={"material": "TPU", "finish": "rubber"}),
+        put("sole", "foot", DOWN, 2, touch=("foot_plate", "foot_shell", "toe_cap"), look={"material": "TPU", "finish": "rubber"}),
     ]
 
 
@@ -134,7 +136,7 @@ def screws(items: dict[str, Item]) -> list[Item]:
     for side in ("right", "left"):
         for cover, into, a, y, z in (("ankle_cap", "foot_outer_arm", 13 * np.sqrt(3) / 2, -116.2, ANKLE - 6.5), ("shin_guard", "shin_plate", 10.9, -117.05, KNEE - 52)):
             for n, way in enumerate((1, -1), 1):
-                at, out = (X + way * a, y, z), OUT
+                at, out = (X + way * a, y, z), OUTWARD
                 if side == "left":
                     at, out = other_side(at), other_side(out)
                 on = items[f"{side}_{cover}"]

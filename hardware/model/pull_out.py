@@ -17,7 +17,7 @@ import numpy as np
 import check
 import shapes
 from core import Item
-from robot import SHELLS, robot
+from robot import LEGS, SHELLS, robot
 
 FAR = 20  # mm
 
@@ -58,8 +58,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("parts", nargs="*", metavar="ITEM", help="ids in robot.py")
     parser.add_argument("--shell", choices=SHELLS, default="today")
+    parser.add_argument("--legs", choices=LEGS, default="today")
     args = parser.parse_args()
-    items = [item for item in robot(shell=args.shell).items if item.part.kind != "wire"]
+    items = [item for item in robot(shell=args.shell, legs=args.legs).items if item.part.kind != "wire"]
     if unknown := set(args.parts) - {item.id for item in items}:
         parser.error(f"not in robot.py: {', '.join(unknown)}")
     solids = [check.Solid(item.id, shapes.build(item.part).bodies, item) for item in items]
