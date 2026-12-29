@@ -2,6 +2,9 @@
 import math, sys
 from pathlib import Path
 from build123d import *
+from nanocct.BRepClass3d import BRepClass3d_SolidClassifier
+from nanocct.gp import gp_Pnt
+from nanocct.TopAbs import TopAbs_State
 
 HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE.parent / "design"), str(HERE.parents[1] / "model")]
@@ -48,6 +51,50 @@ def lying(d, a, b, up):
     roof = make_face(Polyline((0, 0), (side, side), (flat, top), (-flat, top), (-side, side), close=True))
     sign = 1 if plane.y_dir.dot(up) > 0 else -1
     return extrude(plane * (Circle(r) + (roof if sign > 0 else mirror(roof, about=Plane.XZ))), amount=(b - a).length)
+
+
+def inner_edges(solid, least=2.5):
+    """Edges where two faces meet in an inner corner, longest first. least: skip shorter ones."""
+    look, found = BRepClass3d_SolidClassifier(solid.wrapped), []
+    for edge in solid.edges():
+        if edge.length < least:
+            continue
+        middle, along = edge @ .5, edge % .5
+        side = along.cross(Vector(0, 0, 1) if abs(along.Z) < .9 else Vector(1, 0, 0)).normalized()
+        up = along.cross(side)
+        plastic = 0
+        for i in range(24):   # look round the edge: more than half plastic means an inner corner
+            turn = i * math.pi / 12 + .01
+            look.Perform(gp_Pnt(*(middle + (side * math.cos(turn) + up * math.sin(turn)) * .06)), 1e-7)
+            plastic += look.State() == TopAbs_State.TopAbs_IN
+        if plastic > 14:
+            found.append(edge)
+    return sorted(found, key=lambda e: -e.length)
+
+
+def round_inside(shape, radius, places, tries=(1, .75, .5)):
+    """Round the straight inner corners whose middle lies in one of the places (x0, x1, y0, y1, z0, z1): with this radius, or a smaller
+    one where it doesn't fit. Prints the ones it can't round. Round holes and seats stay sharp, so heads and bearings sit flat."""
+    solid = max(shape.solids(), key=lambda s: s.volume)
+    left, done = [], 0
+    inside = lambda p: any(a <= p.X <= b and c <= p.Y <= d and e <= p.Z <= f for a, b, c, d, e, f in places)
+    todo = [e @ .5 for e in inner_edges(solid) if e.geom_type == GeomType.LINE and inside(e @ .5)]
+    for spot in todo:
+        near = [e for e in solid.edges() if e.distance_to(spot) < 1e-4]
+        if not near:
+            continue   # rounded together with a neighbor
+        for share in tries:
+            try:
+                new = solid.fillet(radius * share, near[:1])
+                if new.is_valid and len(new.solids()) == 1 and .9 < new.volume / solid.volume < 1.1:
+                    solid, done = new.solids()[0], done + 1
+                    break
+            except Exception:   # this radius doesn't fit
+                pass
+        else:
+            left.append(spot)
+    print(f"rounded {done} inner corners" + (f", but not the ones at {[tuple(round(v) for v in p) for p in left]}" if left else ""))
+    return solid
 
 
 def both(shape):

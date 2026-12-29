@@ -2,8 +2,7 @@
 
 A thin-walled tube between the hips, wide at the top and narrow at the foot, with two bearing rings at its foot.
 Four long M3 screws go up through its ears from below: the front two into trunk_top_front, the rear two through its
-floor into the fingers of trunk_top_back. A groove at the back takes the tongue of the battery cradle, so the battery's
-weight can't swing in a fall. It prints standing up, without supports.
+floor into the fingers of trunk_top_back. It prints standing up, without supports.
 """
 from trunk_shapes import *
 
@@ -73,6 +72,9 @@ def column():
 def build():
     s, hollow = column()
     s = s + both(foot()) - hollow
+    # the ears carry the legs' sideways push into the tube: big radii there, smaller ones in the hollows
+    s = round_inside(s, 4, [(-60, 20, -23, 23, 26.5, 44.7)])
+    s = round_inside(s, 1.5, [(-60, 20, -26, 26, FOOT + 1, 26.4)])
     for k in (1, -1):
         s = seat(s, k)
     for screws, ear in ((FRONT_SCREWS, FRONT_EAR), (REAR_SCREWS, REAR_EAR)):

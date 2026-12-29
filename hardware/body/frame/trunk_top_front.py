@@ -57,8 +57,7 @@ def openings(k):
     for d in (10.25, -10.25):
         for x, seat in ((-27.3, 46.76), (-48, 46.3)):
             s += [rod(2.5, (x, y + d, FLOOR - 1), (x, y + d, BAY_FLOOR + 1)), rod(4.8, (x, y + d, FLOOR - 1), (x, y + d, seat))]
-        for x in (-27.3, -51.75):
-            s.append(rod(2.5, (x, y + d, BAY_ROOF - 1), (x, y + d, BAY_TOP + 1)))                                                             # PA2 x 8, heads on the flat top
+        s += [rod(2.5, (-51.75, y + d, BAY_ROOF - 1), (-51.75, y + d, BAY_TOP + 1)), rod(4.8, (-51.75, y + d, 83.75), (-51.75, y + d, BAY_TOP + 1))]
     return s
 
 
