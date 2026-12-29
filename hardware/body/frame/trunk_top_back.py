@@ -4,7 +4,7 @@ An open cage: a shelf below, two beams above, a frame at each end. Its front end
 trunk_top_front. There the rear J1 screws clamp it to the floor, and two more screws hold the beams. So the shock of the
 battery in a fall is caught low, close to where it acts. It prints standing on its back end, without supports.
 """
-from shapes import *
+from trunk_shapes import *
 
 UP = (1, 0, 0)
 END, FACE = -109.5, -59.11          # back end (on the printer's bed), and where the beams meet trunk_top_front

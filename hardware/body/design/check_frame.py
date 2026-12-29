@@ -40,6 +40,7 @@ HERE = Path(__file__).parent
 X, Y, Z = (np.eye(3)[i] for i in range(3))
 OLD = [n for n in PARTS if n.startswith("trunk")]   # the parts we have now that still do the same job. The lower legs and the head's bearing holder changed
 THIN_AREA = 8           # mm2, largest single thin spot that is let through, for the odd corner beside a hole
+RING = 1.6   # least plastic under a screw head, all the way round
 BRIDGE, HANG = 20, 30   # longest bridge in mm and largest unsupported area in mm2 without printed supports
 BED = 256               # mm, the smaller of the two printers
 
@@ -164,6 +165,8 @@ def check_head(part, s, notes):
     top, end = np.array([q[0] for q in near]), np.array([q[1] for q in near]); seat, face = float(np.median(top)), float(np.median(end)); grip = s.washer - seat
     if np.ptp(top) > .1: bad.append(f"the seat under the head is not flat (it varies by {np.ptp(top):.2f} mm)")
     if not s.gap[0] <= -face <= s.gap[1] or np.ptp(end) > .06: bad.append(f"its face sits {abs(face):.2f} mm {'short of' if face < 0 else 'past'} where it should meet the other side{'' if np.ptp(end) <= .06 else ', and is not flat there'}")
+    whole = [any(abs(q[0] - seat) < .15 and q[1] - q[0] > min(RING, grip) - .02 for q in r) for r in under]
+    if not all(whole): bad.append(f"the ring under the screw head is cut open: {len(whole) - sum(whole)} of {len(whole)} spots have less than {min(RING, grip):.1f} mm of plastic")
     middle = at + way * (seat + face) / 2; hits = [part.runs(middle, u, 0, 30) for u in around]; radius = np.array([h[0][0] if h else np.inf for h in hits]); wall = np.array([h[0][1] - h[0][0] if h else 0 for h in hits])
     lo, _, hi = k["hole"]; across = 2 * float(np.median(radius)); narrow, wide = 2 * radius.min(), 2 * np.quantile(radius, s.round - .15)
     if narrow < lo - .01: bad.append(f"the hole is only {narrow:.2f} mm round this axis, wants {lo} to {hi} (too small or off by up to {(across - narrow) / 2:.2f} mm)")

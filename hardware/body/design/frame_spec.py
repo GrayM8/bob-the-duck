@@ -30,7 +30,7 @@ SCREW = {            # hole (least, aim, most), largest head (across, tall), roo
 INSERT = dict(hole=(4.0, 4.2, 4.3), deep=6.7, wall=1.6)   # M3 heat-set insert, ruthex RX-M3x5.7, 4.6 across
 INTO = {             # what a screw bites into: thread, lengths sold, and how far past the meeting face it must (least) and may (most) reach
     "drive horn": ("M3", (6, 8), 2.0, 3.5), "passive horn": ("M3", (6, 8), 2.0, 2.7),
-    "servo front": ("PA2", (6,), 3.0, 3.8), "servo back": ("PA2", (6,), 3.0, 4.5),
+    "servo front": ("PA2", (6,), 3.0, 3.8), "servo back": ("PA2", (6, 8), 3.0, 4.5),
     "cradle foot": ("M3", (8, 10, 12, 16, 20), 5.0, 9.0),
     "insert": ("M3", (8, 10, 12, 16, 20), 4.5, None), "head roof": ("M3", (8, 10, 12, 16), 4.5, 6.5),   # None: as deep as the hole allows
 }
@@ -85,7 +85,8 @@ class Screw:
 def back(v): return tuple(-x for x in v)
 def grid(xs, ys): return [(x, y) for x in xs for y in ys]
 def servo_screws(name, servo, part, step, into, which):
-    """The two rear-side screws next to a yaw servo's shaft can't have a full ring: the raised rear cover slides past them on its way in."""
+    """Beside a yaw servo's shaft the raised rear cover slides past on its way in, so there the plastic can't reach the case all the way round
+    the two rear screws (round .65). Under the heads the ring must still be whole: the checker asks for that at every screw."""
     s = SERVOS[servo]; return [Screw(f"{name}{'abcd'[i]}", s.at(*CASE_HOLES[into][i]), back(s.drive) if into == "servo front" else s.drive, into, part, None, step, (-.02, .26), .65 if "yaw" in servo and into == "servo back" and i < 2 else .9) for i in which]
 def horn_screws(name, servo, part, face, into):
     """Horn and leg spacer lie in one plane on the real leg, so the face is given: the published model has them up to 0.25 mm apart."""

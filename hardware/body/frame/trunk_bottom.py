@@ -5,7 +5,7 @@ Four long M3 screws go up through its ears from below: the front two into trunk_
 floor into the fingers of trunk_top_back. A groove at the back takes the tongue of the battery cradle, so the battery's
 weight can't swing in a fall. It prints standing up, without supports.
 """
-from shapes import *
+from trunk_shapes import *
 
 UP = (0, 0, 1)
 FACE = 44.79                       # where it meets trunk_top_front

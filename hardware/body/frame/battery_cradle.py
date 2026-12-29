@@ -5,7 +5,7 @@ The bar is a fork: its two prongs pass above and below the battery's wires, so i
 The feet stand on the side walls, so the battery's weight runs straight up them into trunk_top_back.
 The cradle prints standing on its back plate, the bar lying on the side that faces the battery.
 """
-from shapes import *
+from trunk_shapes import *
 from trunk_top_back import CRADLE
 
 UP, UP_BAR = (1, 0, 0), (-1, 0, 0)
