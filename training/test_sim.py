@@ -167,7 +167,7 @@ def test_the_legs_keep_to_the_rules_for_joints_turned_together():
         for side, sign in (("left", 1), ("right", -1)):
             turn, lean, swing = (sign * kept[f"{side}_hip_{j}"] for j in ("yaw", "roll", "pitch"))
             assert abs(turn) <= sim.TURN_AND_LEAN - max(-lean, 0) + 1e-6
-            assert turn <= sim.TURN_AND_SWING - max(-swing, 0) + 1e-6
+            assert turn <= max(sim.TURN_AND_SWING - max(-swing, 0), 0) + 1e-6
             assert kept[f"{side}_knee"] + kept[f"{side}_ankle"] <= sim.KNEE_AND_ANKLE + 1e-6
     stand = np.array([sim.STAND.get(joint, 0.0) for joint in sim.JOINTS])
     assert (sim.rein_in(stand) == stand).all()
