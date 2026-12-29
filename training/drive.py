@@ -7,7 +7,7 @@ import mujoco
 import mujoco.viewer
 import numpy as np
 
-from sim import MAX_COMMAND, TICK, Duck, build_model, our_robot
+from sim import TICK, Duck, Wigeon
 
 UP, DOWN, LEFT, RIGHT, ENTER, DELETE = 265, 264, 263, 262, 257, 261
 HELP = """
@@ -22,7 +22,7 @@ It gets put back on its feet 3 seconds after a fall. Close the window to quit.
 
 
 def main():
-    duck = Duck(build_model(None if "--stock" in sys.argv else our_robot()))
+    duck = Duck() if "--stock" in sys.argv else Wigeon()
     drive = np.zeros(3)  # forward, sideways, turn, each from -1 to 1
     shoves = []
 
@@ -48,7 +48,7 @@ def main():
         down_for = 0.0
         due = time.perf_counter()
         while viewer.is_running():
-            duck.drive(*(drive * MAX_COMMAND))
+            duck.drive(*(drive * duck.TOP_SPEED))
             while shoves:
                 angle = shoves.pop()
                 duck.shove(0.4 * np.cos(angle), 0.4 * np.sin(angle))

@@ -1,0 +1,630 @@
+"""Teach our robot to walk. Needs Linux or WSL with an NVIDIA graphics card.
+
+    uv run walk.py
+    uv run walk.py --agent.max-iterations 50  # options go to mjlab
+"""
+
+import math
+import os
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import mujoco
+import numpy as np
+import torch
+from mjlab.actuator import XmlActuatorCfg
+from mjlab.entity import EntityArticulationInfoCfg, EntityCfg
+from mjlab.envs import ManagerBasedRlEnvCfg, mdp
+from mjlab.envs.mdp import dr
+from mjlab.envs.mdp.actions import JointPositionActionCfg
+from mjlab.managers.command_manager import CommandTerm, CommandTermCfg
+from mjlab.managers.curriculum_manager import CurriculumTermCfg
+from mjlab.managers.event_manager import EventTermCfg
+from mjlab.managers.observation_manager import ObservationGroupCfg, ObservationTermCfg
+from mjlab.managers.reward_manager import RewardTermCfg
+from mjlab.managers.scene_entity_config import SceneEntityCfg
+from mjlab.managers.termination_manager import TerminationTermCfg
+from mjlab.rl import RslRlModelCfg, RslRlOnPolicyRunnerCfg, RslRlPpoAlgorithmCfg
+from mjlab.scene import SceneCfg
+from mjlab.sensor import ContactMatch, ContactSensorCfg
+from mjlab.sim import MujocoCfg, SimulationCfg
+from mjlab.tasks.registry import register_mjlab_task
+from mjlab.tasks.velocity import mdp as walking
+from mjlab.tasks.velocity.mdp import UniformVelocityCommandCfg
+from mjlab.tasks.velocity.rl import VelocityOnPolicyRunner
+from mjlab.terrains import TerrainEntityCfg
+from mjlab.utils.noise import UniformNoiseCfg as Noise
+from mjlab.viewer import ViewerConfig
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from sim import HEAD, LEGS, STAND, STAND_HEIGHT, STEP_PERIOD, our_robot, robot_spec
+
+FEET = {"left": "foot_assembly", "right": "foot_assembly_2"}
+STANCE = 0.55  # share of a step cycle that each foot is on the ground
+FOOT_LIFT = 0.03  # m
+HEAD_RANGE = {
+    "neck_pitch": (-0.3, 0.9),
+    "head_pitch": (-0.7, 0.7),
+    "head_yaw": (-1.5, 1.5),
+    "head_roll": (-0.45, 0.45),
+}
+
+# Forward and sideways m/s, turn rad/s. It gets harder as training goes on.
+SPEEDS = [
+    (0, {"lin_vel_x": (-0.10, 0.20), "lin_vel_y": (-0.10, 0.10), "ang_vel_z": (-0.5, 0.5)}),
+    (500, {"lin_vel_x": (-0.20, 0.35), "lin_vel_y": (-0.15, 0.15), "ang_vel_z": (-1.0, 1.0)}),
+    (1200, {"lin_vel_x": (-0.25, 0.50), "lin_vel_y": (-0.20, 0.20), "ang_vel_z": (-1.5, 1.5)}),
+]
+STEPS_PER_ITERATION = 24
+
+
+def training_robot(robot: dict) -> str:
+    """Our robot as bare moving parts of the right weight, with simple boxes for feet.
+
+    It moves exactly like the full model but simulates much faster.
+    """
+    spec = robot_spec(robot)
+    weights = combined_weights(spec.compile())
+    left, right = (weights[foot][0] for foot in FEET.values())
+    assert math.isclose(left, right, rel_tol=0.01), "the feet should weigh the same"
+    for geom in list(spec.geoms):
+        spec.delete(geom)
+    for mesh in list(spec.meshes):
+        spec.delete(mesh)
+    # Leaves first, so whole branches without joints go away.
+    for body in reversed(spec.bodies[1:]):
+        if not body.joints and not body.bodies:
+            spec.delete(body)
+    for body in spec.bodies[1:]:
+        body.explicitinertial = True
+        body.mass, body.ipos, body.inertia, body.iquat = weights.get(
+            body.name, (0.0, np.zeros(3), np.zeros(3), [1.0, 0.0, 0.0, 0.0])
+        )
+    for side, name in FEET.items():
+        foot = spec.body(name)
+        # In the foot's own axes: x forward, y up, z across. The sole, then the shell over it.
+        for part, size, pos in (
+            ("sole", [0.047, 0.004, 0.0125], [0.015, -0.0348, 0.0195]),
+            ("shell", [0.057, 0.008, 0.024], [0.013, -0.022, 0.0190]),
+        ):
+            foot.add_geom(
+                name=f"{side}_{part}",
+                type=mujoco.mjtGeom.mjGEOM_BOX,
+                size=size,
+                pos=pos,
+                mass=0,
+                contype=1,
+                conaffinity=1,
+            )
+        foot.add_site(name=f"{side}_sole", pos=[0.015, -0.0388, 0.0195])
+    spec.compile()
+    return spec.to_xml()
+
+
+def combined_weights(model: mujoco.MjModel) -> dict:
+    """For each part that moves: its weight with everything fixed to it, as one lump."""
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    lumps = {}
+    for moving_part in set(model.body_weldid) - {0}:
+        fixed = np.flatnonzero(model.body_weldid == moving_part)
+        mass = model.body_mass[fixed]
+        center = mass @ data.xipos[fixed] / mass.sum()
+        inertia = np.zeros((3, 3))
+        for body, m in zip(fixed, mass, strict=True):
+            turn, off = data.ximat[body].reshape(3, 3), data.xipos[body] - center
+            inertia += turn @ np.diag(model.body_inertia[body]) @ turn.T
+            inertia += m * (off @ off * np.eye(3) - np.outer(off, off))
+        turn = data.xmat[moving_part].reshape(3, 3)
+        amounts, axes = np.linalg.eigh(turn.T @ inertia @ turn)
+        axes[:, 2] *= np.linalg.det(axes)  # keep it a rotation, not a mirror image
+        quat = np.zeros(4)
+        mujoco.mju_mat2Quat(quat, axes.flatten())
+        place = turn.T @ (center - data.xpos[moving_part])
+        lumps[model.body(moving_part).name] = (mass.sum(), place, amounts, quat)
+    return lumps
+
+
+# --- Commands
+
+
+class HeadPose(CommandTerm):
+    """Moves the head around at random, so the walk learns to cope with any head pose."""
+
+    def __init__(self, cfg, env):
+        super().__init__(cfg, env)
+        self.robot = env.scene["robot"]
+        self.joints = torch.tensor(
+            self.robot.find_joints(HEAD, preserve_order=True)[0], device=self.device
+        )
+        self.low, self.high = torch.tensor(
+            [HEAD_RANGE[j] for j in HEAD], device=self.device
+        ).T
+        self.goal = torch.zeros(self.num_envs, len(HEAD), device=self.device)
+        self.now = torch.zeros_like(self.goal)
+        self.speed = torch.ones(self.num_envs, 1, device=self.device)
+
+    @property
+    def command(self):
+        return self.now
+
+    def _update_metrics(self):
+        pass
+
+    def _resample_command(self, env_ids):
+        fresh = torch.rand(len(env_ids), len(HEAD), device=self.device)
+        ahead = torch.rand(len(env_ids), 1, device=self.device) < 0.4
+        self.goal[env_ids] = torch.where(ahead, 0.0, self.low + fresh * (self.high - self.low))
+        self.speed[env_ids] = 0.5 + 2.0 * torch.rand(len(env_ids), 1, device=self.device)
+
+    def _update_command(self, env_ids):
+        if env_ids is not None:
+            self.now[env_ids] = 0.0
+        else:
+            step = self.speed * self._env.step_dt
+            self.now += torch.clamp(self.goal - self.now, -step, step)
+        self.robot.set_joint_position_target(self.now, joint_ids=self.joints)
+
+
+@dataclass(kw_only=True)
+class HeadPoseCfg(CommandTermCfg):
+    def build(self, env):
+        return HeadPose(self, env)
+
+
+# --- What it is asked to do right now
+
+
+def moving(env):
+    command = env.command_manager.get_command("twist")
+    return (command[:, :2].norm(dim=1) > 0.03) | (command[:, 2].abs() > 0.1)
+
+
+def step_clock(env):
+    """Where each foot is in its step, from 0 to 1. The feet take turns."""
+    cycle = env.episode_length_buf * env.step_dt / STEP_PERIOD
+    return torch.stack([cycle % 1.0, (cycle + 0.5) % 1.0], dim=1)
+
+
+def clock_signal(env):
+    """What the robot sees of the clock. It stops while standing."""
+    angle = 2 * math.pi * step_clock(env)[:, :1]
+    return torch.cat([angle.sin(), angle.cos()], dim=1) * moving(env).unsqueeze(1)
+
+
+def swing(env):
+    """How far each foot is through its swing, 0 to 1, and whether it should be in the air."""
+    through = (step_clock(env) - STANCE) / (1 - STANCE)
+    return through.clamp(0, 1), (through > 0) & moving(env).unsqueeze(1)
+
+
+# --- Rewards
+
+
+def follow_speed(env, std):
+    command = env.command_manager.get_command("twist")
+    actual = env.scene["robot"].data.root_link_lin_vel_b
+    return torch.exp(-(command[:, :2] - actual[:, :2]).square().sum(dim=1) / std**2)
+
+
+def follow_turn(env, std):
+    command = env.command_manager.get_command("twist")
+    actual = env.scene["robot"].data.root_link_ang_vel_b
+    return torch.exp(-(command[:, 2] - actual[:, 2]).square() / std**2)
+
+
+def step_in_time(env):
+    """Each foot is down when the clock says down, and up when it says up."""
+    down = env.scene["feet"].data.found > 0
+    _, up = swing(env)
+    return (down != up).float().mean(dim=1)
+
+
+def lift_feet(env, asset_cfg):
+    height = env.scene["robot"].data.site_pos_w[:, asset_cfg.site_ids, 2]
+    through, up = swing(env)
+    miss = (height - FOOT_LIFT * torch.sin(math.pi * through)) * up
+    return torch.exp(-(miss / 0.015).square().sum(dim=1))
+
+
+def flat_feet(env, asset_cfg):
+    """How far the soles are tipped. The foot's own y axis points up."""
+    quat = env.scene["robot"].data.site_quat_w[:, asset_cfg.site_ids]
+    w, x, y, z = quat.unbind(-1)
+    up_z = 2 * (y * z + w * x)
+    return (1 - up_z.clamp(-1, 1)).sum(dim=1)
+
+
+def feet_touch(env):
+    return (env.scene["feet_touch"].data.found > 0).float().sum(dim=1)
+
+
+class ServoHeat:
+    """Torque each leg servo delivers against what it can hold for long, squared.
+
+    A servo's heat goes with its torque squared, so an average above 1 overheats it.
+    """
+
+    def __init__(self, cfg, env):
+        self.robot = env.scene["robot"]
+        ids = self.robot.find_joints(LEGS, preserve_order=True)[0]
+        self.ids = torch.tensor(ids, device=env.device)
+        servo = cfg.params["servo"]
+        self.damping = servo["stall_torque"] / servo["no_load_speed"]
+        self.rated = servo["rated_torque"]
+
+    def __call__(self, env, servo):
+        data = self.robot.data
+        torque = data.qfrc_actuator[:, self.ids] - self.damping * data.joint_vel[:, self.ids]
+        heat = (torque / self.rated).square()
+        for i, joint in enumerate(("hip_yaw", "hip_roll", "hip_pitch", "knee", "ankle")):
+            env.extras["log"][f"Heat/{joint}"] = heat[:, [i, i + 5]].mean()
+        return heat.sum(dim=1)
+
+
+# --- The whole task
+
+
+def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
+    xml = training_robot(robot)
+    model = mujoco.MjModel.from_xml_string(xml)
+    heavy_parts = tuple(
+        model.body(i).name for i in range(model.nbody) if model.body_mass[i] > 0.001
+    )
+    legs = SceneEntityCfg("robot", joint_names=tuple(LEGS), preserve_order=True)
+    head = SceneEntityCfg("robot", joint_names=tuple(HEAD), preserve_order=True)
+    soles = SceneEntityCfg(
+        "robot", site_names=("left_sole", "right_sole"), preserve_order=True
+    )
+    sole_geoms = SceneEntityCfg("robot", geom_names=(".*_sole", ".*_shell"))
+
+    seen = {
+        "gyro": ObservationTermCfg(
+            func=mdp.builtin_sensor,
+            params={"sensor_name": "robot/gyro"},
+            noise=Noise(n_min=-0.15, n_max=0.15),
+        ),
+        "down": ObservationTermCfg(
+            func=mdp.projected_gravity, noise=Noise(n_min=-0.05, n_max=0.05)
+        ),
+        "leg_angles": ObservationTermCfg(
+            func=mdp.joint_pos_rel,
+            params={"asset_cfg": legs, "biased": True},
+            noise=Noise(n_min=-0.015, n_max=0.015),
+        ),
+        "leg_speeds": ObservationTermCfg(
+            func=mdp.joint_vel_rel,
+            params={"asset_cfg": legs},
+            noise=Noise(n_min=-0.6, n_max=0.6),
+        ),
+        "last_action": ObservationTermCfg(func=mdp.last_action),
+        "speed": ObservationTermCfg(
+            func=mdp.generated_commands, params={"command_name": "twist"}
+        ),
+        "head": ObservationTermCfg(
+            func=mdp.generated_commands, params={"command_name": "head"}
+        ),
+        "clock": ObservationTermCfg(func=clock_signal),
+    }
+    # The critic only exists during training, so it may see what the robot can't.
+    unseen = {
+        "true_speed": ObservationTermCfg(func=mdp.base_lin_vel),
+        "true_leg_angles": ObservationTermCfg(
+            func=mdp.joint_pos_rel, params={"asset_cfg": legs}
+        ),
+        "true_head": ObservationTermCfg(func=mdp.joint_pos_rel, params={"asset_cfg": head}),
+        "feet_down": ObservationTermCfg(
+            func=walking.foot_contact, params={"sensor_name": "feet"}
+        ),
+        "feet_force": ObservationTermCfg(
+            func=walking.foot_contact_forces, params={"sensor_name": "feet"}
+        ),
+    }
+
+    loose = {".*_hip_yaw": 0.2, ".*_hip_roll": 0.2, ".*(_hip_pitch|_knee|_ankle)": 0.5}
+    tight = {".*_hip_yaw": 0.1, ".*_hip_roll": 0.1, ".*(_hip_pitch|_knee|_ankle)": 0.25}
+    rewards = {
+        "follow_speed": RewardTermCfg(func=follow_speed, weight=2.5, params={"std": 0.15}),
+        "follow_turn": RewardTermCfg(func=follow_turn, weight=1.25, params={"std": 0.5}),
+        "step_in_time": RewardTermCfg(func=step_in_time, weight=1.0),
+        "lift_feet": RewardTermCfg(
+            func=lift_feet, weight=0.75, params={"asset_cfg": soles}
+        ),
+        "upright": RewardTermCfg(
+            func=walking.upright,
+            weight=0.75,
+            params={"std": 0.25, "asset_cfg": SceneEntityCfg("robot", body_names=("base",))},
+        ),
+        "pose": RewardTermCfg(
+            func=walking.variable_posture,
+            weight=0.75,
+            params={
+                "asset_cfg": legs,
+                "command_name": "twist",
+                "std_standing": tight,
+                "std_walking": loose,
+                "std_running": loose,
+                "walking_threshold": 0.03,
+                "running_threshold": 10.0,
+            },
+        ),
+        "servo_heat": RewardTermCfg(
+            func=ServoHeat, weight=-0.01, params={"servo": robot["servo"]}
+        ),
+        "jerky": RewardTermCfg(func=mdp.action_rate_l2, weight=-0.05),
+        "wobble": RewardTermCfg(
+            func=walking.body_angular_velocity_penalty,
+            weight=-0.05,
+            params={"asset_cfg": SceneEntityCfg("robot", body_names=("base",))},
+        ),
+        "flat_feet": RewardTermCfg(func=flat_feet, weight=-2.0, params={"asset_cfg": soles}),
+        "slipping": RewardTermCfg(
+            func=walking.feet_slip,
+            weight=-1.0,
+            params={
+                "sensor_name": "feet",
+                "command_name": "twist",
+                "command_threshold": -1.0,
+                "asset_cfg": soles,
+            },
+        ),
+        "stomping": RewardTermCfg(
+            func=walking.soft_landing, weight=-0.01, params={"sensor_name": "feet"}
+        ),
+        "feet_touch": RewardTermCfg(func=feet_touch, weight=-2.0),
+        "joint_limits": RewardTermCfg(
+            func=mdp.joint_pos_limits, weight=-5.0, params={"asset_cfg": legs}
+        ),
+        "fall": RewardTermCfg(func=mdp.is_terminated, weight=-150.0),
+    }
+
+    # Every robot in training is a little different, so the walk also works on the real one.
+    everything = SceneEntityCfg("robot", joint_names=(".*",))
+    events = {
+        "place": EventTermCfg(
+            func=mdp.reset_root_state_uniform,
+            mode="reset",
+            params={"pose_range": {"z": (0.0, 0.01), "yaw": (-3.14, 3.14)}, "velocity_range": {}},
+        ),
+        "pose": EventTermCfg(
+            func=mdp.reset_joints_by_offset,
+            mode="reset",
+            params={
+                "position_range": (-0.1, 0.1),
+                "velocity_range": (0.0, 0.0),
+                "asset_cfg": legs,
+            },
+        ),
+        "shove": EventTermCfg(
+            func=mdp.push_by_setting_velocity,
+            mode="interval",
+            interval_range_s=(3.0, 6.0),
+            params={
+                "velocity_range": {
+                    "x": (-0.35, 0.35),
+                    "y": (-0.35, 0.35),
+                    "roll": (-0.4, 0.4),
+                    "pitch": (-0.4, 0.4),
+                    "yaw": (-0.6, 0.6),
+                }
+            },
+        ),
+        "floor_grip": EventTermCfg(
+            func=dr.geom_friction,
+            mode="startup",
+            params={
+                "asset_cfg": sole_geoms,
+                "operation": "abs",
+                "ranges": (0.4, 1.2),
+                "shared_random": True,
+            },
+        ),
+        "weights": EventTermCfg(
+            func=dr.pseudo_inertia,
+            mode="startup",
+            params={
+                "asset_cfg": SceneEntityCfg("robot", body_names=heavy_parts),
+                "alpha_range": (-0.05, 0.08),
+            },
+        ),
+        "balance": EventTermCfg(
+            func=dr.body_com_offset,
+            mode="startup",
+            params={
+                "asset_cfg": SceneEntityCfg("robot", body_names=("base",)),
+                "operation": "add",
+                "ranges": {0: (-0.012, 0.012), 1: (-0.008, 0.008), 2: (-0.01, 0.01)},
+            },
+        ),
+        "servo_stiffness": EventTermCfg(
+            func=dr.pd_gains,
+            mode="startup",
+            params={"kp_range": (0.85, 1.15), "kd_range": (1.0, 1.0)},
+        ),
+        "battery": EventTermCfg(
+            func=dr.effort_limits,
+            mode="startup",
+            params={"effort_limit_range": (0.85, 1.05)},
+        ),
+        "servo_drag": EventTermCfg(
+            func=dr.joint_damping,
+            mode="startup",
+            params={"asset_cfg": everything, "operation": "scale", "ranges": (0.9, 1.2)},
+        ),
+        "servo_friction": EventTermCfg(
+            func=dr.joint_friction,
+            mode="startup",
+            params={"asset_cfg": everything, "operation": "scale", "ranges": (0.6, 1.6)},
+        ),
+        "servo_inertia": EventTermCfg(
+            func=dr.joint_armature,
+            mode="startup",
+            params={"asset_cfg": everything, "operation": "scale", "ranges": (0.8, 1.2)},
+        ),
+        "horn_offsets": EventTermCfg(
+            func=dr.encoder_bias, mode="startup", params={"bias_range": (-0.03, 0.03)}
+        ),
+    }
+
+    cfg = ManagerBasedRlEnvCfg(
+        scene=SceneCfg(
+            terrain=TerrainEntityCfg(terrain_type="plane"),
+            entities={
+                "robot": EntityCfg(
+                    spec_fn=lambda: mujoco.MjSpec.from_string(xml),
+                    init_state=EntityCfg.InitialStateCfg(
+                        pos=(0.0, 0.0, STAND_HEIGHT),
+                        joint_pos=STAND | {"(neck|head)_.*|.*_antenna": 0.0},
+                        joint_vel={".*": 0.0},
+                    ),
+                    articulation=EntityArticulationInfoCfg(
+                        # Up to 20 ms for a command to reach the servos.
+                        actuators=(XmlActuatorCfg(target_names_expr=(".*",), delay_max_lag=4),),
+                        soft_joint_pos_limit_factor=0.95,
+                    ),
+                )
+            },
+            sensors=(
+                ContactSensorCfg(
+                    name="feet",
+                    primary=ContactMatch(
+                        mode="geom", pattern=("left_sole", "right_sole"), entity="robot"
+                    ),
+                    secondary=ContactMatch(mode="body", pattern="terrain"),
+                    fields=("found", "force"),
+                    reduce="netforce",
+                    track_air_time=True,
+                ),
+                ContactSensorCfg(
+                    name="feet_touch",
+                    primary=ContactMatch(mode="body", pattern=FEET["left"], entity="robot"),
+                    secondary=ContactMatch(mode="body", pattern=FEET["right"], entity="robot"),
+                    fields=("found",),
+                ),
+            ),
+            num_envs=4096,
+            extent=2.0,
+        ),
+        observations={
+            "actor": ObservationGroupCfg(terms=seen, enable_corruption=True, history_length=4),
+            "critic": ObservationGroupCfg(terms={**seen, **unseen}, enable_corruption=False),
+        },
+        actions={
+            "joint_pos": JointPositionActionCfg(
+                entity_name="robot", actuator_names=tuple(LEGS), scale=0.25, use_default_offset=True
+            )
+        },
+        commands={
+            "twist": UniformVelocityCommandCfg(
+                entity_name="robot",
+                resampling_time_range=(3.0, 8.0),
+                rel_standing_envs=0.15,
+                rel_heading_envs=0.0,
+                rel_forward_envs=0.25,
+                ranges=UniformVelocityCommandCfg.Ranges(**SPEEDS[0][1]),
+            ),
+            "head": HeadPoseCfg(resampling_time_range=(1.0, 5.0)),
+        },
+        events=events,
+        rewards=rewards,
+        terminations={
+            "time_out": TerminationTermCfg(func=mdp.time_out, time_out=True),
+            "tipped_over": TerminationTermCfg(
+                func=mdp.bad_orientation, params={"limit_angle": math.radians(50)}
+            ),
+            "sank_down": TerminationTermCfg(
+                func=mdp.root_height_below_minimum, params={"minimum_height": 0.1}
+            ),
+        },
+        curriculum={
+            "speeds": CurriculumTermCfg(
+                func=walking.commands_vel,
+                params={
+                    "command_name": "twist",
+                    "velocity_stages": [
+                        {"step": start * STEPS_PER_ITERATION, **speeds} for start, speeds in SPEEDS
+                    ],
+                },
+            ),
+            # Learn to walk first, then to save the servos.
+            "servo_heat": CurriculumTermCfg(
+                func=mdp.reward_curriculum,
+                params={
+                    "reward_name": "servo_heat",
+                    "stages": [
+                        {"step": 0, "weight": -0.01},
+                        {"step": 800 * STEPS_PER_ITERATION, "weight": -0.03},
+                        {"step": 1600 * STEPS_PER_ITERATION, "weight": -0.06},
+                    ],
+                },
+            ),
+        },
+        viewer=ViewerConfig(
+            origin_type=ViewerConfig.OriginType.ASSET_BODY,
+            entity_name="robot",
+            body_name="base",
+            distance=1.0,
+            elevation=-10.0,
+        ),
+        sim=SimulationCfg(
+            njmax=200,
+            mujoco=MujocoCfg(timestep=0.005, iterations=10, ls_iterations=20),
+        ),
+        decimation=4,
+        episode_length_s=20.0,
+    )
+    if play:
+        cfg.episode_length_s = 1e9
+        cfg.observations["actor"].enable_corruption = False
+        cfg.events.pop("shove")
+        cfg.curriculum = {}
+    return cfg
+
+
+def learner(name: str) -> RslRlOnPolicyRunnerCfg:
+    network = {
+        "hidden_dims": (512, 256, 128),
+        "activation": "elu",
+        "obs_normalization": True,
+    }
+    return RslRlOnPolicyRunnerCfg(
+        actor=RslRlModelCfg(
+            **network,
+            distribution_cfg={
+                "class_name": "GaussianDistribution",
+                "init_std": 1.0,
+                "std_type": "scalar",
+            },
+        ),
+        critic=RslRlModelCfg(**network),
+        algorithm=RslRlPpoAlgorithmCfg(
+            entropy_coef=0.005,
+            learning_rate=1e-3,
+            schedule="adaptive",
+            desired_kl=0.01,
+        ),
+        experiment_name=name,
+        logger="tensorboard",
+        upload_model=False,
+        save_interval=100,
+        num_steps_per_env=STEPS_PER_ITERATION,
+        max_iterations=3000,
+    )
+
+
+if __name__ == "__main__":
+    from mjlab.scripts import train
+
+    os.environ["WANDB_MODE"] = "disabled"
+    name = "walk"
+    robot = our_robot()
+    register_mjlab_task(
+        task_id=name,
+        env_cfg=task(robot),
+        play_env_cfg=task(robot, play=True),
+        rl_cfg=learner(name),
+        runner_cls=VelocityOnPolicyRunner,
+    )
+    sys.argv = [sys.argv[0], name, *sys.argv[1:]]
+    train.main()

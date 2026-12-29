@@ -16,6 +16,7 @@ import onnxruntime as ort
 HERE = Path(__file__).parent
 ROBOT = HERE / "open_duck" / "robot_motors.xml"
 POLICY = HERE / "open_duck" / "BEST_WALK_ONNX_2.onnx"
+WALK = HERE / "walk.onnx"
 BODY = HERE.parent / "hardware" / "body"
 BLACK = "#17181a"
 
@@ -56,6 +57,25 @@ SERVO_MAX_SPEED = 5.24  # rad/s
 ACTION_SCALE = 0.25
 GAIT_TICKS = 27  # one full left-right step cycle, 0.54 s
 
+# Our own walk, trained in learn/. It moves the legs and leaves the head to us. It stands
+# taller than the stock robot, which is easier on the knees.
+HEAD = ["neck_pitch", "head_pitch", "head_yaw", "head_roll"]
+LEGS = [joint for joint in JOINTS if joint not in HEAD]
+STAND = {
+    "left_hip_yaw": 0.0,
+    "left_hip_roll": 0.0,
+    "left_hip_pitch": -0.541,
+    "left_knee": 1.0,
+    "left_ankle": -0.459,
+    "right_hip_yaw": 0.0,
+    "right_hip_roll": 0.0,
+    "right_hip_pitch": 0.541,
+    "right_knee": 1.0,
+    "right_ankle": -0.459,
+}
+STAND_HEIGHT = 0.177  # m, floor to base
+STEP_PERIOD = 0.5  # s for one left and one right step
+
 # Fastest commands the policy was trained on: forward m/s, sideways m/s, turn rad/s.
 MAX_COMMAND = np.array([0.15, 0.2, 1.0])
 
@@ -75,10 +95,12 @@ def place_on(spec: mujoco.MjSpec):
     data.qpos[3] = 1
     mujoco.mj_forward(model, data)
     base = data.body("base").xpos
+    # Looked up now, because MuJoCo 3 mixes bodies up once new ones are added.
+    links = {body.name: body for body in spec.bodies}
 
     def place(link, name, at=(0, 0, 0)):
         frame = data.body(link)
-        return spec.body(link).add_body(
+        return links[link].add_body(
             name=name,
             pos=frame.xmat.reshape(3, 3).T @ (base + np.array(at) / 1000 - frame.xpos),
             quat=frame.xquat * [1, -1, -1, -1],
@@ -155,8 +177,8 @@ def drop_unused_meshes(spec: mujoco.MjSpec):
             spec.delete(mesh)
 
 
-def build_model(robot: dict | None = None) -> mujoco.MjModel:
-    """The stock robot, or ours with build_model(our_robot())."""
+def robot_spec(robot: dict | None = None) -> mujoco.MjSpec:
+    """The robot on its own, with its servos and motion sensor. Training uses this too."""
     # The published file has the servo bodies commented out, which leaves gaps in the neck
     # and legs. Put the small middle casing back.
     xml = re.sub(
@@ -172,6 +194,39 @@ def build_model(robot: dict | None = None) -> mujoco.MjModel:
     if robot:
         swap_body(spec, robot["body"])
         add_parts(spec, robot["part"])
+
+    base = spec.body("base")
+    base.add_site(name="imu", pos=[-0.08, 0.0, 0.05])
+    for name, kind in (
+        ("gyro", mujoco.mjtSensor.mjSENS_GYRO),
+        ("accelerometer", mujoco.mjtSensor.mjSENS_ACCELEROMETER),
+    ):
+        spec.add_sensor(
+            name=name, type=kind, objtype=mujoco.mjtObj.mjOBJ_SITE, objname="imu"
+        )
+
+    max_torque, damping = SERVO_MAX_TORQUE, SERVO_DAMPING
+    if robot:
+        # A servo loses torque as it speeds up, down to none at its no-load speed.
+        max_torque = robot["servo"]["stall_torque"]
+        damping = max_torque / robot["servo"]["no_load_speed"]
+
+    # The published motors take raw torque. Real servos take a target angle, so do that.
+    for motor in spec.actuators:
+        joint = spec.joint(motor.target)
+        joint.damping = [damping, 0, 0]
+        joint.frictionloss = SERVO_FRICTION
+        joint.armature = SERVO_ARMATURE
+        motor.set_to_position(kp=SERVO_KP)
+        motor.forcelimited = True
+        motor.forcerange = [-max_torque, max_torque]
+
+    return spec
+
+
+def build_model(robot: dict | None = None) -> mujoco.MjModel:
+    """The stock robot, or ours with build_model(our_robot()), on an endless floor."""
+    spec = robot_spec(robot)
 
     # Every part can touch the floor, so falls look right. Parts don't collide with each
     # other: the published shapes overlap at the joints.
@@ -229,44 +284,18 @@ def build_model(robot: dict | None = None) -> mujoco.MjModel:
     spec.visual.map.shadowclip = 8.0
     spec.stat.extent = 1.0
 
-    base = spec.body("base")
-    base.add_site(name="imu", pos=[-0.08, 0.0, 0.05])
-    for name, kind in (
-        ("gyro", mujoco.mjtSensor.mjSENS_GYRO),
-        ("accelerometer", mujoco.mjtSensor.mjSENS_ACCELEROMETER),
-    ):
-        spec.add_sensor(
-            name=name, type=kind, objtype=mujoco.mjtObj.mjOBJ_SITE, objname="imu"
-        )
-
-    max_torque, damping = SERVO_MAX_TORQUE, SERVO_DAMPING
-    if robot:
-        # A servo loses torque as it speeds up, down to none at its no-load speed.
-        max_torque = robot["servo"]["stall_torque"]
-        damping = max_torque / robot["servo"]["no_load_speed"]
-
-    for joint in spec.joints:
-        if joint.type == mujoco.mjtJoint.mjJNT_HINGE:
-            joint.damping = [damping, 0, 0]
-            joint.frictionloss = SERVO_FRICTION
-            joint.armature = SERVO_ARMATURE
-
-    # The published motors take raw torque. Real servos take a target angle, so do that.
-    for motor in spec.actuators:
-        motor.set_to_position(kp=SERVO_KP)
-        motor.forcelimited = True
-        motor.forcerange = [-max_torque, max_torque]
-
     return spec.compile()
 
 
 class Duck:
     """One simulated robot. Call tick() 50 times per simulated second."""
 
-    def __init__(self, model: mujoco.MjModel | None = None):
+    TOP_SPEED = MAX_COMMAND
+
+    def __init__(self, model: mujoco.MjModel | None = None, policy: Path = POLICY):
         self.model = model or build_model()
         self.data = mujoco.MjData(self.model)
-        self.policy = ort.InferenceSession(str(POLICY))
+        self.policy = ort.InferenceSession(str(policy))
 
         self.qpos = np.array([self.model.joint(j).qposadr[0] for j in JOINTS])
         self.qvel = np.array([self.model.joint(j).dofadr[0] for j in JOINTS])
@@ -357,3 +386,60 @@ class Duck:
     @property
     def fallen(self) -> bool:
         return self.upright < 0.5
+
+
+class Wigeon(Duck):
+    """Our robot with the walk we trained in learn/."""
+
+    TOP_SPEED = np.array([0.5, 0.15, 1.2])
+    ACTION_SCALE = 0.25
+    MEMORY = 4  # how many past ticks the policy sees, now included
+
+    def __init__(self, model: mujoco.MjModel | None = None, policy: Path = WALK):
+        self.legs = np.array([JOINTS.index(joint) for joint in LEGS])
+        self.head = np.array([JOINTS.index(joint) for joint in HEAD])
+        super().__init__(model or build_model(our_robot()), policy)
+
+    def reset(self):
+        stand = np.array([STAND.get(joint, 0.0) for joint in JOINTS])
+        mujoco.mj_resetData(self.model, self.data)
+        self.data.qpos[:7] = [0, 0, STAND_HEIGHT, 1, 0, 0, 0]
+        self.data.qpos[self.qpos] = stand
+        self.data.ctrl[self.ctrl] = stand
+        mujoco.mj_forward(self.model, self.data)
+
+        self.command = np.zeros(3)  # forward, sideways, turn
+        self.head_pose = np.zeros(4)  # in the order of HEAD, ours to set
+        self.action = np.zeros(len(LEGS))
+        self.stand = stand
+        self.time = 0.0
+        self.seen = None
+
+    def drive(self, forward=0.0, sideways=0.0, turn=0.0):
+        self.command[:] = np.clip([forward, sideways, turn], -self.TOP_SPEED, self.TOP_SPEED)
+
+    def observe(self) -> np.ndarray:
+        moving = np.linalg.norm(self.command[:2]) > 0.03 or abs(self.command[2]) > 0.1
+        phase = 2 * np.pi * self.time / STEP_PERIOD
+        now = [
+            self.data.sensor("gyro").data,
+            -self.data.body("base").xmat[6:],  # which way is down
+            (self.data.qpos[self.qpos] - self.stand)[self.legs],
+            self.data.qvel[self.qvel][self.legs],
+            self.action,
+            self.command,
+            self.head_pose,
+            np.array([np.sin(phase), np.cos(phase)]) * moving,
+        ]
+        now = [np.array(part, dtype=np.float32) for part in now]
+        self.seen = (self.seen or [now] * self.MEMORY)[1:] + [now]
+        return np.concatenate([part for each in zip(*self.seen, strict=True) for part in each])
+
+    def think(self):
+        """Run the policy once and move the servo targets."""
+        self.action = self.policy.run(None, {"obs": self.observe()[None]})[0][0]
+        self.targets = self.stand.copy()
+        self.targets[self.legs] += self.ACTION_SCALE * self.action
+        self.targets[self.head] = self.head_pose
+        self.data.ctrl[self.ctrl] = self.targets
+        self.time += TICK

@@ -4,12 +4,12 @@ import mujoco
 import numpy as np
 import pytest
 
-from sim import TICK, Duck, build_model, our_robot
+from sim import HEAD, TICK, Duck, Wigeon, build_model, our_robot
 
 
 @pytest.fixture(scope="module", params=["stock", "ours"])
 def duck(request):
-    return Duck(build_model(our_robot() if request.param == "ours" else None))
+    return Wigeon() if request.param == "ours" else Duck()
 
 
 def run(duck, seconds, **command):
@@ -46,6 +46,22 @@ def test_walks_sideways(duck):
 
 def test_turns(duck):
     assert run(duck, 8, turn=1.0)[2] > np.pi
+
+
+def test_our_walk_is_faster():
+    assert run(Wigeon(), 8, forward=0.35)[0] > 2.0
+
+
+def test_our_head_moves_while_walking():
+    wigeon = Wigeon()
+    look = np.array([0.3, -0.2, 1.0, 0.2])
+    wigeon.drive(forward=0.25)
+    for _ in range(int(4 / TICK)):
+        wigeon.head_pose += np.clip(look - wigeon.head_pose, -0.02, 0.02)
+        wigeon.tick()
+        assert not wigeon.fallen
+    angles = [wigeon.data.joint(joint).qpos[0] for joint in HEAD]
+    assert np.allclose(angles, look, atol=0.15)
 
 
 def test_survives_a_small_shove(duck):

@@ -5,4 +5,4 @@
 - `body.toml`: which part goes where, its color and its estimated weight. The simulator reads this.
 - `design/`: the design itself, as code. `uv run design.py` rebuilds and checks the parts, then `uv run export.py` updates everything above.
 
-**Not ready to print.** There are no screw mounts yet, some walls are too thin, and the camera and sensor sizes are guesses until we have the real boards.
+**Not ready to print.** There are no screw mounts yet, some walls are too thin, and the camera and sensor sizes are guesses until we have the real boards. The thigh shells also brush the body on turns and sidesteps, so one side needs a few millimetres taken off.

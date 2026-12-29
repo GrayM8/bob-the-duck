@@ -10,10 +10,12 @@
 # Places are where the parts fit inside our own body, hardware/body/. Mounts and cables are
 # not designed yet.
 
-[servo]  # Feetech STS3215-C001 at 7.4 V, from its datasheet
-stall_torque = 1.91   # N·m
-no_load_speed = 5.45  # rad/s
+[servo]  # Feetech STS3215-C018 in every joint, on three cells in a row (11.1 V)
+stall_torque = 2.72   # N·m, scaled from 12 V on its datasheet
+no_load_speed = 4.36  # rad/s, scaled the same way
+rated_torque = 0.98   # N·m it can hold without overheating
 
+# The battery is not redesigned for 12 V yet, so these are still the weights of the old one.
 [[part]]
 name = "two more battery cells"
 on = "body"
