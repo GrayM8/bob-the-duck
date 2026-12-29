@@ -1,0 +1,111 @@
+"""The robot's lists make sense, and the exported files say the same."""
+
+import json
+import struct
+import tomllib
+
+import numpy as np
+import pytest
+
+import check
+import export
+import joints
+import shapes
+import simulation
+from robot import robot
+
+AREAS = {"head", "neck", "body", "left leg", "right leg", "antennas"}
+
+
+@pytest.fixture(scope="module")
+def model():
+    return robot()
+
+
+def test_every_id_is_used_once_and_every_mention_exists(model):
+    ids = [item.id for item in model.items] + [wire.id for wire in model.wires]
+    assert len(ids) == len(set(ids))
+    for item in model.items:
+        assert not set(item.held_by + item.may_touch) - set(ids), item.id
+    for step in model.steps:
+        assert not set(step.adds) - set(ids), step.title
+
+
+def test_every_part_is_built_in_exactly_once(model):
+    added = [id for step in model.steps for id in step.adds]
+    assert sorted(added) == sorted([item.id for item in model.items] + [wire.id for wire in model.wires])
+
+
+def test_every_part_is_explained(model):
+    bodies = {body["id"] for body in joints.bodies()}
+    for item in model.items:
+        assert item.on in bodies and item.area in AREAS, item.id
+        assert item.part.name and item.part.purpose.endswith("."), item.id
+        assert item.part.shape.truth not in ("estimated", "placeholder") or item.part.shape.note, item.id
+        assert np.linalg.norm(item.pull) == pytest.approx(1, abs=0.02), item.id
+
+
+def test_parts_with_the_same_id_have_the_same_shape(model):
+    """The exporter draws one shape for each part id."""
+    made = {}
+    for item in model.items:
+        shape = made.setdefault(item.part.id, item.part.bodies)
+        assert shape is item.part.bodies or getattr(shape, "args", None) == getattr(item.part.bodies, "args", 0), item.id
+
+
+def test_every_shape_is_closed(model):
+    for item in model.items:
+        for body in shapes.build(item.part).bodies:
+            assert body.closed and body.volume > 0, f"{item.id}: {body.name}"
+
+
+def test_wires_end_on_real_ports(model):
+    items = {item.id: item for item in model.items}
+    for wire in model.wires:
+        check.way_points(wire, items)
+
+
+def test_the_files_for_the_viewer(model):
+    export.main()
+    about = json.loads((shapes.OUT / "robot.json").read_text(encoding="utf-8"))
+    raw = (shapes.OUT / "robot.glb").read_bytes()
+    assert len(raw) < 10e6
+    magic, version, total = struct.unpack_from("<III", raw)
+    assert (magic, version, total) == (0x46546C67, 2, len(raw))
+    size, _ = struct.unpack_from("<II", raw, 12)
+    glb = json.loads(raw[20 : 20 + size])
+    data = raw[20 + size + 8 :]
+    parts = {part["id"]: part for part in about["parts"]}
+    assert [node["name"] for node in glb["nodes"]] == list(parts) == [item.id for item in model.items]
+
+    from scipy.spatial.transform import Rotation
+
+    for node in glb["nodes"]:  # read the points back and see that they fill the box in robot.json
+        points = []
+        for piece in glb["meshes"][node["mesh"]]["primitives"]:
+            spots = glb["accessors"][piece["attributes"]["POSITION"]]
+            view = glb["bufferViews"][spots["bufferView"]]
+            table = np.frombuffer(data, "<i2", view["byteLength"] // 2, view["byteOffset"]).reshape(spots["count"], -1)
+            points.append(table[:, :3] * node["scale"][0])
+        points = Rotation.from_quat(node["rotation"]).apply(np.vstack(points)) + node["translation"]
+        low, high = parts[node["name"]]["box"]
+        assert points.min(0) == pytest.approx(low, abs=0.06), node["name"]
+        assert points.max(0) == pytest.approx(high, abs=0.06), node["name"]
+
+
+def test_differences_with_the_simulation_are_noticed():
+    ours = [{"name": "battery", "on": "body", "grams": 155, "size": [72, 58, 21], "at": [-92, 0, 20]}]
+    same = {**ours[0], "grams": 155.3}
+    assert not simulation.differences(ours, [same])
+    assert "grams" in simulation.differences(ours, [{**same, "grams": 100}])[0]
+    assert "at" in simulation.differences(ours, [{**same, "at": [-80, 0, 20]}])[0]
+    assert "on the head" in simulation.differences(ours, [{**same, "on": "head"}])[0]
+    assert "missing" in simulation.differences(ours, [])[0]
+    assert "not in the model" in simulation.differences([], [same])[0]
+
+
+@pytest.mark.xfail(reason="our_robot.toml is still written by hand. `uv run simulation.py` lists what differs.")
+def test_the_simulation_has_the_same_electronics(model):
+    said = tomllib.loads(simulation.TOML.read_text(encoding="utf-8"))["part"]
+    lines = simulation.differences(simulation.parts(model), said)
+    assert not lines, "\n".join(lines)

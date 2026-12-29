@@ -5,6 +5,7 @@ Places are in robot coordinates with the robot at rest: standing straight-legged
 """
 
 from dataclasses import replace
+from fnmatch import fnmatchcase
 
 import numpy as np
 
@@ -51,9 +52,9 @@ JOINT_NAMES = {
     "neck_pitch": "neck", "head_pitch": "head nod", "head_yaw": "head turn", "head_roll": "head tilt",
     "hip_yaw": "hip turn", "hip_roll": "hip side", "hip_pitch": "hip swing", "knee": "knee", "ankle": "ankle",
 }  # fmt: skip
-# From that file's zero point to the servo's shaft, halfway between its mounting faces. The published
-# servo is 0.35 mm wider over its horns than the maker's drawing, so ours sits in the middle of the gap.
-SHAFT = (-25.505, -9.525, 0)
+# From that file's zero point to the servo's shaft, halfway between its mounting faces. This puts the
+# mounting faces where hardware/body/design/FRAME.md measured them.
+SHAFT = (-25.505, -9.6, 0)
 
 
 def joint_name(joint: str) -> str:
@@ -164,8 +165,8 @@ def body() -> list[Item]:
         Item("power_switch", power.power_switch(), "trunk", "body", (-134.92, -0.65, 88.25), turn_for((1, 0, 1), (1, 0, -1)), (-0.707, 0, 0.707), 7, held_by=("trunk_tail",), may_touch=("battery_cradle",)),
         *cradle_screws(),
         Item("body_wiring", box("body_wiring", "Room for the body's wires", "Stands for the weight and room of the wires in the body until they are drawn one by one.", (14, 40, 24), 30, "#5b5e63", layer="wire", kind="wire", note="Not a part. A guess at how much room and weight the wires need."), "trunk", "body", (-120, 5, 50), pull=BACK, order=7, decided=False),
-        Item("servo_adapter", stand_ins.SERVO_ADAPTER, "trunk", "body", (-63.49, 16.5, 60.39), (0, 0, 180), UP, 12, decided=False),
-        Item("motion_sensor", stand_ins.MOTION_SENSOR, "trunk", "body", (-87.11, 0, 41.79), pull=DOWN, order=12, decided=False),
+        Item("servo_adapter", motion.SERVO_ADAPTER, "trunk", "body", (-84.55, 0, 58.79), pull=UP, order=12, decided=False),
+        Item("motion_sensor", motion.IMU, "trunk", "body", (-87.11, 0, 44.79), (180, 0, 0), DOWN, 12, decided=False),
         Item("trunk_top_back", ours("trunk_top_back", "Rear deck", "The back half of the body's frame. The battery cradle hangs below it."), "trunk", "body", pull=BACK, order=20, may_touch=("trunk_top_front", "battery_cradle")),
         Item("trunk_top_front", ours("trunk_top_front", "Front deck", "The front half of the body's frame. It holds the neck servo and both hip turn servos."), "trunk", "body", pull=UP, order=21, may_touch=("trunk_top_back", "trunk_bottom")),
         Item("trunk_bottom", ours("trunk_bottom", "Hip carrier", "The bottom of the body's frame. It holds the two bearings the legs hang from."), "trunk", "body", pull=DOWN, order=22, may_touch=("trunk_top_front", "left_hip_bearing", "right_hip_bearing")),
@@ -216,9 +217,47 @@ def leg(side: str) -> list[Item]:
     ]  # fmt: skip
 
 
+# ---------------------------------------------------------------- building it
+# `adds` can use "*". A part goes in with the first step that names it. The order follows FRAME.md.
+# This is a first plan: nobody has built this robot yet.
 STEPS = [
-    Step("Start with the frame", "Put the frame of the body together: hip carrier, front deck and rear deck.", ("trunk_bottom", "trunk_top_front", "trunk_top_back")),
-]
+    Step("Press in the brass inserts", "Push each insert into its hole with a soldering iron until it is level with the plastic. Let it cool before you touch it.", ("*_insert_*", "*_insert"), "Soldering iron"),
+    Step("Press in the bearings", "Two go into the hip carrier, one into the head's bearing holder. They should go in by thumb and stay in.", ("trunk_bottom", "*_hip_bearing", "head_bearing", "head_bearing_mount")),
+    Step("Give every servo its number", "Plug the servos into the computer one at a time and give each one its own number. It is hard to do once they are built in. Set each to the middle of its range before its horn goes on.", (), "Computer and servo board"),
+    Step("Build the deck", "Screw the rear deck onto the front deck.", ("trunk_top_front", "trunk_top_back", "deck_screw_*"), "2.5 mm hex key"),
+    Step("Neck servo", "It goes into the front deck from above. Its screws go through the two empty bays beside it, so do this before the hip servos.", ("neck_pitch_servo", "neck_pitch_servo_screw_*"), "Small Phillips screwdriver"),
+    Step("Hip turn servos", "Put on their horns first, then slide them in from the front. Plug in their cables now, while you can still reach the sockets.", ("*_hip_yaw_servo", "*_hip_yaw_horn", "*_hip_yaw_free_horn", "*_hip_yaw_servo_screw_*"), "Small Phillips screwdriver"),
+    Step("Hip blocks", "Screw the upper and lower hip blocks around the hip side servos, then hang them on the horns of the hip turn servos.", ("*_hip_upper", "*_hip_lower", "*_hip_roll_servo*", "*_hip_yaw_*horn_screw_*"), "2.5 mm hex key"),
+    Step("Hip carrier", "Bring it up from below, so the lower hip blocks go into the bearings, and screw it to the deck.", ("carrier_screw_*",), "2.5 mm hex key"),
+    Step("Hip brackets", "Put the hip swing servos into their brackets and plug in their cables, then fix the brackets to the horns of the hip side servos.", ("*_hip_bracket", "*_hip_pitch_servo*", "*_hip_roll_*horn*", "*_hip_collar"), "2.5 mm hex key"),
+    Step("Upper legs", "Join the two thigh plates with the knee servo and the spacer, then screw them to the horns of the hip swing servos.", ("*_thigh_outer_plate", "*_thigh_inner_plate", "*_thigh_spacer", "*_knee_servo*", "*_hip_pitch_*horn*", "*_thigh_spacer_screw_*"), "2.5 mm hex key"),
+    Step("Lower legs", "Join the two shin plates with the ankle servo and the spacer, then screw them to the horns of the knee servos.", ("*_shin_plate", "*_shin_inner_plate", "*_shin_spacer", "*_ankle_servo*", "*_knee_*horn*", "*_shin_spacer_screw_*"), "2.5 mm hex key"),
+    Step("Feet", "Join the sole, the foot plate and the toe cap to the foot cover, plug in the ankle servo, then screw the foot to its horns.", ("*_sole", "*_foot_plate", "*_toe_cap", "*_foot_shell", "*_ankle_*horn*"), "2.5 mm hex key"),
+    Step("Servo board and motion sensor", "The servo board goes on top of the rear deck and the motion sensor under it. The sensor must not wobble, or the robot has a wrong idea of which way is up.", ("servo_adapter", "motion_sensor"), "Small Phillips screwdriver"),
+    Step("Charging jack and power switch", "Push the jack through the cradle's back plate from the inside and tighten its nut outside. Solder its wires first. Slide the switch board into its groove.", ("battery_cradle", "charging_jack", "jack_washer", "jack_nut", "power_switch"), "Soldering iron, small wrench"),
+    Step("Battery cradle", "Hang it under the rear deck with four long screws from above.", ("cradle_screw_*", "body_wiring"), "2.5 mm hex key"),
+    Step("Neck", "Screw the two neck plates to the head nod servo and to the horns of the neck servo. The neck cover goes over them.", ("neck_left_plate", "neck_right_plate", "head_pitch_servo*", "neck_pitch_*horn*", "neck_yoke"), "2.5 mm hex key"),
+    Step("Head joints", "Fix the nod and turn link to the horns of the head nod servo, then the head turn servo, the turn and tilt link and the head tilt servo.", ("neck_head_link", "head_neck_link", "head_yaw_*", "head_roll_*", "head_pitch_*horn*", "head_servo_mount*"), "2.5 mm hex key"),
+    Step("Head floor", "It carries everything else in the head. How it is fastened isn't designed yet.", ("head_tray",)),
+    Step("Head electronics", "Computer, regulator, speaker and microphones. Their places are only ideas so far.", ("computer", "regulator", "speaker", "speaker_amp", "*_microphone", "head_wiring", "spare_board", "*_antenna_servo")),
+    Step("Face", "Put the eyes, the camera and the distance sensor into the face plate, then the rings and the camera cover in front.", ("head_face", "*_eye", "*_eye_glass", "camera", "depth_sensor", "lens_*", "sensor_window")),
+    Step("Close the head", "First the back, then the hood. The black corner caps cover the eyes' USB ports.", ("head_cowl", "head_hood", "head_pad_*")),
+    Step("Antennas", "Push the rods into the hubs and the hubs onto the antenna servos.", ("*_antenna_hub", "*_antenna")),
+    Step("Body covers", "The middle first, then both halves of the belly, the chest, the neck collar and the tail.", ("trunk_mid", "pan_front", "pan_rear", "trunk_front", "neck_collar", "trunk_tail", "battery_latch")),
+    Step("Leg covers", "Thigh covers with their caps and rings, then the shin guards.", ("*_thigh_shell", "*_hip_ring", "*_hip_cap", "*_knee_cap", "*_shin_guard")),
+    Step("Battery", "Slide the tail off, push the battery in from the back and put the bar across behind it. Check that the switch is off before you plug it in.", ("battery", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
+]  # fmt: skip
+
+
+def steps(ids: list[str]) -> list[Step]:
+    """STEPS with every "*" filled in."""
+    left, filled = list(ids), []
+    for step in STEPS:
+        adds = tuple(id for id in left if any(fnmatchcase(id, name) for name in step.adds))
+        left = [id for id in left if id not in adds]
+        filled.append(replace(step, adds=adds))
+    assert not left, f"No step adds {', '.join(left)}"
+    return filled
 
 
 # Parts that are screwed together, lie on each other or lap over each other on purpose. "*" stands for
@@ -261,4 +300,4 @@ def meet(items: list[Item]) -> list[Item]:
 
 def robot() -> Robot:
     items = [*body(), *neck(), *head(), *leg("left"), *leg("right"), *servos()]
-    return Robot(items=meet(items), wires=[], steps=STEPS)
+    return Robot(items=meet(items), wires=[], steps=steps([item.id for item in items]))

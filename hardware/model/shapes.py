@@ -203,6 +203,45 @@ def build(part: Part) -> Built:
     return _built[mark]
 
 
+# ---------------------------------------------------------------- solids for CAD programs
+
+
+def solid_from(points: np.ndarray, faces: np.ndarray):
+    """A solid from bare triangles, with the triangles of each flat side joined into one face."""
+    from build123d import Compound, Solid
+    from nanocct.BRepBuilderAPI import (
+        BRepBuilderAPI_MakeFace,
+        BRepBuilderAPI_MakePolygon,
+        BRepBuilderAPI_MakeSolid,
+        BRepBuilderAPI_Sewing,
+    )
+    from nanocct.gp import gp_Pnt
+
+    sewing = BRepBuilderAPI_Sewing(1e-3)
+    corners = [gp_Pnt(*map(float, point)) for point in points]
+    for a, b, c in faces:
+        outline = BRepBuilderAPI_MakePolygon(corners[a], corners[b], corners[c], True).Wire()
+        sewing.Add(BRepBuilderAPI_MakeFace(outline, True).Face())
+    sewing.Perform()
+    shells = Compound(sewing.SewedShape()).shells()
+    solids = [Solid(BRepBuilderAPI_MakeSolid(shell.wrapped).Solid()).clean() for shell in shells]
+    return solids[0] if len(solids) == 1 else Compound(children=solids)
+
+
+def cad(part: Part) -> list:
+    """The part's true shapes, one per visible piece, from the cache when nothing changed."""
+    from build123d import export_brep, import_brep
+
+    mark = fingerprint(part)
+    names = [body.name for body in build(part).bodies]
+    files = [CACHE / f"{part.id}-{mark}.{i}.brep" for i in range(len(names))]
+    if not all(file.exists() for file in files):
+        for body, file in zip(part.bodies(), files):
+            solid = solid_from(*sew(*body.solid)) if isinstance(body.solid, tuple) else body.solid
+            export_brep(solid, file)
+    return [import_brep(file) for file in files]
+
+
 def put(item: Item, points: np.ndarray) -> np.ndarray:
     """Points of a part's own frame, moved to where the item sits in the robot at rest."""
     return points @ turned(item.turn).T + item.at

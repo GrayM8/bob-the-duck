@@ -199,6 +199,28 @@ def clashes(model: Robot) -> list[dict]:
     return []
 
 
+def step(model: Robot):
+    """One STEP file with every part named and colored, for any CAD program."""
+    from copy import copy
+
+    from build123d import Color, Compound, Extrinsic, Location, export_step
+
+    parts, areas = {}, {}
+    for item in model.items:
+        if item.part.id not in parts:
+            parts[item.part.id] = shapes.cad(item.part)
+        pieces = []
+        for solid, body in zip(parts[item.part.id], shapes.build(item.part).bodies):
+            piece = copy(solid)
+            piece.label, piece.color = body.name, Color(body.color)
+            pieces.append(piece)
+        whole = Compound(label=item.id, children=pieces)
+        areas.setdefault(item.area, []).append(whole.moved(Location(item.at, item.turn, Extrinsic.XYZ)))
+        areas[item.area][-1].label = item.id
+    robot = Compound(label="Bob", children=[Compound(label=area, children=items) for area, items in areas.items()])
+    export_step(robot, shapes.OUT / "robot.step", write_pcurves=False)
+
+
 def main():
     start = time.time()
     model = robot()
@@ -218,6 +240,10 @@ def main():
     (shapes.OUT / "robot.json").write_text(json.dumps(about, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     size = sum((shapes.OUT / name).stat().st_size for name in ("robot.glb", "robot.json")) / 1e6
     print(f"{len(model.items)} items, {size:.1f} MB, {time.time() - start:.1f} s -> {shapes.OUT}")
+    if "--step" in sys.argv:
+        start = time.time()
+        step(model)
+        print(f"robot.step, {(shapes.OUT / 'robot.step').stat().st_size / 1e6:.0f} MB, {time.time() - start:.0f} s")
 
 
 if __name__ == "__main__":
