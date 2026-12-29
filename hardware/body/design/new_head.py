@@ -524,12 +524,13 @@ def deck(parts):
 
 
 def bearing_holder(parts):
-    """The bearing holder from the community mod, with two pockets for nuts under its ears."""
-    shape = D["kit"].solid("bearing_mount")
-    for x, y in BEARING_SCREWS:
-        shape = shape - at((x, y, 210.5), -Z) * rules.nut_pocket("M3", 2.2 + 0.6)
-        parts.put(f"screw_nut_{'left' if y > 0 else 'right'}", Pos(x, y, 210.7) * (extrude(RegularPolygon(2.75, 6, major_radius=False, rotation=30), 2.4) - Cylinder(1.55, 10)), STEEL, "metal")
-    parts.put("bearing_mount", shape, BLACK)
+    """Our own bearing holder, drawn in ../frame/bearing.py, with the brass inserts the back is screwed to."""
+    sys.path.append(str(HERE.parent / "frame"))
+    from bearing import bearing_mount
+
+    for side, (x, y) in zip(("left", "right"), BEARING_SCREWS):
+        parts.put(f"screw_insert_{side}", Pos(x, y, BEARING_TOP - 2.85) * (Cylinder(2.1, 5.7) - Cylinder(1.5, 10)), "#b58b3f", "metal")
+    parts.put("bearing_mount", bearing_mount(), BLACK)
 
 
 # ---------------------------------------------------------------- the carrier behind the face

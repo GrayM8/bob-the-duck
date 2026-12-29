@@ -2,23 +2,36 @@
 
     uv run check.py --legs new       checks it
     uv run export.py --legs new      shows it in the viewer
+    uv run new_legs.py               writes which way every servo turns into shared/servos.json
 
 In the published robot both knee servos and both ankle servos face the same way, so the left leg and the right leg
 need different parts. Here the left servos are turned round: on both legs the driving horn faces the other leg and
 the sockets face out. test_new_legs.py shows that the servo fits both ways.
 """
 
+import json
+import sys
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 
-from core import Item, Step, Vec, turn_for, turned
+from core import Item, Step, Vec, Wire, turn_for, turned
 from parts import hardware, new_legs
-from screws import HORN, facing, tidy
+from screws import facing, tidy
+
+
+def _spec():
+    """frame_spec.py, the numbers that all frame parts share."""
+    sys.path.append(str(new_legs.DESIGN))
+    import frame_spec
+
+    return frame_spec
+
 
 X, KNEE, ANKLE = -35.06, -78.72, -157.37  # x of the knee's and the ankle's axis, and their heights
 WASHER = 0.5  # thick
-FOOT = 0.0  # SHIFT in hardware/body/frame/feet.py: how far foot and sole are moved forward under the ankle
+FOOT = _spec().FOOT_FORWARD
 
 # The left knee and ankle servos, in the form of robot.py's SERVOS: the right ones turned half round about z.
 SERVOS = {
@@ -27,7 +40,7 @@ SERVOS = {
 }
 
 # What sits on a horn: the part, how much plastic is under each washer, and how long its four screws are
-ON_HORNS = {"knee_horn": ("shin_inner_plate", 4.9, 8), "knee_free_horn": ("shin_plate", 4.9, 8), "ankle_horn": ("foot_inner_arm", 4.9, 8), "ankle_free_horn": ("foot_outer_arm", 4.9, 8)}
+ON_HORNS = {"knee_horn": ("shin_inner_plate", 4.9, 8), "knee_free_horn": ("shin_plate", 5.4, 8), "ankle_horn": ("foot_inner_arm", 4.9, 8), "ankle_free_horn": ("foot_outer_arm", 4.9, 8)}
 IN, OUT = (0, 1, 0), (0, -1, 0)  # toward the other leg and away from it, on the right leg
 UP, DOWN = (0, 0, 1), (0, 0, -1)
 # Where two parts are screwed together with brass inserts, on the right leg:
@@ -152,3 +165,50 @@ def horn_screws(items: dict[str, Item], horn: str, holes: list[tuple[np.ndarray,
             Item(ring, hardware.washer("M3"), at=tidy(at + plastic * out), order=plate.order - 1, held_by=(bolt,), may_touch=(plate.id, bolt), **place),
         ]
     return found
+
+
+def wires(today: list[Wire], items: dict[str, Item]) -> list[Wire]:
+    """Today's wires with the ankles' ones on their way through our lower legs (hardware/body/frame/wires.py). The loop
+    is drawn for a straight knee. How it moves is checked in test_new_legs.py, because check.py can't bend a loose loop."""
+    sys.path.append(str(new_legs.FRAME))
+    import wires as path
+
+    def front(servo, ahead=True):
+        """Which of a servo's two sockets is the front one, or the rear one."""
+        ports = sorted((port for port in items[servo].part.ports), key=lambda port: (turned(items[servo].turn) @ port.at)[0])
+        return f"{servo}.{ports[-1 if ahead else 0].name}"
+
+    changed = []
+    for wire in today:
+        side, _, rest = wire.id.partition("_")
+        if rest not in ("ankle_servo_cable", "ankle_plus", "ankle_minus"):
+            changed.append(wire)
+            continue
+        s, servo = -1 if side == "right" else 1, f"{side}_ankle_servo"
+        beside = {"ankle_plus": -0.85, "ankle_minus": 0.85}.get(rest, 0)
+        points = [(f"{side}_{on}", tidy((X + u + beside, s * h, KNEE + w))) for on, (u, w, h) in path.cable("pair" if beside else "servo cable")]
+        if not beside:
+            changed.append(replace(wire, start=front(f"{side}_knee_servo"), end=front(servo, False), via=tuple(points[3:-3])))
+        else:  # down to the hip as before, then under the thigh cover from behind and above
+            before = tuple(point for point in wire.via if point[0] == "trunk" or point[0].endswith("bracket"))
+            over = tuple((f"{side}_thigh", tidy((x + beside, s * y, z))) for x, y, z in ((-60, 70, -24), (-62, 90, -31), (-57, 108, -37), (-48, 116, -45), (-38, 117.4, -52), (-31, 117.5, -58)))
+            changed.append(replace(wire, end=front(servo), via=before + over + tuple(points[6:-3])))
+    return changed
+
+
+ABOUT = """Which way each servo's driving horn turns when its joint's angle grows, looking straight at that horn. \
+"today" is the published robot's legs, "new" our own lower legs: there the left knee and ankle servos sit turned round, \
+so those two turn the other way. Written by hardware/model/new_legs.py. Still to measure on the first real servo: which \
+way its position count grows, and whether that is the same for every joint."""
+
+
+def main():
+    from robot import LEGS, directions
+
+    file = Path(__file__).parents[2] / "shared" / "servos.json"
+    file.write_text(json.dumps({"about": ABOUT, "layouts": {layout: directions(layout) for layout in LEGS}}, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(file.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    main()

@@ -36,7 +36,7 @@ from frame_spec import BEARING, BENCH, BOARD, FIT, FREE, GOES_IN, INSERT, INTO, 
 
 HERE = Path(__file__).parent
 X, Y, Z = (np.eye(3)[i] for i in range(3))
-OLD = [n for n in PARTS if "shin" not in n]   # the parts we have now that still do the same job. The lower legs changed
+OLD = [n for n in PARTS if n.startswith("trunk")]   # the parts we have now that still do the same job. The lower legs and the head's bearing holder changed
 THIN_AREA = 8           # mm2, largest single thin spot that is let through, for the odd corner beside a hole
 BRIDGE, HANG = 20, 30   # longest bridge in mm and largest unsupported area in mm2 without printed supports
 BED = 256               # mm, the smaller of the two printers

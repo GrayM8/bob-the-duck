@@ -34,7 +34,7 @@ ROOM = 0.2  # beside the servo
 
 # ---------------------------------------------------------------- how thick, and how deep the screws go
 THICK = 5.4
-GRIP = THICK - 0.5  # under the horn screws: a washer lies there, so M3 x 8 reaches 2.6 into a horn
+GRIP = THICK - 0.5  # under the horn screws' washers, so M3 x 8 reaches 2.6 into a horn. On the outer plate they lie on its face and reach 2.1, as deep as the free horn's thread
 WASHER = 7.6  # width of the washers' seats
 GRIP_CASE = 2.65  # under the heads of the servo's own 2 x 6 screws
 BOTTOM = -58.8  # w of the plates' lower end
@@ -81,20 +81,11 @@ def outer():
     shape -= plate([(h, -13, 0), (h, -51, 6), (h + 2.5, BOTTOM - 1, 0), (-h - 2.5, BOTTOM - 1, 0), (-h, -51, 6), (-h, -18, 6), (-h - 4.5, -13, 0)], WAY_FLOOR, THICK + 1)
     for w in (STRAP,):
         shape -= both(lambda s: box(*sorted((s * (h + 0.3), s * (h + 2.2))), -9, 9, w - 1.7, w + 1.7))
-    shape -= screw_holes(HORN, GRIP, WASHER) + screw_holes(TIES, 4.4) + case_screws(step, 32.75)
-    for u, w in HORN:  # three of the washers' seats are open to the edge, or a sliver would be left there
-        if w >= 0:
-            shape -= plate([(p, q, 0) for p, q in mouth(u, w)], GRIP, THICK + 1)
+    shape -= screw_holes(HORN, THICK) + screw_holes(TIES, 4.4) + case_screws(step, 32.75)
     shape -= rod(0, 0, 8.2, -1, 3)  # the end of the servo's rear shaft and its screw
     for u, w in GUARD:
         shape -= rod(u, w, rules.PILOT_TAPPING["M2"], THICK - 5, THICK + 1)
     return shape
-
-
-def mouth(u, w):
-    """Corners of the way from a washer's seat straight out over the edge."""
-    half, far = WASHER / 2, 14
-    return [(-half, w), (half, w), (half, far), (-half, far)] if u == 0 else [(u, -half), (2 * u, -half), (2 * u, half), (u, half)]
 
 
 GUARD = [(10.9, -52.0), (-10.9, -52.0)]  # the shin cover's two screws: more of the servo's own 2 x 6

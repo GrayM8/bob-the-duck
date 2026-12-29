@@ -86,7 +86,7 @@ def other_side(parts): return {n.replace("right_", "left_"): mirror(p, about=Pla
 
 def bearing_mount(bore=32.15, shoulder=-46.8, opening=26):
     part = rod((-49.4, .1, 193.85), (-40.4, .1, 193.85), 37) + block((-50.3, -28.4, 202), (-40.4, 28.6, 214.62)) - rod((shoulder, .1, 193.85), (-30, .1, 193.85), bore) - rod((-60, .1, 193.85), (-30, .1, 193.85), opening)
-    return screw_holes(part, "bearing_mount", 5.5)
+    return screw_holes(part, "bearing_mount", 0, insert=(4.2, 7.2))
 
 
 PLAIN = {f.__name__: f for f in (trunk_bottom, trunk_top_front, trunk_top_back, right_shin_plate, right_shin_inner_plate, right_shin_spacer, bearing_mount)}

@@ -93,6 +93,7 @@ def horn_screws(name, servo, part, face, into):
 
 LEG_IN, LEG_OUT = 72.15, 109.35   # how far from the robot's middle the two shin plates meet their knee horn and the spacer. 37.2 apart: the free horn slides to fit
 LEGS = (("L", "left", 1), ("R", "right", -1))
+FOOT_FORWARD = 6.0   # how far foot plate, sole, cover and toe cap sit forward of the published robot's, under the same ankle. He gets up more surely with it
 FOOT_IN, FOOT_OUT = 75.2, 107.4   # the same for the sides of the foot plate, where the two arms are screwed on
 SCREWS = [
     *[Screw(f"J1.{i + 1}", (x, y, 44.79), (0, 0, 1), "insert", "trunk_bottom", "trunk_top_front", 5) for i, (x, y) in enumerate(grid((10, -46), (8, -8)))],
@@ -106,7 +107,7 @@ SCREWS = [
     *[q for n, side, _ in LEGS for q in servo_screws(f"A{n}", f"{side} ankle", f"{side}_shin_plate", 1, "servo back", (2, 3)) + servo_screws(f"A{n}i", f"{side} ankle", f"{side}_shin_inner_plate", 1, "servo front", (2, 3))],
     *[q for n, side, y in LEGS for q in horn_screws(f"F{n}", f"{side} ankle", f"{side}_foot_outer_arm", y * LEG_OUT, "passive horn") + horn_screws(f"F{n}i", f"{side} ankle", f"{side}_foot_inner_arm", y * LEG_IN, "drive horn")],
     *[Screw(f"P{n}{i}{k + 1}", (x, y * far, z), (0, y * way, 0), "insert", f"{side}_foot_{arm}_arm", f"{side}_foot_plate", 1) for n, side, y in LEGS for i, far, way, arm in (("", FOOT_OUT, -1, "outer"), ("i", FOOT_IN, 1, "inner")) for k, (x, z) in enumerate(((-52.56, -183.4), (-17.56, -183.4), (-35.06, -178.6)))],
-    *[Screw(f"B{i + 1}", (-45.34, y, 214.62), (0, 0, 1), "head roof", "bearing_mount", None, 1, (-.05, .3)) for i, y in enumerate((23.6, -23.4))],
+    *[Screw(f"B{i + 1}", (-45.3, y, 214.6), (0, 0, -1), "insert", "head_cowl", "bearing_mount", 1) for i, y in enumerate((23.5, -23.5))],
 ]
 FREE = {"J1": "the joint between trunk_bottom and trunk_top_front", "J2": "the joint between the two top parts", "B": "the joint between bearing_mount and the head shell", "board": "the servo board", "sensor": "the motion sensor"}   # ours to move, if both sides agree
 ORDER = {   # what is on the bench when a screw of that step goes in, besides the parts of earlier steps
@@ -165,7 +166,7 @@ FACES = [
     ("trunk_top_front", "neck servo, drive side", "y", 16.1, .26), ("trunk_top_front", "neck servo, rear side", "y", -15.9, .26),
     ("trunk_top_back", "feet of the battery cradle", "z", 47.77, .06), ("trunk_top_back", "servo board", "z", 58.79, .06), ("trunk_top_back", "motion sensor", "z", 44.79, .06),
     *[q for _, side, y in LEGS for q in ((f"{side}_shin_plate", "knee horn and spacer", "y", y * LEG_OUT, .06), (f"{side}_shin_plate", "ankle servo", "y", y * 107.3, .26), (f"{side}_shin_inner_plate", "knee horn and spacer", "y", y * LEG_IN, .06), (f"{side}_shin_inner_plate", "ankle servo", "y", y * 75.3, .26))],
-    ("bearing_mount", "head shell", "z", 214.62, .3),
+    ("bearing_mount", "the posts of the head's back", "z", 214.6, .06),
 ]
 
 

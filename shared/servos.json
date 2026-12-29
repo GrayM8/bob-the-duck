@@ -1,0 +1,37 @@
+{
+  "about": "Which way each servo's driving horn turns when its joint's angle grows, looking straight at that horn. \"today\" is the published robot's legs, \"new\" our own lower legs: there the left knee and ankle servos sit turned round, so those two turn the other way. Written by hardware/model/new_legs.py. Still to measure on the first real servo: which way its position count grows, and whether that is the same for every joint.",
+  "layouts": {
+    "today": {
+      "neck_pitch": "clockwise",
+      "head_pitch": "clockwise",
+      "head_yaw": "clockwise",
+      "head_roll": "clockwise",
+      "left_hip_yaw": "clockwise",
+      "left_hip_roll": "clockwise",
+      "left_hip_pitch": "clockwise",
+      "left_knee": "clockwise",
+      "left_ankle": "clockwise",
+      "right_hip_yaw": "clockwise",
+      "right_hip_roll": "clockwise",
+      "right_hip_pitch": "clockwise",
+      "right_knee": "clockwise",
+      "right_ankle": "clockwise"
+    },
+    "new": {
+      "neck_pitch": "clockwise",
+      "head_pitch": "clockwise",
+      "head_yaw": "clockwise",
+      "head_roll": "clockwise",
+      "left_hip_yaw": "clockwise",
+      "left_hip_roll": "clockwise",
+      "left_hip_pitch": "clockwise",
+      "left_knee": "counterclockwise",
+      "left_ankle": "counterclockwise",
+      "right_hip_yaw": "clockwise",
+      "right_hip_roll": "clockwise",
+      "right_hip_pitch": "clockwise",
+      "right_knee": "clockwise",
+      "right_ankle": "clockwise"
+    }
+  }
+}

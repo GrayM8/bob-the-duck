@@ -37,7 +37,7 @@ SOLE, DECK, SADDLE = -188.2, -180.2, -174.4  # heights: the sole's flat top, the
 EDGE = 75.2, 107.4  # y of the foot plate's sides, 1.4 or more from the servo, so a horn that is 0.7 higher or lower does no harm. The servo is thinner below its horns, so the arms can be thicker there
 KNEEL = -170.4  # height below which they are
 FOOT = SOLE - Z
-SHIFT = 0.0  # moves plate, sole, cover and toe cap forward under the ankle. The arms and the ankle stay
+SHIFT = legs.spec.FOOT_FORWARD  # moves plate, sole, cover and toe cap forward under the ankle. The arms and the ankle stay
 
 M3 = rules.CLEARANCE["M3"]
 HEAD = rules.BUTTON["M3"].d + rules.HEAD_ROOM
@@ -98,17 +98,19 @@ def arm(outer):
 
 def foot_plate():
     """The stiff base: flat below for the sole, hollow with ribs above. The arms are screwed to its sides."""
-    low, high, floor = X - 26.3, X + 26.3, SOLE + 2.4
+    low, high, floor = X - 26.3, X + 26.3, SOLE + 3.2
     outline = [(27.0, 82.5, 3), (20.0, 71.5, 3), (-66.0, 71.5, 3), (-72.0, 79.0, 3), (-72.0, 101.0, 3), (-66.0, 109.0, 3), (20.0, 109.0, 3), (27.0, 97.5, 3)]
     shape = flat([(x + SHIFT, y, r) for x, y, r in outline], SOLE, DECK) - block(low, high, 60, EDGE[0], SOLE - 1, DECK + 1) - block(low, high, EDGE[1], 120, SOLE - 1, DECK + 1)
     shape += block(X - 25, X + 25, *EDGE, SOLE, SADDLE)
-    room = block(SHIFT - 69.4, low - 2.6, 74.1, 106.4, floor, 0) + block(low, high, EDGE[0] + 2.4, EDGE[1] - 2.4, floor, 0) + block(high + 2.6, TOE - 2, 74.1, 106.4, floor, 0)
+    room = block(low, high, EDGE[0] + 2.4, EDGE[1] - 2.4, floor, 0) + block(high + 2.6, TOE - 2, 74.1, 106.4, floor, 0)
     room -= block(-100, 50, 83.0, 85.2, SOLE, 0) + block(-100, 50, 97.0, 99.2, SOLE, 0)  # ribs along the foot
     room -= block(X - 26, X - 22.4, 60, 120, SOLE, 0) + block(X + 22.4, X + 26, 60, 120, SOLE, 0)  # and across, at the ends of the saddle
     for a, z in ARM_BOLTS:
         room -= block(X + a - 4.7, X + a + 4.7, EDGE[0], EDGE[0] + INSERT.deep + 2.2, SOLE, 0) + block(X + a - 4.7, X + a + 4.7, EDGE[1] - INSERT.deep - 2.2, EDGE[1], SOLE, 0)
     for x, y in SOLE_BOLTS + COVER_BOLTS:
         room -= upright(x, y, 9.4, SOLE, DECK)
+    for x, y in SOLE_BOLTS:  # joined to both ribs: a narrow slit beside a post is where the plate would crack
+        room -= block(x - 4.7, x + 4.7, 84, 98, SOLE, DECK)
     shape -= room
     shape -= block(TOE - 2, 60, 60, 120, STEP, 0)
     for x, y in TOE_STUDS:
@@ -119,6 +121,8 @@ def foot_plate():
         shape -= upright(x, y, INSERT.hole, SOLE - 1, 0)
     for x, y in COVER_BOLTS:
         shape -= upright(x, y, M3, SOLE - 1, 0) + upright(x, y, HEAD, SOLE - 1, SOLE + 2.5)
+    x, y = COVER_BOLTS[2]
+    shape -= block(x - 9, x + 5.2, y - 5.8, y + 5.8, DECK, 0)  # room in the saddle for the cover's rear post
     return shape
 
 
@@ -144,10 +148,10 @@ def foot_cover():
     for x, y in COVER_BOLTS[:2]:  # posts for the front screws, with a slope behind them so they print without support
         post = upright(x, y, 9.4, DECK + 0.1, -160) + block(x - 4.7, x, y - 4.7, y + 4.7, DECK + 0.1, -160)
         shape += post & inside
-    x, y = COVER_BOLTS[2]
-    shape += block(x - 16, x + 5, y - 5.5, y + 5.5, DECK + 0.1, -160) & inside
     shape -= block(X - 24, X + 24, SIDES[0] - 0.3, SIDES[1] + 0.3, -168.5, 0) + block(X - 29, X + 29, 72.6, 109.4, -178, 0)  # the servo and the arms
     shape -= block(X - 26.4, X + 26.4, SIDES[0] - 0.3, SIDES[1] + 0.3, -190, -168.5)
+    x, y = COVER_BOLTS[2]  # this post stands in a notch behind the servo's swing
+    shape += block(x - 16, x + 4.8, y - 5.4, y + 5.4, DECK + 0.1, -172) & inside
     # Cut out round the horns, so the foot comes off its servo without opening the cover. Outside, the ankle cap fills that place
     shape -= across(0, Z, 2 * CAP + 0.8, MIDDLE, 140) + at_ankle(octagon(14.5), 50, MIDDLE)
     for x, y in COVER_BOLTS:
@@ -198,14 +202,17 @@ def shin_guard():
     g = GUARD_OUT
     hull = Hull(side=GUARD_SIDE, top=[(100, 66), (100, g), (-160, g), (-160, 66)], front=[(66, -60), (66, -200), (g, -200), (g, -60)], extra=chamfer_ring(GUARD_SIDE, g, 8), bevel=2, mid=(-35, 93, -125))
     shape = hull.layer(-WALL, 0) - block(-200, -13.5, 0, 70, -300, 200) - block(-200, -19, 0, GUARD_IN, -300, 200) - block(-200, 200, 0, 66.1, -300, 200)
-    shape = shape - block(-200, 200, 0, 200, -100, 0) - block(-200, 200, 0, GUARD_IN, -200, -136.5)
+    shape = shape - block(-200, 200, 0, 200, -100, 0) - block(-200, 200, 0, GUARD_IN, -200, -133.5)
     face = -legs.OUTER + legs.THICK
     for u, w in legs.GUARD:
         shape += across(u, legs.KNEE[1] + w, 7.0, face, GUARD_IN + 0.5)
     shape -= block(X - 7.7, X + 7.7, 100, GUARD_IN + 0.6, -200, -126)  # the wires come up from the cap here
     for u, w in legs.GUARD:
         shape -= across(u, legs.KNEE[1] + w, rules.CLEARANCE["M2"], 100, 130) + across(u, legs.KNEE[1] + w, 4.6, face + 2.3, 130)
-    return shape - across(0, legs.KNEE[1], 79, 108, 140) - across(0, Z, 41, 60, 140)
+    shape = shape - across(0, legs.KNEE[1], 79, 108, 140) - across(0, Z, 39, 60, 140)
+    # a tongue over the wires, up to the round edge of the thigh cover
+    tongue = Pos(X, 0, legs.KNEE[1]) * plate([(8.6, -41, 0), (8.6, -35.6, 0), (4, -31, 0), (-4, -31, 0), (-8.6, -35.6, 0), (-8.6, -41, 0)], GUARD_IN, GUARD_OUT)
+    return shape + tongue
 
 
 def parts():

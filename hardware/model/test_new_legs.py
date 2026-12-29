@@ -1,0 +1,117 @@
+"""Our own lower legs: the servo fits both ways round, and the numbers written down match the drawings."""
+
+import json
+
+import numpy as np
+import pytest
+
+import joints
+import new_legs
+import robot
+import shapes
+from core import turned
+from parts import new_legs as drawn
+
+HERE = shapes.HERE
+
+
+@pytest.fixture(scope="module")
+def items():
+    return {item.id: item for item in robot.robot(legs="new").items}
+
+
+def flip(points):
+    return points * [1, -1, 1]
+
+
+@pytest.mark.parametrize("joint", ["knee", "ankle"])
+def test_a_servo_turned_half_round_sits_like_the_mirror_image_of_the_right_one(items, joint):
+    """Shaft, horns, screws and sockets of the real part, not of a mirrored one, which nobody sells."""
+    left, right = items[f"left_{joint}_servo"], items[f"right_{joint}_servo"]
+    assert left.part.id == right.part.id
+    ways = turned(left.turn), turned(right.turn)
+    assert np.linalg.det(ways[0]) == pytest.approx(1)  # turned, not mirrored
+
+    def places(item, way, spots):
+        return np.round([way @ spot + item.at for spot in spots], 2)
+
+    for what in ("holes", "ports"):
+        here = places(left, ways[0], [spot.at for spot in getattr(left.part, what)])
+        there = flip(places(right, ways[1], [spot.at for spot in getattr(right.part, what)]))
+        for spot in here:  # each has a partner, maybe under another number: the two sockets change places
+            assert np.linalg.norm(there - spot, axis=1).min() < 0.02, (what, spot)
+    for horn in ("horn", "free_horn"):
+        a, b = items[f"left_{joint}_{horn}"], items[f"right_{joint}_{horn}"]
+        here = places(a, turned(a.turn), [hole.at for hole in a.part.holes])
+        there = flip(places(b, turned(b.turn), [hole.at for hole in b.part.holes]))
+        assert all(np.linalg.norm(there - spot, axis=1).min() < 0.02 for spot in here), horn
+
+
+@pytest.mark.parametrize("joint", ["knee", "ankle"])
+def test_the_turned_servos_outside_is_the_mirror_image_too(items, joint):
+    """So whatever clears the right servo over the whole range of the joint clears the left one as well."""
+    import check
+
+    solid = {side: check.Solid(side, [body for body in shapes.build(items[f"{side}_{joint}_servo"].part).bodies if "case" in body.name or body.name == "sockets"], items[f"{side}_{joint}_servo"]).whole for side in ("left", "right")}
+    mirrored = solid["right"].scale((1, -1, 1))
+    different = ((solid["left"] - mirrored).volume() + (mirrored - solid["left"]).volume()) / mirrored.volume()
+    assert different < 0.01
+
+
+def test_the_joints_turn_equally_far_on_both_sides():
+    limits = {body["joint"]["name"]: (body["joint"]["min"], body["joint"]["max"]) for body in joints.bodies() if body["joint"]}
+    for joint in ("knee", "ankle"):
+        assert limits[f"left_{joint}"] == limits[f"right_{joint}"]
+
+
+def test_the_servo_directions_in_shared_are_the_models():
+    """shared/servos.json is what the robot's software reads."""
+    said = json.loads((HERE.parents[1] / "shared" / "servos.json").read_text(encoding="utf-8"))
+    assert said["layouts"] == {layout: robot.directions(layout) for layout in robot.LEGS}
+    changed = {joint for joint, way in said["layouts"]["new"].items() if way != said["layouts"]["today"][joint]}
+    assert changed == {"left_knee", "left_ankle"}
+
+
+def test_the_loop_at_the_knee_stays_soft_and_under_the_cover():
+    """Over the knee's whole travel: no tighter than 4 times the wire's thickness, and never past the cover's inside."""
+    import wires
+
+    for knee in range(-42, 91, 4):
+        points = wires.loop(knee)
+        assert wires.tightest(points) >= 4 * wires.WIRE, knee
+        assert np.hypot(*points.T).max() < wires.REACH + 0.3, knee
+        assert np.linalg.norm(np.diff(points, axis=0), axis=1).sum() == pytest.approx(wires.LOOP)
+        a = np.radians(knee)
+        mouth = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]) @ wires.END
+        assert np.linalg.norm(points[-1] - mouth) < 0.7, knee
+
+
+def test_nothing_is_in_the_way_of_the_loop(items):
+    """In the room the loop needs there is no plastic or screw, whatever the knee does. A round slab, as wide as the
+    servo cable's outer edge can reach and as high as two layers of wire."""
+    import check
+    import manifold3d
+
+    import wires
+
+    for side, s in (("right", -1), ("left", 1)):
+        x, _, z = joints.above(f"{side}_shin")[-1]["joint"]["at"]
+        disc = manifold3d.Manifold.cylinder(3.4, wires.REACH + 2.2, wires.REACH + 2.2, 90, True).rotate((90, 0, 0)).translate((x, s * wires.LEVEL, z))
+        solids = [check.Solid(item.id, shapes.build(item.part).bodies, item) for item in items.values() if item.on in (f"{side}_shin", f"{side}_thigh") and item.part.kind != "wire"]
+        hits = [(solid.id, round(depth, 2)) for solid, depth, _ in check.in_the_way(disc, solids) if depth > 0.15]
+        assert not hits
+
+
+def test_weights_are_the_drawings(items):
+    for side in ("left", "right"):
+        for name, (_, _, _, _, volume) in drawn.PARTS.items():
+            real = sum(body.volume for body in shapes.build(items[f"{side}_{name}"].part).bodies) / 1000
+            assert real == pytest.approx(volume, abs=0.15), name
+
+
+def test_every_screw_bites_deep_enough_and_no_deeper(items):
+    """An M3 needs 4.5 mm or more of its insert. In a horn it may reach 2 mm or more, and in the free one no more than 2.7."""
+    for name, long, _, _, _, _, grip, _, _ in new_legs.JOINTS:
+        assert 4.5 <= long - grip <= 8, name
+    for horn, (_, plastic, long) in new_legs.ON_HORNS.items():
+        assert 2.0 <= long - plastic - new_legs.WASHER <= (2.7 if "free" in horn else 3.5), horn

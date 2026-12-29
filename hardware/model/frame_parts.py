@@ -5,9 +5,13 @@ NEW   the six parts we are drawing ourselves, with the screws of hardware/body/d
 TODAY the six parts from community mods that they replace
 STOCK the Open Duck Mini v2 parts that carry a servo. The right leg's are mirror images
 """
+import sys
 from dataclasses import dataclass, field
+from pathlib import Path
 from loads import REST, On
 from strength import Contact, Glue, Print, Screw, Seat, Thread
+sys.path.append(str(Path(__file__).parents[1] / "body" / "design"))
+from frame_spec import FOOT_FORWARD
 
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 def neg(v): return tuple(-a for a in v)
@@ -149,9 +153,9 @@ NEW = {
     "right_shin_plate": shin(-109.35, neg(Y), -107.3, -124.62, "second"), "right_shin_inner_plate": shin(-72.15, Y, -75.3, -128.37, "drive"),
     # and of the feet, from hardware/body/frame/feet.py
     "right_foot_outer_arm": foot_arm("right_foot_outer_arm", -109.35, neg(Y), -107.4, "second"), "right_foot_inner_arm": foot_arm("right_foot_inner_arm", -72.15, Y, -75.2, "drive"),
-    "right_foot_plate": FramePart("right_foot_plate", {"right_ankle": foot_side(-75.2, neg(Y)), "right_ankle_idler": foot_side(-107.4, Y), "sole": [Contact((-22.5, -90.25, -188.2), Z, (50, 19, 1)), *(insert((x, -90.25, -188.2), Z) for x in (-45.26, -5.26))]},
+    "right_foot_plate": FramePart("right_foot_plate", {"right_ankle": foot_side(-75.2, neg(Y)), "right_ankle_idler": foot_side(-107.4, Y), "sole": [Contact((FOOT_FORWARD - 22.5, -90.25, -188.2), Z, (50, 19, 1)), *(insert((FOOT_FORWARD + x, -90.25, -188.2), Z) for x in (-45.26, -5.26))]},
         {"right_ankle": On("right_ankle", "child", "drive"), "right_ankle_idler": On("right_ankle", "child", "second"), "sole": REST}, Print(up=Z, infill=1), temp=50),
-    "bearing_mount": FramePart("bearing_mount", {"head_roll": [Seat((-47.9, .1, 193.9), X, 16.07, 7.1)], "head": [m3((-45.3, y, 212), neg(Z)) for y in (-23.4, 23.6)]},
+    "bearing_mount": FramePart("bearing_mount", {"head_roll": [Seat((-47.1, .1, 193.85), X, 16.07, 7.0)], "head": [insert((-45.3, y, 214.6), neg(Z)) for y in (-23.5, 23.5)]},
         {"head_roll": On("head_roll", "child", "second"), "head": REST}, Print(up=X), temp=40),
 }
 

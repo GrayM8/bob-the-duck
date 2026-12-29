@@ -9,6 +9,7 @@ from fnmatch import fnmatchcase
 
 import numpy as np
 
+import joints
 import new_legs
 import wiring
 from check import bend
@@ -86,6 +87,17 @@ def servos(legs: str = "today") -> list[Item]:
     if legs == "new":
         items = [new_legs.seated(item, new_legs.PLATES[item.id.partition("_")[2]]) if item.id.partition("_")[2] in new_legs.PLATES else item for item in items]
     return items
+
+
+def directions(legs: str = "today") -> dict[str, str]:
+    """Which way each servo's driving horn turns when its joint's angle grows, looking straight at that horn."""
+    joints_by_name = {body["joint"]["name"]: (body["id"], body["joint"]["axis"]) for body in joints.bodies() if body["joint"]}
+    found = {}
+    for joint, (_, horns, _, _, turn) in (SERVOS | (new_legs.SERVOS if legs == "new" else {})).items():
+        moving, axis = joints_by_name[joint]
+        way = np.dot(turned(turn)[:, 1], axis) * (1 if horns == moving else -1)  # where the case is what moves, the horn turns the other way in it
+        found[joint] = "counterclockwise" if way > 0 else "clockwise"
+    return found
 
 
 # ---------------------------------------------------------------- head
@@ -499,5 +511,7 @@ def robot(head_layout: str = "today", shell: str = "today", legs: str = "today")
         items = [replace(item, part=next_version(item.part)) for item in items]
     items = with_screws(wiring.fit_into(items), new_legs if legs == "new" else None)
     cables = [*wires(items), *wiring.wires()]
+    if legs == "new":
+        cables = new_legs.wires(cables, {item.id: item for item in items})
     plan = steps([thing.id for thing in (*items, *cables)], legs)
     return Robot(last_in_first_out(meet(items), plan), cables, plan, QUESTIONS)
