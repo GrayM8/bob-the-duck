@@ -31,7 +31,8 @@ X, Z = legs.KNEE[0], legs.KNEE[1] + legs.ANKLE  # the ankle's axis
 IN, OUT = -legs.INNER, -legs.INNER + legs.WIDE  # y of the two horns' faces. As at the knee, the free horn slides to fit
 MIDDLE = 90.7  # y of the middle of the cover
 WALL = 2.2  # of the cover
-SIDES = MIDDLE - 26 + WALL + 0.25, OUT + legs.GRIP  # y where the arms end, just inside the cover's walls. The outer horn's washers lie on that face, under the ankle cap
+HALF = 25.6  # half the cover's width
+SIDES = 67.15, OUT + legs.GRIP  # y where the arms end, just inside the cover's walls. The outer horn's washers lie on that face, under the ankle cap
 SOLE, DECK, SADDLE = -188.2, -180.2, -174.4  # heights: the sole's flat top, the top of the foot plate, and its middle, 1 below the servo's corners
 EDGE = 75.2, 107.4  # y of the foot plate's sides, 1.4 or more from the servo, so a horn that is 0.7 higher or lower does no harm. The servo is thinner below its horns, so the arms can be thicker there
 KNEEL = -170.4  # height below which they are
@@ -41,13 +42,13 @@ M3 = rules.CLEARANCE["M3"]
 HEAD = rules.BUTTON["M3"].d + rules.HEAD_ROOM
 INSERT = rules.INSERT["M3"]
 ARM_BOLTS = [(-17.5, -183.4), (17.5, -183.4), (0, -178.6)]  # a, z: M3 x 12 through the inner arm and M3 x 10 through the outer one, into the plate
-SOLE_BOLTS = [(-45.26, 89.4), (-5.26, 89.4)]  # x, y: M3 x 8 through the sole, where the published one has its holes
+SOLE_BOLTS = [(-45.26, 90.25), (-5.26, 90.25)]  # x, y: M3 x 8 through the sole, where the published one has its holes
 COVER_BOLTS = [(2.5, 76.5), (2.5, 104.5), (-66.5, 90.0)]  # x, y: M3 x 10 from below, hidden by the sole
 CAP_HOLES = 13.0  # radius of the ring of six holes on the ankle cap
 CAP_BOLTS = [(s * CAP_HOLES * math.sin(math.pi / 3), -CAP_HOLES / 2) for s in (1, -1)]  # a, c: two of the servo's own 2 x 6 screws, in the lowest holes
 SWING = -100, 106  # degrees from straight up, forward positive: where the plugs and their wires pass, seen from the foot
 CAP = 18.6  # radius: just inside the shin cover's round edge
-CAP_TOP = 121.0  # y: the wires need 6 beyond the plugs to turn upward
+CAP_TOP = 121.4  # y: the wires need 6 beyond the plugs to turn upward
 
 
 def block(x0, x1, y0, y1, z0, z1):
@@ -86,7 +87,7 @@ def arm(outer):
         shape -= across(a, Z + c, M3, horn - out, side + out)
         if not outer:
             shape -= across(a, Z + c, legs.WASHER, horn + out * legs.GRIP, side + out)
-    shape -= across(0, Z, 8.2 if outer else 7, horn - out, horn + out * 2.6)  # the ends of the servo's shafts and their screws
+    shape -= across(0, Z, 8.2 if outer else 7, horn - out, horn + out * 3)  # the ends of the servo's shafts and their screws
     for a, z in ARM_BOLTS:
         shape -= across(a, z, M3, edge - out, side + out) + across(a, z, HEAD, side - out * 2.2, side + out)
     for a, c in CAP_BOLTS if outer else ():
@@ -124,14 +125,13 @@ def foot_plate():
 TOE = 12.0  # x where the soft toe cap begins
 STEP = -182.2  # the plate is lower under the toe cap's shelf
 TOE_STUDS = [(17.5, 79.5), (17.5, 101.5)]
-HULL = Hull(
-    side=[(37, -189), (37, -180.5), (-18, -180.5 + 55 * T15), (-66, -180.5 + 55 * T15), (-81, -180.5), (-81, -189)],
-    top=[(x, y + MIDDLE - 90) for x, y in ((37, 80), (21, 64), (-68, 64), (-81, 77), (-81, 103), (-68, 116), (21, 116), (37, 100))],
-    front=[(y + MIDDLE - 90, z) for y, z in ((64, -189), (64, -168), (70, -162), (110, -162), (116, -168), (116, -189))],
+HULL = Hull(  # its lower edge is far below the foot, so what is left of it at the floor is only walls
+    side=[(37, -205), (37, -180.5), (-18, -180.5 + 55 * T15), (-66, -180.5 + 55 * T15), (-81, -180.5), (-81, -205)],
+    top=[(x, MIDDLE + y) for x, y in ((37, -10), (21, -HALF), (-68, -HALF), (-81, -13), (-81, 13), (-68, HALF), (21, HALF), (37, 10))],
+    front=[(MIDDLE + y, z) for y, z in ((-HALF, -205), (-HALF, -168), (6 - HALF, -162), (HALF - 6, -162), (HALF, -168), (HALF, -205))],
     bevel=2.2, mid=(-20, MIDDLE, -178),
 )  # fmt: skip
 RIM = -187.6  # height of the cover's lower edge
-AIR = block(-300, 300, -300, 300, RIM, 0)
 
 
 def foot_cover():
@@ -145,8 +145,10 @@ def foot_cover():
         shape += post & inside
     x, y = COVER_BOLTS[2]
     shape += block(-82, x + 5, y - 5.5, y + 5.5, DECK + 0.1, -160) & inside
-    shape -= block(X - 24, X + 24, SIDES[0] - 0.3, SIDES[1] + 0.3, -172, 0) + block(-64, -6, 72.6, 109.4, -178, 0)  # the servo and the arms
-    shape -= block(X - 26.4, X + 26.4, SIDES[0] - 0.3, SIDES[1] + 0.3, -190, -172)
+    shape -= block(X - 24, X + 24, SIDES[0] - 0.3, SIDES[1] + 0.3, -168.5, 0) + block(-64, -6, 72.6, 109.4, -178, 0)  # the servo and the arms
+    shape -= block(X - 26.4, X + 26.4, SIDES[0] - 0.3, SIDES[1] + 0.3, -190, -168.5)
+    # Cut out round the horns, so the foot comes off its servo without opening the cover. Outside, the ankle cap fills that place
+    shape -= across(0, Z, 2 * CAP + 0.8, MIDDLE, 140) + at_ankle(octagon(14.5), 50, MIDDLE)
     for x, y in COVER_BOLTS:
         shape -= upright(x, y, INSERT.hole, DECK - 1, DECK + 0.1 + INSERT.deep)
     return shape
@@ -167,7 +169,7 @@ def ankle_cap():
     start, flat_, high = SIDES[1] + 0.05, CAP - 2.0, CAP_TOP - start_of_cap()
     cap = turned([(0, 0), (CAP, 0), (CAP, high - 2.0), (flat_, high), (7.8, high), (6.6, high - 1.2), (0, high - 1.2)], start)
     swing = Pos(X, 0, Z) * plate([(0, 0, 0), *[(60 * math.sin(a), 60 * math.cos(a), 0) for a in np.radians(np.linspace(*SWING, 13))]], 0, 200)
-    cap -= turned([(0, -1), (60, -1), (60, high - 4.6), (CAP - 1.4, high - 4.6), (CAP - 4.2, high - 1.8), (8.6, high - 1.8), (7.4, high - 2.9), (0, high - 2.9)], start) & swing
+    cap -= turned([(0, -1), (60, -1), (60, high - 3.0), (CAP - 1.4, high - 3.0), (CAP - 3.0, high - 1.8), (8.6, high - 1.8), (7.4, high - 2.9), (0, high - 2.9)], start) & swing
     cap -= turned([(0, -1), (11.0, -1), (11.0, high - 2.9), (0, high - 2.9)], start)
     for k in range(6):
         a, c = CAP_HOLES * math.sin(k * math.pi / 3), CAP_HOLES * math.cos(k * math.pi / 3)
@@ -187,27 +189,28 @@ def turned(profile, start):
 
 
 GUARD_SIDE = [(-11, -95), (-11, -138), (-20, -156), (-43, -156), (-52, -138), (-52, -95)]
-GUARD_IN = 116.6  # y of its inside
+GUARD_IN, GUARD_OUT = 117.0, 119.2  # y of its outer wall
 
 
 def shin_guard():
     """The white cover of the shin, held by two screws to the outer shin plate. It ends on circles round the knee and the ankle."""
-    hull = Hull(side=GUARD_SIDE, top=[(100, 66), (100, 119), (-160, 119), (-160, 66)], front=[(66, -60), (66, -200), (119, -200), (119, -60)], extra=chamfer_ring(GUARD_SIDE, 119, 8), bevel=2, mid=(-35, 93, -125))
+    g = GUARD_OUT
+    hull = Hull(side=GUARD_SIDE, top=[(100, 66), (100, g), (-160, g), (-160, 66)], front=[(66, -60), (66, -200), (g, -200), (g, -60)], extra=chamfer_ring(GUARD_SIDE, g, 8), bevel=2, mid=(-35, 93, -125))
     shape = hull.layer(-WALL, 0) - block(-200, -13.5, 0, 70, -300, 200) - block(-200, -19, 0, GUARD_IN, -300, 200) - block(-200, 200, 0, 66.1, -300, 200)
-    shape = shape - block(-200, 200, 0, 200, -100, 0) - block(-200, 200, 0, GUARD_IN, -200, -140)
+    shape = shape - block(-200, 200, 0, 200, -100, 0) - block(-200, 200, 0, GUARD_IN, -200, -136.5)
     face = -legs.OUTER + legs.THICK
     for u, w in legs.GUARD:
-        shape += across(u, legs.KNEE[1] + w, 8.6, face, GUARD_IN + 0.5)
+        shape += across(u, legs.KNEE[1] + w, 7.0, face, GUARD_IN + 0.5)
+    shape -= block(X - 7.7, X + 7.7, 100, GUARD_IN + 0.6, -200, -126)  # the wires come up from the cap here
     for u, w in legs.GUARD:
-        shape -= across(u, legs.KNEE[1] + w, M3, 100, 130) + across(u, legs.KNEE[1] + w, HEAD, 119 - 1.3, 130)
-    shape -= block(X - 8.5, X + 8.5, 100, GUARD_IN + 0.9, -200, -126)  # the wires come up from the cap here
+        shape -= across(u, legs.KNEE[1] + w, rules.CLEARANCE["M2"], 100, 130) + across(u, legs.KNEE[1] + w, 4.6, face + 2.3, 130)
     return shape - across(0, legs.KNEE[1], 79, 108, 140) - across(0, Z, 41, 60, 140)
 
 
 def parts():
     """Every part of both feet and the shin covers, in robot coordinates."""
     left = {"foot_plate": foot_plate(), "foot_outer_arm": arm(True), "foot_inner_arm": arm(False), "foot_shell": foot_cover(), "toe_cap": toe_cap(), "ankle_cap": ankle_cap(), "shin_guard": shin_guard()}
-    left = {name: max(solid.solids(), key=lambda s: s.volume) for name, solid in left.items() if print(name, [round(s.volume) for s in solid.solids()]) is None}
+    left = {name: max(solid.solids(), key=lambda s: s.volume) for name, solid in left.items()}
     return {f"left_{name}": solid for name, solid in left.items()} | {f"right_{name}": flipped(solid) for name, solid in left.items()}
 
 

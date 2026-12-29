@@ -74,7 +74,7 @@ def outer():
     step = -OUTER + SERVO - spec.LAND
     outline = [*octagon(11.1, -90, 135), (8.6, -8.6, 3), (17.5, -17.5, 0), (17.5, -28.0, 0), (15.2, -30.3, 3), (15.2, BOTTOM + 3, 0), (12.2, BOTTOM, 0), (-12.0, BOTTOM, 0),
                (-15.0, BOTTOM + 3, 0), (-15.0, -30.5, 0), (-12.2, -27.7, 4), (-12.2, -23.3, 4), (-21.7, -13.8, 0), (-21.7, -11.8, 0), (-11.1, -1.2, 3)]  # fmt: skip
-    shape = plate(outline, 0, THICK) + cup(step) + both(lambda s: guard_post(s))
+    shape = plate(outline, 0, THICK) + cup(step)
     shape -= box(-9.7, 9.7, -9, 0.3, BOTTOM - 1, ANKLE + 30.0)  # the servo's raised rear cover
     # the wires: a channel with a mouth at each end, over the edge at the bottom, and slots for cable ties
     h = WAY / 2
@@ -82,23 +82,13 @@ def outer():
     for w in (STRAP,):
         shape -= both(lambda s: box(*sorted((s * (h + 0.3), s * (h + 2.2))), -9, 9, w - 1.7, w + 1.7))
     shape -= screw_holes(HORN, GRIP, WASHER) + screw_holes(TIES, 4.4) + case_screws(step, 32.75)
-    shape -= rod(0, 0, 8.2, -1, 2.6)  # the end of the servo's rear shaft and its screw
-    shape -= both(lambda s: guard_hole(s))
+    shape -= rod(0, 0, 8.2, -1, 3)  # the end of the servo's rear shaft and its screw
+    for u, w in GUARD:
+        shape -= rod(u, w, rules.PILOT_TAPPING["M2"], THICK - 5, THICK + 1)
     return shape
 
 
-GUARD = [(10.4, -34.0), (-10.4, -34.0)]  # the shin cover's two screws
-
-
-def guard_post(s):
-    """A post behind the plate, deep enough for a brass insert."""
-    u, w = GUARD[0 if s > 0 else 1]
-    return rod(u, w, 9.2, THICK - rules.INSERT["M3"].deep - 1.6, 0.1)
-
-
-def guard_hole(s):
-    u, w = GUARD[0 if s > 0 else 1]
-    return rod(u, w, rules.INSERT["M3"].hole, THICK - rules.INSERT["M3"].deep, THICK + 1)
+GUARD = [(10.9, -52.0), (-10.9, -52.0)]  # the shin cover's two screws: more of the servo's own 2 x 6
 
 
 def inner(thick=THICK):

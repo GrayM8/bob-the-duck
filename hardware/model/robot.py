@@ -9,6 +9,7 @@ from fnmatch import fnmatchcase
 
 import numpy as np
 
+import new_legs
 import wiring
 from check import bend
 from core import Item, Question, Robot, Step, Wire, turn_for, turned
@@ -67,9 +68,9 @@ OUT_ANOTHER_WAY = {"left_hip_yaw": FRONT, "right_hip_yaw": FRONT, "left_hip_roll
 OUT_WITH_HORNS = ("left_hip_yaw", "right_hip_yaw", "left_hip_pitch", "right_hip_pitch", "head_pitch")
 
 
-def servos() -> list[Item]:
+def servos(legs: str = "today") -> list[Item]:
     items = []
-    for joint, (case, horns, area, at, turn) in SERVOS.items():
+    for joint, (case, horns, area, at, turn) in (SERVOS | (new_legs.SERVOS if legs == "new" else {})).items():
         name = joint_name(joint).capitalize()
         way = turned(turn)
         shaft, along = way[:, 1], way[:, 0]  # out of the driving side, and from the shaft along the case
@@ -82,6 +83,8 @@ def servos() -> list[Item]:
             Item(horn, replace(motion.DRIVE_HORN, name=f"{name} servo's driving horn"), horns, area, place, turn, ways[0], order, (servo,), (servo,)),
             Item(back, replace(motion.FREE_HORN, name=f"{name} servo's free horn"), horns, area, place, turn, ways[1], order, (servo,), (servo,)),
         ]
+    if legs == "new":
+        items = [new_legs.seated(item, new_legs.PLATES[item.id.partition("_")[2]]) if item.id.partition("_")[2] in new_legs.PLATES else item for item in items]
     return items
 
 
@@ -258,7 +261,12 @@ def body() -> list[Item]:
 
 
 # ---------------------------------------------------------------- legs
-def leg(side: str) -> list[Item]:
+def leg(side: str, layout: str = "today") -> list[Item]:
+    """One leg. In the new layout, new_legs.py draws all of it but the hip and the upper leg's covers."""
+    if layout == "new":
+        lower = new_legs.leg(side)
+        replaced = {item.id for item in lower}
+        return [item for item in leg(side) if item.id not in replaced] + lower
     s = 1 if side == "left" else -1
     area, Side = f"{side} leg", side.capitalize()
     away, inward = out(side), into(side)
@@ -395,10 +403,10 @@ STEPS = [
 ]  # fmt: skip
 
 
-def steps(ids: list[str]) -> list[Step]:
+def steps(ids: list[str], legs: str = "today") -> list[Step]:
     """STEPS with every "*" filled in."""
     left, filled = list(ids), []
-    for step in STEPS:
+    for step in new_legs.steps(STEPS) if legs == "new" else STEPS:
         adds = tuple(id for id in left if any(fnmatchcase(id, name) for name in step.adds))
         left = [id for id in left if id not in adds]
         if adds or not step.adds:  # leave out steps for parts this version doesn't have
@@ -464,6 +472,8 @@ MEET = {
     "*_shin_plate": "*_knee_horn *_knee_free_horn *_shin_spacer *_ankle_servo",
     "*_shin_inner_plate": "*_knee_horn *_knee_free_horn *_shin_spacer *_ankle_servo",
     "*_foot_shell": "*_ankle_horn *_ankle_free_horn *_toe_cap *_foot_plate *_sole",
+    "*_foot_inner_arm": "*_ankle_horn",
+    "*_foot_outer_arm": "*_ankle_free_horn",
     "*_toe_cap": "*_sole *_foot_plate",
     "*_hip_ring": "*_hip_cap",
 }
@@ -479,14 +489,15 @@ def meet(items: list[Item]) -> list[Item]:
 
 
 SHELLS = ("today", "new")  # new: the next version of body, thigh covers and neck, until the owner has seen it
+LEGS = ("today", "new")  # new: our own lower legs and feet (new_legs.py), until the owner has seen them
 
 
-def robot(head_layout: str = "today", shell: str = "today") -> Robot:
-    """The whole robot, with today's head or the new one (see HEADS), and today's shell or the next one."""
-    items = [*body(), *neck(shell), *head(head_layout), *leg("left"), *leg("right"), *servos()]
+def robot(head_layout: str = "today", shell: str = "today", legs: str = "today") -> Robot:
+    """The whole robot, with today's head or the new one (see HEADS), and today's shell and lower legs or the next ones."""
+    items = [*body(), *neck(shell), *head(head_layout), *leg("left", legs), *leg("right", legs), *servos(legs)]
     if shell == "new":
         items = [replace(item, part=next_version(item.part)) for item in items]
-    items = with_screws(wiring.fit_into(items))
+    items = with_screws(wiring.fit_into(items), new_legs if legs == "new" else None)
     cables = [*wires(items), *wiring.wires()]
-    plan = steps([thing.id for thing in (*items, *cables)])
+    plan = steps([thing.id for thing in (*items, *cables)], legs)
     return Robot(last_in_first_out(meet(items), plan), cables, plan, QUESTIONS)

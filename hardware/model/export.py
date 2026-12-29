@@ -4,6 +4,7 @@
     uv run export.py --step       robot.step too
     uv run export.py --head new   with the parts we picked for the new head
     uv run export.py --shell new  with the next version of body, thigh covers and neck
+    uv run export.py --legs new   with our own lower legs and feet
 """
 
 import argparse
@@ -19,7 +20,7 @@ import check
 import joints
 import shapes
 from core import Item, Part, Robot, Wire, turned
-from robot import HEADS, SHELLS, robot
+from robot import HEADS, LEGS, SHELLS, robot
 
 CLASHES = shapes.OUT / "clashes.json"  # what check.py found, and for which robot
 
@@ -248,18 +249,19 @@ def step(model: Robot):
     export_step(robot, shapes.OUT / "robot.step", write_pcurves=False)
 
 
-def chosen() -> tuple[str, str]:
-    """Today's head and shell, unless `--head new` or `--shell new` was asked for."""
+def chosen() -> tuple[str, str, str]:
+    """Today's head, shell and legs, unless `--head new`, `--shell new` or `--legs new` was asked for."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--head", choices=HEADS, default="today")
     parser.add_argument("--shell", choices=SHELLS, default="today")
+    parser.add_argument("--legs", choices=LEGS, default="today")
     args = parser.parse_known_args()[0]
-    return args.head, args.shell
+    return args.head, args.shell, args.legs
 
 
-def main(head: str = "today", shell: str = "today"):
+def main(head: str = "today", shell: str = "today", legs: str = "today"):
     start = time.time()
-    model = robot(head, shell)
+    model = robot(head, shell, legs)
     glb = Glb()
     for item in model.items:
         glb.add(item)

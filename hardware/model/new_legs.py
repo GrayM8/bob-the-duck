@@ -1,0 +1,153 @@
+"""The second layout of the legs: our own lower legs and feet, and a left leg that mirrors the right one.
+
+    uv run check.py --legs new       checks it
+    uv run export.py --legs new      shows it in the viewer
+
+In the published robot both knee servos and both ankle servos face the same way, so the left leg and the right leg
+need different parts. Here the left servos are turned round: on both legs the driving horn faces the other leg and
+the sockets face out. test_new_legs.py shows that the servo fits both ways.
+"""
+
+from dataclasses import replace
+
+import numpy as np
+
+from core import Item, Step, Vec, turn_for, turned
+from parts import hardware, new_legs
+from screws import HORN, facing, tidy
+
+X, KNEE, ANKLE = -35.06, -78.72, -157.37  # x of the knee's and the ankle's axis, and their heights
+WASHER = 0.5  # thick
+
+# The left knee and ankle servos, in the form of robot.py's SERVOS: the right ones turned half round about z.
+SERVOS = {
+    "left_knee": ("left_thigh", "left_shin", "left leg", (X, 81.6, -53.22), turn_for((0, 0, 1), (0, -1, 0))),
+    "left_ankle": ("left_shin", "left_foot", "left leg", (X, 81.7, -131.87), turn_for((0, 0, 1), (0, -1, 0))),
+}
+
+# What sits on a horn: the part, how much plastic is under each washer, and how long its four screws are
+ON_HORNS = {"knee_horn": ("shin_inner_plate", 4.9, 8), "knee_free_horn": ("shin_plate", 4.9, 8), "ankle_horn": ("foot_inner_arm", 4.9, 8), "ankle_free_horn": ("foot_outer_arm", 4.9, 8)}
+IN, OUT = (0, 1, 0), (0, -1, 0)  # toward the other leg and away from it, on the right leg
+UP, DOWN = (0, 0, 1), (0, 0, -1)
+# Where two parts are screwed together with brass inserts, on the right leg:
+# name, screw length, through, into, way out to the head, face the insert sits in, plastic under the head, order, places
+JOINTS = [
+    ("shin_spacer", 10, "shin_inner_plate", "shin_spacer", IN, 72.15, 4.4, 10, [(X + a, KNEE - 20.33) for a in (8, -8)]),
+    ("shin_spacer_out", 10, "shin_plate", "shin_spacer", OUT, 109.35, 4.4, 10, [(X + a, KNEE - 20.33) for a in (8, -8)]),
+    ("inner_arm", 12, "foot_inner_arm", "foot_plate", IN, 75.2, 5.85, 9, [(X - 17.5, -183.4), (X + 17.5, -183.4), (X, -178.6)]),
+    ("outer_arm", 10, "foot_outer_arm", "foot_plate", OUT, 107.4, 4.65, 9, [(X - 17.5, -183.4), (X + 17.5, -183.4), (X, -178.6)]),
+    ("foot_cover", 12, "foot_plate", "foot_shell", DOWN, -180.1, 5.6, 4, [(2.5, -76.5), (2.5, -104.5), (-66.5, -90.0)]),
+    ("sole", 8, "sole", "foot_plate", DOWN, -188.2, 3.0, 2, [(-45.26, -90.25), (-5.26, -90.25)]),
+]  # fmt: skip
+
+STOCK = {
+    "thigh_outer_plate": ("left_knee_to_ankle_right_sheet", (-19, -181.2, 143.58), "Outer thigh plate", "Joins the hip to the knee servo on the outside.", 6.7),
+    "thigh_inner_plate": ("left_knee_to_ankle_left_sheet", (-19, -181.2, 143.58), "Inner thigh plate", "Joins the hip to the knee servo on the inside.", 7.1),
+    "thigh_spacer": ("leg_spacer", (-19, -181.3, 143.58), "Thigh spacer", "Keeps the two thigh plates apart.", 5.3),
+    "sole": ("foot_bottom_tpu", (-18.5, -180.1, 65.43), "Sole", "Soft grip against the floor.", 14.2),
+}  # fmt: skip
+
+
+def other_side(way: Vec) -> Vec:
+    return way[0], -way[1], way[2]
+
+
+def leg(side: str) -> list[Item]:
+    """Everything below the hip but the servos and the upper leg's covers."""
+    s = -1 if side == "right" else 1
+    p = lambda name: f"{side}_{name}"
+    away, inward = (0, s, 0), (0, -s, 0)
+
+    def put(name, body, pull, order, **more):
+        touch = tuple(p(other) for other in more.pop("touch", ()))
+        part = new_legs.part(side, name) if name in new_legs.PARTS else new_legs.stock(side, name, *STOCK[name], **more.pop("look", {}))
+        return Item(p(name), part, p(body), f"{side} leg", pull=pull, order=order, may_touch=touch, **more)
+
+    return [
+        put("thigh_outer_plate", "thigh", away, 10),
+        put("thigh_inner_plate", "thigh", inward, 43, held_by=(p("hip_pitch_free_horn"),)),
+        put("thigh_spacer", "thigh", away, 12),
+        put("shin_plate", "shin", away, 10),
+        put("shin_inner_plate", "shin", inward, 10),
+        put("shin_spacer", "shin", away, 12),
+        put("shin_guard", "shin", away, 3, touch=("shin_plate",)),
+        put("foot_inner_arm", "foot", inward, 8, touch=("foot_plate", "sole")),
+        put("foot_outer_arm", "foot", away, 8, touch=("foot_plate", "sole")),
+        put("foot_plate", "foot", DOWN, 7),
+        put("foot_shell", "foot", UP, 5, touch=("foot_plate", "toe_cap", "foot_inner_arm", "foot_outer_arm")),
+        put("toe_cap", "foot", (1, 0, 0), 6, touch=("foot_plate", "foot_shell")),
+        put("ankle_cap", "foot", away, 1, touch=("foot_outer_arm", "foot_shell")),
+        put("sole", "foot", DOWN, 3, touch=("foot_plate", "foot_shell", "toe_cap"), look={"material": "TPU", "finish": "rubber"}),
+    ]
+
+
+def steps(today: list[Step]) -> list[Step]:
+    """robot.py's steps, with ours for the lower legs and feet."""
+    plan = []
+    for step in today:
+        side = step.title.partition(" ")[0].lower()
+        if step.title.endswith("lower leg"):
+            plan.append(replace(step, text="Screw the inner shin plate to the knee's driving horn, with a washer under each screw, and the spacer to the plate. Plug the ankle's cable into the knee servo. Then screw the outer shin plate to the free horn and the spacer. Put both horns on the ankle servo, slide it up between the plates and hold it with its four small screws. Lay the wires in the channel, plug them in, and tie them down.",
+                adds=(f"{side}_shin_plate", f"{side}_shin_inner_plate", f"{side}_shin_spacer", f"{side}_shin_spacer*", f"{side}_knee_*horn_screw_*", f"{side}_knee_*horn_washer_*", f"{side}_ankle_servo*", f"{side}_ankle_horn", f"{side}_ankle_free_horn", f"{side}_ankle_*center_screw", f"{side}_ankle_plus", f"{side}_ankle_minus")))  # fmt: skip
+        elif step.title.endswith("foot"):
+            plan.append(replace(step, text="Screw both arms to the foot plate. Lay the toe cap's shelf over the two studs, lower the foot cover over the arms and screw it on from below. The sole goes on last and hides those screws.",
+                adds=(f"{side}_foot_*arm", f"{side}_*_arm_screw_*", f"{side}_foot_plate", f"{side}_toe_cap", f"{side}_foot_shell", f"{side}_foot_cover_screw_*", f"{side}_sole", f"{side}_sole_screw_*"), tool="2 mm hex key", bench=f"{side} foot"))  # fmt: skip
+        elif step.title == "Leg covers":
+            plan.append(replace(step, adds=(*step.adds, "*_shin_guard_screw_*")))
+        else:
+            plan.append(step)
+        if step.title == "Legs onto the hips":
+            plan.append(Step("Feet onto the ankles", "Slide each foot up over the ankle's horns and screw it to them from both sides, with a washer under each screw. Then put on the ankle caps. To change an ankle servo, undo the same screws.", ("*_ankle_*horn_screw_*", "*_ankle_*horn_washer_*", "*_ankle_cap", "*_ankle_cap_screw_*"), "2 mm hex key, small Phillips screwdriver"))
+    return plan
+
+
+def screws(items: dict[str, Item]) -> list[Item]:
+    """The screws, washers and brass inserts of both lower legs."""
+    found = []
+
+    def add(id, part, on, at, out, touches, order):
+        found.append(Item(id, part, on.on, on.area, tidy(at), facing(out), tidy(out), order, may_touch=(on.id, *touches)))
+
+    for side in ("right", "left"):
+        turn = (lambda way: way) if side == "right" else other_side
+        for name, long, through, into, out, face, grip, order, places in JOINTS:
+            through, into = items[f"{side}_{through}"], items[f"{side}_{into}"]
+            for n, place in enumerate(places, 1):
+                at = np.array([place[0], -face, place[1]] if out[1] else [*place, face], float)
+                bolt, pocket = f"{side}_{name}_screw_{n}", f"{side}_{name}_insert_{n}"
+                add(bolt, hardware.screw("M3", long, "button"), through, turn(at + grip * np.array(out)), turn(out), (into.id, pocket), order - 1)
+                found.append(Item(pocket, hardware.insert("M3"), into.on, into.area, tidy(turn(at)), facing(turn(out)), into.pull, into.order + 1, (into.id,), (into.id, through.id, bolt)))
+    for side in ("right", "left"):
+        for cover, into, a, y, z in (("ankle_cap", "foot_outer_arm", 13 * np.sqrt(3) / 2, -116.2, ANKLE - 6.5), ("shin_guard", "shin_plate", 10.9, -117.05, KNEE - 52)):
+            for n, way in enumerate((1, -1), 1):
+                at, out = (X + way * a, y, z), OUT
+                if side == "left":
+                    at, out = other_side(at), other_side(out)
+                on = items[f"{side}_{cover}"]
+                add(f"{on.id}_screw_{n}", hardware.servo_case_screw(6), on, at, out, (f"{side}_{into}",), on.order - 1)
+    return found
+
+
+PLATES = {"knee_horn": 72.15, "knee_free_horn": 109.35, "ankle_horn": 72.15, "ankle_free_horn": 109.35}  # how far each horn's face is from the robot's middle
+
+
+def seated(horn: Item, face: float) -> Item:
+    """The horn drawn where our plates hold it. The free one slides on its shaft; nobody has measured the other yet."""
+    s = 1 if horn.at[1] > 0 else -1
+    now = abs((turned(horn.turn) @ horn.part.holes[0].at + horn.at)[1])
+    return replace(horn, at=(horn.at[0], round(horn.at[1] + s * (face - now), 3), horn.at[2]))
+
+
+def horn_screws(items: dict[str, Item], horn: str, holes: list[tuple[np.ndarray, np.ndarray]]) -> list[Item]:
+    """The four screws of a knee or ankle horn, each on a washer so the plastic doesn't give way under it."""
+    side, _, name = horn.partition("_")
+    plate, plastic, long = ON_HORNS[name]
+    plate, servo, found = items[f"{side}_{plate}"], horn.replace("_free_horn", "_servo").replace("_horn", "_servo"), []
+    for n, (at, out) in enumerate(holes, 1):
+        bolt, ring = f"{horn}_screw_{n}", f"{horn}_washer_{n}"
+        place = dict(on=plate.on, area=plate.area, turn=facing(out), pull=tidy(out))
+        found += [
+            Item(bolt, hardware.screw("M3", long, "button"), at=tidy(at + (plastic + WASHER) * out), order=plate.order - 2, held_by=(horn,), may_touch=(plate.id, horn, servo, ring), **place),
+            Item(ring, hardware.washer("M3"), at=tidy(at + plastic * out), order=plate.order - 1, held_by=(bolt,), may_touch=(plate.id, bolt), **place),
+        ]
+    return found

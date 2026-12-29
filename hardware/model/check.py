@@ -4,6 +4,7 @@ and screwdrivers that can't get in, and wires that bend too sharply or are too s
     uv run check.py              check everything, print the report and add it to robot.json
     uv run check.py --head new   the same for the new head
     uv run check.py --shell new  the same for the next version of body, thigh covers and neck
+    uv run check.py --legs new   the same for our own lower legs and feet. All three can be given together
 
 A part may touch the ones in its `may_touch`, and whatever holds it. Even those may only overlap by
 PRESS, as a screw does in its hole.
