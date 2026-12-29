@@ -20,6 +20,13 @@ hardware/body/design/_out/
 hardware/model/_out/
 hardware/body/pictures/_out/
 hardware/build-page/_out/
+hardware/power-board/_out/
+
+# KiCad's own notes to itself
+*.kicad_prl
+*.lck
+~*
+fp-info-cache
 
 # Training runs
 training/learn/logs/
