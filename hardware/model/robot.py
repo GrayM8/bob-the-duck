@@ -12,6 +12,7 @@ import numpy as np
 from check import bend
 from core import Item, Question, Robot, Step, Wire, turn_for, turned
 from parts import hardware, motion, power, stand_ins
+from parts import head as head_parts
 from parts.printed import ours, stock
 from parts.stand_ins import box
 from screws import tidy, with_screws
@@ -108,16 +109,15 @@ def head() -> list[Item]:
         Item("speaker", box("speaker", "Speaker", "The robot's voice and music.", (41, 21, 41), 27.3, "#2a2b2e", maker="Adafruit 3968"), "head", "head", (36, -71, 203), pull=UP, order=12, decided=False),
         Item("speaker_amp", box("speaker_amp", "Speaker amplifier", "Makes the computer's sound strong enough for the speaker.", (18, 3, 19), 1.2, "#1d5fa8", maker="Adafruit 3006"), "head", "head", (43, -57, 199), pull=UP, order=13, decided=False),
         Item("camera", box("camera", "Camera", "Lets the robot see and stream video.", (9, 25, 24), 4, "#1c3f7a", maker="Radxa Camera 8M 219", note="Only the room kept for a Radxa Camera 8M 219. The parts review suggests another camera."), "head", "head", (89.8, 10.4, 207.3), pull=BACK, order=14, decided=False),
-        Item("depth_sensor", box("depth_sensor", "Distance sensor", "Measures how far away things are, in an 8 by 8 grid.", (6, 20, 30), 4, "#1f5a34", maker="Pololu 3419 (VL53L8CX)"), "head", "head", (91.3, -12.6, 207.5), pull=BACK, order=14, decided=False),
+        Item("depth_sensor", head_parts.bumper_sensor(), "head", "head", (92.4, -12.6, 207.5), turn_for(LEFT, UP), BACK, 14, decided=False),
         Item("head_wiring", box("head_wiring", "Room for the head's wires", "Stands for the weight and room of the wires in the head until they are drawn one by one.", (40, 30, 20), 20, "#5b5e63", layer="wire", kind="wire", note="Not a part. A guess at how much room and weight the wires need."), "head", "head", (20, 45, 195), pull=UP, order=11, decided=False),
         Item("spare_board", stand_ins.UNKNOWN_BOARD, "head", "head", (47.5, -33.9, 225.9), (0, 0, -90), UP, 13, decided=False),
     ]
     for side, s in (("left", 1), ("right", -1)):
-        glass = f"{side}_eye_glass"
         items += [
             Item(f"head_pad_{side}", ours(f"head_pad_{side}", f"{side.capitalize()} corner cap", "Black cap on the head's corner. It comes off to reach the eye's USB port."), "head", "head", pull=(0, s * 0.707, 0.707), order=1),
-            Item(f"{side}_eye", box("eye_screen", f"{side.capitalize()} eye screen", "A round screen that draws one eye. It has its own small processor.", (8, 38, 38), 8.3, "#1b1c1f", maker="Waveshare RP2350-Touch-LCD-1.28", round_front=True), "head", "head", (90, s * 51, 207.5), pull=BACK, order=14, may_touch=(glass,), decided=False),
-            Item(glass, replace(box("eye_glass", f"{side.capitalize()} eye glass", "The dark glass of the eye screen, where the picture shows.", (1.3, 32.4, 32.4), 0, "#08090b", "glass", round_front=True), maker="Part of the eye screen"), "head", "head", (94.15, s * 51, 207.5), pull=FRONT, order=13, may_touch=(f"{side}_eye",), decided=False),
+            # The USB port points at the corner cap, up and out.
+            Item(f"{side}_eye", replace(head_parts.lcd_eye(), name=f"{side.capitalize()} eye screen"), "head", "head", (94, s * 51, 207.5), turn_for((0, -1, s), (0, -s, -1)), BACK, 14, decided=False),
             Item(f"{side}_microphone", box("microphone", f"{side.capitalize()} microphone", "Hears you. Two of them can tell which side a sound comes from.", (15, 3, 15), 1, "#1d5fa8", maker="Adafruit 6049"), "head", "head", (78, s * 88, 195), pull=into(side), order=14, decided=False),
             *antenna_servo(side),
             Item(f"{side}_antenna_hub", ours(f"antenna_{side}_base", f"{side.capitalize()} antenna hub", "Turns with the antenna servo and holds the antenna."), f"{side}_antenna", "antennas", pull=out(side), order=2),
@@ -314,7 +314,7 @@ STEPS = [
     Step("Neck cover", "It goes over the neck from above, before the head is closed.", ("neck_yoke",)),
     Step("Head floor", "It carries everything else in the head. How it is fastened isn't designed yet.", ("head_tray",)),
     Step("Head electronics", "Computer, regulator, speaker, microphones and antenna servos. Their places are only ideas so far.", ("computer", "regulator", "speaker", "speaker_amp", "*_microphone", "head_wiring", "spare_board", "*_antenna_servo", "*_antenna_arm")),
-    Step("Face", "Put the eyes, the camera and the distance sensor into the face plate, then the rings and the camera cover in front.", ("head_face", "*_eye", "*_eye_glass", "camera", "depth_sensor", "lens_*", "sensor_window")),
+    Step("Face", "Put the eyes, the camera and the distance sensor into the face plate, then the rings and the camera cover in front.", ("head_face", "*_eye", "camera", "depth_sensor", "lens_*", "sensor_window")),
     Step("Close the head", "First the back, then the hood. The black corner caps cover the eyes' USB ports.", ("head_cowl", "head_hood", "head_pad_*")),
     Step("Antennas", "Push the rods into the hubs and the hubs onto the antenna servos.", ("*_antenna_hub", "*_antenna")),
     Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the switch is off before you plug it in.", ("battery", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
