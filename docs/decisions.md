@@ -6,6 +6,7 @@ Newest first. Parts and layouts are not final.
 - **One repo for the whole project.** No fork of Open Duck Mini or microduck. Parts of other projects are imported as they are needed.
 - **Split by where code runs:** `robot/` and `server/`, with everything they must agree on in `shared/`.
 - **Public from the start**, under the name `open-wigeon`.
+- **Simulation first.** Model the robot, mock the sensors and prove the [goals](goals.md) in simulation before ordering or printing parts.
 - **MIT for our own work.** Imported files keep their original license. See [IMPORTS.md](../IMPORTS.md).
 
 ## 2026-12-07
