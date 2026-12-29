@@ -56,6 +56,15 @@ def test_nothing_runs_over_an_edge_of_the_thigh_cover():
     assert c.folded(solids("today"), hull, faces) != []
 
 
+def test_the_front_panel_of_the_thigh_cover_stays_off_its_open_edge():
+    from manifold3d import Manifold
+
+    cover = solids("new")["left_thigh_shell"].whole
+    for z, inner in ((13.5, 88.5), (8, 83), (-15, 83), (-37.5, 88.5)):  # where the panel's outline starts at that height
+        front = cover ^ Manifold.cube([40, 200, 0.2]).translate([-12, 0, z])
+        assert inner - front.bounding_box()[1] > LEAST, z
+
+
 def test_nothing_new_runs_over_an_edge_of_the_body():
     hull, up = DESIGN["TRUNK"], lambda p: p[:, 2] > 50  # the side vents and the chest cover, above the hip opening
     faces = {"trunk_front": (0, lambda p: up(p) & (p[:, 0] > DESIGN["XF"] + 1)), "trunk_tail": (0, lambda p: up(p) & (p[:, 0] < DESIGN["XT"] - 1))}
