@@ -1,0 +1,518 @@
+// Ties it together: what is picked, which tool is open, the pointer, and drawing.
+
+import { Box3, Matrix4, Mesh, Vector3 } from "three";
+import { Cuts } from "./cut.ts";
+import type { Clash, Step, Vec } from "./format.ts";
+import type { Loaded } from "./load.ts";
+import * as look from "./look.ts";
+import { Robot } from "./robot.ts";
+import type { PartView, Thing, WireView } from "./robot.ts";
+import { Stage } from "./stage.ts";
+import { History, start, withId } from "./state.ts";
+import type { State } from "./state.ts";
+import { Tags } from "./tags.ts";
+import type { Line } from "./tags.ts";
+import { gap, hit, overlap, tree } from "./touch.ts";
+import type { Hit } from "./touch.ts";
+import { View } from "./view.ts";
+import type { ViewName } from "./view.ts";
+import { mm } from "./words.ts";
+
+export type Tool = "apart" | "cut" | "move" | "measure" | "clash" | "steps";
+type Measured = { points: { id: string; at: Vector3 }[]; parts: string[] };
+
+const CLICK = 6; // px a finger may slip and still click
+
+export class Viewer {
+  readonly robot: Robot;
+  readonly stage: Stage;
+  readonly view: View;
+  readonly history: History;
+  readonly canvas: HTMLCanvasElement;
+  picked = "";
+  tool: Tool | null = null;
+  clash: Clash | null = null;
+  measuring: "points" | "parts" = "points";
+  measured: Measured = { points: [], parts: [] };
+  /** What the last measurement says. */
+  result = "";
+  /** The build step on screen, from 1. */
+  step = 1;
+  playing = false;
+  /** Tells the panels that something changed. */
+  onchange = () => {};
+  onpoint: (thing: Thing | null, x: number, y: number) => void = () => {};
+  /** Pictures per second, for the tests. */
+  readonly times: number[] = [];
+
+  private readonly cuts: Cuts;
+  private readonly tags = new Tags();
+  private readonly glow = new Mesh(undefined, look.overlap);
+  private readonly before = new Box3();
+  private stale = true;
+  private last = 0;
+  private busy = false;
+  private asked = false;
+  private glowFor = "";
+  private pointer: { x: number; y: number } | null = null;
+
+  constructor(canvas: HTMLCanvasElement, loaded: Loaded) {
+    this.canvas = canvas;
+    const small = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820;
+    this.stage = new Stage(canvas, small);
+    this.robot = new Robot(loaded);
+    this.view = new View(this.stage.camera);
+    this.cuts = new Cuts(this.robot);
+    this.glow.visible = false;
+    this.glow.renderOrder = 9000;
+    this.glow.frustumCulled = false;
+    this.stage.scene.add(this.robot.group, this.cuts.group, this.glow);
+    this.history = new History(start(this.robot.stand), () => this.refresh());
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const setCalm = () => (this.view.calm = this.robot.calm = calm.matches);
+    calm.addEventListener("change", setCalm);
+    setCalm();
+    this.robot.step(this.shown, 0, true);
+    this.before.copy(this.robot.bounds);
+    this.listen();
+    new ResizeObserver(() => this.resize()).observe(canvas);
+    this.resize();
+    this.warmUp();
+  }
+
+  // --- What is shown
+
+  /** The state, with what the open tool or a picked wire changes on top. */
+  get shown(): State {
+    const { now } = this.history;
+    if (this.tool === "steps") return { ...now, hidden: new Set(), ghosts: new Set(), layers: {}, focus: null, guesses: false, moved: {}, apart: {}, spread: 0 };
+    if (this.clash) return { ...now, focus: { ids: new Set([this.clash.a, this.clash.b]), rest: "ghost" }, guesses: false, moved: {}, apart: {}, spread: 0 };
+    const wire = this.robot.things.get(this.picked);
+    if (wire?.wire) {
+      const ends = this.robot.endsOf(wire.id).flatMap((end) => (end ? [end.id] : []));
+      return { ...now, focus: { ids: new Set([wire.id, ...ends]), rest: "ghost" }, guesses: false };
+    }
+    return now;
+  }
+
+  refresh() {
+    // A picked wire stands out by itself, since the rest fades
+    const plain = this.tool === "steps" || this.clash || this.robot.things.get(this.picked)?.wire;
+    this.robot.picked = new Set(this.tool === "measure" ? this.measured.parts : plain ? [] : [this.picked]);
+    this.stale = true;
+    this.wake();
+    this.onchange();
+  }
+
+  pick(id: string) {
+    if (this.picked === id) return;
+    this.picked = id;
+    this.clash = null;
+    this.refresh();
+  }
+
+  open(tool: Tool | null) {
+    this.tool = tool;
+    this.clash = null;
+    this.playing = false;
+    this.measured = { points: [], parts: [] };
+    this.result = "";
+    this.robot.building = null;
+    if (tool === "steps") {
+      this.picked = "";
+      this.goTo(this.step, true);
+    }
+    this.refresh();
+    if (tool === "steps") this.frameStep();
+  }
+
+  // --- Parts
+
+  hide(id: string) {
+    const { now } = this.history;
+    this.history.set({ hidden: withId(now.hidden, id, !now.hidden.has(id)) });
+    if (this.picked === id && this.history.now.hidden.has(id)) this.pick("");
+  }
+  ghost(id: string) {
+    this.history.set({ ghosts: withId(this.history.now.ghosts, id, !this.history.now.ghosts.has(id)) });
+  }
+  only(id: string) {
+    const on = this.history.now.focus?.ids.has(id) && this.history.now.focus.ids.size === 1;
+    this.history.set({ focus: on ? null : { ids: new Set([id]), rest: "hidden" } });
+    this.zoomTo(on ? null : [id]);
+  }
+  /** Everything back in place and in sight. */
+  putBack() {
+    const { now } = this.history;
+    this.history.set({ ...start(now.angles), cuts: now.cuts });
+    this.zoomTo(null);
+  }
+  /** As it was when the page opened. */
+  reset() {
+    this.clash = null;
+    this.picked = "";
+    this.history.set(start(this.robot.stand));
+    this.look("start");
+  }
+  look(name: ViewName) {
+    this.view.turn(name);
+    this.zoomTo(null);
+  }
+  /** Fills the picture with these things, or with everything in sight. */
+  zoomTo(ids: Iterable<string> | null) {
+    // Measure where things will be, not where they are on the way there.
+    const { robot } = this;
+    if (ids) this.view.frame(robot.boxOf(ids), 1.9);
+    else this.view.frame(this.settled());
+    this.wake();
+  }
+  /** Where all visible parts end up once nothing moves any more. */
+  private settled(): Box3 {
+    if (this.tool === "steps") return this.robot.bounds;
+    this.robot.preview(this.shown);
+    this.stale = true;
+    return this.robot.bounds.clone();
+  }
+
+  // --- Clashes
+
+  showClash(clash: Clash | null) {
+    this.clash = clash;
+    this.picked = "";
+    this.refresh();
+    if (!clash) return this.zoomTo(null);
+    this.robot.preview(this.shown);
+    this.stale = true;
+    const at = this.robot.placeOn(clash.a, clash.at);
+    const size = Math.max(14, Math.min(60, Math.abs(clash.gap) * 6 + 24));
+    this.view.frame(new Box3().setFromCenterAndSize(at, new Vector3(size, size, size)), 1.5);
+  }
+
+  // --- Building it step by step
+
+  get steps(): Step[] {
+    return this.robot.file.steps;
+  }
+  goTo(step: number, now = false) {
+    this.step = Math.min(this.steps.length, Math.max(1, step));
+    if (!this.robot.building) {
+      const order = new Map<string, { step: number; from: number }>();
+      this.steps.forEach(({ adds }, k) => {
+        const things = adds.flatMap((id) => this.robot.things.get(id) ?? []).filter((thing) => !order.has(thing.id));
+        things.sort((a, b) => late(a) - late(b));
+        things.forEach(({ id }, n) => order.set(id, { step: k + 1, from: n / things.length }));
+      });
+      for (const { id } of this.robot.things.values()) if (!order.has(id)) order.set(id, { step: this.steps.length, from: 0 });
+      this.robot.building = { clock: this.step - 1, order };
+    }
+    const { building } = this.robot;
+    if (Math.abs(building.clock - this.step) > 1 || now) building.clock = this.step - 1;
+    if (this.robot.calm) building.clock = this.step;
+    this.refresh();
+    this.frameStep();
+  }
+  private frameStep() {
+    const { building } = this.robot;
+    if (!building) return;
+    const so = [...building.order].filter(([, when]) => when.step <= this.step).map(([id]) => id);
+    this.view.frame(this.robot.boxOf(so), 1.25);
+  }
+
+  // --- Measuring
+
+  private measure(found: Hit | null) {
+    if (!found) return;
+    const { measured, robot } = this;
+    if (this.measuring === "points") {
+      if (measured.points.length > 1) measured.points = [];
+      const inverse = new Matrix4().copy(found.thing.mesh.matrix).invert();
+      measured.points.push({ id: found.thing.id, at: found.at.clone().applyMatrix4(inverse) });
+    } else if (found.thing.part) {
+      if (measured.parts.length > 1 || measured.parts[0] === found.thing.id) measured.parts = [];
+      measured.parts.push(found.thing.id);
+    }
+    const [a, b] = measured.parts.map((id) => robot.things.get(id) as PartView);
+    this.result = "";
+    if (a && b) {
+      const between = gap(a, b);
+      this.result = between ? `${mm(between.far)} between them` : "They touch or overlap";
+      this.gapLine = between && { from: between.from, to: between.to };
+    } else this.gapLine = null;
+    this.refresh();
+  }
+  private gapLine: Line | null = null;
+  setMeasuring(what: "points" | "parts") {
+    this.measuring = what;
+    this.measured = { points: [], parts: [] };
+    this.gapLine = null;
+    this.result = "";
+    this.refresh();
+  }
+
+  private label() {
+    const { robot, tags } = this;
+    const wire = robot.things.get(this.picked) as WireView | undefined;
+    if (this.tool === "measure") {
+      const points = this.measured.points.map(({ id, at }) => at.clone().applyMatrix4(robot.things.get(id)!.mesh.matrix));
+      const [a, b] = points;
+      if (a && b) {
+        this.result = mm(a.distanceTo(b));
+        return tags.show([...points.map((at) => ({ at, text: "", kind: "dot" as const })), { at: a.clone().lerp(b, 0.5), text: this.result, kind: "far" }], [{ from: a, to: b }]);
+      }
+      if (a) return tags.show([{ at: a, text: "", kind: "dot" }]);
+      if (this.gapLine) {
+        const { from, to } = this.gapLine;
+        return tags.show([{ at: from, text: "", kind: "dot" }, { at: to, text: "", kind: "dot" }, { at: from.clone().lerp(to, 0.5), text: this.result.replace(" between them", ""), kind: "far" }], [this.gapLine]);
+      }
+      return tags.show([]);
+    }
+    if (this.clash) {
+      const at = robot.placeOn(this.clash.a, this.clash.at);
+      const { gap: far } = this.clash;
+      return tags.show([{ at, text: far < 0 ? `${mm(-far)} overlap` : far > 0 ? mm(far) : "Touching", kind: "bad" }]);
+    }
+    if (wire?.wire) {
+      const [from, to] = robot.endsOf(wire.id);
+      return tags.show([
+        { at: wire.tube.points[0]!, text: from?.name ?? wire.wire.from, kind: "end" },
+        { at: wire.tube.points.at(-1)!, text: to?.name ?? wire.wire.to, kind: "end" },
+      ]);
+    }
+    tags.show([]);
+  }
+
+  // --- Drawing
+
+  resize() {
+    const { clientWidth: width, clientHeight: height } = this.canvas;
+    if (!width || !height) return;
+    this.view.width = width;
+    this.view.height = height;
+    this.stage.resize(width, height, devicePixelRatio);
+    this.wake();
+  }
+  /** Something changed, so draw again until all is still. */
+  wake() {
+    this.stage.changed();
+    this.busy = true;
+    if (this.asked) return;
+    this.asked = true;
+    this.last = 0;
+    requestAnimationFrame((now) => this.frame(now));
+  }
+  private frame(now: number) {
+    this.asked = false;
+    const real = this.last ? now - this.last : 16;
+    const dt = Math.min(0.05, real / 1000);
+    this.last = now;
+    if (this.last && this.times.push(real) > 240) this.times.shift();
+    let moves = false;
+    if (this.busy) moves = this.advance(dt);
+    if (this.clash && !this.robot.calm && this.glow.visible) {
+      look.light.time.value = now / 1000;
+      moves = true;
+    }
+    this.stage.draw(moves || this.busy, real);
+    this.tags.place(this.stage.camera, this.view.width, this.view.height);
+    this.busy = moves;
+    if (moves || !this.stage.done || this.pointer) {
+      this.asked = true;
+      requestAnimationFrame((next) => this.frame(next));
+    }
+  }
+  private advance(dt: number): boolean {
+    const { robot, view, stage } = this;
+    let moves = false;
+    const { building } = robot;
+    if (building && building.clock !== this.step) {
+      const way = Math.sign(this.step - building.clock);
+      building.clock += (way * dt) / (way > 0 ? 2.2 : 0.7);
+      if ((this.step - building.clock) * way <= 0) building.clock = this.step;
+      moves = true;
+      this.stale = true;
+    } else if (building && this.playing) {
+      this.pause += dt;
+      moves = true;
+      if (this.pause > 1.4) {
+        this.pause = 0;
+        if (this.step < this.steps.length) this.goTo(this.step + 1);
+        else {
+          this.playing = false;
+          this.onchange();
+        }
+      }
+    }
+    if (this.stale) {
+      const wasApart = robot.apartness;
+      this.before.copy(robot.bounds);
+      const going = robot.step(this.shown, dt);
+      if (robot.apartness !== wasApart) view.follow(this.before, robot.bounds);
+      this.cuts.update(this.shown);
+      if (!going) this.glowNow();
+      this.stale = going;
+      moves ||= going;
+      this.label();
+    }
+    stage.bounds.copy(robot.bounds);
+    if (view.step(dt)) moves = true;
+    if (this.pointer && !moves) this.lookUnder();
+    return moves;
+  }
+  private pause = 0;
+
+  /** The overlap of the clash on screen, worked out once everything is in place. */
+  private glowNow() {
+    const { clash } = this;
+    const key = clash ? `${clash.a} ${clash.b} ${JSON.stringify(this.shown.angles)}` : "";
+    if (key === this.glowFor) return;
+    this.glowFor = key;
+    this.glow.visible = false;
+    if (!clash || clash.gap >= 0) return;
+    const [a, b] = [clash.a, clash.b].map((id) => this.robot.things.get(id));
+    if (!a?.part || !b?.part) return;
+    const skin = overlap(a, b);
+    if (!skin) return;
+    this.glow.geometry.dispose();
+    this.glow.geometry = skin;
+    this.glow.visible = true;
+  }
+
+  /** Prepares for picking while nothing else is going on. */
+  private warmUp() {
+    const left = [...this.robot.parts];
+    const next = () => {
+      const until = performance.now() + 8;
+      while (left.length && performance.now() < until) tree(left.pop()!.mesh.geometry);
+      if (left.length) setTimeout(next, 60);
+    };
+    setTimeout(next, 1500);
+  }
+
+  // --- Pointer
+
+  private at(event: { clientX: number; clientY: number }): Hit | null {
+    const { left, top, width, height } = this.canvas.getBoundingClientRect();
+    return hit(this.robot, this.stage.camera, ((event.clientX - left) / width) * 2 - 1, 1 - ((event.clientY - top) / height) * 2);
+  }
+  private lookUnder() {
+    const { pointer } = this;
+    this.pointer = null;
+    if (!pointer) return;
+    const found = this.at({ clientX: pointer.x, clientY: pointer.y });
+    const id = found?.thing.id ?? "";
+    if (id !== this.robot.pointed) {
+      this.robot.pointed = id;
+      this.stale = true;
+      this.wake();
+    }
+    this.canvas.style.cursor = this.tool === "measure" ? "crosshair" : !found ? "" : id === this.picked && found.thing.part ? "move" : "pointer";
+    this.onpoint(found?.thing ?? null, pointer.x, pointer.y);
+  }
+  private leave() {
+    this.pointer = null;
+    if (this.robot.pointed) {
+      this.robot.pointed = "";
+      this.stale = true;
+      this.wake();
+    }
+    this.onpoint(null, 0, 0);
+  }
+
+  private listen() {
+    const { canvas, view } = this;
+    const down = new Map<number, { x: number; y: number }>();
+    let from = { x: 0, y: 0 };
+    let slipped = false;
+    let pulling: { view: PartView; spot: Vector3; far: number; hand: Vector3; key: string } | null = null;
+    let lastTap = 0;
+
+    canvas.addEventListener("pointerdown", (event) => {
+      canvas.focus({ preventScroll: true });
+      canvas.setPointerCapture(event.pointerId);
+      down.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      this.leave();
+      if (down.size > 1) {
+        pulling = null;
+        slipped = true;
+        return;
+      }
+      from = { x: event.clientX, y: event.clientY };
+      slipped = false;
+      const thing = this.robot.things.get(this.picked);
+      if (event.button === 0 && thing?.part && !this.tool?.match(/measure|clash|steps/)) {
+        const found = this.at(event);
+        if (found?.thing === thing) {
+          pulling = { view: thing, spot: found.at, far: found.far, hand: thing.hand.clone(), key: `pull ${thing.id} ${event.timeStamp}` };
+        }
+      }
+    });
+    canvas.addEventListener("pointermove", (event) => {
+      const was = down.get(event.pointerId);
+      if (!was) {
+        if (event.pointerType === "mouse") {
+          this.pointer = { x: event.clientX, y: event.clientY };
+          if (!this.asked) this.lookUnder();
+        }
+        return;
+      }
+      const dx = event.clientX - was.x, dy = event.clientY - was.y;
+      if (!slipped && Math.hypot(event.clientX - from.x, event.clientY - from.y) < CLICK) return;
+      slipped = true;
+      if (down.size === 2) {
+        const [a, b] = [...down.values()] as [typeof was, typeof was];
+        const other = was === a ? b : a;
+        const wide = Math.hypot(was.x - other.x, was.y - other.y);
+        const now = Math.hypot(event.clientX - other.x, event.clientY - other.y);
+        view.pan(dx / 2, dy / 2);
+        const { left, top } = canvas.getBoundingClientRect();
+        if (wide > 0 && now > 0) view.zoom(wide / now, (event.clientX + other.x) / 2 - left, (event.clientY + other.y) / 2 - top);
+      } else if (pulling) this.pull(pulling, event.clientX - from.x, event.clientY - from.y);
+      else if (event.buttons & 6 || event.shiftKey) view.pan(dx, dy);
+      else view.orbit(dx, dy);
+      down.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      this.wake();
+    });
+    const up = (event: PointerEvent) => {
+      if (!down.delete(event.pointerId)) return;
+      if (pulling && slipped) this.history.settle();
+      pulling = null;
+      if (slipped || event.type === "pointercancel" || event.button !== 0) return;
+      const found = this.at(event);
+      if (this.tool === "measure") return this.measure(found);
+      if (this.tool === "steps") return;
+      const twice = event.timeStamp - lastTap < 350;
+      lastTap = event.timeStamp;
+      if (twice && found) return this.zoomTo([found.thing.id]);
+      this.pick(found?.thing.id ?? "");
+    };
+    canvas.addEventListener("pointerup", up);
+    canvas.addEventListener("pointercancel", up);
+    canvas.addEventListener("pointerleave", () => this.leave());
+    canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+    canvas.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      const { left, top } = canvas.getBoundingClientRect();
+      const amount = event.deltaMode ? event.deltaY * 30 : event.deltaY;
+      view.zoom(Math.exp(Math.max(-120, Math.min(120, amount)) * (event.ctrlKey ? 0.008 : 0.0018)), event.clientX - left, event.clientY - top);
+      this.wake();
+    }, { passive: false });
+  }
+
+  /** Moves a part along with the pointer, at the depth where it was taken hold of. */
+  private pull({ view, far, hand, key }: { view: PartView; far: number; hand: Vector3; key: string }, x: number, y: number) {
+    const { camera } = this.stage;
+    const scale = (2 * far * Math.tan((camera.fov * Math.PI) / 360)) / this.view.height;
+    const { elements } = camera.matrixWorld;
+    const off = new Vector3(elements[0], elements[1], elements[2]).multiplyScalar(x * scale)
+      .add(new Vector3(elements[4], elements[5], elements[6]).multiplyScalar(-y * scale));
+    off.applyMatrix4(new Matrix4().extractRotation(view.mesh.matrix).invert()).add(hand);
+    const moved = { ...this.history.now.moved };
+    if (off.length() < 5) delete moved[view.id]; // clicks back into place
+    else moved[view.id] = off.toArray() as Vec;
+    view.hand.copy(moved[view.id] ? off : off.set(0, 0, 0));
+    this.history.set({ moved }, key);
+  }
+}
+
+/** When a thing goes in within its step: what comes off last goes in first, then wires, then screws. */
+const late = (thing: Thing) => (thing.wire ? 5e5 : thing.layer === "screw" ? 1e6 : 0) - (thing.part?.order ?? 0);

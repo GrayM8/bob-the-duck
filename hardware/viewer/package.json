@@ -1,0 +1,26 @@
+{
+  "name": "bob-viewer",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc && node build.mjs",
+    "start": "npm run build && node serve.mjs",
+    "test": "tsc && node --test test/*.test.ts",
+    "look": "node test/browser.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0",
+    "three-mesh-bvh": "0.10.1"
+  },
+  "devDependencies": {
+    "@fontsource/b612": "5.3.1",
+    "@types/node": "24.19.5",
+    "@types/three": "0.187.0",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0",
+    "typescript": "7.1.2"
+  }
+}

@@ -1,0 +1,74 @@
+// What robot.json holds. hardware/model/README.md describes it.
+
+export type Vec = [number, number, number];
+export type Truth = "maker file" | "maker drawing" | "measured" | "estimated" | "placeholder";
+export const LAYERS = ["shell", "frame", "servo", "electronics", "wire", "screw"] as const;
+export type Layer = (typeof LAYERS)[number];
+
+export type Joint = {
+  name: string;
+  at: Vec;
+  axis: Vec;
+  min: number;
+  max: number;
+  /** Its angle when the robot stands. */
+  stand?: number;
+};
+export type Body = { id: string; parent: string | null; joint: Joint | null };
+export type Port = { name: string; at: Vec; out: Vec; plug: string; pins: string[] };
+
+export type Part = {
+  id: string;
+  name: string;
+  area: string;
+  body: string;
+  layer: Layer;
+  kind: "printed" | "bought" | "wire" | "screw";
+  purpose: string;
+  material: string;
+  maker: string;
+  grams: number;
+  price: number | null;
+  link: string;
+  shape: { truth: Truth; link: string; tolerance: number | null; note: string };
+  box: [Vec, Vec];
+  pull: Vec;
+  order: number;
+  held_by: string[];
+  decided: boolean;
+  ports: Port[];
+};
+
+export type Wire = {
+  id: string;
+  name: string;
+  from: string;
+  to: string;
+  path: [string, number, number, number][];
+  d: number;
+  flat: [number, number] | null;
+  color: string;
+  carries: string;
+  gauge: string;
+  length: number;
+  price: number | null;
+  link: string;
+};
+
+export type Clash = { a: string; b: string; gap: number; at: Vec; ok: boolean; note: string };
+export type Step = { title: string; text: string; tool: string; adds: string[] };
+
+export type RobotFile = {
+  units: "mm";
+  /** Made-up data for trying out the viewer. */
+  sample?: boolean;
+  bodies: Body[];
+  parts: Part[];
+  wires: Wire[];
+  clashes: Clash[];
+  steps: Step[];
+};
+
+/** A shape nobody has checked against the real part or its drawing. */
+export const isGuess = (part: Part) =>
+  part.shape.truth === "estimated" || part.shape.truth === "placeholder";

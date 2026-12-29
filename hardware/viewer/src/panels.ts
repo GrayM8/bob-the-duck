@@ -1,0 +1,641 @@
+// The panels around the picture: the part list, the card, and one tray per tool.
+
+import { at, h, icon } from "./dom.ts";
+import type { Icon } from "./dom.ts";
+import { isGuess, LAYERS } from "./format.ts";
+import type { Clash, Layer, Part } from "./format.ts";
+import type { PartView, Thing, WireView } from "./robot.ts";
+import type { Cut } from "./state.ts";
+import type { Tool, Viewer } from "./viewer.ts";
+import * as words from "./words.ts";
+import { many, mm, price, upper, weight } from "./words.ts";
+
+const TOOLS: [Tool, string, Icon][] = [
+  ["apart", "Take apart", "apart"],
+  ["cut", "Cut open", "cut"],
+  ["move", "Move", "move"],
+  ["measure", "Measure", "measure"],
+  ["clash", "Clashes", "clash"],
+  ["steps", "Build", "steps"],
+];
+
+const button = (name: Icon, label: string, onclick: () => void, more: Record<string, unknown> = {}) =>
+  h("button", { type: "button", "aria-label": label, title: label, onclick, ...more }, icon(name));
+const press = (element: Element, on: boolean) => element.setAttribute("aria-pressed", String(on));
+
+export class Panels {
+  private readonly viewer: Viewer;
+  private readonly list = at("list");
+  private readonly card = at("card");
+  private readonly tray = at("tray");
+  private readonly rows = new Map<string, HTMLElement>();
+  private readonly layerButtons = new Map<Layer, HTMLElement>();
+  private readonly dock = new Map<Tool, HTMLElement>();
+  private readonly undo: HTMLButtonElement;
+  private readonly redo: HTMLButtonElement;
+  private readonly back: HTMLButtonElement;
+  private readonly guesses: HTMLButtonElement;
+  private search!: HTMLInputElement;
+  private trayFor = "";
+  private cardFor = "";
+  private update: (() => void) | null = null;
+  private limb = "Head and neck";
+  private area = "";
+  private wide = false; // the phone's card, opened up
+
+  constructor(viewer: Viewer) {
+    this.viewer = viewer;
+    const { robot, history } = viewer;
+    const { parts, sample } = robot.file;
+    const guesses = parts.filter(isGuess).length;
+    at("facts").textContent = `${many(parts.length, "part")}, ${weight(parts.reduce((sum, part) => sum + part.grams, 0))}`;
+    at("sample").hidden = !sample;
+
+    this.undo = button("undo", "Undo", () => history.undo(), { disabled: true, "aria-keyshortcuts": "Control+Z" });
+    this.redo = button("redo", "Redo", () => history.redo(), { disabled: true, class: "roomy", "aria-keyshortcuts": "Control+Shift+Z" });
+    this.back = h("button", { type: "button", class: "word", onclick: () => viewer.putBack(), hidden: true }, "Put it all back");
+    const views = h("div", { id: "views", popover: "auto" });
+    for (const [name, label] of [["start", "Reset"], ["front", "Front"], ["left", "Left"], ["back", "Back"], ["right", "Right"], ["top", "Top"], ["below", "Below"]] as const) {
+      views.append(h("button", { type: "button", class: "word", onclick: () => {
+        if (name === "start") viewer.reset();
+        else viewer.look(name);
+        views.hidePopover();
+      } }, label));
+    }
+    at("tools-top").append(
+      this.back, this.undo, this.redo,
+      button("view", "Look from", () => views.togglePopover(), { id: "views-button" }), views,
+      button("help", "Keys and tips", () => this.help(), { class: "roomy" }),
+      button("parts", "Part list", () => this.toggleList(), { id: "list-button" }),
+    );
+
+    this.guesses = h("button", { type: "button", id: "guesses", onclick: () => history.set({ guesses: !history.now.guesses }), "aria-pressed": "false" },
+      h("i", { class: "stripes" }), h("span", {}, h("b", {}, many(guesses, "shape is a guess", "shapes are guesses")), h("small", {}, "Striped until we have the real one")));
+    this.guesses.hidden = !guesses;
+    this.makeList();
+    for (const [tool, label, name] of TOOLS) {
+      const bad = tool === "clash" ? robot.file.clashes.filter((clash) => !clash.ok).length : 0;
+      const one = h("button", { type: "button", "aria-pressed": "false", onclick: () => viewer.open(viewer.tool === tool ? null : tool) },
+        icon(name), h("span", {}, label), bad ? h("b", { class: "count" }, String(bad)) : null);
+      this.dock.set(tool, one);
+      at("dock").append(one);
+    }
+    const pointer = h("div", { id: "pointer", hidden: true });
+    document.body.append(pointer);
+    viewer.onpoint = (thing, x, y) => {
+      pointer.hidden = !thing;
+      if (!thing) return;
+      pointer.textContent = thing.name;
+      pointer.style.translate = `${Math.min(x + 14, innerWidth - 180)}px ${y + 18}px`;
+    };
+    viewer.onchange = () => this.refresh();
+    addEventListener("keydown", (event) => this.key(event));
+    addEventListener("resize", () => this.fit());
+    new ResizeObserver(() => this.fit()).observe(at("bottom"));
+    for (const id of ["top", "bottom"]) at(id).hidden = false;
+    this.list.hidden = this.narrow;
+    this.refresh();
+    this.fit();
+  }
+
+  private get narrow() {
+    return innerWidth < 860;
+  }
+
+  /** Tells the camera which part of the page is free. */
+  fit() {
+    const { narrow, viewer } = this;
+    const bottom = innerHeight - at("bottom").getBoundingClientRect().top;
+    viewer.view.inset(narrow
+      ? { left: 0, right: 0, top: 70, bottom }
+      : { left: this.list.hidden ? 0 : this.list.offsetWidth + 16, right: innerWidth > 1250 ? 320 : 0, top: 50, bottom });
+    viewer.wake();
+  }
+
+  private toggleList(show: boolean = !!this.list.hidden) {
+    this.list.hidden = !show;
+    press(at("list-button"), !!show);
+    if (show && this.narrow) this.viewer.pick("");
+    this.fit();
+  }
+
+  // --- The part list
+
+  private makeList() {
+    const { viewer } = this;
+    const { robot, history } = viewer;
+    this.search = h("input", { type: "search", id: "search", placeholder: "Find a part or wire", "aria-label": "Find a part or wire", autocomplete: "off", oninput: () => this.find() });
+    const layers = h("div", { class: "layers", role: "group", "aria-label": "Layers" });
+    for (const layer of LAYERS) {
+      const count = [...robot.things.values()].filter((thing) => thing.layer === layer).length;
+      if (!count) continue;
+      const one = h("button", { type: "button", onclick: () => {
+        const now = history.now.layers[layer];
+        const next = { ...history.now.layers };
+        if (!now) next[layer] = "ghost";
+        else if (now === "ghost") next[layer] = "hidden";
+        else delete next[layer];
+        history.set({ layers: next });
+      } }, icon("eye"), h("span", {}, words.LAYER_NAMES[layer]), h("small", {}, String(count)));
+      this.layerButtons.set(layer, one);
+      layers.append(one);
+    }
+    const groups = h("div", { id: "groups" });
+    const add = (title: string, things: Thing[]) => {
+      const ids = things.map((thing) => thing.id);
+      const group = h("details", { "data-area": title },
+        h("summary", {}, h("span", {}, upper(title)), h("small", {}, String(things.length)),
+          button("eye", `Hide or show: ${title}`, () => {
+            const gone = ids.every((id) => history.now.hidden.has(id));
+            const hidden = new Set(history.now.hidden);
+            for (const id of ids) if (gone) hidden.delete(id); else hidden.add(id);
+            history.set({ hidden });
+          })),
+        h("ul", {}, ...things.map((thing) => this.row(thing))));
+      groups.append(group);
+    };
+    const order = ["head", "antennas", "neck", "body", "left leg", "right leg"];
+    const rank = (area: string) => (order.indexOf(area) + 1 || 99);
+    for (const area of [...robot.areas].sort((a, b) => rank(a) - rank(b))) {
+      const things = robot.parts.filter((part) => part.area === area);
+      things.sort((a, b) => Number(a.layer === "screw") - Number(b.layer === "screw") || a.name.localeCompare(b.name));
+      add(area, things);
+    }
+    if (robot.wires.length) add("wires", robot.wires);
+    this.list.append(
+      h("label", { class: "find" }, icon("search"), this.search),
+      this.guesses, layers, groups, h("p", { id: "nothing", hidden: true }, "Nothing by that name."),
+    );
+  }
+  private row(thing: Thing) {
+    const { viewer } = this;
+    const color = `#${thing.solids[0]!.color.getHexString()}`;
+    const row = h("li", { "data-id": thing.id },
+      h("button", { type: "button", class: "name", onclick: () => {
+        viewer.pick(thing.id);
+        if (this.narrow) this.toggleList(false);
+        viewer.zoomTo([thing.id]);
+      } }, h("i", { class: thing.stripes ? "dot stripes" : "dot", style: `--color:${color}` }), h("span", {}, thing.name)),
+      button("eye", `Hide or show ${thing.name}`, () => viewer.hide(thing.id)));
+    this.rows.set(thing.id, row);
+    return row;
+  }
+  private find() {
+    const wanted = this.search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const { guesses } = this.viewer.history.now;
+    let any = false;
+    for (const group of this.list.querySelectorAll("details")) {
+      let some = false;
+      for (const row of group.querySelectorAll("li")) {
+        const thing = this.viewer.robot.things.get(row.dataset.id!)!;
+        const text = `${thing.name} ${thing.id.replace(/_/g, " ")} ${thing.area} ${thing.layer} ${thing.part ? `${thing.part.maker} ${thing.part.material}` : thing.wire.carries}`.toLowerCase();
+        const fits = wanted.every((word) => text.includes(word)) && (!guesses || thing.stripes > 0);
+        row.hidden = !fits;
+        some ||= fits;
+      }
+      group.hidden = !some;
+      if (wanted.length || guesses) group.open = some;
+      any ||= some;
+    }
+    at("nothing").hidden = any;
+  }
+
+  // --- After every change
+
+  private refresh() {
+    const { viewer } = this;
+    const { history, robot } = viewer;
+    const { now } = history;
+    this.undo.disabled = !history.canUndo;
+    this.redo.disabled = !history.canRedo;
+    const changed = now.hidden.size + now.ghosts.size + Object.keys(now.layers).length + Object.keys(now.moved).length > 0
+      || !!now.focus || now.guesses || now.spread > 0 || Object.values(now.apart).some((one) => one > 0);
+    this.back.hidden = !changed || viewer.tool === "steps";
+    if (this.guesses.getAttribute("aria-pressed") !== String(now.guesses)) {
+      press(this.guesses, now.guesses);
+      this.find();
+    }
+    for (const [layer, one] of this.layerButtons) {
+      const how = now.layers[layer] ?? "solid";
+      one.dataset.how = how;
+      const text = { solid: "shown", ghost: "see-through", hidden: "hidden" }[how];
+      one.setAttribute("aria-label", `${words.LAYER_NAMES[layer]}: ${text}`);
+      one.title = `${upper(text)}. Click to change.`;
+    }
+    for (const [id, row] of this.rows) {
+      const showing = robot.showing(robot.things.get(id)!, now);
+      row.dataset.how = showing;
+      row.classList.toggle("picked", viewer.picked === id);
+    }
+    for (const [tool, one] of this.dock) {
+      press(one, viewer.tool === tool);
+      one.classList.toggle("on", (tool === "cut" && now.cuts.some((cut) => cut.on)) || (tool === "apart" && Object.values(now.apart).some((far) => far > 0)));
+    }
+    document.body.classList.toggle("building", viewer.tool === "steps");
+    this.refreshCard();
+    this.refreshTray();
+  }
+
+  // --- The card
+
+  private refreshCard() {
+    const { viewer, card } = this;
+    const thing = viewer.tool === "measure" || viewer.tool === "steps" ? undefined : viewer.robot.things.get(viewer.picked);
+    const { now } = viewer.history;
+    const key = thing ? `${thing.id} ${now.hidden.has(thing.id)} ${now.ghosts.has(thing.id)} ${now.focus?.ids.has(thing.id)} ${thing.id in now.moved} ${this.wide}` : "";
+    if (key === this.cardFor) return;
+    const same = key.split(" ")[0] === this.cardFor.split(" ")[0];
+    const { scrollTop } = card;
+    this.cardFor = key;
+    card.hidden = !thing;
+    if (!thing) return;
+    if (this.narrow) this.list.hidden = true;
+    card.classList.toggle("wide", this.wide);
+    card.replaceChildren(
+      button("close", "Close", () => viewer.pick(""), { class: "close" }),
+      ...(thing.part ? this.partCard(thing) : this.wireCard(thing)));
+    if (same) card.scrollTop = scrollTop;
+    if (!same && !this.narrow) {
+      const row = this.rows.get(thing.id)!;
+      const group = row.closest("details")!;
+      group.open = true;
+      row.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  private more() {
+    return h("button", { type: "button", class: "more", onclick: () => {
+      this.wide = !this.wide;
+      this.refreshCard();
+    } }, this.wide ? "Less" : "More about it");
+  }
+
+  private partCard(view: PartView): Node[] {
+    const { viewer } = this;
+    const { part } = view;
+    const { now } = viewer.history;
+    const guess = isGuess(part);
+    const facts: [string, Node | string | null][] = [
+      ["Made", [words.KIND_NAMES[part.kind], part.material].filter(Boolean).join(", ")],
+      ["Maker", part.maker || null],
+      ["Weight", weight(part.grams)],
+      ["Size", words.size(part)],
+      ["Price", part.price === null ? null : `${price(part.price)}${part.kind === "printed" ? " of plastic" : ""}`],
+    ];
+    const plugs = part.ports.map((port) => {
+      const end = `${part.id}.${port.name}`;
+      const wire = viewer.robot.wires.find((one) => one.wire.from === end || one.wire.to === end);
+      const other = wire && viewer.robot.partOf(wire.wire.from === end ? wire.wire.to : wire.wire.from);
+      return h("li", {}, h("b", {}, upper(port.name)),
+        wire ? h("button", { type: "button", class: "link", onclick: () => viewer.pick(wire.id) }, other ? `to ${other.name}` : wire.name) : h("span", {}, "nothing plugged in"),
+        port.plug ? h("small", {}, port.plug + (port.pins.length ? `: ${port.pins.join(", ")}` : "")) : null);
+    });
+    const bad = viewer.robot.file.clashes.filter((clash) => !clash.ok && (clash.a === part.id || clash.b === part.id));
+    const holders = part.held_by.map((id) => viewer.robot.things.get(id)).filter((one) => !!one);
+    const byName = new Map<string, Thing[]>();
+    for (const one of holders) byName.set(one.name, [...(byName.get(one.name) ?? []), one]);
+    return [
+      h("h2", {}, part.name),
+      part.purpose ? h("p", { class: "purpose" }, part.purpose) : null,
+      h("div", { class: "actions" },
+        this.action("Hide", now.hidden.has(part.id), () => viewer.hide(part.id)),
+        this.action("See through", now.ghosts.has(part.id), () => viewer.ghost(part.id)),
+        this.action("Only this", !!now.focus?.ids.has(part.id), () => viewer.only(part.id)),
+        this.action("Closer", null, () => viewer.zoomTo([part.id]))),
+      this.more(),
+      h("div", { class: "rest" },
+        part.decided ? null : h("p", { class: "open" }, h("b", {}, "Not decided yet."), " Its place here is only an idea."),
+        h("p", { class: guess ? "truth guess" : "truth" }, guess ? h("i", { class: "stripes" }) : null,
+          h("span", {}, h("b", {}, words.truth(part)), part.shape.tolerance ? `. The outside could be off by ${mm(part.shape.tolerance)}.` : ".",
+            part.shape.note ? ` ${part.shape.note}` : "",
+            part.shape.link ? h("a", { href: part.shape.link, target: "_blank", rel: "noopener" }, "Where it comes from") : null)),
+        h("dl", {}, ...facts.flatMap(([name, value]) => (value ? [h("dt", {}, name), h("dd", {}, value)] : []))),
+        part.link ? h("a", { class: "shop", href: part.link, target: "_blank", rel: "noopener" }, part.kind === "bought" ? "See it at the shop" : "More about it") : null,
+        ...bad.map((clash) => h("button", { type: "button", class: "bad", onclick: () => {
+          viewer.open("clash");
+          viewer.showClash(clash);
+        } }, h("b", {}, words.clash(clash)), this.nameOf(clash.a === part.id ? clash.b : clash.a))),
+        plugs.length ? h("h3", {}, "Plugs into") : null,
+        plugs.length ? h("ul", { class: "plugs" }, ...plugs) : null,
+        byName.size ? h("h3", {}, "Held by") : null,
+        byName.size ? h("ul", { class: "plugs" }, ...[...byName].map(([name, some]) =>
+          h("li", {}, h("button", { type: "button", class: "link", onclick: () => viewer.pick(some[0]!.id) }, some.length > 1 ? `${some.length} × ${name}` : name)))) : null),
+    ].filter((node) => node !== null);
+  }
+
+  private wireCard(view: WireView): Node[] {
+    const { viewer } = this;
+    const { wire } = view;
+    const ends = viewer.robot.endsOf(wire.id);
+    const end = (which: 0 | 1, spec: string) => {
+      const part = ends[which];
+      const port = spec.slice(spec.lastIndexOf(".") + 1);
+      return h("li", {}, h("b", {}, which ? "To" : "From"),
+        part ? h("button", { type: "button", class: "link", onclick: () => viewer.pick(part.id) }, part.name) : h("span", {}, spec),
+        h("small", {}, `at ${port}${this.plugOf(part?.part, port)}`));
+    };
+    const facts: [string, string][] = [["Carries", wire.carries], ["Length", mm(wire.length)], ["Size", words.wireKind(wire)]];
+    if (wire.price !== null) facts.push(["Price", price(wire.price)]);
+    return [
+      h("h2", {}, h("i", { class: "wire-color", style: `--color:${wire.color}` }), wire.name),
+      h("ul", { class: "plugs" }, end(0, wire.from), end(1, wire.to)),
+      h("dl", {}, ...facts.filter(([, value]) => value).flatMap(([name, value]) => [h("dt", {}, name), h("dd", {}, value)])),
+      h("div", { class: "actions" },
+        this.action("Hide", viewer.history.now.hidden.has(wire.id), () => viewer.hide(wire.id)),
+        this.action("See all of it", null, () => viewer.zoomTo([wire.id]))),
+      ...(wire.link ? [h("a", { class: "shop", href: wire.link, target: "_blank", rel: "noopener" }, "See it at the shop")] : []),
+    ];
+  }
+  private plugOf(part: Part | undefined, name: string) {
+    const plug = part?.ports.find((port) => port.name === name)?.plug;
+    return plug ? `, ${plug}` : "";
+  }
+  private action(text: string, on: boolean | null, onclick: () => void) {
+    return h("button", { type: "button", onclick, "aria-pressed": on === null ? undefined : String(on) }, text);
+  }
+  private nameOf(id: string) {
+    return this.viewer.robot.things.get(id)?.name ?? id;
+  }
+
+  // --- The trays
+
+  private refreshTray() {
+    const { viewer, tray } = this;
+    const key = `${viewer.tool} ${viewer.measuring} ${this.limb} ${this.area}`;
+    if (key !== this.trayFor) {
+      this.trayFor = key;
+      tray.hidden = !viewer.tool;
+      this.update = null;
+      const make = { apart: () => this.apartTray(), cut: () => this.cutTray(), move: () => this.moveTray(), measure: () => this.measureTray(), clash: () => this.clashTray(), steps: () => this.stepsTray() };
+      tray.className = viewer.tool ?? "";
+      tray.replaceChildren(...(viewer.tool ? make[viewer.tool]() : []));
+      if (viewer.tool) tray.setAttribute("aria-label", TOOLS.find(([tool]) => tool === viewer.tool)![1]);
+      this.fit();
+    }
+    this.update?.();
+  }
+
+  private slider(label: string, min: number, max: number, step: number, oninput: (value: number) => void) {
+    const input = h("input", { type: "range", min, max, step, "aria-label": label });
+    const draw = () => input.style.setProperty("--at", `${((Number(input.value) - min) / (max - min)) * 100}%`);
+    input.oninput = () => {
+      draw();
+      oninput(Number(input.value));
+    };
+    input.onchange = () => this.viewer.history.settle();
+    const set = (value: number) => {
+      if (document.activeElement !== input || Math.abs(Number(input.value) - value) > step) input.value = String(value);
+      draw();
+    };
+    return { input, set };
+  }
+
+  private chips(names: [string, string][], now: () => string, choose: (id: string) => void) {
+    const all = names.map(([id, text]) => {
+      const chip = h("button", { type: "button", onclick: () => choose(id) }, text);
+      return { id, chip };
+    });
+    const draw = () => all.forEach(({ id, chip }) => press(chip, now() === id));
+    draw();
+    return { row: h("div", { class: "chips", role: "group" }, ...all.map(({ chip }) => chip)), draw };
+  }
+
+  private apartTray(): Node[] {
+    const { viewer } = this;
+    const { robot, history } = viewer;
+    const areas: [string, string][] = [["", "Whole robot"], ...robot.areas.map((area): [string, string] => [area, upper(area)])];
+    const chips = this.chips(areas, () => this.area, (id) => {
+      this.area = id;
+      this.refreshTray();
+    });
+    const value = () => (this.area ? (history.now.apart[this.area] ?? 0) : history.now.spread);
+    const { input, set } = this.slider("How far apart", 0, 1, 0.002, (far) => {
+      if (this.area) history.set({ apart: { ...history.now.apart, [this.area]: far } }, `apart ${this.area}`);
+      else history.set({ apart: Object.fromEntries(robot.areas.map((area) => [area, far])), spread: far }, "apart");
+    });
+    const text = h("p", { class: "now", "aria-live": "polite" });
+    this.update = () => {
+      set(value());
+      text.textContent = robot.comingOff(this.area, value()) || (value() > 0 ? "All apart" : "Slide to take it apart. Or click a part, then drag it off.");
+    };
+    return [chips.row, h("div", { class: "one-slider" }, h("span", {}, "Whole"), input, h("span", {}, "Apart")), text];
+  }
+
+  private cutTray(): Node[] {
+    const { viewer } = this;
+    const { history, robot } = viewer;
+    const box = robot.bounds.clone();
+    const names = ["Front to back", "Left to right", "Top to bottom"];
+    const change = (k: number, to: Partial<Cut>, kind = "") => {
+      const cuts = history.now.cuts.map((cut, n) => (n === k ? { ...cut, ...to } : cut)) as unknown as [Cut, Cut, Cut];
+      history.set({ cuts }, kind);
+    };
+    const rows = names.map((name, k) => {
+      const low = Math.floor(box.min.getComponent(k)) - 2, high = Math.ceil(box.max.getComponent(k)) + 2;
+      const { input, set } = this.slider(name, low, high, 0.5, (place) => change(k, { at: place, on: true }, `cut ${k}`));
+      const toggle = h("button", { type: "button", class: "switch", onclick: () => change(k, { on: !history.now.cuts[k]!.on }) }, name);
+      const flip = button("flip", `Cut away the other side: ${name}`, () => change(k, { flip: !history.now.cuts[k]!.flip, on: true }));
+      return { row: h("div", { class: "cut-row" }, toggle, input, flip), draw: () => {
+        const { on, at: place, flip: other } = history.now.cuts[k]!;
+        press(toggle, on);
+        press(flip, other);
+        input.classList.toggle("off", !on);
+        set(place);
+      } };
+    });
+    this.update = () => rows.forEach((row) => row.draw());
+    // Something to look at straight away
+    if (!history.now.cuts.some((cut) => cut.on)) queueMicrotask(() => change(1, { on: true, at: Math.round(box.getCenter(box.min.clone()).y) }));
+    return rows.map(({ row }) => row);
+  }
+
+  private moveTray(): Node[] {
+    const { viewer } = this;
+    const { history, robot } = viewer;
+    const joints = robot.file.bodies.flatMap(({ joint }) => (joint ? [joint] : []));
+    const limbs: [string, (name: string) => boolean][] = [
+      ["Head and neck", (name) => /^(neck|head)/.test(name)], ["Left leg", (name) => /^left_(?!antenna)/.test(name)],
+      ["Right leg", (name) => /^right_(?!antenna)/.test(name)], ["Antennas", (name) => /antenna/.test(name)],
+    ];
+    const chips = this.chips(limbs.map(([name]) => [name, name]), () => this.limb, (id) => {
+      this.limb = id;
+      this.refreshTray();
+    });
+    const inside = limbs.find(([name]) => name === this.limb)![1];
+    const rows = joints.filter(({ name }) => inside(name)).map(({ name, min, max }) => {
+      const label = words.joint(name).replace(/^(Left|Right|Head|Neck)( leg)?[ ,]*(?=\S)/, (all) => (/^(Head|Neck)/.test(all) ? all : "")) || words.joint(name);
+      const { input, set } = this.slider(words.joint(name), min, max, 0.5, (angle) => history.set({ angles: { ...history.now.angles, [name]: angle } }, `joint ${name}`));
+      const number = h("output", {});
+      return { row: h("label", { class: "joint" }, h("span", {}, /antenna/.test(name) ? words.joint(name) : upper(label)), input, number), draw: () => {
+        const angle = history.now.angles[name] ?? 0;
+        set(angle);
+        number.textContent = `${Math.round(angle)}°`;
+      } };
+    });
+    this.update = () => rows.forEach((row) => row.draw());
+    const stands = Object.values(robot.stand).some((angle) => angle);
+    return [h("div", { class: "split" }, chips.row, h("div", { class: "chips" },
+      h("button", { type: "button", onclick: () => history.set({ angles: robot.stand }) }, stands ? "Stand" : "Back to rest"),
+      stands ? h("button", { type: "button", onclick: () => history.set({ angles: Object.fromEntries(joints.map(({ name }) => [name, 0])) }) }, "Legs straight") : null)),
+    h("div", { class: "joints" }, ...rows.map(({ row }) => row))];
+  }
+
+  private measureTray(): Node[] {
+    const { viewer } = this;
+    const chips = this.chips([["points", "Between two points"], ["parts", "Gap between two parts"]], () => viewer.measuring, (id) => viewer.setMeasuring(id as "points" | "parts"));
+    const text = h("p", { class: "now", "aria-live": "polite" });
+    this.update = () => {
+      const { measured, measuring } = viewer;
+      const [a, b] = measured.parts;
+      if (measuring === "points") {
+        const have = measured.points.length;
+        text.textContent = have === 2 ? "Click again to start over." : have ? "Now click the second point." : "Click a point on the robot.";
+      } else if (a && b) text.replaceChildren(h("b", {}, viewer.result), ` ${this.nameOf(a)} and ${this.nameOf(b)}.`);
+      else text.textContent = a ? `${this.nameOf(a)} and …? Click the second part.` : "Click a part.";
+    };
+    return [chips.row, text];
+  }
+
+  private clashTray(): Node[] {
+    const { viewer } = this;
+    const { clashes } = viewer.robot.file;
+    const bad = clashes.filter((clash) => !clash.ok).sort((a, b) => a.gap - b.gap);
+    const fine = clashes.filter((clash) => clash.ok);
+    if (!clashes.length) return [h("p", { class: "now" }, "Nothing overlaps or sits too close.")];
+    const rows = new Map<Clash, HTMLElement>();
+    const row = (clash: Clash) => {
+      const one = h("button", { type: "button", onclick: () => viewer.showClash(viewer.clash === clash ? null : clash) },
+        h("b", {}, words.clash(clash)), h("span", {}, `${this.nameOf(clash.a)} and ${this.nameOf(clash.b).toLowerCase()}`), clash.note ? h("small", {}, clash.note) : null);
+      one.classList.toggle("deep", clash.gap < 0);
+      rows.set(clash, one);
+      return h("li", {}, one);
+    };
+    this.update = () => rows.forEach((one, clash) => press(one, viewer.clash === clash));
+    return [
+      bad.length ? h("ul", { class: "clashes" }, ...bad.map(row)) : h("p", { class: "now" }, "Nothing overlaps or sits too close."),
+      fine.length ? h("details", {}, h("summary", {}, `${many(fine.length, "pair")} that should touch`), h("ul", { class: "clashes" }, ...fine.map(row))) : null,
+    ].filter((node) => node !== null);
+  }
+
+  private stepsTray(): Node[] {
+    const { viewer } = this;
+    const { steps } = viewer;
+    if (!steps.length) return [h("p", { class: "now" }, "No build steps yet.")];
+    const title = h("h2", {}), text = h("p", {}), tool = h("p", { class: "tool" });
+    const play = h("button", { type: "button", onclick: () => {
+      viewer.playing = !viewer.playing;
+      if (viewer.playing && viewer.step === steps.length) viewer.goTo(1, true);
+      viewer.refresh();
+    } });
+    const before = button("before", "Step before", () => viewer.goTo(viewer.step - 1));
+    const next = button("next", "Next step", () => viewer.goTo(viewer.step + 1));
+    const bars = steps.map((step, k) => h("button", { type: "button", "aria-label": `Step ${k + 1}: ${step.title}`, title: step.title, onclick: () => viewer.goTo(k + 1) }));
+    this.update = () => {
+      const step = steps[viewer.step - 1]!;
+      title.textContent = step.title;
+      text.textContent = step.text;
+      tool.textContent = step.tool ? `Tool: ${step.tool}` : "";
+      play.replaceChildren(icon(viewer.playing ? "pause" : "play"));
+      play.setAttribute("aria-label", viewer.playing ? "Pause" : "Play all steps");
+      before.disabled = viewer.step === 1;
+      next.disabled = viewer.step === steps.length;
+      bars.forEach((bar, k) => {
+        bar.classList.toggle("done", k < viewer.step);
+        if (k === viewer.step - 1) bar.setAttribute("aria-current", "step");
+        else bar.removeAttribute("aria-current");
+      });
+    };
+    return [
+      h("div", { class: "bars" }, ...bars),
+      h("div", { class: "step" }, before, h("div", { "aria-live": "polite" }, title, text, tool), play, next),
+    ];
+  }
+
+  // --- Keys
+
+  private help() {
+    const box = at<HTMLDialogElement>("help");
+    const rows: [string, string][] = [
+      ["Drag", "Turn it. With the right button or Shift: move it."],
+      ["Wheel or pinch", "Closer or farther"],
+      ["Click", "Pick a part. Twice: go closer."],
+      ["Drag the picked part", "Pull it off"],
+      ["Arrows, + and −", "Turn and zoom"],
+      ["[ and ]", "Part before, next part"],
+      ["H, G, O", "Hide, see through, only this one"],
+      ["F", "Closer to the picked part, or all of it"],
+      ["1 to 6", "Front, left, back, right, top, below"],
+      ["A, C, M, D, X, B", "Take apart, cut, move, measure, clashes, build"],
+      ["Ctrl+Z, Ctrl+Shift+Z", "Undo, redo"],
+      ["P", "Put it all back"],
+      ["/", "Find a part"],
+      ["Esc", "Close or let go"],
+    ];
+    box.replaceChildren(
+      h("form", { method: "dialog" }, h("button", { "aria-label": "Close", class: "close" }, icon("close"))),
+      h("h2", {}, "Mouse, touch and keys"),
+      h("dl", {}, ...rows.flatMap(([keys, what]) => [h("dt", {}, keys), h("dd", {}, what)])));
+    box.showModal();
+  }
+
+  private key(event: KeyboardEvent) {
+    const { viewer } = this;
+    const { history, view } = viewer;
+    const target = event.target as HTMLElement;
+    const typing = target.matches("input[type=search]");
+    const sliding = target.matches("input[type=range]");
+    if (at<HTMLDialogElement>("help").open) return;
+    if (event.key === "Escape") {
+      if (typing) {
+        this.search.value = "";
+        this.find();
+        this.search.blur();
+      } else if (viewer.clash) viewer.showClash(null);
+      else if (viewer.picked) viewer.pick("");
+      else if (viewer.tool) viewer.open(null);
+      else if (this.narrow && !this.list.hidden) this.toggleList(false);
+      return;
+    }
+    if (typing) return;
+    const key = event.key.toLowerCase();
+    if (event.ctrlKey || event.metaKey) {
+      if (key === "z" && event.shiftKey) history.redo();
+      else if (key === "z") history.undo();
+      else if (key === "y") history.redo();
+      else return;
+      return event.preventDefault();
+    }
+    if (event.altKey) return;
+    const tools: Record<string, Tool> = { a: "apart", c: "cut", m: "move", d: "measure", x: "clash", b: "steps" };
+    const { picked } = viewer;
+    const isPart = !!viewer.robot.things.get(picked)?.part;
+    if (tools[key]) viewer.open(viewer.tool === tools[key] ? null : tools[key]!);
+    else if (key >= "1" && key <= "6") viewer.look((["front", "left", "back", "right", "top", "below"] as const)[Number(key) - 1]!);
+    else if (key === "h" && picked) viewer.hide(picked);
+    else if (key === "g" && isPart) viewer.ghost(picked);
+    else if (key === "o" && isPart) viewer.only(picked);
+    else if (key === "f") viewer.zoomTo(picked ? [picked] : null);
+    else if (key === "p") viewer.putBack();
+    else if (key === "r") viewer.reset();
+    else if (key === "/") {
+      this.toggleList(true);
+      this.search.focus();
+    } else if (key === "?") this.help();
+    else if (key === "[" || key === "]") this.neighbor(key === "]" ? 1 : -1);
+    else if (key === "+" || key === "=") view.zoom(0.85);
+    else if (key === "-") view.zoom(1.18);
+    else if (!sliding && key.startsWith("arrow")) {
+      if (viewer.tool === "steps" && (key === "arrowleft" || key === "arrowright") && target !== viewer.canvas) viewer.goTo(viewer.step + (key === "arrowright" ? 1 : -1));
+      else view.orbit(key === "arrowleft" ? 40 : key === "arrowright" ? -40 : 0, key === "arrowup" ? 30 : key === "arrowdown" ? -30 : 0);
+    } else return;
+    event.preventDefault();
+    viewer.wake();
+  }
+  private neighbor(way: 1 | -1) {
+    const ids = [...this.rows].filter(([, row]) => !row.hidden).map(([id]) => id);
+    const { picked } = this.viewer;
+    const from = ids.indexOf(picked);
+    const next = ids[(from < 0 ? (way > 0 ? 0 : ids.length - 1) : from + way + ids.length) % ids.length];
+    if (next) this.viewer.pick(next);
+  }
+}

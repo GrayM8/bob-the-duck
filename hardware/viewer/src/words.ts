@@ -1,0 +1,61 @@
+// The words and numbers on the page.
+
+import type { Clash, Part, Wire } from "./format.ts";
+
+export const LAYER_NAMES = {
+  shell: "Shell", frame: "Frame", servo: "Servos", electronics: "Electronics", wire: "Wires", screw: "Screws",
+} as const;
+
+export const KIND_NAMES = { printed: "3D-printed", bought: "Bought", wire: "Wire", screw: "Screw" } as const;
+
+export const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+export const many = (count: number, one: string, more = `${one}s`) => `${count.toLocaleString("en-US")} ${count === 1 ? one : more}`;
+
+export function weight(grams: number): string {
+  if (grams >= 1000) return `${(grams / 1000).toFixed(2)} kg`;
+  return `${grams >= 10 ? Math.round(grams) : Number(grams.toFixed(1))} g`;
+}
+
+export const mm = (value: number) => `${Math.abs(value) >= 20 ? Math.round(value) : Number(value.toFixed(1))} mm`;
+
+export const price = (dollars: number) => `$${dollars.toFixed(2)}`;
+
+export function size({ box: [low, high] }: Pick<Part, "box">): string {
+  const [x, y, z] = [0, 1, 2].map((k) => high[k]! - low[k]!).map((v) => (v >= 20 ? Math.round(v) : Number(v.toFixed(1))));
+  return `${x} × ${y} × ${z} mm`;
+}
+
+/** How true a part's shape is, in one short line. */
+export function truth({ kind, shape }: Pick<Part, "kind" | "shape">): string {
+  switch (shape.truth) {
+    case "maker file":
+      return kind === "printed" ? "Exact: this is our own design" : "Exact: from the maker's 3D file";
+    case "maker drawing":
+      return "From the maker's drawing";
+    case "measured":
+      return "Measured on the real part";
+    case "estimated":
+      return "An estimate";
+    case "placeholder":
+      return "A stand-in, not the real shape";
+  }
+}
+
+export function joint(name: string): string {
+  const words = name.replace(/_/g, " ");
+  const plain: Record<string, string> = {
+    "hip yaw": "hip, turn", "hip roll": "hip, sideways", "hip pitch": "hip, forward and back",
+    "neck pitch": "Neck, forward and back", "head pitch": "Head, up and down", "head yaw": "Head, left and right", "head roll": "Head, tilt",
+  };
+  const [, side, rest] = /^(left|right) (.*)$/.exec(words) ?? [null, "", words];
+  const text = plain[rest!] ?? rest!;
+  return upper(side ? `${side} ${text}` : text);
+}
+
+/** What is wrong between two parts. */
+export const clash = ({ gap, ok }: Pick<Clash, "gap" | "ok">) =>
+  gap < 0 ? `${mm(-gap)} into each other` : ok ? "Touch, as meant" : gap === 0 ? "Touch" : `Only ${mm(gap)} apart`;
+
+export const wireKind = ({ flat, d, gauge }: Pick<Wire, "flat" | "d" | "gauge">) =>
+  [gauge, flat ? `${mm(flat[0])} wide, flat` : `${mm(d)} thick`].filter(Boolean).join(", ");

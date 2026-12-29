@@ -1,0 +1,134 @@
+// The camera: walks around a point on the robot.
+
+import { Box3, Vector3 } from "three";
+import type { PerspectiveCamera } from "three";
+
+/** Degrees around the robot from straight ahead toward its left, and up. */
+export const VIEWS = {
+  start: [38, 14], front: [0, 4], left: [90, 4], back: [180, 4], right: [-90, 4], top: [0, 89.5], below: [0, -89.5],
+} as const;
+export type ViewName = keyof typeof VIEWS;
+export type Insets = { left: number; right: number; top: number; bottom: number };
+
+const RAD = Math.PI / 180;
+type Spot = { at: Vector3; around: number; up: number; far: number };
+
+export class View {
+  private goal: Spot = { at: new Vector3(), around: 38, up: 14, far: 1000 };
+  private now: Spot = { at: new Vector3(), around: 38, up: 14, far: 1000 };
+  /** Room that panels take from the picture, in pixels. */
+  private insets: Insets = { left: 0, right: 0, top: 0, bottom: 0 };
+  private shown: Insets = { left: 0, right: 0, top: 0, bottom: 0 };
+  width = 1;
+  height = 1;
+  calm = false; // no gliding
+  private jump = true;
+
+  readonly camera: PerspectiveCamera;
+
+  constructor(camera: PerspectiveCamera) {
+    this.camera = camera;
+  }
+
+  orbit(x: number, y: number) {
+    this.goal.around -= x * 0.35;
+    this.goal.up = Math.min(89.5, Math.max(-89.5, this.goal.up + y * 0.35));
+  }
+  pan(x: number, y: number) {
+    const scale = this.scale();
+    const { elements } = this.camera.matrixWorld;
+    const side = new Vector3(elements[0], elements[1], elements[2]), up = new Vector3(elements[4], elements[5], elements[6]);
+    this.goal.at.addScaledVector(side, -x * scale).addScaledVector(up, y * scale);
+  }
+  /** Closer when `by` is below 1, toward the pixel at (x, y). */
+  zoom(by: number, x = this.width / 2, y = this.height / 2) {
+    const far = Math.min(8000, Math.max(30, this.goal.far * by));
+    const real = far / this.goal.far;
+    const { left, right, top, bottom } = this.insets;
+    const dx = x - (left + this.width - right) / 2, dy = y - (top + this.height - bottom) / 2;
+    this.pan(-dx * (1 - real), -dy * (1 - real));
+    this.goal.far = far;
+  }
+  /** How many mm one pixel is, at the point the camera looks at. */
+  scale() {
+    return (2 * this.goal.far * Math.tan((this.camera.fov / 2) * RAD)) / this.height;
+  }
+  /** Follows a robot that grows or shrinks as it comes apart. */
+  follow(from: Box3, to: Box3) {
+    if (from.isEmpty() || to.isEmpty()) return;
+    const a = from.getSize(new Vector3()).length(), b = to.getSize(new Vector3()).length();
+    const by = b / a, before = from.getCenter(new Vector3()), after = to.getCenter(new Vector3());
+    for (const spot of [this.goal, this.now]) {
+      spot.far = Math.min(8000, Math.max(30, spot.far * by));
+      spot.at.sub(before).multiplyScalar(by).add(after);
+    }
+  }
+  turn(name: ViewName) {
+    const [around, up] = VIEWS[name];
+    // The short way around
+    this.goal.around = this.now.around + ((((around - this.now.around) % 360) + 540) % 360) - 180;
+    this.goal.up = up;
+  }
+  /** Moves so that `box` fills the free part of the picture. */
+  frame(box: Box3, room = 1.12) {
+    if (box.isEmpty()) return;
+    const around = this.goal.around * RAD, up = this.goal.up * RAD;
+    const back = new Vector3(Math.cos(around) * Math.cos(up), Math.sin(around) * Math.cos(up), Math.sin(up));
+    const side = new Vector3(-Math.sin(around), Math.cos(around), 0);
+    const high = new Vector3().crossVectors(back, side);
+    const { left, right, top, bottom } = this.insets;
+    const tall = Math.tan((this.camera.fov / 2) * RAD);
+    const freeY = (tall * Math.max(80, this.height - top - bottom)) / this.height;
+    const freeX = (tall * Math.max(80, this.width - left - right)) / this.height;
+    const middle = box.getCenter(new Vector3());
+    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((k) =>
+      new Vector3(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z).sub(middle));
+    let far = 30;
+    for (const corner of corners) {
+      const near = corner.dot(back);
+      far = Math.max(far, near + (Math.abs(corner.dot(side)) * room) / freeX, near + (Math.abs(corner.dot(high)) * room) / freeY);
+    }
+    this.goal.at.copy(middle);
+    this.goal.far = Math.min(8000, far);
+  }
+  inset(insets: Insets) {
+    this.insets = insets;
+  }
+  /** No gliding for the next step. */
+  cutTo() {
+    this.jump = true;
+  }
+  /** Moves the camera along. True while it still moves. */
+  step(dt: number): boolean {
+    const share = this.jump || this.calm ? 1 : 1 - Math.exp(-dt * 11);
+    this.jump = false;
+    const { now, goal, shown, insets } = this;
+    let moves = false;
+    const ease = (a: number, b: number, small: number) => {
+      if (Math.abs(b - a) < small) return b;
+      moves = true;
+      return a + (b - a) * share;
+    };
+    const small = goal.far * 0.00015;
+    now.around = ease(now.around, goal.around, 0.02);
+    now.up = ease(now.up, goal.up, 0.02);
+    now.far = ease(now.far, goal.far, small);
+    now.at.set(ease(now.at.x, goal.at.x, small), ease(now.at.y, goal.at.y, small), ease(now.at.z, goal.at.z, small));
+    for (const k of ["left", "right", "top", "bottom"] as const) shown[k] = ease(shown[k], insets[k], 0.4);
+    this.place();
+    return moves;
+  }
+  private place() {
+    const { camera, now, shown } = this;
+    const around = now.around * RAD, up = now.up * RAD;
+    camera.position.set(Math.cos(around) * Math.cos(up), Math.sin(around) * Math.cos(up), Math.sin(up)).multiplyScalar(now.far).add(now.at);
+    camera.near = Math.max(1, now.far * 0.03);
+    camera.far = now.far * 12 + 6000;
+    camera.aspect = this.width / this.height;
+    // Shift the picture so that what the camera looks at sits in the middle of the free part
+    const x = (shown.left - shown.right) / 2, y = (shown.top - shown.bottom) / 2;
+    camera.setViewOffset(this.width, this.height, -x, -y, this.width, this.height);
+    camera.lookAt(now.at);
+    camera.updateMatrixWorld();
+  }
+}

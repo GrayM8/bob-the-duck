@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bob, taken apart</title>
+    <meta name="claude:search" content="A 3D model of Bob, a small two-legged walking robot, that you can take apart. Turn it around, click any part to see what it is, pull parts off, slide the whole robot apart in layers, cut it open, move its joints, follow each wire, measure, and step through how it goes together. An exploded view and teardown viewer in light gray, off-white and black." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="app.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <canvas id="stage" tabindex="0" role="application"
+      aria-label="Bob in 3D. Arrow keys turn it, plus and minus zoom, and the brackets go from part to part."></canvas>
+    <svg id="lines" aria-hidden="true"></svg>
+    <div id="tags" aria-hidden="true"></div>
+
+    <div id="loading" role="status">
+      <strong>Bob</strong>
+      <span id="loading-text">Getting the parts …</span>
+      <i><b id="loading-bar"></b></i>
+    </div>
+
+    <header id="top" hidden>
+      <div id="title">
+        <h1>Bob</h1>
+        <p id="facts"></p>
+      </div>
+      <p id="sample" hidden><strong>Sample data.</strong> Prices, wires, clashes and many shapes here are made up.</p>
+      <nav id="tools-top" aria-label="View"></nav>
+    </header>
+
+    <aside id="list" aria-label="Parts" hidden></aside>
+    <aside id="card" aria-label="Picked part" aria-live="polite" hidden></aside>
+
+    <footer id="bottom" hidden>
+      <section id="tray" hidden></section>
+      <nav id="dock" aria-label="Tools"></nav>
+    </footer>
+    <dialog id="help"></dialog>
+  </body>
+</html>
