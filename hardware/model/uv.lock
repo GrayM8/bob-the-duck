@@ -757,7 +757,7 @@ wheels = [
 ]
 
 [[package]]
-name = "open-wigeon-model"
+name = "bob-the-duck-model"
 version = "0.0.1"
 source = { virtual = "." }
 dependencies = [

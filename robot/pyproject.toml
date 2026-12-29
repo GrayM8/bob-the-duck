@@ -1,5 +1,5 @@
 [project]
-name = "open-wigeon-robot"
+name = "bob-the-duck-robot"
 version = "0.0.1"
 description = "What runs on the robot: control, safety, camera and the page to drive it"
 requires-python = ">=3.12,<3.14"

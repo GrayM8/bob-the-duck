@@ -7,7 +7,7 @@ import mujoco
 import mujoco.viewer
 import numpy as np
 
-from sim import TICK, Duck, Wigeon
+from sim import TICK, Duck, Bob
 
 UP, DOWN, LEFT, RIGHT, ENTER, DELETE, INSERT = 265, 264, 263, 262, 257, 261, 260
 HELP = """
@@ -24,7 +24,7 @@ feet after a few seconds. Close the window to quit.
 
 
 def main():
-    duck = Duck() if "--stock" in sys.argv else Wigeon()
+    duck = Duck() if "--stock" in sys.argv else Bob()
     drive = np.zeros(3)  # forward, sideways, turn, each from -1 to 1
     shoves = []
 

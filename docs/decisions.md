@@ -28,7 +28,7 @@ Newest first. Parts and layouts are not final.
 - **Keep six frame parts from two community mods for now**, credited in [IMPORTS.md](../IMPORTS.md). Maybe replace them with our own later. Adding screw mounts would be a good time.
 - **One repo for the whole project.** No fork of Open Duck Mini or microduck. Parts of other projects are imported as they are needed.
 - **Split by where code runs:** `robot/` and `server/`, with everything they must agree on in `shared/`.
-- **Public from the start**, under the name `open-wigeon`.
+- **Public from the start**, under the name `open-wigeon`. Renamed `bob-the-duck` on 2026-12-29.
 - **Simulation first.** Model the robot, mock the sensors and prove the [goals](goals.md) in simulation before ordering or printing parts.
 - **MIT for our own work.** Imported files keep their original license. See [IMPORTS.md](../IMPORTS.md).
 

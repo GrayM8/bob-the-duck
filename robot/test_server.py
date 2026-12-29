@@ -195,7 +195,7 @@ def test_other_sites_cannot_connect(running, headers):
 
 def test_can_be_reached_through_tailscale_serve(running):
     server = running()
-    name = "wigeon.example.ts.net"
+    name = "bob.example.ts.net"
 
     async def visit():
         async with Visit(server, Host=name, Origin=f"https://{name}") as page:

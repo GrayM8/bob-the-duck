@@ -594,7 +594,7 @@ wheels = [
 ]
 
 [[package]]
-name = "open-wigeon-robot"
+name = "bob-the-duck-robot"
 version = "0.0.1"
 source = { virtual = "." }
 default-groups = ["dev", "sim"]

@@ -1,5 +1,5 @@
 [project]
-name = "open-wigeon-learn"
+name = "bob-the-duck-learn"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [

@@ -1827,7 +1827,7 @@ wheels = [
 ]
 
 [[package]]
-name = "open-wigeon-learn"
+name = "bob-the-duck-learn"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

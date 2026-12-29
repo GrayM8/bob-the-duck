@@ -1,7 +1,7 @@
 [project]
-name = "open-wigeon-training"
+name = "bob-the-duck-training"
 version = "0.0.1"
-description = "Simulation and walking policies for open-wigeon"
+description = "Simulation and walking policies for Bob the Duck"
 requires-python = ">=3.11,<3.14"
 dependencies = [
     "mujoco>=4.2,<5",

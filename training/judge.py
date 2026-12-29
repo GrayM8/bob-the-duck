@@ -22,7 +22,7 @@ import mujoco
 import numpy as np
 
 from sim import GETUP, JOINTS, SIM_DT, STAND, STEPS_PER_TICK, TICK, WALK
-from sim import Wigeon, build_model, moving_part, our_robot
+from sim import Bob, build_model, moving_part, our_robot
 
 COMMANDS = {  # forward and sideways m/s, turn rad/s
     "standing": (0, 0, 0),
@@ -60,7 +60,7 @@ class Setup:
 
 
 @cache  # once for each process
-def robot_for(setup: Setup) -> Wigeon:
+def robot_for(setup: Setup) -> Bob:
     robot = our_robot()
     servo = robot["servo"]
     servo["stall_torque"] = setup.stall or servo["stall_torque"]
@@ -71,18 +71,18 @@ def robot_for(setup: Setup) -> Wigeon:
     model = build_model(robot)
     if setup.grip:
         model.geom("floor").friction[0] = setup.grip
-    wigeon = Wigeon(model, Path(setup.walk), Path(setup.getup) if setup.getup else None)
-    wigeon.TOP_SPEED = np.full(3, 9.0)  # judge what was asked for, not what drive() allows
-    return wigeon
+    bob = Bob(model, Path(setup.walk), Path(setup.getup) if setup.getup else None)
+    bob.TOP_SPEED = np.full(3, 9.0)  # judge what was asked for, not what drive() allows
+    return bob
 
 
-def torque(robot: Wigeon) -> np.ndarray:
+def torque(robot: Bob) -> np.ndarray:
     """What each servo puts out at its shaft, in N·m."""
     slowing = robot.model.dof_damping[robot.qvel] * robot.data.qvel[robot.qvel]
     return robot.data.actuator_force[robot.ctrl] - slowing
 
 
-def battery_current(robot: Wigeon) -> float:
+def battery_current(robot: Bob) -> float:
     """A that all servos draw together, with the current going up with the torque."""
     force, speed = torque(robot), robot.data.qvel[robot.qvel]
     amps = np.abs(force) / STALL_TORQUE * STALL_CURRENT
@@ -91,7 +91,7 @@ def battery_current(robot: Wigeon) -> float:
     return float(np.maximum(volts * amps, 0).sum() / BATTERY_VOLTS)
 
 
-def steps(robot: Wigeon):
+def steps(robot: Bob):
     """One tick, stopping after each step of the simulation."""
     robot.think()
     for _ in range(STEPS_PER_TICK):
@@ -199,13 +199,13 @@ def judge_walk(setup: Setup, rated: float, workers: int):
 # --- Getting up
 
 
-def side_down(robot: Wigeon) -> str:
+def side_down(robot: Bob) -> str:
     x, y, z = -robot.data.body("base").xmat[6:]
     tests = zip(SIDES, (z < -0.7, x < -0.7, x > 0.7, y > 0.7, y < -0.7), strict=False)
     return next((side for side, yes in tests if yes), "between")
 
 
-def drop(robot: Wigeon, rng: np.random.Generator):
+def drop(robot: Bob, rng: np.random.Generator):
     """Let go of it in a random pose, with the servos holding on."""
     robot.reset()
     data = robot.data
@@ -219,11 +219,11 @@ def drop(robot: Wigeon, rng: np.random.Generator):
     robot.targets = data.ctrl[robot.ctrl].copy()
 
 
-def knock_over(robot: Wigeon, rng: np.random.Generator) -> bool:
+def knock_over(robot: Bob, rng: np.random.Generator) -> bool:
     """Shove it hard while it walks. False if it just won't fall."""
     for _ in range(20):
         robot.reset()
-        robot.drive(*(rng.uniform(-1, 1, 3) * Wigeon.TOP_SPEED))
+        robot.drive(*(rng.uniform(-1, 1, 3) * Bob.TOP_SPEED))
         for _ in range(int(rng.uniform(50, 150))):
             robot.tick()
         direction, speed = rng.uniform(0, 2 * pi), rng.uniform(0.8, 1.6)
@@ -235,7 +235,7 @@ def knock_over(robot: Wigeon, rng: np.random.Generator) -> bool:
     return False
 
 
-class HardWigeon(Wigeon):
+class HardBob(Bob):
     """Never the same robot twice: other weights, servos, floor grip, delays and noisy sensors."""
 
     late = 0  # simulation steps before a servo hears its new target
@@ -280,7 +280,7 @@ class HardWigeon(Wigeon):
         return seen.astype(np.float32)
 
 
-def floor_forces(robot: Wigeon) -> dict[tuple[str, str], float]:
+def floor_forces(robot: Bob) -> dict[tuple[str, str], float]:
     """N on each part that touches the floor, by (link, part)."""
     model, data, force, found = robot.model, robot.data, np.zeros(6), Counter()
     for i in range(data.ncon):
@@ -301,7 +301,7 @@ def get_up(task) -> dict | None:
     robot = robot_for(setup)
     rng = np.random.default_rng(seed)
     if hard:
-        robot.__class__ = HardWigeon
+        robot.__class__ = HardBob
         robot.harden(rng)
     if how == "drop":
         drop(robot, rng)

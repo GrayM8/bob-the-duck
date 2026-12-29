@@ -254,7 +254,7 @@ wheels = [
 ]
 
 [[package]]
-name = "open-wigeon-training"
+name = "bob-the-duck-training"
 version = "0.0.1"
 source = { virtual = "." }
 dependencies = [

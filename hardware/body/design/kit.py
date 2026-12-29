@@ -88,16 +88,16 @@ def _build_base():
         pieces[name] = dict(body=body, v=v, f=f, color=color, finish="plastic", kind="shell" if loose else "skeleton", new=False)
 
     # Poses to check movement in: our walk in every direction and when shoved from every side, plus the head's range.
-    wigeon, walking = sim.Wigeon(), []
+    bob, walking = sim.Bob(), []
     drives = [(0, 0, 0), (.15, 0, 0), (.35, 0, 0), (.5, 0, 0), (-.2, 0, 0), (0, .15, 0), (0, -.15, 0), (0, 0, 1.2), (0, 0, -1.2), (.35, 0, 1.2), (.35, 0, -1.2), (.5, 0, 1.2), (.5, 0, -1.2)]
     shoves = [(.4 * np.cos(a), .4 * np.sin(a)) for a in np.arange(8) * np.pi / 4]
     for start, command, shove in [(t, c, None) for t in (31, 36, 41) for c in drives] + [(20, c, s) for c in ((0, 0, 0), (.25, 0, 0)) for s in shoves]:   # set off at three moments of a step: the first turn swings the hips furthest
-        wigeon.reset()
+        bob.reset()
         for i in range(140):
-            if i == start: wigeon.drive(*command)
-            if i == 80 and shove: wigeon.shove(*shove)
-            wigeon.tick()
-            if i % 2 and i > (80 if shove else start): walking.append(wigeon.data.qpos[wigeon.qpos].copy())
+            if i == start: bob.drive(*command)
+            if i == 80 and shove: bob.shove(*shove)
+            bob.tick()
+            if i % 2 and i > (80 if shove else start): walking.append(bob.data.qpos[bob.qpos].copy())
     home = sim.HOME_POSE.copy(); poses = walking[::20]
     for pitch, look, yaw, roll in ((.5, 0, 0, 0), (-.25, 0, 0, 0), (0, .5, 0, 0), (0, -.5, 0, 0), (0, 0, 1, 0), (0, 0, -1, 0), (0, 0, 0, .35), (0, 0, 0, -.35), (.4, -.4, .8, 0), (.4, -.4, -.8, 0), (.3, .3, .5, .25), (.3, .3, -.5, -.25)):
         q = home.copy(); q[5:9] = np.clip([pitch, look, yaw, roll], limits[5:9, 0], limits[5:9, 1]); poses.append(q)

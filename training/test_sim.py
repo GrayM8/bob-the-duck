@@ -4,12 +4,12 @@ import mujoco
 import numpy as np
 import pytest
 
-from sim import HEAD, TICK, Duck, Wigeon, build_model, our_robot
+from sim import HEAD, TICK, Duck, Bob, build_model, our_robot
 
 
 @pytest.fixture(scope="module", params=["stock", "ours"])
 def duck(request):
-    return Wigeon() if request.param == "ours" else Duck()
+    return Bob() if request.param == "ours" else Duck()
 
 
 def run(duck, seconds, **command):
@@ -49,18 +49,18 @@ def test_turns(duck):
 
 
 def test_our_walk_is_faster():
-    assert run(Wigeon(), 8, forward=0.35)[0] > 2.0
+    assert run(Bob(), 8, forward=0.35)[0] > 2.0
 
 
 def test_our_head_moves_while_walking():
-    wigeon = Wigeon()
+    bob = Bob()
     look = np.array([0.3, -0.2, 1.0, 0.2])
-    wigeon.drive(forward=0.25)
+    bob.drive(forward=0.25)
     for _ in range(int(4 / TICK)):
-        wigeon.head_pose += np.clip(look - wigeon.head_pose, -0.02, 0.02)
-        wigeon.tick()
-        assert not wigeon.fallen
-    angles = [wigeon.data.joint(joint).qpos[0] for joint in HEAD]
+        bob.head_pose += np.clip(look - bob.head_pose, -0.02, 0.02)
+        bob.tick()
+        assert not bob.fallen
+    angles = [bob.data.joint(joint).qpos[0] for joint in HEAD]
     assert np.allclose(angles, look, atol=0.15)
 
 
@@ -118,41 +118,41 @@ def test_notices_a_fall(duck):
     "push", [{"forward": 2.0}, {"forward": -2.0}, {"sideways": 2.0}, {"sideways": -2.0}]
 )
 def test_gets_up_and_walks_on(push):
-    wigeon = Wigeon()
-    knock_over(wigeon, **push)
+    bob = Bob()
+    knock_over(bob, **push)
     for _ in range(int(8 / TICK)):
-        wigeon.tick()
-        if not wigeon.down:
+        bob.tick()
+        if not bob.down:
             break
-    assert not wigeon.down
-    start = wigeon.position
-    wigeon.drive(forward=0.25)
+    assert not bob.down
+    start = bob.position
+    bob.drive(forward=0.25)
     for _ in range(int(4 / TICK)):
-        wigeon.tick()
-        assert not wigeon.down
-    assert np.linalg.norm((wigeon.position - start)[:2]) > 0.6
+        bob.tick()
+        assert not bob.down
+    assert np.linalg.norm((bob.position - start)[:2]) > 0.6
 
 
 def test_can_be_told_to_stay_down():
-    wigeon = Wigeon()
-    knock_over(wigeon, sideways=2.0)
-    while wigeon.doing != "getting up":
-        wigeon.tick()
+    bob = Bob()
+    knock_over(bob, sideways=2.0)
+    while bob.doing != "getting up":
+        bob.tick()
     for _ in range(int(0.5 / TICK)):
-        wigeon.tick()
-    wigeon.hold = True
+        bob.tick()
+    bob.hold = True
     for _ in range(int(3 / TICK)):
-        wigeon.tick()
-        assert wigeon.doing == "lying"
-    wigeon.hold = False
+        bob.tick()
+        assert bob.doing == "lying"
+    bob.hold = False
     for _ in range(int(8 / TICK)):
-        wigeon.tick()
-    assert not wigeon.down
+        bob.tick()
+    assert not bob.down
 
 
 def test_stays_down_without_the_get_up_policy():
-    wigeon = Wigeon(getup=None)
-    knock_over(wigeon, sideways=2.0)
+    bob = Bob(getup=None)
+    knock_over(bob, sideways=2.0)
     for _ in range(int(3 / TICK)):
-        wigeon.tick()
-    assert wigeon.fallen
+        bob.tick()
+    assert bob.fallen

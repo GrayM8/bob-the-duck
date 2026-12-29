@@ -9,7 +9,7 @@ import mujoco
 import numpy as np
 
 sys.path.append(str(Path(__file__).parent.parent / "training"))
-from sim import JOINTS, TICK, Wigeon, build_model, our_robot, place_on
+from sim import JOINTS, TICK, Bob, build_model, our_robot, place_on
 
 import room
 from robot import State
@@ -38,7 +38,7 @@ class SimulatedRobot:
 
     def __init__(self):
         robot = our_robot()
-        self.duck = Wigeon(build_model(robot, lambda spec: furnish(spec, robot)))
+        self.duck = Bob(build_model(robot, lambda spec: furnish(spec, robot)))
         self.motors = [self.duck.data.actuator(joint).id for joint in JOINTS]
         self.rated = robot["servo"]["rated_torque"]
         self.heat = np.full(len(JOINTS), ROOM_TEMPERATURE)

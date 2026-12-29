@@ -1,4 +1,4 @@
-# open-wigeon
+# Bob the Duck
 
 A small walking robot, based on the look of [Open Duck Mini v2](https://github.com/apirrone/Open_Duck_Mini), with its own software for talking, music, navigation and spatial awareness.
 

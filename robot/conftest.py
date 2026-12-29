@@ -64,7 +64,7 @@ class Running:
         ready = threading.Event()
 
         async def start():
-            names = {"localhost", "127.0.0.1", "wigeon.example.ts.net"}
+            names = {"localhost", "127.0.0.1", "bob.example.ts.net"}
             self.server = Server(robot, PAGE, names, ["127.0.0.1"])
             self.runner = web.AppRunner(self.server.app, access_log=None, shutdown_timeout=1)
             await self.runner.setup()

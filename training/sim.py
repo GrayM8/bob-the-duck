@@ -451,7 +451,7 @@ class Duck:
         return self.fallen
 
 
-class Wigeon(Duck):
+class Bob(Duck):
     """Our robot with the walk and the get-up we trained in learn/."""
 
     TOP_SPEED = np.array([0.5, 0.15, 1.2])
