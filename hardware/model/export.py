@@ -1,0 +1,205 @@
+"""Writes the model for the viewer and for CAD programs into _out.
+
+    uv run export.py          robot.json and robot.glb
+    uv run export.py --step   robot.step too
+"""
+
+import json
+import struct
+import sys
+import time
+
+import numpy as np
+
+import joints
+import shapes
+from core import Item, Part, turned
+from robot import robot
+
+# How each finish looks: metallic, roughness, see-through.
+FINISH = {
+    "plastic": (0.0, 0.55, 1.0),
+    "metal": (0.9, 0.35, 1.0),
+    "glass": (0.0, 0.05, 1.0),
+    "rubber": (0.0, 0.95, 1.0),
+    "board": (0.0, 0.45, 1.0),
+    "glow": (0.0, 0.6, 1.0),
+}
+
+
+def linear(color: str) -> list[float]:
+    """A web color as the brightness values a 3D file wants."""
+    parts = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    return [round(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4, 5) for c in parts]
+
+
+def quaternion(matrix: np.ndarray) -> list[float]:
+    from scipy.spatial.transform import Rotation
+
+    return [round(float(v), 7) + 0.0 for v in Rotation.from_matrix(matrix).as_quat()]
+
+
+class Glb:
+    """A binary glTF file with one node per item. Items of the same part share their triangles.
+
+    Points are whole numbers between -32767 and 32767, which the node scales back to millimeters."""
+
+    def __init__(self):
+        self.data = bytearray()
+        self.views, self.accessors, self.meshes, self.nodes, self.materials = [], [], [], [], []
+        self.looks: dict[tuple[str, str], int] = {}
+        self.done: dict[str, tuple[int, np.ndarray, float]] = {}
+
+    def view(self, raw: bytes, target: int, stride: int | None = None) -> int:
+        self.data += b"\0" * (-len(self.data) % 4)
+        view = {"buffer": 0, "byteOffset": len(self.data), "byteLength": len(raw), "target": target}
+        if stride:
+            view["byteStride"] = stride
+        self.data += raw
+        self.views.append(view)
+        return len(self.views) - 1
+
+    def material(self, color: str, finish: str) -> int:
+        if (color, finish) not in self.looks:
+            metallic, roughness, alpha = FINISH[finish]
+            look = {
+                "name": f"{finish} {color}",
+                "pbrMetallicRoughness": {
+                    "baseColorFactor": [*linear(color), alpha],
+                    "metallicFactor": metallic,
+                    "roughnessFactor": roughness,
+                },
+            }
+            if finish == "glow":
+                look["emissiveFactor"] = linear(color)
+            self.looks[color, finish] = len(self.materials)
+            self.materials.append(look)
+        return self.looks[color, finish]
+
+    def mesh(self, part: Part) -> tuple[int, np.ndarray, float]:
+        """The part's triangles, and the middle and step that turn its whole numbers into mm."""
+        if part.id in self.done:
+            return self.done[part.id]
+        built = shapes.build(part)
+        low, high = built.corners.min(0), built.corners.max(0)
+        middle, step = (low + high) / 2, float((high - low).max() / 2 / 32767)
+        pieces = []
+        for body in built.bodies:
+            points = np.round((body.points - middle) / step).clip(-32767, 32767).astype("<i2")
+            normals = np.round(body.normals * 127).astype("i1")
+            both = np.zeros(len(points), dtype=[("p", "<i2", 4), ("n", "i1", 4)])
+            both["p"][:, :3], both["n"][:, :3] = points, normals
+            wide = len(points) > 65535
+            vertices = self.view(both.tobytes(), 34962, 12)
+            corners = self.view(body.faces.astype("<u4" if wide else "<u2").tobytes(), 34963)
+            first = len(self.accessors)
+            self.accessors += [
+                {"bufferView": vertices, "componentType": 5122, "count": len(points), "type": "VEC3", "min": points.min(0).tolist(), "max": points.max(0).tolist()},
+                {"bufferView": vertices, "byteOffset": 8, "componentType": 5120, "normalized": True, "count": len(points), "type": "VEC3"},
+                {"bufferView": corners, "componentType": 5125 if wide else 5123, "count": body.faces.size, "type": "SCALAR"},
+            ]  # fmt: skip
+            pieces.append({"attributes": {"POSITION": first, "NORMAL": first + 1}, "indices": first + 2, "material": self.material(body.color, body.finish), "extras": {"name": body.name}})
+        self.meshes.append({"name": part.id, "primitives": pieces})
+        self.done[part.id] = len(self.meshes) - 1, middle, step
+        return self.done[part.id]
+
+    def add(self, item: Item):
+        mesh, middle, step = self.mesh(item.part)
+        way = turned(item.turn)
+        self.nodes.append(
+            {
+                "name": item.id,
+                "mesh": mesh,
+                "translation": [round(float(v), 4) for v in way @ middle + item.at],
+                "rotation": quaternion(way),
+                "scale": [step] * 3,
+            }
+        )
+
+    def write(self, file):
+        self.data += b"\0" * (-len(self.data) % 4)
+        head = {
+            "asset": {"version": "2.0", "generator": "bob-the-duck hardware/model"},
+            "extensionsUsed": ["KHR_mesh_quantization"],
+            "extensionsRequired": ["KHR_mesh_quantization"],
+            "scene": 0,
+            "scenes": [{"nodes": list(range(len(self.nodes)))}],
+            "nodes": self.nodes,
+            "meshes": self.meshes,
+            "materials": self.materials,
+            "accessors": self.accessors,
+            "bufferViews": self.views,
+            "buffers": [{"byteLength": len(self.data)}],
+        }
+        text = json.dumps(head, separators=(",", ":")).encode()
+        text += b" " * (-len(text) % 4)
+        total = 12 + 8 + len(text) + 8 + len(self.data)
+        file.write_bytes(
+            struct.pack("<III", 0x46546C67, 2, total)
+            + struct.pack("<II", len(text), 0x4E4F534A) + text
+            + struct.pack("<II", len(self.data), 0x004E4942) + self.data
+        )  # fmt: skip
+
+
+def rounded(values, digits=2) -> list[float]:
+    return [round(float(v), digits) + 0.0 for v in values]
+
+
+def part_entry(item: Item) -> dict:
+    """What the viewer knows about one item. Places and directions are for the robot at rest."""
+    part, way = item.part, turned(item.turn)
+    points = shapes.put(item, shapes.build(part).corners)
+    return {
+        "id": item.id,
+        "name": part.name,
+        "area": item.area,
+        "body": item.on,
+        "layer": part.layer,
+        "kind": part.kind,
+        "purpose": part.purpose,
+        "material": part.material,
+        "maker": part.maker,
+        "grams": part.grams,
+        "price": part.price,
+        "link": part.link,
+        "shape": {
+            "truth": part.shape.truth,
+            "link": part.shape.link,
+            "tolerance": part.shape.tolerance,
+            "note": part.shape.note,
+        },
+        "box": [rounded(points.min(0)), rounded(points.max(0))],
+        "pull": rounded(item.pull, 3),
+        "order": item.order,
+        "held_by": list(item.held_by),
+        "decided": item.decided,
+        "ports": [
+            {"name": port.name, "at": rounded(way @ port.at + item.at), "out": rounded(way @ port.out, 3), "plug": port.plug, "pins": list(port.pins)}
+            for port in part.ports
+        ],
+    }  # fmt: skip
+
+
+def main():
+    start = time.time()
+    model = robot()
+    glb = Glb()
+    for item in model.items:
+        glb.add(item)
+    shapes.OUT.mkdir(exist_ok=True)
+    glb.write(shapes.OUT / "robot.glb")
+    about = {
+        "units": "mm",
+        "bodies": joints.bodies(),
+        "parts": [part_entry(item) for item in model.items],
+        "wires": [],
+        "clashes": [],
+        "steps": [{"title": s.title, "text": s.text, "tool": s.tool, "adds": list(s.adds)} for s in model.steps],
+    }
+    (shapes.OUT / "robot.json").write_text(json.dumps(about, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    size = sum((shapes.OUT / name).stat().st_size for name in ("robot.glb", "robot.json")) / 1e6
+    print(f"{len(model.items)} items, {size:.1f} MB, {time.time() - start:.1f} s -> {shapes.OUT}")
+
+
+if __name__ == "__main__":
+    main()

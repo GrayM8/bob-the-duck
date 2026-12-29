@@ -7,8 +7,12 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `core.py` | What a part, a place, a wire and a step are |
 | `parts/` | One function per bought part, in its own frame, with its plugs and screw holes |
 | `robot.py` | Which part goes where, the wires, and the steps to build it |
+| `joints.py` | The joints: where they turn and how far, from `training/sim.py` |
+| `shapes.py` | Turns shapes into triangles and remembers them, so only the first run is slow |
 | `export.py` | Writes `robot.json` and `robot.glb` for the viewer, and a STEP file for any CAD program |
 | `check.py` | Finds parts that overlap, are too close, or can't be reached |
+
+`uv run export.py` writes everything into `_out/`. The first run takes about a minute, later ones a few seconds.
 
 ## Rules for parts
 - **Say where the shape comes from:** `maker file`, `maker drawing`, `measured`, `estimated` or `placeholder`. Never pass off a guess as fact. The viewer stripes estimates and placeholders.
@@ -17,7 +21,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 - Put a part's origin at a point its drawing gives, usually the middle of the board's face or the shaft.
 
 ## What the viewer reads
-`robot.glb` has one node per item, named by its id, in the robot frame in millimeters with the robot at rest. `robot.json`:
+`robot.glb` has one node per item, named by its id, in the robot frame in millimeters with the robot at rest. The node's own place, turn and scale count: its points are stored as whole numbers to keep the file small (`KHR_mesh_quantization`, which three.js reads by itself). Items of the same part share one mesh, and each visible piece of a part has its own material. In `robot.json`, `box`, `pull` and `ports` are in the robot frame at rest too:
 
 ```jsonc
 {
