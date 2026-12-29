@@ -1,0 +1,93 @@
+"""What the simulated robot senses while it wanders: pictures from its distance sensors, and
+its own idea of where it is. Both come late and a little wrong, like on a real robot."""
+
+import math
+from collections import deque
+
+import numpy as np
+
+import simulated  # noqa: F401  finds the training folder
+from sensors import DepthCamera, ToF, World
+from sim import TICK
+from wander import Sight
+
+MAKES = {"depth camera": DepthCamera, "small sensor": ToF}
+POINTS = {"depth camera": 2, "small sensor": 1}
+
+# When it walks into something it keeps pushing: its body leans forward and the head is
+# pressed back. Averaged over one left and one right step, neither happens on free floor.
+STEPS = round(0.5 / TICK)
+LEANING = 0.15  # rad. Walking freely it is 0.03, pushing against something about 0.16.
+NECK = 0.02  # N·m in the servo at the bottom of the neck. Freely 0.16, pushing -0.21.
+
+
+class Senses:
+    """Call tick() after every tick of the robot."""
+
+    def __init__(self, bob, world: World, sensors: list[str], seed: int, **options):
+        self.bob, self.world = bob, world
+        self.rng = rng = np.random.default_rng([seed, 7])
+        self.sensors = {name: MAKES[name](rng, **options.get(name, {})) for name in sensors}
+        self.next = {name: rng.uniform(0, 1 / one.RATE) for name, one in self.sensors.items()}
+        self.now = 0.0
+        self.waiting = deque()  # pictures on their way: when they arrive, and the picture
+        self.poses = deque(maxlen=4)
+
+        # It counts its steps a bit long or short, and its compass creeps.
+        self.stride = rng.normal(1, 0.05)
+        self.creep = rng.normal(0, math.radians(1) / 60)  # rad/s
+        # The head's angle is off by the play in the servos, and by how things are mounted.
+        self.head_off = {name: rng.normal(0, math.radians(0.8), 2) for name in sensors}
+        self.lean_off = np.zeros(2)  # and the lean the motion sensor reports wobbles
+        self.body = deque(maxlen=STEPS)  # how it leans, and the load on its neck
+        self.where = np.zeros(3)  # x, y and facing by its own count
+        self.last = bob.position[:2], bob.heading
+
+    def moved(self):
+        place, facing = self.bob.position[:2], self.bob.heading
+        step, turn = place - self.last[0], facing - self.last[1]
+        turn = (turn + math.pi) % (2 * math.pi) - math.pi
+        c, s = math.cos(self.last[1]), math.sin(self.last[1])
+        ahead, left = c * step[0] + s * step[1], -s * step[0] + c * step[1]
+        ahead, left = np.array([ahead, left]) * self.stride + self.rng.normal(0, 0.0004, 2)
+        c, s = math.cos(self.where[2]), math.sin(self.where[2])
+        self.where = self.where + [c * ahead - s * left, s * ahead + c * left,
+                                   turn + self.creep * TICK]
+        self.last = place, facing
+
+    def tick(self) -> list[Sight]:
+        """The pictures that have arrived by now."""
+        self.now += TICK
+        self.moved()
+        neck = self.bob.data.actuator("neck_pitch").force[0]
+        self.body.append((-self.bob.sense()[1][0], neck))
+        self.lean_off += -self.lean_off * TICK / 0.5 + self.rng.normal(0, math.radians(0.12), 2)
+        sites = {name: self.bob.data.site(name) for name in self.sensors}
+        self.poses.append({
+            name: (site.xpos.copy(), site.xmat.reshape(3, 3).copy()) for name, site in sites.items()
+        } | {"robot": (self.bob.position, self.bob.heading, self.where)})
+        for name, sensor in self.sensors.items():
+            if self.now >= self.next[name]:
+                self.next[name] += 1 / sensor.RATE
+                self.waiting.append((self.now + sensor.LATE, self.picture(name, sensor)))
+        arrived = [sight for when, sight in self.waiting if when <= self.now]
+        self.waiting = deque(one for one in self.waiting if one[0] > self.now)
+        return arrived
+
+    def pushing(self) -> bool:
+        """Whether it feels like it is walking against something."""
+        lean, neck = np.mean(self.body, axis=0)
+        return len(self.body) == STEPS and bool(lean > LEANING or neck < NECK)
+
+    def picture(self, name: str, sensor) -> Sight:
+        reach = sensor.read(self.world, [pose[name] for pose in list(self.poses)[-3:]])
+        # Where the robot thinks the sensor was. It may be one tick off about when that was.
+        pose = self.poses[-1 - (self.rng.random() < 0.5) * (len(self.poses) > 1)]
+        (place, turn), (middle, facing, where) = pose[name], pose["robot"]
+        c, s = math.cos(facing), math.sin(facing)
+        level = np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
+        nod, tilt = self.head_off[name] + self.lean_off
+        wrong = np.array([[1, 0, nod], [0, 1, -tilt], [-nod, tilt, 1]])
+        start = wrong @ level @ (place - [*middle[:2], 0])
+        return Sight(start, sensor.beams @ (wrong @ level @ turn).T, reach, where,
+                     POINTS[name], dense=len(reach) > 1000)

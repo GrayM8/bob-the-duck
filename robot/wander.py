@@ -1,0 +1,285 @@
+"""Wandering: walk where the floor is free, turn away before bumping into anything.
+
+It only knows what the distance sensors see and how far the robot thinks it has walked. From
+that it keeps a small map of the nearest 2 m, looks along every direction for the longest
+free way, and heads there. Floor it hasn't seen doesn't count as free, so when it isn't sure
+it stops and looks around. Lengths are in m, angles in rad, times in s, left is positive.
+
+Nothing here knows about the simulator. The real robot has to hand in the same things: a
+Sight for every picture, where it thinks it is, and whether it felt a bump.
+"""
+
+import math
+from dataclasses import dataclass
+
+import numpy as np
+
+
+@dataclass
+class Sight:
+    """One picture from a distance sensor, measured from the floor under the robot."""
+
+    start: np.ndarray  # where the sensor is: ahead, left, up
+    ways: np.ndarray  # a unit vector for each reading, in the same directions
+    reach: np.ndarray  # how far it is that way, nan where the sensor got nothing back
+    at: np.ndarray  # x, y and facing: where the robot thought it was at that moment
+    points: int = 2  # how many readings in one spot it takes to believe something is there
+    dense: bool = True  # enough readings to find the floor in them
+
+
+@dataclass(frozen=True)
+class Settings:
+    speed: float = 0.25  # m/s, when the way is free
+    turning: float = 0.8  # rad/s, on the spot
+    side: float = 0.18  # half the width it needs. Its feet and head reach 0.14 to a side.
+    stop: float = 0.28  # it stops this far from something, measured from its middle
+    brake: float = 1.3  # s, how early it slows down: speed = way left / brake
+    enough: float = 0.55  # a way at least this long is worth walking
+    near: float = 0.50  # closer than this the camera can't see the floor ahead
+    forget: float = 40.0  # s until something it no longer sees is half forgotten
+    blind: bool = False  # takes floor it hasn't seen for free, to see what that does
+
+
+class Nearby:
+    """The map: squares of 4 cm, up to 2 m from the robot. It stays put while the robot
+    walks over it. What falls off one edge makes room for what comes in at the other."""
+
+    CELL, MANY = 0.04, 104
+    HEAD = 0.46  # what is higher than this, the robot walks under
+    SURE = 0.5  # from here on something counts as being there
+    HIT, FLOOR = 0.35, 0.03  # quick to believe in trouble, slow to believe it is gone
+
+    def __init__(self):
+        self.there = np.zeros((self.MANY, self.MANY))  # 0 nothing to 1 certainly something
+        self.floor = np.zeros((self.MANY, self.MANY), bool)  # seen, and it was free
+        self.middle = None
+        self.tilt = np.zeros(3)  # how the floor seems to lie: height, and slope ahead and left
+
+    def forget_all(self):
+        self.__init__()
+
+    def cells(self, xy: np.ndarray) -> np.ndarray:
+        return np.floor(xy / self.CELL).astype(int)
+
+    def move_to(self, x: float, y: float):
+        """Empties the squares that come into reach when the robot moves."""
+        middle = self.cells(np.array([x, y]))
+        if self.middle is None:
+            self.middle = middle
+        for axis in (0, 1):
+            step = int(middle[axis] - self.middle[axis])
+            if step:
+                many = min(abs(step), self.MANY)
+                edge = self.middle[axis] + (self.MANY // 2 if step > 0 else -self.MANY // 2 - many)
+                new = (edge + np.arange(many)) % self.MANY
+                for layer in (self.there, self.floor):
+                    if axis == 0:
+                        layer[new] = 0
+                    else:
+                        layer[:, new] = 0
+        self.middle = middle
+
+    def add(self, sight: Sight):
+        got = np.isfinite(sight.reach)
+        spots = sight.start + sight.ways[got] * sight.reach[got, None]
+        away = np.hypot(spots[:, 0], spots[:, 1])
+        spots, away = spots[away < 1.9], away[away < 1.9]
+        # The lean is never known exactly, so further away the floor seems to go up and down.
+        # With thousands of points it can see how the floor really lies, and trust that.
+        slack = 0.03 + 0.03 * away
+        high = spots[:, 2]
+        if sight.dense:
+            self.find_floor(spots, away)
+            high = high - self.tilt[0] - spots[:, :2] @ self.tilt[1:]
+            slack = 0.015 + 0.015 * away
+        x, y, facing = sight.at
+        c, s = math.cos(facing), math.sin(facing)
+        world = np.stack([x + c * spots[:, 0] - s * spots[:, 1],
+                          y + s * spots[:, 0] + c * spots[:, 1]], axis=1)
+        cell = self.cells(world)
+        inside = (np.abs(cell - self.middle) < self.MANY // 2 - 1).all(axis=1)
+        square = (cell[:, 0] % self.MANY) * self.MANY + cell[:, 1] % self.MANY
+        # Things it could hit, and holes in the floor, like a stair down.
+        trouble = inside & (((high > slack) & (high < self.HEAD)) | (high < -0.05 - slack))
+        flat = inside & (np.abs(high) <= slack)
+        size = self.MANY**2
+        hit = np.bincount(square[trouble], minlength=size).reshape(self.there.shape) >= sight.points
+        flat = (np.bincount(square[flat], minlength=size).reshape(self.there.shape) > 0) & ~hit
+        self.there[hit] = np.minimum(self.there[hit] + self.HIT, 1.0)
+        self.there[flat] = np.maximum(self.there[flat] - self.FLOOR, 0.0)
+        self.floor |= flat
+
+    def find_floor(self, spots: np.ndarray, away: np.ndarray):
+        """Lays a plane through what is nearly floor, a little better with every picture."""
+        some = np.flatnonzero(away < 1.5)[::8]
+        near, high = np.column_stack([np.ones(len(some)), spots[some, :2]]), spots[some, 2]
+        off = high - near @ self.tilt
+        floor = np.abs(off) < 0.015 + 0.03 * away[some]
+        if floor.sum() < 60:
+            return
+        near, off = near[floor], off[floor]
+        steady = np.diag([2.0, 1.0, 1.0])  # don't tip over when it sees only a small patch
+        change = np.linalg.solve(near.T @ near + steady, near.T @ off)
+        self.tilt = np.clip(self.tilt + 0.5 * change, -0.06, 0.06)
+
+    def fade(self, share: float):
+        self.there *= share
+
+    def things(self, x: float, y: float) -> np.ndarray:
+        """Where something is, seen from the robot, but not turned with it."""
+        index = np.argwhere(self.there > self.SURE)
+        cell = (index - self.middle + self.MANY // 2) % self.MANY + self.middle - self.MANY // 2
+        return (cell + 0.5) * self.CELL - (x, y)
+
+    def seen(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        """Whether it knows what is at these places."""
+        cell = self.cells(np.stack([x, y])) % self.MANY
+        return self.floor[cell[0], cell[1]] | (self.there[cell[0], cell[1]] > self.SURE)
+
+
+class Wander:
+    """Call see() for every picture and step() about 50 times a second."""
+
+    THINK = 0.1  # s between decisions
+    WAYS = np.radians(np.arange(-180, 180, 5))
+    AS_FAR = 1.5  # longer free ways are all equally good
+    BLOCK = 0.3  # size of the squares it counts its own visits in
+    BACK_OFF = 1.3  # s
+    REMEMBER = 600.0  # s that it stays away from where it bumped into something
+
+    def __init__(self, settings: Settings = Settings(), seed: int = 0):
+        self.settings = settings
+        self.rng = np.random.default_rng(seed)
+        self.map = Nearby()
+        self.visits = {}  # square: when it was last there
+        self.felt = []  # where it bumped into something it can't see: x, y, when
+        self.now = 0.0
+        self.next_thought = 0.0
+        self.way = None  # the direction it wants to go, by its own compass
+        self.spin = 0  # 1 turning left on the spot, -1 right, 0 not
+        self.turned = 0.0  # how far it has turned since it last walked
+        self.backing = 0.0  # s left
+        self.walk = np.zeros(3)
+        self.doing = "looking"
+        self.facing = None
+
+    def see(self, sight: Sight):
+        self.map.move_to(sight.at[0], sight.at[1])
+        self.map.add(sight)
+
+    def start_over(self):
+        """After a fall it doesn't know exactly where things are any more."""
+        self.map.forget_all()
+        self.felt.clear()
+        self.way, self.spin, self.turned, self.backing = None, 0, 0.0, 0.0
+
+    def step(self, at: np.ndarray, bumped: bool, passed: float) -> np.ndarray:
+        """How to walk now: ahead and left in m/s, turning left in rad/s."""
+        self.now += passed
+        x, y, facing = at
+        if self.facing is not None:
+            self.turned += abs(turn_between(self.facing, facing))
+        self.facing = facing
+        if bumped and self.backing <= 0 and self.walk[0] > 0:
+            self.feel(x, y, facing)
+        if self.backing > 0:
+            self.backing -= passed
+            self.doing = "backing off"
+            self.walk = np.array([-0.15, 0.0, 0.0])
+        elif self.now >= self.next_thought:
+            self.next_thought = self.now + self.THINK
+            self.think(x, y, facing)
+        return self.walk
+
+    def feel(self, x, y, facing):
+        """Something is right ahead that it didn't see. Remember it and step back."""
+        for side in (-0.2, -0.1, 0.0, 0.1, 0.2):
+            self.felt.append((x + 0.17 * math.cos(facing) - side * math.sin(facing),
+                              y + 0.17 * math.sin(facing) + side * math.cos(facing), self.now))
+        self.felt = self.felt[-100:]
+        self.backing = self.BACK_OFF
+        self.way = None
+
+    def think(self, x, y, facing):
+        want = self.settings
+        self.map.move_to(x, y)
+        self.map.fade(0.5 ** (self.THINK / want.forget))
+        self.visits[self.block(x, y)] = self.now
+
+        free, known = self.look_along(x, y)
+        way = np.minimum(free, known)  # how far it surely can walk in each direction
+        ahead = turn_between(facing, self.WAYS)
+        best = self.choose(x, y, way, known, free, ahead)
+        self.way = self.WAYS[best]
+        off, long = ahead[best], way[best]
+
+        # Things so close that turning on the spot would touch them come first.
+        straight = way[np.abs(ahead).argmin()]
+        if abs(off) < math.radians(35) and long > want.stop:
+            self.doing, self.spin, self.turned = "walking", 0, 0.0
+            left = min(long, straight if abs(off) > math.radians(10) else long) - want.stop
+            speed = np.clip(left / want.brake, 0.0, want.speed)
+            speed *= math.cos(off)
+            self.walk = np.array([speed if speed > 0.04 else 0.0, 0.0,
+                                  np.clip(1.6 * off, -want.turning, want.turning)])
+            if self.walk[0] == 0 and abs(off) < math.radians(8):
+                self.spin = self.spin or 1  # nowhere to go here, so look around
+                self.walk[2] = self.spin * want.turning
+        else:
+            self.doing = "turning" if long >= want.enough else "looking"
+            if not self.spin:
+                self.spin = 1 if off > 0 else -1
+            # Slow down towards the end of the turn, not to swing past it.
+            fast = want.turning if abs(off) > 0.5 else 0.5 * want.turning
+            self.walk = np.array([0.0, 0.0, self.spin * fast])
+
+    def look_along(self, x, y):
+        """For every direction: how far until something is in the way, and how far it has
+        seen the floor."""
+        want = self.settings
+        things = self.map.things(x, y)
+        felt = [(fx - x, fy - y) for fx, fy, when in self.felt if self.now - when < self.REMEMBER]
+        if felt:
+            things = np.concatenate([things, felt])
+        c, s = np.cos(self.WAYS)[:, None], np.sin(self.WAYS)[:, None]
+        free = np.full(len(self.WAYS), self.AS_FAR + want.stop)
+        if len(things):
+            along = c * things[:, 0] + s * things[:, 1]
+            beside = np.abs(-s * things[:, 0] + c * things[:, 1])
+            in_the_way = (beside < want.side) & (along > 0)
+            free = np.minimum(free, np.where(in_the_way, along, np.inf).min(axis=1))
+        if want.blind:
+            return free, free
+        steps = np.arange(want.near, self.AS_FAR + want.stop, 0.08)
+        known = np.ones((len(self.WAYS), len(steps)), bool)
+        for beside in (-0.1, 0.0, 0.1):
+            known &= self.map.seen(x + c * steps - s * beside, y + s * steps + c * beside)
+        first = np.where(known.all(axis=1), len(steps), (~known).argmax(axis=1))
+        far = np.append(steps, self.AS_FAR + want.stop)[first]
+        return free, np.where(first == 0, 0.0, far)
+
+    def choose(self, x, y, way, known, free, ahead) -> int:
+        """The best direction: a long free way, not far to turn, not where it just was."""
+        want = self.settings
+        score = np.minimum(way, self.AS_FAR)
+        # A direction it hasn't looked at is worth a look, if nothing else is any good.
+        unseen = (known == 0) & (free > want.enough)
+        score = np.where(way < want.enough, np.where(unseen, 0.45, 0.2 * way), score)
+        score = score - 0.12 * np.abs(ahead)
+        for out in (0.5, 1.0):
+            spots = zip(x + out * np.cos(self.WAYS), y + out * np.sin(self.WAYS))
+            age = np.array([self.now - self.visits.get(self.block(*spot), -1e9) for spot in spots])
+            score = score - 0.25 * np.exp(-age / 60) * (way >= out)
+        if self.way is not None:  # stay with the last choice unless another is clearly better
+            score = score + 0.25 * np.exp(-np.square(turn_between(self.way, self.WAYS) / 0.2))
+        if self.spin:  # and don't turn back halfway
+            score = score - 0.3 * (np.sign(ahead) != self.spin) * (np.abs(ahead) > 0.3)
+        return int(score.argmax())
+
+    def block(self, x, y) -> tuple:
+        return math.floor(x / self.BLOCK), math.floor(y / self.BLOCK)
+
+
+def turn_between(start, end):
+    """The shortest turn from one direction to another, left is positive."""
+    return (end - start + math.pi) % (2 * math.pi) - math.pi

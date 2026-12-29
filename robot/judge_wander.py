@@ -1,0 +1,338 @@
+"""Lets the simulated robot wander through many furnished homes and counts what goes wrong.
+
+    uv run judge_wander.py                          # the depth camera, with and without the small sensor
+    uv run judge_wander.py --with depth --homes 10 --minutes 2
+    uv run judge_wander.py --set speed=0.3 down=25  # try other settings
+
+It drives through the same rules and speed limits as somebody at the web page.
+"""
+
+import argparse
+import json
+import math
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+
+import mujoco
+import numpy as np
+
+from control import FASTEST, Control
+from robot import State
+from senses import Senses  # finds the training folder too
+from wander import Settings, Wander
+
+import rooms
+from sensors import World, mount
+from sim import STEPS_PER_TICK, TICK, Bob, build_model, our_robot
+
+SETS = {
+    "depth": ["depth camera"],
+    "depth+small": ["depth camera", "small sensor"],
+    "small": ["small sensor"],
+    "blind": [],  # only feels bumps
+}
+FLAT = ("rug", "cable")  # it may walk over these, so touching them is no bump
+AGAIN = 3.0  # s without touching before the same kind of thing counts as a new bump
+STUCK = 20.0, 0.15  # s in which it got no further than this many m
+GRAMS = {"depth camera": 53.5, "small sensor": 1.0}  # with the depth camera's heat plate
+
+
+@dataclass(frozen=True)
+class Trial:
+    home: int
+    sensors: str
+    minutes: float = 5.0
+    down: float = 20.0  # degrees the sensors look down
+    tape: bool = False  # across the glass door
+    dark: bool = False  # everything black or shiny
+    stroll: bool = False  # the person walks about
+    feel: bool = True  # whether it notices bumps
+    settings: Settings = Settings()
+    options: dict = field(default_factory=dict)
+
+
+@dataclass
+class Bump:
+    kind: str
+    stuff: str
+    part: str  # of the robot
+    when: float
+    speed: float  # m/s when they touched
+    side: float  # degrees from straight ahead, by where it was touched
+    push: float = 0.0  # N, the hardest 10 ms
+    last: float = 0.0
+
+
+class Wandering:
+    """One robot in one home. Call tick() until you have seen enough."""
+
+    def __init__(self, trial: Trial):
+        self.trial = trial
+        self.home = rooms.make_home(trial.home, trial.tape, trial.dark)
+        self.person = None
+        if trial.stroll and self.home.standing:
+            self.person = rooms.Stroll(self.home, trial.home)
+        names = SETS[trial.sensors]
+
+        def furnish(spec):
+            for name in names:
+                mount(spec, name, math.radians(trial.down))
+            rooms.furnish(spec, self.home)
+
+        robot = our_robot()
+        size, at = [10, 95, 32], [87, 0, 219]
+        for name in names:
+            robot["part"].append(
+                {"name": f"{name} weight", "on": "head", "grams": GRAMS[name], "size": size, "at": at}
+            )
+        self.bob = bob = Bob(build_model(robot, furnish))
+        rooms.stand_at(bob, *self.home.start)
+        self.world = World(self.home)
+        self.senses = Senses(bob, self.world, names, trial.home, **trial.options)
+        self.control, self.wander = Control(), Wander(trial.settings, trial.home)
+        self.thing = np.full(bob.model.ngeom, -1)  # which thing a shape is, or -1
+        for i in range(len(self.home.things)):
+            self.thing[bob.model.geom(f"home {i}").id] = i
+        self.bumps, self.touching = [], {}
+        self.steps_felt = np.zeros(5)
+        self.falls, self.rescues, self.down_for = [], 0, 0.0
+        self.path, self.stuck, self.stuck_since = [], 0, None
+        self.now, self.was_down = 0.0, False
+
+    def tick(self):
+        bob = self.bob
+        if self.person:
+            self.person.tick(TICK, bob.position)
+            self.person.show(bob.model, bob.data)
+            self.person.show(self.world.model, self.world.data)
+            mujoco.mj_kinematics(self.world.model, self.world.data)
+        for sight in self.senses.tick():
+            if not bob.down:
+                self.wander.see(sight)
+        if bob.down:
+            if not self.was_down:
+                self.falls.append((self.now, self.near()))
+            walk = np.zeros(3)
+        else:
+            if self.was_down:
+                self.wander.start_over()
+            bumped = self.trial.feel and self.senses.pushing()
+            walk = self.wander.step(self.senses.where, bumped, TICK)
+        self.was_down = bob.down
+
+        state = State("fallen" if bob.down else "walking", 0, 0, 0, "", 0)
+        if not self.control.wishes["wandering"].ready:
+            walk = np.zeros(3)  # after a fall, let go once before walking on, like anybody
+        self.control.wish("wandering", walk / FASTEST, np.zeros(2), self.now)
+        orders = self.control.step(state, self.now)
+        bob.drive(*orders.walk)
+        if not bob.down:
+            bob.head_pose[1:3] = orders.look
+
+        bob.think()
+        for _ in range(STEPS_PER_TICK):
+            mujoco.mj_step(bob.model, bob.data)
+            self.touch()
+        self.now += TICK
+        self.keep_track()
+
+    # --- What really happens, which the robot doesn't know
+
+    def touch(self):
+        """Notes everything the robot touches, and how hard."""
+        data = self.bob.data
+        pairs = data.contact.geom[: data.ncon]
+        things = self.thing[pairs].max(axis=1) if len(pairs) else np.empty(0, int)
+        push, force = {}, np.zeros(6)
+        for i in np.flatnonzero(things >= 0):
+            kind = self.home.things[things[i]].kind
+            if kind not in FLAT:
+                mujoco.mj_contactForce(self.bob.model, data, i, force)
+                push[kind] = push.get(kind, 0.0) + force[0]
+                if kind not in self.touching:
+                    self.touching[kind] = self.first_touch(things[i], pairs[i], data.contact.pos[i])
+        self.pushing = sum(push.values())
+        for kind, bump in list(self.touching.items()):
+            bump.recent = np.append(bump.recent[1:], push.get(kind, 0.0))
+            bump.push = max(bump.push, bump.recent.mean())
+            if kind in push:
+                bump.last = self.now
+            elif self.now - bump.last > AGAIN:
+                del self.touching[kind]
+
+    def first_touch(self, thing: int, pair: np.ndarray, place: np.ndarray) -> Bump:
+        model, bob = self.bob.model, self.bob
+        shape = pair[0] if self.thing[pair[0]] < 0 else pair[1]
+        body = model.geom_bodyid[shape]
+        while not model.body_dofnum[body] and model.body(body).name != "trunk_assembly":
+            body = model.body_parentid[body]
+        off = place - bob.position
+        side = math.degrees(math.atan2(off[1], off[0]) - bob.heading)
+        what = self.home.things[thing]
+        bump = Bump(
+            what.kind, what.stuff, model.body(body).name, self.now,
+            float(np.hypot(*bob.data.qvel[:2])), (side + 180) % 360 - 180, last=self.now,
+        )
+        bump.recent = np.zeros(5)
+        self.bumps.append(bump)
+        return bump
+
+    def near(self) -> str:
+        """The nearest thing on the floor, as the likely cause of a fall."""
+        x, y = self.bob.position[:2]
+        return min(self.home.things, key=lambda t: distance_to(t, x, y)).kind
+
+    def keep_track(self):
+        bob = self.bob
+        self.down_for = self.down_for + TICK if bob.down else 0.0
+        if self.down_for > bob.PATIENCE:
+            self.rescues += 1
+            rooms.stand_at(bob, *self.home.start)
+            self.senses.last = bob.position[:2], bob.heading
+            self.down_for = 0.0
+        self.path.append((*bob.position[:2], bob.heading))
+        many = round(STUCK[0] / TICK)
+        if len(self.path) > many and len(self.path) % 50 == 0:
+            recent = np.array(self.path[-many::25])[:, :2]
+            still = np.ptp(recent, axis=0).max() < STUCK[1]
+            if still and self.stuck_since is None:
+                self.stuck, self.stuck_since = self.stuck + 1, self.now
+            elif not still:
+                self.stuck_since = None
+
+
+def distance_to(thing, x: float, y: float) -> float:
+    c, s = math.cos(thing.turn), math.sin(thing.turn)
+    dx, dy = x - thing.at[0], y - thing.at[1]
+    along, beside = abs(c * dx + s * dy), abs(-s * dx + c * dy)
+    if thing.shape == rooms.BOX:
+        half = thing.half[:2]
+    elif thing.lying:
+        half = thing.half[1], thing.half[0]
+    else:
+        half = thing.half[0], thing.half[0]
+    return math.hypot(max(along - half[0], 0), max(beside - half[1], 0))
+
+
+def reachable(home: rooms.Home, cell: float = 0.1) -> np.ndarray:
+    """Middles of all the squares of floor the robot could get to, 0.17 m from everything."""
+    west, east, south, north = home.size
+    xs, ys = np.arange(west + cell / 2, east, cell), np.arange(south + cell / 2, north, cell)
+    solid = [t for t in home.things if t.kind not in FLAT and t.at[2] - low_half(t) < 0.44]
+    free = np.array([[all(distance_to(t, x, y) > 0.17 for t in solid) for y in ys] for x in xs])
+    x, y, _ = home.start
+    todo, found = [(int((x - west) / cell), int((y - south) / cell))], set()
+    while todo:
+        i, j = one = todo.pop()
+        if one in found or not (0 <= i < len(xs) and 0 <= j < len(ys)) or not free[i, j]:
+            continue
+        found.add(one)
+        todo += [(i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)]
+    return np.array([(xs[i], ys[j]) for i, j in sorted(found)])
+
+
+def low_half(thing) -> float:
+    if thing.lying:
+        return thing.half[0]
+    return thing.half[2] if thing.shape == rooms.BOX else thing.half[1]
+
+
+def run(trial: Trial) -> dict:
+    one = Wandering(trial)
+    for _ in range(round(trial.minutes * 60 / TICK)):
+        one.tick()
+    path = np.array(one.path)[::10, :2]
+    floor = reachable(one.home)
+    close = np.array([np.hypot(*(path - spot).T).min() < 0.2 for spot in floor])
+    return {
+        "home": trial.home,
+        "sensors": trial.sensors,
+        "minutes": trial.minutes,
+        "bumps": [
+            {k: getattr(b, k) for k in ("kind", "stuff", "part", "when", "speed", "side", "push")}
+            for b in one.bumps
+        ],
+        "falls": one.falls,
+        "rescues": one.rescues,
+        "stuck": one.stuck,
+        "walked": float(np.hypot(*np.diff(np.array(one.path)[::25, :2], axis=0).T).sum()),
+        "covered": float(close.sum() * 0.01),
+        "floor": float(len(floor) * 0.01),
+    }
+
+
+# --- Many homes at once
+
+
+def rate(results: list[dict], count, per: str = "minutes") -> tuple[float, float, float]:
+    """Events per 10 minutes (or per 100 m walked), with the range that holds in 95 % of
+    random picks of the same number of homes."""
+    events = np.array([count(one) for one in results], float)
+    amount = np.array([one[per] for one in results], float) / (10 if per == "minutes" else 100)
+    picks = np.random.default_rng(0).integers(0, len(results), (4000, len(results)))
+    many = events[picks].sum(axis=1) / amount[picks].sum(axis=1)
+    return events.sum() / amount.sum(), *np.percentile(many, [2.5, 97.5])
+
+
+def report(name: str, results: list[dict]):
+    def bumps(test=lambda bump: True):
+        return lambda one: sum(test(bump) for bump in one["bumps"])
+
+    def glass(bump):
+        return bump["kind"] == "glass door"
+
+    def show(label, value, unit=""):
+        print(f"  {label:34}{value[0]:7.2f}   ({value[1]:.2f} to {value[2]:.2f}) {unit}")
+
+    minutes = sum(one["minutes"] for one in results)
+    print(f"\n{name}: {len(results)} homes, {minutes:.0f} minutes")
+    show("bumps in 10 min, without glass", rate(results, bumps(lambda b: not glass(b))))
+    show("  of these harder than 20 N", rate(results, bumps(lambda b: not glass(b) and b["push"] > 20)))
+    show("bumps in 100 m, without glass", rate(results, bumps(lambda b: not glass(b)), "walked"))
+    show("bumps into the glass door in 10 min", rate(results, bumps(glass)))
+    show("falls in 10 min", rate(results, lambda one: len(one["falls"])))
+    show("times stuck in 10 min", rate(results, lambda one: one["stuck"]))
+    pushes = [bump["push"] for one in results for bump in one["bumps"]] or [0]
+    print(f"  how hard, middle and worst        {np.median(pushes):7.0f} N {max(pushes):.0f} N")
+    print(f"  average speed                     {sum(o['walked'] for o in results) / minutes / 60:7.2f} m/s")
+    print(f"  share of the floor it got to      {np.mean([o['covered'] / o['floor'] for o in results]):7.0%}")
+    kinds = Counter(bump["kind"] for one in results for bump in one["bumps"])
+    print("  what it bumped into:", ", ".join(f"{k} {n}" for k, n in kinds.most_common()))
+    print("  what it fell near:", dict(Counter(near for one in results for _, near in one["falls"])))
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--with", dest="sensors", nargs="+", choices=SETS, default=["depth", "depth+small"])
+    parser.add_argument("--homes", type=int, default=20)
+    parser.add_argument("--first", type=int, default=0, help="number of the first home")
+    parser.add_argument("--minutes", type=float, default=5, help="in each home")
+    parser.add_argument("--set", nargs="+", default=[], metavar="NAME=VALUE",
+                        help="settings of the wandering, or down, tape and feel")
+    parser.add_argument("--rate", type=int, help="pictures a second from the depth camera")
+    parser.add_argument("--jobs", type=int, default=8)
+    parser.add_argument("--save", help="file to write everything to, as JSON")
+    args = parser.parse_args()
+
+    wander, other = {}, {}
+    for one in args.set:
+        name, value = one.split("=")
+        (wander if name in Settings.__dataclass_fields__ else other)[name] = float(value)
+    options = {"depth camera": {"rate": args.rate}} if args.rate else {}
+    trial = Trial(0, "", args.minutes, settings=Settings(**wander), options=options, **other)
+    homes = range(args.first, args.first + args.homes)
+    trials = [replace(trial, home=home, sensors=name) for name in args.sensors for home in homes]
+    with ProcessPoolExecutor(args.jobs) as pool:
+        results = list(pool.map(run, trials))
+    for name in args.sensors:
+        report(name, [one for one in results if one["sensors"] == name])
+    if args.save:
+        Path(args.save).write_text(json.dumps(results), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,89 @@
+import numpy as np
+import pytest
+
+from judge_wander import Trial, Wandering, run
+from wander import Nearby, Sight, Wander, turn_between
+
+HERE = np.zeros(3)
+
+
+def flat_floor(wall: float | None = None, at: np.ndarray = HERE) -> Sight:
+    """What a perfect sensor sees over free floor, with or without a wall this far ahead."""
+    left, up = np.meshgrid(np.linspace(-0.8, 0.8, 80), np.linspace(-0.9, 0.0, 60))
+    ways = np.stack([np.ones(left.size), left.ravel(), up.ravel()], axis=1)
+    start = np.array([0.1, 0, 0.35])
+    with np.errstate(divide="ignore"):
+        reach = np.where(ways[:, 2] < 0, -start[2] / ways[:, 2], np.nan)
+    if wall:
+        reach = np.fmin(reach, wall - start[0])
+    length = np.linalg.norm(ways, axis=1)
+    return Sight(start, ways / length[:, None], reach * length, at)
+
+
+def drive(wander: Wander, sight=None, seconds=1.0, at=HERE) -> np.ndarray:
+    for i in range(round(seconds * 50)):
+        if sight and i % 3 == 0:
+            wander.see(sight)
+        walk = wander.step(at, False, 0.02)
+    return walk
+
+
+def test_the_map_stays_put_while_the_robot_walks():
+    nearby = Nearby()
+    nearby.move_to(0, 0)
+    for _ in range(3):
+        nearby.add(flat_floor(wall=1.0))
+    before = nearby.things(0, 0)
+    assert abs(before[:, 0].min() - 1.0) < 0.05
+    nearby.move_to(0.5, 0)
+    assert np.allclose(np.sort(nearby.things(0.5, 0)[:, 0]), np.sort(before[:, 0] - 0.5))
+    nearby.move_to(3.5, 0)  # now it is out of reach behind the robot
+    nearby.move_to(0, 0)
+    assert len(nearby.things(0, 0)) == 0 and not nearby.floor.any()
+
+
+def test_stands_still_while_it_sees_nothing():
+    wander = Wander()
+    for _ in range(500):
+        assert wander.step(HERE, False, 0.02)[0] == 0
+
+
+def test_walks_over_free_floor_and_turns_away_from_a_wall():
+    assert drive(Wander(), flat_floor())[0] > 0.2
+    wander = Wander()
+    walk = drive(wander, flat_floor(wall=0.4))
+    assert walk[0] < 0.05 and abs(walk[2]) > 0.3
+
+
+def test_steps_back_after_a_bump_and_stays_away():
+    wander = Wander()
+    drive(wander, flat_floor())
+    assert wander.step(HERE, True, 0.02)[0] < 0
+    walk = drive(wander, flat_floor(), seconds=3)
+    assert wander.doing != "backing off" and (walk[0] == 0 or abs(walk[2]) > 0.3)
+    assert abs(turn_between(0, wander.way)) > 0.5
+
+
+def test_a_single_wrong_point_is_not_believed():
+    nearby = Nearby()
+    nearby.move_to(0, 0)
+    nearby.add(Sight(np.array([0, 0, 0.3]), np.array([[1.0, 0, 0]]), np.array([0.8]), HERE))
+    assert len(nearby.things(0, 0)) == 0
+
+
+@pytest.mark.parametrize("home", [2, 5])
+def test_wanders_through_a_home_without_bumping_into_furniture(home):
+    result = run(Trial(home, "depth", minutes=1))
+    assert [b for b in result["bumps"] if b["kind"] != "glass door"] == []
+    assert not result["falls"] and result["walked"] > 5
+
+
+def test_blind_it_bumps_into_things_and_feels_it():
+    from wander import Settings
+
+    wandering = Wandering(Trial(5, "blind", settings=Settings(blind=True)))
+    felt = 0
+    for _ in range(60 * 50):
+        wandering.tick()
+        felt = max(felt, len(wandering.wander.felt))
+    assert wandering.bumps and felt
