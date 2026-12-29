@@ -1,6 +1,6 @@
 # How strong the printed parts must be
 
-Every number here comes from our simulation, a calculation or a named source. **Nothing has been tested on a real print yet.** The three tests at the end settle what a computer can't.
+Where [FRAME.md](../body/design/FRAME.md) says something else about loads or plastic, this page counts: it is newer. Every number here comes from our simulation, a calculation or a named source. **Nothing has been tested on a real print yet.** The three tests at the end settle what a computer can't.
 
 | File | What it holds |
 |---|---|
@@ -26,7 +26,7 @@ It prints a margin for each case, the weakest spot, how far the part bends and t
 ### First version, 29 December: what is still open
 | Open | Until then |
 |---|---|
-| Recorded with the old head and full servo force. Being redone with the new head (732 g) and 60% force for getting up | Add about 20% to the neck and head loads. Take the getting-up loads as they are: too high, so safe |
+| Recorded with the old head and full servo force. Being redone with the new head (732 g) and 60% force for getting up | The new head weighs about 1.5 times the old one: add 50% to the neck and head loads and 15% to the legs. Take the getting-up loads as they are: too high, so safe |
 | `trunk_top_front`, `trunk_top_back`, the ranking of today's parts, ribs, and how thick the head's push-off spot must be | Use the stress table below |
 
 ## Loads
