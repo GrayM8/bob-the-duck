@@ -15,7 +15,7 @@ HERE = Path(__file__).parent
 OUT = HERE / "_out"  # not in git
 sys.path.insert(0, str(HERE.parents[2] / "training"))
 import sim  # noqa: E402
-from shapes import Mover, robot_shapes, straight  # noqa: E402
+from sim_shapes import Mover, robot_shapes, straight  # noqa: E402
 
 SAND, LINES, HAZE = "#cfc6b8", "#a79c8c", "#d3cabd"
 FINISHES = {  # roughness, metal or not, shine
@@ -44,6 +44,7 @@ def start(samples: int, size: tuple[int, int]):
             for device in settings.devices:
                 device.use = device in cards
             scene.cycles.device = "GPU"
+            scene.cycles.denoising_use_gpu = True  # seven times faster a picture
             break
     else:
         print("No graphics card found, so this will be slow. Fewer --samples help.")

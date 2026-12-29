@@ -23,7 +23,7 @@ import numpy as np
 from scipy.spatial import ConvexHull
 
 import sim
-from shapes import BODIES, Mover, gap, placed, robot_shapes, solid, straight
+from sim_shapes import BODIES, Mover, gap, placed, robot_shapes, solid, straight
 
 SIDES = ("left", "right")
 LEG_TO_BODY = [(f"{side}_{part}", "trunk") for side in SIDES for part in ("thigh", "shin")]

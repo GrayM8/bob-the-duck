@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from shapes import BODIES, Mover, robot_shapes, straight
+from sim_shapes import BODIES, Mover, robot_shapes, straight
 from sim import build_model, our_robot
 
 MODEL = build_model(our_robot())

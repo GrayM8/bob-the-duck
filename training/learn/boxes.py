@@ -23,7 +23,7 @@ from scipy.optimize import least_squares
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))
-from shapes import robot_shapes  # noqa: E402
+from sim_shapes import robot_shapes  # noqa: E402
 
 PARTS = ("trunk", "head", "left_thigh", "left_shin")
 LOOK = np.random.default_rng(0).normal(size=(1500, 3))

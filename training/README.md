@@ -23,7 +23,7 @@ uv run clearance.py limits  # what each joint bumps into first, and at what angl
 - `sim.py`: the simulated robot
 - `drive.py`: the window you drive it in
 - `judge.py`: measures a trained policy. It can also try other servos, heavier shells or a slippery floor: `uv run judge.py --help`
-- `clearance.py`: gaps between moving parts, exact to the real shapes. `shapes.py` takes those shapes out of the simulator, for this and the tools in `hardware/body/`.
+- `clearance.py`: gaps between moving parts, exact to the real shapes. `sim_shapes.py` takes those shapes out of the simulator, for this and the tools in `hardware/body/`.
 - `learn/`: how the walk and the get-up are trained
 - `open_duck/`: files from the Open Duck Mini project, unchanged. See [IMPORTS.md](../IMPORTS.md).
 
