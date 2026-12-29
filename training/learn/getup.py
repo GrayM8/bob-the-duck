@@ -9,6 +9,7 @@ It builds on the walking task in walk.py and changes what is different here.
 import math
 import os
 import sys
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import mujoco
@@ -17,7 +18,7 @@ import torch
 import walk
 from mjlab.envs import mdp
 from mjlab.envs.mdp import dr
-from mjlab.envs.mdp.actions import JointPositionActionCfg
+from mjlab.envs.mdp.actions import JointPositionAction, JointPositionActionCfg
 from mjlab.managers.curriculum_manager import CurriculumTermCfg
 from mjlab.managers.event_manager import EventTermCfg
 from mjlab.managers.observation_manager import ObservationGroupCfg, ObservationTermCfg
@@ -30,18 +31,22 @@ from mjlab.tasks.velocity.rl import VelocityOnPolicyRunner
 from mjlab.utils.lab_api.math import quat_from_euler_xyz, quat_mul
 from mjlab.utils.noise import UniformNoiseCfg as Noise
 from mujoco import rollout
-from walk import MORE_IN_HEAD, STEPS_PER_ITERATION, ServoHeat, bare_robot, learner
+from walk import LATE, MORE_IN_HEAD, STEPS_PER_ITERATION, ServoHeat, bare_robot, learner
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from sim import (
     GETUP_SCALE,
     JOINTS,
+    KNEE_AND_ANKLE,
     LIMITS,
     SOLID,
     STAND,
     STAND_HEIGHT,
-    add_to_head,
-    our_robot,
+    TURN_AND_LEAN,
+    TURN_AND_SWING,
+    Bob,
+    keep_head,
+    next_robot,
     robot_spec,
 )
 
@@ -55,10 +60,11 @@ BOXES = {
         ([-34, 0, 84], [199, 120, 19], -0.7),
         ([0, 0, 104], [102, 76, 22], 0.0),
     ],
-    "head": [
-        ([11, 0, 209], [216, 129, 23], -7.5),
-        ([92, 0, 204], [31, 189, 33], 6.5),
-        ([52, 0, 204], [103, 152, 68], 0.0),
+    "head": [  # the next one, from hardware/body/design/new_head.py
+        ([6, 0, 216], [241, 106, 5], -8.1),
+        ([-95, 0, 197], [6, 133, 34], -3.7),
+        ([98, 0, 206], [29, 188, 40], 8.0),
+        ([51, 0, 207], [116, 151, 70], -1.2),
     ],
     "left_thigh": [
         ([-37, 92, -21], [34, 44, 138], 9.3),
@@ -108,6 +114,42 @@ def solid_robot(robot: dict) -> str:
         geom.priority = 1  # so its own grip counts, not the floor's
     spec.compile()
     return spec.to_xml()
+
+
+# --- What it may do
+
+
+def rein_in(targets: torch.Tensor, angles: torch.Tensor) -> torch.Tensor:
+    """keep_head() and rein_in() from sim.py, for all robots at once: rows of JOINTS, in rad."""
+    kept = targets.clone()
+    neck, nod, tilt = (JOINTS.index(j) for j in ("neck_pitch", "head_pitch", "head_roll"))
+    kept[:, nod] = keep_head(kept[:, neck], kept[:, nod], kept[:, tilt])
+    for side, sign in (("left", 1), ("right", -1)):
+        turn, lean, swing, knee, ankle = (
+            JOINTS.index(f"{side}_{joint}")
+            for joint in ("hip_yaw", "hip_roll", "hip_pitch", "knee", "ankle")
+        )
+        lean_out, back = -sign * kept[:, lean], -sign * kept[:, swing]
+        most = math.radians(TURN_AND_LEAN) - lean_out.clamp(min=0)
+        most = most.clamp(0, LIMITS["left_hip_yaw"][1])
+        out = (math.radians(TURN_AND_SWING) - back.clamp(min=0)).clamp(min=0).minimum(most)
+        kept[:, turn] = sign * (sign * kept[:, turn]).clamp(-most, out)
+        bent = kept[:, knee].maximum(angles[:, knee]).clamp(max=LIMITS[f"{side}_knee"][1])
+        kept[:, ankle] = kept[:, ankle].minimum(math.radians(KNEE_AND_ANKLE) - bent)
+    return kept
+
+
+class CarefulAction(JointPositionAction):
+    def process_actions(self, actions):
+        super().process_actions(actions)
+        angles = self._entity.data.joint_pos[:, self._target_ids]
+        self._processed_actions = rein_in(self._processed_actions, angles)
+
+
+@dataclass(kw_only=True)
+class CarefulActionCfg(JointPositionActionCfg):
+    def build(self, env):
+        return CarefulAction(self, env)
 
 
 # --- Where it starts
@@ -334,23 +376,27 @@ def task(robot: dict, play=False):
             func=mdp.builtin_sensor,
             params={"sensor_name": "robot/gyro"},
             noise=Noise(n_min=-0.15, n_max=0.15),
+            **LATE,
         ),
         "down": ObservationTermCfg(
-            func=mdp.projected_gravity, noise=Noise(n_min=-0.05, n_max=0.05)
+            func=mdp.projected_gravity, noise=Noise(n_min=-0.05, n_max=0.05), **LATE
         ),
         "angles": ObservationTermCfg(
             func=mdp.joint_pos_rel,
             params={"asset_cfg": servos, "biased": True},
             noise=Noise(n_min=-0.015, n_max=0.015),
+            **LATE,
         ),
         "speeds": ObservationTermCfg(
             func=mdp.joint_vel_rel,
             params={"asset_cfg": servos},
             noise=Noise(n_min=-0.6, n_max=0.6),
+            **LATE,
         ),
         "last_action": ObservationTermCfg(func=mdp.last_action),
     }
-    # The critic only exists during training, so it may see what the robot can't.
+    # The critic only exists during training, so it may see what the robot can't, at once.
+    prompt = {name: replace(term, delay_max_lag=0) for name, term in seen.items()}
     unseen = {
         "true_speed": ObservationTermCfg(func=mdp.base_lin_vel),
         "raised": ObservationTermCfg(func=lambda env: raised(env).unsqueeze(1)),
@@ -366,10 +412,10 @@ def task(robot: dict, play=False):
     }
     cfg.observations = {
         "actor": ObservationGroupCfg(terms=seen, enable_corruption=not play, history_length=4),
-        "critic": ObservationGroupCfg(terms={**seen, **unseen}, enable_corruption=False),
+        "critic": ObservationGroupCfg(terms={**prompt, **unseen}, enable_corruption=False),
     }
     cfg.actions = {
-        "joint_pos": JointPositionActionCfg(
+        "joint_pos": CarefulActionCfg(
             entity_name="robot",
             actuator_names=tuple(JOINTS),
             scale=GETUP_SCALE,
@@ -492,7 +538,8 @@ if __name__ == "__main__":
 
     os.environ["WANDB_MODE"] = "disabled"
     name = "getup"
-    robot = add_to_head(our_robot(), MORE_IN_HEAD[1])
+    robot = next_robot(MORE_IN_HEAD[1])
+    robot["servo"]["force_limit"] *= Bob.GETUP_FORCE
     settings = learner(name)
     settings.max_iterations = 2000
     settings.algorithm.entropy_coef = 0.01  # keeps it trying things a little longer

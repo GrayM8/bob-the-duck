@@ -46,7 +46,7 @@ def test_uses_its_battery_and_warms_up(robot):
 
 def test_gets_up_unless_stopped(robot):
     robot.duck.shove(sideways=2.0)
-    run(robot, 1)
+    run(robot, 0.6)  # it starts to get up after a second
     assert robot.read().doing == "fallen" and robot.read().tilt > 1
     robot.stop()
     run(robot, 6)
