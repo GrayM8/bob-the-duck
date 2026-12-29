@@ -7,7 +7,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `core.py` | What a part, a place, a wire and a step are |
 | `parts/` | One function per bought part, in its own frame, with its plugs and screw holes |
 | `robot.py` | Which part goes where, the wires, and the steps to build it |
-| `wiring.py` | The power wiring: what joins what and why, where its loose parts could sit, and how long to cut each wire (`uv run wiring.py`). Not in `robot.py` yet |
+| `wiring.py` | The power wiring: what joins what and why, where its loose parts could sit, and how long to cut each wire (`uv run wiring.py`). `robot.py` adds it to the robot |
 | `screws.py` | Every screw in the frame, and how deep it sits |
 | `simulation.py` | The weights, sizes and places the simulation needs, and where `training/our_robot.toml` differs |
 | `joints.py` | The joints: where they turn and how far, from `training/sim.py` |
@@ -23,6 +23,8 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `pull_out.py` | Slides every part out the way `robot.py` says it comes off, and tells what stops it |
 
 `uv run export.py` writes everything into `_out/`. The first run takes about a minute, later ones a few seconds.
+
+`uv run export.py --head new` puts the parts we picked for the new head in place of today's. Its bigger shell isn't drawn yet, so they stick out of the old one. `check.py` takes `--head new` too.
 
 `uv run export.py --step` also writes `robot.step`, with every part named and colored, for FreeCAD, Fusion and others.
 
