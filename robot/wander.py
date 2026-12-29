@@ -187,6 +187,7 @@ class Wander:
     AS_FAR = 1.5  # it doesn't plan further than this
     BLOCK = 0.3  # size of the squares it counts its own visits in
     BACK_OFF = 1.3  # s
+    ROOM_TO_TURN = 0.22  # its back and feet reach 0.16 while it turns
     REMEMBER = 300.0  # s that it stays away from where it bumped into something
 
     def __init__(self, settings: Settings = Settings(), seed: int = 0):
@@ -282,7 +283,20 @@ class Wander:
                 self.spin = 1 if off > 0 else -1
             # Slow down towards the end of the turn, not to swing past it.
             fast = want.turning if abs(off) > 0.5 else 0.5 * want.turning
-            self.walk = np.array([0.0, 0.0, self.spin * fast])
+            self.walk = np.array([*self.ease_away(x, y, facing), self.spin * fast])
+
+    def ease_away(self, x, y, facing) -> np.ndarray:
+        """A slow step ahead, back or sideways, away from what is so close that it would
+        touch it while turning."""
+        things, _ = self.map.things(x, y)
+        far = np.hypot(things[:, 0], things[:, 1])
+        close = (far < self.ROOM_TO_TURN) & (far > 0.05)
+        if not close.any():
+            return np.zeros(2)
+        away = -(things[close] / far[close, None] * (self.ROOM_TO_TURN - far[close, None])).sum(axis=0)
+        c, s = math.cos(facing), math.sin(facing)
+        step = np.array([c * away[0] + s * away[1], -s * away[0] + c * away[1]])
+        return 0.08 * step / max(np.linalg.norm(step), 0.03)
 
     def somebody_moves(self, x, y, facing) -> bool:
         """Something just moved right in front of it. Let it pass, but not forever."""
