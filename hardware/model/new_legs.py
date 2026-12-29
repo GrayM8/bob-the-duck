@@ -18,6 +18,7 @@ from screws import HORN, facing, tidy
 
 X, KNEE, ANKLE = -35.06, -78.72, -157.37  # x of the knee's and the ankle's axis, and their heights
 WASHER = 0.5  # thick
+FOOT = 0.0  # SHIFT in hardware/body/frame/feet.py: how far foot and sole are moved forward under the ankle
 
 # The left knee and ankle servos, in the form of robot.py's SERVOS: the right ones turned half round about z.
 SERVOS = {
@@ -36,15 +37,15 @@ JOINTS = [
     ("shin_spacer_out", 10, "shin_plate", "shin_spacer", OUT, 109.35, 4.4, 10, [(X + a, KNEE - 20.33) for a in (8, -8)]),
     ("inner_arm", 12, "foot_inner_arm", "foot_plate", IN, 75.2, 5.85, 9, [(X - 17.5, -183.4), (X + 17.5, -183.4), (X, -178.6)]),
     ("outer_arm", 10, "foot_outer_arm", "foot_plate", OUT, 107.4, 4.65, 9, [(X - 17.5, -183.4), (X + 17.5, -183.4), (X, -178.6)]),
-    ("foot_cover", 12, "foot_plate", "foot_shell", DOWN, -180.1, 5.6, 4, [(2.5, -76.5), (2.5, -104.5), (-66.5, -90.0)]),
-    ("sole", 8, "sole", "foot_plate", DOWN, -188.2, 3.0, 2, [(-45.26, -90.25), (-5.26, -90.25)]),
+    ("foot_cover", 12, "foot_plate", "foot_shell", DOWN, -180.1, 5.6, 4, [(FOOT + 2.5, -76.5), (FOOT + 2.5, -104.5), (FOOT - 66.5, -90.0)]),
+    ("sole", 8, "sole", "foot_plate", DOWN, -188.2, 3.0, 2, [(FOOT - 45.26, -90.25), (FOOT - 5.26, -90.25)]),
 ]  # fmt: skip
 
 STOCK = {
     "thigh_outer_plate": ("left_knee_to_ankle_right_sheet", (-19, -181.2, 143.58), "Outer thigh plate", "Joins the hip to the knee servo on the outside.", 6.7),
     "thigh_inner_plate": ("left_knee_to_ankle_left_sheet", (-19, -181.2, 143.58), "Inner thigh plate", "Joins the hip to the knee servo on the inside.", 7.1),
     "thigh_spacer": ("leg_spacer", (-19, -181.3, 143.58), "Thigh spacer", "Keeps the two thigh plates apart.", 5.3),
-    "sole": ("foot_bottom_tpu", (-18.5, -180.1, 65.43), "Sole", "Soft grip against the floor.", 14.2),
+    "sole": ("foot_bottom_tpu", (FOOT - 18.5, -180.1, 65.43), "Sole", "Soft grip against the floor.", 14.2),
 }  # fmt: skip
 
 

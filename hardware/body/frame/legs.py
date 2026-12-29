@@ -82,10 +82,19 @@ def outer():
     for w in (STRAP,):
         shape -= both(lambda s: box(*sorted((s * (h + 0.3), s * (h + 2.2))), -9, 9, w - 1.7, w + 1.7))
     shape -= screw_holes(HORN, GRIP, WASHER) + screw_holes(TIES, 4.4) + case_screws(step, 32.75)
+    for u, w in HORN:  # three of the washers' seats are open to the edge, or a sliver would be left there
+        if w >= 0:
+            shape -= plate([(p, q, 0) for p, q in mouth(u, w)], GRIP, THICK + 1)
     shape -= rod(0, 0, 8.2, -1, 3)  # the end of the servo's rear shaft and its screw
     for u, w in GUARD:
         shape -= rod(u, w, rules.PILOT_TAPPING["M2"], THICK - 5, THICK + 1)
     return shape
+
+
+def mouth(u, w):
+    """Corners of the way from a washer's seat straight out over the edge."""
+    half, far = WASHER / 2, 14
+    return [(-half, w), (half, w), (half, far), (-half, far)] if u == 0 else [(u, -half), (2 * u, -half), (2 * u, half), (u, half)]
 
 
 GUARD = [(10.9, -52.0), (-10.9, -52.0)]  # the shin cover's two screws: more of the servo's own 2 x 6

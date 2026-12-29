@@ -2,6 +2,7 @@
 
     uv run leg_room.py               today's body
     uv run leg_room.py --shell new   its next version
+    uv run leg_room.py --legs new    our own lower legs
     uv run leg_room.py --free        every angle each joint can reach alone, also those the rules in training/sim.py forbid
 
 check.py only spreads 250 poses over joints like these, and names only the worst pair of each two moving bodies. This tries
@@ -18,7 +19,7 @@ import numpy as np
 import check
 import joints
 import shapes
-from robot import SHELLS, robot
+from robot import LEGS, SHELLS, robot
 
 sys.path.append(str(joints.TRAINING))
 ENOUGH = 3.0  # mm between leg and body, as in design.py
@@ -40,8 +41,8 @@ def lump(solids: list[check.Solid]) -> fcl.BVHModel:
     return tree
 
 
-def load(shell: str):
-    for item in robot(shell=shell).items:
+def load(shell: str, legs: str = "today"):
+    for item in robot(shell=shell, legs=legs).items:
         name = item.on.removeprefix("left_")
         if name in ("trunk", *PARTS) and item.part.kind != "wire":
             SOLIDS.setdefault(name, []).append(check.Solid(item.id, shapes.build(item.part).bodies, item))
@@ -84,12 +85,12 @@ def look(task) -> tuple[int, list]:
     return count, found
 
 
-def sweep(shell: str, free: bool, workers: int = 5) -> tuple[int, list]:
+def sweep(shell: str, free: bool, workers: int = 5, legs: str = "today") -> tuple[int, list]:
     leans, swings = np.linspace(-20.05, 20.05, 11), np.append(np.linspace(-70, 12, 22), 0)
     tasks = [(lean, swing, free) for lean in leans for swing in swings]
-    for item in robot(shell=shell).items:
+    for item in robot(shell=shell, legs=legs).items:
         shapes.build(item.part)  # draw what is new once, before the others all try to
-    with ProcessPoolExecutor(workers, initializer=load, initargs=(shell,)) as pool:
+    with ProcessPoolExecutor(workers, initializer=load, initargs=(shell, legs)) as pool:
         results = list(pool.map(look, tasks))
     return sum(n for n, _ in results), [row for _, rows in results for row in rows]
 
@@ -97,10 +98,11 @@ def sweep(shell: str, free: bool, workers: int = 5) -> tuple[int, list]:
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--shell", choices=SHELLS, default="today")
+    parser.add_argument("--legs", choices=LEGS, default="today")
     parser.add_argument("--free", action="store_true", help="without the rules")
     parser.add_argument("--jobs", type=int, default=5)
     args = parser.parse_args()
-    count, found = sweep(args.shell, args.free, args.jobs)
+    count, found = sweep(args.shell, args.free, args.jobs, args.legs)
     pairs: dict[tuple, list] = {}
     for gap, a, b, pose in found:
         pairs.setdefault((a, b), []).append((gap, pose))

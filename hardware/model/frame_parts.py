@@ -127,11 +127,11 @@ FOOT_SCREWS = (-17.5, -183.4), (17.5, -183.4), (0, -178.6)   # x from the ankle,
 def foot_arm(name, face, out, edge, end):
     """The arms of our feet, printed solid: four screws on an ankle horn and three into the foot plate, whose side they lie on."""
     x, z = -35.06, -157.37
-    return FramePart(name, {"right_ankle": on_horn(x, face, z, out), "foot": [*(m3((x + a, edge, b), out) for a, b in FOOT_SCREWS), Contact((x, edge, -181.3), neg(out), (24, 1, 6), maybe=True)]},
+    return FramePart(name, {"right_ankle": on_horn(x, face, z, out), "foot": [*(m3((x + a, edge, b), out) for a, b in FOOT_SCREWS), Contact((x, edge, -181.3), out, (24, 1, 6))]},
                      {"right_ankle": On("right_ankle", "child", end), "foot": REST}, Print(up=neg(out), infill=1))
 def foot_side(edge, out):
     """One side of the foot plate, where an arm is screwed on."""
-    return [*(insert((-35.06 + a, edge, b), out) for a, b in FOOT_SCREWS), Contact((-35.06, edge, -181.3), out, (24, 1, 6), maybe=True)]
+    return [*(insert((-35.06 + a, edge, b), out) for a, b in FOOT_SCREWS), Contact((-35.06, edge, -181.3), out, (24, 1, 6))]
 NEW = {
     "trunk_bottom": FramePart("trunk_bottom",
         {**{f"{s}_hip_yaw": [Seat((-19, y, -14.9), neg(Z), 16.07, 5.5)] for s, y in (("left", 35), ("right", -35))}, "trunk_top_front": J1(43, neg(Z), m3)},
@@ -149,7 +149,7 @@ NEW = {
     "right_shin_plate": shin(-109.35, neg(Y), -107.3, -124.62, "second"), "right_shin_inner_plate": shin(-72.15, Y, -75.3, -128.37, "drive"),
     # and of the feet, from hardware/body/frame/feet.py
     "right_foot_outer_arm": foot_arm("right_foot_outer_arm", -109.35, neg(Y), -107.4, "second"), "right_foot_inner_arm": foot_arm("right_foot_inner_arm", -72.15, Y, -75.2, "drive"),
-    "right_foot_plate": FramePart("right_foot_plate", {"right_ankle": foot_side(-75.2, neg(Y)), "right_ankle_idler": foot_side(-107.4, Y), "sole": [Contact((-22.5, -90.25, -188.2), neg(Z), (50, 19, 1))]},
+    "right_foot_plate": FramePart("right_foot_plate", {"right_ankle": foot_side(-75.2, neg(Y)), "right_ankle_idler": foot_side(-107.4, Y), "sole": [Contact((-22.5, -90.25, -188.2), Z, (50, 19, 1)), *(insert((x, -90.25, -188.2), Z) for x in (-45.26, -5.26))]},
         {"right_ankle": On("right_ankle", "child", "drive"), "right_ankle_idler": On("right_ankle", "child", "second"), "sole": REST}, Print(up=Z, infill=1), temp=50),
     "bearing_mount": FramePart("bearing_mount", {"head_roll": [Seat((-47.9, .1, 193.9), X, 16.07, 7.1)], "head": [m3((-45.3, y, 212), neg(Z)) for y in (-23.4, 23.6)]},
         {"head_roll": On("head_roll", "child", "second"), "head": REST}, Print(up=X), temp=40),
