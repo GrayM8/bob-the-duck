@@ -177,7 +177,7 @@ WHY = {
     "SOCKET": Why("ISO 4762.", (FASTEN + "din_en_iso_4762",)),
     "BUTTON": Why("ISO 7380-1.", (FASTEN + "din_en_iso_7380-1",)),
     "FLAT": Why("ISO 10642.", (FASTEN + "din_en_iso_10642",)),
-    "NUT": Why("ISO 4032, from shop tables.", ("https://www.wermac.org",)),
+    "NUT": Why("ISO 4032, largest sizes.", (FASTEN + "din_en_iso_4032",)),
     "CLEARANCE": Why("ISO 273, medium. M2 and M2.5 get 0.1 more, because small holes lose as much as big ones: all still pass their screw when printed 0.35 small.", ("https://law.resource.org/pub/in/bis/S01/is.1821.1987.pdf",), True),
     "PILOT": Why("Between the PLA and PETG figures of one guide that gives no test method. Nobody publishes ASA. M3 agrees with a pull-out test at 2.7.", (FORUM,), True),
     "PILOT_SIDEWAYS": Why("As PILOT.", (FORUM,), True),
