@@ -1,0 +1,630 @@
+# /// script
+# requires-python = ">=3.12,<3.14"
+# dependencies = [
+#     "build123d==0.15.0", "manifold3d>=3.3,<4", "mujoco==4.2.0", "numpy==2.6.0", "onnxruntime==1.32.0",
+#     "pillow==13.0.0", "python-fcl==0.7.0.11", "pyvista==0.49.3", "scipy==1.18.1", "trimesh==5.2.6",
+# ]
+# ///
+"""The new head with the calm face, for the better electronics. All in mm, in robot coordinates.
+
+    uv run new_head.py                draw it into _out/new_head.pkl
+    uv run new_head.py --no-bumper    without the small bumper sensor and its hole
+    uv run check_new_head.py          then check it
+    uv run ../pictures/new_head.py    and take its picture
+
+design.py still has today's head: this one replaces it once it is approved.
+
+How it holds together: the deck is screwed to the holder of the tilt servo and carries the roof, the
+microphones and both big boards. The back is screwed to the bearing holder. The floor hangs from both by
+the side screws. The face is a flat plate on the carrier, which holds the eyes, the cameras and the lamp
+and stands on the floor. When the robot pushes itself up on its brow, the push goes from the hood through
+the deck into the frame, and never through the face.
+"""
+
+import math
+import pickle
+import sys
+import time
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).parent
+OUT = HERE / "_out"
+sys.path.insert(0, str(HERE.parents[1] / "model"))
+import design_rules as rules  # noqa: E402
+import shapes  # noqa: E402
+from core import Body, Item, Part, Shape, turn_for, turned  # noqa: E402
+from parts.printed import _design  # noqa: E402
+from robot import robot  # noqa: E402
+
+from build123d import Box, Cone, Cylinder, Plane, Polygon, Pos, Rectangle, RegularPolygon, chamfer, extrude, loft  # noqa: E402
+from scipy.optimize import linprog  # noqa: E402
+from scipy.spatial import HalfspaceIntersection  # noqa: E402
+
+D = _design()  # design.py's own functions, without its robot
+Hull, Region, T15 = D["Hull"], D["Region"], D["T15"]
+box, prism, disc, ring, slab, fuse, cut45, slots, loop, rod, mirror_y = (D[n] for n in "box prism disc ring slab fuse cut45 slots loop rod mirror_y".split())
+WHITE, BLACK, STEEL, FOAM = D["WHITE"], D["BLACK"], "#8e9195", "#101113"
+X, Y, Z = np.eye(3)
+SIDES = (("left", 1), ("right", -1))
+WITH_BUMPER = "--no-bumper" not in sys.argv
+
+# ---------------------------------------------------------------- the head's outside
+UP, FRONT, REAR = 4, 5, 10  # grown against today's head: roof, brow and chin, back
+ROOF, SPLIT, STEP = 6, 183, 2.2  # x where the roof breaks, height of the floor's edge, how far back and floor sit in
+TOP, NOSE, TAIL = 240 + UP, 118 + FRONT, -106 - REAR
+LEAN = 56 * T15 / (56 + UP)  # how fast the front leans forward toward the brow
+SLOPE = 29.5 / (NOSE + 72 + REAR)  # how fast the sides come together toward the back
+
+HELM = Hull(
+    side=[(NOSE, 226 + UP), (NOSE - 12, TOP - 1), (ROOF, TOP), (TAIL + 12, TOP - (ROOF - TAIL - 12) * T15), (TAIL, 200 + UP * 0.6), (TAIL, 196.4),
+          (TAIL + 20, 170 + 24 * T15), (-62 - REAR, 170), (NOSE - 56 * T15, 170)],
+    top=[(NOSE, -80), (NOSE - 18, -98), (-90 - REAR, -68.5), (TAIL, -52), (TAIL, 52), (-90 - REAR, 68.5), (NOSE - 18, 98), (NOSE, 80)],
+    front=[(98, 214 + UP), (72, TOP), (-72, TOP), (-98, 214 + UP), (-98, 190), (-78, 170), (78, 170), (98, 190)],
+    bevel=2.4, mid=(0, 0, 205), extra=[((-0.15, s, -1), (-62 - REAR, s * 62, 170)) for s in (1, -1)],
+)  # fmt: skip
+OPENING = [(-89, 150), (89, 150), (89, 211.5 + UP), (68.5, 232 + UP), (-68.5, 232 + UP), (-89, 211.5 + UP)]
+
+
+def half_width(x):
+    return 98 - (NOSE - 18 - x) * SLOPE
+
+
+def roof(x):
+    """Height of the outside, on the middle line."""
+    return TOP - (x - ROOF) / (NOSE - 12 - ROOF) if x > ROOF else TOP - (ROOF - x) * T15
+
+
+def side_out(s):
+    """Straight out of the head's side."""
+    return np.array([-SLOPE, s, 0]) / math.hypot(SLOPE, 1)
+
+
+def floor_line(z):
+    """How far forward the floor is at this height when the robot lies on its brow and chin. No rim may reach it."""
+    return NOSE - (226 + UP - z) * LEAN
+
+
+# ---------------------------------------------------------------- where the bought parts sit
+EYE = (102.2, 58, 208.5)  # middle of the left eye's glass
+DEPTH = (88.5, 0, 220.5)  # front of the depth camera's metal base
+CAMERA = (101.0, 0, 198.0)  # front of the camera's board, on the lens axis
+LAMP = (94.2, -25, 198.0)  # front of the headlamp's star; its reflector ends 12 further
+BUMPER = (99.5, 25, 198.0)  # front of the bumper sensor's board; the sensor itself ends 1.8 further
+RING = (43.8, 0, 238.2)  # middle of the microphone ring, on the side its parts are on
+CARRIER, SKIN = 103.0, 103.2  # flat front of the carrier, back of the face
+LENS_FRONT = DEPTH[0] + 7.2
+LENSES = (-25, 25)  # the depth camera's, across
+SEES = 75, 50  # degrees, depth camera
+SPIN = math.radians(50)  # the eyes' USB sockets point at the middle of the corner caps
+ANTENNA = (-74.5, 194.6)  # the axis the antennas turn about: x, z
+OLD_SHELL = ("head_", "lens_", "sensor_window", "left_antenna", "right_antenna")
+
+
+def eye_axes(s):
+    """Where an eye's own x and y axes point: its USB socket goes up and out."""
+    down = np.array([0, -s * math.sin(SPIN), -math.cos(SPIN)])
+    return np.cross(down, X), down
+
+
+def heat_plate():
+    """2 mm aluminum behind the depth camera, with a bent tab the headlamp's star is screwed to."""
+    x, y, z = DEPTH[0] - 5, LAMP[1], DEPTH[2]
+    back = LAMP[0] - 1.5  # of the star
+    plate = box(x, x + 2, -47.5, 47.5, z - 16, z + 16) + box(x, x + 2, y - 9, y + 9, z - 18.6, z - 16)
+    plate = plate + box(x, back, y - 9, y + 9, z - 18.6, z - 16.6) + box(back - 2, back, y - 9, y + 9, LAMP[2] - 14, z - 16.6)
+    for s in (1, -1):
+        plate = plate - [disc("front", (s * 43.5, z + 12 * k), 1.7, 60, 88) for k in (1, -1)] - disc("front", (y + s * 5.77, LAMP[2] - 10), 1.7, 88, 100)
+    return plate
+
+
+def layout():
+    """Every bought part of the head, from the robot's new layout, with the places the face asks for."""
+    moved = {"depth_camera": DEPTH, "camera": CAMERA, "headlamp": LAMP, "bumper_sensor": BUMPER, "microphone_ring": RING, "heat_plate": (0, 0, 0)}
+    found = []
+    for item in robot("new").items:
+        if item.on not in ("head", "left_antenna", "right_antenna") or item.part.kind != "bought" or item.id.startswith(("head_", "computer_")):
+            continue
+        if item.id == "bumper_sensor" and not WITH_BUMPER:
+            continue
+        item = replace(item, at=moved.get(item.id, item.at))
+        if item.id == "heat_plate":
+            item = replace(item, turn=(0, 0, 0), part=Part("heat_plate_bent", "Heat plate", "bought", "frame", item.part.purpose, lambda: [Body("plate", heat_plate(), "#aab0b5", "metal")], Shape("estimated"), 19))
+        elif item.id == "bumper_sensor":
+            item = replace(item, turn=turn_for(Z, -Y))
+        elif item.id.endswith("_eye"):
+            s = 1 if item.id == "left_eye" else -1
+            item = replace(item, at=(EYE[0], s * EYE[1], EYE[2]), turn=turn_for(*eye_axes(s)))
+        found.append(item)
+    return found
+
+
+# ---------------------------------------------------------------- panels that stay on one flat face
+class Face:
+    """One flat face of the head, to draw panels on. Outlines are (along, across) in mm: `along` is the robot's
+    forward direction laid onto the face. No panel drawn here can fold over an edge."""
+
+    def __init__(self, out, *cuts, hull=HELM):
+        """out: which way the face looks. cuts: (direction, distance) of planes where the part itself ends."""
+        self.out, far = max(hull.pl, key=lambda plane: plane[0] @ (np.array(out, float) / np.linalg.norm(out)))
+        self.start = self.out * far
+        self.along = X - self.out * self.out[0]
+        self.along /= np.linalg.norm(self.along)
+        self.across = np.cross(self.out, self.along)
+        rows = []
+        for way, k in [plane for plane in hull.pl if plane[0] @ self.out < 1 - 1e-9] + [(np.array(w, float), k) for w, k in cuts]:
+            a, b = way @ self.along, way @ self.across
+            if math.hypot(a, b) > 1e-6:
+                rows.append(np.array([a, b, way @ self.start - k]) / math.hypot(a, b))
+        self.edges = np.array(rows)  # one row per edge: its direction, and minus its distance
+
+    def outline(self, margin=0.0, corner=0.0):
+        """The face's own shape, `margin` smaller all round, with small cut corners."""
+        edges = self.edges + [0, 0, margin]
+        middle = linprog([0, 0, -1], A_ub=np.c_[edges[:, :2], np.ones(len(edges))], b_ub=-edges[:, 2], bounds=[(None, None)] * 2 + [(0, None)]).x[:2]
+        points = HalfspaceIntersection(edges, middle).intersections
+        points = points[np.argsort(np.arctan2(*(points - points.mean(0)).T[::-1]))]
+        points = points[np.linalg.norm(points - np.roll(points, 1, 0), axis=1) > 1e-6]
+        if not corner:
+            return points
+        found = []
+        for before, point, after in zip(np.roll(points, 1, 0), points, np.roll(points, -1, 0), strict=True):
+            one, two = (before - point) / np.linalg.norm(before - point), (after - point) / np.linalg.norm(after - point)
+            found += [point] if one @ two < -0.75 else [point + one * corner, point + two * corner]
+        return np.array(found)
+
+    def point(self, along, across, out=0.0):
+        return self.start + self.along * along + self.across * across + self.out * out
+
+    def middle(self, outline, along):
+        """The spot at this distance along that is equally far from the outline's two long sides."""
+        after = np.roll(outline, -1, 0)
+        way = (after - outline) / np.linalg.norm(after - outline, axis=1)[:, None]
+        spots = np.array([(along, v) for v in np.linspace(outline[:, 1].min(), outline[:, 1].max(), 2001)])
+        room = ((spots[:, None, 1] - outline[:, 1]) * way[:, 0] - (spots[:, None, 0] - outline[:, 0]) * way[:, 1]).min(1)  # below 0 outside
+        return spots[room.argmax()]
+
+    def plate(self, outline, low, high, edge=0.0):
+        """A flat plate on this outline, from low to high mm out of the face. edge: a small chamfer round its front."""
+        flat = Plane(origin=tuple(self.start + self.out * low), x_dir=tuple(self.along), z_dir=tuple(self.out))
+        solid = extrude(flat * Polygon(*map(tuple, outline), align=None), high - low)
+        if edge:
+            front = max(solid.faces(), key=lambda face: np.array(tuple(face.center())) @ self.out)
+            solid = chamfer(front.outer_wire().edges(), edge)
+        return solid
+
+    def line(self, margin, corner, wide=1.2, deep=0.9):
+        """A fine groove round a panel, as a cutter."""
+        return self.plate(self.outline(margin - wide / 2, corner), -deep, 5) - self.plate(self.outline(margin + wide / 2, corner - wide * 0.41), -9, 9)
+
+
+# ---------------------------------------------------------------- small helpers
+def at(place, out, turn=(0, 0, 1)):
+    """A flat place on the robot to put a cutter or a screw: `out` points out of the part."""
+    out = np.array(out, float)
+    turn = np.cross(turn, out) if abs(np.dot(turn, out)) < 0.9 * np.linalg.norm(out) else np.cross((0, 1, 0), out)
+    return Plane(origin=tuple(map(float, place)), x_dir=tuple(turn), z_dir=tuple(out))
+
+
+def round_(yz, r, x0=90.0, x1=130.0):
+    return disc("front", yz, r, x0, x1)
+
+
+def eye_holes(r, x0=90.0, x1=130.0):
+    return [round_((s * EYE[1], EYE[2]), r, x0, x1) for s in (1, -1)]
+
+
+def funnel(place, half, angles, x0, x1, room=0.5):
+    """What a lens needs in front of it, from x0 to x1: a widening rectangular hole. half: of the lens itself, across and up."""
+    x, y, z = place
+    a, b = (math.tan(math.radians(v / 2)) for v in angles)
+    faces = [Plane((q, y, z), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * Rectangle(2 * (half[0] + room + (q - x) * a), 2 * (half[1] + room + (q - x) * b)) for q in (x0, x1)]
+    return loft(faces)
+
+
+def stepped(shape, front, c, steps=6):
+    """The last c mm of a raised panel, stepping in like a chamfer. shape(x0, x1, grown by)."""
+    return fuse(*[shape(front - c + k * c / steps - 0.01, front - c + (k + 1) * c / steps, -(k + 0.5) * c / steps) for k in range(steps)])
+
+
+class Parts(dict):
+    """Name -> (solid, color, finish, moving body)."""
+
+    def put(self, name, shape, color, finish="plastic", body="head"):
+        solids = sorted(shape.solids(), key=lambda s: -s.volume)
+        if len(solids) > 1:
+            print(f"   {name}: {len(solids)} pieces, dropping {[round(s.volume, 1) for s in solids[1:6]]} mm3")
+        assert solids[0].is_valid, name
+        self[name] = solids[0], color, finish, body
+
+    def screw(self, name, place, out, long, sunk=1.0, size="M3", head="button", body="head"):
+        """A screw whose head sits `sunk` below the point `place` on the surface: its underside, or for a flat head its top."""
+        out = np.array(out, float) / np.linalg.norm(out)
+        d = rules.THREAD[size]
+        table = {"button": rules.BUTTON, "socket": rules.SOCKET, "flat": rules.FLAT}[head][size]
+        key = extrude(RegularPolygon(table.key / 2, 6, major_radius=False), 3)
+        if head == "flat":
+            shape = fuse(Pos(0, 0, -table.h / 2) * Cone(d / 2, table.d / 2 * 0.86, table.h), Pos(0, 0, -long / 2) * Cylinder(d / 2, long)) - Pos(0, 0, -0.8) * key
+        else:
+            top = Cone(table.d / 2, table.d / 2 * 0.62, table.h) if head == "button" else Cylinder(table.d / 2, table.h)
+            shape = fuse(Pos(0, 0, table.h / 2) * top, Pos(0, 0, -long / 2) * Cylinder(d / 2, long)) - Pos(0, 0, table.h * 0.4) * key
+        self.put(f"screw_{name}", at(np.array(place) - out * sunk, out) * shape, STEEL, "metal", body)
+
+
+# ---------------------------------------------------------------- hood, back and floor
+EARS = [(x, s * 27.4) for x in (46, 76) for s in (1, -1)]  # the four holes of the tilt servo's holder
+EAR_TOP = 223.0
+ROOF_SCREWS = [(x, s * 38) for x in (27, 78) for s in (1, -1)]  # hood to deck
+BEARING_SCREWS = [(-45.3, s * 23.5) for s in (1, -1)]  # back to bearing holder
+BEARING_TOP = 214.6
+SIDE_SCREWS = [(93, 195), (22, 195)]  # hood to floor: x, z
+BACK_SCREW = (-21, 195)  # back to floor
+MIC_SPOTS = [(RING[0] + a, b) for a in (22, -22) for b in (22, -22)]
+CAP_SCREW = 81.5  # x of the corner cap's front screw: just behind the opening for the USB plug
+FEET = [(97, s * 73) for s in (1, -1)]  # the carrier stands on these
+NECK_OPENING = (51, 59)  # the hole in the floor, front to back and side to side, each way from the middle
+
+
+def hood(parts):
+    """White. 2.6 mm walls, a solid brow, and a frame round the face that reaches back to it. Prints on its roof."""
+    far = box(ROOF, 300, -300, 300, SPLIT, 400)
+    opening = Region("front", OPENING, 80, 145)
+    frame = box(SKIN + 2.0, 145, -200, 200, 100, 300)
+    shape = fuse(HELM.layer(-2.6, 0) - opening(0), (opening(2.4) - opening(0)) & HELM(-2.5) & frame, HELM(-2) & frame & box(0, 145, -72, 72, 232 + UP, 300)) & far
+    # roof: one panel, seven small holes over each microphone and a screw in each corner
+    shape = shape - loop(HELM, Region("top", cut45(15, 90, -47, 47, 13), 200, 300))
+    for x, y in MIC_SPOTS:
+        spots = [(0, 0)] + [(3.2 * math.cos(k * math.pi / 3), 3.2 * math.sin(k * math.pi / 3)) for k in range(6)]
+        shape = shape - [disc("top", (x + i, y + j), 0.9, 230, 260) for i, j in spots]
+    for k, (x, y) in enumerate(ROOF_SCREWS):
+        shape = shape - at((x, y, roof(x)), Z) * rules.screw_hole("M3", 6, "button", 1.0)
+        parts.screw(f"roof_{k}", (x, y, roof(x)), Z, 8)
+    for side, s in SIDES:
+        lo, hi = sorted((s * 40, s * 125))
+        shape = shape - side_panel(s)
+        shape = shape - [Region("side", q, lo, hi)(0) for q in slots(6, 38, 194.5, 212, 3.4, 6.8)]  # straight in front of the computer's fan
+        for k, (x, z) in enumerate(SIDE_SCREWS):
+            place = np.array([x, s * half_width(x), z])
+            shape = shape - at(place, side_out(s)) * rules.screw_hole("M3", 8, "button", 1.0)
+            parts.screw(f"side_{side}_{k}", place, side_out(s), 8)
+        shape = cap(parts, shape, side, s)
+    parts.put("head_hood", shape, WHITE)
+
+
+def side_panel(s):
+    """A shallow panel round the vents. Its top runs along with the edge above it."""
+    around = 5.5
+    wall = Face(side_out(s), (-X, around - 32), (X, 84 + around), (-Z, around - 190))
+    return wall.plate(wall.outline(around, 5), -0.9, 5)
+
+
+CORNER_MARGIN, CORNER_CUT = 4.5, 2.4  # mm: from the edges of the sloped face to the cap, and the cap's own cut corners
+
+
+def corner(s):
+    """The head's sloped upper corner, which narrows toward the back, and the outline of the black cap on it."""
+    face = Face((0, s, 1), (-X, -ROOF))
+    return face, face.outline(CORNER_MARGIN, CORNER_CUT)
+
+
+def cap(parts, shape, side, s):
+    """The black corner cap: one flat plate on a solid ledge, two screws. Under it is the eye's USB socket."""
+    face, outline = corner(s)
+    room = face.outline(CORNER_MARGIN - 0.3, CORNER_CUT + 0.12)  # 0.3 mm of air all round
+    under = face.plate(face.outline(CORNER_MARGIN - 1.5, CORNER_CUT), -3.6, -2.5) & box(ROOF + 8.6, 200, -200, 200, 100, 300)
+    shape = fuse(shape, under) - face.plate(room, -0.9, 9)
+    cover = face.plate(outline, -0.8, 1.2, 0.5)
+    # both screws on the middle line, equally far from the two ends, and clear of the plug's opening
+    ends = outline[:, 0].min(), outline[:, 0].max()
+    inset = ends[1] - CAP_SCREW
+    for k, along in enumerate((ends[0] + inset, ends[1] - inset)):
+        spot = face.middle(outline, along)
+        top, seat = face.point(*spot, 1.2), face.point(*spot, -0.9)
+        shape = fuse(shape, (at(face.point(*spot, -3), face.out) * Pos(0, 0, -2.6) * Cylinder(4.1, 5.2)) & HELM(-1.3)) - at(seat, face.out) * rules.insert_pocket("M3")
+        cover = cover - at(top, face.out) * rules.screw_hole("M3", 6, "button", 0.9)
+        parts.screw(f"cap_{side}_{k}", top, face.out, 6, 0.9)
+    # room for a USB-C plug, 14.8 x 8.4, on the socket's own line
+    socket = np.array([EYE[0] - 8.1, s * EYE[1], EYE[2]])
+    shape = shape - at(socket, -eye_axes(s)[1], (1, 0, 0)) * Pos(0, 0, 40) * Box(14.8, 8.4, 30)
+    parts.put(f"head_pad_{side}", cover, BLACK)
+    return shape
+
+
+def back(parts):
+    """White. Sits one step in, with a lip under the hood. Carries the speaker and both antennas. Prints standing on its lip."""
+    shape = fuse(HELM.layer(-STEP - 2.4, -STEP) & box(-300, ROOF - 0.4, -300, 300, SPLIT - 0.5, 400), HELM.layer(-STEP - 2.4, -STEP - 0.7) & box(-300, ROOF + 8, -300, 300, SPLIT, 400))
+    shape = shape - box(ROOF, ROOF + 9, -26, 26, 230, 242)  # room for the microphone ring
+    inner = HELM(-STEP - 1)
+    # the speaker: slots over its cone, and two posts its ears are screwed to
+    shape = shape - loop(HELM, Region("top", cut45(-100, -55, -27, 27, 8), 195, 300), depth=STEP + 1.0)
+    shape = shape - [Region("top", [(b, a) for a, b in q], 195, 300)(0) for q in slots(7, -26, -95.5, -59.5)]
+    n = np.array([-math.sin(math.radians(15)), 0, math.cos(math.radians(15))])
+    for k, s in enumerate((1, -1)):
+        ear = np.array([-76.5, s * 28.4, 205.8])
+        shape = fuse(shape, at(ear + n * 0.1, n) * Pos(0, 0, 15) * Cylinder(4.1, 30) & inner) - at(ear + n * 0.1, -n) * rules.insert_pocket("M3")
+        parts.screw(f"speaker_{k}", ear - n * 3.5, -n, 8, 0)
+    # two long posts down to the bearing holder
+    for k, (x, y) in enumerate(BEARING_SCREWS):
+        z = roof(x) - STEP / math.cos(math.radians(15))
+        shape = fuse(shape, Pos(x, y, BEARING_TOP + 10.1) * Cylinder(4.2, 20) & inner) - at((x, y, z), Z) * rules.screw_hole("M3", 30, "socket", 5.0)
+        parts.screw(f"bearing_{k}", (x, y, z), Z, 16, 5.0, head="socket")
+    for side, s in SIDES:
+        lo, hi = sorted((s * 40, s * 125))
+        out = side_out(s)
+        x, z = BACK_SCREW
+        place = np.array([x, s * half_width(x), z]) - out * STEP
+        shape = shape - at(place, out) * rules.screw_hole("M3", 8, "button", 0.8)
+        parts.screw(f"back_{side}", place, out, 8, 0.8)
+        shape = antenna(parts, shape, side, s, inner)
+    parts.put("head_cowl", shape & box(-300, ROOF + 8, -300, 300, 0, 400), WHITE)
+
+
+SERVO_FACE, HORN_FACE = 61.5, 64.5  # the antenna servo's front and its horn's, from the middle
+
+
+def antenna(parts, shape, side, s, inner):
+    """The servo sits behind the wall on four spacers, held by four small screws from outside. The hub is screwed to its horn."""
+    (x, z), wall = ANTENNA, half_width(ANTENNA[0]) - STEP
+    lo, hi = sorted((s * 40, s * 125))
+    out = np.array([0, s, 0])
+    boss = ring("side", (x, wall - 2.4, z), [(9.4, 0), (13.6, 0), (13.6, 4.1), (9.4, 4.1)])
+    shape = fuse(shape, boss if s > 0 else mirror_y(boss)) - disc("side", (x, z), 9.4, lo, hi)
+    for k, (dx, dz) in enumerate(((-7.7, 8), (-7.7, -8), (22.3, 8), (22.3, -8))):
+        spot = x + dx, z + dz
+        y = half_width(spot[0]) - STEP
+        spacer = disc("side", spot, 2.9, *sorted((s * (SERVO_FACE + 0.1), s * 80))) - disc("side", (x, z), 9.4, lo, hi)
+        shape = fuse(shape, spacer & inner) - at((spot[0], s * (y + 0.4), spot[1]), out) * rules.screw_hole("M2", 14, "flat")
+        parts.screw(f"servo_{side}_{k}", (spot[0], s * (y - 0.1), spot[1]), out, round(y - SERVO_FACE + 4), 0, "M2", "flat")
+    # hub: a disc outside, a sleeve through the wall down to the horn, three screws in deep holes
+    y = wall + 2.3
+    lean = np.array([-T15, 0, 1]) / math.hypot(1, T15)
+    middle = np.array([x, s * (y + 4.75), z])
+
+    def point(t):
+        return tuple(middle + lean * t)
+
+    hub = ring("side", (x, HORN_FACE + 0.1, z), [(0, 0), (8.6, 0), (8.6, y - HORN_FACE), (11, y - HORN_FACE), (11, y - HORN_FACE + 7.4), (9, y - HORN_FACE + 9.4), (0, y - HORN_FACE + 9.4)])
+    hub = fuse(hub if s > 0 else mirror_y(hub), rod(point(3), point(24), 4.2)) - disc("side", (x, z), 2.6, *sorted((s * 60, s * (HORN_FACE + 1.5))))
+    for k, turn in enumerate((90, 180, 270)):
+        a = math.radians(105 + turn)
+        spot = (x + 6 * math.cos(a), s * (y + 9.5), z + 6 * math.sin(a))
+        hub = hub - at(spot, out) * rules.screw_hole("M2", 40, "socket", y + 9.5 - HORN_FACE - 3)
+        parts.screw(f"horn_{side}_{k}", spot, out, 6, y + 9.5 - HORN_FACE - 3, "M2", "socket", f"{side}_antenna")
+    parts.put(f"antenna_{side}_base", hub, BLACK, body=f"{side}_antenna")
+    parts.put(f"antenna_{side}_rod", fuse(rod(point(24.4), point(46), 2.6), rod(point(46), point(138), 1.5)), BLACK, body=f"{side}_antenna")
+    return shape
+
+
+def tray(parts):
+    """The black floor with its chin, lips that reach into the white parts, posts for the screws, and grooves the two boards stand in."""
+
+    def low(x0, x1, z):
+        return box(x0, x1, -300, 300, 100, z)
+
+    up = box(-300, 300, -300, 300, 177, 300)
+    floor = fuse(
+        HELM.layer(-2.4, 0) & low(ROOF, 300, SPLIT - 0.8), HELM.layer(-STEP - 2.4, -STEP) & low(-300, ROOF + 3, SPLIT - 0.8), HELM.layer(-STEP - 2.8, -2) & low(ROOF - 4, ROOF + 3, SPLIT - 0.8),
+        HELM.layer(-5, -3) & low(ROOF + 9, 94, SPLIT + 4) & up, HELM.layer(-5, -2.2) & low(ROOF + 9, 94, 181) & up,
+        HELM.layer(-STEP - 4.8, -STEP - 2.8) & low(-46, ROOF - 1, SPLIT + 4) & up, HELM.layer(-STEP - 4.8, -STEP - 2) & low(-46, ROOF - 1, 181) & up,
+        (HELM(0) - Pos(-6, 0, 0) * HELM(-1)) & low(94, 300, SPLIT - 0.8),
+    )  # fmt: skip
+    for s in (1, -1):
+        out = side_out(s)
+        for x, z, deep in [(x, z, 2.9) for x, z in SIDE_SCREWS] + [(*BACK_SCREW, STEP + 2.7)]:
+            place = np.array([x, s * half_width(x), z]) - out * deep
+            flat = at(place, out)
+            post = fuse(flat * Pos(0, 0, -3.8) * Box(9, 9.4, 7.6), flat * Pos(0, -9, -3.8) * Box(9, 10, 7.6)) & HELM(-deep)
+            floor = fuse(floor, post) - flat * rules.insert_pocket("M3")
+    for x, y in FEET:
+        floor = fuse(floor, Pos(x, y, 176.4) * Cylinder(5, 12) & HELM(0)) - at((x, y, 170), -Z) * rules.screw_hole("M3", 20, "socket", 9)
+        parts.screw(f"foot_{'left' if y > 0 else 'right'}", (x, y, 170), -Z, 10, 9, head="socket")
+    # the lower edges of the computer and the hearing board
+    for y0, y1, edge, spots in ((-52, -50.6, 177.5, ((9, 15), (74.5, 79))), (48.3, 49.8, 181.4, ((11.5, 17), (75, 80)))):
+        for x0, x1 in spots:
+            floor = fuse(floor, box(x0, x1, y0 - (2.2 if y0 < 0 else 1.3), y1 + (1.3 if y0 < 0 else 2.2), 171, edge + 2.2)) - box(x0 - 1, x1 + 1, y0 - 0.15, y1 + 0.15, edge - 0.2, edge + 5)
+    # two air slots in the chin, for the depth camera's heat plate behind it
+    floor = floor - [box(90, 130, -w, w, z, z + 1.8) for w, z in ((26, 177.2), (22, 173.6))]
+    # an oval hole with a flared edge: the neck stays clear as long as nod and tilt together stay under 55 degrees
+    a, b = NECK_OPENING
+    turns = np.linspace(0, 2 * math.pi, 64, endpoint=False)
+    hole = [prism("top", [((a + g) * math.cos(t), (b + g) * math.sin(t)) for t in turns], z0, z1) for g, z0, z1 in ((0, 150, 178), (0.9, 150, 171.8), (1.8, 150, 171.2), (2.7, 150, 170.6), (3.6, 150, 170.05))]
+    parts.put("head_tray", floor - hole, BLACK)
+
+
+# ---------------------------------------------------------------- the deck under the roof
+def deck(parts):
+    """Black. Four screws into the tilt servo's holder. Carries the roof, the microphone ring and the upper edge of both boards."""
+    z0, z1 = 226.4, 230.0  # clear of the neck, which reaches 224 at the very end of its travel
+    shape = fuse(box(10.5, 42, -23, 23, z0, z1), *[box(10.5, 81.5, *sorted((s * 21.5, s * 46)), z0, z1) for s in (1, -1)])
+    shape = shape - box(42, 90, -21.5, 21.5, 200, 240) - box(17, 36, -14, 14, 200, 240)
+    for x, y in EARS:
+        shape = fuse(shape, Pos(x, y, (EAR_TOP + z1) / 2) * Cylinder(4.2, z1 - EAR_TOP))
+    for x, y in ROOF_SCREWS:
+        shape = fuse(shape, Pos(x, y, (z0 + 250) / 2) * Cylinder(4.6, 250 - z0) & HELM(-2.7))
+    # the ring lies on four soft pads, and two pins keep it in place
+    for x, y in ((60, -30.6), (60, 30.6), (43.8, -31.25), (16.7, 15.6)):
+        shape = fuse(shape, Pos(x, y, (z1 + RING[2] - 1) / 2) * Cylinder(3.3, RING[2] - 1 - z1))
+    for x, y in ((43.8, -31.25), (16.7, 15.6)):
+        shape = fuse(shape, Pos(x, y, RING[2] - 1) * Cylinder(1.45, 4.6))
+    # upper edge of the computer (M2.5) and of the hearing board (M3)
+    for x in (18, 76):
+        shape = fuse(shape, box(x - 4, x + 4, -50.4, -42, z0, 234.0)) - at((x, -50.4, 230), -Y) * rules.insert_pocket("M2.5")
+        parts.screw(f"computer_{x}", (x, -52, 230), -Y, 6, 0, "M2.5", "socket")
+    for x in (14.8, 77.2):
+        shape = fuse(shape, box(x - 4.3, x + 4.3, 42, 48.1, 225.6, 233.8)) - at((x, 48.1, 229.6), Y) * rules.insert_pocket("M3")
+        parts.screw(f"ears_{round(x)}", (x, 49.8, 229.6), Y, 6, 0)
+    for k, (x, y) in enumerate(EARS):
+        shape = shape - at((x, y, EAR_TOP), -Z) * rules.insert_pocket("M3", 6.5)
+        parts.screw(f"deck_{k}", (x, y, 220.0), -Z, 8, 0, head="socket")
+    for x, y in ROOF_SCREWS:
+        shape = shape - at((x, y, roof(x) - 2.7), Z) * rules.insert_pocket("M3")
+    parts.put("head_deck", shape, BLACK)
+
+
+def bearing_holder(parts):
+    """The bearing holder from the community mod, with two pockets for nuts under its ears."""
+    shape = D["kit"].solid("bearing_mount")
+    for x, y in BEARING_SCREWS:
+        shape = shape - at((x, y, 210.5), -Z) * rules.nut_pocket("M3", 2.2 + 0.6)
+        parts.put(f"screw_nut_{'left' if y > 0 else 'right'}", Pos(x, y, 210.7) * (extrude(RegularPolygon(2.75, 6, major_radius=False, rotation=30), 2.4) - Cylinder(1.55, 10)), STEEL, "metal")
+    parts.put("bearing_mount", shape, BLACK)
+
+
+# ---------------------------------------------------------------- the carrier behind the face
+FACE_SCREWS = [(s * y, z) for s in (1, -1) for y, z in ((39.5, 188), (40, 231.3))]  # from the front into the carrier: y, z
+EDGE_SCREWS = [(s * 81.5, 189.5) for s in (1, -1)]
+CLIPS = (56, 180, 315)  # where a screw and washer hold an eye's edge: degrees from its own x axis
+
+
+def carrier(parts):
+    """Black. Holds both eyes, both cameras, the bumper sensor and the lamp, and hides the boards.
+    It prints face down, because its whole front is flat."""
+    add = [prism("front", [(-85, 183.3), (85, 183.3), (85, 214.5), (67, 233.8), (-67, 233.8), (-85, 214.5)], CARRIER - 2.4, CARRIER)]
+    cut = []
+    for side, s in SIDES:
+        c = s * EYE[1], EYE[2]
+        add.append(round_(c, 20.6, 95.7, CARRIER))
+        cut.append(round_(c, 18.45, 80, 120))
+        across, down = eye_axes(s)
+        for k, angle in enumerate(CLIPS):
+            way = across * math.cos(math.radians(angle)) + down * math.sin(math.radians(angle))
+            spot = c[0] + way[1] * 20.9, c[1] + way[2] * 20.9
+            add.append(round_(spot, 3.2, 95.7, CARRIER))
+            cut.append(round_(spot, rules.PILOT["M3"] / 2, 90, CARRIER - 0.6))
+            parts.screw(f"eye_{side}_{k}", (95.2, *spot), -X, 6, 0)
+        for way, wide, deep in ((-down, 15, 99.6), (down, 17, 99.8)):  # the USB plug and the wires
+            cut.append(at((0, *c), way, (1, 0, 0)) * Pos(0, 90, 24) * Box(wide, 2 * (deep - 90), 16))
+    # a black box round the depth camera's lenses, with one calm slot in front of them
+    z = DEPTH[2]
+    add.append(box(94.4, CARRIER, -36, 36, z - 8.8, z + 8.8))
+    cut += [round_((y, z), 4.2, 90, 97) for y in LENSES]
+    projector = funnel((DEPTH[0] + 5, -0.3, z), (1.8, 2.0), SEES, DEPTH[0] + 3, 97, 0.3)  # its place is a guess: check it on the real one
+    cut.append(projector)
+    cut.append(funnel((LENS_FRONT, 0, z), (27.8, 4.2), SEES, LENS_FRONT + 0.3, 110, 0.3) & box(90, 120, -35, 35, z - 7.5, z + 7.5))
+    foam = box(DEPTH[0] + 3, 94.3, -34, 34, z - 7, z + 8.8) - [box(80, 96, y - 4.4, y + 4.4, z - 4.3, z + 4.3) for y in LENSES] - projector - box(80, DEPTH[0] + 5.3, -2.6, 2.0, z - 2.4, z + 2.4)
+    parts.put("depth_foam", foam, FOAM, "rubber")  # black foam that covers the green board
+    # camera: a window for its lens and chips; two flat M2 screws with nuts below, two pegs above
+    cz = CAMERA[2]
+    cut += [box(90, CAMERA[0] + 0.15, -12.8, 12.8, 186, cz + 14.7), box(90, 120, -6.6, 6.6, cz - 6.6, cz + 11.9)]
+    for y in (10.5, -10.5):
+        cut.append(at((CARRIER, y, cz - 0.1), X) * rules.screw_hole("M2", 6, "flat"))
+        parts.screw(f"camera_{'left' if y > 0 else 'right'}", (CARRIER, y, cz - 0.1), X, 6, 0.3, "M2", "flat")
+    # bumper sensor: a small open hole; two flat M2 screws with nuts
+    if WITH_BUMPER:
+        bx, by, bz = BUMPER
+        cut += [box(90, bx + 1.9, by - 11.8, by + 11.8, bz - 6.8, bz + 6.8), funnel((bx + 1.8, by, bz), (1.6, 3.3), (46, 46), bx + 1.8, 110)]
+        for s in (1, -1):
+            cut.append(at((CARRIER, by + s * 8.95, bz + 3.85), X) * rules.screw_hole("M2", 6, "flat"))
+            parts.screw(f"bumper_{s}", (CARRIER, by + s * 8.95, bz + 3.85), X, 6, 0.3, "M2", "flat")
+        pad = box(bx + 1.2, bx + 1.85, by - 7.5, by + 7.5, bz - 5.8, bz + 5.8) - box(90, 120, by - 2.3, by + 2.3, bz - 3.8, bz + 3.8)
+        parts.put("bumper_foam", pad, FOAM, "rubber")  # hides the green board and keeps its own light from leaking back
+    # lamp: a closed sleeve, so no light gets inside the head
+    add.append(round_(LAMP[1:], 11.9, 95.0, CARRIER))
+    # screws from the front, the depth camera's two posts, and the feet
+    for y, z in FACE_SCREWS + EDGE_SCREWS:
+        add.append(round_((y, z), 3.7, 96, CARRIER))
+        cut.append(at((CARRIER, y, z), X) * rules.insert_pocket("M3"))
+    for s in (1, -1):
+        y, z = s * 43.5, DEPTH[2] + 12
+        add.append(round_((y, z), 4.0, DEPTH[0] + 0.1, CARRIER))
+        cut.append(box(80, DEPTH[0] + 3.5, *sorted((s * 30, s * 40.3)), z - 10, z + 10))
+        cut.append(at((DEPTH[0] + 0.1, y, z), -X) * rules.insert_pocket("M3", 6.5))
+        parts.screw(f"depth_{s}", (DEPTH[0] - 5, y, z), -X, 10, 0)
+    for x, y in FEET:
+        add.append(Pos(x, y, 187.1) * Cylinder(4.0, 7.6) + box(x, CARRIER, y - 4, y + 4, 183.3, 190.9))
+        cut.append(at((x, y, 183.3), -Z) * rules.insert_pocket("M3"))
+    solid = fuse(*add) - cut - round_(LAMP[1:], 10.25, 80, 120)
+    solid = fuse(solid, *[round_((y, cz + 12.4), 0.95, CAMERA[0] - 1.3, 102) for y in (10.5, -10.5)])
+    parts.put("face_carrier", solid & HELM(-3) & box(80, 120, -200, 200, 183.3, 300), BLACK, "matte")
+    # the small cone that guards the camera's lens
+    guard = ring("front", (0, *CAMERA[1:]), [(4.8, 103.1), (10.4, 103.1), (10.4, 104.0), (8.8, 104.0), (8.8, 109.4), (7.4, 110.8), (6.2, 110.8), (4.8, 109.6)])
+    parts.put("camera_ring", guard - box(90, 105.5, -5.7, 5.7, cz - 5.7, cz + 5.7), BLACK, "matte")
+
+
+# ---------------------------------------------------------------- the face
+GAP = 1.0  # between an eye ring and the middle cover
+RIM = 23.0  # outside of the eye rings
+
+
+def face(parts):
+    """White. One plate with everything on one grid: the depth camera's slot on top, lamp, camera and sensor in three
+    equal rims below, and between the eyes a quiet cover whose sides follow their rings. Prints flat on its back."""
+    front = 106.6
+    plate = prism("front", OPENING, SKIN, SKIN + 1.8, 2.1) & HELM(-2.9) & box(0, 200, -200, 200, SPLIT - 0.6, 300)
+
+    def cover(x0, x1, t=0.0):
+        return prism("front", cut45(-47, 47, 183.8, 233.8, 5), x0, x1, t) - eye_holes(RIM + GAP - t, x0 - 1, x1 + 1)
+
+    solid = fuse(plate, cover(SKIN, front - 1.2), stepped(cover, front, 1.2))
+    # his left eye: a wide round rim, sloped outside so the depth camera sees past it, with a fine groove
+    y, z = EYE[1], EYE[2]
+    solid = fuse(solid, ring("front", (0, y, z), [(17.2, SKIN), (RIM, SKIN), (RIM, 104.6), (20.2, 108.4), (18.6, 108.4), (17.2, 104.2)]))
+    solid = solid - ring("front", (0, y, z), [(RIM - 0.55, 106.6), (21.0, 106.6), (21.0, 105.5), (RIM - 0.55, 105.5)])
+    # his right eye keeps its square plate and the longer rim
+    square = slab("front", [(-y + a, z + b) for a, b in cut45(-22.4, 22.4, -22.4, 22.4, 9)], SKIN, 106.0, 1.2) - cover(90, 130, GAP)
+    solid = fuse(solid, square, ring("front", (0, -y, z), [(17.2, SKIN), (20.4, SKIN), (20.4, 108.2), (19.9, 108.9), (18.4, 108.9), (17.2, 105.6)]))
+    solid = solid - ring("front", (0, -y, z), [(21.0, 107.0), (20.4, 107.0), (20.4, 106.9), (19.8, 106.9), (19.8, 107.7), (21.0, 107.7)])
+    # three equal rims
+    rims = CAMERA[1:], LAMP[1:], BUMPER[1:]
+    solid = fuse(solid, *[ring("front", (0, *c), [(5, 104), (11, 104), (11, 107.4), (10.4, 108.0), (5, 108.0)]) for c in rims])
+    slot = funnel((LENS_FRONT, 0, DEPTH[2]), (27.75, 2.75), SEES, SKIN - 0.1, front + 0.1, 0.6)
+    solid = solid - slot - [round_(c, 9.0) for c in rims] - round_(LAMP[1:], 10.4, 90, LAMP[0] + 12.2) - round_(CAMERA[1:], 10.7, 90, 104.2) - eye_holes(17.2)
+    if not WITH_BUMPER:  # a blank in the third rim, so the grid stays whole
+        solid = fuse(solid, round_(BUMPER[1:], 9.2, SKIN, 105.4))
+    for spots, surface, sunk, long in ((FACE_SCREWS, front, 1.0, 8), (EDGE_SCREWS, SKIN + 1.8, 0, 6)):
+        for y, z in spots:
+            solid = solid - at((surface, y, z), X) * rules.screw_hole("M3", 12, "button", sunk)
+            parts.screw(f"face_{'left' if y > 0 else 'right'}_{round(abs(y))}_{round(z)}", (surface, y, z), X, long, sunk)
+    parts.put("head_face", solid, WHITE)
+
+
+def DEPTH_AT(x):
+    """Half width and height of what the depth camera sees at this distance forward."""
+    return tuple(r + (x - LENS_FRONT) * math.tan(math.radians(v / 2)) for r, v in ((27.75, SEES[0]), (2.75, SEES[1])))
+
+
+# ---------------------------------------------------------------- build and save
+def build():
+    parts = Parts()
+    for draw in (hood, back, tray, deck, bearing_holder, carrier, face):
+        draw(parts)
+    return parts
+
+
+def weight(solid):
+    """As export.py does it: 1 mm of solid wall with 15% infill inside, at 1.24 g/cm3."""
+    wall = min(solid.volume, solid.area)
+    return 1.24 * (wall + 0.15 * (solid.volume - wall)) / 1000
+
+
+def pieces(parts, bought=True):
+    """Triangles of everything in and on the head: name -> what it looks like and which body it moves with."""
+    found = {}
+    for name, (solid, color, finish, body) in parts.items():
+        mesh = shapes.mesh_of(name, solid)
+        found[name] = dict(v=mesh.corners, f=mesh.sides, color=color, finish=finish, body=body, grams=weight(solid), bought=False)
+    for item in layout() if bought else []:
+        meshes = [shapes.mesh_of(b.name, b.solid, b.color, b.finish) for b in item.part.bodies()] if item.id == "heat_plate" else shapes.build(item.part).bodies
+        for i, mesh in enumerate(meshes):
+            found[f"{item.id}.{mesh.name}"] = dict(v=mesh.corners @ turned(item.turn).T + np.array(item.at), f=mesh.sides, color=mesh.color, finish=mesh.finish, body=item.on, grams=0 if i else item.part.grams, bought=True)
+    return found
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    start = time.time()
+    parts = build()
+    found = pieces(parts)
+    pickle.dump(found, open(OUT / "new_head.pkl", "wb"))
+    from build123d import export_step, Compound
+
+    export_step(Compound(children=[solid for solid, *_ in parts.values()]), str(OUT / "new_head.step"))
+    printed = {n: p for n, p in found.items() if not p["bought"] and "screw" not in n}
+    print(", ".join(f"{n} {p['grams']:.0f}" for n, p in printed.items()))
+    print(f"{len(printed)} printed parts, {sum(p['grams'] for p in printed.values()):.0f} g, {sum('screw' in n for n in found)} screws and nuts, {time.time() - start:.0f} s")
+
+
+if __name__ == "__main__":
+    main()

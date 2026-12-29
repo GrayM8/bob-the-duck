@@ -5,14 +5,13 @@
 #     "pillow==13.0.0", "python-fcl==0.7.0.11", "pyvista==0.49.3", "scipy==1.18.1", "trimesh==5.2.6",
 # ]
 # ///
-"""Do the faces fit? Checks what faces.py built, with the real shapes of every part.
+"""Does the new head fit? Checks what new_head.py built, with the real shapes of every part.
 
-    uv run check_faces.py          all three
-    uv run check_faces.py duck     only this one
+    uv run check_new_head.py
 
-For each face: parts that overlap or are too close, the gaps round everything bought, the neck and the body
-through every head pose, what each lens and the lamp have in their way, and whether anything on the face
-would touch the floor before the brow and the chin do.
+Parts that overlap or are too close, the gaps round everything bought, the neck and the body through every
+head pose, what each lens and the lamp have in their way, whether every panel stays flat on its own face, and
+whether anything on the face would touch the floor before the brow and the chin do.
 """
 
 import pickle
@@ -21,8 +20,10 @@ from collections import defaultdict
 from itertools import combinations, product
 
 import numpy as np
+from scipy.spatial import ConvexHull
 
-import faces
+import new_head  # first: it knows where hardware/model is
+
 import check
 import joints
 import shapes
@@ -38,14 +39,17 @@ NOD_TILT = 55  # degrees together: the limit the software must keep
 
 # Parts that are meant to touch: screwed, pressed or lying on each other.
 JOINED = {
-    "face_carrier": "head_face head_mask head_tray left_eye right_eye camera bumper_sensor depth_camera headlamp depth_foam bumper_foam visor_foam camera_ring",
-    "head_face": "head_visor head_mask head_tray head_hood camera_ring visor_foam head_bill",
-    "head_hood": "head_cowl head_tray head_pad_left head_pad_right head_mask",
-    "head_cowl": "head_tray antenna_left_base antenna_right_base",
-    "head_tray": "head_bill head_bill_low head_mask",
-    "head_mask": "head_bill camera_ring headlamp",
-    "head_bill": "head_bill_low",
-    "head_visor": "visor_foam camera_ring headlamp",
+    "face_carrier": "head_face head_tray left_eye right_eye camera bumper_sensor depth_camera headlamp depth_foam bumper_foam camera_ring",
+    "head_face": "head_tray head_hood camera_ring",
+    "head_hood": "head_cowl head_tray head_deck head_pad_left head_pad_right",
+    "head_cowl": "head_tray antenna_left_base antenna_right_base left_antenna_servo right_antenna_servo speaker bearing_mount",
+    "head_tray": "computer ears_board",
+    "head_deck": "computer ears_board microphone_ring head_servo_mount",
+    "antenna_left_base": "antenna_left_rod left_antenna_horn",
+    "antenna_right_base": "antenna_right_rod right_antenna_horn",
+    "left_antenna_horn": "left_antenna_servo",
+    "right_antenna_horn": "right_antenna_servo",
+    "bearing_mount": "head_bearing",
     "depth_foam": "depth_camera",
     "bumper_foam": "bumper_sensor",
     "heat_plate": "depth_camera headlamp",
@@ -65,14 +69,20 @@ def mesh(piece):
     return shapes.Mesh("", "", "", None, None, None, piece["v"], piece["f"], True, 0)
 
 
-def head(name):
-    """The new head's parts by name, one solid each."""
+def head(found=None):
+    """The new head's parts by name, one solid each, and which of them are printed."""
+    found = found or pickle.load(open(new_head.OUT / "new_head.pkl", "rb"))
     groups = defaultdict(list)
-    found = pickle.load(open(faces.OUT / f"{name}.pkl", "rb"))
     for part, piece in found.items():
         groups[part.split(".")[0]].append((mesh(piece), piece["body"]))
     printed = {part for part, piece in found.items() if not piece["bought"]}
     return {id: solid(id, [m for m, _ in rows], rows[0][1]) for id, rows in groups.items()}, printed
+
+
+def todays_head():
+    """The printed parts of design.py's head, to compare with."""
+    items = [i for i in robot().items if i.on in ("head", "left_antenna", "right_antenna") and i.part.layer == "shell"]
+    return {i.id: check.Solid(i.id, shapes.build(i.part).bodies, i) for i in items}
 
 
 def rest_of_robot():
@@ -162,22 +172,21 @@ def moving(new, rest):
 
 
 # ---------------------------------------------------------------- light
-LOOKS = ("sees", "light", "clear in front", "sound")
+LOOKS = ("sees", "light", "clear in front", "ribbon", "plug", "wires")
 
 
 def views(new):
-    """What stands in front of the lenses, the eyes, the lamp and the speaker, in percent of the view it takes."""
+    """What stands in the way of lenses, eyes, lamp, plugs and ribbons."""
     lines = []
-    for id, part, place, x, y in faces.layout():
-        for room in shapes.build(part).rooms if part.id not in ("heat_plate",) else []:
-            if not any(word in room.name for word in LOOKS) or id == "microphone_ring":
+    for item in new_head.layout():
+        id = item.id
+        for room in shapes.build(item.part).rooms if id != "heat_plate" else []:
+            if not any(word in room.name for word in LOOKS) or id == "speaker":
                 continue
-            item = Item(id, part, "head", "head", tuple(place), turn_for(x, y))
             space = check.Solid(id, [room], item)
             blocked = []
             for name, other in new.items():
-                clear_black = name == "head_visor" and id == "depth_camera"  # lets this camera's infrared light through
-                if name in (id, "camera_ring" if id == "headlamp" else "") or clear_black or not check.close(space, other.low, other.high, 0):
+                if name == id or not check.close(space, other.low, other.high, 0):
                     continue
                 inside = space.whole ^ other.whole
                 if inside.volume() > 0.05:
@@ -209,8 +218,8 @@ def lamp_to_camera(new):
     def round_spots(place, r):
         return [np.array(place) + [0, q * r * np.cos(a), q * r * np.sin(a)] for q in (0.4, 0.8, 1) for a in turn]
 
-    lamp = round_spots((faces.LAMP[0] + 11.9, *faces.LAMP[1:]), 9)
-    glass = round_spots((faces.CAMERA[0] + 8.0, *faces.CAMERA[1:]), 2.6)
+    lamp = round_spots((new_head.LAMP[0] + 11.9, *new_head.LAMP[1:]), 9)
+    glass = round_spots((new_head.CAMERA[0] + 8.0, *new_head.CAMERA[1:]), 2.6)
     starts, ends = np.array([a for a in lamp for _ in glass]), np.array([b for _ in lamp for b in glass])
     dark = np.zeros(len(starts), bool)
     for name, other in new.items():
@@ -227,25 +236,131 @@ def floor(new):
     for name, part in new.items():
         if name.startswith(("head_face", "camera", "head_visor", "head_mask", "screw_face", "head_bill")) and part.item.on == "head":
             points = np.vstack([p for p, _ in part.pieces])
-            line = np.array([faces.floor_line(z) for z in points[:, 2]])
+            line = np.array([new_head.floor_line(z) for z in points[:, 2]])
             lines.append((round(float((line - points[:, 0]).min()), 1), name))
     return sorted(lines)
 
 
+# ---------------------------------------------------------------- panels
+def outline(points):
+    """The corners round a flat, convex shape, without the ones that lie on a straight edge."""
+    ring = points[ConvexHull(points).vertices]
+    while True:
+        before, after = ring - np.roll(ring, 1, 0), np.roll(ring, -1, 0) - ring
+        turn = before[:, 0] * after[:, 1] - before[:, 1] * after[:, 0]
+        keep = turn > 0.002 * np.linalg.norm(before, axis=1) * np.linalg.norm(after, axis=1)
+        if keep.all():
+            return ring
+        ring = ring[keep]
+
+
+def edges(ring):
+    """Middle, direction and length of every edge."""
+    way = np.roll(ring, -1, 0) - ring
+    long = np.linalg.norm(way, axis=1)
+    return ring + way / 2, way / long[:, None], long
+
+
+def cap(solids, side):
+    """The black cap on one upper corner, measured on the finished parts: how far its front and its back are from
+    flat, how much of its front lies in that one plane, and its margin to each edge of the sloped face."""
+    s = 1 if side == "left" else -1
+    out = np.array([0, s, 1]) / np.sqrt(2)
+    flat = np.array([[1, 0, 0], np.cross(out, [1, 0, 0])]).T
+
+    def facing(points, sides, way, height=None):
+        """Corners of the triangles that look this way, and how high they are."""
+        a, b, c = (points[sides[:, i]] for i in range(3))
+        n = np.cross(b - a, c - a)
+        look = n @ way > 0.9999 * np.linalg.norm(n, axis=1)
+        found = points[np.unique(sides[look])]
+        tall = found @ out
+        return found, tall if height is None else np.abs(tall - height)
+
+    points, sides = solids[f"head_pad_{side}"].pieces[0]
+    front, height = facing(points, sides, out)
+    top = height.max()
+    front = front[height > top - 0.8]  # without the seats of the screws, which are deeper
+    back, low = facing(points, sides, -out)
+    whole = outline(points @ flat)
+    middle, _, _ = edges(whole)
+    reach = outline(front @ flat)
+    middle2, way2, _ = edges(reach)
+    short = max(np.abs((m - middle2) @ np.array([1, 0]) * way2[:, 1] - (m - middle2) @ np.array([0, 1]) * way2[:, 0]).min() for m in middle)
+    points, sides = solids["head_hood"].pieces[0]
+    face, off = facing(points, sides, out, max((facing(points, sides, out)[1]).max(), 0))
+    face = outline(face[off < 0.02] @ flat)
+    margins = []
+    for m, w, _ in zip(*edges(face), strict=True):
+        same = [abs(w[0] * (c - m)[1] - w[1] * (c - m)[0]) for c, v, long in zip(*edges(whole), strict=True) if v @ w > 0.99999]
+        margins.append(min(same) if same else np.nan)
+    return dict(front=float(np.ptp(front @ out)), back=float(np.ptp(low)), short=float(short), margins=[round(float(m), 2) for m in margins])
+
+
+def folded(solids):
+    """Places where a groove, vent or panel runs over an edge of the head: the edge isn't there on the finished part."""
+    hull, found = new_head.HELM, []
+    wide, tall = np.array(new_head.OPENING)[2:4].T  # upper right corner of the opening for the face
+    opening = lambda p: (np.abs(p[:, 1]) < 90) & (p[:, 2] < tall[1] + 1) & (np.abs(p[:, 1]) + p[:, 2] < wide[0] + tall[0] + 1) & (p[:, 0] > new_head.SKIN)  # noqa: E731
+    parts = {
+        "head_hood": (0, lambda p: (p[:, 0] > new_head.ROOF + 1) & (p[:, 2] > new_head.SPLIT + 1) & ~opening(p)),
+        "head_cowl": (-new_head.STEP, lambda p: (p[:, 0] < new_head.ROOF - 1.5) & (p[:, 2] > new_head.SPLIT + 1)),
+        "head_tray": (0, lambda p: (p[:, 0] > new_head.ROOF + 1) & (p[:, 2] < new_head.SPLIT - 2)),
+    }
+    for name, (grown, mine) in parts.items():
+        planes = [(n, k + grown) for n, k in hull.pl]
+        corners = hull.verts(planes)
+        on = np.array([np.abs(corners @ n - k) < 1e-4 for n, k in planes])
+        points, sides = solids[name].pieces[0]
+        for i, j in combinations(range(len(planes)), 2):
+            ends = corners[on[i] & on[j]]
+            if len(ends) < 2 or np.ptp(ends, 0).max() < 2:
+                continue
+            line = ends[0] + np.linspace(0.03, 0.97, 120)[:, None] * (ends[-1] - ends[0])
+            line = line[mine(line)]
+            gone = [p for p in line if off_surface(p, points, sides) > 0.15]
+            if gone:
+                found.append(f"{name}: edge gone at {np.round(np.mean(gone, 0)).astype(int).tolist()}, {len(gone)} of {len(line)} spots")
+    return found
+
+
+def off_surface(p, points, sides):
+    """Distance from a point to the nearest triangle."""
+    import fcl
+
+    key = id(points)
+    if key not in TREES:
+        tree = fcl.BVHModel()
+        tree.beginModel(len(points), len(sides))
+        tree.addSubModel(points, sides)
+        tree.endModel()
+        TREES[key] = tree
+    return fcl.distance(fcl.CollisionObject(fcl.Sphere(1e-4), fcl.Transform(p)), fcl.CollisionObject(TREES[key], fcl.Transform()), fcl.DistanceRequest(), fcl.DistanceResult())
+
+
+TREES = {}
+
+
 def main():
-    names = [a for a in sys.argv[1:] if not a.startswith("-")] or list(faces.FACES)
     rest = rest_of_robot()
     frame = [s for s in rest if s.item.on == "head"]
-    for name in names:
-        new, printed = head(name)
-        bad, table = gaps(new, printed, frame)
-        lines = [f"==== {name}", "OVERLAPS", *(bad or ["none"]), "", "SMALLEST GAP ROUND EACH BOUGHT PART, to anything it isn't fixed to"]
-        lines += [f"{n:24}{d:6.1f}  to {other}{'   TIGHT' if d < CLOSE else ''}" for n, (d, other) in sorted(table.items(), key=lambda row: row[1])]
-        lines += ["", "THE NECK AND THE BODY", *moving(new, rest), "", "VIEWS AND LIGHT", *views(new), f"lamp straight into the camera: {lamp_to_camera(new):.1f}% of the lines"]
-        lines += ["", "BEHIND THE FLOOR, mm (below 0 it touches first)", ", ".join(f"{n} {d}" for d, n in floor(new)[:8])]
-        text = "\n".join(lines)
-        (faces.OUT / f"{name}.txt").write_text(text, encoding="utf-8")
-        print(text, "\n", flush=True)
+    new, printed = head()
+    if "bearing_mount" in new:  # the new head brings its own
+        frame = [s for s in frame if s.id != "head_bearing_mount"]
+    bad, table = gaps(new, printed, frame)
+    lines = ["OVERLAPS", *(bad or ["none"]), "", "SMALLEST GAP ROUND EACH BOUGHT PART, to anything it isn't fixed to"]
+    lines += [f"{n:24}{d:6.1f}  to {other}{'   TIGHT' if d < CLOSE else ''}" for n, (d, other) in sorted(table.items(), key=lambda row: row[1])]
+    lines += ["", "PANELS"]
+    for side in ("left", "right"):
+        found = cap(new, side)
+        lines.append(f"{side} corner cap: front flat within {found['front']:.3f} mm, back within {found['back']:.3f}, chamfer {found['short']:.1f}, margins to the face's edges {found['margins']} mm")
+    lines += folded(new) or ["no groove, vent or panel runs over an edge"]
+    lines += ["", "THE NECK AND THE BODY", *moving(new, rest), "today's head, to compare", *moving(todays_head(), rest)]
+    lines += ["", "VIEWS, LIGHT, PLUGS AND RIBBONS", *views(new), f"lamp straight into the camera: {lamp_to_camera(new):.1f}% of the lines"]
+    lines += ["", "BEHIND THE FLOOR, mm (below 0 it touches first)", ", ".join(f"{n} {d}" for d, n in floor(new)[:8])]
+    text = "\n".join(lines)
+    (new_head.OUT / "new_head.txt").write_text(text, encoding="utf-8")
+    print(text)
 
 
 if __name__ == "__main__":

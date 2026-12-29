@@ -2,11 +2,12 @@
 # requires-python = "==3.13.*"
 # dependencies = ["bpy==5.3.1", "mujoco==4.2.0", "numpy==2.6.0", "onnxruntime==1.32.0", "pillow==13.0.0"]
 # ///
-"""Photos of the faces to choose from, saved in _out/faces/. Build them first with ../design/faces.py.
+"""Photos of the new head, saved in _out/new_head/. Build it first with ../design/new_head.py.
 
-    uv run faces.py                    # every face from the front, three quarters and the side, and one sheet
-    uv run faces.py duck --shots head  # only this face, only this picture
-    uv run faces.py --samples 40       # quicker and grainier
+    uv run new_head.py                      # the whole robot, the head and its details, and one sheet
+    uv run new_head.py --shots head corner  # only these
+    uv run new_head.py --head today         # today's head, from the same angles
+    uv run new_head.py --samples 40         # quicker and grainier
 """
 
 import argparse
@@ -22,8 +23,8 @@ from photo import Shot
 from mathutils import Matrix
 from scene import FINISHES, OUT, Robot, add, backdrop, camera, lights, linear, look_from, material, render, sim, start
 
-BUILT = OUT.parents[1] / "design" / "_out" / "faces"
-NAMES = {"today": "Today's head", "calm": "1  Calm", "visor": "2  Visor", "duck": "3  Duck"}
+BUILT = OUT.parents[1] / "design" / "_out" / "new_head.pkl"
+HEADS = {"today": "Today's head", "new": "New head"}
 FINISHES.update(board=(0.55, 0, 0.4), satin=(0.3, 0, 0.45), glow=(0.3, 0, 0.4))
 
 STAND = {"neck_pitch": 0.05, "head_pitch": -0.1}
@@ -35,6 +36,8 @@ SHOTS = {
     "head": (Shot(30, 10, (0.045, 0, 0.375), 0.85, 92, (1400, 1000), blur=11), STAND),
     "head-front": (Shot(0, 3, (0.045, 0, 0.375), 0.85, 92, (1400, 1000), blur=11), STAND),
     "head-back": (Shot(215, 24, (-0.0, 0, 0.375), 0.85, 88, (1400, 1000), blur=11), STAND),
+    "corner": (Shot(30, 10, (0.075, 0.062, 0.388), 0.85, 205, (1400, 1180), blur=16), STAND),
+    "corner-straight": (Shot(90, 45, (0.045, 0.086, 0.395), 0.85, 190, (1400, 1000), blur=16), {}),
 }
 
 
@@ -83,13 +86,13 @@ def eye(middle, radius: float):
 
 
 def dress(robot: Robot, name: str):
-    """Take today's head off and put this face's head on. Its bought parts come from the same models."""
+    """Take today's head off and put the new one on. Its bought parts come from the same models."""
     if name != "today":
         for part in list(robot.parts):
             if part[1].endswith("_antenna") or part[1] == "head" and not part[0].name.startswith(FRAME):
                 bpy.data.objects.remove(part[0])
                 robot.parts.remove(part)
-        for part, piece in pickle.load(open(BUILT / f"{name}.pkl", "rb")).items():
+        for part, piece in pickle.load(open(BUILT, "rb")).items():
             if part.endswith("lit circle"):
                 continue
             finish = piece["finish"] if piece["finish"] in FINISHES else "plastic"
@@ -125,14 +128,14 @@ def shoot(model, name: str, shot_name: str, samples: int, out: Path):
     return path
 
 
-def sheet(out: Path, names, rows=("head", "head-front", "three-quarter")):
-    """All faces side by side, at the same angle and in the same light."""
+def sheet(out: Path, rows=("head", "head-front", "three-quarter")):
+    """Both heads side by side, at the same angle and in the same light."""
     from PIL import Image, ImageDraw, ImageFont
 
-    wide, edge, title = 900, 24, 86
-    pictures = [[Image.open(out / f"{name}-{row}.jpg") for name in names] for row in rows]
+    wide, edge, title = 1300, 24, 86
+    pictures = [[Image.open(out / f"{name}-{row}.jpg") for name in HEADS] for row in rows]
     tall = [wide * row[0].height // row[0].width for row in pictures]
-    page = Image.new("RGB", (len(names) * (wide + edge) + edge, title + sum(tall) + edge * len(rows)), "#f2f0ec")
+    page = Image.new("RGB", (len(HEADS) * (wide + edge) + edge, title + sum(tall) + edge * len(rows)), "#f2f0ec")
     draw = ImageDraw.Draw(page)
     font = ImageFont.load_default(46)
     top = title
@@ -140,27 +143,28 @@ def sheet(out: Path, names, rows=("head", "head-front", "three-quarter")):
         for i, picture in enumerate(row):
             page.paste(picture.resize((wide, height), Image.LANCZOS), (edge + i * (wide + edge), top))
         top += height + edge
-    for i, name in enumerate(names):
-        draw.text((edge + i * (wide + edge) + 6, 18), NAMES[name], font=font, fill="#222222")
+    for i, name in enumerate(HEADS.values()):
+        draw.text((edge + i * (wide + edge) + 6, 18), name, font=font, fill="#222222")
     page.save(out / "sheet.jpg", quality=93)
     return out / "sheet.jpg"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("faces", nargs="*", metavar="face", help=", ".join(NAMES))
+    parser.add_argument("--head", choices=HEADS, default="new")
     parser.add_argument("--shots", nargs="+", choices=SHOTS)
     parser.add_argument("--samples", type=int, default=200)
-    parser.add_argument("--out", type=Path, default=OUT / "faces")
+    parser.add_argument("--out", type=Path, default=OUT / "new_head")
     args = parser.parse_args()
     model = sim.build_model(sim.our_robot())
     out = args.out.resolve()
     scene.export_model = cache(scene.export_model)  # once is enough
-    for name in args.faces or NAMES:
-        for shot in args.shots or [s for s in SHOTS if name != "today" or s in ("head", "head-front", "three-quarter")]:
-            print(shoot(model, name, shot, args.samples, out), flush=True)
-    if not args.faces and not args.shots:
-        print(sheet(out, list(NAMES)))
+    for shot in args.shots or SHOTS:
+        print(shoot(model, args.head, shot, args.samples, out), flush=True)
+    if not args.shots:
+        for shot in ("head", "head-front", "three-quarter"):
+            shoot(model, "today", shot, args.samples, out)
+        print(sheet(out))
 
 
 if __name__ == "__main__":
