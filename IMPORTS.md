@@ -14,5 +14,4 @@ When importing:
 
 | What | Where it is here | Source | Version or commit | License | Changed? |
 |---|---|---|---|---|---|
-
-Nothing has been imported yet.
+| Open Duck Mini v2 robot model, its 3D shapes and one trained walking policy | `training/open_duck/` | [apirrone/Open_Duck_Mini](https://github.com/apirrone/Open_Duck_Mini) (`mini_bdx/robots/open_duck_mini_v2/` and `BEST_WALK_ONNX_2.onnx`) | `b23317a` | [Apache-2.0](LICENSES/Apache-2.0.txt) | No |

@@ -1,0 +1,18 @@
+[project]
+name = "open-wigeon-training"
+version = "0.0.1"
+description = "Simulation and walking policies for open-wigeon"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "mujoco>=4.2,<5",
+    "numpy",
+    "onnxruntime>=1.20",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

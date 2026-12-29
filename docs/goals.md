@@ -16,7 +16,7 @@ What the robot should be able to do. This list decides the parts, the software a
 - A light that shows when the camera is live.
 
 ## Getting around by itself
-- Avoid walls, drop-offs and anything else that could damage it.
+- Avoid walls and anything else that could damage it.
 - Wander safely.
 - Know where it is in the home and go to a named room.
 - Maybe: find and look at a named object.

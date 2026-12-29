@@ -1,0 +1,23 @@
+name: Simulation
+
+on:
+  push:
+    branches: [main]
+    paths: ["training/**", ".github/workflows/training.yml"]
+  pull_request:
+    paths: ["training/**", ".github/workflows/training.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: training
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run --locked pytest
