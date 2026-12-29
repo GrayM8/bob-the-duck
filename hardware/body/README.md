@@ -17,6 +17,6 @@ Print the cradle standing on its back plate, without supports.
 
 ## Status
 
-The legs clear the body when it walks, turns and catches itself from a shove. `design.py` checks this in our own walk and fails if they come within 3 mm of the body or 5 mm of each other. In random driving outside that check, the closest was 2.2 mm.
+The legs clear the body when it walks, turns and catches itself from a shove. `design.py` checks this in our own walk and fails if they come within 3 mm of the body or 5 mm of each other. Harder driving breaks that: in 200 runs of random commands and shoves, the legs came within 3 mm of the body in 9 runs, and a thigh touched the tail in 2 of them (`uv run clearance.py drive --runs 200` in [`training/`](../../training/)).
 
 **Not ready to print.** Only the battery cradle has screw mounts so far, some walls are too thin, and the camera and sensor sizes are guesses until we have the real boards.

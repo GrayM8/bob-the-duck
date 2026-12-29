@@ -11,6 +11,8 @@ uv run pytest             # check that both still walk and ours gets up after a 
 uv run judge.py walk      # speed, drift, servo load, battery current and shoves survived
 uv run judge.py getup     # how well it gets up, and how hard its head hits the floor
 uv run judge.py stand     # what each leg servo holds while standing still
+uv run clearance.py drive   # how close the legs get to the body and each other in random driving
+uv run clearance.py limits  # what each joint bumps into first, and at what angle
 ```
 
 - `walk.onnx`: our trained walk. It moves the legs, stays up when shoved, and leaves the head free to look around.
@@ -20,6 +22,7 @@ uv run judge.py stand     # what each leg servo holds while standing still
 - `sim.py`: the simulated robot
 - `drive.py`: the window you drive it in
 - `judge.py`: measures a trained policy. It can also try other servos, heavier shells or a slippery floor: `uv run judge.py --help`
+- `clearance.py`: gaps between moving parts, exact to the real shapes. `shapes.py` takes those shapes out of the simulator, for this and the tools in `hardware/body/`.
 - `learn/`: how the walk and the get-up are trained
 - `open_duck/`: files from the Open Duck Mini project, unchanged. See [IMPORTS.md](../IMPORTS.md).
 
