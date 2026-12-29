@@ -44,7 +44,7 @@ class Trial:
     home: int
     sensors: str
     minutes: float = 5.0
-    down: float = 20.0  # degrees the depth camera looks down
+    down: float = 28.0  # degrees the depth camera looks down. 12 is far worse, 20 a little.
     small_down: float = 15.0  # and the small sensor
     tape: bool = False  # across the glass door
     dark: bool = False  # everything black or shiny

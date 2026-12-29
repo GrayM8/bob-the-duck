@@ -44,11 +44,16 @@ def feet_of_gaps(empty: np.ndarray) -> np.ndarray:
 class Settings:
     speed: float = 0.25  # m/s, when the way is free
     turning: float = 0.8  # rad/s, on the spot
-    side: float = 0.20  # half the width it needs. Its feet and head reach 0.14 to a side.
+    side: float = 0.19  # half the width it needs. Its feet and head reach 0.14 to a side.
+    squeeze: float = 0.155  # and with that it makes do when it gets nowhere otherwise
     stop: float = 0.28  # it stops this far from something, measured from its middle
     brake: float = 1.3  # s, how early it slows down: speed = way left / brake
     enough: float = 0.55  # a way at least this long is worth walking
+    plenty: float = 1.0  # longer ways than this are all equally good
+    fresh: float = 0.4  # how much it prefers going where it hasn't been lately
     near: float = 0.50  # closer than this the camera can't see the floor ahead
+    shy: float = 0.10  # m more room for what has just moved, because feet move on
+    wait: float = 1.2  # s it stands still when something moves right in front of it
     forget: float = 40.0  # s until something it no longer sees is half forgotten
     blind: bool = False  # takes floor it hasn't seen for free, to see what that does
 
@@ -67,6 +72,8 @@ class Nearby:
     def __init__(self):
         self.there = np.zeros((self.MANY, self.MANY))  # 0 nothing to 1 certainly something
         self.floor = np.zeros((self.MANY, self.MANY), bool)  # seen, and it was free
+        self.came = np.full((self.MANY, self.MANY), -1e9)  # when something moved in there
+        self.now = 0.0
         self.middle = None
         self.tilt = np.zeros(3)  # how the floor seems to lie: height, and slope ahead and left
 
@@ -87,11 +94,11 @@ class Nearby:
                 many = min(abs(step), self.MANY)
                 edge = self.middle[axis] + (self.MANY // 2 if step > 0 else -self.MANY // 2 - many)
                 new = (edge + np.arange(many)) % self.MANY
-                for layer in (self.there, self.floor):
+                for layer, empty in ((self.there, 0), (self.floor, False), (self.came, -1e9)):
                     if axis == 0:
-                        layer[new] = 0
+                        layer[new] = empty
                     else:
-                        layer[:, new] = 0
+                        layer[:, new] = empty
         self.middle = middle
 
     def add(self, sight: Sight):
@@ -111,6 +118,12 @@ class Nearby:
         # Things it could hit, and holes in the floor, like a stair down.
         trouble = ((high > slack) & (high < self.HEAD)) | (high < -0.05 - slack)
         flat = self.count(square[np.abs(high) <= slack])
+        # What was free until now, and isn't just the edge of something it knows already.
+        known = self.there > 0.1
+        for axis in (0, 1):
+            known = known | np.roll(known, 1, axis) | np.roll(known, -1, axis)
+            known = known | np.roll(known, 1, axis) | np.roll(known, -1, axis)
+        was_free = self.floor & ~known
         hit = self.count(square[trouble]) >= sight.points
         self.there[hit] += self.HIT
         self.there[(flat > 0) & ~hit] -= self.FLOOR
@@ -120,6 +133,7 @@ class Nearby:
             spots = spots[np.hypot(spots[:, 0], spots[:, 1]) < self.GAPS_TO]
             self.there[self.count(self.squares(spots, sight.at)) >= 2] += self.GAP + self.FLOOR
         np.clip(self.there, 0, 1, out=self.there)
+        self.came[hit & was_free] = self.now
         self.floor |= (flat > 0) & ~hit
 
     def squares(self, spots: np.ndarray, at: np.ndarray) -> np.ndarray:
@@ -152,11 +166,12 @@ class Nearby:
     def fade(self, share: float):
         self.there *= share
 
-    def things(self, x: float, y: float) -> np.ndarray:
-        """Where something is, seen from the robot, but not turned with it."""
+    def things(self, x: float, y: float) -> tuple[np.ndarray, np.ndarray]:
+        """Where something is, seen from the robot but not turned with it, and how long ago
+        it moved there, if the robot saw that."""
         index = np.argwhere(self.there > self.SURE)
         cell = (index - self.middle + self.MANY // 2) % self.MANY + self.middle - self.MANY // 2
-        return (cell + 0.5) * self.CELL - (x, y)
+        return (cell + 0.5) * self.CELL - (x, y), self.now - self.came[tuple(index.T)]
 
     def seen(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
         """Whether it knows what is at these places."""
@@ -169,10 +184,10 @@ class Wander:
 
     THINK = 0.1  # s between decisions
     WAYS = np.radians(np.arange(-180, 180, 5))
-    AS_FAR = 1.5  # longer free ways are all equally good
+    AS_FAR = 1.5  # it doesn't plan further than this
     BLOCK = 0.3  # size of the squares it counts its own visits in
     BACK_OFF = 1.3  # s
-    REMEMBER = 600.0  # s that it stays away from where it bumped into something
+    REMEMBER = 300.0  # s that it stays away from where it bumped into something
 
     def __init__(self, settings: Settings = Settings(), seed: int = 0):
         self.settings = settings
@@ -180,17 +195,20 @@ class Wander:
         self.map = Nearby()
         self.visits = {}  # square: when it was last there
         self.felt = []  # where it bumped into something it can't see: x, y, when
+        self.side = settings.side
         self.now = 0.0
         self.next_thought = 0.0
         self.way = None  # the direction it wants to go, by its own compass
         self.spin = 0  # 1 turning left on the spot, -1 right, 0 not
-        self.turned = 0.0  # how far it has turned since it last walked
+        self.stood = None  # where it was when it last got somewhere, and when: x, y, time
         self.backing = 0.0  # s left
+        self.waiting = 0.0  # s left
+        self.patience = 0.0  # s it won't wait again
         self.walk = np.zeros(3)
         self.doing = "looking"
-        self.facing = None
 
     def see(self, sight: Sight):
+        self.map.now = self.now
         self.map.move_to(sight.at[0], sight.at[1])
         self.map.add(sight)
 
@@ -198,15 +216,12 @@ class Wander:
         """After a fall it doesn't know exactly where things are any more."""
         self.map.forget_all()
         self.felt.clear()
-        self.way, self.spin, self.turned, self.backing = None, 0, 0.0, 0.0
+        self.way, self.spin, self.stood, self.backing = None, 0, None, 0.0
 
     def step(self, at: np.ndarray, bumped: bool, passed: float) -> np.ndarray:
         """How to walk now: ahead and left in m/s, turning left in rad/s."""
         self.now += passed
         x, y, facing = at
-        if self.facing is not None:
-            self.turned += abs(turn_between(self.facing, facing))
-        self.facing = facing
         if bumped and self.backing <= 0 and self.walk[0] > 0:
             self.feel(x, y, facing)
         if self.backing > 0:
@@ -235,17 +250,24 @@ class Wander:
         self.map.fade(0.5 ** (self.THINK / want.forget))
         self.visits[self.block(x, y)] = self.now
 
+        if self.stood is None or math.dist((x, y), self.stood[:2]) > 0.4:
+            self.stood = x, y, self.now
+        self.side = want.side if self.now - self.stood[2] < 8 else want.squeeze
         free, known = self.look_along(x, y)
         way = np.minimum(free, known)  # how far it surely can walk in each direction
         ahead = turn_between(facing, self.WAYS)
+        if self.somebody_moves(x, y, facing):
+            self.doing, self.walk = "waiting", np.zeros(3)
+            return
         best = self.choose(x, y, way, known, free, ahead)
         self.way = self.WAYS[best]
         off, long = ahead[best], way[best]
 
-        # Things so close that turning on the spot would touch them come first.
         straight = way[np.abs(ahead).argmin()]
-        if abs(off) < math.radians(35) and long > want.stop:
-            self.doing, self.spin, self.turned = "walking", 0, 0.0
+        # Once it walks it goes on until it has to stop. To set off, the way must be worth it.
+        worth = want.stop if self.walk[0] > 0 else want.enough
+        if abs(off) < math.radians(35) and long > worth:
+            self.doing, self.spin = "walking", 0
             left = min(long, straight if abs(off) > math.radians(10) else long) - want.stop
             speed = np.clip(left / want.brake, 0.0, want.speed)
             speed *= math.cos(off)
@@ -262,26 +284,41 @@ class Wander:
             fast = want.turning if abs(off) > 0.5 else 0.5 * want.turning
             self.walk = np.array([0.0, 0.0, self.spin * fast])
 
+    def somebody_moves(self, x, y, facing) -> bool:
+        """Something just moved right in front of it. Let it pass, but not forever."""
+        self.waiting, self.patience = self.waiting - self.THINK, self.patience - self.THINK
+        things, age = self.map.things(x, y)
+        ahead = np.abs(turn_between(facing, np.arctan2(things[:, 1], things[:, 0]))) < 1.0
+        close = np.hypot(things[:, 0], things[:, 1]) < 0.9
+        if (ahead & close & (age < 0.4)).sum() >= 5 and self.patience <= 0:
+            self.waiting = self.settings.wait
+        if self.waiting <= 0:
+            return False
+        if self.waiting <= self.THINK:
+            self.patience = 3.0
+        return True
+
     def look_along(self, x, y):
         """For every direction: how far until something is in the way, and how far it has
         seen the floor."""
         want = self.settings
-        things = self.map.things(x, y)
+        things, age = self.map.things(x, y)
+        shy = np.where(age < 10, want.shy, 0.0)
         felt = [(fx - x, fy - y) for fx, fy, when in self.felt if self.now - when < self.REMEMBER]
         if felt:
-            things = np.concatenate([things, felt])
+            things, shy = np.concatenate([things, felt]), np.append(shy, np.zeros(len(felt)))
         c, s = np.cos(self.WAYS)[:, None], np.sin(self.WAYS)[:, None]
         free = np.full(len(self.WAYS), self.AS_FAR + want.stop)
         if len(things):
             along = c * things[:, 0] + s * things[:, 1]
             beside = np.abs(-s * things[:, 0] + c * things[:, 1])
-            in_the_way = (beside < want.side) & (along > -0.1)  # its heels swing out too
-            free = np.minimum(free, np.where(in_the_way, along, np.inf).min(axis=1))
+            in_the_way = (beside < self.side + shy) & (along > -0.1)  # its heels swing out too
+            free = np.minimum(free, np.where(in_the_way, along - shy, np.inf).min(axis=1))
         if want.blind:
             return free, free
         steps = np.arange(want.near, self.AS_FAR + want.stop, 0.08)
         known = np.ones((len(self.WAYS), len(steps)), bool)
-        for beside in (-0.9 * want.side, 0.0, 0.9 * want.side):
+        for beside in (-0.9 * self.side, 0.0, 0.9 * self.side):
             known &= self.map.seen(x + c * steps - s * beside, y + s * steps + c * beside)
         first = np.where(known.all(axis=1), len(steps), (~known).argmax(axis=1))
         far = np.append(steps, self.AS_FAR + want.stop)[first]
@@ -290,7 +327,7 @@ class Wander:
     def choose(self, x, y, way, known, free, ahead) -> int:
         """The best direction: a long free way, not far to turn, not where it just was."""
         want = self.settings
-        score = np.minimum(way, self.AS_FAR)
+        score = np.minimum(way, want.plenty)
         # A direction it hasn't looked at is worth a look, if nothing else is any good.
         unseen = (known == 0) & (free > want.enough)
         score = np.where(way < want.enough, np.where(unseen, 0.45, 0.2 * way), score)
@@ -298,7 +335,7 @@ class Wander:
         for out in (0.5, 1.0):
             spots = zip(x + out * np.cos(self.WAYS), y + out * np.sin(self.WAYS))
             age = np.array([self.now - self.visits.get(self.block(*spot), -1e9) for spot in spots])
-            score = score - 0.25 * np.exp(-age / 60) * (way >= out)
+            score = score - want.fresh * np.exp(-age / 60) * (way >= out)
         if self.way is not None:  # stay with the last choice unless another is clearly better
             score = score + 0.25 * np.exp(-np.square(turn_between(self.way, self.WAYS) / 0.2))
         if self.spin:  # and don't turn back halfway

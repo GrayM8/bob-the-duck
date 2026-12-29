@@ -17,6 +17,7 @@ MAKES = {"depth camera": DepthCamera, "small sensor": ToF}
 # pressed back. Averaged over one left and one right step, neither happens on free floor.
 STEPS = round(0.5 / TICK)
 LEANING = 0.15  # rad. Walking freely it is 0.03, pushing against something about 0.16.
+AT_LEAST = round(0.3 / TICK)  # so long, because a rug's edge makes it stumble for a moment
 NECK = 0.02  # N·m in the servo at the bottom of the neck. Freely 0.16, pushing -0.21.
 
 
@@ -39,6 +40,7 @@ class Senses:
         self.head_off = {name: rng.normal(0, math.radians(0.8), 2) for name in sensors}
         self.lean_off = np.zeros(2)  # and the lean the motion sensor reports wobbles
         self.body = deque(maxlen=STEPS)  # how it leans, and the load on its neck
+        self.pressed = 0  # ticks since that began to look like pushing
         self.where = np.zeros(3)  # x, y and facing by its own count
         self.last = bob.position[:2], bob.heading
 
@@ -60,6 +62,9 @@ class Senses:
         self.moved()
         neck = self.bob.data.actuator("neck_pitch").force[0]
         self.body.append((-self.bob.sense()[1][0], neck))
+        lean, neck = np.mean(self.body, axis=0)
+        pressed = len(self.body) == STEPS and (lean > LEANING or neck < NECK)
+        self.pressed = self.pressed + 1 if pressed else 0
         self.lean_off += -self.lean_off * TICK / 0.5 + self.rng.normal(0, math.radians(0.12), 2)
         sites = {name: self.bob.data.site(name) for name in self.sensors}
         self.poses.append({
@@ -75,8 +80,7 @@ class Senses:
 
     def pushing(self) -> bool:
         """Whether it feels like it is walking against something."""
-        lean, neck = np.mean(self.body, axis=0)
-        return len(self.body) == STEPS and bool(lean > LEANING or neck < NECK)
+        return self.pressed >= AT_LEAST
 
     def picture(self, name: str, sensor) -> Sight:
         reach = sensor.read(self.world, [pose[name] for pose in list(self.poses)[-3:]])

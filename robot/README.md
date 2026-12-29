@@ -71,7 +71,7 @@ How it works:
 - All of it goes into a small map of the nearest 2 m that stays put while the robot walks, so it remembers the chair leg that is now beside it.
 - Ten times a second it looks along every direction for the longest free way, and prefers where it hasn't been lately. Floor it hasn't seen doesn't count as free. When it isn't sure, it stops and looks around.
 - Black and shiny things leave gaps in the camera's picture. A gap that starts above floor it does see counts as something standing there.
-- When it still walks into something, it feels that: its body leans forward and its neck is pressed back. It steps back and stays away from that spot for ten minutes.
+- When it still walks into something, it feels that: its body leans forward and its neck is pressed back. It steps back and stays away from that spot for five minutes.
 
 **Glass is invisible to the camera.** It walks into a glass door gently, feels it and turns away. Better put a strip of tape or stickers on glass doors, 12 to 30 cm above the floor.
 

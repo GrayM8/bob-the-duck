@@ -33,13 +33,13 @@ def test_the_map_stays_put_while_the_robot_walks():
     nearby.move_to(0, 0)
     for _ in range(3):
         nearby.add(flat_floor(wall=1.0))
-    before = nearby.things(0, 0)
+    before, _ = nearby.things(0, 0)
     assert abs(before[:, 0].min() - 1.0) < 0.05
     nearby.move_to(0.5, 0)
-    assert np.allclose(np.sort(nearby.things(0.5, 0)[:, 0]), np.sort(before[:, 0] - 0.5))
+    assert np.allclose(np.sort(nearby.things(0.5, 0)[0][:, 0]), np.sort(before[:, 0] - 0.5))
     nearby.move_to(3.5, 0)  # now it is out of reach behind the robot
     nearby.move_to(0, 0)
-    assert len(nearby.things(0, 0)) == 0 and not nearby.floor.any()
+    assert len(nearby.things(0, 0)[0]) == 0 and not nearby.floor.any()
 
 
 def test_stands_still_while_it_sees_nothing():
@@ -64,11 +64,20 @@ def test_steps_back_after_a_bump_and_stays_away():
     assert abs(turn_between(0, wander.way)) > 0.5
 
 
+def test_waits_when_somebody_steps_in_front_of_it():
+    wander = Wander()
+    assert drive(wander, flat_floor())[0] > 0.2
+    drive(wander, flat_floor(wall=0.7), seconds=0.5)
+    assert wander.doing == "waiting" and not wander.walk.any()
+    drive(wander, flat_floor(wall=0.7), seconds=3)
+    assert wander.doing != "waiting"
+
+
 def test_a_single_wrong_point_is_not_believed():
     nearby = Nearby()
     nearby.move_to(0, 0)
     nearby.add(Sight(np.array([0, 0, 0.3]), np.array([[1.0, 0, 0]]), np.array([0.8]), HERE))
-    assert len(nearby.things(0, 0)) == 0
+    assert len(nearby.things(0, 0)[0]) == 0
 
 
 @pytest.mark.parametrize("home", [2, 5])
