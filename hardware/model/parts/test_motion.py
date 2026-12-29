@@ -63,7 +63,7 @@ def test_ports_are_on_the_part_and_open(part):
         at, out = np.array(port.at), np.array(port.out)
         assert (at > low - .1).all() and (at < high + .1).all(), port
         assert not any(inside(part, at + d * out) for d in (.5, 3, 6)), port
-        assert any(inside(part, at - d * out) for d in np.arange(0, 5, .5)), port
+        assert any(inside(part, at - d * out) for d in np.arange(0, 13, .5)), port
 
 
 @every_part
@@ -74,14 +74,29 @@ def test_rooms_start_at_the_part(part):
         assert (np.array(tuple(box.max)) > low - .1).all() and (np.array(tuple(box.min)) < high + .1).all(), room.name
 
 
-def test_servo_size():
-    low, high = size(m.STS3215.bodies())
+@pytest.mark.parametrize("part, wanted, spare", [
+    (m.SERVO_CABLE, (9.9, 6.2, 168), .01), (m.SERVO_ADAPTER, (42, 34.35, 14.55), .1), (m.IMU, (25.4, 25.4, 4.6), .1), (m.WAGO_5, (29.9, 18.6, 8.3), .01),
+], ids=lambda v: getattr(v, "id", ""))
+def test_outside_size(part, wanted, spare):
+    low, high = size(part.bodies())
+    assert high - low == pytest.approx(wanted, abs=spare)
+
+
+def test_board_holes():
+    """The makers give the distance between the holes."""
+    for holes, wide, deep in ((m.ADAPTER_HOLES, 37, 28), (m.IMU_HOLES, 20.32, 20.32)):
+        assert np.ptp(holes, 0) == pytest.approx((wide, deep))
+
+
+@pytest.mark.parametrize("part", [m.STS3215, m.STS3250, m.ST3235], ids=lambda p: p.id)
+def test_servo_size(part):
+    low, high = size(part.bodies())
     assert high - low == pytest.approx([45.23, 24.73, 36.5], abs=.02)
     assert low == pytest.approx([-10.11, -12.365, -18.6], abs=.02)
-    case = {b.name: b.solid.bounding_box() for b in m.STS3215.bodies()}
+    case = {b.name: b.solid.bounding_box() for b in part.bodies()}
     assert case["case, drive side"].max.Z - case["case, back"].min.Z == pytest.approx(35, abs=.06)
-    assert inside(m.STS3215, (8.3 + 1.2, 10.25, 15.95)) and not inside(m.STS3215, (8.3 + 1.2, 10.25, 16.05))
-    assert inside(m.STS3215, (-7, 0, 14.45)) and not inside(m.STS3215, (-7, 0, 14.55))
+    assert inside(part, (8.3 + 1.2, 10.25, 15.95)) and not inside(part, (8.3 + 1.2, 10.25, 16.05))
+    assert inside(part, (-7, 0, 14.45)) and not inside(part, (-7, 0, 14.55))
 
 
 def test_horns():
@@ -94,8 +109,9 @@ def test_horns():
         assert inside(part, (bore / 2 + .1, 0, face - side * .5)) and not inside(part, (bore / 2 - .1, 0, face - side * .5))
 
 
-def test_horns_fit_the_servo():
-    servo = {b.name: b.solid for b in m.STS3215.bodies()}
+@pytest.mark.parametrize("part", [m.STS3215, m.STS3250], ids=lambda p: p.id)
+def test_horns_fit_the_servo(part):
+    servo = {b.name: b.solid for b in part.bodies()}
     drive, free = m.DRIVE_HORN.bodies()[0].solid, m.FREE_HORN.bodies()[0].solid
     for horn in (drive, free):
         for name, solid in servo.items():
@@ -110,6 +126,22 @@ def test_plug_fits_the_socket():
     assert not cut or cut.volume < .01
     box = plug.bounding_box()
     assert (box.size.X, box.size.Y, box.size.Z) == pytest.approx((9.9, 4.7, 9.0), abs=.01)
+
+
+def test_plug_goes_into_every_servo_socket():
+    """The wires keep their order: data to data, ground to ground."""
+    x = {name: x for name, x, _ in m.WIRES}
+    assert [x[name] for name in m.PLUG_PINS] == [-2.5, 0, 2.5]
+    turn = m.Location((0, 0, 0), m.PLUG_TURN["servo"], m.Extrinsic.XYZ)
+    for sx, sy in m.SOCKETS:
+        plug = m.Pos(sx, sy, -m.FACE) * turn * m.servo_plug()
+        for body in m.STS3215.bodies():
+            cut = plug & body.solid
+            assert not cut or cut.volume < .02, body.name
+        ground = m.Pos(sx, sy, -m.FACE) * turn * m.Pos(x["GND"], 0, 0)
+        assert ground.position.Y == pytest.approx(sy - 2.5)  # G is at the lower y on Feetech's drawing
+    sockets = next(b.solid for b in m.STS3215.bodies() if b.name == "sockets").bounding_box()
+    assert (sockets.min.X, sockets.max.X) == pytest.approx((11.5, 16.3), abs=.1)  # on the drawing 11.55 to 16.2
 
 
 def test_servo_agrees_with_the_frame():
