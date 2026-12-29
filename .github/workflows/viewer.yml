@@ -29,3 +29,23 @@ jobs:
         with:
           name: pictures
           path: hardware/viewer/test/_out/*.png
+
+  # With the real robot, to see that the model and the viewer still fit together
+  real:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run --locked export.py
+        working-directory: hardware/model
+      - run: npm ci && node test/real.mjs
+        working-directory: hardware/viewer
+      - uses: actions/upload-artifact@v7.0.1
+        if: always()
+        with:
+          name: pictures of the real robot
+          path: hardware/viewer/test/_out/*.png

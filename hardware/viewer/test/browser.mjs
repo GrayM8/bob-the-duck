@@ -4,47 +4,14 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { chromium } from "playwright-core";
-import { serve } from "../serve.mjs";
+import { check, out, picture, slow, start, still } from "./chrome.mjs";
 
-const here = fileURLToPath(new URL("./", import.meta.url));
-const out = join(here, "_out"), page_ = join(out, "page");
-rmSync(out, { recursive: true, force: true });
-execFileSync(process.execPath, [join(here, "sample.ts"), join(out, "robot")], { stdio: "inherit" });
-execFileSync(process.execPath, [join(here, "../build.mjs"), join(out, "robot"), page_], { stdio: "inherit" });
-const server = await serve(0, page_);
-const address = `http://127.0.0.1:${server.address().port}/`;
-const slow = !!process.env.CI; // no graphics card there
-const browser = await chromium.launch({
-  ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" }),
-  args: slow ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--enable-gpu", ...(process.platform === "win32" ? ["--use-angle=d3d11"] : [])],
-});
+const folder = join(out, "page");
+execFileSync(process.execPath, [fileURLToPath(new URL("sample.ts", import.meta.url)), join(out, "robot")], { stdio: "inherit" });
+const { open, problems, close } = await start(join(out, "robot"), folder);
 
-const problems = [];
-async function open(options, url = address) {
-  // Without a graphics card every picture takes long, so nothing glides there
-  const context = await browser.newContext(slow ? { reducedMotion: "reduce", ...options, deviceScaleFactor: 1 } : options);
-  const page = await context.newPage();
-  page.setDefaultTimeout(slow ? 60000 : 10000);
-  page.on("pageerror", (error) => problems.push(error.message));
-  page.on("console", (message) => {
-    if (message.type() === "error" || (/WebGL|THREE/.test(message.text()) && !/GPU stall/.test(message.text()))) problems.push(message.text());
-  });
-  page.on("request", (request) => {
-    if (!/^(http:\/\/127\.0\.0\.1|file:|data:|blob:)/.test(request.url())) problems.push(`asked for ${request.url()}`);
-  });
-  await page.goto(url);
-  await page.waitForFunction(() => window.bob);
-  if (slow) await page.evaluate(() => (bob.stage.samples = 6));
-  await still(page);
-  return page;
-}
-/** Waits until nothing moves any more. */
-const still = (page) => page.waitForFunction(() => !bob.busy && !bob.stale);
-const done = (page) => page.waitForFunction(() => bob.stage.done, null, { timeout: 120000 });
 /** A spot on the screen where a part or wire can be seen. */
 async function spot(page, id) {
   await still(page);
@@ -64,21 +31,6 @@ async function spot(page, id) {
 }
 const get = (page, what) => page.evaluate(what);
 const text = (page, where) => page.locator(where).innerText();
-const picture = async (page, name) => {
-  await done(page);
-  await page.screenshot({ path: join(out, `${name}.png`) });
-};
-async function check(name, run) {
-  const start = Date.now();
-  try {
-    await run();
-    console.log(`ok    ${name} (${Date.now() - start} ms)`);
-  } catch (error) {
-    console.log(`WRONG ${name}\n${error.stack}`);
-    process.exitCode = 1;
-  }
-}
-
 const page = await open({ viewport: slow ? { width: 1100, height: 760 } : { width: 1360, height: 860 }, colorScheme: "light" });
 
 await check("says that the data is made up", async () => {
@@ -322,11 +274,10 @@ await check("on a phone: nothing sticks out, and buttons are big enough", async 
   }
 });
 await check("opens from a folder, without a web server", async () => {
-  const local = await open({ viewport: { width: 900, height: 700 }, reducedMotion: "reduce" }, pathToFileURL(join(page_, "index.html")).href);
+  const local = await open({ viewport: { width: 900, height: 700 }, reducedMotion: "reduce" }, pathToFileURL(join(folder, "index.html")).href);
   assert.equal(await get(local, () => bob.robot.parts.length > 20), true);
   assert.equal(await get(local, () => bob.view.calm), true);
 });
 await check("no errors, and nothing asked from other sites", () => assert.deepEqual(problems, []));
 
-await browser.close();
-server.close();
+await close();

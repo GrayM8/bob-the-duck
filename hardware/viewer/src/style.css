@@ -14,7 +14,7 @@
   color-scheme: light dark;
   --shell: #f1f0eb;
   --joint: #17181a;
-  --stage: light-dark(#c3cbcd, #353c40);
+  --stage: light-dark(#c3cbcd, #40494d);
   --panel: light-dark(#f1f0eb, #1f2326);
   --ink: light-dark(var(--joint), #e6e5e0);
   --quiet: light-dark(#55595c, #a6abad);

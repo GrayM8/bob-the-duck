@@ -9,7 +9,8 @@
     "build": "tsc && node build.mjs",
     "start": "npm run build && node serve.mjs",
     "test": "tsc && node --test test/*.test.ts",
-    "look": "node test/browser.mjs"
+    "look": "node test/browser.mjs",
+    "look-real": "node test/real.mjs"
   },
   "dependencies": {
     "three": "0.187.0",

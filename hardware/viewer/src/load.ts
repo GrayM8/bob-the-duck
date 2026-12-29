@@ -18,7 +18,7 @@ declare global {
 }
 
 export async function load(progress: (share: number) => void): Promise<Loaded> {
-  const [text, model] = location.protocol === "file:" ? await fromScript() : await fromServer(progress);
+  const [text, model] = location.protocol === "file:" ? await fromScript() : await fromServer(progress).catch(fromScript);
   const file = JSON.parse(text) as RobotFile;
   const gltf = await new GLTFLoader().parseAsync(model, "");
   const shapes = new Map<string, Shape>();
@@ -61,13 +61,13 @@ async function fromServer(progress: (share: number) => void): Promise<[string, A
   return [await json.text(), all.buffer];
 }
 
-/** A page opened straight from a folder can't fetch files, but it can run a script. */
+/** A page opened straight from a folder can't fetch files, but it can run a script. Some servers also refuse .glb files. */
 async function fromScript(): Promise<[string, ArrayBuffer]> {
   await new Promise<void>((done, fail) => {
     const script = document.createElement("script");
     script.src = "robot.js";
     script.onload = () => done();
-    script.onerror = () => fail(new Error("robot.js is missing"));
+    script.onerror = () => fail(new Error("The robot's files are missing"));
     document.head.append(script);
   });
   const { json, glb } = window.robotFiles!;
