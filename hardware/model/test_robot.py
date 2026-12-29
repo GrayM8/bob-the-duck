@@ -2,6 +2,8 @@
 
 import json
 import struct
+import subprocess
+import sys
 import tomllib
 
 import numpy as np
@@ -91,6 +93,13 @@ def test_the_files_for_the_viewer(model):
         low, high = parts[node["name"]]["box"]
         assert points.min(0) == pytest.approx(low, abs=0.06), node["name"]
         assert points.max(0) == pytest.approx(high, abs=0.06), node["name"]
+
+
+def test_the_mark_of_a_robot_is_the_same_in_every_run(model):
+    """Otherwise the exporter would throw away what check.py found."""
+    code = "import export, robot; print(export.mark(robot.robot()))"
+    said = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True, cwd=shapes.HERE).stdout
+    assert said.strip() == export.mark(model)
 
 
 def test_differences_with_the_simulation_are_noticed():

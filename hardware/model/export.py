@@ -208,7 +208,9 @@ def wire_entry(wire: Wire, items: dict[str, Item]) -> dict:
 def mark(model: Robot) -> str:
     """Changes whenever a part's shape or place does."""
     places = [(i.id, shapes.fingerprint(i.part), i.on, i.at, i.turn, i.may_touch, i.held_by, i.order) for i in model.items]
-    return hashlib.md5(repr((places, model.wires)).encode()).hexdigest()
+    ways = [(w.id, w.start, w.end, w.via, w.d, w.flat, w.long, w.decided) for w in model.wires]
+    plan = [(step.adds, step.bench) for step in model.steps]
+    return hashlib.md5(repr((places, ways, plan)).encode()).hexdigest()
 
 
 def checked(model: Robot) -> dict:
