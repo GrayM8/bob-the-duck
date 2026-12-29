@@ -32,7 +32,7 @@ from nanocct.gp import gp_Dir, gp_Lin, gp_Pnt
 from nanocct.IntCurvesFace import IntCurvesFace_ShapeIntersector
 from nanocct.TopAbs import TopAbs_State
 import frame_spec as spec
-from frame_spec import BEARING, BENCH, BOARD, FIT, FREE, GOES_IN, INSERT, INTO, KEEP_OUT, ORDER, PARTS, SCREW, SCREWS, SEATS, SENSOR, SERVOS, TURN, WALL, replace
+from frame_spec import BEARING, BENCH, BOARD, FIT, FREE, GOES_IN, INSERT, INTO, KEEP_OUT, ORDER, PARTS, SCREW, SCREWS, SEATS, SENSOR, SERVOS, TURN, WALL, WASHER, replace
 
 HERE = Path(__file__).parent
 X, Y, Z = (np.eye(3)[i] for i in range(3))
@@ -69,7 +69,7 @@ TREE = {"neck_lower": ("trunk", "neck_pitch"), "neck_upper": ("neck_lower", "hea
 for s in ("left", "right"): TREE |= {f"{s}_{b}": (f"{s}_{p}".replace(f"{s}_trunk", "trunk"), f"{s}_{j}") for b, p, j in (("hip", "trunk", "hip_yaw"), ("bracket", "hip", "hip_roll"), ("thigh", "bracket", "hip_pitch"), ("shin", "thigh", "knee"), ("foot", "shin", "ankle"))}
 SWEEPS = {   # body the part is on: joints to turn, with how many stops each. Joints further away can't bring anything closer to it
     "trunk": [{f"{s}_hip_yaw": 7, f"{s}_hip_roll": 7, f"{s}_hip_pitch": 9, f"{s}_knee": 3} for s in ("left", "right")] + [{"neck_pitch": 15, "head_pitch": 7, "head_yaw": 5}],
-    "left_shin": [{"left_knee": 41}, {"left_ankle": 41}], "right_shin": [{"right_knee": 41}, {"right_ankle": 41}], "head": [{"head_roll": 15, "head_yaw": 9, "head_pitch": 5}],
+    "left_shin": [{"left_knee": 41}, {"left_ankle": 41}], "right_shin": [{"right_knee": 41}, {"right_ankle": 41}], "left_foot": [{"left_ankle": 41}], "right_foot": [{"right_ankle": 41}], "head": [{"head_roll": 15, "head_yaw": 9, "head_pitch": 5}],
 }
 
 
@@ -88,6 +88,9 @@ class Robot:
         for n in inner: s.pieces.pop(n, None)
         for n, (b, v, f, k) in list(s.pieces.items()):
             if b in ("right_thigh", "right_shin") and k == "skeleton" and n not in PARTS: s.pieces[n.replace("right_", "left_", 1)] = b.replace("right_", "left_"), v * [1, -1, 1], f[:, ::-1], k
+    def around(s, given):
+        """Every piece, with the new parts that today's robot doesn't have yet."""
+        return s.pieces if given == "old" else {**s.pieces, **{n: (PARTS[n], *p.mesh, "skeleton") for n, p in given.items() if n not in s.pieces}}
     def moves(s, own, q):
         """How every other body moves as seen from one body, for these joint angles."""
         F = {"trunk": s.zero["trunk"]}
@@ -156,7 +159,7 @@ def check_head(part, s, notes):
     under = [part.runs(at + u * k["press"], way, -45, 6) for u in around]
     near = [min(r, key=lambda q: abs(q[1])) for r in under if r and min(abs(q[1]) for q in r) < 1.5]
     if len(near) < (s.round - .1) * len(around): yield BAD, s.id, f"no solid ring for the screw head at {spot(at)}: {len(near)} of {len(around)} spots {k['press']} mm from the axis have plastic that ends at the meeting face"; return
-    top, end = np.array([q[0] for q in near]), np.array([q[1] for q in near]); seat, face = float(np.median(top)), float(np.median(end)); grip = -seat
+    top, end = np.array([q[0] for q in near]), np.array([q[1] for q in near]); seat, face = float(np.median(top)), float(np.median(end)); grip = s.washer - seat
     if np.ptp(top) > .1: bad.append(f"the seat under the head is not flat (it varies by {np.ptp(top):.2f} mm)")
     if not s.gap[0] <= -face <= s.gap[1] or np.ptp(end) > .06: bad.append(f"its face sits {abs(face):.2f} mm {'short of' if face < 0 else 'past'} where it should meet the other side{'' if np.ptp(end) <= .06 else ', and is not flat there'}")
     middle = at + way * (seat + face) / 2; hits = [part.runs(middle, u, 0, 30) for u in around]; radius = np.array([h[0][0] if h else np.inf for h in hits]); wall = np.array([h[0][1] - h[0][0] if h else 0 for h in hits])
@@ -167,10 +170,10 @@ def check_head(part, s, notes):
     fits = [L for L in lengths if least - .02 <= L - grip <= (most or 99) + .02]
     if most is None: depth = notes.get(("depth", s.id), 6.7); most = depth - .2; fits = [L for L in lengths if least <= L - grip <= most]
     if not fits: L = min(lengths, key=lambda L: abs(L - grip - (least + most) / 2)); bad.append(f"grips {grip:.2f} mm, so a {kind}x{L} reaches {L - grip:.2f} mm into the {s.into}: wants {least} to {most:.1f}")
-    v, c = common(part.solid, driver(s, seat, k["room"]))
+    v, c = common(part.solid, driver(s, seat, max(k["room"], WASHER[0] + .3) if s.washer else k["room"]))
     if v > .3: bad.append(f"the screw head or driver runs into the part itself ({v:.0f} mm3 round {spot(c)})")
-    yield judge(not bad, s.id, "; ".join(bad) or f"{kind}x{fits[0]} into the {s.into}: hole {across:.2f}, grip {grip:.2f}, reaches {fits[0] - grip:.2f} mm"); notes["seat", s.id] = seat
-    notes.setdefault("heads", {})[s.id] = rod(at + way * seat, at + way * (seat - k["head"][1]), k["head"][0])
+    yield judge(not bad, s.id, "; ".join(bad) or f"{kind}x{fits[0]} into the {s.into}: hole {across:.2f}, grip {grip:.2f}{' with its washer' * bool(s.washer)}, reaches {fits[0] - grip:.2f} mm"); notes["seat", s.id] = seat
+    notes.setdefault("heads", {})[s.id] = rod(at + way * seat, at + way * (seat - s.washer - k["head"][1]), k["head"][0])
 
 
 def driver(s, seat, room):
@@ -200,7 +203,7 @@ def check_way_in(part, name, s, robot, given, notes, order):
     at, way = np.array(s.at, float) + np.array(s.way, float) * notes["seat", s.id], np.array(s.way, float); hit = set()
     turn = turned(way); room = SCREW[INTO[s.into][0]]["room"]; tools = [(room / 2 - .1, 54.8, 27.6), (8.9, 59.8, 85)]
     there = [n for k, names in order.items() if k <= s.step for n in names]
-    for n, (body, v, f, kind) in robot.pieces.items():
+    for n, (body, v, f, kind) in robot.around(given).items():
         if n in name.split("+") or not any(fnmatch(body, b) for b in BENCH[PARTS[name.split("+")[0]]]) or not any(fnmatch(n, p) for p in there) or (n in PARTS and n not in given and given != "old"): continue
         g = given[n].bvh if n in PARTS and given != "old" else robot.geo[n]
         for r, h, off in tools:
@@ -277,12 +280,13 @@ def check_servos(name, part):
 def axis_name(w): i = int(np.argmax(np.abs(w))); return "+-"[int(w[i] < 0)] + "xyz"[i]
 
 
-SKIP = ("*_servo_*", "*middlecase*", "*palonier*", "*roll_bearing*", "trunk_board", "trunk_bno055")   # bought parts: drawn better above
+SKIP = ("*_servo_*", "*middlecase*", "*palonier*", "*roll_bearing*", "trunk_board", "trunk_bno055",   # bought parts: drawn better above
+        "*_foot_shell", "*_toe_cap", "*_shin_guard", "*_foot_bottom_*")   # covers and the old foot plate: hardware/body/frame/feet.py draws those that go with the new legs, and hardware/model/check.py checks them
 def check_neighbours(name, part, robot, given, heads):
     own = PARTS[name.split("+")[0]]; v, f = part.mesh; me = solid_mesh(v, f); clean = True
     for h in heads.values(): me = me + solid_mesh(*Part(h).mesh)
     lo, hi = np.split(np.array(me.bounding_box()), 2)
-    for n, (body, w, g, kind) in robot.pieces.items():
+    for n, (body, w, g, kind) in robot.around(given).items():
         if body != own or n in name.split("+") or any(fnmatch(n, p) for p in SKIP) or (lo > w.max(0)).any() or (w.min(0) > hi).any(): continue
         if n in PARTS and given != "old" and n in given: w, g = given[n].mesh
         elif n in PARTS and given != "old": continue

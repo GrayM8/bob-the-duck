@@ -15,7 +15,7 @@ import sys, tempfile
 from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
-from build123d import Cylinder, Plane, Polygon, Pos, Rot, Shell, export_step, extrude
+from build123d import Cylinder, Plane, Polygon, Pos, Rot, Shell, export_step, extrude, mirror
 import check_frame as c
 from check_frame import BAD, block, rod
 
@@ -24,7 +24,7 @@ def screw_holes(part, name, grip, hole={"M3": 3.4, "PA2": 2.5}, pocket={"M3": 6.
     """Cut what the table of screws asks for: a hole with a way in for the driver on one side, an insert's hole on the other."""
     for s in c.SCREWS:
         at, way, kind = np.array(s.at, float), np.array(s.way, float), c.INTO[s.into][0]; g = grip if isinstance(grip, (int, float)) else grip.get(s.into, grip.get(kind))
-        if s.through == name: part = part - rod(at + way, at - way * (g + .01), hole[kind]) - rod(at - way * g, at - way * 75, pocket[kind])
+        if s.through == name: part = part - rod(at + way, at - way * (g + .01), hole[kind]) - rod(at - way * g, at - way * 75, pocket[kind] + 1.1 * bool(s.washer))
         if s.hold == name: part = part - rod(at - way, at + way * insert[1], insert[0])
     return part
 
@@ -63,15 +63,25 @@ def trunk_top_back(pilot=2.15, stand=3.0, sensor=10.16, shelf=8.0):
     return part
 
 
-def left_shin_plate(face=109.05, thick=4.4, pad=105.95, grip={"M3": 3.5, "PA2": 2.5}, shift=0.0, hole={"M3": 3.4, "PA2": 2.5}, top=-67.5, pocket={"M3": 6.5, "PA2": 4.8}):
-    part = block((-48, face, -138), (-22.1, face + thick, top)) + block((-49.5, pad, -133), (-20.7, face + thick, -122.4)) - block((-42.3, 100, -150), (-27.8, 107.2, -122)) - rod((-35.06, 100, -78.72), (-35.06, 111.6, -78.72), 7)
-    return Pos(shift, 0, 0) * screw_holes(part, "left_shin_plate", grip, hole, pocket)
+def right_shin_inner_plate(face=-72.15, thick=5.4, pad=-75.25, grip={"M3": 4.9, "PA2": 2.5}, shift=0.0, hole={"M3": 3.4, "PA2": 2.5}, top=-67.5, pocket={"M3": 6.5, "PA2": 4.8}):
+    part = block((-48, face, -138), (-22.1, face + thick, top)) + block((-49.5, pad, -133), (-20.7, face + thick, -122.4)) - block((-42.3, -85, -150), (-27.8, -74, -122)) - rod((-35.06, -85, -78.72), (-35.06, -69.6, -78.72), 7)
+    return Pos(shift, 0, 0) * screw_holes(part, "right_shin_inner_plate", grip, hole, pocket)
 
 
-def right_shin_plate(face=-109.25, thick=4.4, channel=True, grip={"M3": 3.5, "PA2": 2.4}):
-    part = block((-48, face, -138), (-22.1, face - thick, -67.5)) + block((-49.5, -107.35, -130), (-20.7, face - thick, -119.5)) - block((-44.5, -109.4, -150), (-25.6, -100, -127.5)) - rod((-35.06, -100, -78.72), (-35.06, -111.8, -78.72), 8)
-    if channel: part -= block((-39.2, -111.7, -145), (-30.9, -100, -119.2))
-    return screw_holes(part, "right_shin_plate", grip)
+def right_shin_plate(face=-109.35, thick=5.4, narrow=True, grip={"M3": 4.9, "PA2": 2.4}):
+    part = block((-46.8, face, -138), (-22.1, face - thick, -90)) + block((-49.5, -107.35, -130), (-20.7, face - thick, -119.5)) - block((-44.5, -109.4, -150), (-25.6, -100, -127.5))
+    part += rod((-35.06, face, -78.72), (-35.06, face - thick, -78.72), 22) + block((-41, face, -95), (-29, face - thick, -82)) if narrow else block((-48, face, -91), (-22.1, face - thick, -67.5))
+    return screw_holes(part - rod((-35.06, -100, -78.72), (-35.06, -111.8, -78.72), 8), "right_shin_plate", grip)
+
+
+def right_shin_spacer(long=37.2):
+    return screw_holes(block((-48, -72.15 - long, -103.9), (-22, -72.15, -95.4)), "right_shin_spacer", 0, insert=(4.2, 7.2))
+
+
+def leg(**given):
+    """Both plates and the spacer of the right leg."""
+    return {"right_shin_plate": right_shin_plate(), "right_shin_inner_plate": right_shin_inner_plate(), "right_shin_spacer": right_shin_spacer()} | given
+def other_side(parts): return {n.replace("right_", "left_"): mirror(p, about=Plane.XZ) for n, p in parts.items()}
 
 
 def bearing_mount(bore=32.15, shoulder=-46.8, opening=26):
@@ -79,38 +89,39 @@ def bearing_mount(bore=32.15, shoulder=-46.8, opening=26):
     return screw_holes(part, "bearing_mount", 5.5)
 
 
-PLAIN = {f.__name__: f for f in (trunk_bottom, trunk_top_front, trunk_top_back, left_shin_plate, right_shin_plate, bearing_mount)}
+PLAIN = {f.__name__: f for f in (trunk_bottom, trunk_top_front, trunk_top_back, right_shin_plate, right_shin_inner_plate, right_shin_spacer, bearing_mount)}
 
 
 def torn(part): return Shell(part.faces()[1:])   # one face missing
 def teardrops(part):
     """A roof over each round hole, as a hole lying on its side needs."""
     for s in c.SCREWS:
-        if s.through == "left_shin_plate" and s.into != "servo front": x, y, z = s.at; part -= extrude(Plane((x, y - 1, z), x_dir=(1, 0, 0), z_dir=(0, 1, 0)) * Polygon((-1.2, 1.2), (1.2, 1.2), (0, 2.4), (0, 2.4), align=None), 3)
+        if s.through == "right_shin_inner_plate" and s.into != "servo front": x, y, z = s.at; part -= extrude(Plane((x, y - 1, z), x_dir=(1, 0, 0), z_dir=(0, 1, 0)) * Polygon((-1.2, 1.2), (1.2, 1.2), (0, 2.4), (0, 2.4), align=None), 3)
     return part
 
 
 # name: the solids to check together, joints that moved, print direction, then what has to fail: (start of the check's name, some of its words). No list: everything must pass
-F, B, K, L, R, M = trunk_top_front, trunk_bottom, trunk_top_back, left_shin_plate, right_shin_plate, bearing_mount
+F, B, K, I, R, M = trunk_top_front, trunk_bottom, trunk_top_back, right_shin_inner_plate, right_shin_plate, bearing_mount
 TESTS = {
     "plain trunk, three parts": (lambda: dict(trunk_bottom=B(), trunk_top_front=F(), trunk_top_back=K()), {}, None),
-    "plain left shin": (lambda: dict(left_shin_plate=L()), {}, None), "plain right shin": (lambda: dict(right_shin_plate=R()), {}, None), "plain head": (lambda: dict(bearing_mount=M()), {}, None),
-    "left shin with teardrop holes": (lambda: dict(left_shin_plate=teardrops(L())), {}, None),
+    "plain right shin": (lambda: leg(), {}, None), "plain left shin": (lambda: other_side(leg()), {}, None), "plain head": (lambda: dict(bearing_mount=M()), {}, None),
+    "inner shin with teardrop holes": (lambda: dict(right_shin_inner_plate=teardrops(I())), {}, None),
     "two top parts in one": (lambda: {"trunk_top_front+trunk_top_back": F() + K() + block((-60, -8, 60), (-50, 8, 80))}, {}, None, ("PRINT", "supports")),
-    "holes 0.5 mm off": (lambda: dict(left_shin_plate=L(shift=.5)), {}, None, ("KL1", "off by up to"), ("SL1", "off by"), ("ALc", "no solid ring")),
-    "holes too small": (lambda: dict(left_shin_plate=L(hole={"M3": 3.0, "PA2": 2.0})), {}, None, ("KL1", "only 3.00"), ("ALc", "only 2.00")),
-    "holes too wide": (lambda: dict(left_shin_plate=L(hole={"M3": 4.4, "PA2": 2.5})), {}, None, ("KL1", "4.40 mm wide")),
-    "a hole forgotten": (lambda: dict(left_shin_plate=L() + rod((-35.06, 109.05, -71.72), (-35.06, 113.45, -71.72), 6.5)), {}, None, ("KL1", "")),
-    "plate too thick under the heads": (lambda: dict(left_shin_plate=L(thick=8, grip=6.5)), {}, None, ("KL1", "reaches 1.50"), ("ALc", "reaches -0.50")),
-    "plate too thin under the heads": (lambda: dict(right_shin_plate=R(grip={"M3": 2.6, "PA2": 2.4})), {}, None, ("KR1", "reaches 3.40")),
-    "servo pad 0.5 mm off": (lambda: dict(left_shin_plate=L(pad=106.4)), {}, None, ("ALc", "short of")),
-    "no room for the centre screw": (lambda: dict(left_shin_plate=L() + rod((-35.06, 109.05, -78.72), (-35.06, 113.45, -78.72), 7)), {}, None, ("ROOM", "centre screw")),
-    "no way for the ankle cable": (lambda: dict(right_shin_plate=R(channel=False)), {}, None, ("ROOM", "cable")),
-    "plate reaches into the spacer": (lambda: dict(left_shin_plate=L() + block((-40, 106, -103), (-30, 110, -95))), {}, None, ("NEIGHBOUR", "leg_spacer")),
-    "plate 5 mm too long": (lambda: dict(left_shin_plate=L() + block((-46, 109.05, -143), (-24, 113.45, -137))), {}, None, ("MOVING", "foot_shell")),
-    "a wall of 0.8 mm": (lambda: dict(left_shin_plate=L() - block((-42, 109.85, -118), (-28, 120, -106))), {}, None, ("WALLS", "0.80")),
-    "a loose lump": (lambda: dict(left_shin_plate=L() + block((-40, 118, -118), (-30, 120, -110))), {}, None, ("SOLID", "2 pieces")),
-    "a surface with a hole in it": (lambda: dict(left_shin_plate=torn(L())), {}, None, ("SOLID", "NOT")),
+    "holes 0.5 mm off": (lambda: dict(right_shin_inner_plate=I(shift=.5)), {}, None, ("KRi1", "off by up to"), ("SRi1", "off by"), ("ARic", "no solid ring")),
+    "holes too small": (lambda: dict(right_shin_inner_plate=I(hole={"M3": 3.0, "PA2": 2.0})), {}, None, ("KRi1", "only 3.00"), ("ARic", "only 2.00")),
+    "holes too wide": (lambda: dict(right_shin_inner_plate=I(hole={"M3": 4.4, "PA2": 2.5})), {}, None, ("KRi1", "4.40 mm wide")),
+    "a hole forgotten": (lambda: dict(right_shin_inner_plate=I() + rod((-35.06, -72.15, -71.72), (-35.06, -66.75, -71.72), 6.5)), {}, None, ("KRi1", "")),
+    "plate too thick under the heads": (lambda: dict(right_shin_inner_plate=I(thick=9, grip=7.3)), {}, None, ("KRi1", "reaches 0.20"), ("ARic", "reaches -1.30")),
+    "plate too thin under the heads": (lambda: dict(right_shin_plate=R(grip={"M3": 3.9, "PA2": 2.4})), {}, None, ("KR1", "reaches 1.60")),
+    "servo pad 0.5 mm off": (lambda: dict(right_shin_inner_plate=I(pad=-74.8)), {}, None, ("ARic", "short of")),
+    "no room for the centre screw": (lambda: dict(right_shin_inner_plate=I() + rod((-35.06, -72.15, -78.72), (-35.06, -66.75, -78.72), 7)), {}, None, ("ROOM", "centre screw")),
+    "a square top in the way of the knee's plugs": (lambda: dict(right_shin_plate=R(narrow=False)), {}, None, ("ROOM", "swinging past")),
+    "spacer 0.5 mm too short": (lambda: leg(right_shin_spacer=right_shin_spacer(36.7)), {}, None, ("SR1 insert", "no flat face")),
+    "plate reaches into the spacer": (lambda: dict(right_shin_inner_plate=I() + block((-40, -76, -103), (-30, -70, -96)), right_shin_spacer=right_shin_spacer()), {}, None, ("NEIGHBOUR", "right_shin_spacer")),
+    "plate 5 mm too long": (lambda: dict(right_shin_inner_plate=I() + block((-46, -72.15, -146), (-24, -66.75, -137))), {}, None, ("MOVING", "foot_shell")),
+    "a wall of 0.8 mm": (lambda: dict(right_shin_inner_plate=I() - block((-42, -71.35, -118), (-28, -60, -106))), {}, None, ("WALLS", "0.80")),
+    "a loose lump": (lambda: dict(right_shin_inner_plate=I() + block((-40, -62, -118), (-30, -60, -110))), {}, None, ("SOLID", "2 pieces")),
+    "a surface with a hole in it": (lambda: dict(right_shin_inner_plate=torn(I())), {}, None, ("SOLID", "NOT")),
     "printed the wrong way up": (lambda: dict(trunk_bottom=B()), {}, "-z", ("PRINT", "needs supports")),
     "bearing bore too tight": (lambda: dict(trunk_bottom=B(bore=31.7)), {}, None, ("bearing left", "only 31.70"), ("bearing right", "only 31.70")),
     "bearing bore too wide": (lambda: dict(bearing_mount=M(bore=32.6)), {}, None, ("bearing", "32.60 mm wide")),
@@ -133,14 +144,14 @@ TESTS = {
     "two new parts overlap": (lambda: dict(trunk_bottom=B() + block((-30, -5, 44), (-10, 5, 46)), trunk_top_front=F()), {}, None, ("NEIGHBOUR", "inside trunk_top_front")),
 }
 OLD = [("trunk_bottom", "MOVING", "roll_to_pitch hits"), ("trunk_bottom", "NEIGHBOUR", "trunk_top_front"), ("trunk_top_front", "YL-front-a", "can't get a screwdriver in"), ("trunk_top_front", "N-front-c", "reaches 2.47"), ("trunk_top_front", "J2.3", "driver runs into"),
-       ("trunk_top_back", "WALLS", "under 1.6"), ("left_shin_plate", "MOVING", "foot_shell"), ("right_shin_plate", "WALLS", "under 1.6")]   # what has to be found in the parts we have now
+       ("trunk_top_back", "WALLS", "under 1.6")]   # what has to be found in the parts we have now
 
 
 def run(name):
     """One test: its name, whether it did what it should, and the lines that say so."""
     robot = run.robot = getattr(run, "robot", None) or c.Robot()
     if name == "the parts we have now":
-        parts, wants = {n: c.old_part(n) for n in c.PARTS}, OLD; args = "old", [s for s in c.SCREWS if s.id[:2] not in ("J1", "J2")] + c.spec.OLD_J1 + c.spec.OLD_J2, {}, c.spec.OLD_ORDER, None
+        parts, wants = {n: c.old_part(n) for n in c.OLD}, OLD; args = "old", [s for s in c.SCREWS if s.id[:2] not in ("J1", "J2")] + c.spec.OLD_J1 + c.spec.OLD_J2, {}, c.spec.OLD_ORDER, None
     elif name == "a STEP file from the command line":
         with tempfile.TemporaryDirectory() as d: export_step(R(), f := str(Path(d) / "r.step")); good = c.main([f"right_shin_plate={f}@+y"]); return name, good == 0, []
     else:

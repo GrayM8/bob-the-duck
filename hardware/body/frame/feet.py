@@ -10,6 +10,7 @@ past it as the ankle turns, and a round cap covers the plugs and wires there.
 Drawn for the left foot (y positive) and mirrored for the right one. a and c are x and z from the ankle's axis.
 """
 
+import math
 import sys
 from pathlib import Path
 
@@ -18,8 +19,9 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "design"), str(HERE.parents[1] / "m
 
 import design_rules as rules  # noqa: E402
 import legs  # noqa: E402
-from build123d import Axis, Box, Cylinder, Plane, Pos, chamfer, export_step, extrude  # noqa: E402
-from outline import arc, flipped, plate, rod, rounded  # noqa: E402
+import numpy as np  # noqa: E402
+from build123d import Axis, Box, Cylinder, Plane, Polyline, Pos, Rot, export_step, extrude, make_face, revolve  # noqa: E402
+from outline import flipped, octagon, plate, rod, rounded  # noqa: E402
 from parts.printed import _design  # noqa: E402
 
 D = _design()  # the shell's own drawing tools, from design.py
@@ -41,10 +43,11 @@ INSERT = rules.INSERT["M3"]
 ARM_BOLTS = [(-17.5, -183.7), (17.5, -183.7), (0, -178.6)]  # a, z: M3 x 12, arm to plate
 SOLE_BOLTS = [(-45.26, 89.4), (-5.26, 89.4)]  # x, y: M3 x 8 through the sole, where the published one has its holes
 COVER_BOLTS = [(2.5, 76.5), (2.5, 104.5), (-66.5, 90.0)]  # x, y: M3 x 10 from below, hidden by the sole
-CAP_BOLTS = [(11, -11), (-11, -11)]  # a, c: two of the servo's own 2 x 6 screws
+CAP_HOLES = 13.0  # radius of the ring of six holes on the ankle cap
+CAP_BOLTS = [(s * CAP_HOLES * math.sin(math.pi / 3), -CAP_HOLES / 2) for s in (1, -1)]  # a, c: two of the servo's own 2 x 6 screws, in the lowest holes
 SWING = -100, 106  # degrees from straight up, forward positive: where the plugs and their wires pass, seen from the foot
 CAP = 18.6  # radius: just inside the shin cover's round edge
-CAP_TOP = 120.4  # y: the wires need 6 beyond the plugs to turn upward
+CAP_TOP = 121.0  # y: the wires need 6 beyond the plugs to turn upward
 
 
 def block(x0, x1, y0, y1, z0, z1):
@@ -70,9 +73,9 @@ def flat(corners, z0, z1):
 
 
 # ---------------------------------------------------------------- what carries the robot
-HIGH = [(-26, FOOT, 2), (-26, -14, 4), (-17, -5, 4), (-17, 7.4, 3), (-7.6, 16.8, 3), (7.6, 16.8, 3), (17, 7.4, 3), (17, -5, 4), (26, -14, 4), (26, FOOT, 2)]
-NARROW = [(-26, FOOT, 2), (-26, -14.5, 4), (-18, -5.5, 4), *arc(10.9, *SWING), (18, -8.0, 4), (26, -15.5, 4), (26, FOOT, 2)]
-LOW = [(-26, FOOT, 2), (-26, KNEEL - Z, 2), (26, KNEEL - Z, 2), (26, FOOT, 2)]
+HIGH = [(-26, FOOT + 3, 0), (-26, -14, 0), (-17, -5, 3), (-17, 7.4, 0), (-7.6, 16.8, 0), (7.6, 16.8, 0), (17, 7.4, 0), (17, -5, 3), (26, -14, 0), (26, FOOT + 3, 0), (23, FOOT, 0), (-23, FOOT, 0)]
+NARROW = [(-26, FOOT + 3, 0), (-26, -15, 0), (-13.6, -2.6, 3), *octagon(11.1, -90, 90), (13.0, -5.0, 3), (22.5, -14.5, 0), (26, -18, 0), (26, FOOT + 3, 0), (23, FOOT, 0), (-23, FOOT, 0)]
+LOW = [(-26, FOOT + 3, 0), (-26, KNEEL - Z, 0), (26, KNEEL - Z, 0), (26, FOOT + 3, 0), (23, FOOT, 0), (-23, FOOT, 0)]
 
 
 def arm(outer):
@@ -81,8 +84,7 @@ def arm(outer):
     shape = at_ankle(NARROW if outer else HIGH, horn, side) + at_ankle(LOW, edge, side)
     for a, c in legs.HORN:
         shape -= across(a, Z + c, M3, horn - out, side + out)
-        if abs(side - horn) > legs.GRIP:
-            shape -= across(a, Z + c, HEAD, horn + out * legs.GRIP, side + out)
+        shape -= across(a, Z + c, legs.WASHER, horn + out * legs.GRIP, side + out)
     shape -= across(0, Z, 8.2 if outer else 7, horn - out, horn + out * 2.6)  # the ends of the servo's shafts and their screws
     for a, z in ARM_BOLTS:
         shape -= across(a, z, M3, edge - out, side + out) + across(a, z, HEAD, side - out * 2.2, side + out)
@@ -159,17 +161,28 @@ def toe_cap():
 
 
 def ankle_cap():
-    """Covers the plugs and the wires' turn upward. Open at the top, where the wires go to the shin."""
-    y0 = SIDES[1]
-    dome = at_ankle(arc(CAP, 0, 348), y0 + 0.05, CAP_TOP - 0.01)
-    edge = dome.faces().sort_by(Axis.Y)[-1].outer_wire().edges()
-    dome = chamfer(edge, 2.2)
-    swing = at_ankle([(0, 0, 0), *arc(60, *SWING)], 0, CAP_TOP - 1.8)
-    hollow = (at_ankle(arc(40, 0, 348), 0, CAP_TOP - 1.8) & swing) + at_ankle(arc(10.6, 0, 340), 0, CAP_TOP - 1.8)
-    dome -= hollow
+    """Covers the plugs and the wires' turn upward, and looks like the knee's cap: a flat rim with six holes round a
+    lower middle. The two lowest holes hold it. Open at the top, where the wires go to the shin."""
+    start, flat_, high = SIDES[1] + 0.05, CAP - 2.0, CAP_TOP - start_of_cap()
+    cap = turned([(0, 0), (CAP, 0), (CAP, high - 2.0), (flat_, high), (7.8, high), (6.6, high - 1.2), (0, high - 1.2)], start)
+    swing = Pos(X, 0, Z) * plate([(0, 0, 0), *[(60 * math.sin(a), 60 * math.cos(a), 0) for a in np.radians(np.linspace(*SWING, 13))]], 0, 200)
+    cap -= turned([(0, -1), (60, -1), (60, high - 4.6), (CAP - 1.4, high - 4.6), (CAP - 4.2, high - 1.8), (8.6, high - 1.8), (7.4, high - 2.9), (0, high - 2.9)], start) & swing
+    cap -= turned([(0, -1), (11.0, -1), (11.0, high - 2.9), (0, high - 2.9)], start)
+    for k in range(6):
+        a, c = CAP_HOLES * math.sin(k * math.pi / 3), CAP_HOLES * math.cos(k * math.pi / 3)
+        cap -= across(a, Z + c, 3.0, CAP_TOP - 0.8, 200)
     for a, c in CAP_BOLTS:
-        dome -= across(a, Z + c, rules.CLEARANCE["M2"], 0, 200) + across(a, Z + c, 4.6, y0 + 1.9, 200)
-    return dome
+        cap -= across(a, Z + c, rules.CLEARANCE["M2"], 0, 200) + across(a, Z + c, 4.6, start + 1.9, 200)
+    return cap
+
+
+def start_of_cap():
+    return SIDES[1] + 0.05
+
+
+def turned(profile, start):
+    """Round about the ankle's axis: (radius, height above y = start) pairs."""
+    return Pos(X, start, Z) * Rot(-90, 0, 0) * revolve(Plane.XZ * make_face(Polyline(*[(r, h) for r, h in profile], close=True)), Axis.Z)
 
 
 GUARD_SIDE = [(-11, -95), (-11, -138), (-20, -156), (-43, -156), (-52, -138), (-52, -95)]

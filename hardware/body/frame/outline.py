@@ -34,11 +34,9 @@ def rounded(corners):
     return make_face(Curve() + edges)
 
 
-def arc(radius, start, end, step=12):
-    """Points on a circle round the origin, in degrees from straight up, turning forward. For an outline's corners."""
-    count = max(1, round(abs(end - start) / step))
-    angles = [math.radians(start + (end - start) * i / count) for i in range(count + 1)]
-    return [(radius * math.sin(a), radius * math.cos(a), radius) for a in angles]
+def octagon(radius, start=0, end=360):
+    """Corners of an eight-sided head round the origin, one every 45 degrees from straight up, turning forward. radius: to its corners."""
+    return [(radius * math.sin(math.radians(a)), radius * math.cos(math.radians(a)), 0) for a in range(start, end + 1, 45) if a < start + 360]
 
 
 def plate(corners, t0, t1, edge=0.0):

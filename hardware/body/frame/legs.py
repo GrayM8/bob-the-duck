@@ -17,7 +17,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "design"), str(HERE.parents[1] / "m
 
 import design_rules as rules  # noqa: E402
 import frame_spec as spec  # noqa: E402
-from outline import arc, both, box, flipped, plate, rod, wedge  # noqa: E402
+from outline import both, box, flipped, octagon, plate, rod, wedge  # noqa: E402
 
 # ---------------------------------------------------------------- where things are, seen from the knee's axis
 KNEE = (-35.06, -78.72)  # x and z of the axis
@@ -34,7 +34,8 @@ ROOM = 0.2  # beside the servo
 
 # ---------------------------------------------------------------- how thick, and how deep the screws go
 THICK = 5.4
-GRIP = THICK  # under the horn screws' heads: M3 x 8 then reaches 2.6 into a horn
+GRIP = THICK - 0.5  # under the horn screws: a washer lies there, so M3 x 8 reaches 2.6 into a horn
+WASHER = 7.6  # width of the washers' seats
 GRIP_CASE = 2.65  # under the heads of the servo's own 2 x 6 screws
 BOTTOM = -58.8  # w of the plates' lower end
 # ---------------------------------------------------------------- the way of the wires on the outer plate
@@ -62,17 +63,17 @@ def case_screws(step, up, thick=THICK):
     return both(lambda s: rod(s * 10.25, ANKLE + up, rules.CLEARANCE["M2"], -step - 1, thick + 1) + rod(s * 10.25, ANKLE + up, 4.8, GRIP_CASE - step, thick + 20))
 
 
-def screw_holes(spots, seat, thick=THICK):
+def screw_holes(spots, seat, head=rules.BUTTON["M3"].d + rules.HEAD_ROOM, thick=THICK):
     """M3 holes with a flat seat for a round head."""
-    head = rules.BUTTON["M3"].d + rules.HEAD_ROOM
     return sum((rod(u, w, rules.CLEARANCE["M3"], -20, 20) + rod(u, w, head, seat, thick + 20) for u, w in spots[1:]), rod(*spots[0], rules.CLEARANCE["M3"], -20, 20) + rod(*spots[0], head, seat, thick + 20))
 
 
 def outer():
-    """On the free horn. Narrow and round at the top, because the knee servo's two plugs swing past it."""
+    """On the free horn. An eight-sided head on a narrow neck, because the knee servo's two plugs swing past it. All
+    its edges are straight, at 45 degrees where they turn, like the rest of the body."""
     step = -OUTER + SERVO - spec.LAND
-    outline = [*arc(11.1, -84, 132), (14.0, -14.3, 5), (17.5, -20, 6), (17.5, -28, 8), (15.2, -36, 10), (15.2, BOTTOM, 3), (-15.0, BOTTOM, 3),
-               (-15.0, -32, 6), (-12.4, -26.5, 6), (-11.8, -23.2, 4), (-16.6, -19.0, 4), (-24.0, -7.4, 4)]  # fmt: skip
+    outline = [*octagon(11.1, -90, 135), (8.6, -8.6, 3), (17.5, -17.5, 0), (17.5, -28.0, 0), (15.2, -30.3, 3), (15.2, BOTTOM + 3, 0), (12.2, BOTTOM, 0), (-12.0, BOTTOM, 0),
+               (-15.0, BOTTOM + 3, 0), (-15.0, -30.5, 0), (-12.2, -27.7, 4), (-12.2, -23.3, 4), (-21.7, -13.8, 0), (-21.7, -11.8, 0), (-11.1, -1.2, 3)]  # fmt: skip
     shape = plate(outline, 0, THICK) + cup(step) + both(lambda s: guard_post(s))
     shape -= box(-9.7, 9.7, -9, 0.3, BOTTOM - 1, ANKLE + 30.0)  # the servo's raised rear cover
     # the wires: a channel with a mouth at each end, over the edge at the bottom, and slots for cable ties
@@ -80,7 +81,7 @@ def outer():
     shape -= plate([(h, -13, 0), (h, -51, 6), (h + 2.5, BOTTOM - 1, 0), (-h - 2.5, BOTTOM - 1, 0), (-h, -51, 6), (-h, -18, 6), (-h - 4.5, -13, 0)], WAY_FLOOR, THICK + 1)
     for w in (STRAP,):
         shape -= both(lambda s: box(*sorted((s * (h + 0.3), s * (h + 2.2))), -9, 9, w - 1.7, w + 1.7))
-    shape -= screw_holes(HORN, GRIP) + screw_holes(TIES, 4.4) + case_screws(step, 32.75)
+    shape -= screw_holes(HORN, GRIP, WASHER) + screw_holes(TIES, 4.4) + case_screws(step, 32.75)
     shape -= rod(0, 0, 8.2, -1, 2.6)  # the end of the servo's rear shaft and its screw
     shape -= both(lambda s: guard_hole(s))
     return shape
@@ -103,11 +104,11 @@ def guard_hole(s):
 def inner(thick=THICK):
     """On the driving horn. It fans out just below the knee, where the leg bends hardest."""
     step = 3.15
-    outline = [(-13, 11.2, 7), (13, 11.2, 7), (14.5, -1, 10), (17.8, -6, 6), (17.6, -14, 6), (20.5, -22, 6), (19, -28, 8), (15.2, -38, 10),
-               (15.2, BOTTOM, 3), (-15.0, BOTTOM, 3), (-15.0, -40, 8), (-19.5, -27, 8), (-23.0, -15, 6), (-24.5, -7.5, 4), (-21, 1, 6), (-13.5, 4, 6)]  # fmt: skip
+    outline = [(-9, 11.2, 0), (9, 11.2, 0), (13, 7.2, 0), (13, 0.5, 4), (17.6, -4.1, 0), (17.6, -16.5, 6), (20.5, -19.4, 0), (20.5, -26.0, 0), (15.2, -31.3, 5), (15.2, BOTTOM + 3, 0), (12.2, BOTTOM, 0),
+               (-12.0, BOTTOM, 0), (-15.0, BOTTOM + 3, 0), (-15.0, -33.5, 6), (-20.5, -28.0, 0), (-24.5, -13.0, 0), (-24.5, -8.0, 0), (-13, 3.5, 4), (-13, 7.2, 0)]  # fmt: skip
     shape = plate(outline, 0, thick) + cup(step)
     shape -= box(-7.5, 7.5, -9, -1.7, BOTTOM - 1, TOP_END + ROOM)  # the servo's raised label
-    return shape - screw_holes(HORN, GRIP) - screw_holes(TIES, GRIP) - case_screws(step, 29.0) - rod(0, 0, 7, -1, 2.6)
+    return shape - screw_holes(HORN, GRIP, WASHER) - screw_holes(TIES, 4.4) - case_screws(step, 29.0) - rod(0, 0, 7, -1, 2.6)
 
 
 def spacer(long=WIDE):
