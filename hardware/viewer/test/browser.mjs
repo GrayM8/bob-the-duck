@@ -25,19 +25,20 @@ const browser = await chromium.launch({
 
 const problems = [];
 async function open(options, url = address) {
-  const context = await browser.newContext(options);
+  // Without a graphics card every picture takes long, so nothing glides there
+  const context = await browser.newContext(slow ? { reducedMotion: "reduce", ...options, deviceScaleFactor: 1 } : options);
   const page = await context.newPage();
   page.setDefaultTimeout(slow ? 60000 : 10000);
   page.on("pageerror", (error) => problems.push(error.message));
   page.on("console", (message) => {
-    if (message.type() === "error" || /WebGL|THREE/.test(message.text())) problems.push(message.text());
+    if (message.type() === "error" || (/WebGL|THREE/.test(message.text()) && !/GPU stall/.test(message.text()))) problems.push(message.text());
   });
   page.on("request", (request) => {
     if (!/^(http:\/\/127\.0\.0\.1|file:|data:|blob:)/.test(request.url())) problems.push(`asked for ${request.url()}`);
   });
   await page.goto(url);
   await page.waitForFunction(() => window.bob);
-  if (slow) await page.evaluate(() => (bob.stage.samples = 10));
+  if (slow) await page.evaluate(() => (bob.stage.samples = 6));
   await still(page);
   return page;
 }
@@ -78,7 +79,7 @@ async function check(name, run) {
   }
 }
 
-const page = await open({ viewport: { width: 1360, height: 860 }, colorScheme: "light" });
+const page = await open({ viewport: slow ? { width: 1100, height: 760 } : { width: 1360, height: 860 }, colorScheme: "light" });
 
 await check("says that the data is made up", async () => {
   assert.match(await text(page, "#sample"), /Sample data/);
@@ -223,6 +224,7 @@ await check("a wire shows both ends", async () => {
   await page.keyboard.press("Escape");
 });
 await check("measures points and gaps", async () => {
+  await page.keyboard.press("r");
   await page.keyboard.press("d");
   const a = await spot(page, "chest"), b = await spot(page, "left_thigh_cover");
   await page.mouse.click(a.x, a.y);

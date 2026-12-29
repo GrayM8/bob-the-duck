@@ -185,7 +185,7 @@ export class Stage {
       this.finish.uniforms.ready!.value = 0;
     } else {
       // As many as this machine can do without stuttering
-      if (elapsed < 12) this.pace = Math.min(this.pace + 1, 8);
+      if (elapsed < 18) this.pace = Math.min(this.pace + 1, 8);
       else if (elapsed > 26) this.pace = Math.max(1, this.pace >> 1);
       for (let k = 0; k < this.pace && this.count < this.samples; k++) {
         this.shoot(true, this.count);

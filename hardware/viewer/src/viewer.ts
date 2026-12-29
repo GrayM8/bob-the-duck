@@ -75,6 +75,8 @@ export class Viewer {
     this.robot.step(this.shown, 0, true);
     this.before.copy(this.robot.bounds);
     this.listen();
+    // A phone may throw the picture away while the page is in the background
+    canvas.addEventListener("webglcontextrestored", () => this.resize());
     new ResizeObserver(() => this.resize()).observe(canvas);
     this.resize();
     this.warmUp();
@@ -320,7 +322,7 @@ export class Viewer {
   private frame(now: number) {
     this.asked = false;
     const real = this.last ? now - this.last : 16;
-    const dt = Math.min(0.05, real / 1000);
+    const dt = Math.min(0.1, real / 1000);
     this.last = now;
     if (this.last && this.times.push(real) > 240) this.times.shift();
     let moves = false;
