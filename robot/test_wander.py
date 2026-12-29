@@ -55,6 +55,19 @@ def test_walks_over_free_floor_and_turns_away_from_a_wall():
     assert walk[0] < 0.05 and abs(walk[2]) > 0.3
 
 
+def test_a_stair_down_is_in_the_way():
+    sight = flat_floor()
+    ahead = sight.start[0] + sight.ways[:, 0] * sight.reach
+    beyond = ahead > 0.8  # the floor ends there and goes on 18 cm lower
+    sight.reach[beyond] *= (sight.start[2] + 0.18) / sight.start[2]
+    wander = Wander()
+    drive(wander, sight, seconds=2)
+    things, _ = wander.map.things(0, 0)
+    assert len(things) and things[:, 0].min() > 0.75
+    free, known = wander.look_along(0, 0)
+    assert np.minimum(free, known)[np.abs(wander.WAYS).argmin()] < 1.4
+
+
 def test_steps_back_after_a_bump_and_stays_away():
     wander = Wander()
     drive(wander, flat_floor())

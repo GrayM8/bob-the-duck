@@ -95,7 +95,7 @@ class Wandering:
         rooms.stand_at(bob, *self.home.start)
         self.world = World(self.home)
         self.senses = Senses(bob, self.world, names, trial.home, trial.options)
-        self.control, self.wander = Control(), Wander(trial.settings, trial.home)
+        self.control, self.wander = Control(), Wander(trial.settings)
         self.thing = np.full(bob.model.ngeom, -1)  # which thing a shape is, or -1
         for i in range(len(self.home.things)):
             self.thing[bob.model.geom(f"home {i}").id] = i

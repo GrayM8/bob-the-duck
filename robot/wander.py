@@ -190,9 +190,8 @@ class Wander:
     ROOM_TO_TURN = 0.22  # its back and feet reach 0.16 while it turns
     REMEMBER = 300.0  # s that it stays away from where it bumped into something
 
-    def __init__(self, settings: Settings = Settings(), seed: int = 0):
+    def __init__(self, settings: Settings = Settings()):
         self.settings = settings
-        self.rng = np.random.default_rng(seed)
         self.map = Nearby()
         self.visits = {}  # square: when it was last there
         self.felt = []  # where it bumped into something it can't see: x, y, when
