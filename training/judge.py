@@ -3,7 +3,7 @@
     uv run judge.py walk                     # speed, drift, servo heat, battery current, shoves
     uv run judge.py walk new.onnx --grip 0.3 # another policy, on a slippery floor
     uv run judge.py walk --stall 1.91 --no-load 5.45 --rated 0.7 --heavier 30
-    uv run judge.py walk --head 300 --foot 6 # with the next head and feet, see next_robot()
+    uv run judge.py walk --head 200 --foot 6 # with the next head and feet, see next_robot()
     uv run judge.py walk --limit 80 --weight 10 --delay 20   # weaker, heavier, slower to feel
     uv run judge.py getup                    # from drops and shoves, and what the head takes
     uv run judge.py getup --hard             # each try with other weights, delays and noise
@@ -15,7 +15,7 @@ import argparse
 import os
 from collections import Counter, defaultdict, deque
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 from itertools import product
 from math import acos, degrees, pi
@@ -29,6 +29,7 @@ from sim import Bob, build_model, next_robot, our_robot
 
 COMMANDS = {  # forward and sideways m/s, turn rad/s
     "standing": (0, 0, 0),
+    "forward 0.05": (0.05, 0, 0),
     "forward 0.15": (0.15, 0, 0),
     "forward 0.25": (0.25, 0, 0),
     "forward 0.35": (0.35, 0, 0),
@@ -41,6 +42,7 @@ COMMANDS = {  # forward and sideways m/s, turn rad/s
     "curving left": (0.25, 0, 0.7),
 }
 SHOVES = (0.3, 0.4, 0.5, 0.6)  # m/s
+FLOORS = [("rug edge", mm) for mm in (8, 12, 16)] + [("uneven", mm) for mm in (10, 15, 20)]
 
 # To estimate the battery current. Servo: Feetech STS3215-C018 datasheet, at 12 V.
 STALL_TORQUE, STALL_CURRENT, NO_LOAD_SPEED = 2.94, 2.7, 4.72  # N·m, A, rad/s
@@ -66,6 +68,7 @@ class Setup:
     grip: float | None = None
     limit: float | None = None  # percent of its force a servo may use
     getup_limit: float | None = None  # the same, until it stands again
+    floor: tuple[str, int] | None = None  # one of FLOORS instead of a flat one
     weight: float = 0.0  # percent added to the whole robot
     delay: float = 0.0  # ms until the robot feels something
     rein_in: bool = False  # keep the legs to the rules at LIMITS in sim.py
@@ -96,6 +99,26 @@ class TestBob(Bob):
         return [part.copy() for part in self.felt[0]] if self.felt else super().sense()
 
 
+def lay_floor(spec: mujoco.MjSpec, floor: tuple[str, int] | None):
+    """From 0.3 m ahead: a rug of some mm, or tiles of 10 cm that are up to so many mm high."""
+    if floor is None:
+        return
+    kind, most = floor
+    high = np.random.default_rng(0).uniform(1, most, (30, 20)) if kind == "uneven" else [[most]]
+    long, wide = 3 / len(high), 2 / len(high[0])
+    for i, row in enumerate(high):
+        for j, mm in enumerate(row):
+            spec.worldbody.add_geom(
+                type=mujoco.mjtGeom.mjGEOM_BOX,
+                size=[long / 2, wide / 2, mm / 2000],
+                pos=[0.3 + (i + 0.5) * long, (j + 0.5) * wide - 1, mm / 2000],
+                contype=1,
+                conaffinity=0,
+                priority=1,
+                friction=[0.6, 0.005, 0.0001],
+            )
+
+
 @cache  # once for each process
 def robot_for(setup: Setup) -> TestBob:
     robot = next_robot(setup.head, setup.foot)
@@ -107,7 +130,7 @@ def robot_for(setup: Setup) -> TestBob:
     for part in robot["body"]["part"].values():
         if part["file"].startswith("shell"):
             part["grams"] *= 1 + setup.heavier / 100
-    model = build_model(robot)
+    model = build_model(robot, lambda spec: lay_floor(spec, setup.floor))
     if setup.grip:
         model.geom("floor").friction[0] = setup.grip
     model.body_mass[:] *= 1 + setup.weight / 100
@@ -171,13 +194,16 @@ def walk(task) -> dict:
     setup, command = task
     robot = robot_for(setup)
     robot.reset()
-    torques, amps, feet, heights = [], [], [], []
+    torques, amps, feet, heights, pushes = [], [], [], [], []
     moved, turned, lean, rubbing = np.zeros(2), 0.0, 1.0, 0
     for i in range(600):
         if i == 50:
             robot.drive(*command)
         before, heading = robot.position, robot.heading
-        now = [(torque(robot), battery_current(robot)) for _ in steps(robot)]
+        now = [
+            (torque(robot), battery_current(robot), robot.data.qfrc_constraint[2])
+            for _ in steps(robot)
+        ]
         if robot.fallen:
             return {"fell": (i + 1) * TICK}
         if i < 100:
@@ -187,8 +213,8 @@ def walk(task) -> dict:
         moved += [step @ ahead, step @ [-ahead[1], ahead[0]]]
         turned += (robot.heading - heading + pi) % (2 * pi) - pi
         lean = min(lean, robot.upright)
-        torques += [torques_now for torques_now, _ in now]
-        amps += [amps_now for _, amps_now in now]
+        for all_of, one_of in zip((torques, amps, pushes), zip(*now, strict=True), strict=True):
+            all_of += one_of
         feet.append(sum(robot.feet_down()))
         heights.append(clearance(robot))
         contacts = robot.data.contact.geom[: robot.data.ncon]
@@ -206,6 +232,7 @@ def walk(task) -> dict:
         "top amps": np.convolve(amps, np.ones(window) / window, "valid").max(),
         "one foot": np.mean(np.array(feet) == 1),
         "lift": cycles.max(1).mean(0).min() * 1000,
+        "knock": np.quantile(pushes, 0.995) / (robot.model.body_mass.sum() * 9.81),
         "rubbing": rubbing / len(feet),
     }
 
@@ -227,12 +254,26 @@ def survives(task) -> bool:
     return True
 
 
+def crosses(task) -> bool:
+    """Walks over a floor that isn't flat, starting at some moment, and gets there."""
+    setup, angle, moment = task
+    robot = robot_for(setup)
+    robot.reset()
+    for i in range(30 + moment + 600):
+        if i >= 30 + moment:
+            robot.drive(0.25, 0, np.clip(2 * (angle - robot.heading), -0.6, 0.6))
+        robot.tick()
+        if robot.fallen:
+            return False
+    return bool(robot.position[0] > 1.5)
+
+
 def judge_walk(setup: Setup, rated: float, workers: int):
     results = run_all(walk, [(setup, command) for command in COMMANDS.values()], workers)
     legs = [joint.removeprefix("left_") for joint in JOINTS if joint.startswith("left_")]
     print("Heat: torque squared against what a servo can hold for long, averaged. Above 1 is too hot.")
-    print(f"{'':14}  forward sideways    turn  lean  battery, top  one foot  lift   heat of the hotter side")
-    print(f"{'':14}      m/s      m/s   rad/s   deg       A             down    mm ", end="")
+    print(f"{'':14}  forward sideways    turn  lean  battery, top  one foot  lift knock  heat of the hotter side")
+    print(f"{'':14}      m/s      m/s   rad/s   deg       A             down    mm  x weight", end="")
     print("".join(f"{joint:>10}" for joint in legs))
     for name, r in zip(COMMANDS, results, strict=True):
         if "fell" in r:
@@ -242,7 +283,7 @@ def judge_walk(setup: Setup, rated: float, workers: int):
         hotter = [max(heat[JOINTS.index(f"{side}_{j}")] for side in ("left", "right")) for j in legs]
         print(
             f"{name:14} {r['forward']:+8.3f} {r['sideways']:+8.3f} {r['turn']:+7.2f} {r['lean']:5.0f}"
-            f" {r['amps']:7.1f} {r['top amps']:5.1f} {r['one foot']:9.0%} {r['lift']:5.0f} "
+            f" {r['amps']:7.1f} {r['top amps']:5.1f} {r['one foot']:9.0%} {r['lift']:5.0f} {r['knock']:5.1f}   "
             + "".join(f"{h:10.2f}" for h in hotter)
             + (f"   own parts touch {r['rubbing']:.0%} of the time" if r["rubbing"] else "")
         )
@@ -254,6 +295,14 @@ def judge_walk(setup: Setup, rated: float, workers: int):
     each = len(tries) // len(SHOVES)
     print(f"\nShoves survived: {sum(stood.values())} of {len(tries)}  (", end="")
     print(", ".join(f"{speed} m/s: {stood[speed]} of {each}" for speed in SHOVES) + ")")
+
+    starts = list(product((-0.2, 0, 0.2), range(0, 32, 4)))
+    tries = [(replace(setup, floor=floor), *start) for floor in FLOORS for start in starts]
+    done = Counter()
+    for (on, *_), ok in zip(tries, run_all(crosses, tries, workers), strict=True):
+        done[on.floor] += ok
+    print(f"Crossed at 0.25 m/s, of {len(starts)}: ", end="")
+    print(", ".join(f"{kind} {mm} mm: {done[kind, mm]}" for kind, mm in FLOORS))
 
 
 # --- Getting up

@@ -45,7 +45,7 @@ from sim import keep_head, next_robot, robot_spec
 FEET = {"left": "foot_assembly", "right": "foot_assembly_2"}
 STANCE = 0.55  # share of a step cycle that each foot is on the ground
 FOOT_LIFT = 0.028  # m
-MORE_IN_HEAD = (200, 300, 400)  # g, at least, most likely and at most: see next_robot()
+MORE_IN_HEAD = (100, 200, 350)  # g, at least, most likely and at most: see next_robot()
 GRIP = (0.3, 1.0)  # of the floor, from slippery to rubbery
 LATE = {"delay_max_lag": 1, "delay_update_period": 100}  # sensors: 0 or 20 ms, for 2 s at a time
 HEAD_RANGE = {

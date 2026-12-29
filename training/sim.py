@@ -160,9 +160,9 @@ def our_robot() -> dict:
     return robot
 
 
-def next_robot(head=300.0, feet=6.0) -> dict:
+def next_robot(head=200.0, feet=6.0) -> dict:
     """Our robot with what is designed but not in our_robot.toml yet: a head that weighs about
-    300 g more, and feet that sit 6 mm further forward under the ankles. The walk and the
+    200 g more, and feet that sit 6 mm further forward under the ankles. The walk and the
     get-up are trained for this one."""
     robot = our_robot()
     if head:
