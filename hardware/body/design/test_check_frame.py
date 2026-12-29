@@ -53,12 +53,12 @@ def trunk_top_front(roof=81.09, floor=48.89, neck=(16.2, -16.0), grip={"servo fr
 def trunk_top_back(pilot=2.15, stand=3.0, sensor=10.16, shelf=8.0):
     part = block((-63.3, -14.5, 44.79), (-59.11, 14.5, 82)) + block((-109, -25.5, 55.79 - shelf), (-59.11, 25.5, 55.79))
     for x, y, z in c.BOARD: part += rod((x, y, 52), (x, y, 55.79 + stand), 6)
-    for x in (-79.48, -94.72):
+    for x in (-76.94, -97.26):
         for y in (sensor, -sensor): part += rod((x, y, 44.79), (x, y, 50), 5.4)
     for s in c.SCREWS:
         if s.through == "trunk_top_back": at, way = np.array(s.at), np.array(s.way); g = 4.1 if s.id[0] == "J" else 8.02; part -= rod(at + way, at - way * (g + .01), 3.4); part -= rod(at - way * g, at - way * 75, 6.5)
     for x, y, z in c.BOARD: part -= rod((x, y, z + 1), (x, y, z - 5.5), pilot)
-    for x in (-79.48, -94.72):
+    for x in (-76.94, -97.26):
         for y in (sensor, -sensor): part -= rod((x, y, 44), (x, y, 50), 2.1)
     return part
 
@@ -96,7 +96,6 @@ TESTS = {
     "plain trunk, three parts": (lambda: dict(trunk_bottom=B(), trunk_top_front=F(), trunk_top_back=K()), {}, None),
     "plain left shin": (lambda: dict(left_shin_plate=L()), {}, None), "plain right shin": (lambda: dict(right_shin_plate=R()), {}, None), "plain head": (lambda: dict(bearing_mount=M()), {}, None),
     "left shin with teardrop holes": (lambda: dict(left_shin_plate=teardrops(L())), {}, None),
-    "sensor holes for the other board": (lambda: dict(trunk_top_back=K(sensor=10.795)), {}, None),
     "two top parts in one": (lambda: {"trunk_top_front+trunk_top_back": F() + K() + block((-60, -8, 60), (-50, 8, 80))}, {}, None, ("PRINT", "supports")),
     "holes 0.5 mm off": (lambda: dict(left_shin_plate=L(shift=.5)), {}, None, ("KL1", "off by up to"), ("SL1", "off by"), ("ALc", "no solid ring")),
     "holes too small": (lambda: dict(left_shin_plate=L(hole={"M3": 3.0, "PA2": 2.0})), {}, None, ("KL1", "only 3.00"), ("ALc", "only 2.00")),
@@ -128,7 +127,7 @@ TESTS = {
     "a lip in the screwdriver's way": (lambda: dict(trunk_top_front=F() + block((9, 47, 44.79), (13, 50, 64)) + block((-13, 47, 44.79), (13, 50, 48))), {}, None, ("N-front-c", "driver runs into")),
     "board stands too low": (lambda: dict(trunk_top_back=K(stand=1.5)), {}, None, ("BOARD", "no flat face")),
     "board holes too wide": (lambda: dict(trunk_top_back=K(pilot=2.7)), {}, None, ("BOARD", "hole 2.70")),
-    "sensor holes fit no board": (lambda: dict(trunk_top_back=K(sensor=9)), {}, None, ("SENSOR", "#2472")),
+    "sensor holes fit no board": (lambda: dict(trunk_top_back=K(sensor=9)), {}, None, ("SENSOR", "LSM6DSV16X")),
     "shelf 0.4 mm high": (lambda: dict(trunk_top_back=K(shelf=7.6)), {}, None, ("C1", "short of")),
     "joint moved in one part only": (lambda: dict(trunk_bottom=B()), {"J1": [[10, 8, 44.79], [10, -8, 44.79], [-46, 6, 44.79], [-46, -6, 44.79]]}, None, ("J1.3", "no solid ring")),
     "two new parts overlap": (lambda: dict(trunk_bottom=B() + block((-30, -5, 44), (-10, 5, 46)), trunk_top_front=F()), {}, None, ("NEIGHBOUR", "inside trunk_top_front")),

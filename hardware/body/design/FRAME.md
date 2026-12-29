@@ -46,7 +46,7 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 | N-back-c, d | trunk_top_front | x 11.25 and -9.25, y -15.9, z 57.25 | +y | PA2 x 6 | 2.0 to 3.0 | Neck servo, rear side |
 | C1-4 | trunk_top_back | x -73 and -101, y ±20.5, z 47.77 | -z | M3 x 16 | 7 to 11 | Inserts in the battery cradle |
 | board | trunk_top_back | x -66.05 and -103.05, y ±14, z 58.79 | -z | M2.5 x 6 | | Pilot holes in our part |
-| sensor | trunk_top_back | x -79.48 and -94.72, y ±10.16 **or** ±10.80, z 44.79 | +z | M2.5 x 6 | | Pilot holes in our part, or slots with nuts |
+| sensor | trunk_top_back | x -76.94 and -97.26, y ±10.16, z 44.79 | +z | M2.5 x 6 | | Pilot holes in our part, or slots with nuts |
 | KL1-4 | left_shin_plate | 14 circle round x -35.06, z -78.72: ±7 in x, ±7 in z. y 109.05 | -y | M3 x 6 | 2.5 to 4.0, aim 3.5 | Knee servo's drive horn |
 | SL1-2 | left_shin_plate | x -27.06 and -43.06, y 109.05, z -99.05 | -y | M3 x 8 | 2.4 to 4.0 | Inserts in the leg spacer |
 | ALc, d | left_shin_plate | x -24.81 and -45.31, y 105.9, z -128.37 | -y | PA2 x 6 | 2.2 to 3.0 | Ankle servo, drive side |
@@ -73,7 +73,7 @@ J1 and J2 join two of our own parts, so they can move if both sides agree: give 
 - The hip part below has a cone round the horn: 21.6 wide at z 44.79, 20.6 at 45.5. Open the floor to 22.6 at the bottom.
 - The heads of the front screws (x -27.3) pass 0.5 from that cone, so they must sit at z 46.64 or higher.
 - Neck servo: case x -11.36 to 13.36, y ±16, bottom at z 54.89. It comes in from above. Label and rear cover are proud here too. Only its lower four screws can be reached.
-- Plugs: yaw servos on top, x -36 to -30, y ±(25 to 45). Neck servo on the robot's right side, z 73 to 78.6. Keep both open so a plug (8.9 x 5 x 9) goes in by hand.
+- Plugs: yaw servos on top, x -36 to -30, y ±(25 to 45). Neck servo on the robot's right side, z 73 to 78.6. Keep both open so a plug (9.9 x 5 x 9) goes in by hand.
 
 **trunk_top_back** carries the battery cradle (four screws), the servo board and the motion sensor.
 - Board underside z 58.79. Leave 2.1 under it for pins, 11 above, and both long sides open for plugs. Keep J2's screw heads above z 61.
@@ -115,7 +115,7 @@ Largest single moment in our simulation (`LOADS`). The simulated floor is hard, 
 | 6804ZZ | 20 x 32 x 7, corner 0.3 | A |
 | Insert | 5.7 long, 4.6 wide, hole 4.0, wall 1.6 | A |
 | Waveshare Bus Servo Adapter (A) | 42 x 33 x 1.6, holes 2.5 wide, 37 x 28 | A |
-| Adafruit BNO055 | #2472: holes 21.59 x 15.24. #4646 (small white sockets): 20.32 x 15.24 | A |
+| SparkFun LSM6DSV16X | 25.4 x 25.4, holes 20.32 x 20.32, about 3.3 wide (C) | A |
 
 **Never use a longer screw than the table says.** Waveshare warns that a screw pressing on the servo's insides burns it out. An M3 x 6 through less than 3.3 of plastic into the free horn can reach the case.
 
@@ -123,7 +123,6 @@ Where sources disagree:
 - **Horn height:** four sources, 18.7 to 19.2 and 17.6 to 18.05. We use the published robot model because the stock parts fit it. Measure.
 - **Case hole depth:** simple CAD files show 1.5 to 3. We trust the maker's case mesh and drawing (4.1 and 5.0).
 - **Accessories:** Feetech's datasheet says none; its own photo and Waveshare's list show horns and screws. We trust the photo.
-- **BNO055 holes:** Adafruit's page says 20 x 12. Its board file says otherwise, and we trust the file. The old shelf only fits #4646.
 - **Insert hole:** ruthex says 4.0. CNC Kitchen found prints come out 0.25 small and draws 4.2.
 - **Shin planes:** the model puts horn and spacer 0.2 apart. They are one plane on the real leg.
 

@@ -234,7 +234,7 @@ def check_boards(part, moved):
     shift = moved.get("board", (0, 0, 0)); bad = [f"hole at {spot(p)}: {', '.join(why)}" for q in BOARD for p in [np.add(q, shift)] if (why := pilot(p, (0, 0, -1), SCREW["M2.5"]))]
     yield judge(not bad, "BOARD", "; ".join(bad) or "four M2.5 pilot holes, 37 x 28 mm")
     shift = moved.get("sensor", (0, 0, 0)); tried = {name: [f"hole at {spot(p)}: {', '.join(why)}" for q in holes for p in [np.add(q, shift)] if (why := pilot(p, (0, 0, 1), SCREW["M2.5"])) and not slot(part, p)] for name, holes in SENSOR.items()}; good = [n for n, w in tried.items() if not w]
-    yield judge(good, "SENSOR", f"fits the Adafruit {' and '.join(good)}" if good else "; ".join(f"for {n}: {w[0]}" for n, w in tried.items()))
+    yield judge(good, "SENSOR", f"fits the {' and '.join(good)}" if good else "; ".join(f"for {n}: {w[0]}" for n, w in tried.items()))
 def slot(part, p):
     """A clear 2.6 mm way right through for a screw and nut, with a face to clamp on."""
     return not any(part.runs(np.array(p) + u * 1.3, Z, .01, 8) for u in ring(Z, 12)) and sum(bool(part.runs(np.array(p) + u * 2.2, Z, -.05, 3)) for u in ring(Z, 12)) >= 6

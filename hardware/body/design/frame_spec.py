@@ -47,7 +47,7 @@ class Servo:
     def rod(s, d, y0, y1): return Rod(s.at(0, y0, 0), s.at(0, y1, 0), d)
     def case(s, room=0.0):
         """Case, mounting lands, label plate and rear cover, with room beside them but not on the lands."""
-        r = room; return [s.box(-10.11 - r, 35.11 + r, -14.5, 14.5, 12.36 + r), s.box(5.46 - r, 35.11 + r, -16, 16, 12.36 + r), s.box(9.62 - r, 35.11 + r, 16, 17.1, 7 + r), s.box(17.45 - r, 29.7 + r, -17.9, -16, 9.24 + r)]
+        r = room; return [s.box(-10.11 - r, 35.11 + r, -14.5, 14.5, 12.36 + r), s.box(5.46 - r, 35.11 + r, -16, 16, 12.36 + r), s.box(9.2 - r, 35.11 + r, 16, 17.1, 7 + r), s.box(17.45 - r, 29.7 + r, -17.9, -16, 9.24 + r)]
     def shafts(s): return [s.rod(6, 14, 17.9), s.rod(6, -18.6, -14)]
     def drive_horn(s): return [s.rod(19.95, 16.55, DRIVE_HORN)]
     def passive_horn(s): return [s.rod(19.95, PASSIVE_HORN, -15.7)]
@@ -116,7 +116,7 @@ class Seat:
 SEATS = [Seat("bearing left", "trunk_bottom", (-19, 35, -20.38), (0, 0, 1), (-.15, .05)), Seat("bearing right", "trunk_bottom", (-19, -35, -20.38), (0, 0, 1), (-.15, .05)),
          Seat("bearing", "bearing_mount", (-47.1, .1, 193.85), (1, 0, 0), (-.9, .9))]   # the head bearing floats: the roll servo holds the head front to back
 BOARD = [(x, y, 58.79) for x, y in grid((-103.05, -66.05), (14, -14))]   # underside of the servo board at its four holes, M2.5
-SENSOR = {name: [(x, y, 44.79) for x, y in grid((-79.48, -94.72), (w / 2, -w / 2))] for name, w in {"#4646, with two small white sockets": 20.32, "#2472, without them": 21.59}.items()}   # top of the BNO055 board, which hangs under the shelf
+SENSOR = {"SparkFun LSM6DSV16X": [(x, y, 44.79) for x, y in grid((-76.94, -97.26), (10.16, -10.16))]}   # top of the motion sensor board, which hangs under the shelf
 GOES_IN = [   # part, servo, ways it may come in from
     ("trunk_top_front", "neck", ((0, 0, 1), (1, 0, 0))), ("trunk_top_front", "left yaw", ((1, 0, 0), (0, 1, 0))), ("trunk_top_front", "right yaw", ((1, 0, 0), (0, -1, 0))),
     ("left_shin_plate", "left ankle", ((0, -1, 0), (0, 0, -1))), ("right_shin_plate", "right ankle", ((0, 1, 0), (0, 0, -1))),
