@@ -17,6 +17,7 @@ Newest first. Parts and layouts are not final.
   | Shoves survived, of 288 | 232 | 269 | 277 |
   | Hottest servo at 0.25 m/s, against its long-term limit | 2.8x (at 0.10 m/s) | 1.7x | 0.9x |
 - **A second policy for getting up after a fall**, separate from the walk. In simulation it got up from all 500 test falls on this body and walked on, 200 of them with random weights, weaker servos, delays, noisy sensors and slippery floors. It takes about 2 s, 5 s at worst. It props itself on its forehead and swings up, so the head takes about 80 N each time and up to about 180 N, mostly on the front of the hood, and has to be built for that. Now and then an eye ring touches the floor too.
+- **Round screens for eyes** instead of LEDs behind plastic discs: two Waveshare RP2350-Touch-LCD-1.28, 38.5 mm across. Each has its own small processor and draws its own eye, so the robot's computer only sends short messages, over one serial wire that both eyes share. Their USB-C ports are only for loading software and sit under the black corner pads of the head, which come off as caps. A diode in each eye's 5 V wire keeps a plugged-in cable from powering the rest of the robot.
 - **Joints turn less far than on the stock robot**, because our shells are in the way: the knee stops at 42 degrees backward, the ankle at 54 to 60 degrees either way and the neck at 33 degrees forward. The simulation now uses these limits, and the robot's own parts can bump into each other.
 
 ## 2026-12-28
