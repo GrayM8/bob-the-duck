@@ -326,6 +326,8 @@ input[type="range"].off { opacity: 0.4; }
 #lines .home { stroke-width: 1.5; stroke-dasharray: 5 5; }
 .tag { position: absolute; top: 0; left: 0; margin: -13px 0 0 12px; padding: 3px 9px; white-space: nowrap; border-radius: 3px; background: var(--joint); color: #fff; font-weight: 700; }
 .tag::before { content: ""; position: absolute; left: -17px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--joint); border: 2px solid #fff; }
+.tag.turned { transform: translateX(calc(-100% - 24px)); }
+.tag.turned::before { left: auto; right: -17px; }
 .tag.bad { width: auto; margin: -34px 0 0 14px; background: #c4211a; }
 .tag.bad::before { left: -20px; top: 28px; background: #ff3b30; box-shadow: 0 0 0 5px #ff3b3055; }
 .tag.dot { margin: 0; padding: 0; }

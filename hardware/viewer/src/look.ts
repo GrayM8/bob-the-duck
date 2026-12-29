@@ -159,7 +159,7 @@ const ghostFragment = /* glsl */ `
     vec3 toEye = normalize(cameraPosition - vAt);
     float rim = pow(1.0 - abs(dot(normalize(vNormal), toEye)), 2.2);
     vec3 tone = mix(mix(vPaint.rgb, vec3(0.2, 0.23, 0.25), 0.7), vec3(0.62, 0.68, 0.72), night);
-    gl_FragColor = vec4(mix(tone, glow.rgb, glow.a), (0.035 + 0.3 * rim) * fade);
+    gl_FragColor = vec4(mix(tone, glow.rgb, glow.a), mix(0.035 + 0.3 * rim, 0.014 + 0.15 * rim, night) * fade);
   }
 `;
 
@@ -274,10 +274,17 @@ export const overlap = new ShaderMaterial({
   side: DoubleSide, transparent: true, depthTest: false, depthWrite: false,
 });
 
-export const setOwn = (stripes: number, fade: number, glow?: Color, strength = 0) => {
+const last = new WeakMap<ShaderMaterial, number[]>();
+/** Call just before a part is drawn with `material`. */
+export function setOwn(material: ShaderMaterial, stripes: number, fade: number, glow?: Color, strength = 0) {
+  const now = glow ? [stripes, fade, glow.r, glow.g, glow.b, strength] : [stripes, fade, 0, 0, 0, 0];
   own.stripes.value = stripes;
   own.fade.value = fade;
-  if (glow) own.glow.value.set(glow.r, glow.g, glow.b, strength);
-  else own.glow.value.set(0, 0, 0, 0);
-};
+  own.glow.value.fromArray(now, 2);
+  // Most parts look the same as the one before, and sending all values again takes most of the time.
+  const before = last.get(material);
+  if (before && now.every((value, k) => value === before[k])) return;
+  last.set(material, now);
+  material.uniformsNeedUpdate = true;
+}
 

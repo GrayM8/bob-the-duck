@@ -241,8 +241,8 @@ export class Panels {
     }
     for (const [id, row] of this.rows) {
       const showing = robot.showing(robot.things.get(id)!, now);
-      row.dataset.how = showing;
-      row.classList.toggle("picked", viewer.picked === id);
+      if (row.dataset.how !== showing) row.dataset.how = showing;
+      if (row.classList.contains("picked") !== (viewer.picked === id)) row.classList.toggle("picked");
     }
     for (const [tool, one] of this.dock) {
       press(one, viewer.tool === tool);

@@ -117,13 +117,12 @@ export class Robot {
     const { mesh } = view;
     mesh.name = view.id;
     mesh.matrixAutoUpdate = false;
-    mesh.layers.enable(CASTS);
     mesh.onBeforeRender = (_1, _2, _3, _4, material) => {
-      const mark = this.picked.has(view.id) ? 1 : 0;
-      if (material === look.mark) look.setOwn(0, view.shown, mark ? RED : GREEN, 1);
-      else if (view.arriving) look.setOwn(view.stripes, view.shown, flash, view.arriving * 0.35);
-      else look.setOwn(view.stripes, view.shown);
-      (material as typeof look.solid).uniformsNeedUpdate = true;
+      const shader = material as typeof look.solid;
+      if (shader === look.mark) look.setOwn(shader, 0, view.shown, this.picked.has(view.id) ? RED : GREEN, 1);
+      else if (shader === look.shade) look.setOwn(shader, 0, view.shown);
+      else if (view.arriving) look.setOwn(shader, view.stripes, view.shown, flash, view.arriving * 0.35);
+      else look.setOwn(shader, view.stripes, view.shown);
     };
     this.things.set(view.id, view);
     this.group.add(mesh);
@@ -197,7 +196,7 @@ export class Robot {
       mesh.material = view.showing === "ghost" ? look.ghost : state.cuts.some((cut) => cut.on) ? look.solidCut : look.solid;
       mesh.renderOrder = view.showing === "ghost" ? 5000 : 0;
       mesh.layers.set(SEEN);
-      if (view.showing === "solid") mesh.layers.enable(CASTS);
+      if (view.showing === "solid" && view.layer !== "screw") mesh.layers.enable(CASTS); // a screw's own shadow is too small to miss
       if (this.picked.has(view.id)) mesh.layers.enable(PICKED);
       if (this.pointed === view.id) mesh.layers.enable(POINTED);
     }
@@ -289,7 +288,7 @@ export class Robot {
 
   /** The corners of these things' boxes, or of everything in sight, where they are now. Leaves out what is cut away. */
   cornersOf(ids?: Iterable<string>, cuts: readonly Cut[] = []): Vector3[] {
-    const things = ids ? [...ids].flatMap((id) => this.things.get(id) ?? []) : this.parts.filter((part) => part.mesh.visible);
+    const things = ids ? [...ids].flatMap((id) => this.things.get(id) ?? []) : this.parts.filter((part) => part.mesh.visible && part.layer !== "screw");
     const found: Vector3[] = [];
     for (const { mesh } of things) {
       const own = corners(mesh.geometry.boundingBox!).map((corner) => corner.applyMatrix4(mesh.matrix));

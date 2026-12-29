@@ -28,11 +28,16 @@ export class Tags {
       point.copy(from).project(camera);
       return { x: ((point.x + 1) / 2) * width, y: ((1 - point.y) / 2) * height, seen: point.z < 1 };
     };
-    for (const { tag, element } of this.tags) {
-      const { x, y, seen } = spot(tag.at);
+    const spots = this.tags.map(({ tag }) => spot(tag.at));
+    this.tags.forEach(({ tag, element }, k) => {
+      const { x, y, seen } = spots[k]!;
       element.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
       element.hidden = !seen;
-    }
+      // The two ends of a short wire: put one name to the left, so that both can be read
+      const other = spots[1 - k];
+      const close = tag.kind === "end" && !!other && Math.abs(other.y - y) < 28 && Math.abs(other.x - x) < 220;
+      element.classList.toggle("turned", close && (x < other.x || (x === other.x && k === 0)));
+    });
     for (const { line, element } of this.lines) {
       const a = spot(line.from), b = spot(line.to);
       element.setAttribute("x1", a.x.toFixed(1));
