@@ -15,7 +15,8 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "design"), str(HERE.parents[1] / "m
 import check_frame as cf
 import numpy as np
 from battery_cradle import *
-from trunk_top_back import CRADLE
+from trunk_top_back import CRADLE, POWER
+from parts.power_board import POWER_BOARD
 
 BATTERY = box(-128, -56, -29, 29, 10, 31)
 WIRES = [((-128, y, 20.5), (BACK + 3, y, 20.5)) for y in (4, -4)]
@@ -24,8 +25,21 @@ MINE = "trunk_bottom", "trunk_top_front", "trunk_top_back"
 
 
 def volume(a, b):
-    both = a & b
-    return sum(s.volume for s in both.solids()) if both else 0
+    shared = a & b
+    return sum(s.volume for s in shared.solids()) if shared else 0
+
+
+def fuse_all(shapes):
+    first, *rest = shapes
+    return first.fuse(*rest)
+
+
+def bend(wire, steps=200):
+    """The smallest radius along a curve."""
+    p = np.array([tuple(wire @ (i / steps)) for i in range(steps + 1)])
+    a, b, c = p[:-2], p[1:-1], p[2:]
+    area = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2
+    return float((np.linalg.norm(b - a, axis=1) * np.linalg.norm(c - b, axis=1) * np.linalg.norm(c - a, axis=1) / (4 * np.maximum(area, 1e-12))).min())
 
 
 def lines(cradle, bar):
@@ -57,6 +71,22 @@ def lines(cradle, bar):
     for what, q in (("finger", finger), ("solder and wires", solder)):
         yield cf.judge(volume(q, c) < .05, "SWITCH", f"room for {what}: {volume(q, c):.2f} mm3 in the way")
 
+    # the later power board on trunk_top_back, its plugs, and the way of the battery's wires from its notch down to the plug
+    cage = cf.load(HERE / "_out" / "trunk_top_back.step").whole
+    at = Location((-85.5, 0, 81.1))
+    board = [b.solid.moved(at) for b in POWER_BOARD.bodies()]
+    yield cf.judge(sum(volume(q, p) for q in board for p in (cage, c)) < .1, "POWER BOARD", "fits on its four posts")
+    under = box(-105, -66, -18.4, 18.4, 77.2, 79.4) - fuse_all(rod(7.5, (x, y, 77), (x, y, 80)) for x, y in POWER) + both(box(-81.2, -74.3, 19.9, 22.1, 77.4, 79.4) + box(-91.9, -85, 19.9, 22.1, 77.4, 79.4))
+    yield cf.judge(volume(under, cage) < .1, "POWER BOARD", f"{volume(under, cage):.1f} mm3 in the way of its solder joints and small parts underneath")
+    for room in POWER_BOARD.rooms():
+        full = volume(room.solid.moved(at), cage) + volume(room.solid.moved(at), c) + volume(room.solid.moved(at), SWITCH * box(-10.2, 10.2, 0, 22.9, -8, 3))
+        yield cf.judge(full < .1, "POWER BOARD", f"{room.name}: {full:.1f} mm3 in the way")
+    for name, y, side in (("plus", 1.2, 12), ("minus", -4.8, 15)):
+        lead = Bezier((-102, y, 79), (-102, y, 38), (-140.5, side, 69), (-140.5, side, 28))
+        tight = bend(lead)
+        full = sum(volume(sweep(Plane(origin=lead @ 0, z_dir=lead % 0) * Circle(1.5), path=lead), q) for q in (cage, c, b, SWITCH * box(-10.2, 10.2, 0, 22.9, -8, 3)))
+        yield cf.judge(full < .1 and tight > 7, "BATTERY LEAD", f"{name}: {lead.length:.0f} mm long, tightest bend {tight:.0f} mm, {full:.1f} mm3 in the way")
+
     # everything round it
     robot = cf.Robot()
     others = {n: p[1:3] for n, p in robot.pieces.items() if p[0] == "trunk" and n not in OLD and not any(cf.fnmatch(n, k) for k in cf.SKIP)}
@@ -64,10 +94,10 @@ def lines(cradle, bar):
     for name, part in (("cradle", cradle), ("bar", bar)):
         me, clean = cf.solid_mesh(*part.mesh), True
         for n, mesh in others.items():
-            both = me ^ cf.solid_mesh(*mesh)
-            if both.volume() > .5:
-                clean = False; q = both.bounding_box()
-                yield cf.BAD, name + " NEIGHBOUR", f"{both.volume():.1f} mm3 inside {n}, round {cf.spot((np.array(q[:3]) + q[3:]) / 2)}"
+            shared = me ^ cf.solid_mesh(*mesh)
+            if shared.volume() > .5:
+                clean = False; q = shared.bounding_box()
+                yield cf.BAD, name + " NEIGHBOUR", f"{shared.volume():.1f} mm3 inside {n}, round {cf.spot((np.array(q[:3]) + q[3:]) / 2)}"
         if clean: yield cf.OK, name + " NEIGHBOUR", "clear of everything fixed to the body"
     yield from ((s, "cradle " + w, t) for s, w, t in cf.check_moving("trunk_top_back", cradle, robot, {}))
 
