@@ -7,6 +7,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `core.py` | What a part, a place, a wire and a step are |
 | `parts/` | One function per bought part, in its own frame, with its plugs and screw holes |
 | `robot.py` | Which part goes where, the wires, and the steps to build it |
+| `wiring.py` | The power wiring: what joins what and why, where its loose parts could sit, and how long to cut each wire (`uv run wiring.py`). Not in `robot.py` yet |
 | `screws.py` | Every screw in the frame, and how deep it sits |
 | `simulation.py` | The weights, sizes and places the simulation needs, and where `training/our_robot.toml` differs |
 | `joints.py` | The joints: where they turn and how far, from `training/sim.py` |

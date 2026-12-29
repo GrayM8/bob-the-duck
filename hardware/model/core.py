@@ -146,6 +146,7 @@ class Wire:
     part: Part | None = None  # the bought cable, if it is one
     long: float | None = None  # mm from end to end, if it is bought in one length
     decided: bool = True  # False while its way is only an idea
+    note: str = ""  # why it runs this way, or what to watch for
 
 
 @dataclass(frozen=True)
