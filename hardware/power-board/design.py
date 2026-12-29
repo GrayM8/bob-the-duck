@@ -124,7 +124,7 @@ PARTS = {
     "c47p": Bought(YAGEO, "CC0603JRNPO9BN470", "47 pF 50 V C0G 0603", 0.05, "any 47 pF C0G 0603"),
     "r330": Bought(PANASONIC, "ERJ-P08F3300V", "330 ohm 1 percent, 0.66 W, 1206", 0.15, "Vishay CRCW1206330RFKEAHP"),
     **{f"r{name}": Bought(YAGEO, f"RC0603FR-07{code}L", f"{name} ohm 1 percent 0603", 0.04, "any 1 percent 0603")
-       for name, code in (("100", "100R"), ("300", "300R"), ("10", "10R"), ("27", "27R"), ("820", "820R"), ("1k", "1K"), ("2k4", "2K4"), ("4k7", "4K7"), ("5k36", "5K36"), ("10k", "10K"),
+       for name, code in (("100", "100R"), ("300", "300R"), ("10", "10R"), ("27", "27R"), ("1k", "1K"), ("4k7", "4K7"), ("5k36", "5K36"), ("10k", "10K"),
                           ("27k", "27K"), ("47k", "47K"), ("82k", "82K"), ("100k", "100K"), ("820k", "820K"))},
     "fuse_clip": Bought("Keystone", "3564", "Clip for one blade of a MINI fuse, 15 A", 0.56, "none with the same holes", "https://www.keyelco.com/userAssets/file/M65p42.pdf"),
     "fuse": Bought("Littelfuse", "0297010.WXNV", "MINI blade fuse 10 A, red", 0.40, "Eaton Bussmann ATM-10; any car parts shop", "https://docs.rs-online.com/fc43/0900766b8002e90e.pdf"),
@@ -148,9 +148,9 @@ def two(a, b):
     return {"1": a, "2": b}
 
 
-def efuse(ref, inp, out, enable, good, timer, limit, slope, monitor, why):
-    pins = {n: inp for n in ("1", "2", "3", "16", "25")} | {n: out for n in map(str, range(17, 25))} | {n: GND for n in ("4", "5", "14", "26", "10", "11", "12")}
-    return Placed(ref, "TPS259824O", "TPS259824O", "power-board:TI_RGE0024M", pins | {"6": enable, "13": good, "7": timer, "8": limit, "15": slope, "9": monitor}, "efuse", why)
+def efuse(ref, inp, out, enable, good, timer, limit, slope, why):
+    pins = {n: inp for n in ("1", "2", "3", "16", "25")} | {n: out for n in map(str, range(17, 25))} | {n: GND for n in ("4", "5", "14", "26", "9", "10", "11", "12")}  # 10 to 12 on ground: stays off after a fault. 9 is an unused output current
+    return Placed(ref, "TPS259824O", "TPS259824O", "power-board:TI_RGE0024M", pins | {"6": enable, "13": good, "7": timer, "8": limit, "15": slope}, "efuse", why)
 
 
 def resistor(ref, value, a, b, why, buy=None, footprint=F06):
@@ -179,12 +179,11 @@ def design() -> list[Placed]:
         capacitor("C3", "10u 35V", "VP", GND, "c10u", "Same, beside the other electronic fuse.", C12),
         diode("D1", "D_Zener", "SMBJ16A", "Diode_SMD:D_SMB", "VP", GND, "tvs_in", "Holds spikes on the battery side under 26 V. The parts there stand 30 V."),
         # ---- head
-        efuse("U2", "VP", "VHEAD", "HEAD_EN", None, "U2_TIMER", "U2_LIMIT", "U2_SLOPE", "U2_MON", "Switches the head on and off with the slide switch, and cuts it off above 5 A or if shorted."),
+        efuse("U2", "VP", "VHEAD", "HEAD_EN", None, "U2_TIMER", "U2_LIMIT", "U2_SLOPE", "Switches the head on and off with the slide switch, and cuts it off above 5 A or if shorted."),
         resistor("R3", "100k", "SW_ON", "HEAD_EN", "With R4: the head runs from about 5.6 V up."),
         resistor("R4", "27k", "HEAD_EN", GND, "Keeps the head off with the switch open or its wire broken."),
         capacitor("C4", "100n", "HEAD_EN", GND, "c100n", "Hides the switch's bouncing."),
         resistor("R5", "300", "U2_LIMIT", GND, "Sets 5.0 A."),
-        resistor("R6", "2k4", "U2_MON", GND, "Load for the current output, which is only a test point."),
         capacitor("C5", "100n", "U2_TIMER", GND, "c100n", "Allows up to 10 A for about 47 ms."),
         capacitor("C6", "10n", "U2_SLOPE", GND, "c10n", "Raises the head's supply over 26 ms."),
         capacitor("C7", "10u 35V", "VHEAD", GND, "c10u", "Steadies the head's supply.", C12),
@@ -193,12 +192,11 @@ def design() -> list[Placed]:
         resistor("R7", "4k7", "VHEAD", "LED_ON", "2 mA for the light."),
         Placed("D3", "Device:LED", "green", "LED_SMD:LED_0603_1608Metric", {"1": GND, "2": "LED_ON"}, "led_green", "Lit while the robot is on."),
         # ---- servos
-        efuse("U1", "VP", "VS", "SERVO_EN", "SERVO_GOOD", "U1_TIMER", "U1_LIMIT", "U1_SLOPE", "U1_MON", "Switches the servos' power by software, and cuts it above 14.7 A for 0.1 s, above 31 A at once."),
+        efuse("U1", "VP", "VS", "SERVO_EN", "SERVO_GOOD", "U1_TIMER", "U1_LIMIT", "U1_SLOPE", "Switches the servos' power by software, and cuts it above 14.7 A for 0.1 s, above 31 A at once."),
         resistor("R8", "47k", "VHEAD", "SERVO_EN", "With R9: the servos let go when the battery sags to 6.3 V, before the computer loses power."),
         resistor("R9", "10k", "SERVO_EN", GND, "See R8. Also keeps the servos off."),
         capacitor("C8", "10n", "SERVO_EN", GND, "c10n", "Ignores spikes shorter than about 0.1 ms."),
         resistor("R10", "100", "U1_LIMIT", GND, "Sets 14.7 A."),
-        resistor("R11", "820", "U1_MON", GND, "Load for the current output, which is only a test point."),
         capacitor("C9", "220n", "U1_TIMER", GND, "c220n", "Allows 14.7 to 31 A for about 0.1 s."),
         capacitor("C10", "10n", "U1_SLOPE", GND, "c10n", "Raises the servos' supply over 26 ms, so the capacitors draw under half an amp."),
         Placed("C11", CP, "330u 25V", "Capacitor_SMD:CP_Elec_8x10.5", two("VS", GND), "bulk", "Smooths the servos' supply."),
