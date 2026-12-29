@@ -5,9 +5,9 @@ looking up along +z. Numbers without a comment come from the maker's drawing nam
 """
 
 from functools import cache
-from math import radians, tan
+from math import cos, radians, sin, tan
 
-from build123d import Align, Box, Compound, Cylinder, Polyline, Pos, Rectangle, RectangleRounded, Rot, extrude, loft, make_face
+from build123d import Align, Axis, Box, Circle, Compound, Cylinder, Polyline, Pos, Rectangle, RectangleRounded, RegularPolygon, Rot, extrude, fillet, loft, make_face
 
 from core import Body, Hole, Part, Port, Room, Shape
 
@@ -509,6 +509,186 @@ def amoled_eye():
             Room("12-pin plug and its wires", box(-7.4, 7.4, 13.74, 21, -10.5, -6.5)),
             Room("USB-C plug", box(-6.4, 6.4, -46, -18.72, -11.6, -4.6)),
         ],
+    )
+
+
+def _lcd_bodies():
+    end = make_face(Polyline((-12.64, -13.26), (-4.96, -20.61), (4.96, -20.61), (12.64, -13.26), close=True))
+    return [
+        Body("touch glass", post(0, 0, -1.3, 0, 38.51), "#0a0b0d", "glass"),
+        Body("lit circle", post(0, 0, 0, 0.02, 32.4), "#101216", "glow"),
+        Body("screen", post(0, 0, -2.85, -1.3, 35.6), "#15161a"),
+        Body("board", post(0, 0, -4.45, -2.85, 37.5) + extrude(Pos(0, 0, -4.45) * end, 1.6), BLUE, "board"),
+        Body("USB-C socket", socket(-4.79, 4.79, -21.6, -14.07, -7.7, -4.45, "-y"), STEEL, "metal"),
+        Body("12-pin socket", box(-7.5, 7.5, 7.8, 13.0, -7.45, -4.45), WHITE),
+        Body("battery socket", box(-18.0, -12.5, -4.5, 2.3, -8.05, -4.45), WHITE),
+        Body("processor", box(6.2, 13.3, -4.6, 2.5, -5.45, -4.45), CHIP),
+        Body("chips", many(box(5.9, 11.2, -13.0, -7.7, -5.45, -4.45), box(-2.4, 1.5, -11.0, -9.0, -6.94, -4.45), box(-0.6, 2.0, 1.2, 4.4, -5.3, -4.45)), CHIP),
+        Body("buttons", many(*[box(*sorted((s * 8.65, s * 13.3)), 9.2, 12.2, -6.95, -4.45) for s in (1, -1)]), WHITE),
+    ]
+
+
+@cache
+def lcd_eye():
+    """Waveshare's 1.28 inch touch LCD. Seen from the front with the USB socket down; origin in the middle of the glass."""
+    return Part(
+        id="lcd_eye",
+        name="Eye screen, LCD",
+        kind="bought",
+        layer="electronics",
+        purpose="The cheaper eye: a round screen whose black glows a little in the dark.",
+        bodies=_lcd_bodies,
+        shape=Shape(
+            "maker file",
+            "https://files.waveshare.com/wiki/RP2350-Touch-LCD-1.28/RP2350-Touch-LCD-1.28.step.zip",
+            0.5,
+            "Our own shape, measured on the maker's 3D file and drawing. The file leaves out the touch glass and the 12-pin and battery sockets. "
+            "The glass is 38.51 mm wide by the drawing; its 1.3 mm thickness is a guess, taken from the maker's AMOLED eye. "
+            "The two sockets are placed from the maker's photo, and their heights are guessed. The black corners of the glass beside the USB end are not drawn.",
+        ),
+        grams=8.3,  # the weight our parts list has used so far
+        maker="Waveshare RP2350-Touch-LCD-1.28",
+        link="https://www.waveshare.com/rp2350-touch-lcd-1.28.htm",
+        ports=(
+            Port("usb-c", (0, -21.6, -6.1), (0, -1, 0), "USB-C, for loading software"),
+            Port(
+                "wires",
+                (0, 13.0, -6.0),
+                (0, 1, 0),
+                "SH1.0 12-pin",
+                ("GND", "VSYS 5 V", "RUN", "BOOT", "GND", "ADC_AVDD", "GPIO16", "GPIO17", "GPIO18", "GPIO26", "GPIO27", "GPIO28"),
+            ),
+        ),
+        rooms=lambda: [
+            Room("must stay clear in front", post(0, 0, 0.02, 12, 32.4)),
+            Room("12-pin plug and its wires", box(-7.7, 7.7, 13.0, 20.3, -8.4, -4.45)),
+            Room("USB-C plug", box(-6.4, 6.4, -49, -21.6, -9.6, -2.6)),
+        ],
+    )
+
+
+# ---------------------------------------------------------------- bumper sensor, headlamp, USB hub
+def _bumper_bodies():
+    pads = [(-5.08, 10.18 - 2.54 * i) for i in range(9)] + [(5.08, 2.56 - 2.54 * i) for i in range(4)]
+    return [
+        Body("board", board(12.7, 22.9, 1.02, 0.1, [(3.85, 8.95), (3.85, -8.95)], 2.18) - [post(x, y, -2, 1, 1.02) for x, y in pads], GREEN, "board"),
+        Body("solder rings", many(*[post(x, y, 0, 0.04, 1.7) - post(x, y, -1, 1, 1.02) for x, y in pads]), BRASS, "metal"),
+        Body("sensor", box(-3.25, 3.15, -1.55, 1.45, 0, 1.8), CHIP),
+        Body("sensor windows", many(box(-0.85, 1.25, -0.75, 0.65, 1.8, 1.82), box(-2.1, -1.4, -0.4, 0.3, 1.8, 1.82)), "#3b2f4a", "glass"),
+        Body("chips", many(box(-2.7, -1.0, 5.1, 8.0, 0, 1.1), box(0.5, 3.4, 3.8, 5.5, 0, 1.1), box(-3.4, 1.1, -7.6, -5.1, 0, 0.9)), CHIP),
+    ]
+
+
+@cache
+def bumper_sensor():
+    """Seen from the front with the two screw holes on the right. Origin in the middle of the board's front face."""
+    return Part(
+        id="bumper_sensor",
+        name="Bumper sensor",
+        kind="bought",
+        layer="electronics",
+        purpose="Measures the distance to what is close ahead in 64 spots, even in the dark, so the robot stops in time.",
+        bodies=_bumper_bodies,
+        shape=Shape(
+            "maker drawing",
+            "https://www.pololu.com/file/0J2032/vl53l8cx-carrier-dimensions.pdf",
+            0.3,
+            "The maker's 3D file agrees: 12.7 x 22.86 x 2.85 mm over all. The small chips are placed by eye from the drawing.",
+        ),
+        grams=0.7,  # without pins, product page
+        maker="Pololu 3419 (VL53L8CX)",
+        price=29.95,
+        link="https://www.pololu.com/product/3419",
+        ports=(
+            Port("wires", (-5.08, 0, -1.02), (0, 0, -1), "9 solder holes, 2.54 mm", ("CORE/IOVDD", "AVDD", "VIN", "GND", "SDA", "SCL", "MISO", "CS", "INT")),
+            Port("options", (5.08, -1.25, -1.02), (0, 0, -1), "4 solder holes, 2.54 mm", ("GND", "SPI/I2C", "LP", "SYNC")),
+        ),
+        holes=tuple(Hole((3.85, y, 0), (0, 0, 1), 2.18, "M2 clearance") for y in (8.95, -8.95)),
+        rooms=lambda: [
+            Room("sees 45 x 45 degrees", view((-0.05, -0.05, 1.83), 45, 45, wide=(5.4, 2.4))),
+            Room("wires, soldered on", box(-6.35, -3.8, -11.45, 11.45, -7, -1.02)),
+        ],
+    )
+
+
+def _headlamp_bodies():
+    star = extrude(RegularPolygon(20 / 3**0.5, 6), -1.5) - [post(11.547 * cos(radians(60 * i)), 11.547 * sin(radians(60 * i)), -2, 1, 3.2) for i in range(6)]
+    dome = Pos(0, 0, 2.6) * Cylinder(3, 2.5, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    cup = loft([Pos(0, 0, 1.0) * Circle(5.2), Pos(0, 0, 12) * Circle(10)]) - loft([Pos(0, 0, 0.99) * Circle(4.4), Pos(0, 0, 12.01) * Circle(9.2)])
+    return [
+        Body("metal star", star, "#d3d6d9", "metal"),
+        Body("LED", post(0, 0, 0, 2.6, 8), WHITE),
+        Body("LED lens", fillet(dome.edges().group_by(Axis.Z)[-1], 2.2), "#f4e9a8", "glass"),
+        Body("reflector", cup, "#c9cdd2", "metal"),
+        Body("solder pads", many(*[Pos(7 * cos(radians(a)), 7 * sin(radians(a)), 0.05) * Rot(0, 0, a) * Box(1.8, 2.6, 0.1) for a in (30, 150, 210, 330)]), BRASS, "metal"),
+    ]
+
+
+@cache
+def headlamp():
+    """A white LED on its metal star, with a small reflector. Origin in the middle of the star's front face."""
+    return Part(
+        id="headlamp",
+        name="Headlamp",
+        kind="bought",
+        layer="electronics",
+        purpose="Lights the way in the dark.",
+        bodies=_headlamp_bodies,
+        shape=Shape(
+            "estimated",
+            "https://cdn-shop.adafruit.com/datasheets/BL-HP20AxxxL.pdf",
+            1.5,
+            "The LED and its star are from the maker's drawing. The reflector, 20 mm wide and 12 mm tall, is a guess: none is chosen yet.",
+        ),
+        grams=5,  # guess: 1.3 g of aluminum, the LED and a plastic reflector
+        maker="Adafruit 518",
+        price=3.95,
+        link="https://www.adafruit.com/product/518",
+        ports=(Port("wires", (6.1, 3.5, 0.1), (0, 0, 1), "2 wires, soldered on", ("+", "-")),),
+        rooms=lambda: [Room("light goes out", loft([Pos(0, 0, 12) * Circle(9.2), Pos(0, 0, 60) * Circle(37)]))],
+    )
+
+
+def _hub_bodies():
+    corners = [(x, y) for x in (-13.26, 13.26) for y in (-7.66, 7.66)]
+    pads = [(-8.89 + 2.54 * i, y) for i in range(8) for y in (-7.66, 7.66)] + [(-13.26, 3.81 - 2.54 * i) for i in range(4)]
+    return [
+        Body("board", board(31.6, 20.4, 1.6, 2.5, corners, 2.5) - [post(x, y, -2, 1, 1.0) for x, y in pads], "#1b1c1e", "board"),
+        Body("solder rings", many(*[post(x, y, 0, 0.04, 1.8) - post(x, y, -1, 1, 1.0) for x, y in pads]), BRASS, "metal"),
+        Body("USB-C socket", socket(9.1, 16.4, -4.47, 4.47, 0, 3.2, "+x"), STEEL, "metal"),
+        Body("chip", box(-2.5, 1.5, -2, 2, 0, 0.8), CHIP),
+        Body("small parts", many(box(-9.6, -7.6, -1.2, 1.2, 0, 1.3), box(-9.6, -7.6, 2.6, 5.0, 0, 1.3), box(5.2, 7.4, 1.2, 3.2, 0, 1.3), box(5.2, 7.4, -3.4, -1.4, 0, 1.3)), BEIGE),
+    ]
+
+
+@cache
+def usb_hub():
+    """Seen from above with the USB-C socket on the right. Origin in the middle of the board's top."""
+    row = ("GND", "D-", "D+", "5 V") * 2
+    return Part(
+        id="usb_hub",
+        name="USB hub",
+        kind="bought",
+        layer="electronics",
+        purpose="Turns the Compute Module's one USB socket into four.",
+        bodies=_hub_bodies,
+        shape=Shape(
+            "estimated",
+            "https://www.adafruit.com/product/5997",
+            0.8,
+            "The shop gives 31.6 x 20.4 x 4.8 mm over all. Holes and parts are placed from its photo. The four ports are solder holes, not sockets.",
+        ),
+        grams=2.9,
+        maker="Adafruit 5997 (CH334F)",
+        price=4.95,
+        link="https://www.adafruit.com/product/5997",
+        ports=(
+            Port("in, usb-c", (16.4, 0, 1.6), (1, 0, 0), "USB-C, or the 4 solder holes at the other end"),
+            Port("out 3 and 1", (0, 7.66, 0), (0, 0, 1), "8 solder holes, 2.54 mm", row),
+            Port("out 4 and 2", (0, -7.66, 0), (0, 0, 1), "8 solder holes, 2.54 mm", row),
+        ),
+        holes=tuple(Hole((x, y, 0), (0, 0, 1), 2.5, "M2.5, or M2 with room") for x in (-13.26, 13.26) for y in (-7.66, 7.66)),
+        rooms=lambda: [Room("USB-C plug", box(16.4, 42, -6.2, 6.2, -1.9, 5.1)), Room("wires, soldered on", box(-15.8, 9, -10.2, 10.2, -6, -1.6))],
     )
 
 

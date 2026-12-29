@@ -14,6 +14,10 @@ SIZES = {
     "microphone_ring": (head.microphone_ring, (-36.25, 36.25), (-36.25, 36.25), (-1.51, 2.05)),
     "speaker": (head.speaker, (-32.15, 32.15), (-22.5, 22.5), (-22, 0)),
     "amoled_eye": (head.amoled_eye, (-18.25, 18.28), (-18.72, 18.97), (-11.3, 0.02)),
+    "lcd_eye": (head.lcd_eye, (-19.26, 19.26), (-21.6, 19.26), (-8.05, 0.02)),
+    "bumper_sensor": (head.bumper_sensor, (-6.35, 6.35), (-11.45, 11.45), (-1.02, 1.82)),
+    "headlamp": (head.headlamp, (-10.75, 10.75), (-10, 10), (-1.5, 12)),
+    "usb_hub": (head.usb_hub, (-15.8, 16.4), (-10.2, 10.2), (-1.6, 3.2)),
     "raspberry_pi_4": (head.raspberry_pi_4, (-44.9, 45.5), (-30.5, 28), (-2.9, 16.0)),
     "compute_module_5": (head.compute_module_5, (-29.1, 28), (-23, 22.4), (-19.2, 9.5)),
 }
