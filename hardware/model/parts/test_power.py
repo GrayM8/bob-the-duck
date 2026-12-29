@@ -101,3 +101,13 @@ def test_charger_plug_fits_the_jack():
         for j in power.jack().bodies():
             both = Pos(-power.JACK_THREAD_LENGTH - 0.05, 0, 0) * c.solid & j.solid
             assert not both or both.volume < 0.01, (c.name, j.name)
+
+
+def test_the_printed_holder_fits_every_board_and_jack_the_drawings_allow():
+    from design_rules import SHRINKS, SLIDE
+    (width, depth, thick), (wide, deep, slot) = power.SWITCH_BOARD, power.SWITCH_GROOVE
+    assert wide - (width + 0.3) >= 2 * SLIDE - 0.05
+    assert deep - (depth + 0.3) >= SLIDE
+    assert slot - thick >= 2 * SLIDE
+    assert power.JACK_HOLE - SHRINKS[1] >= power.JACK_THREAD + 0.3
+    assert power.JACK_THREAD_LENGTH - 0.3 - power.JACK_PLATE - power.JACK_WASHER - (power.JACK_NUT + 0.3) >= 0.25

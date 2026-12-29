@@ -83,6 +83,9 @@ def battery():
 JACK_THREAD, JACK_THREAD_LENGTH = 7.94, 5.7  # 5/16-32
 JACK_NUT, JACK_WASHER = 2.1, 0.3  # thick
 JACK_LINK = "https://www.sameskydevices.com/product/resource/pj-005a.pdf"
+JACK_HOLE = 8.6  # in the printed plate: the thread can be 8.24, and holes print up to 0.35 small
+JACK_PLATE = 2.4  # the plate's thickness there. Thread left over past the nut: 0.9, and 0.3 if thread and nut are both at their worst
+JACK_EARS = 5.0, 11.0  # wide, tall: a pocket this shape, 0.2 larger all round, keeps the jack from turning
 JACK_TAGS = {"plus": (4.0, 0), "minus": (0, -3.4), "switched": (-4.0, 0)}  # terminals 1, 2 and 3
 
 
@@ -91,7 +94,7 @@ def jack():
 
     def bodies():
         shell = rod(JACK_THREAD / 2, (-JACK_THREAD_LENGTH, 0, 0), (0, 0, 0)) + rod(5.3, (0, 0, 0), (2.7, 0, 0))
-        shell += rod(5.5, (0, 0, 0), (2.7, 0, 0)) & bar(0, 2.7, -2.5, 2.5, -6, 6)  # two ears make it 11.0 up and down
+        shell += rod(JACK_EARS[1] / 2, (0, 0, 0), (2.7, 0, 0)) & bar(0, 2.7, -JACK_EARS[0] / 2, JACK_EARS[0] / 2, -6, 6)  # two ears make it 11.0 up and down
         inside = rod(5.7 / 2, (-JACK_THREAD_LENGTH, 0, 0), (3.8, 0, 0))
         plastic = rod(8.41 / 2, (2.7, 0, 0), (7.8, 0, 0)) - inside
         for z0, z1 in ((1.7, 3.5), (-3.2, -1.7)):
@@ -112,7 +115,7 @@ def jack():
     return Part(
         "jack", "Charging jack", "bought", "electronics", "Where the charger plugs in.", bodies,
         Shape("maker drawing", JACK_LINK, 0.3,
-              "The tags' distance from the middle (4.0, 3.4 for minus) and the plastic posts are scaled off the drawing. The weight is a guess."),
+              "The tags' distance from the middle (4.0, 3.4 for minus), the plastic posts and the two ears on the flange are scaled off the drawing. The weight is a guess."),
         5, maker="Same Sky PJ-005A", price=3.13,
         link="https://www.digikey.com/en/products/detail/same-sky-formerly-cui-devices/PJ-005A/165838",
         ports=(Port("charger", (-JACK_THREAD_LENGTH, 0, 0), (-1, 0, 0), "5.5 x 2.1 mm round plug, 9 mm deep", ("+ in the middle", "- outside")),
@@ -145,6 +148,7 @@ def jack_nut():
 # ---------------------------------------------------------------- switch
 
 SWITCH_BOARD = 20.32, 22.86, 1.57  # each edge can be 0.3 off
+SWITCH_GROOVE = 21.0, 23.4, 2.0  # wide, deep, thick, in the printed holder: the largest board, plus 0.2 on each side to slide
 SWITCH_LINK = "https://www.pololu.com/file/0J1407/big-mosfet-slide-switch-with-reverse-voltage-protection-dimensions.pdf"
 SWITCH_SMALL = ("in", "in", "ground", "ground")  # the first four small holes on each side, counted from the big holes
 
