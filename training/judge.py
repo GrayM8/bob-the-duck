@@ -24,7 +24,8 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-from sim import GETUP, JOINTS, SIM_DT, STAND, STEPS_PER_TICK, TICK, WALK
+from sim import GETUP, JOINTS, LEGS, SIM_DT, STAND, STEPS_PER_TICK, TICK, WALK
+from servo import Servo
 from sim import Bob, build_model, next_robot, our_robot
 
 COMMANDS = {  # forward and sideways m/s, turn rad/s
@@ -73,6 +74,10 @@ class Setup:
     delay: float = 0.0  # ms until the robot feels something
     rein_in: bool = False  # keep the legs to the rules at LIMITS in sim.py
     period: float | None = None  # s for one left and one right step
+    servo: str | None = None  # "datasheet" or "measured" instead of what our_robot.toml says
+    volts: float | None = None  # of the battery without load, only for the measured servo
+    p: int | None = None  # the legs' position gain, only for the measured servo
+    friction: float = 1.0  # times the measured friction
 
 
 class TestBob(Bob):
@@ -86,14 +91,9 @@ class TestBob(Bob):
         super().reset()
 
     def step(self):
-        mujoco.mj_step(self.model, self.data)
+        super().step()
         if self.LATE:
             self.felt.append(super().sense())
-
-    def tick(self):
-        self.think()
-        for _ in range(STEPS_PER_TICK):
-            self.step()
 
     def sense(self) -> list[np.ndarray]:
         return [part.copy() for part in self.felt[0]] if self.felt else super().sense()
@@ -127,6 +127,8 @@ def robot_for(setup: Setup) -> TestBob:
     servo["no_load_speed"] = setup.no_load or servo["no_load_speed"]
     if setup.limit:
         servo["force_limit"] = setup.limit / 100
+    servo["model"] = setup.servo or servo["model"]
+    servo["volts"] = setup.volts or BATTERY_VOLTS
     for part in robot["body"]["part"].values():
         if part["file"].startswith("shell"):
             part["grams"] *= 1 + setup.heavier / 100
@@ -136,7 +138,7 @@ def robot_for(setup: Setup) -> TestBob:
     model.body_mass[:] *= 1 + setup.weight / 100
     model.body_inertia[:] *= 1 + setup.weight / 100
     model.dof_armature[:] *= 1 + setup.inertia / 100
-    bob = TestBob(model, Path(setup.walk), Path(setup.getup) if setup.getup else None)
+    bob = TestBob(model, Path(setup.walk), Path(setup.getup) if setup.getup else None, robot)
     mujoco.mj_setConst(model, bob.data)
     bob.LATE = round(setup.delay / 1000 / SIM_DT)
     bob.REIN_IN = setup.rein_in
@@ -144,18 +146,28 @@ def robot_for(setup: Setup) -> TestBob:
     bob.STEP_PERIOD = setup.period or bob.STEP_PERIOD
     if setup.getup_limit:
         bob.GETUP_FORCE = setup.getup_limit / 100 / servo["force_limit"]
+    if bob.servos:
+        legs = [JOINTS.index(joint) for joint in LEGS]
+        bob.servos.p[bob.ctrl[legs]] = setup.p or bob.servos.p[bob.ctrl[legs]]
+        bob.servos.rough[:] = setup.friction
+        bob.servos.servo = replace(bob.servos.servo, inertia=model.dof_armature[bob.qvel[0]])
     bob.TOP_SPEED = np.full(3, 9.0)  # judge what was asked for, not what drive() allows
     return bob
 
 
 def torque(robot: Bob) -> np.ndarray:
-    """What each servo puts out at its shaft, in N·m."""
+    """What each servo puts out at its shaft, in N·m. For the measured servo: what its motor
+    makes before the gears take their part."""
+    if robot.servos:
+        return robot.servos.motor()[robot.ctrl]
     slowing = robot.model.dof_damping[robot.qvel] * robot.data.qvel[robot.qvel]
     return robot.data.actuator_force[robot.ctrl] - slowing
 
 
 def battery_current(robot: Bob) -> float:
     """A that all servos draw together, with the current going up with the torque."""
+    if robot.servos:
+        return float(robot.servos.supply_amps)
     force, speed = torque(robot), robot.data.qvel[robot.qvel]
     amps = np.abs(force) / STALL_TORQUE * STALL_CURRENT
     volts = amps * SERVO_VOLTS / STALL_CURRENT
@@ -559,6 +571,10 @@ def main():
     parser.add_argument("--delay", type=float, default=0, help="ms until it feels something")
     parser.add_argument("--rein-in", action="store_true", help="keep the legs to the rules at LIMITS in sim.py")
     parser.add_argument("--period", type=float, help="s for a left and a right step, as in training")
+    parser.add_argument("--servo", choices=["datasheet", "measured"], help="which model of the servo")
+    parser.add_argument("--volts", type=float, help="of the battery without load, 11.1 if left out")
+    parser.add_argument("--p", type=int, help="the legs' position gain in the servos, register 21")
+    parser.add_argument("--friction", type=float, default=1, help="times the friction of the measured servo")
     parser.add_argument("--tries", type=int, default=120, help="how many get-ups")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--hard", action="store_true", help="get-ups with a different robot each try")
@@ -586,8 +602,17 @@ def main():
         delay=args.delay,
         rein_in=args.rein_in,
         period=args.period,
+        servo=args.servo,
+        volts=args.volts,
+        p=args.p,
+        friction=args.friction,
     )
-    rated = args.rated or our_robot()["servo"]["rated_torque"]
+    servo = our_robot()["servo"]
+    if (setup.servo or servo["model"]) == "measured":
+        real = Servo(**servo.get("measured", {}))
+        rated = real.rated_amps * real.kt  # torque() is the motor's, so this makes it the current
+    else:
+        rated = args.rated or servo["rated_torque"]
     if args.what == "walk":
         judge_walk(setup, rated, args.jobs)
     elif args.what == "getup":

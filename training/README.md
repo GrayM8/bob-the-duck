@@ -22,8 +22,10 @@ uv run rooms.py 5         # look at furnished home number 5
 - `our_robot.toml`: the servos and electronics, where they go and what they weigh
 - [`../hardware/body/`](../hardware/body/): the printed body
 - `sim.py`: the simulated robot
+- `servo.py`: how the servo in every joint behaves. `model = "measured"` in `our_robot.toml` switches it on, see [below](#the-servo)
 - `drive.py`: the window you drive it in
 - `judge.py`: measures a trained policy. It can also try other servos, less servo force (`--limit 80`), more weight, late sensors or a slippery floor: `uv run judge.py --help`
+- `currents.py`: what the servos take from the battery while standing, walking, falling, getting up and pushing at a wall, for each leg's cable too
 - `measure_loads.py`: records what every joint and shell part has to carry in walks, shoves, falls and drops, and writes `hardware/model/loads.json`
 - `clearance.py`: gaps between moving parts, exact to the real shapes. `sim_shapes.py` takes those shapes out of the simulator, for this and the tools in `hardware/body/`.
 - `rooms.py`: furnished homes to wander in, a different one for every number, with what is hard for a small robot: thin legs, gaps under the sofa and bed, cables, rugs, slippers, somebody's feet and a glass door
@@ -32,6 +34,17 @@ uv run rooms.py 5         # look at furnished home number 5
 - `open_duck/`: files from the Open Duck Mini project, unchanged. See [IMPORTS.md](../IMPORTS.md).
 
 What the simulation leaves out so far: the sensors are perfect, nothing is delayed, the floor is flat and hard, and the antennas don't touch anything. On the stock robot, parts also pass through each other. The real robot will have a harder time.
+
+## The servo
+
+There are two models of it, and `model` in `our_robot.toml` picks one:
+
+- `"datasheet"`: a straight line between the force and the speed the maker promises, with the friction and stiffness of the 7.4 V version. Today's walk and get-up were trained with it.
+- `"measured"`: from recordings other people made of nine real 12 V servos. On servos and loads it wasn't fitted to it is 0.3 degrees off, the other one about 5.
+
+What the measured one adds: the servo pushes with a share of the battery's voltage, so an empty battery makes it weaker and slower. Turning brakes its motor twice as much as we thought. Its gears rub more the more they carry, which helps to hold a leg up and hinders lifting it. And it heats up with the current in its motor, not with the force at its shaft.
+
+The robot has to set its servos up after every power-up. What to write, why, and who measured it is in [`robot/servo_settings.toml`](../robot/servo_settings.toml), and the simulator reads the same file. `judge.py` can try both models and other settings: `--servo measured --volts 9.9 --p 32`.
 
 ## To measure on a real servo
 

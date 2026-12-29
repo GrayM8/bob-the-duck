@@ -11,6 +11,7 @@
 # charging jack and power switch have mounts so far, and cables are not designed yet.
 
 [servo]  # Feetech STS3215-C018 in every joint, on three cells in a row (11.1 V)
+model = "datasheet"   # or "measured": how other people's servos really moved, see servo.py
 stall_torque = 2.72   # N·m, scaled from 12 V on its datasheet
 no_load_speed = 4.36  # rad/s, scaled the same way
 rated_torque = 0.98   # N·m it can hold without overheating

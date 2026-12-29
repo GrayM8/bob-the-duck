@@ -1,0 +1,97 @@
+# What the robot writes into its 14 servos (Feetech STS3215-C018) after every power-up, before
+# it lets them hold anything. The simulator reads the same file, so both always match.
+#
+# How:
+# 1. With the servos off (register 40 = 0), write everything in the order below.
+# 2. Read all of it back. One wrong value in one servo: don't switch on, say which servo.
+# 3. Do it again after any reset. A servo whose voltage dips restarts with its stored values,
+#    so also read back "lock" and "p" now and then while running.
+#
+# With the lock on, a write only changes the working copy: nothing wears out, and the stored
+# values come back at the next power-up. Registers 0 to 39 and 80 to 86 have a stored copy, the
+# others don't. sure = "measured" (on real servos), "firmware" (read from an open rewrite of its
+# program, https://github.com/0o8o0-blip/sts3215-firmware), "maker" (their table) or "guess".
+#
+# Sources
+#   BAM    https://github.com/Rhoban/bam/pull/20 and /29: two people with their own test benches
+#   KING   https://github.com/chrisking1981/so101-bam-pendulum: three 12 V servos, raw recordings
+#   TABLE  https://docs.waveshare.com/Memory_Map_Explanation/ST_Servo_Memory_Map_Explanation
+#   OURS   worked out here from those recordings: training/servo_data.py
+
+[lock]
+order = 1
+register = 55
+value = 1
+why = "Everything after this only changes the working copy, so writing at every start wears nothing out."
+sure = "measured for register 85 (BAM), firmware for the rest"
+not_measured = "Nobody has shown it for register 21 itself. Bench test: write p with the lock on, cut the power, read it again. It must be back at the stored value."
+
+[p]
+order = 2
+register = 21
+value = { legs = 20, head = 20 }
+why = "Share of the voltage for each step of 0.088 degrees it is off: p / 4000. Factory 32. With 20, about 19 N m for each rad, legs follow as fast as the walk needs and shake 45 % less than with 32. Below 16 the walk gets slow."
+sure = "measured (OURS)"
+
+[d]
+order = 3
+register = 22
+value = 0
+why = "Factory 32. No recording of this servo covers it, so the simulator can't either. It looks at the error only every 20 ms or so and would add about a quarter to what the motor brakes by itself, late."
+sure = "firmware for what it does, measured (KING) that the servo is calm without it"
+
+[i]
+order = 4
+register = 23
+value = 0
+why = "Factory value. A servo that pushes harder the longer it is off would overheat against a wall."
+sure = "maker (TABLE)"
+
+[least_force]
+order = 5
+register = 24
+value = 16
+why = "Factory value: 1.6 % of the voltage as soon as it is off by more than the dead zone. Helps it over its friction."
+sure = "measured (OURS)"
+
+[dead_zone]
+order = 6
+register = [26, 27]
+value = 1
+why = "Factory value: it ignores one step of 0.088 degrees."
+sure = "measured (OURS)"
+
+[most_acceleration]
+order = 7
+register = 85
+value = 0
+why = "Together with the next one, turns off a hidden ramp that starts every move 35 to 50 ms late. New servos come with 50, or 254 from robot arm kits."
+sure = "measured (BAM, KING)"
+
+[acceleration]
+order = 8
+register = 41
+value = 0
+why = "Must come after register 85, which does nothing until this one is written."
+sure = "measured (BAM, KING)"
+
+[top_speed]
+order = 9
+register = 46
+bytes = 2
+value = 0
+why = "No limit of our own. It still moves the angle it aims for at 4.9 rad/s at most."
+sure = "measured (BAM)"
+
+[torque_limit]
+order = 10
+register = 48
+bytes = 2
+value = { walking = 800, getting_up = 600 }
+why = "In thousandths of the full voltage. It limits the voltage, so it takes away top speed as well as force. Less while getting up, to go easy on the battery and its wires."
+sure = "maker (TABLE), and measured at 500 (KING)"
+
+# These are stored once, when the servo gets its number, with the lock off (55 = 0) and nothing moving.
+[stored]
+most_torque = { register = 16, bytes = 2, value = 800, why = "Copied to register 48 at power-up, so a robot whose program crashed never has more." }
+number = { register = 5, why = "Every servo comes as 1." }

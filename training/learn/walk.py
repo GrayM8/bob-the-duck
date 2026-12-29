@@ -39,6 +39,8 @@ from mjlab.utils.noise import UniformNoiseCfg as Noise
 from mjlab.viewer import ViewerConfig
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from servo import Servo, measured
+from servo_actuator import ServoActuatorCfg, own_friction
 from sim import HEAD, JOINTS, LEGS, STAND, STAND_HEIGHT, STEP_PERIOD
 from sim import keep_head, next_robot, robot_spec
 
@@ -300,8 +302,12 @@ class HeatMeter:
         ids = self.robot.find_joints(JOINTS, preserve_order=True)[0]
         self.ids = torch.tensor(ids, device=env.device)
         servo = cfg.params["servo"]
-        self.damping = servo["stall_torque"] / servo["no_load_speed"]
-        self.rated = servo["rated_torque"]
+        if servo.get("model") == "measured":  # what its motor makes, which goes with the current
+            real = Servo(**servo.get("measured", {}))
+            self.damping, self.rated = real.braking, real.kt * real.rated_amps
+        else:
+            self.damping = servo["stall_torque"] / servo["no_load_speed"]
+            self.rated = servo["rated_torque"]
         self.total, self.count = torch.zeros(env.num_envs, len(ids), device=env.device), 0
         env.heat_meter = self
 
@@ -655,6 +661,15 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
         ),
     }
 
+    # Up to 20 ms for a command to reach the servos.
+    actuator = XmlActuatorCfg(target_names_expr=(".*",), delay_max_lag=4)
+    if measured(robot):  # it makes every battery and servo a little different by itself
+        actuator = ServoActuatorCfg(target_names_expr=(".*",), delay_max_lag=4, robot=robot)
+        for name in ("servo_stiffness", "battery", "servo_friction"):
+            events.pop(name)
+        events["servo_inertia"].params["ranges"] = (0.85, 1.2)
+        events["own_friction"] = EventTermCfg(func=own_friction, mode="startup")
+
     cfg = ManagerBasedRlEnvCfg(
         scene=SceneCfg(
             terrain=TerrainEntityCfg(terrain_type="plane"),
@@ -667,8 +682,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
                         joint_vel={".*": 0.0},
                     ),
                     articulation=EntityArticulationInfoCfg(
-                        # Up to 20 ms for a command to reach the servos.
-                        actuators=(XmlActuatorCfg(target_names_expr=(".*",), delay_max_lag=4),),
+                        actuators=(actuator,),
                         soft_joint_pos_limit_factor=0.95,
                     ),
                 )

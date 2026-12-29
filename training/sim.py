@@ -13,6 +13,8 @@ import mujoco
 import numpy as np
 import onnxruntime as ort
 
+import servo as measured_servo
+
 HERE = Path(__file__).parent
 ROBOT = HERE / "open_duck" / "robot_motors.xml"
 POLICY = HERE / "open_duck" / "BEST_WALK_ONNX_2.onnx"
@@ -327,6 +329,8 @@ def robot_spec(robot: dict | None = None) -> mujoco.MjSpec:
         motor.forcerange = [-max_torque, max_torque]
         if robot:
             joint.range = LIMITS.get(joint.name, joint.range)
+    if robot and measured_servo.measured(robot):
+        measured_servo.fit(spec, robot)
 
     return spec
 
@@ -414,6 +418,7 @@ class Duck:
 
     TOP_SPEED = MAX_COMMAND
     PATIENCE = 3.0  # s it may lie there before somebody should help it up
+    servos = None  # the measured servo, if our_robot.toml asks for it
 
     def __init__(self, model: mujoco.MjModel | None = None, policy: Path = POLICY):
         self.model = model or build_model()
@@ -484,9 +489,17 @@ class Duck:
         )
         self.data.ctrl[self.ctrl] = self.targets
 
+    def step(self):
+        """One step of the simulation, SIM_DT long."""
+        if self.servos:
+            self.servos.step()
+        else:
+            mujoco.mj_step(self.model, self.data)
+
     def tick(self):
         self.think()
-        mujoco.mj_step(self.model, self.data, STEPS_PER_TICK)
+        for _ in range(STEPS_PER_TICK):
+            self.step()
 
     def shove(self, forward=0.0, sideways=0.0):
         """Knock the body to a new speed, in m/s, as if somebody pushed it."""
@@ -535,13 +548,17 @@ class Bob(Duck):
         model: mujoco.MjModel | None = None,
         policy: Path = WALK,
         getup: Path | None = GETUP,  # None leaves it lying there
+        robot: dict | None = None,  # what the model was built from, if not our_robot()
     ):
         self.legs = np.array([JOINTS.index(joint) for joint in LEGS])
         self.head = np.array([JOINTS.index(joint) for joint in HEAD])
         self.low, self.high = np.array([LIMITS[joint] for joint in JOINTS]).T
         self.getup = load_policy(getup) if getup else None
-        model = model or build_model(our_robot())
+        robot = robot or our_robot()
+        model = model or build_model(robot)
         self.full_force = model.actuator_forcerange.copy()
+        if measured_servo.measured(robot):
+            self.servos = measured_servo.Servos(model, mujoco.MjData(model), robot)
         super().__init__(model, policy)
 
     def reset(self):
@@ -551,6 +568,9 @@ class Bob(Duck):
         self.data.qpos[self.qpos] = stand
         self.data.ctrl[self.ctrl] = stand
         mujoco.mj_forward(self.model, self.data)
+        if self.servos:
+            self.servos.data = self.data
+            self.servos.reset()
 
         self.command = np.zeros(3)  # forward, sideways, turn
         self.hold = False  # True keeps it from getting up, even halfway
@@ -566,7 +586,10 @@ class Bob(Duck):
         self.steady = 0.0  # s
         self.seen = None
         share = 1.0 if doing == "walking" else self.GETUP_FORCE
-        self.model.actuator_forcerange[:] = self.full_force * share
+        if self.servos:
+            self.servos.share = share
+        else:
+            self.model.actuator_forcerange[:] = self.full_force * share
 
     def drive(self, forward=0.0, sideways=0.0, turn=0.0):
         self.command[:] = np.clip([forward, sideways, turn], -self.TOP_SPEED, self.TOP_SPEED)
