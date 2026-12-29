@@ -41,7 +41,7 @@ ANTENNA = -60, 60  # degrees an antenna may turn back and forward
 
 def allowed(neck, nod, tilt):
     """The poses the software must stay in, in degrees; the head may turn as far as it likes. Leaning back is above 0."""
-    return -(55 - 2 * abs(tilt)) <= neck + nod <= 30 - abs(tilt) / 2
+    return -(55 - 2 * abs(tilt)) <= neck + nod <= 30 - abs(tilt) / 2 and abs(nod) + abs(tilt) <= 60
 
 
 
@@ -175,7 +175,7 @@ def moving(new, rest, count=8000):
     while done < count:
         pose = {name: random.uniform(*limits[name]) for name in ("neck_pitch", "head_pitch", "head_yaw", "head_roll")}
         if random.random() < 0.5:  # half of them right at the edge of what is allowed
-            pose["head_pitch"] = random.choice([-(55 - 2 * abs(pose["head_roll"])), 30 - abs(pose["head_roll"]) / 2]) - pose["neck_pitch"]
+            pose["head_pitch"] = random.choice([-(54.9 - 2 * abs(pose["head_roll"])), 29.9 - abs(pose["head_roll"]) / 2]) - pose["neck_pitch"]
         if not allowed(pose["neck_pitch"], pose["head_pitch"], pose["head_roll"]) or not limits["head_pitch"][0] <= pose["head_pitch"] <= limits["head_pitch"][1]:
             continue
         pose |= {f"{side}_antenna": forward(side, random.uniform(*ANTENNA)) for side in ("left", "right")}

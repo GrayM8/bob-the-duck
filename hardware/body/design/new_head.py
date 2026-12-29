@@ -68,7 +68,7 @@ HELM = Hull(
           (TAIL + 20, 170 + 24 * T15), (-62 - REAR, 170), (NOSE - 56 * T15, 170)],
     top=[(NOSE, -80), (NOSE - 18, -98), (-90 - REAR, -68.5), (TAIL, -52), (TAIL, 52), (-90 - REAR, 68.5), (NOSE - 18, 98), (NOSE, 80)],
     front=[(98, 214 + UP), (72, TOP), (-72, TOP), (-98, 214 + UP), (-98, 190), (-78, 170), (78, 170), (98, 190)],
-    bevel=2.4, mid=(0, 0, 205), extra=[((-0.15, s, -1), (-62 - REAR, s * 62, 170)) for s in (1, -1)] + [((0, s * T15, -1), (0, s * 66, 170)) for s in (1, -1)],  # the last two: room for the head to tilt and nod
+    bevel=2.4, mid=(0, 0, 205), extra=[((-0.15, s, -1), (-62 - REAR, s * 62, 170)) for s in (1, -1)] + [((0, s * T15, -1), (0, s * 63, 170)) for s in (1, -1)],  # the last two: room for the head to tilt and nod
 )  # fmt: skip
 OPENING = [(-89, 150), (89, 150), (89, 211.5 + UP), (68.5, 232 + UP), (-68.5, 232 + UP), (-89, 211.5 + UP)]
 
@@ -292,7 +292,7 @@ LOW_SEAT = 180.0  # height of their heads
 MIC_SPOTS = [(RING[0] + a, b) for a in (22, -22) for b in (22, -22)]
 CAP_SCREW = 81.5  # x of the corner cap's front screw: just behind the opening for the USB plug
 FEET = [(99.5, s * 73) for s in (1, -1)]  # the carrier stands on these
-NECK_OPENING = (54, 62)  # the hole in the floor, front to back and side to side, each way from the middle
+NECK_OPENING = (54, 59)  # the hole in the floor, front to back and side to side, each way from the middle
 
 
 def hood(parts):
