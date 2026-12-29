@@ -14,7 +14,7 @@ import sys
 import time
 from dataclasses import dataclass, field
 from functools import cached_property
-from itertools import combinations
+from itertools import combinations, permutations
 
 import fcl
 import manifold3d
@@ -304,6 +304,37 @@ def rooms(solids: list[Solid]) -> list[Clash]:
     return found
 
 
+def swinging_plugs(solids: list[Solid], still: list[Clash]) -> list[Clash]:
+    """Plugs move with the part they are in, so nothing may swing into them. Tries every part up to two joints
+    away over the joints' whole range, and leaves out what `still` already tells about the robot at rest."""
+    known = {(clash.a, clash.b, clash.note): -clash.gap for clash in still}
+    on: dict[str, list[Solid]] = {}
+    for solid in solids:
+        on.setdefault(solid.item.on, []).append(solid)
+    spaces = [Solid(room.name, [room], solid.item) for solid in solids for room in shapes.build(solid.item.part).rooms if "plug" in room.name]
+    found = []
+    for here, there in permutations(on, 2):
+        plugs, joined = [space for space in spaces if space.item.on == here], chain(here, there)
+        if not plugs or len(joined) > 2:
+            continue
+        worst: dict[tuple, Clash] = {}
+        for pose in poses(joined):
+            moved = joints.pose(pose, (here, there))
+            move = between(moved[here], moved[there])
+            for other in on[there]:
+                spots = other.corners @ move[0].T + move[1]
+                for plug in plugs:
+                    if not close(plug, spots.min(0), spots.max(0), 0) or not fcl.collide(placed(plug), placed(other, move), fcl.CollisionRequest(), fcl.CollisionResult()):
+                        continue
+                    depth, _, where = overlap(plug.whole, other.whole, move)
+                    note, key = f"In the room kept for: {plug.id}.", (plug.item.id, other.id, plug.id)
+                    if depth > max(0.2, known.get((plug.item.id, other.id, note), 0) + 0.2) and (key not in worst or -worst[key].gap < depth):
+                        turn, shift = moved[here]
+                        worst[key] = Clash(plug.item.id, other.id, -depth, tuple(turn @ where + shift), f"{note} With {told(pose)}.", pose)
+        found += worst.values()
+    return found
+
+
 def ports(solids: list[Solid]) -> list[Clash]:
     """Plugs that can't get into their port. Parts with their own room for a plug are checked by rooms()."""
     found = []
@@ -451,7 +482,7 @@ def check(robot: Robot, say=lambda text: None) -> list[Clash]:
     for name, look in (
         ("parts side by side", lambda: at_rest(solids, [p for p in combinations(solids, 2) if p[0].item.on == p[1].item.on])),
         ("parts that move", lambda: moving(solids)),
-        ("room for plugs and lenses", lambda: rooms(solids) + ports(solids)),
+        ("room for plugs and lenses", lambda: (still := rooms(solids)) + swinging_plugs(solids, still) + ports(solids)),
         ("screwdrivers", lambda: screwdrivers(robot, solids)),
         ("wires", lambda: wires(robot)),
     ):

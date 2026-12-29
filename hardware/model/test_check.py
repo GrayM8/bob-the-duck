@@ -1,5 +1,6 @@
 """The checker has to catch these made-up mistakes, and stay quiet about what is fine."""
 
+from dataclasses import replace
 from functools import partial
 
 import numpy as np
@@ -169,3 +170,15 @@ def test_an_open_question_is_asked_instead_of_called_a_clash():
     assert text.startswith("Everything fits.")
     about, text = ask(8)  # more than the horn can slide, so it is a clash whatever the answer
     assert about == [""] and "overlap by 2.0 mm" in text
+
+
+def test_plugs_swing_with_their_servo():
+    """As the knee bends, the shin turns under the knee servo's plugs: a round end passes them, a square corner doesn't."""
+    x, _, z = next(body["joint"]["at"] for body in joints.bodies() if body["id"] == "right_shin")
+    servo = Item("servo", cube(4, (0, 20, 0), id="servo", rooms=partial(room, (20, 5, 5), (0, 0, 14), "plug a")), "right_thigh", "right leg", at=(x, -110, z))
+    narrow = Item("shin", part(((14, 5, 14), (0, 0, 0)), id="narrow"), "right_shin", "right leg", at=(x, -118, z))
+    assert not look(servo, narrow)
+    wide = replace(narrow, part=part(((26, 5, 22), (0, 9, 0)), id="wide"))
+    (clash,) = look(servo, wide)
+    assert (clash.a, clash.b) == ("servo", "shin") and "plug a" in clash.note
+    assert clash.gap < -1 and abs(clash.pose["right_knee"]) > 5
