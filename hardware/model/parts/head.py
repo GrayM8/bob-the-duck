@@ -7,7 +7,7 @@ looking up along +z. Numbers without a comment come from the maker's drawing nam
 from functools import cache
 from math import radians, tan
 
-from build123d import Align, Box, Compound, Cylinder, Pos, Rectangle, RectangleRounded, Rot, extrude, loft
+from build123d import Align, Box, Compound, Cylinder, Polyline, Pos, Rectangle, RectangleRounded, Rot, extrude, loft, make_face
 
 from core import Body, Hole, Part, Port, Room, Shape
 
@@ -110,7 +110,7 @@ def _pi5_bodies():
         _pi_box(47.24, 50.20, 0.70, 16.19, 0, 4.1),  # camera sockets
         _pi_box(53.45, 56.37, 0.70, 16.19, 0, 4.1),
         _pi_box(1.23, 4.20, 24.76, 35.27, 0, 4.1),  # PCIe socket
-        _pi_box(65.23, 68.23, 49.0, 54.99, 0, 4.4),  # fan plug; height guessed from the two below
+        _pi_box(65.23, 68.23, 49.0, 54.99, 0, 4.3),  # fan plug
         _pi_box(16.97, 20.99, 3.31, 6.20, 0, 4.4),  # clock battery
         _pi_box(29.67, 35.00, 2.29, 5.50, 0, 4.4),  # debug port
     ]
@@ -138,21 +138,28 @@ def _pi5_bodies():
     ]
 
 
+COOLER = 2.7  # underside of the cooler above the board: the processor is 2.3 tall, plus the soft pad (guessed)
+
+
 def _cooler_bodies():
-    """The Active Cooler sits on the board of the Pi 5, in the board's frame. Drawn from the maker's photo."""
-    plate = _pi_box(5.5, 60.0, 8.6, 47.5, 2.6, 4.6) + _pi_box(0.5, 10, 6.5, 13, 2.6, 4.6) + _pi_box(56, 64.4, 43, 49, 2.6, 4.6)
-    plate -= _pi_box(-1, 24.4, 33.5, 60, 0, 9)  # clear of the Wi-Fi chip
-    fins = [_pi_box(x, x + 1.4, y, y + 4, 4.6, 12.6) for x in (39.5, 43.2, 46.9, 50.6, 54.3, 58.0) for y in (10, 17, 24, 31, 38)]
-    fx, fy = _pi(22.5, 24.5)
-    fan = _pi_box(7.5, 37.5, 9.5, 39.5, 4.6, 12.6) - post(fx, fy, 11, 14, 22)
-    fan -= _pi_box(-1, 24.4, 33.5, 60, 0, 6.5)
-    pins_ = [post(*_pi(x, y), -3.3, 9.0, 2.6) + post(*_pi(x, y), 9.0, 11.5, 6) for x, y in ((3.5, 9.5), (61.5, 46.5))]
+    """The Active Cooler sits on the Pi 5, in the board's frame."""
+    outline = [(58.1, 6.9), (0.95, 6.9), (0.95, 38.0), (18.95, 38.0), (28.5, 46.9), (58.1, 46.9)]
+    plate = extrude(Pos(0, 0, COOLER) * make_face(Polyline(*[_pi(x, y) for x, y in outline], close=True)), 1.6)
+    spots = [_pi(3.5, 9.5), _pi(61.5, 46.5)]
+    plate += [post(x, y, COOLER, COOLER + 1.6, 6.2) for x, y in spots] + [_pi_box(57, 62, 43.4, 46.9, COOLER, COOLER + 1.6)]
+    fins = [_pi_box(38.4 + 3.39 * i, 40.5 + 3.39 * i, 7.1 + 4.66 * j, 9.9 + 4.66 * j, COOLER + 1.6, COOLER + 9.4) for i in range(6) for j in range(9)]
+    fx, fy = _pi(23.2, 22.4)
+    fan = _pi_box(7.4, 37.5, 8.0, 38.0, COOLER + 2.5, COOLER + 9.4) - post(fx, fy, COOLER + 3.5, 20, 21)
+    screws = [post(*_pi(x, y), COOLER + 9.4, COOLER + 10.5, 3.6) for x, y in ((33.6, 9.7), (10.5, 10.5), (10.5, 35.5))]
+    # pressed in, the pins stand lower than in the drawing, where the springs are loose
+    clips = [post(x, y, -2.9, 9.4, 2.6) + post(x, y, 9.4, 10.8, 6) for x, y in spots]
     return [
         Body("cooler plate", plate, "#d3d6d9", "metal"),
         Body("fins", many(*fins), "#d3d6d9", "metal"),
-        Body("fan case", fan, "#d3d6d9", "metal"),
-        Body("fan wheel", post(fx, fy, 10.4, 12.2, 21), BLACK),
-        Body("push pins", many(*pins_), WHITE),
+        Body("fan case", fan, "#c9ccd0", "metal"),
+        Body("fan screws", many(*screws), STEEL, "metal"),
+        Body("fan wheel", post(fx, fy, COOLER + 3.6, COOLER + 8.8, 20) - post(fx, fy, COOLER + 8.2, COOLER + 9, 12), BLACK),
+        Body("push pins", many(*clips), WHITE),
     ]
 
 
@@ -165,8 +172,8 @@ def _pi5_rooms(cooler=True):
         Room("memory card on its way out", _pi_box(-16, -1, 22.6, 33.6, -3.0, -1.41)),
     ]
     if cooler:
-        rooms.append(Room("air into the fan", post(*_pi(22.5, 24.5), 12.6, 20, 30)))
-        rooms.append(Room("air out of the fins", _pi_box(39, 60, 8, 46, 12.6, 16)))
+        rooms.append(Room("air into the fan", post(*_pi(23.2, 22.4), 13.3, 20, 30)))
+        rooms.append(Room("air out of the fins", _pi_box(39, 58, 8, 46, 12.1, 16)))
     return rooms
 
 
@@ -197,8 +204,8 @@ def raspberry_pi_5(cooler=True):
             "maker drawing",
             PI_DRAWING,
             0.3,
-            "Heights are read off the side view, which is to scale; only some carry a number. The maker calls the drawing approximate. "
-            "The cooler is estimated from a photo: no drawing of it was found, and its 12.6 mm height above the board could be 2 mm off.",
+            "Checked against the maker's 3D file: every plug is in the same place, and heights agree within 0.6 mm. Where they differ, the taller one is drawn. "
+            "The cooler has its own maker's drawing. Its highest point, 13.2 mm above the board, rests on a guess for the soft pad under it (0.4 mm).",
         ),
         grams=52 + (29 if cooler else 0),  # board: 50 to 53 g by shops, not published by the maker. Cooler: 29 g on Waveshare's page, 20 g elsewhere
         maker="Raspberry Pi 5 4 GB, SC1111" + (", with Active Cooler SC1148" if cooler else ""),
@@ -309,23 +316,23 @@ def depth_camera():
 
 
 # ---------------------------------------------------------------- reSpeaker Flex: main board and ring of microphones
-EARS_NOTE = "Another builder measured 1.51 mm board thickness on the maker's 3D file; the drawing says 1.2 mm."
+EARS_NOTE = "The board is 1.51 mm thick in the maker's 3D file and 1.2 mm in the drawing; drawn at 1.51."
 
 
 def _ears_bodies():
-    cans = [post(x, 11.7, 1.2, 9.3, 6.3) for x in (-25.7, -12.6)]
+    cans = [post(x, 11.8, 1.2, 7.8, 6.3) for x in (-25.2, -12.15)]
     y0, y1 = -26.1, 26.1
     return [
-        Body("board", board(70.5, 52.2, 1.2, 1, [(x, y) for x in (-31.25, 31.25) for y in (-22.1, 22.1)], 3.3), BLACK, "board"),
-        Body("USB-C socket", socket(-5.8, 3.2, y0 - 1.33, y0 + 5.9, 0, 3.2, "-y"), STEEL, "metal"),
-        Body("USB plug, 4 pins", box(-26.6, -14.6, y0, y0 + 7.4, 0, 6.8), WHITE),
-        Body("headphone jack", box(19.2, 25.7, y0, y0 + 12, 0, 4.9) + Pos(22.5, y0, 2.4) * Rot(90, 0, 0) * Cylinder(2.4, 2, align=(Align.CENTER, Align.CENTER, Align.MIN)), "#2c2d30"),
-        Body("speaker plug", box(-24.4, -16.8, y1 - 7, y1 - 0.4, 0, 6.0), WHITE),
+        Body("board", board(70.5, 52.2, 1.51, 1, [(x, y) for x in (-31.25, 31.25) for y in (-22.1, 22.1)], 3.3), BLACK, "board"),
+        Body("USB-C socket", socket(-5.8, 3.2, y0 - 1.33, y0 + 5.9, 0, 3.4, "-y"), STEEL, "metal"),
+        Body("USB plug, 4 pins", box(-26.6, -14.6, y0 + 0.3, y0 + 8.9, 0, 5.7), WHITE),
+        Body("headphone jack", box(19.2, 25.7, y0, y0 + 12.6, 0, 5.3) + Pos(22.5, y0, 2.5) * Rot(90, 0, 0) * Cylinder(2.4, 2, align=(Align.CENTER, Align.CENTER, Align.MIN)), "#2c2d30"),
+        Body("speaker plug", box(-23.9, -17.9, y1 - 5.3, y1 - 0.6, 0, 6.1), WHITE),
         Body("microphone ribbon socket", box(-7.75, 7.75, y1 - 5.9, y1, 0, 2.0), WHITE),
         Body("power terminal", box(14.3, 21.4, y1 - 7.4, y1, 0, 8.7), "#2f9e5b"),
-        Body("cans", many(*cans, *[post(x, 11.7, 0, 1.2, 6.6) for x in (-25.7, -12.6)]), "#c5c8cc", "metal"),
+        Body("cans", many(*cans, *[box(x - 3.3, x + 3.3, 8.3, 15.3, 0, 1.2) for x in (-25.2, -12.15)]), "#c5c8cc", "metal"),
         Body("sound chip", box(-13.2, -5.8, -6.2, 1.2, 0, 1), CHIP),
-        Body("other chips", many(box(6, 11, -14, -9, 0, 1), box(-4, 1, 4, 9, 0, 1.2), box(27, 34, 11, 18, 0, 3)), CHIP),
+        Body("other chips", many(box(6, 11, -14, -9, 0, 1), box(-4, 1, 4, 9, 0, 1.2), box(27.1, 33.7, 10.6, 17.2, 0, 2.9)), CHIP),
         Body("buttons", many(box(4.9, 9.4, y0, y0 + 3, 0, 1.8), box(11.7, 16.2, y0, y0 + 3, 0, 1.8)), WHITE),
     ]
 
@@ -349,7 +356,7 @@ def ears_board():
             "maker drawing",
             EARS_LINK,
             0.4,
-            "The two round cans, the chips and the inductor are not in the drawing: placed from the maker's photo, with the cans 9.3 mm tall as measured by another builder. " + EARS_NOTE,
+            "Heights are measured on the maker's 3D file. The ribbon socket and the green terminal are missing there and come from the drawing. The file also shows a 4-pin header 9 mm tall that the maker's photo doesn't have, so it is left out. " + EARS_NOTE,
         ),
         grams=20,  # guess: not published
         maker="Seeed reSpeaker Flex XVF3800 Circular-4, 100005504",
@@ -357,15 +364,15 @@ def ears_board():
         link="https://www.robotshop.com/products/respeaker-flex-xvf3800-circular-4-ai-powered-microphone-array-for-robotics-embedded-applications",
         ports=(
             Port("usb-c", (-1.3, y0 - 1.33, 1.6), (0, -1, 0), "USB-C"),
-            Port("usb", (-20.6, y0, 3.4), (0, -1, 0), "PH2.0 4-pin, locking", ("5 V", "D-", "D+", "GND")),
-            Port("speaker", (-20.6, y1 - 3.7, 6), (0, 0, 1), "PH2.0 2-pin"),
+            Port("usb", (-20.6, y0 + 0.3, 2.9), (0, -1, 0), "PH2.0 4-pin, locking", ("5 V", "D-", "D+", "GND")),
+            Port("speaker", (-20.9, y1 - 3.0, 6), (0, 0, 1), "PH2.0 2-pin"),
             Port("microphones", (0, y1, 1), (0, 1, 0), "ribbon, 24-pin 0.5 mm"),
             Port("power", (17.8, y1, 4), (0, 1, 0), "screw terminal, 5 or 12 V"),
         ),
         holes=tuple(Hole((x, y, 0), (0, 0, 1), 3.3, "M3 clearance") for x in (-31.25, 31.25) for y in (-22.1, 22.1)),
         rooms=lambda: [
-            Room("USB plug, 4 pins, and its wires", box(-26.6, -14.6, y0 - 12, y0, 0, 7)),
-            Room("speaker plug and its wires", box(-24.4, -16.8, y1 - 7, y1 - 0.4, 6, 14)),
+            Room("USB plug, 4 pins, and its wires", box(-26.6, -14.6, y0 - 7, y0, 0, 7)),  # JST's drawing: the plug sticks out 2 mm, then the wires bend
+            Room("speaker plug and its wires", box(-24.4, -17.4, y1 - 6, y1 - 0.4, 6, 14)),
             Room("ribbon, bending away", box(-6.5, 6.5, y1, y1 + 6, 0, 7)),
         ],
     )
@@ -374,10 +381,10 @@ def ears_board():
 def _ring_bodies():
     spots = [(-31.25, 0), (15.625, 27.06), (15.625, -27.06)]
     mics = [(x, y) for x in (-22, 22) for y in (-22, 22)]
-    ring = post(0, 0, -1.2, 0, 72.5) - post(0, 0, -2, 1, 52.5) - [post(x, y, -2, 1, 3.3) for x, y in spots] - [post(x, y, -2, 1, 0.6) for x, y in mics]
+    ring = post(0, 0, -1.51, 0, 72.5) - post(0, 0, -2, 1, 52.5) - [post(x, y, -2, 1, 3.3) for x, y in spots] - [post(x, y, -2, 1, 0.6) for x, y in mics]
     return [
         Body("ring", ring, BLACK, "board"),
-        Body("microphones", many(*[Pos(x, y, 0.52) * Rot(0, 0, 45) * Box(4, 3.1, 1.04) for x, y in mics]), "#cfae5e", "metal"),
+        Body("microphones", many(*[Pos(x, y, 0.7) * Rot(0, 0, 45) * Box(4, 3.0, 1.39) for x, y in mics]), "#cfae5e", "metal"),
         Body("ribbon socket", box(28.1, 33.8, -7.75, 7.75, 0, 2.05), WHITE),
         Body("chip", Pos(26.5, -15, 0.5) * Rot(0, 0, 45) * Box(4.5, 4.5, 1), CHIP),
     ]
@@ -406,7 +413,7 @@ def microphone_ring():
         ports=(Port("ribbon", (33.8, 0, 1), (1, 0, 0), "ribbon, 24-pin 0.5 mm, 200 mm long"),),
         holes=tuple(Hole((x, y, 0), (0, 0, 1), 3.3, "M3 clearance") for x, y in ((-31.25, 0), (15.625, 27.06), (15.625, -27.06))),
         rooms=lambda: [
-            Room("sound comes in", post(0, 0, -5, -1.2, 72.5) - post(0, 0, -6, 0, 52.5)),
+            Room("sound comes in", post(0, 0, -5, -1.51, 72.5) - post(0, 0, -6, 0, 52.5)),
             Room("ribbon, bending away", box(33.8, 41, -6.5, 6.5, 0, 6)),
         ],
     )
@@ -452,22 +459,22 @@ def speaker():
 
 # ---------------------------------------------------------------- eyes
 def _amoled_bodies():
-    holes = [(15.87, 0), (-10.8, 11.04), (-10.8, -11.04)]  # the drawing shows the back, so left and right swap here
-    round_ = post(0, 0, -6.5, -5.5, 36.4) - [post(x, y, -7, 0, 2.2) for x, y in holes]
-    flat = lambda x, y, turn, l, w, h: Pos(x, y, -6.5 - h / 2) * Rot(0, 0, turn) * Box(l, w, h)
+    holes = [(15.87, 0), (-10.8, 11.04), (-10.8, -11.04)]
     return [
-        Body("glass", post(0, 0, -0.55, 0, 34.3), "#0a0b0d", "glass"),
+        Body("glass", post(0, 0, -1.3, 0, 36.4), "#0a0b0d", "glass"),
         Body("lit circle", post(0, 0, 0, 0.02, 33.75), "#101216", "glow"),
-        Body("screen", post(0, 0, -2.29, -0.55, 34.3), "#15161a"),
-        Body("frame", post(0, 0, -5.5, -2.29, 36.4) - [post(x, y, -5.6, -4, 2.2) for x, y in holes], "#3a3c40", "metal"),
-        Body("board", round_, BLUE, "board"),
-        Body("standoffs", many(*[post(x, y, -10, -6.5, 3.6) - post(x, y, -11, -6, 2.0) for x, y in holes]), BRASS, "metal"),
-        Body("USB-C socket", socket(-4.5, 4.5, -18.72, -11.2, -9.7, -6.5, "-y"), STEEL, "metal"),
-        Body("12-pin socket", box(-7.4, 7.4, 10.7, 15.0, -9.9, -6.5), WHITE),
-        Body("battery and speaker sockets", many(flat(-14.2, 5.6, 68, 7.2, 4.2, 4.6), flat(-14.2, -5.0, -68, 7.2, 4.2, 4.6)), WHITE),
+        Body("screen", post(0, 0, -2.7, -1.3, 36.3), "#15161a"),
+        Body("frame", post(0, 0, -5.3, -2.7, 36.5) - [post(x, y, -5.4, -4, 2.2) for x, y in holes], "#3a3c40", "metal"),
+        Body("screen ribbon", box(-5, 5, 17.0, 18.97, -3.5, -2.9), "#b5772c"),
+        Body("board", post(0, 0, -6.5, -5.3, 36.4) - [post(x, y, -7, 0, 2.2) for x, y in holes], BLUE, "board"),
+        Body("standoffs", many(*[post(x, y, -10, -6.5, 3.5) - post(x, y, -11, -6, 2.0) for x, y in holes]), BRASS, "metal"),
+        Body("USB-C socket", socket(-4.79, 4.79, -18.72, -11.2, -9.75, -6.5, "-y"), STEEL, "metal"),
+        Body("12-pin socket", box(-7.17, 7.17, 8.64, 13.74, -9.53, -6.5), WHITE),
+        Body("battery and speaker sockets", many(*[box(-16.05, -10.5, *sorted((s * 0.81, s * 8.93)), -11.3, -6.5) for s in (1, -1)]), WHITE),
         Body("processor", box(3.3, 10.5, -3.8, 3.4, -7.5, -6.5), CHIP),
-        Body("chips", many(box(-4.6, -1.2, -2, 1.5, -7.4, -6.5), box(-11, -8.4, -2.2, 2.3, -8.1, -6.5), box(-7.5, -5.2, 5.6, 8.6, -8, -6.5)), CHIP),
-        Body("buttons", many(flat(12.6, 11.4, -45, 4.5, 3, 2.0), flat(15.6, 5.4, -70, 4.5, 3, 2.0)), WHITE),
+        Body("chips", many(box(-4.6, -1.2, -2, 1.5, -7.4, -6.5), box(-3.6, -0.5, 5.0, 8.1, -7.4, -6.5), box(1.4, 4.3, 5.1, 7.7, -7.6, -6.5)), CHIP),
+        Body("buttons", many(box(13.9, 18.28, 2.3, 7.8, -8.3, -6.5), box(9.9, 14.6, 8.8, 13.6, -8.3, -6.5)), WHITE),
+        Body("microphone", box(-9.6, -5.3, -16.6, -12.65, -7.5, -6.5), STEEL, "metal"),
     ]
 
 
@@ -482,11 +489,11 @@ def amoled_eye():
         purpose="One of the robot's eyes: a round screen whose black is truly black.",
         bodies=_amoled_bodies,
         shape=Shape(
-            "maker drawing",
-            "https://www.waveshare.com/img/devkit/ESP32-S3-Touch-AMOLED-1.32/ESP32-S3-Touch-AMOLED-1.32-details-size.jpg",
-            0.3,
-            "The maker's 10 mm depth goes to the screw posts: in the same picture the battery and speaker sockets reach about 11.1 mm. "
-            "The 12-pin socket's edge measures 15.0 mm from the middle in the maker's photo, but the drawing says 13.7; drawn at 15.0. Small parts are placed from the photo.",
+            "maker file",
+            "https://files.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.32/ESP32-S3-Touch-AMOLED-1.32-3dFile.rar",
+            0.2,
+            "Our own shape, measured on the maker's 3D file and drawing. The 10 mm depth on the maker's page goes to the screw posts: the battery and speaker sockets reach 11.3 mm. "
+            "The processor and small chips are placed from the maker's photo.",
         ),
         grams=14,  # guess: the maker's 32.5 g seems to include its box
         maker="Waveshare ESP32-S3-Touch-AMOLED-1.32",
@@ -494,12 +501,12 @@ def amoled_eye():
         link="https://www.waveshare.com/esp32-s3-touch-amoled-1.32.htm",
         ports=(
             Port("usb-c", (0, -18.72, -8.1), (0, -1, 0), "USB-C, for loading software"),
-            Port("wires", (0, 15, -8.2), (0, 1, 0), "SH1.0 12-pin", ("GND", "VSYS 5 V", "3.3 V", "GPIO0", "GPIO1", "GPIO2", "SCL", "SDA", "D-", "D+", "TX", "RX")),
+            Port("wires", (0, 13.74, -8.0), (0, 1, 0), "SH1.0 12-pin", ("GND", "VSYS 5 V", "3.3 V", "GPIO0", "GPIO1", "GPIO2", "SCL", "SDA", "D-", "D+", "TX", "RX")),
         ),
         holes=tuple(Hole((x, y, -6.5), (0, 0, -1), 2.0, "M2 thread") for x, y in ((15.87, 0), (-10.8, 11.04), (-10.8, -11.04))),
         rooms=lambda: [
             Room("must stay clear in front", post(0, 0, 0.02, 12, 33.75)),
-            Room("12-pin plug and its wires", box(-7.4, 7.4, 15, 22, -10.5, -6.5)),
+            Room("12-pin plug and its wires", box(-7.4, 7.4, 13.74, 21, -10.5, -6.5)),
             Room("USB-C plug", box(-6.4, 6.4, -46, -18.72, -11.6, -4.6)),
         ],
     )
@@ -568,25 +575,25 @@ def raspberry_pi_4():
 
 def _cm5_bodies():
     legs = [(x, y) for x in (-24, 24) for y in (-16.5, 16.5)]
-    module = Pos(0, 0, -5.6) * board(55, 40, 1.24, 3, legs, 2.7)
-    fins = [box(-28 + 4.4 * i, -26.2 + 4.4 * i, -20.5, 20.5, -19.6, -11) for i in range(13)]
+    module = Pos(0, 0, -5.25) * board(55, 40, 1.24, 3, legs, 2.7)
+    fins = [box(-28 + 4.4 * i, -26.2 + 4.4 * i, -20.5, 20.5, -19.2, -10.6) for i in range(13)]
     x, y = -24.13, -1.47
     return [
-        Body("carrier board", board(56, 41, 1.6, 3), BLUE, "board"),
-        Body("USB-A socket", socket(11.6, 26.3, 6.6, 22.9, 0, 7.0, "+y", deep=9), STEEL, "metal"),
-        Body("USB tongue", box(13.4, 24.5, 13, 21.5, 3.6, 5.5), "#2a62b8"),
-        Body("network socket", socket(10.1, 26.5, -23, -7, -1.6, 9.5, "-y", deep=11), STEEL, "metal"),
+        Body("carrier board", board(56, 41, 1.25, 3), BLUE, "board"),
+        Body("USB-A socket", socket(11.5, 26.0, 7.9, 22.4, 0, 7.55, "+y", deep=9), STEEL, "metal"),
+        Body("USB tongue", box(13.2, 24.3, 13, 21, 3.9, 5.8), "#2a62b8"),
+        Body("network socket", socket(10.1, 26.5, -23, -7, -1.25, 9.5, "-y", deep=11), STEEL, "metal"),
         Body("mini HDMI socket", socket(-26.4, -14.5, 12.3, 20.9, 0, 3.2, "+y"), BRASS, "metal"),
-        Body("USB-C socket", socket(-25.3, -16, -22, -14.3, 0, 3.2, "-y"), STEEL, "metal"),
-        Body("headphone jack", box(-30.6, -16, -10.9, -3.9, 0, 5), BLACK),
+        Body("USB-C socket", socket(-25.6, -15.6, -21.7, -14.1, 0, 3.22, "-y"), STEEL, "metal"),
+        Body("headphone jack", box(-28, -16, -10.6, -4.2, 0, 4.73), BLACK), Body("headphone tip", box(-29.1, -28, -9.6, -5.2, 0.1, 4.5), BLACK),
         Body("camera sockets", many(box(-8.3, 8.4, 14.4, 18.8, 0, 2.0), box(-8.3, 8.4, 6.6, 10.7, 0, 2.0)), "#33343a"),
-        Body("fan plug", box(2.7, 8.6, -20.5, -16.1, 0, 3.0), WHITE),
+        Body("fan plug", box(3.3, 8.7, -19.7, -15.7, 0, 3.4), WHITE),
         Body("chips", many(box(-6.2, 8.9, -12, -4.9, 0, 5.0), box(-15, -10.5, -9.5, -4.5, 0, 1), box(-22.8, -18, 3, 7.6, 0, 3)), CHIP),
         Body("header holes", many(*[post(x + 2.54 * i, y + 2.54 * j, 0, 0.05, 1.7) - post(x + 2.54 * i, y + 2.54 * j, -1, 1, 1.0) for i in range(20) for j in range(2)]), BRASS, "metal"),
-        Body("connectors between the boards", many(box(-13, 9, 15.7, 19.3, -5.6, -1.6), box(-13, 9, -19.3, -15.7, -5.6, -1.6)), BLACK),
+        Body("connectors between the boards", many(box(-13, 9, 15.7, 19.3, -5.25, -1.25), box(-13, 9, -19.3, -15.7, -5.25, -1.25)), BLACK),
         Body("Compute Module 5", module, GREEN, "board"),
-        Body("processor", box(-3, 12, -10.5, 4.5, -9.04, -6.84), STEEL, "metal"),
-        Body("cooler", many(box(-28, 28, -20.5, 20.5, -11, -9.04).fuse(*fins)), "#2b2d31", "metal"),
+        Body("processor", box(-4, 13, -11.5, 5.5, -8.69, -6.49), STEEL, "metal"),
+        Body("cooler", many(box(-28, 28, -20.5, 20.5, -10.6, -8.69).fuse(*fins)), "#2b2d31", "metal"),
     ]
 
 
@@ -604,24 +611,24 @@ def compute_module_5():
             "estimated",
             "https://www.waveshare.com/img/devkit/CM5-NANO-B/CM5-NANO-B-details-size.jpg",
             1.5,
-            "56 x 41 mm is drawn (the maker's table says 55 x 41). The module is from Raspberry Pi's datasheet, page 16, and its cooler is 56 x 41 x 12.7 mm by its brief. "
-            "Plug places are read off the maker's photo. Guessed: all plug heights, 4 mm between the boards, and where the cooler ends (26.6 mm thick over all, 29 mm with the network socket; 2 mm either way).",
+            "The carrier is measured on Waveshare's 3D file, which leaves out the network, HDMI and camera sockets: those are read off the maker's photo with guessed heights. "
+            "The module follows Raspberry Pi's file and datasheet. Its cooler is 56 x 41 x 12.7 mm by its brief. Guessed: 4 mm between the boards (it may be 1.5) and that the cooler's 12.7 mm count from the module's board.",
         ),
         grams=68,  # module 13 g, carrier 19 g and cooler 36 g, all from sellers; another seller says 10 g for the cooler
         maker="Raspberry Pi Compute Module 5 4 GB wireless, Waveshare CM5-NANO-B, passive cooler SC1752",
         price=218.95,  # the module only comes in its $195 kit at the moment
         link="https://www.pishop.us/product/raspberry-pi-compute-module-5-development-kit-us-rev-2/",
         ports=(
-            Port("usb 1", (19, 22.9, 3.5), (0, 1, 0), "USB-A"),
+            Port("usb 1", (18.8, 22.4, 3.8), (0, 1, 0), "USB-A"),
             Port("camera 0", (0, 18.8, 1), (0, 1, 0), "ribbon, 22-pin 0.5 mm"),
             Port("camera 1", (0, 10.7, 1), (0, 1, 0), "ribbon, 22-pin 0.5 mm"),
             Port("header", (-24.13, -1.47, 0), (0, 0, 1), "2 x 20 solder holes, 2.54 mm; pin 1's place not confirmed", PI_PINS),
-            Port("fan", (5.6, -20.5, 1.5), (0, -1, 0), "SH1.0 4-pin"),
+            Port("fan", (6, -19.7, 1.7), (0, -1, 0), "SH1.0 4-pin"),
         ),
         rooms=lambda: [
-            Room("right-angle USB-A plug", box(10.5, 27.5, 22.9, 41, 0, 9)),
+            Room("right-angle USB-A plug", box(10.5, 27.5, 22.4, 40.4, 0, 9)),
             Room("camera cable", box(-6, 6, 18.8, 26, 0, 7)),
             Room("wires on the header", box(-26, 26, -3.5, 3, 0, 6)),
-            Room("air for the cooler", box(-28, 28, -20.5, 20.5, -25, -19.6)),
+            Room("air for the cooler", box(-28, 28, -20.5, 20.5, -24.5, -19.2)),
         ],
     )

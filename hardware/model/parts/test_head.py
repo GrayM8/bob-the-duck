@@ -10,12 +10,12 @@ SIZES = {
     "raspberry_pi_5": (head.raspberry_pi_5, (-43.5, 45.5), (-29.66, 28), (-3.35, 16.4)),
     "wide_camera": (head.wide_camera, (-12.5, 12.5), (-14.4, 9.46), (-3.87, 8.13)),
     "depth_camera": (head.depth_camera, (-47.5, 47.5), (-16, 16), (-3, 7.2)),
-    "ears_board": (head.ears_board, (-35.25, 35.25), (-28.1, 26.1), (-1.2, 9.3)),
-    "microphone_ring": (head.microphone_ring, (-36.25, 36.25), (-36.25, 36.25), (-1.2, 2.05)),
+    "ears_board": (head.ears_board, (-35.25, 35.25), (-28.1, 26.1), (-1.51, 8.7)),
+    "microphone_ring": (head.microphone_ring, (-36.25, 36.25), (-36.25, 36.25), (-1.51, 2.05)),
     "speaker": (head.speaker, (-32.15, 32.15), (-22.5, 22.5), (-22, 0)),
-    "amoled_eye": (head.amoled_eye, (-18.2, 18.2), (-18.72, 18.2), (-11.1, 0.02)),
+    "amoled_eye": (head.amoled_eye, (-18.25, 18.28), (-18.72, 18.97), (-11.3, 0.02)),
     "raspberry_pi_4": (head.raspberry_pi_4, (-44.9, 45.5), (-30.5, 28), (-2.9, 16.0)),
-    "compute_module_5": (head.compute_module_5, (-30.6, 28), (-23, 22.9), (-19.6, 9.5)),
+    "compute_module_5": (head.compute_module_5, (-29.1, 28), (-23, 22.4), (-19.2, 9.5)),
 }
 
 
