@@ -3,7 +3,7 @@
     uv run judge.py walk                     # speed, drift, servo heat, battery current, shoves
     uv run judge.py walk new.onnx --grip 0.3 # another policy, on a slippery floor
     uv run judge.py walk --stall 1.91 --no-load 5.45 --rated 0.7 --heavier 30
-    uv run judge.py walk --head 150          # with 150 g more in the head
+    uv run judge.py walk --head 220          # with 220 g more in the head
     uv run judge.py walk --limit 80 --weight 10 --delay 20   # weaker, heavier, slower to feel
     uv run judge.py getup                    # from drops and shoves, and what the head takes
     uv run judge.py getup --hard             # each try with other weights, delays and noise
@@ -25,7 +25,7 @@ import mujoco
 import numpy as np
 
 from sim import GETUP, JOINTS, SIM_DT, STAND, STEP_PERIOD, STEPS_PER_TICK, TICK, WALK
-from sim import Bob, build_model, moving_part, our_robot
+from sim import Bob, add_to_head, build_model, our_robot
 
 COMMANDS = {  # forward and sideways m/s, turn rad/s
     "standing": (0, 0, 0),
@@ -47,7 +47,6 @@ STALL_TORQUE, STALL_CURRENT, NO_LOAD_SPEED = 2.94, 2.7, 4.72  # N·m, A, rad/s
 SERVO_VOLTS, BATTERY_VOLTS = 12.0, 11.1
 
 SIDES = ["feet", "back", "belly", "left", "right", "between"]
-HEAD_MIDDLE = [35, 0, 212]  # mm from the base point
 SOLE = np.array([0.015, -0.0388, 0.0195])  # m, middle of the sole in the foot's own axes
 SOLE_CORNERS = SOLE + [[x, 0, z] for x in (-0.047, 0.047) for z in (-0.0125, 0.0125)]
 
@@ -61,7 +60,7 @@ class Setup:
     stall: float | None = None
     no_load: float | None = None
     heavier: float = 0.0  # percent added to our printed shells
-    head: float = 0.0  # grams added in the middle of the head
+    head: float = 0.0  # grams added in the head
     grip: float | None = None
     limit: float | None = None  # percent of its force a servo may use
     getup_limit: float | None = None  # the same, until it stands again
@@ -114,8 +113,7 @@ def robot_for(setup: Setup) -> TestBob:
         if part["file"].startswith("shell"):
             part["grams"] *= 1 + setup.heavier / 100
     if setup.head:
-        extra = {"name": "extra", "on": "head", "grams": setup.head, "size": [10, 10, 10]}
-        robot["part"].append(extra | {"at": HEAD_MIDDLE})
+        add_to_head(robot, setup.head)
     model = build_model(robot)
     if setup.grip:
         model.geom("floor").friction[0] = setup.grip

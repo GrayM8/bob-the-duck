@@ -39,12 +39,13 @@ from mjlab.utils.noise import UniformNoiseCfg as Noise
 from mjlab.viewer import ViewerConfig
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from sim import HEAD, JOINTS, LEGS, STAND, STAND_HEIGHT, STEP_PERIOD, our_robot, robot_spec
+from sim import HEAD, JOINTS, LEGS, STAND, STAND_HEIGHT, STEP_PERIOD
+from sim import add_to_head, our_robot, robot_spec
 
 FEET = {"left": "foot_assembly", "right": "foot_assembly_2"}
 STANCE = 0.55  # share of a step cycle that each foot is on the ground
 FOOT_LIFT = 0.03  # m
-HEAD_EXTRA = 0.2  # kg more in the head than planned, at worst
+MORE_IN_HEAD = (100, 220, 280)  # g, at least, most likely and at most: see add_to_head()
 GRIP = (0.3, 1.0)  # of the floor, from slippery to rubbery
 HEAD_RANGE = {
     "neck_pitch": (-0.3, 0.55),
@@ -304,7 +305,11 @@ class HeatMeter:
 
 
 class ServoHeat:
-    """The heat of all servos together. Some joints can count more than others."""
+    """The heat of all servos together. Some joints can count more than others.
+
+    Walking faster than easy_speed may cost more heat, as the square of the speed. Otherwise
+    the robot would rather stay slow.
+    """
 
     def __init__(self, cfg, env):
         self.pairs = {}  # left and right together
@@ -312,12 +317,15 @@ class ServoHeat:
             name = joint.removeprefix("left_").removeprefix("right_")
             self.pairs.setdefault(name, []).append(JOINTS.index(joint))
 
-    def __call__(self, env, joints=LEGS, counts=None):
+    def __call__(self, env, joints=LEGS, counts=None, easy_speed=None):
         heat = env.heat_meter.read()
         total = 0.0
         for joint, pair in self.pairs.items():
             env.extras["log"][f"Heat/{joint}"] = heat[:, pair].mean()
             total = total + (counts or {}).get(joint, 1.0) * heat[:, pair].sum(dim=1)
+        if easy_speed:
+            speed = env.command_manager.get_command("twist")[:, :2].norm(dim=1)
+            total = total / (speed / easy_speed).square().clamp(min=1.0)
         return total
 
 
@@ -331,7 +339,8 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
         model.body(i).name for i in range(model.nbody) if model.body_mass[i] > 0.001
     )
     rest = tuple(name for name in heavy_parts if name != "head_assembly")
-    heavy_head = 0.5 * math.log(1 + HEAD_EXTRA / model.body("head_assembly").mass[0]) + 0.05
+    head_weight = model.body("head_assembly").mass[0] * 1000
+    lightest, likely, heaviest = MORE_IN_HEAD
     legs = SceneEntityCfg("robot", joint_names=tuple(LEGS), preserve_order=True)
     head = SceneEntityCfg("robot", joint_names=tuple(HEAD), preserve_order=True)
     soles = SceneEntityCfg(
@@ -415,7 +424,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
             },
         ),
         "servo_heat": RewardTermCfg(
-            func=ServoHeat, weight=-0.01, params={"counts": {"ankle": 2.0}}
+            func=ServoHeat, weight=-0.01, params={"counts": {"ankle": 2.0}, "easy_speed": 0.25}
         ),
         "jerky": RewardTermCfg(func=mdp.action_rate_l2, weight=-0.05),
         "wobble": RewardTermCfg(
@@ -498,7 +507,10 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
             mode="startup",
             params={
                 "asset_cfg": SceneEntityCfg("robot", body_names=("head_assembly",)),
-                "alpha_range": (-0.05, heavy_head),
+                "alpha_range": (  # the weight goes with e^(2 alpha)
+                    math.log(1 + (lightest - likely) / head_weight) / 2,
+                    math.log(1 + (heaviest - likely) / head_weight) / 2,
+                ),
             },
         ),
         "balance": EventTermCfg(
@@ -696,7 +708,7 @@ if __name__ == "__main__":
 
     os.environ["WANDB_MODE"] = "disabled"
     name = "walk"
-    robot = our_robot()
+    robot = add_to_head(our_robot(), MORE_IN_HEAD[1])
     register_mjlab_task(
         task_id=name,
         env_cfg=task(robot),

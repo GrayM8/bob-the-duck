@@ -119,6 +119,15 @@ def our_robot() -> dict:
     return robot
 
 
+def add_to_head(robot: dict, grams: float) -> dict:
+    """The parts picked for the head since weigh about 220 g more than those in our_robot.toml.
+
+    This stands in for them. With 220 g, the head's middle ends up where they put it."""
+    lump = {"name": "more in the head", "on": "head", "grams": grams, "size": [10, 10, 10]}
+    robot["part"].append(lump | {"at": [5, -10, 208]})
+    return robot
+
+
 def place_on(spec: mujoco.MjSpec):
     """Returns a function that fixes something to a link, given where it is when the robot
     stands straight: mm from the base point, forward, left and up."""

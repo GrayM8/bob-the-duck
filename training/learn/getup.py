@@ -30,7 +30,7 @@ from mjlab.tasks.velocity.rl import VelocityOnPolicyRunner
 from mjlab.utils.lab_api.math import quat_from_euler_xyz, quat_mul
 from mjlab.utils.noise import UniformNoiseCfg as Noise
 from mujoco import rollout
-from walk import STEPS_PER_ITERATION, ServoHeat, bare_robot, learner
+from walk import MORE_IN_HEAD, STEPS_PER_ITERATION, ServoHeat, bare_robot, learner
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from sim import (
@@ -40,6 +40,7 @@ from sim import (
     SOLID,
     STAND,
     STAND_HEIGHT,
+    add_to_head,
     our_robot,
     robot_spec,
 )
@@ -491,7 +492,7 @@ if __name__ == "__main__":
 
     os.environ["WANDB_MODE"] = "disabled"
     name = "getup"
-    robot = our_robot()
+    robot = add_to_head(our_robot(), MORE_IN_HEAD[1])
     settings = learner(name)
     settings.max_iterations = 2000
     settings.algorithm.entropy_coef = 0.01  # keeps it trying things a little longer
