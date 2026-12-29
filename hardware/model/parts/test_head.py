@@ -14,6 +14,8 @@ SIZES = {
     "microphone_ring": (head.microphone_ring, (-36.25, 36.25), (-36.25, 36.25), (-1.2, 2.05)),
     "speaker": (head.speaker, (-32.15, 32.15), (-22.5, 22.5), (-22, 0)),
     "amoled_eye": (head.amoled_eye, (-18.2, 18.2), (-18.72, 18.2), (-11.1, 0.02)),
+    "raspberry_pi_4": (head.raspberry_pi_4, (-44.9, 45.5), (-30.5, 28), (-2.9, 16.0)),
+    "compute_module_5": (head.compute_module_5, (-30.6, 28), (-23, 22.9), (-19.6, 9.5)),
 }
 
 

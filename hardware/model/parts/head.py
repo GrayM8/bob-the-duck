@@ -503,3 +503,125 @@ def amoled_eye():
             Room("USB-C plug", box(-6.4, 6.4, -46, -18.72, -11.6, -4.6)),
         ],
     )
+
+
+# ---------------------------------------------------------------- the two other computers
+def _pi4_bodies():
+    usb = [_usb_pair(20.5, 33.6, 16.0), _usb_pair(2.5, 15.7, 16.0)]
+    metal = [
+        _pi_socket(6.75, 15.6, -1.1, 6.2, 0, 3.2, "-y"),  # USB-C
+        _pi_socket(23.0, 29.2, -1.1, 6.6, 0, 3.0, "-y"),  # micro HDMI
+        _pi_socket(36.4, 42.7, -1.1, 6.6, 0, 3.0, "-y"),
+        _pi_socket(66.5, 88.0, 38.0, 53.5, 0.6, 13.5, "+x"),  # network
+        _pi_box(-2.4, 12.5, 22, 34, -2.9, -1.4),  # memory card in its slot underneath
+    ]
+    x, y = _pi(8.36, 51.24)
+    return [
+        Body("board", board(85, 56, 1.4, 3, PI_HOLES), GREEN, "board"),
+        Body("USB sockets", many(*[u[0] for u in usb]), STEEL, "metal"),
+        Body("USB tongues", many(*[u[1] for u in usb]), "#2a62b8"),
+        Body("metal sockets", many(*metal), STEEL, "metal"),
+        Body("camera and screen sockets", many(_pi_box(45, 49, 0.4, 22.7, 0, 5.5), _pi_box(1.4, 5.4, 16.8, 39.3, 0, 5.5)), "#33343a"),
+        Body("headphone jack", _pi_box(50.4, 57.6, -2.5, 12.5, 0, 6.0), BLACK),
+        Body("processor", _pi_box(21.8, 36.8, 25, 40, 0, 2.4), STEEL, "metal"),
+        Body("Wi-Fi", _pi_box(6.6, 17.4, 36.2, 49.2, 0, 1.6), "#c9ccd0", "metal"),
+        Body("chips", many(_pi_box(39, 50.6, 25, 40, 0, 1.1), _pi_box(55.5, 63.5, 20, 28, 0, 1), _pi_box(59, 64, 44, 49, 0, 2.5)), CHIP),
+        Body("heatsink", many(*[_pi_box(21.8 + 3 * i, 23.4 + 3 * i, 25, 40, 2.4, 10.4) for i in range(5)], _pi_box(21.8, 36.8, 25, 40, 2.4, 4)), "#33363b", "metal"),
+        *header40(x, y, 8.5),
+    ]
+
+
+@cache
+def raspberry_pi_4():
+    """Raspberry Pi 4 with a small stick-on heatsink."""
+    x, y = _pi(32.5, 52.5)
+    return Part(
+        id="raspberry_pi_4",
+        name="Raspberry Pi 4",
+        kind="bought",
+        layer="electronics",
+        purpose="The fallback for the main computer: slower, but it makes video in hardware and needs no fan.",
+        bodies=_pi4_bodies,
+        shape=Shape(
+            "maker drawing",
+            "https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008343-DS-1-raspberry-pi-4-mechanical-drawing.pdf",
+            0.4,
+            "The heights are printed on the drawing. Board thickness, the memory card slot and the heatsink (15 x 15 x 8 mm) are guessed.",
+        ),
+        grams=50,  # 46 g for the board as shops list it, plus a heatsink; not published by the maker
+        maker="Raspberry Pi 4 Model B 2 GB",
+        price=67.50,
+        link="https://www.pishop.us/product/raspberry-pi-4-model-b-2gb/",
+        ports=(
+            Port("header", (_pi(8.36, 51.24) + (8.5,)), (0, 0, 1), "2 x 20 pins, 2.54 mm", PI_PINS),
+            *[Port(f"usb {i + 1}", (45.5, v - 28, z), (1, 0, 0), "USB-A") for i, (v, z) in enumerate((v, z) for v in (9, 27) for z in (4.4, 12.0))],
+            Port("camera", (*_pi(47, 11.5), 5.5), (0, 0, 1), "ribbon, 15-pin 1 mm"),
+        ),
+        holes=tuple(Hole((a, b, 0), (0, 0, 1), 2.7, "M2.5 clearance") for a, b in PI_HOLES),
+        rooms=lambda: [
+            Room("header plug: a flat 40-wire cable, 15 mm above the board", box(x - 27.5, x + 27.5, y - 3.2, y + 3.2, 2.5, 15)),
+            Room("right-angle USB-A plugs", _pi_box(88, 106, 2.5, 33.6, 0.4, 16.0)),
+            Room("camera cable, bending away", _pi_box(43, 50, 2.5, 20.5, 5.5, 14)),
+        ],
+    )
+
+
+def _cm5_bodies():
+    legs = [(x, y) for x in (-24, 24) for y in (-16.5, 16.5)]
+    module = Pos(0, 0, -5.6) * board(55, 40, 1.24, 3, legs, 2.7)
+    fins = [box(-28 + 4.4 * i, -26.2 + 4.4 * i, -20.5, 20.5, -19.6, -11) for i in range(13)]
+    x, y = -24.13, -1.47
+    return [
+        Body("carrier board", board(56, 41, 1.6, 3), BLUE, "board"),
+        Body("USB-A socket", socket(11.6, 26.3, 6.6, 22.9, 0, 7.0, "+y", deep=9), STEEL, "metal"),
+        Body("USB tongue", box(13.4, 24.5, 13, 21.5, 3.6, 5.5), "#2a62b8"),
+        Body("network socket", socket(10.1, 26.5, -23, -7, -1.6, 9.5, "-y", deep=11), STEEL, "metal"),
+        Body("mini HDMI socket", socket(-26.4, -14.5, 12.3, 20.9, 0, 3.2, "+y"), BRASS, "metal"),
+        Body("USB-C socket", socket(-25.3, -16, -22, -14.3, 0, 3.2, "-y"), STEEL, "metal"),
+        Body("headphone jack", box(-30.6, -16, -10.9, -3.9, 0, 5), BLACK),
+        Body("camera sockets", many(box(-8.3, 8.4, 14.4, 18.8, 0, 2.0), box(-8.3, 8.4, 6.6, 10.7, 0, 2.0)), "#33343a"),
+        Body("fan plug", box(2.7, 8.6, -20.5, -16.1, 0, 3.0), WHITE),
+        Body("chips", many(box(-6.2, 8.9, -12, -4.9, 0, 5.0), box(-15, -10.5, -9.5, -4.5, 0, 1), box(-22.8, -18, 3, 7.6, 0, 3)), CHIP),
+        Body("header holes", many(*[post(x + 2.54 * i, y + 2.54 * j, 0, 0.05, 1.7) - post(x + 2.54 * i, y + 2.54 * j, -1, 1, 1.0) for i in range(20) for j in range(2)]), BRASS, "metal"),
+        Body("connectors between the boards", many(box(-13, 9, 15.7, 19.3, -5.6, -1.6), box(-13, 9, -19.3, -15.7, -5.6, -1.6)), BLACK),
+        Body("Compute Module 5", module, GREEN, "board"),
+        Body("processor", box(-3, 12, -10.5, 4.5, -9.04, -6.84), STEEL, "metal"),
+        Body("cooler", many(box(-28, 28, -20.5, 20.5, -11, -9.04).fuse(*fins)), "#2b2d31", "metal"),
+    ]
+
+
+@cache
+def compute_module_5():
+    """Compute Module 5 with its cooler under Waveshare's CM5-NANO-B carrier. Origin in the middle of the carrier's plug side."""
+    return Part(
+        id="compute_module_5",
+        name="Compute Module 5 on a small carrier",
+        kind="bought",
+        layer="electronics",
+        purpose="The compact choice for the main computer: as fast as the Pi 5 on two thirds of the floor, but with one USB socket.",
+        bodies=_cm5_bodies,
+        shape=Shape(
+            "estimated",
+            "https://www.waveshare.com/img/devkit/CM5-NANO-B/CM5-NANO-B-details-size.jpg",
+            1.5,
+            "56 x 41 mm is drawn (the maker's table says 55 x 41). The module is from Raspberry Pi's datasheet, page 16, and its cooler is 56 x 41 x 12.7 mm by its brief. "
+            "Plug places are read off the maker's photo. Guessed: all plug heights, 4 mm between the boards, and where the cooler ends (26.6 mm thick over all, 29 mm with the network socket; 2 mm either way).",
+        ),
+        grams=68,  # module 13 g, carrier 19 g and cooler 36 g, all from sellers; another seller says 10 g for the cooler
+        maker="Raspberry Pi Compute Module 5 4 GB wireless, Waveshare CM5-NANO-B, passive cooler SC1752",
+        price=218.95,  # the module only comes in its $195 kit at the moment
+        link="https://www.pishop.us/product/raspberry-pi-compute-module-5-development-kit-us-rev-2/",
+        ports=(
+            Port("usb 1", (19, 22.9, 3.5), (0, 1, 0), "USB-A"),
+            Port("camera 0", (0, 18.8, 1), (0, 1, 0), "ribbon, 22-pin 0.5 mm"),
+            Port("camera 1", (0, 10.7, 1), (0, 1, 0), "ribbon, 22-pin 0.5 mm"),
+            Port("header", (-24.13, -1.47, 0), (0, 0, 1), "2 x 20 solder holes, 2.54 mm; pin 1's place not confirmed", PI_PINS),
+            Port("fan", (5.6, -20.5, 1.5), (0, -1, 0), "SH1.0 4-pin"),
+        ),
+        rooms=lambda: [
+            Room("right-angle USB-A plug", box(10.5, 27.5, 22.9, 41, 0, 9)),
+            Room("camera cable", box(-6, 6, 18.8, 26, 0, 7)),
+            Room("wires on the header", box(-26, 26, -3.5, 3, 0, 6)),
+            Room("air for the cooler", box(-28, 28, -20.5, 20.5, -25, -19.6)),
+        ],
+    )
