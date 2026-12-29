@@ -6,12 +6,40 @@ point, standing straight-legged and looking ahead (as in training/our_robot.toml
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from math import asin, atan2, cos, degrees, hypot, radians, sin
 from typing import Literal
+
+import numpy as np
 
 Vec = tuple[float, float, float]
 Kind = Literal["printed", "bought", "wire", "screw"]
 Layer = Literal["shell", "frame", "servo", "electronics", "wire", "screw"]
 Truth = Literal["maker file", "maker drawing", "measured", "estimated", "placeholder"]
+
+
+def turned(turn: Vec) -> np.ndarray:
+    """The 3x3 matrix for a `turn` in degrees: first about the robot's fixed x axis, then about its
+    fixed y axis, then about its fixed z axis. The axes stay put and don't turn along with the part.
+
+    In build123d this is Location(at, turn, Extrinsic.XYZ). Rot(x, y, z) is something else: it turns
+    about the part's own axes."""
+    (cx, sx), (cy, sy), (cz, sz) = ((cos(radians(a)), sin(radians(a))) for a in turn)
+    x = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+    y = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+    z = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
+    return z @ y @ x
+
+
+def turn_for(x: Vec, y: Vec) -> Vec:
+    """The `turn` that points a part's own x and y axes along these two directions."""
+    x = np.array(x, float) / np.linalg.norm(x)
+    y = np.array(y, float) - x * (x @ np.array(y, float))
+    y /= np.linalg.norm(y)
+    z = np.cross(x, y)
+    flat = hypot(x[0], x[1])
+    if flat < 1e-6:  # x points straight up or down, so turning about x or z does the same: use x
+        return degrees(atan2(-z[1], y[1])), degrees(asin(np.clip(-x[2], -1, 1))), 0.0
+    return degrees(atan2(y[2], z[2])), degrees(atan2(-x[2], flat)), degrees(atan2(x[1], x[0]))
 
 
 @dataclass(frozen=True)
@@ -29,7 +57,7 @@ class Body:
     """One visible piece of a part, such as a board, a chip or a plug."""
 
     name: str
-    solid: object  # a build123d shape in the part's own frame
+    solid: object  # a build123d shape in the part's own frame, or (vertices, triangles)
     color: str
     finish: Literal["plastic", "metal", "glass", "rubber", "board", "glow"] = "plastic"
 
@@ -93,7 +121,7 @@ class Item:
     on: str  # the moving body it sits on: a key of BODIES in hardware/body/design/kit.py
     area: str  # for the list: head, neck, body, left leg, right leg, antennas
     at: Vec = (0, 0, 0)
-    turn: Vec = (0, 0, 0)  # about x, then y, then z
+    turn: Vec = (0, 0, 0)  # about the robot's fixed x axis, then its fixed y, then its fixed z: see turned()
     pull: Vec = (0, 0, 1)  # the way it comes off
     order: int = 0  # taken off in this order within its area: lower first
     held_by: tuple[str, ...] = ()  # ids of the screws, clips or parts that hold it
