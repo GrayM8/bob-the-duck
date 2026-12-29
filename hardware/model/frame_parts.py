@@ -121,6 +121,13 @@ def shin(face, out, servo_y, servo_z, end):
     return FramePart("right_shin_plate", {"right_knee": [m3((x + a, face, z + b), out) for a, b in ((7, 0), (-7, 0), (0, 7), (0, -7))],
                                           "leg": [*(m3((x + a, face, z - 20.33), out) for a in (8, -8)), *pa2([(x + a, servo_y, servo_z) for a in (10.25, -10.25)], out)]},
                      {"right_knee": On("right_knee", "child", end), "leg": REST}, Print(up=out, infill=1))   # 5 mm plates come out solid
+def foot_arm(side, face, out, edge, seat, end):
+    """The arms of our feet: four screws on an ankle horn and three into the foot plate, whose side they lie on."""
+    x, z = -35.06, -157.37; back = neg(out)
+    return FramePart("right_foot_" + side, {"right_ankle": [m3((x + a, face, z + b), out) for a, b in ((7, 0), (-7, 0), (0, 7), (0, -7))],
+                                             "plate": [*(m3((x + a, edge, b), out) for a, b in FOOT_SCREWS), Contact((x, edge, -181.5), back, (23, 1, 6), maybe=True)]},
+                     {"right_ankle": On("right_ankle", "child", end), "plate": REST}, Print(up=back if side == "inner_arm" else back, infill=1))
+FOOT_SCREWS = (-17.5, -183.4), (17.5, -183.4), (0, -178.6)
 NEW = {
     "trunk_bottom": FramePart("trunk_bottom",
         {**{f"{s}_hip_yaw": [Seat((-19, y, -14.9), neg(Z), 16.07, 5.5)] for s, y in (("left", 35), ("right", -35))}, "trunk_top_front": J1(43, neg(Z), m3)},

@@ -93,7 +93,7 @@ def horn_screws(name, servo, part, face, into):
 
 LEG_IN, LEG_OUT = 72.15, 109.35   # how far from the robot's middle the two shin plates meet their knee horn and the spacer. 37.2 apart: the free horn slides to fit
 LEGS = (("L", "left", 1), ("R", "right", -1))
-FOOT_IN, FOOT_OUT = 75.2, 106.5   # the same for the sides of the foot plate, where the two arms are screwed on
+FOOT_IN, FOOT_OUT = 75.2, 107.4   # the same for the sides of the foot plate, where the two arms are screwed on
 SCREWS = [
     *[Screw(f"J1.{i + 1}", (x, y, 44.79), (0, 0, 1), "insert", "trunk_bottom", "trunk_top_front", 5) for i, (x, y) in enumerate(grid((10, -46), (8, -8)))],
     *[Screw(f"J2.{i + 1}", (-59.11, y, z), (1, 0, 0), "insert", "trunk_top_back", "trunk_top_front", 1) for i, (z, y) in enumerate(grid((64, 78), (8, -8)))],
@@ -105,7 +105,7 @@ SCREWS = [
     *[Screw(f"S{n}{i}{k + 1}", (x, y * far, -99.05), (0, y * way, 0), "insert", f"{side}_shin{part}_plate", f"{side}_shin_spacer", 1) for n, side, y in LEGS for i, far, way, part in (("", LEG_OUT, -1, ""), ("i", LEG_IN, 1, "_inner")) for k, x in enumerate((-27.06, -43.06))],
     *[q for n, side, _ in LEGS for q in servo_screws(f"A{n}", f"{side} ankle", f"{side}_shin_plate", 1, "servo back", (2, 3)) + servo_screws(f"A{n}i", f"{side} ankle", f"{side}_shin_inner_plate", 1, "servo front", (2, 3))],
     *[q for n, side, y in LEGS for q in horn_screws(f"F{n}", f"{side} ankle", f"{side}_foot_outer_arm", y * LEG_OUT, "passive horn") + horn_screws(f"F{n}i", f"{side} ankle", f"{side}_foot_inner_arm", y * LEG_IN, "drive horn")],
-    *[Screw(f"P{n}{i}{k + 1}", (x, y * far, z), (0, y * way, 0), "insert", f"{side}_foot_{arm}_arm", f"{side}_foot_plate", 1) for n, side, y in LEGS for i, far, way, arm in (("", FOOT_OUT, -1, "outer"), ("i", FOOT_IN, 1, "inner")) for k, (x, z) in enumerate(((-52.56, -183.7), (-17.56, -183.7), (-35.06, -178.6)))],
+    *[Screw(f"P{n}{i}{k + 1}", (x, y * far, z), (0, y * way, 0), "insert", f"{side}_foot_{arm}_arm", f"{side}_foot_plate", 1) for n, side, y in LEGS for i, far, way, arm in (("", FOOT_OUT, -1, "outer"), ("i", FOOT_IN, 1, "inner")) for k, (x, z) in enumerate(((-52.56, -183.4), (-17.56, -183.4), (-35.06, -178.6)))],
     *[Screw(f"B{i + 1}", (-45.34, y, 214.62), (0, 0, 1), "head roof", "bearing_mount", None, 1, (-.05, .3)) for i, y in enumerate((23.6, -23.4))],
 ]
 FREE = {"J1": "the joint between trunk_bottom and trunk_top_front", "J2": "the joint between the two top parts", "B": "the joint between bearing_mount and the head shell", "board": "the servo board", "sensor": "the motion sensor"}   # ours to move, if both sides agree

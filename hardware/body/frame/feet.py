@@ -31,16 +31,16 @@ X, Z = legs.KNEE[0], legs.KNEE[1] + legs.ANKLE  # the ankle's axis
 IN, OUT = -legs.INNER, -legs.INNER + legs.WIDE  # y of the two horns' faces. As at the knee, the free horn slides to fit
 MIDDLE = 90.7  # y of the middle of the cover
 WALL = 2.2  # of the cover
-SIDES = MIDDLE - 26 + WALL + 0.25, MIDDLE + 26 - 1.2 - 0.25  # y where the arms end, just inside the cover's walls. Its outer wall is thinner there
+SIDES = MIDDLE - 26 + WALL + 0.25, OUT + legs.GRIP  # y where the arms end, just inside the cover's walls. The outer horn's washers lie on that face, under the ankle cap
 SOLE, DECK, SADDLE = -188.2, -180.2, -174.4  # heights: the sole's flat top, the top of the foot plate, and its middle, 1 below the servo's corners
-EDGE = 75.2, 106.5  # y of the foot plate's sides. The servo is thinner below its horns, so the arms can be thicker there
-KNEEL = -170.0  # height below which they are
+EDGE = 75.2, 107.4  # y of the foot plate's sides, 1.4 or more from the servo, so a horn that is 0.7 higher or lower does no harm. The servo is thinner below its horns, so the arms can be thicker there
+KNEEL = -170.4  # height below which they are
 FOOT = SOLE - Z
 
 M3 = rules.CLEARANCE["M3"]
 HEAD = rules.BUTTON["M3"].d + rules.HEAD_ROOM
 INSERT = rules.INSERT["M3"]
-ARM_BOLTS = [(-17.5, -183.7), (17.5, -183.7), (0, -178.6)]  # a, z: M3 x 12, arm to plate
+ARM_BOLTS = [(-17.5, -183.4), (17.5, -183.4), (0, -178.6)]  # a, z: M3 x 12 through the inner arm and M3 x 10 through the outer one, into the plate
 SOLE_BOLTS = [(-45.26, 89.4), (-5.26, 89.4)]  # x, y: M3 x 8 through the sole, where the published one has its holes
 COVER_BOLTS = [(2.5, 76.5), (2.5, 104.5), (-66.5, 90.0)]  # x, y: M3 x 10 from below, hidden by the sole
 CAP_HOLES = 13.0  # radius of the ring of six holes on the ankle cap
@@ -84,7 +84,8 @@ def arm(outer):
     shape = at_ankle(NARROW if outer else HIGH, horn, side) + at_ankle(LOW, edge, side)
     for a, c in legs.HORN:
         shape -= across(a, Z + c, M3, horn - out, side + out)
-        shape -= across(a, Z + c, legs.WASHER, horn + out * legs.GRIP, side + out)
+        if not outer:
+            shape -= across(a, Z + c, legs.WASHER, horn + out * legs.GRIP, side + out)
     shape -= across(0, Z, 8.2 if outer else 7, horn - out, horn + out * 2.6)  # the ends of the servo's shafts and their screws
     for a, z in ARM_BOLTS:
         shape -= across(a, z, M3, edge - out, side + out) + across(a, z, HEAD, side - out * 2.2, side + out)
@@ -100,10 +101,10 @@ def foot_plate():
     shape = flat(outline, SOLE, DECK) - block(low, high, 60, EDGE[0], SOLE - 1, DECK + 1) - block(low, high, EDGE[1], 120, SOLE - 1, DECK + 1)
     shape += block(X - 25, X + 25, *EDGE, SOLE, SADDLE)
     room = block(-69.4, low - 2.6, 74.1, 106.4, floor, 0) + block(low, high, EDGE[0] + 2.4, EDGE[1] - 2.4, floor, 0) + block(high + 2.6, TOE - 2, 74.1, 106.4, floor, 0)
-    room -= block(-80, 30, 83.0, 85.2, SOLE, 0) + block(-80, 30, 95.0, 97.2, SOLE, 0)  # ribs along the foot
-    room -= block(X - 26, X - 23.6, 60, 120, SOLE, 0) + block(X + 23.6, X + 26, 60, 120, SOLE, 0)  # and across, at the ends of the saddle
+    room -= block(-80, 30, 83.0, 85.2, SOLE, 0) + block(-80, 30, 97.0, 99.2, SOLE, 0)  # ribs along the foot
+    room -= block(X - 26, X - 22.4, 60, 120, SOLE, 0) + block(X + 22.4, X + 26, 60, 120, SOLE, 0)  # and across, at the ends of the saddle
     for a, z in ARM_BOLTS:
-        room -= block(X + a - 4.7, X + a + 4.7, EDGE[0], EDGE[0] + INSERT.deep + 1.8, SOLE, 0) + block(X + a - 4.7, X + a + 4.7, EDGE[1] - INSERT.deep - 1.8, EDGE[1], SOLE, 0)
+        room -= block(X + a - 4.7, X + a + 4.7, EDGE[0], EDGE[0] + INSERT.deep + 2.2, SOLE, 0) + block(X + a - 4.7, X + a + 4.7, EDGE[1] - INSERT.deep - 2.2, EDGE[1], SOLE, 0)
     for x, y in SOLE_BOLTS + COVER_BOLTS:
         room -= upright(x, y, 9.4, SOLE, DECK)
     shape -= room
@@ -113,7 +114,7 @@ def foot_plate():
     for a, z in ARM_BOLTS:
         shape -= across(a, z, INSERT.hole, EDGE[0] - 1, EDGE[0] + INSERT.deep + 0.4) + across(a, z, INSERT.hole, EDGE[1] - INSERT.deep - 0.4, EDGE[1] + 1)
     for x, y in SOLE_BOLTS:
-        shape -= upright(x, y, INSERT.hole, SOLE - 1, SOLE + INSERT.deep)
+        shape -= upright(x, y, INSERT.hole, SOLE - 1, 0)
     for x, y in COVER_BOLTS:
         shape -= upright(x, y, M3, SOLE - 1, 0) + upright(x, y, HEAD, SOLE - 1, SOLE + 2.5)
     return shape
