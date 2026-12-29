@@ -157,8 +157,18 @@ class Step:
     tool: str = ""
 
 
+@dataclass(frozen=True)
+class Question:
+    """Something we don't know until we hold the real part."""
+
+    ask: str
+    why: str
+    slack: float = 0  # mm the part may sit off from where it is drawn
+
+
 @dataclass
 class Robot:
     items: list[Item] = field(default_factory=list)
     wires: list[Wire] = field(default_factory=list)
     steps: list[Step] = field(default_factory=list)
+    questions: dict[str, Question] = field(default_factory=dict)  # by the id of the part they are about

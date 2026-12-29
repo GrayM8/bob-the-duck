@@ -189,14 +189,14 @@ def mark(model: Robot) -> str:
     return hashlib.md5(repr((places, model.wires)).encode()).hexdigest()
 
 
-def clashes(model: Robot) -> list[dict]:
+def checked(model: Robot) -> dict:
     """What check.py found, if it looked at this very robot."""
     if CLASHES.exists():
         saved = json.loads(CLASHES.read_text(encoding="utf-8"))
         if saved["mark"] == mark(model):
-            return saved["clashes"]
+            return saved
     print("The robot changed since the last check: run check.py to find out what clashes.")
-    return []
+    return {"clashes": [], "questions": []}
 
 
 def step(model: Robot):
@@ -229,12 +229,14 @@ def main():
         glb.add(item)
     shapes.OUT.mkdir(exist_ok=True)
     glb.write(shapes.OUT / "robot.glb")
+    found = checked(model)
     about = {
         "units": "mm",
         "bodies": joints.bodies(),
         "parts": [part_entry(item) for item in model.items],
         "wires": [],
-        "clashes": clashes(model),
+        "clashes": found["clashes"],
+        "questions": found["questions"],
         "steps": [{"title": s.title, "text": s.text, "tool": s.tool, "adds": list(s.adds)} for s in model.steps],
     }
     (shapes.OUT / "robot.json").write_text(json.dumps(about, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

@@ -45,6 +45,7 @@ class Clash:
     pose: dict = field(default_factory=dict)  # joint angles where it is worst, if not at rest
     ok: bool = False
     size: float = 0  # cubic mm of overlap
+    about: str = ""  # the open question that decides it, if one does: a key of robot.questions
 
 
 class Solid:
@@ -412,6 +413,11 @@ def check(robot: Robot, say=lambda text: None) -> list[Clash]:
         start = time.time()
         found += look()
         say(f"{name}: {time.time() - start:.0f} s")
+    kinds = {item.id: item.part.id for item in robot.items}
+    for clash in found:
+        for part, question in robot.questions.items():
+            if part in (kinds[clash.a], kinds[clash.b]) and clash.gap > -question.slack:
+                clash.about = part
     # Worst first, and after those the ones that take several joints turned far at once.
     return sorted(found, key=lambda clash: (clash.ok, len(clash.pose) > 2, clash.gap))
 
@@ -424,14 +430,27 @@ def entry(clash: Clash) -> dict:
     return about
 
 
-def report(found: list[Clash], names: dict[str, str]) -> str:
+def questions(robot: Robot, found: list[Clash]) -> list[dict]:
+    """The open questions, each with the pairs of parts that hang on the answer."""
+    return [
+        {"ask": q.ask, "why": q.why, "part": part, "pairs": [[c.a, c.b, round(c.gap, 2) + 0.0] for c in found if c.about == part and not c.ok]}
+        for part, q in robot.questions.items()
+    ]
+
+
+def report(found: list[Clash], names: dict[str, str], asked: list[dict] = ()) -> str:
     lines = []
     for clash in found:
-        if clash.ok:
+        if clash.ok or clash.about:
             continue
         what = f"overlap by {-clash.gap:.1f} mm" if clash.gap < -TOUCH else "touch" if clash.gap <= 0 else f"are {clash.gap:.1f} mm apart"
         lines.append(f"{names[clash.a]} and {names[clash.b]} {what}. {clash.note}  [{clash.a}, {clash.b}]")
-    return "\n".join(lines) or "Everything fits."
+    text = "\n".join(lines) or "Everything fits."
+    for question in asked:
+        text += f"\n\nOPEN QUESTION: {question['ask']}\n{question['why']}"
+        for a, b, distance in question["pairs"]:
+            text += f"\n   {names[a]} and {names[b]}: {distance:.1f} mm as drawn  [{a}, {b}]"
+    return text
 
 
 def main():
@@ -440,9 +459,9 @@ def main():
 
     model = robot()
     found = check(model, print)
-    export.CLASHES.write_text(json.dumps({"mark": export.mark(model), "clashes": [entry(clash) for clash in found]}), encoding="utf-8")
+    export.CLASHES.write_text(json.dumps({"mark": export.mark(model), "clashes": [entry(clash) for clash in found if not clash.about], "questions": questions(model, found)}), encoding="utf-8")
     export.main()
-    text = report(found, {item.id: item.part.name for item in model.items})
+    text = report(found, {item.id: item.part.name for item in model.items}, questions(model, found))
     (shapes.OUT / "clashes.txt").write_text(text, encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
     print(text)

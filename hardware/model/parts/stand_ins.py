@@ -1,5 +1,5 @@
-"""What holds a place until the real part is modeled: plain boxes, and the simple shapes in the
-published Open Duck model. Every one of them says it is a placeholder."""
+"""What holds a place until the real part is modeled: plain boxes, and one
+board of the published Open Duck model. Every one of them says it is a placeholder."""
 
 from functools import partial
 
@@ -32,36 +32,13 @@ def box(id, name, purpose, size, grams, color="#3f7d5a", finish="plastic", layer
     )
 
 
-SERVO_ADAPTER = Part(
-    id="servo_adapter",
-    name="Servo adapter",
+UNKNOWN_BOARD = Part(
+    id="unknown_board",
+    name="Unknown board",
     kind="bought",
     layer="electronics",
-    purpose="Lets the computer talk to the servos over USB, and passes them the battery's power.",
+    purpose="The published robot has a second board here, the same shape as the servo board. We don't know what it is for, and it may not belong on our robot.",
     bodies=partial(printed._stock, "board", "#1c3f7a", "board"),
-    shape=Shape("placeholder", OPEN_DUCK, 8, "Only the bare board from the published Open Duck model. Its sockets stand up several mm and are missing."),
-    grams=16,
-    maker="Waveshare Bus Servo Adapter (A)",
-)
-MOTION_SENSOR = Part(
-    id="motion_sensor",
-    name="Motion sensor",
-    kind="bought",
-    layer="electronics",
-    purpose="Feels which way is up and how fast the body turns, so the robot can balance.",
-    bodies=partial(printed._stock, "bno055", "#1d5fa8", "board"),
-    shape=Shape("placeholder", OPEN_DUCK, 3, "The simple shape in the published Open Duck model."),
-    grams=3,
-    maker="Adafruit 2472 (BNO055)",
-)
-ANTENNA_SERVO = Part(
-    id="antenna_servo",
-    name="Antenna servo",
-    kind="bought",
-    layer="servo",
-    purpose="Moves one antenna.",
-    bodies=partial(printed._stock, "sg90", "#2b5fb3", "plastic"),
-    shape=Shape("placeholder", OPEN_DUCK, 2, "The simple shape in the published Open Duck model."),
-    grams=9,
-    maker="TowerPro SG92R",
+    shape=Shape("placeholder", OPEN_DUCK, 8, "Only the bare board from the published Open Duck model."),
+    grams=0,
 )

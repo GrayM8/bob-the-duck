@@ -9,7 +9,7 @@ from fnmatch import fnmatchcase
 
 import numpy as np
 
-from core import Item, Robot, Step, turn_for, turned
+from core import Item, Question, Robot, Step, turn_for, turned
 from parts import hardware, motion, power, stand_ins
 from parts.printed import ours, stock
 from parts.stand_ins import box
@@ -79,6 +79,20 @@ def servos() -> list[Item]:
 
 
 # ---------------------------------------------------------------- head
+def antenna_servo(side: str) -> list[Item]:
+    """The servo and its arm, on the shaft of the small servo in the published robot. That shaft leans
+    21 degrees away from the way our antenna hubs turn, so this place can't stay."""
+    s = 1 if side == "left" else -1
+    way = turned((s * 76.31, 3.69, s * -165.19))
+    along, shaft = -way[:, 0], way[:, 2]
+    place, turn = tidy(way @ (5.67, 0, 16.7) + (-60.86, 0.1 + s * 33.14, 187.6)), turn_for(along, np.cross(shaft, along))
+    servo, arm, name = f"{side}_antenna_servo", f"{side}_antenna_arm", side.capitalize()
+    return [
+        Item(servo, replace(motion.SG92R, name=f"{name} antenna servo"), "head", "antennas", place, turn, into(side), 20, may_touch=(arm,), decided=False),
+        Item(arm, replace(motion.SG92R_ARM, name=f"{name} antenna servo's arm"), f"{side}_antenna", "antennas", place, turn, tidy(shaft), 19, (servo,), (servo,), decided=False),
+    ]
+
+
 def head() -> list[Item]:
     items = [
         Item("head_hood", ours("head_hood", "Head hood", "The white top and front of the head. It takes the knock when the robot falls and props itself up."), "head", "head", pull=UP, order=2),
@@ -98,7 +112,7 @@ def head() -> list[Item]:
         Item("camera", box("camera", "Camera", "Lets the robot see and stream video.", (9, 25, 24), 4, "#1c3f7a", maker="Radxa Camera 8M 219", note="Only the room kept for a Radxa Camera 8M 219. The parts review suggests another camera."), "head", "head", (89.8, 10.4, 207.3), pull=BACK, order=14, decided=False),
         Item("depth_sensor", box("depth_sensor", "Distance sensor", "Measures how far away things are, in an 8 by 8 grid.", (6, 20, 30), 4, "#1f5a34", maker="Pololu 3419 (VL53L8CX)"), "head", "head", (91.3, -12.6, 207.5), pull=BACK, order=14, decided=False),
         Item("head_wiring", box("head_wiring", "Room for the head's wires", "Stands for the weight and room of the wires in the head until they are drawn one by one.", (40, 30, 20), 20, "#5b5e63", layer="wire", kind="wire", note="Not a part. A guess at how much room and weight the wires need."), "head", "head", (20, 45, 195), pull=UP, order=11, decided=False),
-        Item("spare_board", replace(stand_ins.SERVO_ADAPTER, id="spare_board", name="Unknown board", purpose="The published robot has a second board here, the same shape as the servo adapter. We don't know what it is for, and it may not belong on our robot.", maker="", grams=0), "head", "head", (47.5, -33.9, 225.9), (0, 0, -90), UP, 13, decided=False),
+        Item("spare_board", stand_ins.UNKNOWN_BOARD, "head", "head", (47.5, -33.9, 225.9), (0, 0, -90), UP, 13, decided=False),
     ]
     for side, s in (("left", 1), ("right", -1)):
         glass = f"{side}_eye_glass"
@@ -107,7 +121,7 @@ def head() -> list[Item]:
             Item(f"{side}_eye", box("eye_screen", f"{side.capitalize()} eye screen", "A round screen that draws one eye. It has its own small processor.", (8, 38, 38), 8.3, "#1b1c1f", maker="Waveshare RP2350-Touch-LCD-1.28", round_front=True), "head", "head", (90, s * 51, 207.5), pull=BACK, order=14, may_touch=(glass,), decided=False),
             Item(glass, replace(box("eye_glass", f"{side.capitalize()} eye glass", "The dark glass of the eye screen, where the picture shows.", (1.3, 32.4, 32.4), 0, "#08090b", "glass", round_front=True), maker="Part of the eye screen"), "head", "head", (94.15, s * 51, 207.5), pull=FRONT, order=13, may_touch=(f"{side}_eye",), decided=False),
             Item(f"{side}_microphone", box("microphone", f"{side.capitalize()} microphone", "Hears you. Two of them can tell which side a sound comes from.", (15, 3, 15), 1, "#1d5fa8", maker="Adafruit 6049"), "head", "head", (78, s * 88, 195), pull=into(side), order=14, decided=False),
-            Item(f"{side}_antenna_servo", replace(stand_ins.ANTENNA_SERVO, name=f"{side.capitalize()} antenna servo"), "head", "antennas", (-60.86, 33.24 if s > 0 else -33.04, 187.6), (s * 76.31, 3.69, s * -165.19), into(side), 20, decided=False),
+            *antenna_servo(side),
             Item(f"{side}_antenna_hub", ours(f"antenna_{side}_base", f"{side.capitalize()} antenna hub", "Turns with the antenna servo and holds the antenna."), f"{side}_antenna", "antennas", pull=out(side), order=2),
             Item(f"{side}_antenna", ours(f"antenna_{side}_rod", f"{side.capitalize()} antenna", "Moves to show mood."), f"{side}_antenna", "antennas", pull=(-0.26, 0, 0.97), order=1, held_by=(f"{side}_antenna_hub",), may_touch=(f"{side}_antenna_hub",)),
         ]
@@ -166,7 +180,7 @@ def body() -> list[Item]:
         *cradle_screws(),
         Item("body_wiring", box("body_wiring", "Room for the body's wires", "Stands for the weight and room of the wires in the body until they are drawn one by one.", (14, 40, 24), 30, "#5b5e63", layer="wire", kind="wire", note="Not a part. A guess at how much room and weight the wires need."), "trunk", "body", (-120, 5, 50), pull=BACK, order=7, decided=False),
         Item("servo_adapter", motion.SERVO_ADAPTER, "trunk", "body", (-84.55, 0, 58.79), pull=UP, order=12, decided=False),
-        Item("motion_sensor", motion.IMU, "trunk", "body", (-87.11, 0, 44.79), (180, 0, 0), DOWN, 12, decided=False),
+        Item("motion_sensor", motion.IMU, "trunk", "body", (-87.1, 0, 44.79), (180, 0, 0), DOWN, 12, decided=False),
         Item("trunk_top_back", ours("trunk_top_back", "Rear deck", "The back half of the body's frame. The battery cradle hangs below it."), "trunk", "body", pull=BACK, order=20, may_touch=("trunk_top_front", "battery_cradle")),
         Item("trunk_top_front", ours("trunk_top_front", "Front deck", "The front half of the body's frame. It holds the neck servo and both hip turn servos."), "trunk", "body", pull=UP, order=21, may_touch=("trunk_top_back", "trunk_bottom")),
         Item("trunk_bottom", ours("trunk_bottom", "Hip carrier", "The bottom of the body's frame. It holds the two bearings the legs hang from."), "trunk", "body", pull=DOWN, order=22, may_touch=("trunk_top_front", "left_hip_bearing", "right_hip_bearing")),
@@ -239,7 +253,7 @@ STEPS = [
     Step("Neck", "Screw the two neck plates to the head nod servo and to the horns of the neck servo. The neck cover goes over them.", ("neck_left_plate", "neck_right_plate", "head_pitch_servo*", "neck_pitch_*horn*", "neck_yoke"), "2.5 mm hex key"),
     Step("Head joints", "Fix the nod and turn link to the horns of the head nod servo, then the head turn servo, the turn and tilt link and the head tilt servo.", ("neck_head_link", "head_neck_link", "head_yaw_*", "head_roll_*", "head_pitch_*horn*", "head_servo_mount*"), "2.5 mm hex key"),
     Step("Head floor", "It carries everything else in the head. How it is fastened isn't designed yet.", ("head_tray",)),
-    Step("Head electronics", "Computer, regulator, speaker and microphones. Their places are only ideas so far.", ("computer", "regulator", "speaker", "speaker_amp", "*_microphone", "head_wiring", "spare_board", "*_antenna_servo")),
+    Step("Head electronics", "Computer, regulator, speaker and microphones. Their places are only ideas so far.", ("computer", "regulator", "speaker", "speaker_amp", "*_microphone", "head_wiring", "spare_board", "*_antenna_servo", "*_antenna_arm")),
     Step("Face", "Put the eyes, the camera and the distance sensor into the face plate, then the rings and the camera cover in front.", ("head_face", "*_eye", "*_eye_glass", "camera", "depth_sensor", "lens_*", "sensor_window")),
     Step("Close the head", "First the back, then the hood. The black corner caps cover the eyes' USB ports.", ("head_cowl", "head_hood", "head_pad_*")),
     Step("Antennas", "Push the rods into the hubs and the hubs onto the antenna servos.", ("*_antenna_hub", "*_antenna")),
@@ -259,6 +273,18 @@ def steps(ids: list[str]) -> list[Step]:
     assert not left, f"No step adds {', '.join(left)}"
     return filled
 
+
+# What only a real part can tell. Where such a part overlaps something by no more than `slack`, the
+# checker asks the question instead of calling it a clash.
+QUESTIONS = {
+    "free_horn": Question(
+        "How far out do the servo's two horns sit?",
+        "The free horn can slide 0.9 mm along its shaft, and nobody has measured where it ends up once the parts are screwed on. "
+        "The maker says the driving horn is 4.5 mm tall; the published robot's file says 5.05. From horn to horn that makes 36.5 to 37.4 mm, "
+        "and the printed parts leave 36.85 to 37.1. Measure one servo with both horns on before printing the legs.",
+        slack=0.9,
+    ),
+}
 
 # Parts that are screwed together, lie on each other or lap over each other on purpose. "*" stands for
 # left and right. The checker only complains about these when they overlap by more than a tight fit.
@@ -300,4 +326,4 @@ def meet(items: list[Item]) -> list[Item]:
 
 def robot() -> Robot:
     items = [*body(), *neck(), *head(), *leg("left"), *leg("right"), *servos()]
-    return Robot(items=meet(items), wires=[], steps=steps([item.id for item in items]))
+    return Robot(items=meet(items), wires=[], steps=steps([item.id for item in items]), questions=QUESTIONS)

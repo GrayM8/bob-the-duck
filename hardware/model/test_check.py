@@ -7,7 +7,7 @@ import pytest
 
 import check
 import joints
-from core import Body, Item, Part, Port, Robot, Room, Shape, Wire
+from core import Body, Item, Part, Port, Question, Robot, Room, Shape, Wire
 
 
 def boxes(*blocks):
@@ -123,3 +123,18 @@ def test_wires_that_bend_too_sharply_or_are_too_short():
     assert "radius" in wired((("trunk", (50, 0, 0)), ("trunk", (50, 0, 6)), ("trunk", (56, 0, 6))), d=3)[0].note
     assert "too short" in wired((), d=2, long=80)[0].note
     assert not wired((), d=2, long=95)
+
+
+def test_an_open_question_is_asked_instead_of_called_a_clash():
+    horn, plate = cube(10, id="horn"), cube(10, id="plate")
+
+    def ask(x):
+        robot = Robot([Item("horn", horn, "trunk", "body"), Item("plate", plate, "trunk", "body", at=(x, 0, 0))], questions={horn.id: Question("How far out?", "It slides.", 0.9)})
+        found = check.check(robot)
+        return [clash.about for clash in found], check.report(found, {"horn": "Horn", "plate": "Plate"}, check.questions(robot, found))
+
+    about, text = ask(9.5)
+    assert about == [horn.id] and "OPEN QUESTION: How far out?" in text and "Horn and Plate: -0.5 mm" in text
+    assert text.startswith("Everything fits.")
+    about, text = ask(8)  # more than the horn can slide, so it is a clash whatever the answer
+    assert about == [""] and "overlap by 2.0 mm" in text
