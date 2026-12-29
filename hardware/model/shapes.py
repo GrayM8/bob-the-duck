@@ -167,7 +167,7 @@ def sources(module: str) -> bytes:
     while todo:
         found = sys.modules.get(todo.pop())
         file = Path(getattr(found, "__file__", None) or "")
-        if file in files or HERE not in file.parents or file.name in ("core.py", "shapes.py"):
+        if file in files or HERE not in file.parents or ".venv" in file.parts or file.name in ("core.py", "shapes.py"):
             continue
         files.update((file, *getattr(found, "SOURCES", ())))
         for value in vars(found).values():
