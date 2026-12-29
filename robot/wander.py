@@ -292,7 +292,8 @@ class Wander:
         close = (far < self.ROOM_TO_TURN) & (far > 0.05)
         if not close.any():
             return np.zeros(2)
-        away = -(things[close] / far[close, None] * (self.ROOM_TO_TURN - far[close, None])).sum(axis=0)
+        things, far = things[close], far[close, None]
+        away = -(things / far * (self.ROOM_TO_TURN - far)).sum(axis=0)
         c, s = math.cos(facing), math.sin(facing)
         step = np.array([c * away[0] + s * away[1], -s * away[0] + c * away[1]])
         return 0.08 * step / max(np.linalg.norm(step), 0.03)

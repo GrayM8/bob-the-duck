@@ -98,9 +98,7 @@ class Home:
         for part in parts:
             px, py, pz = part.at
             at = (x + c * px - s * py, y + s * px + c * py, pz)
-            self.things.append(
-                Thing(part.kind, part.shape, part.stuff, at, part.half, part.turn + turn, part.lying)
-            )
+            self.things.append(replace(part, at=at, turn=part.turn + turn))
 
     def free(self, x: float, y: float, half_x: float, half_y: float, turn: float) -> bool:
         """Whether a rectangle this big stands clear of the furniture."""
@@ -200,8 +198,9 @@ def person(rng):
 
 
 def slippers(rng):
+    half = (0.13, 0.045, 0.025)
     return [
-        Thing("slippers", BOX, "red rug", (rng.uniform(-0.04, 0.04), y, 0.025), (0.13, 0.045, 0.025))
+        Thing("slippers", BOX, "red rug", (rng.uniform(-0.04, 0.04), y, 0.025), half)
         for y in (-0.06, 0.06)
     ], (0.17, 0.11)
 
@@ -414,7 +413,8 @@ class Stroll:
             way = self.feet[foot][:2] + np.linspace(0, 1, 5)[:, None] * (end - self.feet[foot])[:2]
             if np.hypot(*(way - robot[:2]).T).min() > self.KEEP_OFF:
                 self.steps.pop(0)
-                end[2] = self.feet[foot][2] + (end[2] - self.feet[foot][2] + np.pi) % (2 * np.pi) - np.pi
+                now = self.feet[foot][2]  # turn the short way round
+                end[2] = now + (end[2] - now + np.pi) % (2 * np.pi) - np.pi
                 self.swing, self.waited = (foot, self.feet[foot].copy(), end, 0.0), 0.0
             else:
                 self.waited += passed

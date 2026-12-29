@@ -1,8 +1,8 @@
 """Lets the simulated robot wander through many furnished homes and counts what goes wrong.
 
-    uv run judge_wander.py                          # the depth camera, with and without the small sensor
+    uv run judge_wander.py                       # the depth camera, with and without the small one
     uv run judge_wander.py --with depth --homes 10 --minutes 2
-    uv run judge_wander.py --set speed=0.3 down=25  # try other settings
+    uv run judge_wander.py --set speed=0.3 down=25    # try other settings
 
 It drives through the same rules and speed limits as somebody at the web page.
 """
@@ -25,7 +25,7 @@ from wander import Settings, Wander
 
 import rooms
 from sensors import World, mount
-from sim import STEPS_PER_TICK, TICK, Bob, build_model, our_robot
+from sim import STEPS_PER_TICK, TICK, Bob, add_to_head, build_model, our_robot
 
 SETS = {
     "depth": ["depth camera"],
@@ -46,6 +46,7 @@ class Trial:
     minutes: float = 5.0
     down: float = 28.0  # degrees the depth camera looks down. 12 is far worse, 20 a little.
     small_down: float = 15.0  # and the small sensor
+    head: float = 0.0  # grams added in the head, on top of the sensors
     tape: bool = False  # across the glass door
     dark: bool = False  # everything black or shiny
     stroll: bool = False  # the person walks about
@@ -86,11 +87,10 @@ class Wandering:
             rooms.furnish(spec, self.home)
 
         robot = our_robot()
-        size, at = [10, 95, 32], [87, 0, 219]
         for name in names:
-            robot["part"].append(
-                {"name": f"{name} weight", "on": "head", "grams": GRAMS[name], "size": size, "at": at}
-            )
+            weight = {"name": f"{name} weight", "on": "head", "grams": GRAMS[name]}
+            robot["part"].append(weight | {"size": [10, 95, 32], "at": [87, 0, 219]})
+        add_to_head(robot, trial.head)
         self.bob = bob = Bob(build_model(robot, furnish))
         rooms.stand_at(bob, *self.home.start)
         self.world = World(self.home)
@@ -256,8 +256,8 @@ def run(trial: Trial) -> dict:
         "sensors": trial.sensors,
         "minutes": trial.minutes,
         "bumps": [
-            {k: getattr(b, k) for k in ("kind", "stuff", "part", "when", "speed", "side", "moving", "push")}
-            for b in one.bumps
+            {key: value for key, value in vars(bump).items() if key not in ("last", "recent")}
+            for bump in one.bumps
         ],
         "falls": one.falls,
         "rescues": one.rescues,
@@ -291,33 +291,40 @@ def report(name: str, results: list[dict]):
     def show(label, value, unit=""):
         print(f"  {label:34}{value[0]:7.2f}   ({value[1]:.2f} to {value[2]:.2f}) {unit}")
 
+    def hard(bump):
+        return bump["push"] > 20 and not glass(bump)
+
     minutes = sum(one["minutes"] for one in results)
+    speed = sum(one["walked"] for one in results) / minutes / 60
+    covered = np.mean([one["covered"] / one["floor"] for one in results])
     print(f"\n{name}: {len(results)} homes, {minutes:.0f} minutes")
     show("bumps in 10 min, without glass", rate(results, bumps(lambda b: not glass(b))))
-    show("  of these harder than 20 N", rate(results, bumps(lambda b: not glass(b) and b["push"] > 20)))
+    show("  of these harder than 20 N", rate(results, bumps(hard)))
     show("bumps in 100 m, without glass", rate(results, bumps(lambda b: not glass(b)), "walked"))
     show("bumps into the glass door in 10 min", rate(results, bumps(glass)))
     show("falls in 10 min", rate(results, lambda one: len(one["falls"])))
     show("times stuck in 10 min", rate(results, lambda one: one["stuck"]))
     pushes = [bump["push"] for one in results for bump in one["bumps"]] or [0]
     print(f"  how hard, middle and worst        {np.median(pushes):7.0f} N {max(pushes):.0f} N")
-    print(f"  average speed                     {sum(o['walked'] for o in results) / minutes / 60:7.2f} m/s")
-    print(f"  share of the floor it got to      {np.mean([o['covered'] / o['floor'] for o in results]):7.0%}")
+    print(f"  average speed                     {speed:7.2f} m/s")
+    print(f"  share of the floor it got to      {covered:7.0%}")
     kinds = Counter(bump["kind"] for one in results for bump in one["bumps"])
     print("  what it bumped into:", ", ".join(f"{k} {n}" for k, n in kinds.most_common()))
-    print("  what it fell near:", dict(Counter(near for one in results for _, near in one["falls"])))
+    causes = Counter(near for one in results for _, near in one["falls"])
+    print("  what it fell near:", ", ".join(f"{k} {n}" for k, n in causes.most_common()) or "-")
 
 
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--with", dest="sensors", nargs="+", choices=SETS, default=["depth", "depth+small"])
+    parser.add_argument("--with", dest="sensors", nargs="+", choices=SETS,
+                        default=["depth", "depth+small"])
     parser.add_argument("--homes", type=int, default=20)
     parser.add_argument("--first", type=int, default=0, help="number of the first home")
     parser.add_argument("--minutes", type=float, default=5, help="in each home")
     parser.add_argument("--set", nargs="+", default=[], metavar="NAME=VALUE",
-                        help="settings of the wandering, or down, tape and feel")
+                        help="settings of the wandering, or stroll, dark, tape, down and head")
     parser.add_argument("--rate", type=int, help="pictures a second from the depth camera")
     parser.add_argument("--no-glass", action="store_true",
                         help="let the small sensor look through glass even head-on")
