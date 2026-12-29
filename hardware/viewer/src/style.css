@@ -303,6 +303,9 @@ input[type="range"].off { opacity: 0.4; }
 .clashes button { display: grid; grid-template-columns: 128px 1fr; gap: 0 12px; width: 100%; padding: 8px 10px; text-align: left; border-radius: 4px; }
 .clashes button:hover { background: var(--press); }
 .clashes b { color: var(--quiet); }
+.question { padding: 8px 10px; }
+.clashes .question b { color: inherit; }
+.clashes .question button { display: block; width: auto; padding: 3px 0; color: var(--quiet); }
 .clashes .deep b { color: var(--bad); }
 .clashes small { grid-column: 2; color: var(--quiet); }
 .clashes [aria-pressed="true"] { background: var(--press); box-shadow: inset 3px 0 var(--bad); }

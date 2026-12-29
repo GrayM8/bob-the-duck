@@ -354,13 +354,14 @@ export class Panels {
     if (wire.price !== null) facts.push(["Price", price(wire.price)]);
     return [
       h("h2", {}, h("i", { class: "wire-color", style: `--color:${wire.color}` }), wire.name),
+      wire.decided === false ? h("p", { class: "open" }, h("b", {}, "Not decided yet."), " Where it runs is only an idea.") : null,
       h("ul", { class: "plugs" }, end(0, wire.from), end(1, wire.to)),
       h("dl", {}, ...facts.filter(([, value]) => value).flatMap(([name, value]) => [h("dt", {}, name), h("dd", {}, value)])),
       h("div", { class: "actions" },
         this.action("Hide", viewer.history.now.hidden.has(wire.id), () => viewer.hide(wire.id)),
         this.action("See all of it", null, () => viewer.zoomTo([wire.id]))),
       ...(wire.link ? [h("a", { class: "shop", href: wire.link, target: "_blank", rel: "noopener" }, "See it at the shop")] : []),
-    ];
+    ].filter((node) => node !== null);
   }
   private plugOf(part: Part | undefined, name: string) {
     const plug = part?.ports.find((port) => port.name === name)?.plug;
@@ -528,12 +529,22 @@ export class Panels {
       if (some.length) kinds.push([`${name} ${some.length}`, some]);
     }
     if (fine.length) kinds.push([`Meant to be ${fine.length}`, fine]);
+    const { questions = [] } = viewer.robot.file;
+    if (questions.length) kinds.push([`Questions ${questions.length}`, []]);
     const now = kinds.find(([name]) => name === this.clashes) ?? kinds[0]!;
     const chips = this.chips(kinds.map(([name]) => [name, name]), () => now[0], (name) => {
       this.clashes = name;
       viewer.showClash(null);
       this.refreshTray();
     });
+    if (now[0].startsWith("Questions")) {
+      return [chips.row, h("p", { class: "now" }, "What only a real part can tell."), h("ul", { class: "clashes" }, ...questions.map(({ ask, why, pairs }) =>
+        h("li", { class: "question" }, h("b", {}, ask), h("p", {}, why), ...pairs.map(([a, b, , note]) =>
+          h("button", { type: "button", class: "link", onclick: () => {
+            viewer.pick(a);
+            viewer.zoomTo([a, b]);
+          } }, note || `${this.nameOf(a)} and ${this.nameOf(b).toLowerCase()}`)))))];
+    }
     const rows = new Map<Clash, HTMLElement>();
     const list = h("ul", { class: "clashes" }, ...now[1].map((clash) => {
       const note = clash.note || words.poseText(clash.pose);

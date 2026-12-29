@@ -49,6 +49,7 @@ test("undo goes back one change, and a slider's whole drag counts as one", () =>
 test("tells apart what is wrong in a clash", () => {
   assert.equal(words.clashKind({ gap: -4.9, note: "In the room kept for: plug a." }), "way");
   assert.equal(words.clash({ gap: -4.9, ok: false, note: "In the room kept for: plug a." }), "4.9 mm in the way");
+  assert.equal(words.clashKind({ gap: -4, note: "In the way of the screwdriver." }), "way");
   assert.equal(words.clashKind({ gap: -1, note: "" }), "overlap");
   assert.equal(words.clashKind({ gap: 0.4, note: "" }), "close");
   assert.equal(words.poseText({ left_knee: 30.4 }), "Left knee: 30°");

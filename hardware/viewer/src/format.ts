@@ -53,6 +53,8 @@ export type Wire = {
   length: number;
   price: number | null;
   link: string;
+  /** False while its way is only an idea. */
+  decided?: boolean;
 };
 
 export type Clash = {
@@ -67,6 +69,8 @@ export type Clash = {
   /** Joint angles in degrees. Without it, they clash at rest. */
   pose?: Record<string, number>;
 };
+/** Something only a real part can tell, and the pairs of parts that depend on it: both ids, the gap as drawn, a note. */
+export type Question = { ask: string; why: string; pairs: [string, string, number, string][] };
 export type Step = { title: string; text: string; tool: string; adds: string[] };
 
 export type RobotFile = {
@@ -77,6 +81,7 @@ export type RobotFile = {
   parts: Part[];
   wires: Wire[];
   clashes: Clash[];
+  questions?: Question[];
   steps: Step[];
 };
 

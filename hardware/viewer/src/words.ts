@@ -56,7 +56,7 @@ export function joint(name: string): string {
 export const CLASHES = { overlap: "Overlap", way: "In the way", close: "Too close" } as const;
 /** A clash is two parts in the same place, a part in the room something else needs, or a tight gap. */
 export const clashKind = ({ gap, note }: Pick<Clash, "gap" | "note">): keyof typeof CLASHES =>
-  /^In the room/.test(note) ? "way" : gap < 0 ? "overlap" : "close";
+  /^In the (room|way)/.test(note) ? "way" : gap < 0 ? "overlap" : "close";
 
 /** What is wrong between two parts. */
 export function clash({ gap, ok, note = "" }: Pick<Clash, "gap" | "ok"> & { note?: string }): string {
