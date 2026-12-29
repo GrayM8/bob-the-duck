@@ -4,6 +4,7 @@ import mujoco
 import numpy as np
 import pytest
 
+import sim
 from sim import HEAD, TICK, Duck, Bob, build_model, our_robot
 
 
@@ -156,3 +157,17 @@ def test_stays_down_without_the_get_up_policy():
     for _ in range(int(3 / TICK)):
         bob.tick()
     assert bob.fallen
+
+
+def test_the_legs_keep_to_the_rules_for_joints_turned_together():
+    rng = np.random.default_rng(0)
+    low, high = np.array([sim.LIMITS[joint] for joint in sim.JOINTS]).T
+    for _ in range(300):
+        kept = dict(zip(sim.JOINTS, np.degrees(sim.rein_in(rng.uniform(low, high))), strict=True))
+        for side, sign in (("left", 1), ("right", -1)):
+            turn, lean, swing = (sign * kept[f"{side}_hip_{j}"] for j in ("yaw", "roll", "pitch"))
+            assert abs(turn) <= sim.TURN_AND_LEAN - max(-lean, 0) + 1e-6
+            assert turn <= sim.TURN_AND_SWING - max(-swing, 0) + 1e-6
+            assert kept[f"{side}_knee"] + kept[f"{side}_ankle"] <= sim.KNEE_AND_ANKLE + 1e-6
+    stand = np.array([sim.STAND.get(joint, 0.0) for joint in sim.JOINTS])
+    assert (sim.rein_in(stand) == stand).all()

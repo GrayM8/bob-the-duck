@@ -21,9 +21,12 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `cut.py` | Draws a true-to-scale cut through the robot, or around one part, with overlaps in pink |
 | `find_room.py` | Finds the roomiest place for a part or a box of any size, with the parts you name taken out |
 | `swept_room.py` | Maps the room inside the body that legs and neck never reach, for designing new frame parts |
+| `leg_room.py` | Sweeps the leg past the body with every hip and knee angle combined, some 20,000 poses, and names everything closer than 3 mm |
 | `pull_out.py` | Slides every part out the way `robot.py` says it comes off, and tells what stops it |
 
 `uv run export.py` writes everything into `_out/`. The first run takes about a minute, later ones a few seconds.
+
+`--shell new` in `export.py`, `check.py`, `pull_out.py` and `leg_room.py` shows the next version of the body, the thigh covers and the neck. Today's stays the default until the next one is approved.
 
 `uv run export.py --head new` puts the parts we picked for the new head in place of today's. Its bigger shell isn't drawn yet, so they stick out of the old one. `check.py` takes `--head new` too.
 
