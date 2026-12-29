@@ -7,7 +7,6 @@
     uv run faces.py                    # every face from the front, three quarters and the side, and one sheet
     uv run faces.py duck --shots head  # only this face, only this picture
     uv run faces.py --samples 40       # quicker and grainier
-    uv run faces.py calm --off         # with the eyes switched off
 """
 
 import argparse
@@ -42,49 +41,48 @@ SHOTS = {
 # --- The eyes
 
 
-def eye_picture(side: int, size=466):
-    """What an eye screen shows: a big black pupil, an iris lit from below, and two glints. Looks a little inward."""
-    y, x = np.mgrid[1 : -1 : size * 1j, -1 : 1 : size * 1j]
-    middle = 0.05 * side
-    r = np.hypot(x - middle, y)
+def glass():
+    """A screen that is switched off: smooth black glass, with a soft light patch of the room along its upper edge."""
+    name = "blank eye"
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    look = bpy.data.materials.new(name)
+    nodes, links = look.node_tree.nodes, look.node_tree.links
+    face = nodes["Principled BSDF"]
+    face.inputs["Base Color"].default_value = linear("#050506")
+    face.inputs["Roughness"].default_value = 0.04
+    face.inputs["Specular IOR Level"].default_value = 0.6
+    where = nodes.new("ShaderNodeUVMap")
+    turn = nodes.new("ShaderNodeMapping")
+    turn.inputs["Rotation"].default_value[2] = math.radians(24)
+    split = nodes.new("ShaderNodeSeparateXYZ")
+    fade = nodes.new("ShaderNodeMapRange")
+    fade.interpolation_type = "SMOOTHERSTEP"
+    fade.inputs["From Min"].default_value, fade.inputs["From Max"].default_value = 0.35, 1.25
+    fade.inputs["To Max"].default_value = 0.065
+    links.new(where.outputs["UV"], turn.inputs["Vector"])
+    links.new(turn.outputs["Vector"], split.inputs["Vector"])
+    links.new(split.outputs["Y"], fade.inputs["Value"])
+    links.new(fade.outputs["Result"], face.inputs["Emission Strength"])
+    face.inputs["Emission Color"].default_value = (0.86, 0.92, 1, 1)
+    return look
 
-    def soft(distance, edge, width):
-        return np.clip((edge - distance) / width + 0.5, 0, 1)
 
-    iris = soft(r, 0.80, 0.03) - soft(r, 0.60, 0.10)
-    glow = iris * (0.02 + 0.8 * np.clip(0.5 - 0.62 * y / 0.78, 0, 1) ** 2.4)
-    for right, up, wide, strength in ((-0.21, 0.25, 0.16, 1.0), (0.2, -0.12, 0.06, 0.5)):
-        glow = np.maximum(glow, strength * soft(np.hypot(x - middle - right, y - up), wide, 0.03))
-    pixels = np.ones((size, size, 4), np.float32)
-    pixels[..., :3] = glow[..., None] * np.array([1.0, 0.92, 0.80])
-    return pixels[::-1]
-
-
-def eye(middle, side: int, on: bool):
-    """The round screen itself: black glass that glows where the picture is."""
+def eye(middle, radius: float):
+    """The round front of an eye screen, in mm."""
     around = np.linspace(0, 2 * np.pi, 128, endpoint=False)
-    points = [(middle[0], middle[1] + 16.87 * math.cos(a), middle[2] + 16.87 * math.sin(a)) for a in around]
-    look = material("#050506", "glass").copy()
-    if on:
-        nodes, links = look.node_tree.nodes, look.node_tree.links
-        image = bpy.data.images.new(f"eye {side}", 466, 466, float_buffer=True)
-        image.colorspace_settings.name = "Non-Color"
-        image.pixels.foreach_set(eye_picture(side).ravel())
-        picture = nodes.new("ShaderNodeTexImage")
-        picture.image = image
-        links.new(picture.outputs["Color"], nodes["Principled BSDF"].inputs["Emission Color"])
-        nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 1.2
-    thing = add(f"eye {side}", (np.array(points) / 1000).tolist(), [tuple(range(128))], look)
-    uv = thing.data.uv_layers.new(name="uv")
+    points = [(middle[0], middle[1] + radius * math.cos(a), middle[2] + radius * math.sin(a)) for a in around]
+    thing = add("eye", (np.array(points) / 1000).tolist(), [tuple(range(128))], glass())
+    uv = thing.data.uv_layers.new(name="UVMap")
     for loop, a in zip(uv.data, around):
-        loop.uv = 0.5 - 0.5 * math.cos(a), 0.5 + 0.5 * math.sin(a)
+        loop.uv = 0.5 + 0.5 * math.cos(a), 0.5 + 0.5 * math.sin(a)
     return thing
 
 
 # --- The robot with a new head
 
 
-def dress(robot: Robot, name: str, on=True):
+def dress(robot: Robot, name: str):
     """Take today's head off and put this face's head on. Its bought parts come from the same models."""
     if name != "today":
         for part in list(robot.parts):
@@ -99,8 +97,8 @@ def dress(robot: Robot, name: str, on=True):
             smooth(thing)
             robot.parts.append((thing, piece["body"], Matrix()))
     for side in (1, -1):
-        middle = (94.85, side * 51, 207.5) if name == "today" else (102.23, side * 58, 208.5)
-        robot.parts.append((eye(middle, side, on), "head", Matrix()))
+        blank = eye((94.85, side * 51, 207.5), 16.9) if name == "today" else eye((102.23, side * 58, 208.5), 18.15)
+        robot.parts.append((blank, "head", Matrix()))
 
 
 FRAME = ("head_bearing", "head_servo_mount", "head_roll")  # what stays of the head
@@ -112,17 +110,17 @@ def smooth(thing):
     thing.data.set_sharp_from_angle(angle=math.radians(32))
 
 
-def shoot(model, name: str, shot_name: str, samples: int, out: Path, on=True):
+def shoot(model, name: str, shot_name: str, samples: int, out: Path):
     shot, pose = SHOTS[shot_name]
     start(samples, shot.size)
     robot = Robot(model)
-    dress(robot, name, on)
+    dress(robot, name)
     robot.stand(model, **pose)
     sheet, rig = backdrop(), lights()
     sheet.rotation_euler[2] = math.radians(shot.around)
     rig.rotation_euler[2] = math.radians(shot.around - 35)
     look_from(camera(shot.lens, shot.blur), shot.around, shot.up, shot.target, shot.away)
-    path = out / f"{name}-{shot_name}{'' if on else '-off'}.jpg"
+    path = out / f"{name}-{shot_name}.jpg"
     render(path)
     return path
 
@@ -153,7 +151,6 @@ def main():
     parser.add_argument("faces", nargs="*", metavar="face", help=", ".join(NAMES))
     parser.add_argument("--shots", nargs="+", choices=SHOTS)
     parser.add_argument("--samples", type=int, default=200)
-    parser.add_argument("--off", action="store_true", help="eyes switched off")
     parser.add_argument("--out", type=Path, default=OUT / "faces")
     args = parser.parse_args()
     model = sim.build_model(sim.our_robot())
@@ -161,7 +158,7 @@ def main():
     scene.export_model = cache(scene.export_model)  # once is enough
     for name in args.faces or NAMES:
         for shot in args.shots or [s for s in SHOTS if name != "today" or s in ("head", "head-front", "three-quarter")]:
-            print(shoot(model, name, shot, args.samples, out, not args.off), flush=True)
+            print(shoot(model, name, shot, args.samples, out), flush=True)
     if not args.faces and not args.shots:
         print(sheet(out, list(NAMES)))
 

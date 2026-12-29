@@ -490,13 +490,13 @@ def duck(parts):
     outside = bill_shape()
     # white: plate, rings, and a shelf that carries the bill's line back to the face
     shelf = outside & behind_chin(-0.15) & box(SKIN, 130, -60, 60, SPLIT - 0.6, 189)
-    plate = fuse(skin(), shelf, eye_ring(1), eye_ring(-1)) - eye_holes(17.2) - outline(90, 130, 0.3)
+    plate = fuse(skin(), eye_ring(1), eye_ring(-1)) - eye_holes(17.2) - outline(90, 130, 0.3)
     plate = plate - [round_(q, 5.5, SKIN + 1.8) for q in LOW_SCREWS] - [round_(q, 1.7) for q in LOW_SCREWS]
     parts.put("head_face", face_screws(parts, plate, HIGH_SCREWS + EDGE_SCREWS, SKIN + 1.8, sunk=0, long=6), WHITE)
 
     # black: the mask, with two ears that are screwed down over the white plate
     inside = Region("front", OPENING, 80, 145)(-0.4)
-    mask = fuse(outline(SKIN, MASK - 1.2) & inside, stepped(outline, MASK, 1.2) & inside, outline(SKIN, SKIN + 1.8) & skin(), *[round_(q, 5.2, SKIN + 1.9, MASK) for q in LOW_SCREWS])
+    mask = fuse(outline(SKIN, MASK - 1.2) & inside, stepped(outline, MASK, 1.2) & inside, outline(SKIN, SKIN + 1.8) & skin(), *[round_(q, 5.2, SKIN + 1.9, MASK) for q in LOW_SCREWS], shelf & box(SKIN + 1.9, 130, -60, 60, 0, 300))
     mask = mask - eye_holes(RING + GAP) - slot(MASK) - lamp_hole() - camera_hole() - bumper_hole()
     parts.put("head_mask", face_screws(parts, mask, LOW_SCREWS, MASK, sunk=1.4), BLACK, "satin")
 
@@ -512,11 +512,11 @@ def duck(parts):
         chin = chin - at(spot, up) * rules.insert_pocket("M3")
         screw = Pos(0, 0, 1.5) * Cylinder(2.75, 3) + Pos(0, 0, -5) * Cylinder(1.5, 10) - Pos(0, 0, 2) * extrude(RegularPolygon(1.25, 6, major_radius=False), 2)
         parts.put(f"screw_bill_{side}", at(seat, up) * screw, STEEL, "metal")
-    # black: the lower bill, 3 mm, a little smaller all round
-    low = prism("top", [(100, -24), (121, -28), (130, -31), (134, -24), (134, 24), (130, 31), (121, 28), (100, 24)], 170.2, 173.0) - behind_chin(0.05)
-    parts.put("head_bill_low", low, BLACK, "satin")
+    # white: the lower bill, a little wider, so a light line runs round the dark one
+    low = prism("top", [(100, -26), (112, -30), (121, -35), (130.5, -39.5), (137.5, -33), (141, -21), (141, 21), (137.5, 33), (130.5, 39.5), (121, 35), (112, 30), (100, 26)], 169.4, 173.6) - behind_chin(0.05)
+    parts.put("head_bill_low", low, WHITE)
     parts.put("head_tray", chin, BLACK)
-    parts.put("head_bill", bill, WHITE)
+    parts.put("head_bill", bill, BLACK, "satin")
 
 
 FACES = {"calm": calm, "visor": visor, "duck": duck}
