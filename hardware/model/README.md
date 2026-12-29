@@ -10,6 +10,8 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `joints.py` | The joints: where they turn and how far, from `training/sim.py` |
 | `shapes.py` | Turns shapes into triangles and remembers them, so only the first run is slow |
 | `export.py` | Writes `robot.json` and `robot.glb` for the viewer, and a STEP file for any CAD program |
+| `design_rules.py` | The holes, gaps and walls every printed part uses, where each number comes from, and ready-made shapes for them |
+| `fit_test.py` | One small print that shows which of those fit on your printer. [How to read it](FIT_TEST.md) |
 | `check.py` | Finds parts that overlap, are too close, or can't be reached |
 
 `uv run export.py` writes everything into `_out/`. The first run takes about a minute, later ones a few seconds.
