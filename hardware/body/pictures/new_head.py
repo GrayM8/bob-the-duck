@@ -6,7 +6,7 @@
 
     uv run new_head.py                      # the whole robot, the head and its details, and one sheet
     uv run new_head.py --shots head corner  # only these
-    uv run new_head.py --head today         # today's head, from the same angles
+    uv run new_head.py --head today         # today's head, from the same angles; or new_head_no_bumper
     uv run new_head.py --samples 40         # quicker and grainier
 """
 
@@ -23,8 +23,8 @@ from photo import Shot
 from mathutils import Matrix
 from scene import FINISHES, OUT, Robot, add, backdrop, camera, lights, linear, look_from, material, render, sim, start
 
-BUILT = OUT.parents[1] / "design" / "_out" / "new_head.pkl"
-HEADS = {"today": "Today's head", "new": "New head"}
+BUILT = OUT.parents[1] / "design" / "_out"
+HEADS = {"today": "Today's head", "new_head": "New head", "new_head_no_bumper": "New head without the small sensor"}
 FINISHES.update(board=(0.55, 0, 0.4), satin=(0.3, 0, 0.45), glow=(0.3, 0, 0.4))
 
 STAND = {"neck_pitch": 0.05, "head_pitch": -0.1}
@@ -92,7 +92,7 @@ def dress(robot: Robot, name: str):
             if part[1].endswith("_antenna") or part[1] == "head" and not part[0].name.startswith(FRAME):
                 bpy.data.objects.remove(part[0])
                 robot.parts.remove(part)
-        for part, piece in pickle.load(open(BUILT, "rb")).items():
+        for part, piece in pickle.load(open(BUILT / f"{name}.pkl", "rb")).items():
             if part.endswith("lit circle"):
                 continue
             finish = piece["finish"] if piece["finish"] in FINISHES else "plastic"
@@ -100,7 +100,7 @@ def dress(robot: Robot, name: str):
             smooth(thing)
             robot.parts.append((thing, piece["body"], Matrix()))
     for side in (1, -1):
-        blank = eye((94.85, side * 51, 207.5), 16.9) if name == "today" else eye((102.23, side * 58, 208.5), 18.15)
+        blank = eye((94.85, side * 51, 207.5), 16.9) if name == "today" else eye((104.73, side * 58, 208.5), 18.15)
         robot.parts.append((blank, "head", Matrix()))
 
 
@@ -128,14 +128,14 @@ def shoot(model, name: str, shot_name: str, samples: int, out: Path):
     return path
 
 
-def sheet(out: Path, rows=("head", "head-front", "three-quarter")):
+def sheet(out: Path, heads=("today", "new_head"), rows=("head", "head-front", "three-quarter")):
     """Both heads side by side, at the same angle and in the same light."""
     from PIL import Image, ImageDraw, ImageFont
 
     wide, edge, title = 1300, 24, 86
-    pictures = [[Image.open(out / f"{name}-{row}.jpg") for name in HEADS] for row in rows]
+    pictures = [[Image.open(out / f"{name}-{row}.jpg") for name in heads] for row in rows]
     tall = [wide * row[0].height // row[0].width for row in pictures]
-    page = Image.new("RGB", (len(HEADS) * (wide + edge) + edge, title + sum(tall) + edge * len(rows)), "#f2f0ec")
+    page = Image.new("RGB", (len(heads) * (wide + edge) + edge, title + sum(tall) + edge * len(rows)), "#f2f0ec")
     draw = ImageDraw.Draw(page)
     font = ImageFont.load_default(46)
     top = title
@@ -143,15 +143,15 @@ def sheet(out: Path, rows=("head", "head-front", "three-quarter")):
         for i, picture in enumerate(row):
             page.paste(picture.resize((wide, height), Image.LANCZOS), (edge + i * (wide + edge), top))
         top += height + edge
-    for i, name in enumerate(HEADS.values()):
-        draw.text((edge + i * (wide + edge) + 6, 18), name, font=font, fill="#222222")
+    for i, name in enumerate(heads):
+        draw.text((edge + i * (wide + edge) + 6, 18), HEADS[name], font=font, fill="#222222")
     page.save(out / "sheet.jpg", quality=93)
     return out / "sheet.jpg"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--head", choices=HEADS, default="new")
+    parser.add_argument("--head", choices=HEADS, default="new_head")
     parser.add_argument("--shots", nargs="+", choices=SHOTS)
     parser.add_argument("--samples", type=int, default=200)
     parser.add_argument("--out", type=Path, default=OUT / "new_head")
@@ -161,7 +161,7 @@ def main():
     scene.export_model = cache(scene.export_model)  # once is enough
     for shot in args.shots or SHOTS:
         print(shoot(model, args.head, shot, args.samples, out), flush=True)
-    if not args.shots:
+    if not args.shots and args.head == "new_head":
         for shot in ("head", "head-front", "three-quarter"):
             shoot(model, "today", shot, args.samples, out)
         print(sheet(out))

@@ -36,7 +36,14 @@ GONE = ("computer", "regulator", "speaker", "camera", "depth_sensor", "head_wiri
 FRAME = ("head_bearing", "head_servo_mount", "head_roll")
 CLOSE = 1.0  # mm, between a bought part and anything it isn't fixed to
 POSES = dict(head_yaw=np.linspace(-108.9, 108.9, 9), head_pitch=np.linspace(-45, 45, 9), head_roll=np.linspace(-30, 30, 7))
-NOD_TILT = 55  # degrees together: the limit the software must keep
+ANTENNA = -60, 60  # degrees an antenna may turn back and forward
+
+
+def allowed(neck, nod, tilt):
+    """The poses the software must stay in, in degrees; the head may turn as far as it likes. Leaning back is above 0."""
+    return -(55 - 2 * abs(tilt)) <= neck + nod <= 30 - abs(tilt) / 2
+
+
 
 # Parts that are meant to touch: screwed, pressed or lying on each other.
 JOINED = {
@@ -78,12 +85,6 @@ def head(found=None):
         groups[part.split(".")[0]].append((mesh(piece), piece["body"]))
     printed = {part for part, piece in found.items() if not piece["bought"]}
     return {id: solid(id, [m for m, _ in rows], rows[0][1]) for id, rows in groups.items()}, printed
-
-
-def todays_head():
-    """The printed parts of design.py's head, to compare with."""
-    items = [i for i in robot().items if i.on in ("head", "left_antenna", "right_antenna") and i.part.layer == "shell"]
-    return {i.id: check.Solid(i.id, shapes.build(i.part).bodies, i) for i in items}
 
 
 def rest_of_robot():
@@ -140,36 +141,62 @@ def hit(a, b, move):
     return fcl.collide(fcl.CollisionObject(a, fcl.Transform()), fcl.CollisionObject(b, fcl.Transform(*move)), fcl.CollisionRequest(), fcl.CollisionResult()) > 0
 
 
-def moving(new, rest):
-    """How often the neck, and then the body, touches the head: in all poses, and in those the software allows."""
+def forward(side, degrees):
+    """The joint angle that turns an antenna this far forward: the two joints turn opposite ways."""
+    return -degrees if side == "left" else degrees
+
+
+def antennas(new):
+    """How far an antenna can turn forward and back before it meets the head itself."""
+    lines = []
+    for side in ("left", "right"):
+        body = f"{side}_antenna"
+        turning = lump([s for s in new.values() if s.item.on == body])
+        still = lump([s for s in new.values() if s.item.on == "head" and not s.id.startswith((f"{side}_antenna_servo", f"screw_servo_{side}"))])
+        free = []
+        for angle in range(-90, 91, 1):
+            moved = joints.pose({body: forward(side, angle)}, ("head", body))
+            if not hit(still, turning, check.between(moved["head"], moved[body])):
+                free.append(angle)
+        around = [a for a in free if all(b in free for b in range(min(a, 0), max(a, 0) + 1))]
+        lines.append(f"{side} antenna: free of the head from {-min(around)} degrees back to {max(around)} forward")
+    return lines
+
+
+def moving(new, rest, count=8000):
+    """Random poses the software allows: does the head or an antenna touch the neck or the body, and how close does it get?"""
     from fcl import CollisionObject, DistanceRequest, DistanceResult, Transform, distance
 
-    skip = ("head_roll",)  # the tilt servo's horns are fixed to the neck and turn in the head's own servo
-    parts = {body: lump([s for s in rest if s.item.on == body and not s.id.startswith(skip)]) for body in ("neck_yaw", "neck_upper", "neck_lower")}
-    parts["trunk"] = lump([s for s in rest if s.item.on == "trunk" and s.item.part.layer in ("shell", "frame")])
-    mine = lump([s for s in new.values() if s.item.on == "head"])
-    lines, least = [], {body: (np.inf, None) for body in parts}
-    count = {body: [0, 0, 0, 0] for body in parts}  # poses and hits, allowed poses and hits
-    for yaw, nod, tilt in product(*POSES.values()):
-        for neck in (-20, 0, 33.2) if abs(nod) + abs(tilt) <= NOD_TILT else (33.2,):
-            pose = dict(head_yaw=yaw, head_pitch=nod, head_roll=tilt, neck_pitch=neck)
-            moved = joints.pose(pose, ("head", "trunk"))
-            for body, tree in parts.items():
-                if body != "trunk" and neck != 33.2:
-                    continue
-                move = check.between(moved["head"], moved[body])
-                touch, fine = hit(mine, tree, move), abs(nod) + abs(tilt) <= NOD_TILT
-                count[body][0] += 1
-                count[body][1] += touch
-                count[body][2] += fine
-                count[body][3] += touch and fine
-                if fine and not touch and body != "trunk":
-                    d = distance(CollisionObject(mine, Transform()), CollisionObject(tree, Transform(*move)), DistanceRequest(), DistanceResult())
-                    least[body] = min(least[body], (d, tuple(round(float(v)) for v in (yaw, nod, tilt))))
-    for body, (n, k, m, j) in count.items():
-        gap = f", {least[body][0]:.1f} mm at the closest (turn, nod, tilt {least[body][1]})" if np.isfinite(least[body][0]) else ""
-        lines.append(f"{body:11} touches in {k} of {n} poses, and in {j} of the {m} where nod and tilt together stay under {NOD_TILT} degrees{gap}")
-    return lines
+    random = np.random.default_rng(0)
+    limits = {b["joint"]["name"]: (b["joint"]["min"], b["joint"]["max"]) for b in joints.bodies() if b["joint"]}
+    around = {body: lump([s for s in rest if s.item.on == body and not s.id.startswith("head_roll")]) for body in ("trunk", "neck_lower", "neck_upper", "neck_yaw")}
+    mine = {body: lump([s for s in new.values() if s.item.on == body]) for body in ("head", "left_antenna", "right_antenna")}
+    touched, least, done = 0, {}, 0
+    while done < count:
+        pose = {name: random.uniform(*limits[name]) for name in ("neck_pitch", "head_pitch", "head_yaw", "head_roll")}
+        if random.random() < 0.5:  # half of them right at the edge of what is allowed
+            pose["head_pitch"] = random.choice([-(55 - 2 * abs(pose["head_roll"])), 30 - abs(pose["head_roll"]) / 2]) - pose["neck_pitch"]
+        if not allowed(pose["neck_pitch"], pose["head_pitch"], pose["head_roll"]) or not limits["head_pitch"][0] <= pose["head_pitch"] <= limits["head_pitch"][1]:
+            continue
+        pose |= {f"{side}_antenna": forward(side, random.uniform(*ANTENNA)) for side in ("left", "right")}
+        done += 1
+        moved, touch = joints.pose(pose, (*around, *mine)), False
+        for (a, one), (b, two) in product(mine.items(), around.items()):
+            if a != "head" and b != "trunk":
+                continue
+            move = check.between(moved[a], moved[b])
+            if hit(one, two, move):
+                touch = True
+                gap = 0.0
+            elif done % 25 == 0:
+                gap = distance(CollisionObject(one, Transform()), CollisionObject(two, Transform(*move)), DistanceRequest(), DistanceResult())
+            else:
+                continue
+            if gap < least.get((a, b), (np.inf,))[0]:
+                least[a, b] = gap, ", ".join(f"{k.replace('_', ' ')} {v:.0f}" for k, v in pose.items() if "antenna" not in k or a in k)
+        touched += touch
+    lines = [f"{touched} of {count} random poses inside the rule touch"]
+    return lines + [f"{a} to {b}: {gap:.1f} mm at the closest, with {told}" for (a, b), (gap, told) in sorted(least.items(), key=lambda row: row[1][0]) if gap < 8]
 
 
 def near_neck(new, rest):
@@ -181,9 +208,9 @@ def near_neck(new, rest):
     for id in ("computer", "ears_board", "head_deck"):
         tree, least = lump([new[id]]), (np.inf, None)
         for yaw, nod, tilt in product(*POSES.values()):
-            if abs(nod) + abs(tilt) > NOD_TILT:
+            if not any(allowed(neck, nod, tilt) for neck in (-20, 0, 33.2)):
                 continue
-            moved = joints.pose(dict(head_yaw=yaw, head_pitch=nod, head_roll=tilt, neck_pitch=33.2), ("head",))
+            moved = joints.pose(dict(head_yaw=yaw, head_pitch=nod, head_roll=tilt), ("head", *necks))
             for body, neck in necks.items():
                 d = distance(CollisionObject(tree, Transform()), CollisionObject(neck, Transform(*check.between(moved["head"], moved[body]))), DistanceRequest(), DistanceResult())
                 least = min(least, (d, f"{body} at turn {yaw:.0f}, nod {nod:.0f}, tilt {tilt:.0f}"))
@@ -191,6 +218,7 @@ def near_neck(new, rest):
     return lines
 
 
+# ---------------------------------------------------------------- taking it apart
 def take_off(new, rest):
     """Can every piece come off in a straight line, in the order of TAKE_OFF? Slides each 40 mm."""
     there = {id: s for id, s in {**new, **{s.id: s for s in rest}}.items() if not id.startswith("screw") and not s.item.part.kind == "screw"}
@@ -425,7 +453,7 @@ def main():
         found = cap(new, side)
         lines.append(f"{side} corner cap: front flat within {found['front']:.3f} mm, back within {found['back']:.3f}, chamfer {found['short']:.1f}, margins to the face's edges {found['margins']} mm")
     lines += folded(new) or ["no groove, vent or panel runs over an edge"]
-    lines += ["", "THE NECK AND THE BODY", *moving(new, rest), "today's head, to compare", *moving(todays_head(), rest), *near_neck(new, rest)]
+    lines += ["", "THE NECK AND THE BODY", *antennas(new), *moving(new, rest), *near_neck(new, rest)]
     lines += ["", "TAKING IT APART", *take_off(new, rest), "", "PRINTING", *printing(new, printed)]
     lines += ["", "VIEWS, LIGHT, PLUGS AND RIBBONS", *views(new), f"lamp straight into the camera: {lamp_to_camera(new):.1f}% of the lines"]
     lines += ["", "BEHIND THE FLOOR, mm (below 0 it touches first)", ", ".join(f"{n} {d}" for d, n in floor(new)[:8])]

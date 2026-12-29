@@ -68,17 +68,28 @@ HELM = Hull(
           (TAIL + 20, 170 + 24 * T15), (-62 - REAR, 170), (NOSE - 56 * T15, 170)],
     top=[(NOSE, -80), (NOSE - 18, -98), (-90 - REAR, -68.5), (TAIL, -52), (TAIL, 52), (-90 - REAR, 68.5), (NOSE - 18, 98), (NOSE, 80)],
     front=[(98, 214 + UP), (72, TOP), (-72, TOP), (-98, 214 + UP), (-98, 190), (-78, 170), (78, 170), (98, 190)],
-    bevel=2.4, mid=(0, 0, 205), extra=[((-0.15, s, -1), (-62 - REAR, s * 62, 170)) for s in (1, -1)],
+    bevel=2.4, mid=(0, 0, 205), extra=[((-0.15, s, -1), (-62 - REAR, s * 62, 170)) for s in (1, -1)] + [((0, s * T15, -1), (0, s * 66, 170)) for s in (1, -1)],  # the last two: room for the head to tilt and nod
 )  # fmt: skip
 OPENING = [(-89, 150), (89, 150), (89, 211.5 + UP), (68.5, 232 + UP), (-68.5, 232 + UP), (-89, 211.5 + UP)]
 
 
-FLAT = copy.copy(HELM)  # the same, but its underside stays level when the rest steps in, so the floor prints flat
-FLAT.pl, FLAT.c = [(n, k + STEP * (n[2] < -0.999)) for n, k in HELM.pl], {}
+FLAT = copy.copy(HELM)  # the same, but its underside stays where it is when the rest steps in, so the floor is one flat sheet
+FLAT.pl, FLAT.c = [(n, k + STEP * (n[2] < -0.9)) for n, k in HELM.pl], {}
 
 
-RIM_LINE = copy.copy(HELM)  # straight up from the inside of the hood's lower rim. What stands on the floor stays within it, so the hood lifts off
-RIM_LINE.pl, RIM_LINE.c = [(np.array([n[0], n[1], 0]) / math.hypot(n[0], n[1]), (k - 3.0 - n[2] * SPLIT) / math.hypot(n[0], n[1])) for n, k in HELM.pl if math.hypot(n[0], n[1]) > 0.1 and n[2] < 0.05], {}
+def upright(deep):
+    """Walls that go straight up from the inside of a rim at the height of the floor's edge, `deep` mm in from the
+    head's outside. What stands on the floor stays within them, so the white parts lift off."""
+    walls = copy.copy(HELM)
+    walls.pl, walls.c = [], {}
+    for n, k in HELM.pl:
+        flat = math.hypot(n[0], n[1])
+        if flat > 0.5 and n[2] < 0.05:
+            walls.pl.append((np.array([n[0], n[1], 0]) / flat, (k - deep - n[2] * SPLIT) / flat))
+    return walls
+
+
+HOOD_RIM, BACK_RIM = upright(3.0), upright(STEP + 2.8)
 
 
 def half_width(x):
@@ -275,13 +286,13 @@ ROOF_SCREWS = [(x, s * 38) for x in (27, 76.5) for s in (1, -1)]  # hood to deck
 BEARING_SCREWS = [(-45.3, s * 23.5) for s in (1, -1)]  # back to bearing holder
 BEARING_TOP = 214.6
 SIDE_SCREWS = [(22, 195)]  # hood to floor, from the side: x, z
-LOW_SCREWS = [(90, s * 85) for s in (1, -1)]  # hood to floor, from below: there the hood's rim turns in, and a post on the floor would lock it
+LOW_SCREWS = [(88, s * 79) for s in (1, -1)]  # hood to floor, from below: there the hood's rim turns in, and a post on the floor would lock it
 BACK_SCREW = (-35.3, 195)  # back to floor, between the USB plugs and the regulator
 LOW_SEAT = 180.0  # height of their heads
 MIC_SPOTS = [(RING[0] + a, b) for a in (22, -22) for b in (22, -22)]
 CAP_SCREW = 81.5  # x of the corner cap's front screw: just behind the opening for the USB plug
 FEET = [(99.5, s * 73) for s in (1, -1)]  # the carrier stands on these
-NECK_OPENING = (51, 59)  # the hole in the floor, front to back and side to side, each way from the middle
+NECK_OPENING = (54, 62)  # the hole in the floor, front to back and side to side, each way from the middle
 
 
 def hood(parts):
@@ -309,7 +320,7 @@ def hood(parts):
             parts.screw(f"side_{side}_{k}", place, side_out(s), 8)
         shape = cap(parts, shape, side, s)
         x, y = LOW_SCREWS[0][0], s * LOW_SCREWS[0][1]
-        post = prism("front", [(s * a, b) for a, b in ((81, 183.05), (94, 183.05), (94, 203), (81, 190))], x - 4.2, x + 4.2) & HELM(-1)
+        post = prism("front", [(s * a, b) for a, b in ((74.8, 183.05), (94, 183.05), (94, 205), (89, 205), (74.8, 190.8))], x - 4.2, x + 4.2) & HELM(-1)
         shape = fuse(shape, post) - at((x, y, 183.05), -Z) * rules.insert_pocket("M3")
         parts.screw(f"low_{side}", (x, y, LOW_SEAT), -Z, 8, 0)
     parts.put("head_hood", shape, WHITE)
@@ -401,7 +412,7 @@ def antenna(parts, shape, side, s, inner):
         shape = fuse(shape, spacer & inner) - at((spot[0], s * (y + 0.4), spot[1]), out) * rules.screw_hole("M2", 14, "flat")
         parts.screw(f"servo_{side}_{k}", (spot[0], s * (y - 0.1), spot[1]), out, round(y - SERVO_FACE + 4), 0, "M2", "flat")
     # hub: a disc outside, a sleeve through the wall down to the horn, three screws in deep holes
-    y = wall + 2.3
+    y = wall + 3.3
     lean = np.array([-T15, 0, 1]) / math.hypot(1, T15)
     middle = np.array([x, s * (y + 4.75), z])
 
@@ -430,8 +441,8 @@ def tray(parts):
     up = box(-300, 300, -300, 300, 177, 300)
     floor = fuse(
         HELM.layer(-2.4, 0) & low(ROOF, 300, SPLIT - 0.8), FLAT.layer(-STEP - 2.4, -STEP) & low(-300, ROOF + 3, SPLIT - 0.8), HELM.layer(-STEP - 2.8, -2) & low(ROOF - 4, ROOF + 3, SPLIT - 0.8),
-        (RIM_LINE(0) - RIM_LINE(-2)) & low(ROOF + 9, 94, SPLIT + 4) & up, HELM.layer(-5, -2.2) & low(ROOF + 9, 94, 181) & up,
-        HELM.layer(-STEP - 4.8, -STEP - 2.8) & low(-46, ROOF - 1, SPLIT + 4) & up, HELM.layer(-STEP - 4.8, -STEP - 2) & low(-46, ROOF - 1, 181) & up,
+        (HOOD_RIM(0) - HOOD_RIM(-2)) & low(ROOF + 9, 94, SPLIT + 4) & up, HELM.layer(-6, -2.2) & low(ROOF + 9, 94, 181) & up - HOOD_RIM(-2),
+        (BACK_RIM(0) - BACK_RIM(-2)) & low(-46, ROOF - 1, SPLIT + 4) & up, HELM.layer(-STEP - 6, -STEP - 2) & low(-46, ROOF - 1, 181) & up - BACK_RIM(-2),
         (HELM(0) - Pos(-6, 0, 0) * HELM(-1)) & low(94, 300, SPLIT - 0.8),
     )  # fmt: skip
     for s in (1, -1):
@@ -444,9 +455,9 @@ def tray(parts):
     for x, y in FEET:
         floor = fuse(floor, Pos(x, y, 176.4) * Cylinder(5, 12) & HELM(0)) - at((x, y, 170), -Z) * rules.screw_hole("M3", 20, "socket", 9)
         parts.screw(f"foot_{'left' if y > 0 else 'right'}", (x, y, 170), -Z, 10, 9, head="socket")
-    floor = floor - (box(ROOF + 0.2, 300, -300, 300, SPLIT - 0.75, 300) - RIM_LINE(0))
+    floor = floor - (box(ROOF + 0.2, 300, -300, 300, SPLIT - 0.75, 300) - HOOD_RIM(0))
     for x, y in LOW_SCREWS:
-        floor = floor - box(x - 5, x + 5, *sorted((math.copysign(80.4, y), math.copysign(99, y))), SPLIT - 0.75, 210)  # the hood's own post
+        floor = floor - box(x - 5, x + 5, *sorted((math.copysign(74.4, y), math.copysign(99, y))), SPLIT - 0.75, 210)  # the hood's own post
         floor = fuse(floor, Pos(x, y, 176.1) * Cylinder(5.4, 12.2) & HELM(0)) - at((x, y, 172), -Z) * rules.screw_hole("M3", 20, "button", LOW_SEAT - 172)
     # the lower front corners of the computer and the hearing board; screws in the deck hold their upper edges
     for y0, y1, edge, x0, x1 in ((-52, -50.6, 177.5, 73.2, 77.2), (48.3, 49.8, 181.4, 75, 80)):
@@ -454,7 +465,7 @@ def tray(parts):
     # two air slots in the chin, for the depth camera's heat plate behind it
     ribs = [box(90, 130, y - 1, y + 1, 170, 183) & HELM(-1.2) for y in (-14, 0, 14)]  # behind them, so the printer never has to bridge far
     floor = floor - [box(90, 130, -w, w, z, z + 1.8) - ribs for w, z in ((26, 177.2), (22, 173.6))]
-    # an oval hole with a flared edge: the neck stays clear as long as nod and tilt together stay under 55 degrees
+    # an oval hole with a flared edge: the neck stays clear in all poses that allowed() in check_new_head.py lets through
     a, b = NECK_OPENING
     turns = np.linspace(0, 2 * math.pi, 64, endpoint=False)
     hole = [prism("top", [((a + g) * math.cos(t), (b + g) * math.sin(t)) for t in turns], z0, z1) for g, z0, z1 in ((0, 150, 178), (0.9, 150, 171.8), (1.8, 150, 171.2), (2.7, 150, 170.6), (3.6, 150, 170.05))]
@@ -580,7 +591,7 @@ def face(parts):
     """White. One plate with everything on one grid: the depth camera's slot on top, lamp, camera and small sensor in
     equal rims below, and between the eyes a quiet cover whose sides follow their rings. Prints flat on its back."""
     front = 109.1
-    plate = prism("front", OPENING, SKIN, SKIN + 1.8, 1.0) & HELM(-2.9) & box(0, 200, -200, 200, SPLIT - 0.6, 300)
+    plate = prism("front", OPENING, SKIN, SKIN + 1.8, 1.0) & HELM(-0.9) & box(0, 200, -200, 200, SPLIT - 0.6, 300)
 
     def cover(x0, x1, t=0.0):
         return prism("front", cut45(-47, 47, 183.8, 233.8, 5), x0, x1, t) - eye_holes(RIM + GAP - t, x0 - 1, x1 + 1)
