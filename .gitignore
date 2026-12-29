@@ -15,9 +15,10 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# Design previews and caches
+# Design previews, pictures and caches
 hardware/body/design/_out/
 hardware/model/_out/
+hardware/body/pictures/_out/
 
 # Training runs
 training/learn/logs/
