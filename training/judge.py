@@ -3,6 +3,7 @@
     uv run judge.py walk                     # speed, drift, servo load, battery current, shoves
     uv run judge.py walk new.onnx --grip 0.3 # another policy, on a slippery floor
     uv run judge.py walk --stall 1.91 --no-load 5.45 --rated 0.7 --heavier 30
+    uv run judge.py walk --head 150          # with 150 g more in the head
     uv run judge.py getup                    # from drops and shoves, and what the head takes
     uv run judge.py getup --hard             # each try with other weights, delays and noise
     uv run judge.py stand                    # what each leg servo holds while standing still
@@ -44,6 +45,7 @@ STALL_TORQUE, STALL_CURRENT, NO_LOAD_SPEED = 2.94, 2.7, 4.72  # N·m, A, rad/s
 SERVO_VOLTS, BATTERY_VOLTS = 12.0, 11.1
 
 SIDES = ["feet", "back", "belly", "left", "right", "between"]
+HEAD_MIDDLE = [35, 0, 212]  # mm from the base point
 SOLE = np.array([0.015, -0.0388, 0.0195])  # m, middle of the sole in the foot's own axes
 
 
@@ -56,6 +58,7 @@ class Setup:
     stall: float | None = None
     no_load: float | None = None
     heavier: float = 0.0  # percent added to our printed shells
+    head: float = 0.0  # grams added in the middle of the head
     grip: float | None = None
 
 
@@ -68,6 +71,9 @@ def robot_for(setup: Setup) -> Bob:
     for part in robot["body"]["part"].values():
         if part["file"].startswith("shell"):
             part["grams"] *= 1 + setup.heavier / 100
+    if setup.head:
+        extra = {"name": "extra", "on": "head", "grams": setup.head, "size": [10, 10, 10]}
+        robot["part"].append(extra | {"at": HEAD_MIDDLE})
     model = build_model(robot)
     if setup.grip:
         model.geom("floor").friction[0] = setup.grip
@@ -447,6 +453,7 @@ def main():
     parser.add_argument("--no-load", type=float, help="servo speed without load, rad/s")
     parser.add_argument("--rated", type=float, help="torque a servo can hold for long, N·m")
     parser.add_argument("--heavier", type=float, default=0, help="percent to add to the shells")
+    parser.add_argument("--head", type=float, default=0, help="grams to add in the head")
     parser.add_argument("--grip", type=float, help="floor grip, 0.6 if left out")
     parser.add_argument("--tries", type=int, default=120, help="how many get-ups")
     parser.add_argument("--seed", type=int, default=0)
@@ -459,7 +466,7 @@ def main():
         walk_file = args.policy or walk_file
     elif args.what == "getup":
         getup_file = args.policy or str(GETUP)
-    setup = Setup(walk_file, getup_file, args.stall, args.no_load, args.heavier, args.grip)
+    setup = Setup(walk_file, getup_file, args.stall, args.no_load, args.heavier, args.head, args.grip)
     rated = args.rated or our_robot()["servo"]["rated_torque"]
     if args.what == "walk":
         judge_walk(setup, rated, args.jobs)
