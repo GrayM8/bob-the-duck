@@ -45,9 +45,9 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
     "box": [[0, 0, 0], [1, 1, 1]], "pull": [1, 0, 0], "order": 3, "held_by": ["..."], "decided": true,
     "ports": [{"name": "power", "at": [0, 0, 0], "out": [1, 0, 0], "plug": "SH1.0 12-pin", "pins": ["GND", "5 V"]}]
   }],
-  "wires": [{"id": "...", "name": "...", "from": "left_eye.power", "to": "regulator.out", "path": [["head", 0, 0, 0]], "d": 1.5, "flat": null, "color": "#222222", "carries": "5 V", "gauge": "22 AWG", "length": 140, "price": null, "link": ""}],
+  "wires": [{"id": "...", "name": "...", "from": "left_eye.power", "to": "regulator.out", "path": [["head", 0, 0, 0]], "d": 1.5, "flat": null, "color": "#222222", "carries": "5 V", "gauge": "22 AWG", "length": 140, "price": null, "link": "", "decided": true}],
   "clashes": [{"a": "camera", "b": "head_roll_servo", "gap": -1.2, "at": [0, 0, 0], "ok": false, "note": "", "pose": {"head_roll": 30}}],  // worst first; below 0 they overlap; "pose" is left out if they clash at rest
-  "questions": [{"ask": "...", "why": "...", "part": "free_horn", "pairs": [["left_foot_shell", "left_ankle_free_horn", 0.7]]}],  // what only a real part can tell, and the pairs that depend on it, with their gap as drawn
+  "questions": [{"ask": "...", "why": "...", "part": "free_horn", "pairs": [["left_foot_shell", "left_ankle_free_horn", 0.7, "..."]]}],  // what only a real part can tell, and the pairs that depend on it, with their gap as drawn and a note
   "steps": [{"title": "...", "text": "...", "tool": "...", "adds": ["..."]}]
 }
 ```

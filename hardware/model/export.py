@@ -12,9 +12,10 @@ import time
 
 import numpy as np
 
+import check
 import joints
 import shapes
-from core import Item, Part, Robot, turned
+from core import Item, Part, Robot, Wire, turned
 from robot import robot
 
 CLASHES = shapes.OUT / "clashes.json"  # what check.py found, and for which robot
@@ -183,6 +184,27 @@ def part_entry(item: Item) -> dict:
     }  # fmt: skip
 
 
+def wire_entry(wire: Wire, items: dict[str, Item]) -> dict:
+    points = check.way_points(wire, items)
+    needed = check.length(np.array([place for _, place in points]))
+    return {
+        "id": wire.id,
+        "name": wire.name,
+        "from": wire.start,
+        "to": wire.end,
+        "path": [[on, *rounded(place, 1)] for on, place in points],
+        "d": wire.d,
+        "flat": wire.flat,
+        "color": wire.color,
+        "carries": wire.carries,
+        "gauge": wire.gauge,
+        "length": round(wire.long or needed),
+        "price": wire.part.price if wire.part else None,
+        "link": wire.part.link if wire.part else "",
+        "decided": wire.decided,
+    }
+
+
 def mark(model: Robot) -> str:
     """Changes whenever a part's shape or place does."""
     places = [(i.id, shapes.fingerprint(i.part), i.on, i.at, i.turn, i.may_touch, i.held_by, i.order) for i in model.items]
@@ -234,7 +256,7 @@ def main():
         "units": "mm",
         "bodies": joints.bodies(),
         "parts": [part_entry(item) for item in model.items],
-        "wires": [],
+        "wires": [wire_entry(wire, {item.id: item for item in model.items}) for wire in model.wires],
         "clashes": found["clashes"],
         "questions": found["questions"],
         "steps": [{"title": s.title, "text": s.text, "tool": s.tool, "adds": list(s.adds)} for s in model.steps],

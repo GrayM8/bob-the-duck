@@ -9,7 +9,8 @@ from fnmatch import fnmatchcase
 
 import numpy as np
 
-from core import Item, Question, Robot, Step, turn_for, turned
+from check import bend
+from core import Item, Question, Robot, Step, Wire, turn_for, turned
 from parts import hardware, motion, power, stand_ins
 from parts.printed import ours, stock
 from parts.stand_ins import box
@@ -228,6 +229,56 @@ def leg(side: str) -> list[Item]:
     ]  # fmt: skip
 
 
+# ---------------------------------------------------------------- wires
+# The servos in a row, each plugged into the one before. The neck's row still needs a place to start:
+# the servo board has two sockets, and both are taken by the legs.
+ROWS = {
+    "right leg": ["servo_adapter.servo 1", *(f"right_{joint}_servo" for joint in ("hip_yaw", "hip_roll", "hip_pitch", "knee", "ankle"))],
+    "left leg": ["servo_adapter.servo 2", *(f"left_{joint}_servo" for joint in ("hip_yaw", "hip_roll", "hip_pitch", "knee", "ankle"))],
+    "neck": ["neck_pitch_servo.b", "head_pitch_servo", "head_yaw_servo", "head_roll_servo"],
+}
+
+
+def leave(item: Item, name: str) -> tuple[np.ndarray, np.ndarray]:
+    """Where a cable comes out of a plug, and which way."""
+    port, way = next(port for port in item.part.ports if port.name == name), turned(item.turn)
+    return way @ port.at + item.at + 8 * (way @ port.out), way @ port.out
+
+
+def sweep(a: Item, start: str, b: Item, end: str) -> tuple:
+    """A soft curve from one port to the other: the first half moves with a, the second with b."""
+    (p, out), (q, back) = leave(a, start), leave(b, end)
+    for reach in range(14, 90, 4):  # swing out just far enough for a gentle bend
+        points = [(1 - t) ** 3 * p + 3 * (1 - t) ** 2 * t * (p + reach * out) + 3 * (1 - t) * t**2 * (q + reach * back) + t**3 * q for t in np.linspace(0, 1, 10)]
+        if bend(np.array([p - 8 * out, *points, q - 8 * back]))[0] > 9:
+            break
+    return tuple(((a if i < 5 else b).on, tidy(point)) for i, point in enumerate(points))
+
+
+def wires(items: list[Item]) -> list[Wire]:
+    """The servo cables. Their way is only a first idea: a curve from socket to socket."""
+    known, found = {item.id: item for item in items}, []
+    for names in ROWS.values():
+        first, _, start = names[0].partition(".")
+
+        def shortest(one, start, rest):
+            """Which of its two sockets each cable goes into. They do the same, so take the nearer way."""
+            if not rest:
+                return 0, []
+            ways = []
+            for into, onward in (("a", "b"), ("b", "a")):
+                far, others = shortest(rest[0], onward, rest[1:])
+                ways.append((far + np.linalg.norm(leave(known[one], start)[0] - leave(known[rest[0]], into)[0]), [(one, start, rest[0], into), *others]))
+            return min(ways, key=lambda way: way[0])
+
+        for one, start, two, end in shortest(first, start, names[1:])[1]:
+            found.append(
+                Wire(f"{two}_cable", f"Cable to the {known[two].part.name.lower()}", f"{one}.{start}", f"{two}.{end}", sweep(known[one], start, known[two], end),
+                     flat=(4.6, 1.5), color="#c5202a", carries="11.1 V, ground and servo data", gauge="22 AWG", part=motion.SERVO_CABLE, long=150, decided=False)
+            )  # fmt: skip
+    return found
+
+
 # ---------------------------------------------------------------- building it
 # `adds` can use "*". A part goes in with the first step that names it. The order follows FRAME.md.
 # This is a first plan: nobody has built this robot yet.
@@ -239,25 +290,25 @@ STEPS = [
     Step("Neck servo", "It goes into the front deck from above. Its screws go in through the two empty bays beside it, so do this before the hip servos.", ("neck_pitch_servo", "neck_pitch_servo_screw_*"), "Small Phillips screwdriver", "body"),
     Step("Hip turn servos", "Put on their horns first, then slide them in from the front. Plug in their cables now, while you can still reach the sockets.", ("*_hip_yaw_servo", "*_hip_yaw_horn", "*_hip_yaw_free_horn", "*_hip_yaw_*center_screw", "*_hip_yaw_servo_screw_*"), "Small Phillips screwdriver", "body"),
     Step("Upper hip blocks", "Screw them to the horns of the hip turn servos, from below.", ("*_hip_upper", "*_hip_yaw_horn_screw_*"), "2.5 mm hex key", "body"),
-    Step("Hip side servos", "Set the lower hip blocks into the bearings, then slide in the servos and screw them to both blocks.", ("*_hip_lower", "*_hip_roll_servo", "*_hip_roll_servo_screw_*", "*_hip_roll_horn", "*_hip_roll_free_horn", "*_hip_roll_*center_screw"), "Small Phillips screwdriver", "body"),
+    Step("Hip side servos", "Set the lower hip blocks into the bearings, then slide in the servos and screw them to both blocks.", ("*_hip_lower", "*_hip_roll_servo", "*_hip_roll_servo_cable", "*_hip_roll_servo_screw_*", "*_hip_roll_horn", "*_hip_roll_free_horn", "*_hip_roll_*center_screw"), "Small Phillips screwdriver", "body"),
     *(
         step
         for side in ("left", "right")
         for step in (
-            Step(f"{side.capitalize()} hip bracket", "Put the hip swing servo into its bracket, plug in its cable and put on both horns.", (f"{side}_hip_bracket", f"{side}_hip_pitch_servo*", f"{side}_hip_pitch_horn", f"{side}_hip_pitch_free_horn", f"{side}_hip_pitch_*center_screw"), "Small Phillips screwdriver", f"{side} leg"),
+            Step(f"{side.capitalize()} hip bracket", "Put the hip swing servo into its bracket, plug in its cable and put on both horns.", (f"{side}_hip_bracket", f"{side}_hip_pitch_servo", f"{side}_hip_pitch_servo_screw_*", f"{side}_hip_pitch_horn", f"{side}_hip_pitch_free_horn", f"{side}_hip_pitch_*center_screw"), "Small Phillips screwdriver", f"{side} leg"),
             Step(f"{side.capitalize()} upper leg", "Screw the two thigh plates to the horns and to the spacer between them. Swing the leg to reach each screw.", (f"{side}_thigh_*plate", f"{side}_thigh_spacer", f"{side}_thigh_spacer_screw_*", f"{side}_hip_pitch_*horn_screw_*"), "2.5 mm hex key", f"{side} leg"),
             Step(f"{side.capitalize()} knee servo", "Slide it between the thigh plates, plug it in and put on both horns.", (f"{side}_knee_servo*", f"{side}_knee_horn", f"{side}_knee_free_horn", f"{side}_knee_*center_screw"), "Small Phillips screwdriver", f"{side} leg"),
             Step(f"{side.capitalize()} lower leg", "Screw the two shin plates to the knee's horns and to the spacer, then the ankle servo between them.", (f"{side}_shin_plate", f"{side}_shin_inner_plate", f"{side}_shin_spacer", f"{side}_shin_spacer_screw_*", f"{side}_knee_*horn_screw_*", f"{side}_ankle_*"), "2.5 mm hex key", f"{side} leg"),
             Step(f"{side.capitalize()} foot", "Join the sole, the foot plate and the toe cap to the foot cover, then the foot to the ankle's horns. The foot cover has no screw holes for the horns yet: they still have to be designed.", (f"{side}_sole", f"{side}_foot_plate", f"{side}_toe_cap", f"{side}_foot_shell"), "", f"{side} leg"),
         )
     ),
-    Step("Head tilt servo", "Put both horns on the tilt servo and screw them to the turn and tilt link, then the servo holder to the servo. The bearing with its holder goes on the other end of the link.", ("head_neck_link", "head_roll_*", "head_servo_mount", "head_bearing", "head_bearing_mount"), "2.5 mm hex key", "head"),
-    Step("Head turn servo", "Screw it into the other half of the same link, plug in its cable and put on both horns.", ("head_yaw_servo", "head_yaw_servo_screw_*", "head_yaw_horn", "head_yaw_free_horn", "head_yaw_*center_screw"), "Small Phillips screwdriver", "head"),
+    Step("Head tilt servo", "Put both horns on the tilt servo and screw them to the turn and tilt link, then the servo holder to the servo. The bearing with its holder goes on the other end of the link.", ("head_neck_link", "head_roll_servo", "head_roll_servo_screw_*", "head_roll_*horn*", "head_servo_mount", "head_bearing", "head_bearing_mount"), "2.5 mm hex key", "head"),
+    Step("Head turn servo", "Screw it into the other half of the same link, plug in its cable and put on both horns.", ("head_yaw_servo", "head_yaw_servo_screw_*", "head_yaw_horn", "head_yaw_free_horn", "head_yaw_*center_screw", "head_roll_servo_cable"), "Small Phillips screwdriver", "head"),
     Step("Nod and turn link", "Screw it to the two horns of the head turn servo.", ("neck_head_link", "head_yaw_*horn_screw_*"), "2.5 mm hex key", "head"),
-    Step("Head nod servo and neck plates", "Put both horns on the nod servo, screw them into the link, then screw the two neck plates to the servo.", ("head_pitch_*", "neck_left_plate", "neck_right_plate"), "2.5 mm hex key", "head"),
-    Step("Neck onto the body", "Put the horns on the neck servo and screw the neck plates to them.", ("neck_pitch_*horn*",), "2.5 mm hex key"),
-    Step("Legs onto the hips", "Screw the hip brackets to the horns of the hip side servos, front and back. The hip collars cover them.", ("*_hip_roll_*horn_screw_*", "*_hip_collar"), "2.5 mm hex key"),
-    Step("Servo board and motion sensor", "The servo board goes on top of the rear deck and the motion sensor under it. The sensor must not wobble, or the robot has a wrong idea of which way is up.", ("servo_adapter", "motion_sensor"), "Small Phillips screwdriver"),
+    Step("Head nod servo and neck plates", "Put both horns on the nod servo, screw them into the link, then screw the two neck plates to the servo.", ("head_pitch_servo", "head_pitch_servo_screw_*", "head_pitch_*horn*", "head_yaw_servo_cable", "neck_left_plate", "neck_right_plate"), "2.5 mm hex key", "head"),
+    Step("Neck onto the body", "Put the horns on the neck servo and screw the neck plates to them.", ("neck_pitch_*horn*", "head_pitch_servo_cable"), "2.5 mm hex key"),
+    Step("Legs onto the hips", "Screw the hip brackets to the horns of the hip side servos, front and back. The hip collars cover them.", ("*_hip_roll_*horn_screw_*", "*_hip_collar", "*_hip_pitch_servo_cable"), "2.5 mm hex key"),
+    Step("Servo board and motion sensor", "The servo board goes on top of the rear deck and the motion sensor under it. The sensor must not wobble, or the robot has a wrong idea of which way is up.", ("servo_adapter", "motion_sensor", "*_hip_yaw_servo_cable"), "Small Phillips screwdriver"),
     Step("Charging jack and power switch", "Solder the jack's wires first. Push it through the cradle's back plate from the inside and tighten its nut outside. Slide the switch board into its groove.", ("battery_cradle", "charging_jack", "jack_washer", "jack_nut", "power_switch"), "Soldering iron, small wrench", "cradle"),
     Step("Battery cradle", "Hang it under the rear deck with four long screws from above.", ("cradle_screw_*", "body_wiring"), "2.5 mm hex key"),
     Step("Neck cover", "It goes over the neck from above, before the head is closed.", ("neck_yoke",)),
@@ -286,6 +337,11 @@ def steps(ids: list[str]) -> list[Step]:
 # What only a real part can tell. Where such a part overlaps something by no more than `slack`, the
 # checker asks the question instead of calling it a clash.
 QUESTIONS = {
+    "wires": Question(
+        "Which way do the servo cables run, and how long must they be?",
+        "The cables are drawn as plain curves from socket to socket, not along a real route, and some go straight through plastic. "
+        "The ones in the servos' boxes are 15 cm. The ones listed here come out too short or too sharply bent that way.",
+    ),
     "free_horn": Question(
         "How far out do the servo's two horns sit?",
         "The free horn can slide 0.9 mm along its shaft, and nobody has measured where it ends up once the parts are screwed on. "
@@ -335,4 +391,5 @@ def meet(items: list[Item]) -> list[Item]:
 
 def robot() -> Robot:
     items = with_screws([*body(), *neck(), *head(), *leg("left"), *leg("right"), *servos()])
-    return Robot(items=meet(items), wires=[], steps=steps([item.id for item in items]), questions=QUESTIONS)
+    cables = wires(items)
+    return Robot(meet(items), cables, steps([thing.id for thing in (*items, *cables)]), QUESTIONS)

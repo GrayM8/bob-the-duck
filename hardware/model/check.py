@@ -45,6 +45,8 @@ class Clash:
     pose: dict = field(default_factory=dict)  # joint angles where it is worst, if not at rest
     ok: bool = False
     size: float = 0  # cubic mm of overlap
+    rough: bool = False  # it takes several joints turned far at once
+    wire: str = ""  # the wire it is about, if it isn't about two parts
     about: str = ""  # the open question that decides it, if one does: a key of robot.questions
 
 
@@ -255,6 +257,7 @@ def moving(solids: list[Solid]) -> list[Clash]:
             entries.append(Clash(a.id, b.id, distance, tuple(turn @ middle + shift), note, pose, fine and distance > -PRESS, size))
         if len(joined) > 2 and entries:  # these only meet in odd poses, so the worst one says enough
             worst = min(entries, key=lambda clash: clash.gap)
+            worst.rough = True
             worst.note = f"The {one.replace('_', ' ')} and {two.replace('_', ' ')} can reach each other. " + worst.note
             entries = [worst]
         found += entries
@@ -418,6 +421,7 @@ def wires(robot: Robot) -> list[Clash]:
         on = list(dict.fromkeys(body for body, _ in way_points(wire, items)))
         used = {joint["name"]: joint for a, b in combinations(on, 2) for joint in chain(a, b)}
         thick = wire.flat[1] if wire.flat else wire.d
+        more = {"wire": wire.id, "about": "" if wire.decided else "wires"}
         sharpest, longest = (np.inf, None, {}), (0.0, None, {})
         for pose in [{}, *(poses(list(used.values())) if used else [])]:
             points = path(wire, items, joints.pose(pose))
@@ -427,9 +431,9 @@ def wires(robot: Robot) -> list[Clash]:
             if length(points) > longest[0]:
                 longest = length(points), points[len(points) // 2], pose
         if sharpest[0] < BEND * thick:
-            found.append(Clash(*ends, sharpest[0] - BEND * thick, tuple(sharpest[1]), f"{wire.name} bends to a {sharpest[0]:.0f} mm radius; it needs {BEND * thick:.0f}.", sharpest[2]))
+            found.append(Clash(*ends, sharpest[0] - BEND * thick, tuple(sharpest[1]), f"{wire.name} bends to a {sharpest[0]:.0f} mm radius; it needs {BEND * thick:.0f}.", sharpest[2], **more))
         if wire.long and longest[0] > wire.long:
-            found.append(Clash(*ends, wire.long - longest[0], tuple(longest[1]), f"{wire.name} is {longest[0] - wire.long:.0f} mm too short.", longest[2]))
+            found.append(Clash(*ends, wire.long - longest[0], tuple(longest[1]), f"{wire.name} is {longest[0] - wire.long:.0f} mm too short.", longest[2], **more))
     return found
 
 
@@ -455,8 +459,7 @@ def check(robot: Robot, say=lambda text: None) -> list[Clash]:
         for part, question in robot.questions.items():
             if part in (kinds[clash.a], kinds[clash.b]) and clash.gap > -question.slack:
                 clash.about = part
-    # Worst first, and after those the ones that take several joints turned far at once.
-    return sorted(found, key=lambda clash: (clash.ok, len(clash.pose) > 2, clash.gap))
+    return sorted(found, key=lambda clash: (clash.ok, clash.rough, clash.gap))  # worst first
 
 
 def entry(clash: Clash) -> dict:
@@ -470,7 +473,7 @@ def entry(clash: Clash) -> dict:
 def questions(robot: Robot, found: list[Clash]) -> list[dict]:
     """The open questions, each with the pairs of parts that hang on the answer."""
     return [
-        {"ask": q.ask, "why": q.why, "part": part, "pairs": [[c.a, c.b, round(c.gap, 2) + 0.0] for c in found if c.about == part and not c.ok]}
+        {"ask": q.ask, "why": q.why, "part": part, "pairs": [[c.a, c.b, round(c.gap, 2) + 0.0, c.note] for c in found if c.about == part and not c.ok]}
         for part, q in robot.questions.items()
     ]
 
@@ -481,12 +484,14 @@ def report(found: list[Clash], names: dict[str, str], asked: list[dict] = ()) ->
         if clash.ok or clash.about:
             continue
         what = f"overlap by {-clash.gap:.1f} mm" if clash.gap < -TOUCH else "touch" if clash.gap <= 0 else f"are {clash.gap:.1f} mm apart"
-        lines.append(f"{names[clash.a]} and {names[clash.b]} {what}. {clash.note}  [{clash.a}, {clash.b}]")
+        said = clash.note if clash.wire else f"{names[clash.a]} and {names[clash.b]} {what}. {clash.note}"
+        lines.append(f"{said}  [{clash.a}, {clash.b}]")
     text = "\n".join(lines) or "Everything fits."
     for question in asked:
         text += f"\n\nOPEN QUESTION: {question['ask']}\n{question['why']}"
-        for a, b, distance in question["pairs"]:
-            text += f"\n   {names[a]} and {names[b]}: {distance:.1f} mm as drawn  [{a}, {b}]"
+        for a, b, distance, note in question["pairs"]:
+            said = note if question["part"] == "wires" else f"{names[a]} and {names[b]}: {distance:.1f} mm as drawn"
+            text += f"\n   {said}  [{a}, {b}]"
     return text
 
 
