@@ -1,0 +1,306 @@
+@font-face {
+  font-family: B612;
+  src: url("@fontsource/b612/files/b612-latin-400-normal.woff2");
+}
+@font-face {
+  font-family: B612;
+  font-weight: 700;
+  src: url("@fontsource/b612/files/b612-latin-700-normal.woff2");
+}
+
+/* The robot's own two colors: its shell and its joints. Red is only for stop. */
+:root {
+  color-scheme: light dark;
+  --shell: #e6e5e0;
+  --joint: #17181a;
+  --back: light-dark(var(--shell), var(--joint));
+  --ink: light-dark(var(--joint), var(--shell));
+  --quiet: light-dark(#4f5054, #aeaea8);
+  --line: light-dark(#c6c4bb, #3b3c40);
+  --dish: light-dark(var(--joint), #26272a);
+  --stop: #c4211a;
+  --lit: #46d18a;
+  --edge: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--back);
+  color: var(--ink);
+  font: 15px/1.35 B612, system-ui, sans-serif;
+  -webkit-text-size-adjust: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.unseen {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+button {
+  border: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Upright: picture, facts, stop, and the walk stick under the thumb */
+
+main {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template: "view" auto "facts" auto "stop" auto "walk" minmax(0, 1fr) / 100%;
+  gap: 12px;
+  padding: env(safe-area-inset-top) 0 max(12px, env(safe-area-inset-bottom));
+}
+
+.facts { grid-area: facts; padding: 0 var(--edge); }
+.view { grid-area: view; }
+.walk { grid-area: walk; }
+.look { grid-area: view; }
+#stop { grid-area: stop; margin: 0 var(--edge); }
+
+/* --- The picture */
+
+.view {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  max-height: 52dvh;
+  width: 100%;
+  background: var(--joint);
+  color: var(--shell);
+}
+
+video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.frozen video { filter: grayscale(1) brightness(0.55); }
+
+.view p {
+  position: absolute;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--joint);
+}
+#lamp { top: 10px; left: 10px; }
+#lamp::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 50%;
+  border: 1.5px solid currentcolor;
+}
+#lamp.on::before {
+  border-color: var(--lit);
+  background: var(--lit);
+  box-shadow: 0 0 7px var(--lit);
+}
+#simulated { top: 10px; right: 10px; }
+#notice {
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 108px);
+  padding: 9px 13px;
+  font-size: clamp(17px, 1.6vw, 26px);
+  font-weight: 700;
+}
+#notice:empty { display: none; }
+
+/* From above: which way the body points, and which way the head looks */
+#facing {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2; /* above the look pad, which covers the picture when upright */
+  width: 78px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--joint);
+  font-size: 12px;
+  line-height: 1.1;
+}
+#facing:not(.turned) { cursor: default; }
+#facing:not(.turned) span { display: none; }
+#facing span { display: block; padding: 2px 0 5px; }
+#facing svg { display: block; width: 58px; margin: auto; overflow: visible; }
+#facing .head { transform: rotate(var(--turn, 0deg)); }
+.sight { fill: var(--shell); opacity: 0.28; }
+.body { fill: #6d6e71; }
+.shell { fill: var(--shell); }
+.antenna { stroke: var(--shell); stroke-width: 2.5; stroke-linecap: round; }
+
+/* Where in the picture it walks to when the head is turned */
+#ahead {
+  position: absolute;
+  bottom: 0;
+  width: 26px;
+  height: 15px;
+  margin-left: -13px;
+  background: var(--shell);
+  filter: drop-shadow(0 0 1.5px var(--joint));
+  clip-path: polygon(50% 0, 100% 100%, 50% 70%, 0 100%);
+}
+#ahead.left { bottom: 45%; rotate: -90deg; }
+#ahead.right { bottom: 45%; rotate: 90deg; }
+
+/* --- Facts */
+
+.doing {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  font-size: 18px;
+}
+.doing strong { font-size: 26px; line-height: 1.2; }
+
+dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 20px; margin-top: 4px; }
+dl div { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+dt { color: var(--quiet); }
+dd { font-weight: 700; }
+.lost dl { opacity: 0.6; }
+.watch-out {
+  margin: 0 -5px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--back);
+}
+
+/* --- Stop */
+
+#stop {
+  min-height: 66px;
+  border-radius: 12px;
+  background: var(--stop);
+  color: #fff;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.25);
+}
+/* It stays pressed in until somebody carries on */
+#stop:active, .stopped #stop { background: #a01912; box-shadow: inset 0 5px 0 rgb(0 0 0 / 0.35); }
+#stop small { font-size: 13px; font-weight: 400; letter-spacing: 0; }
+
+/* --- Sticks. The walk stick is a button first, for whoever isn't driving yet. */
+
+.walk, .look { display: grid; place-content: center; justify-items: center; }
+.walk {
+  container-type: size;
+  --size: min(100cqh, 100cqw - 32px, 250px);
+}
+.walk > .pad, #main { grid-area: 1 / 1; }
+.walk > .keys, .look > .keys { margin-top: 12px; }
+
+.pad {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--dish);
+  touch-action: none;
+  cursor: grab;
+}
+.pad.held { cursor: grabbing; }
+.pad svg { position: absolute; inset: 0; fill: none; stroke: var(--shell); stroke-width: 2.4; }
+.knob {
+  position: absolute;
+  inset: 29%;
+  border-radius: 50%;
+  background: var(--shell);
+  box-shadow: inset 0 0 0 3px var(--dish), inset 0 0 0 5px rgb(23 24 26 / 0.35);
+  translate: calc(var(--x, 0) * 72%) calc(var(--y, 0) * 72%);
+}
+body:not(.driving) .pad { opacity: 0.35; pointer-events: none; }
+body:not(.driving) .walk .pad { visibility: hidden; }
+
+#main {
+  z-index: 1;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--dish);
+  color: var(--shell);
+  font-size: calc(var(--size) * 0.13);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 5px var(--dish), inset 0 0 0 8px var(--shell);
+}
+#main:active { background: var(--shell); color: var(--joint); }
+
+/* Only worth the room where there is a mouse, and so a keyboard */
+.keys { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .keys { display: block; text-align: center; color: var(--quiet); line-height: 1.6; }
+  #stop .keys { color: inherit; }
+}
+
+/* Upright, the whole picture is the look pad, and a ring shows where the thumb went down */
+@media (max-aspect-ratio: 1/1) {
+  .look { place-content: stretch; }
+  #look { width: 100%; height: 100%; background: none; border-radius: 0; opacity: 1; --size: 210px; }
+  #look svg { display: none; }
+  #look .knob { inset: auto; left: var(--from-x); top: var(--from-y); width: 66px; height: 66px; margin: -33px; }
+  #look::before {
+    content: "";
+    position: absolute;
+    left: var(--from-x);
+    top: var(--from-y);
+    width: 160px;
+    height: 160px;
+    margin: -80px;
+    border-radius: 50%;
+    background: rgb(23 24 26 / 0.45);
+  }
+  #look:not(.held)::before { display: none; }
+  #look:not(.held) .knob { visibility: hidden; }
+}
+
+/* On its side, and on a computer: the picture in the middle, a stick on either side */
+@media (min-aspect-ratio: 1/1) {
+  body { font-size: clamp(14px, 1.15vw, 19px); }
+  main {
+    --side: clamp(158px, 15.5vw, 300px);
+    grid-template:
+      "facts view stop" auto
+      "walk view look" minmax(0, 1fr)
+      / minmax(var(--side), 1fr) minmax(0, calc(100dvh * 4 / 3)) minmax(var(--side), 1fr);
+    gap: 10px 14px;
+    padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+  }
+  .facts { padding: 12px 0 0; }
+  .view { align-self: center; max-height: 100dvh; }
+  .look { grid-area: look; container-type: size; }
+  .walk, .look { --size: min(100cqw, 100cqh, 250px); padding-bottom: 12px; }
+  #stop { margin: 12px 0 0; min-height: 84px; }
+  .doing { display: block; font-size: 1.2em; }
+  .doing strong { display: block; font-size: 1.5em; }
+  dl { grid-template-columns: 1fr; gap: 3px; }
+}

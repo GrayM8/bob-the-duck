@@ -266,8 +266,10 @@ def robot_spec(robot: dict | None = None) -> mujoco.MjSpec:
     return spec
 
 
-def build_model(robot: dict | None = None) -> mujoco.MjModel:
-    """The stock robot, or ours with build_model(our_robot()), on an endless floor."""
+def build_model(robot: dict | None = None, furnish=None) -> mujoco.MjModel:
+    """The stock robot, or ours with build_model(our_robot()), on an endless floor.
+
+    furnish(spec) can put more things in the world before it is built."""
     spec = robot_spec(robot)
 
     # Every part can touch the floor, so falls look right. The stock robot's parts don't
@@ -330,7 +332,16 @@ def build_model(robot: dict | None = None) -> mujoco.MjModel:
     spec.visual.map.shadowclip = 8.0
     spec.stat.extent = 1.0
 
+    if furnish:
+        furnish(spec)
     return spec.compile()
+
+
+def load_policy(path: Path) -> ort.InferenceSession:
+    """On one thread. With more, they keep whole processor cores busy waiting for each other."""
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 1
+    return ort.InferenceSession(str(path), options)
 
 
 class Duck:
@@ -342,7 +353,7 @@ class Duck:
     def __init__(self, model: mujoco.MjModel | None = None, policy: Path = POLICY):
         self.model = model or build_model()
         self.data = mujoco.MjData(self.model)
-        self.policy = ort.InferenceSession(str(policy))
+        self.policy = load_policy(policy)
 
         self.qpos = np.array([self.model.joint(j).qposadr[0] for j in JOINTS])
         self.qvel = np.array([self.model.joint(j).dofadr[0] for j in JOINTS])
@@ -460,7 +471,7 @@ class Wigeon(Duck):
         self.legs = np.array([JOINTS.index(joint) for joint in LEGS])
         self.head = np.array([JOINTS.index(joint) for joint in HEAD])
         self.low, self.high = np.array([LIMITS[joint] for joint in JOINTS]).T
-        self.getup = ort.InferenceSession(str(getup)) if getup else None
+        self.getup = load_policy(getup) if getup else None
         super().__init__(model or build_model(our_robot()), policy)
 
     def reset(self):
@@ -472,6 +483,7 @@ class Wigeon(Duck):
         mujoco.mj_forward(self.model, self.data)
 
         self.command = np.zeros(3)  # forward, sideways, turn
+        self.hold = False  # True keeps it from getting up, even halfway
         self.stand = stand
         self.start("walking")
 
@@ -534,6 +546,10 @@ class Wigeon(Duck):
         if self.doing == "walking" and self.fallen:
             self.start("lying")
             self.targets = np.clip(angles, self.low, self.high)
+        elif self.hold and self.doing != "walking":
+            if self.doing == "getting up":
+                self.start("lying")
+                self.targets = np.clip(angles, self.low, self.high)
         elif self.doing == "lying":
             self.steady = self.steady + TICK if turning < self.CALM else 0.0
             if min(self.steady, self.time - 0.3) > 0.2 or self.time > 1.5:

@@ -1,0 +1,20 @@
+{
+  "name": "open-wigeon-page",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "npm run types && tsc && esbuild src/app.ts src/style.css src/index.html src/icon.svg --bundle --format=esm --target=es2022 --minify --loader:.html=copy --loader:.svg=copy --loader:.woff2=file --asset-names=[name] --outdir=dist",
+    "types": "json2ts --unreachableDefinitions -i ../../shared/messages.json -o src/messages.ts",
+    "test": "npm run types && tsc && node --test"
+  },
+  "devDependencies": {
+    "@fontsource/b612": "5.3.1",
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "json-schema-to-typescript": "17.0.1",
+    "typescript": "7.1.2"
+  }
+}

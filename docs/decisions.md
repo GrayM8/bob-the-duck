@@ -19,6 +19,9 @@ Newest first. Parts and layouts are not final.
 - **A second policy for getting up after a fall**, separate from the walk. In simulation it got up from all 500 test falls on this body and walked on, 200 of them with random weights, weaker servos, delays, noisy sensors and slippery floors. It takes about 2 s, 5 s at worst. It props itself on its forehead and swings up, so the head takes about 80 N each time and up to about 180 N, mostly on the front of the hood, and has to be built for that. Now and then an eye ring touches the floor too.
 - **Round screens for eyes** instead of LEDs behind plastic discs: two Waveshare RP2350-Touch-LCD-1.28, 38.5 mm across. Each has its own small processor and draws its own eye, so the robot's computer only sends short messages, over one serial wire that both eyes share. Their USB-C ports are only for loading software and sit under the black corner pads of the head, which come off as caps. A diode in each eye's 5 V wire keeps a plugged-in cable from powering the rest of the robot.
 - **Joints turn less far than on the stock robot**, because our shells are in the way: the knee stops at 42 degrees backward, the ankle at 54 to 60 degrees either way and the neck at 33 degrees forward. The simulation now uses these limits, and the robot's own parts can bump into each other.
+- **Driving from a web page the robot serves itself**, see [`robot/`](../robot/). Python on the robot, TypeScript for the page, a WebSocket for commands and state, WebRTC for video, Tailscale from outside the home, no ROS 2. The page doesn't need the server, so it lives in `robot/`.
+- **All safety is on the robot, not in the page.** It stops walking after 0.3 s without commands. That answers what it does when the link drops.
+- **Video is H.264, encoded once for everybody watching,** because the Radxa has hardware for it. In software it would be too slow.
 
 ## 2026-12-28
 - **Our own body:** closed armor in off-white and black. See [`hardware/body/`](../hardware/body/).
@@ -39,4 +42,4 @@ Newest first. Parts and layouts are not final.
 - How does the robot stay awake while charging, and later use a walk-on charging mat? The charger only knows the pack is full when nothing else draws power, so the robot's computer would have to watch the battery and switch the charger off.
 - Should the neck keep the head level while walking? A simple version cut the sway from 20 to about 5 degrees in simulation.
 - Is the depth sensor enough for navigation? Microduck's notes say theirs mostly sees under 1 m.
-- What do the robot and server say to each other, and what does the robot do when the link drops?
+- What do the robot and server say to each other? The page that drives it has its [messages](../shared/messages.json), the server doesn't yet.

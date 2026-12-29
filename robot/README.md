@@ -1,0 +1,74 @@
+# What runs on the robot
+
+So far: driving it from a web page, with live video. There is no real robot yet, so this drives the [simulated one](../training/) around a small living room. The real one will only need its own version of the lowest layer, `robot.py`.
+
+Needs [uv](https://docs.astral.sh/uv/), and [Node.js](https://nodejs.org) 24 or newer to build the page. From this folder:
+
+```
+uv run main.py
+```
+
+Open the address it prints and press **Drive**. The red book on the floor behind the robot is there to trip over, if you want to see it fall and get up.
+
+| | Keys | Xbox controller, plugged into the phone or laptop | Phone |
+|---|---|---|---|
+| Walk and turn | W A S D or arrows | Left stick | The round pad |
+| Step sideways | Q and E | LB and RB | |
+| Look around | I J K L | Right stick | Touch the picture and push, or the right pad when the phone is on its side |
+| Look ahead again | O | Press the right stick | The little robot in the corner of the picture |
+| **Stop** | Space bar | B | STOP |
+| Drive, or carry on after a stop | Enter | A | The round button |
+
+## From a phone or another computer
+
+Out of the box only the computer it runs on can open the page. There are two ways to let others in, and neither is ever on by itself:
+
+- **[Tailscale](https://tailscale.com), the better way,** also from outside the home:
+
+  ```
+  uv run main.py --tailscale
+  tailscale serve --bg 8460
+  ```
+
+  The first command only asks Tailscale for this computer's name and address, and sends the video there too. The second is yours to run: it puts the page on your tailnet with HTTPS, which phones need to keep the screen on and to use a game controller. `tailscale serve --https=443 off` undoes it. Don't use `tailscale funnel`, which would put the robot on the internet.
+- **Your home network:** `uv run main.py --listen 192.168.1.20`, with this computer's own address. Nothing is encrypted this way.
+
+Windows may ask whether Python may use the network. It has to for either of these.
+
+**There are no accounts. Whoever can open the page can watch and drive.** With Tailscale that is everybody your tailnet's rules let through to this computer, and on a home network everybody on it. What is kept out:
+
+- Other networks: it refuses to listen on all of them at once or on a public address, and the video goes only where the page does.
+- Other websites open in the same browser: the robot checks which site a connection comes from and which name it was reached under, and no other site can put the page in a frame.
+- The page itself loads nothing from anywhere else, and the robot looks nothing up either.
+
+## Who decides
+
+The page only says where the controls are. Everything that keeps the robot safe is in `control.py`, on the robot:
+
+- When commands stop coming for 0.3 s, it stops walking and stands. After a whole second, the controls also have to be let go once before it walks on. That covers a closed tab, a locked phone, a lost connection and a crashed page.
+- Commands that come out of order, or that answer news older than 0.5 s, don't count.
+- **Stop** beats everything, and anybody watching may press it. It lasts until the driver presses Carry on. While the robot is down, it also keeps it from getting up.
+- One page drives and the others watch. Taking over takes one press, and stops the robot first.
+- After a fall it gets up by itself and ignores the driver until it stands and the controls have been let go.
+- Speeds, and how fast they change, stay within what the walk was trained for.
+- When several things want to drive, the order is controller, app, voice, wandering. Only the app exists so far.
+
+The camera is on only while somebody watches, and the page says so.
+
+## What is where
+
+- `robot.py`: what the rest may ask of a robot. `simulated.py` answers it with the simulator, in the room from `room.py`.
+- `control.py`: the rules above. It runs in the robot's own thread, together with the walking.
+- `server.py`: the web server and one WebSocket per page. Messages are defined in [`shared/`](../shared/).
+- `video.py`: the camera, encoded once as H.264 and sent to everybody watching with WebRTC. Sound can go over the same connection later.
+- `page/`: the page, in TypeScript. `main.py` builds it when it changed.
+
+## Tests
+
+```
+uv run playwright install chromium   # once
+uv run pytest
+cd page && npm test
+```
+
+`test_control.py` has the safety rules, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.

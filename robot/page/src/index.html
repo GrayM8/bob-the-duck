@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#e6e5e0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#17181a" media="(prefers-color-scheme: dark)" />
+    <title>Drive Wigeon</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1 class="unseen">Drive Wigeon</h1>
+
+      <section class="facts" aria-label="How the robot is doing">
+        <p class="doing"><strong id="doing">Looking …</strong> <span id="speed"></span></p>
+        <dl>
+          <div><dt id="battery-name">Battery</dt><dd id="battery">–</dd></div>
+          <div><dt>Tilt</dt><dd id="tilt">–</dd></div>
+          <div><dt id="heat-name">Hottest servo</dt><dd id="heat">–</dd></div>
+          <div><dt>Signal</dt><dd id="signal">–</dd></div>
+        </dl>
+      </section>
+
+      <button id="stop" type="button" aria-keyshortcuts="Space">
+        STOP <small class="keys">Space bar</small>
+      </button>
+
+      <section class="walk" aria-label="Walk">
+        <button id="main" type="button" hidden></button>
+        <div id="walk" class="pad" tabindex="0" role="application"
+          aria-label="Walk. Use W A S D or the arrow keys, and Q and E to step sideways.">
+          <svg viewBox="-50 -50 100 100" aria-hidden="true">
+            <path d="M-6-37 0-43 6-37M-6 37 0 43 6 37M-37-6-43 0-37 6M37-6 43 0 37 6" />
+          </svg>
+          <i class="knob"></i>
+        </div>
+        <p class="keys">W A S D or arrows<br />Q and E: sideways</p>
+      </section>
+
+      <section class="view" aria-label="Camera">
+        <video id="video" muted autoplay playsinline disablepictureinpicture
+          aria-label="Live picture from the robot's head"></video>
+        <p id="lamp"></p>
+        <p id="simulated" hidden>Simulated robot</p>
+        <span id="ahead" aria-hidden="true" hidden></span>
+        <button id="facing" type="button" aria-keyshortcuts="O">
+          <svg viewBox="-50 -50 100 100" aria-hidden="true">
+            <g class="head">
+              <path class="sight" d="M0-8-27-53A62 62 0 0 1 27-53Z" />
+              <path class="antenna" d="M-9 10-14 23M9 10 14 23" />
+            </g>
+            <rect class="body" x="-13" y="-10" width="26" height="42" rx="7" />
+            <rect class="body" x="-24" y="-4" width="8" height="22" rx="3" />
+            <rect class="body" x="16" y="-4" width="8" height="22" rx="3" />
+            <rect class="head shell" x="-19" y="-14" width="38" height="22" rx="6" />
+          </svg>
+          <span>Look ahead</span>
+        </button>
+        <p id="notice" role="status"></p>
+      </section>
+
+      <section class="look" aria-label="Look around">
+        <div id="look" class="pad" tabindex="0" role="application"
+          aria-label="Look around. Use I J K L, and O to look ahead.">
+          <svg viewBox="-50 -50 100 100" aria-hidden="true">
+            <path d="M-6-37 0-43 6-37M-6 37 0 43 6 37M-37-6-43 0-37 6M37-6 43 0 37 6" />
+          </svg>
+          <i class="knob"></i>
+        </div>
+        <p class="keys">I J K L<br />O: look ahead</p>
+      </section>
+    </main>
+  </body>
+</html>

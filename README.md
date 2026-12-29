@@ -2,13 +2,13 @@
 
 A small walking robot, based on the look of [Open Duck Mini v2](https://github.com/apirrone/Open_Duck_Mini), with its own software for talking, music, navigation and spatial awareness.
 
-**Status:** planning. No parts or layouts are final and nothing has been built yet.
+**Status:** planning. No parts or layouts are final and nothing has been built yet. The simulated robot can already be [driven from a phone or laptop](robot/README.md).
 
 ## Layout
 
 | Folder | What goes in it |
 |---|---|
-| `robot/` | Runs on the robot: motors, balance, sensors, camera, audio in and out, safety |
+| `robot/` | Runs on the robot: motors, balance, sensors, camera, audio in and out, safety, and the page to drive it |
 | `server/` | Runs off the robot: agent, speech, music, navigation planning, memory |
 | `shared/` | What both sides must agree on: messages, joint names, limits, robot model |
 | `training/` | Simulation and walking policies |

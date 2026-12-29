@@ -1,0 +1,194 @@
+"""Decides what the robot does with everything it is asked to do.
+
+All the safety is here, on the robot, so it holds whatever a page, a phone or the wifi does:
+who may drive, stopping when commands stop coming, speed limits and smooth changes.
+"""
+
+import math
+import threading
+from dataclasses import dataclass
+
+import numpy as np
+
+from robot import State
+
+# When several want something, the first of these that is still sending gets it. Stop beats
+# them all. Only the app exists so far. The others should send only while they want control.
+SOURCES = ("controller", "app", "voice", "wandering")
+
+SILENCE = 0.3  # s without a command until it stops walking
+PAUSE = 1.0  # s without a command until the controls have to be let go before it walks on
+LATE = 0.5  # s, commands based on older news than this are dropped
+GIVE_UP = 5.0  # s without a command until somebody else can drive without taking over
+CENTRED = 0.05  # controls closer to the middle than this count as let go
+
+# Forward, left and turning left, in m/s and rad/s: what the walk was trained for, and how
+# fast that may change. Slowing down may be quicker than speeding up.
+FASTEST = np.array([0.5, 0.15, 1.2])
+FASTEST_BACK = 0.25
+SPEED_UP = np.array([1.0, 0.6, 4.0])  # per second
+SLOW_DOWN = np.array([2.5, 1.0, 8.0])
+
+LOOK_LIMIT = np.radians([35, 80])  # up or down, and to either side
+LOOK_SPEED = np.radians([50, 100])  # per second
+
+
+@dataclass
+class Wish:
+    """What one source wants, each from -1 to 1."""
+
+    walk: np.ndarray
+    look: np.ndarray
+    heard: float  # when, in s
+    ready: bool  # it has let go of the controls since it was last held back
+
+    def __init__(self):
+        self.forget()
+
+    def forget(self):
+        self.walk, self.look = np.zeros(3), np.zeros(2)
+        self.heard = -math.inf
+        self.ready = False
+
+
+@dataclass(frozen=True)
+class Orders:
+    walk: np.ndarray  # m/s, m/s and rad/s
+    look: np.ndarray  # rad, up and left
+
+
+class Control:
+    """Pages call this from the web server's thread, and the robot's thread calls step()."""
+
+    def __init__(self):
+        self.lock = threading.RLock()
+        self.wishes = {source: Wish() for source in SOURCES}
+        self.driver = None  # whichever page is driving
+        self.number = -1  # of its last command
+        self.stopped = False
+        self.down = False
+        self.walk = np.zeros(3)
+        self.look = np.zeros(2)
+        self.look_goal = np.zeros(2)
+        self.last_step = None
+
+    # --- What pages can do
+
+    def take(self, page, take_over: bool, now: float) -> bool:
+        with self.lock:
+            if self.driver not in (None, page) and not take_over:
+                return False
+            if self.driver is not page:
+                self.driver, self.number = page, -1
+                self.wishes["app"].forget()
+                self.wishes["app"].heard = now - SILENCE  # it has GIVE_UP to say something
+            return True
+
+    def let_go(self, page):
+        with self.lock:
+            if self.driver is page:
+                self.driver = None
+                self.wishes["app"].forget()
+
+    def drive(self, page, message: dict, now: float) -> bool:
+        """Takes a drive message, or drops it: not the driver, out of order or too late."""
+        age = now - message["seen"] / 1000
+        with self.lock:
+            if page is not self.driver or message["number"] <= self.number:
+                return False
+            if not -0.01 <= age <= LATE:
+                return False
+            self.number = message["number"]
+            walk = [message[key] for key in ("forward", "left", "turn_left")]
+            look = [message[key] for key in ("look_up", "look_left")]
+            self.wish("app", walk, look, now)
+            return True
+
+    def look_ahead(self, page):
+        with self.lock:
+            if page is self.driver:
+                self.look_goal[:] = 0
+                self.wishes["app"].look[:] = 0  # the last push may still be in there
+
+    def stop(self):
+        with self.lock:
+            self.stopped = True
+
+    def carry_on(self, page):
+        with self.lock:
+            if page is self.driver:
+                self.stopped = False
+
+    # --- What the robot does with it
+
+    def wish(self, source: str, walk, look, now: float):
+        with self.lock:
+            wish = self.wishes[source]
+            wish.walk, wish.look = np.clip(walk, -1, 1), np.clip(look, -1, 1)
+            wish.heard = now
+            if np.abs(wish.walk).max() < CENTRED and not self.stopped and not self.down:
+                wish.ready = True
+
+    def in_charge(self, now: float) -> str | None:
+        """The first source that is still sending."""
+        fresh = (one for one, wish in self.wishes.items() if now - wish.heard < SILENCE)
+        return next(fresh, None)
+
+    def step(self, state: State, now: float) -> Orders | None:
+        """What to do right now, or None to hold still. Call it about 50 times a second."""
+        with self.lock:
+            passed = min(now - self.last_step, 0.1) if self.last_step is not None else 0.0
+            self.last_step = now
+            self.down = state.down
+            if self.driver is not None and now - self.wishes["app"].heard > GIVE_UP:
+                self.let_go(self.driver)
+
+            if self.stopped or self.down:
+                self.walk[:] = 0
+                for wish in self.wishes.values():
+                    wish.ready = False
+                if self.down:  # the head comes up looking straight ahead
+                    self.look[:] = self.look_goal[:] = 0
+                else:
+                    self.look_goal[:] = self.look
+                return None if self.stopped else Orders(self.walk.copy(), self.look.copy())
+
+            for wish in self.wishes.values():
+                if now - wish.heard > PAUSE:
+                    wish.ready = False
+            wish = self.wishes.get(self.in_charge(now))
+            walk = np.zeros(3)
+            if wish:
+                if wish.ready:
+                    walk = wish.walk * FASTEST
+                    walk[0] = max(walk[0], -FASTEST_BACK)
+                self.look_goal += wish.look * LOOK_SPEED * passed
+                np.clip(self.look_goal, -LOOK_LIMIT, LOOK_LIMIT, out=self.look_goal)
+
+            braking = (np.abs(walk) < np.abs(self.walk)) | (walk * self.walk < 0)
+            self.walk = towards(self.walk, walk, np.where(braking, SLOW_DOWN, SPEED_UP) * passed)
+            self.look = towards(self.look, self.look_goal, LOOK_SPEED * passed)
+            return Orders(self.walk.copy(), self.look.copy())
+
+    def report(self, page, now: float) -> dict:
+        """The part of the state message that is about driving, for one page."""
+        with self.lock:
+            if self.in_charge(now) == "controller":
+                driver = "controller"
+            elif self.driver is None:
+                driver = "nobody"
+            else:
+                driver = "you" if self.driver is page else "someone else"
+            up, left = np.degrees(self.look)
+            wish = self.wishes["app"]
+            return {
+                "driver": driver,
+                "stopped": self.stopped,
+                "let_go_first": bool(not wish.ready and np.abs(wish.walk).max() >= CENTRED),
+                "look_up": round(float(up), 1),
+                "look_left": round(float(left), 1),
+            }
+
+
+def towards(now, goal, most):
+    return now + np.clip(goal - now, -most, most)

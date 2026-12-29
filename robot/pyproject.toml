@@ -1,0 +1,27 @@
+[project]
+name = "open-wigeon-robot"
+version = "0.0.1"
+description = "What runs on the robot: control, safety, camera and the page to drive it"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "aiohttp>=3.14,<4",
+    "aiortc>=1.18,<2",
+    "av",
+    "fastjsonschema>=2.22,<3",
+    "numpy",
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "sim"]
+
+[dependency-groups]
+# Only the simulated robot needs these, not the real one.
+sim = [
+    "mujoco>=4.2,<5",
+    "onnxruntime>=1.20",
+]
+dev = [
+    "playwright>=1.66,<2",
+    "pytest>=9.2.0",
+]

@@ -2,4 +2,4 @@
 
 The one place for anything the robot and the server must agree on: message definitions, joint names, limits and the robot model. The simulator uses the same definitions.
 
-Nothing is defined yet.
+- `messages.json`: what the robot and the page that drives it say to each other, as a [JSON Schema](https://json-schema.org). The robot checks every message against it, and the page's TypeScript types are made from it. Raise `version` when a change would confuse the other side. The robot hangs up on a page with another version, and the page asks to be reloaded.

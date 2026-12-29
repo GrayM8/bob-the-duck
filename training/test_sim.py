@@ -133,6 +133,23 @@ def test_gets_up_and_walks_on(push):
     assert np.linalg.norm((wigeon.position - start)[:2]) > 0.6
 
 
+def test_can_be_told_to_stay_down():
+    wigeon = Wigeon()
+    knock_over(wigeon, sideways=2.0)
+    while wigeon.doing != "getting up":
+        wigeon.tick()
+    for _ in range(int(0.5 / TICK)):
+        wigeon.tick()
+    wigeon.hold = True
+    for _ in range(int(3 / TICK)):
+        wigeon.tick()
+        assert wigeon.doing == "lying"
+    wigeon.hold = False
+    for _ in range(int(8 / TICK)):
+        wigeon.tick()
+    assert not wigeon.down
+
+
 def test_stays_down_without_the_get_up_policy():
     wigeon = Wigeon(getup=None)
     knock_over(wigeon, sideways=2.0)

@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { State } from "../src/messages.ts";
+import { mainButton, notice, quality } from "../src/words.ts";
+
+const state: State = {
+  type: "state", time: 1, doing: "standing", driver: "you", stopped: false, let_go_first: false,
+  speed: 0, tilt: 0, look_up: 0, look_left: 0, battery: 80,
+  hottest: { joint: "left knee", celsius: 30 }, camera: true, watching: 1,
+};
+const fine = { state, lost: false, outdated: false, delay: 20, picture: 30, takenOver: false };
+
+test("says nothing when all is well", () => assert.equal(notice(fine), ""));
+
+test("says what matters most", () => {
+  const bad = { ...state, doing: "fallen", stopped: true, let_go_first: true, battery: 5 } as const;
+  assert.match(notice({ ...fine, state: bad, lost: true }), /No connection/);
+  assert.match(notice({ ...fine, state: bad }), /Carry on to let it get up/);
+  assert.match(notice({ ...fine, state: { ...bad, stopped: false } }), /gets up by itself/);
+  assert.match(notice({ ...fine, state: { ...state, let_go_first: true } }), /Let go/);
+  assert.match(notice({ ...fine, picture: 2000 }), /frozen/);
+  assert.match(notice({ ...fine, picture: undefined, missing: 9000 }), /No picture yet/);
+  assert.match(notice({ ...fine, delay: 900 }), /too slow/);
+  assert.match(notice({ ...fine, outdated: true }), /Reload/);
+});
+
+test("tells who drives", () => {
+  const theirs = { ...state, driver: "someone else" } as const;
+  assert.match(notice({ ...fine, state: theirs }), /Somebody else is driving/);
+  assert.match(notice({ ...fine, state: theirs, takenOver: true }), /Somebody else took over/);
+  assert.equal(notice({ ...fine, state: { ...state, driver: "nobody" }, takenOver: true }), "");
+});
+
+test("the big button", () => {
+  assert.equal(mainButton(undefined), "");
+  assert.equal(mainButton(state), "");
+  assert.equal(mainButton({ ...state, stopped: true }), "Carry on");
+  assert.equal(mainButton({ ...state, driver: "nobody", stopped: true }), "Drive");
+  assert.equal(mainButton({ ...state, driver: "someone else" }), "Take over");
+});
+
+test("how good the connection is", () => {
+  assert.equal(quality(false, 24.4), "Good, 24 ms");
+  assert.equal(quality(false, 180), "Fair, 180 ms");
+  assert.equal(quality(false, 300), "Poor, 300 ms");
+  assert.equal(quality(true, 24), "None");
+});

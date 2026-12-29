@@ -1,0 +1,204 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Messages",
+  "description": "What the robot and a page that drives it say to each other, as JSON over one WebSocket.",
+  "version": 1,
+  "definitions": {
+    "ToRobot": {
+      "title": "ToRobot",
+      "oneOf": [
+        { "$ref": "#/definitions/PageHello" },
+        { "$ref": "#/definitions/Ping" },
+        { "$ref": "#/definitions/TakeControl" },
+        { "$ref": "#/definitions/LetGo" },
+        { "$ref": "#/definitions/Drive" },
+        { "$ref": "#/definitions/LookAhead" },
+        { "$ref": "#/definitions/Stop" },
+        { "$ref": "#/definitions/CarryOn" },
+        { "$ref": "#/definitions/Watch" },
+        { "$ref": "#/definitions/StopWatching" }
+      ]
+    },
+    "FromRobot": {
+      "title": "FromRobot",
+      "oneOf": [
+        { "$ref": "#/definitions/RobotHello" },
+        { "$ref": "#/definitions/Pong" },
+        { "$ref": "#/definitions/State" },
+        { "$ref": "#/definitions/Video" }
+      ]
+    },
+
+    "PageHello": {
+      "title": "PageHello",
+      "description": "Has to come first. The robot hangs up if the version is not its own.",
+      "type": "object",
+      "required": ["type", "version"],
+      "properties": {
+        "type": { "const": "hello" },
+        "version": { "type": "integer" }
+      },
+      "additionalProperties": false
+    },
+    "Ping": {
+      "title": "Ping",
+      "description": "Comes straight back as a pong, to measure the delay.",
+      "type": "object",
+      "required": ["type", "sent"],
+      "properties": {
+        "type": { "const": "ping" },
+        "sent": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "TakeControl": {
+      "title": "TakeControl",
+      "description": "Asks to be the one who drives. Only takes over from somebody else if it says so.",
+      "type": "object",
+      "required": ["type", "take_over"],
+      "properties": {
+        "type": { "const": "take_control" },
+        "take_over": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "LetGo": {
+      "title": "LetGo",
+      "description": "Stops driving, so somebody else can.",
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "const": "let_go" } },
+      "additionalProperties": false
+    },
+    "Drive": {
+      "title": "Drive",
+      "description": "Where the controls are right now, sent many times a second, also when nothing is touched. The robot stops walking when these stop coming. 1 is as fast as it can.",
+      "type": "object",
+      "required": ["type", "number", "seen", "forward", "left", "turn_left", "look_up", "look_left"],
+      "properties": {
+        "type": { "const": "drive" },
+        "number": { "description": "Counts up, so late ones can be told apart.", "type": "integer", "minimum": 0 },
+        "seen": { "description": "The time in the newest state the driver has seen.", "type": "integer", "minimum": 0 },
+        "forward": { "$ref": "#/definitions/Stick" },
+        "left": { "description": "Stepping sideways.", "$ref": "#/definitions/Stick" },
+        "turn_left": { "$ref": "#/definitions/Stick" },
+        "look_up": { "description": "How fast to move the head. It stays where it is at 0.", "$ref": "#/definitions/Stick" },
+        "look_left": { "$ref": "#/definitions/Stick" }
+      },
+      "additionalProperties": false
+    },
+    "LookAhead": {
+      "title": "LookAhead",
+      "description": "Turns the head straight again.",
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "const": "look_ahead" } },
+      "additionalProperties": false
+    },
+    "Stop": {
+      "title": "Stop",
+      "description": "Stand still now, and stay that way until the driver sends carry_on. Anybody may send this.",
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "const": "stop" } },
+      "additionalProperties": false
+    },
+    "CarryOn": {
+      "title": "CarryOn",
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "const": "carry_on" } },
+      "additionalProperties": false
+    },
+    "Watch": {
+      "title": "Watch",
+      "description": "Asks for the video, with a WebRTC offer.",
+      "type": "object",
+      "required": ["type", "sdp"],
+      "properties": {
+        "type": { "const": "watch" },
+        "sdp": { "type": "string", "maxLength": 20000 }
+      },
+      "additionalProperties": false
+    },
+    "StopWatching": {
+      "title": "StopWatching",
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "const": "stop_watching" } },
+      "additionalProperties": false
+    },
+
+    "RobotHello": {
+      "title": "RobotHello",
+      "description": "The first thing the robot says.",
+      "type": "object",
+      "required": ["type", "version", "simulated", "view"],
+      "properties": {
+        "type": { "const": "hello" },
+        "version": { "type": "integer" },
+        "simulated": { "description": "Not a real robot, so the battery and temperatures are made up.", "type": "boolean" },
+        "view": { "description": "How wide the camera sees, in degrees.", "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 180 }
+      },
+      "additionalProperties": false
+    },
+    "Pong": {
+      "title": "Pong",
+      "type": "object",
+      "required": ["type", "sent"],
+      "properties": {
+        "type": { "const": "pong" },
+        "sent": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "Video": {
+      "title": "Video",
+      "description": "The answer to watch.",
+      "type": "object",
+      "required": ["type", "sdp"],
+      "properties": {
+        "type": { "const": "video" },
+        "sdp": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "State": {
+      "title": "State",
+      "description": "How the robot is doing, ten times a second.",
+      "type": "object",
+      "required": [
+        "type", "time", "doing", "driver", "stopped", "let_go_first", "speed", "tilt",
+        "look_up", "look_left", "battery", "hottest", "camera", "watching"
+      ],
+      "properties": {
+        "type": { "const": "state" },
+        "time": { "description": "The robot's own clock, in ms.", "type": "integer", "minimum": 0 },
+        "doing": { "enum": ["standing", "walking", "fallen", "getting up"] },
+        "driver": { "enum": ["nobody", "you", "someone else", "controller"] },
+        "stopped": { "description": "Somebody pressed stop.", "type": "boolean" },
+        "let_go_first": { "description": "It ignores the driver until all controls have been let go once.", "type": "boolean" },
+        "speed": { "description": "m/s", "type": "number", "minimum": 0 },
+        "tilt": { "description": "Degrees from upright.", "type": "number", "minimum": 0, "maximum": 180 },
+        "look_up": { "description": "Degrees.", "type": "number" },
+        "look_left": { "description": "Degrees.", "type": "number" },
+        "battery": { "description": "Percent.", "type": "number", "minimum": 0, "maximum": 100 },
+        "hottest": {
+          "description": "The hottest servo.",
+          "type": "object",
+          "required": ["joint", "celsius"],
+          "properties": {
+            "joint": { "type": "string" },
+            "celsius": { "type": "number" }
+          },
+          "additionalProperties": false
+        },
+        "camera": { "description": "The camera is on.", "type": "boolean" },
+        "watching": { "description": "How many pages get the video.", "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+
+    "Stick": { "type": "number", "minimum": -1, "maximum": 1 }
+  }
+}
