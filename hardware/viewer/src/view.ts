@@ -23,6 +23,8 @@ export class View {
   height = 1;
   calm = false; // no gliding
   private jump = true;
+  /** The whole robot fills the picture, and nobody has zoomed or moved since. */
+  private whole = false;
 
   readonly camera: PerspectiveCamera;
 
@@ -35,6 +37,7 @@ export class View {
     this.goal.up = Math.min(89.5, Math.max(-89.5, this.goal.up + y * 0.35));
   }
   pan(x: number, y: number) {
+    this.whole = false;
     const scale = this.scale();
     const { elements } = this.camera.matrixWorld;
     const side = new Vector3(elements[0], elements[1], elements[2]), up = new Vector3(elements[4], elements[5], elements[6]);
@@ -48,6 +51,7 @@ export class View {
     const dx = x - (left + this.width - right) / 2, dy = y - (top + this.height - bottom) / 2;
     this.pan(-dx * (1 - real), -dy * (1 - real));
     this.goal.far = far;
+    this.whole = false;
   }
   /** How many mm one pixel is, at the point the camera looks at. */
   scale() {
@@ -56,12 +60,13 @@ export class View {
   /** Follows a robot that grows or shrinks as it comes apart. */
   follow(from: Box3, to: Box3) {
     if (from.isEmpty() || to.isEmpty()) return;
-    const a = from.getSize(new Vector3()).length(), b = to.getSize(new Vector3()).length();
-    const by = b / a, before = from.getCenter(new Vector3()), after = to.getCenter(new Vector3());
+    const by = this.fit(to) / this.fit(from);
+    const before = from.getCenter(new Vector3()), after = to.getCenter(new Vector3());
     for (const spot of [this.goal, this.now]) {
       spot.far = Math.min(8000, Math.max(30, spot.far * by));
       spot.at.sub(before).multiplyScalar(by).add(after);
     }
+    if (this.whole) this.frame(to);
   }
   turn(name: ViewName) {
     const [around, up] = VIEWS[name];
@@ -70,8 +75,14 @@ export class View {
     this.goal.up = up;
   }
   /** Moves so that `box` fills the free part of the picture. */
-  frame(box: Box3, room = 1.12) {
+  frame(box: Box3, room = 1.06) {
     if (box.isEmpty()) return;
+    this.whole = room < 1.1;
+    box.getCenter(this.goal.at);
+    this.goal.far = Math.min(8000, this.fit(box, room));
+  }
+  /** How far away the camera must be to see all of `box`. */
+  private fit(box: Box3, room = 1.06): number {
     const around = this.goal.around * RAD, up = this.goal.up * RAD;
     const back = new Vector3(Math.cos(around) * Math.cos(up), Math.sin(around) * Math.cos(up), Math.sin(up));
     const side = new Vector3(-Math.sin(around), Math.cos(around), 0);
@@ -88,11 +99,11 @@ export class View {
       const near = corner.dot(back);
       far = Math.max(far, near + (Math.abs(corner.dot(side)) * room) / freeX, near + (Math.abs(corner.dot(high)) * room) / freeY);
     }
-    this.goal.at.copy(middle);
-    this.goal.far = Math.min(8000, far);
+    return far;
   }
-  inset(insets: Insets) {
+  inset(insets: Insets, box: Box3) {
     this.insets = insets;
+    if (this.whole) this.frame(box);
   }
   /** No gliding for the next step. */
   cutTo() {

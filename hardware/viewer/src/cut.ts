@@ -1,6 +1,6 @@
 // Fills the cut faces: every solid that a cutting plane goes through gets a flat face in its own color.
 
-import { BufferGeometry, Color, Group, Mesh, PlaneGeometry, Quaternion, Sphere, Vector3, Vector4 } from "three";
+import { BufferGeometry, Color, Group, Mesh, PlaneGeometry, Quaternion, Sphere, SRGBColorSpace, Vector3, Vector4 } from "three";
 import type { IUniform, ShaderMaterial } from "three";
 import * as look from "./look.ts";
 import type { Robot, Thing } from "./robot.ts";
@@ -78,7 +78,7 @@ export class Cuts {
     geometry.setIndex(source.index);
     geometry.setDrawRange(start, count);
     const mask = new Mesh(geometry, this.masks[axis]);
-    const face = new Mesh(this.plane, look.cutFace(axis, tint(color)));
+    const face = new Mesh(this.plane, look.cutFace(axis, tint(color, thing)));
     // Big solids first, so a screw in plastic shows as a screw
     const order = 10 + Math.max(0, 4000 - Math.round(around.radius * 10)) * 2;
     mask.renderOrder = order + (this.faces.size % 1000) / 1000;
@@ -90,10 +90,13 @@ export class Cuts {
   }
 }
 
-/** The cut face: the part's own color, a little livelier, so it stands out from its skin. */
-function tint(color: Color) {
-  const { h, s, l } = color.getHSL({ h: 0, s: 0, l: 0 });
-  return new Color().setHSL(h, Math.min(1, s * 1.15), l < 0.12 ? l + 0.05 : l * 0.92);
+const DARK = { shell: 0.3, frame: 0.42, servo: 0.22, electronics: 0.36, wire: 0.3, screw: 0.55 };
+
+/** The cut face: the part's own color, but black parts get grays that tell them apart. */
+function tint(color: Color, { id, layer }: Thing) {
+  const { h, s, l } = color.getHSL({ h: 0, s: 0, l: 0 }, SRGBColorSpace);
+  const own = ([...id].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 997, 7) / 997 - 0.5) * 0.09;
+  return l < 0.22 ? new Color().setHSL(h || 0.57, Math.min(s, 0.1), DARK[layer] + own, SRGBColorSpace) : new Color().setHSL(h, s, l * 0.95 + own / 3, SRGBColorSpace);
 }
 
 function sphere(geometry: BufferGeometry, { start, count }: { start: number; count: number }, into: Sphere) {

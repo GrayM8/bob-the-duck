@@ -22,8 +22,8 @@ export type Move = {
 };
 export type Plan = { moves: Map<string, Move>; areas: Map<string, Vec> };
 
-const GAP = 9;
-const AREA_GAP = 45;
+const GAP = 7;
+const AREA_GAP = 22;
 
 export const union = (a: Box, b: Box): Box => [
   [Math.min(a[0][0], b[0][0]), Math.min(a[0][1], b[0][1]), Math.min(a[0][2], b[0][2])],

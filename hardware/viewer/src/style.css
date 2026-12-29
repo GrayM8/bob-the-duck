@@ -15,7 +15,7 @@
   --shell: #f1f0eb;
   --joint: #17181a;
   --stage: light-dark(#c3cbcd, #353c40);
-  --panel: light-dark(#f1f0ebf2, #1f2326f5);
+  --panel: light-dark(#f1f0eb, #1f2326);
   --ink: light-dark(var(--joint), #e6e5e0);
   --quiet: light-dark(#55595c, #a6abad);
   --line: light-dark(#d2d3cf, #434a4f);
@@ -348,11 +348,12 @@ input[type="range"].off { opacity: 0.4; }
   #list li > button:last-child, summary > button { opacity: 0.7; width: 44px; height: 42px; }
   #list .name { min-height: 42px; }
   .layers button { height: 40px; }
-  #card { top: auto; left: var(--edge); right: var(--edge); bottom: calc(env(safe-area-inset-bottom) + 76px); width: auto; max-height: 58dvh; z-index: 2; padding: 12px 14px; }
+  #card { top: auto; left: var(--edge); right: var(--edge); bottom: calc(var(--bottom, 76px) + 6px); width: auto; max-height: 58dvh; z-index: 2; padding: 12px 14px; }
   .actions { margin: 10px 0 0; }
   .actions button, .chips button, .switch { min-height: 40px; }
   .more { display: block; margin-top: 8px; min-height: 36px; font-weight: 700; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
   #card:not(.wide) .rest { display: none; }
+  .busy #card:not(.wide) :is(.purpose, .more) { display: none; }
   .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 0 12px; scrollbar-width: none; }
   .chips button { flex: none; }
   .split { display: grid; }

@@ -106,9 +106,11 @@ export class Panels {
   fit() {
     const { narrow, viewer } = this;
     const bottom = innerHeight - at("bottom").getBoundingClientRect().top;
+    document.body.style.setProperty("--bottom", `${bottom}px`);
+    document.body.classList.toggle("busy", !!viewer.tool);
     viewer.view.inset(narrow
-      ? { left: 0, right: 0, top: 70, bottom }
-      : { left: this.list.hidden ? 0 : this.list.offsetWidth + 16, right: innerWidth > 1250 ? 320 : 0, top: 50, bottom });
+      ? { left: 0, right: 0, top: at("sample").hidden ? 64 : 112, bottom }
+      : { left: this.list.hidden ? 0 : this.list.offsetWidth + 16, right: innerWidth > 1250 ? 320 : 0, top: 50, bottom }, viewer.robot.bounds);
     viewer.wake();
   }
 
@@ -154,9 +156,7 @@ export class Panels {
         h("ul", {}, ...things.map((thing) => this.row(thing))));
       groups.append(group);
     };
-    const order = ["head", "antennas", "neck", "body", "left leg", "right leg"];
-    const rank = (area: string) => (order.indexOf(area) + 1 || 99);
-    for (const area of [...robot.areas].sort((a, b) => rank(a) - rank(b))) {
+    for (const area of robot.areas) {
       const things = robot.parts.filter((part) => part.area === area);
       things.sort((a, b) => Number(a.layer === "screw") - Number(b.layer === "screw") || a.name.localeCompare(b.name));
       add(area, things);

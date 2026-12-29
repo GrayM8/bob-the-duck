@@ -28,7 +28,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 ```jsonc
 {
   "units": "mm",
-  "bodies": [{"id": "head", "parent": "neck_yaw", "joint": {"name": "head_roll", "at": [0, 0, 0], "axis": [1, 0, 0], "min": -30, "max": 30}}],  // joint is null for the trunk
+  "bodies": [{"id": "head", "parent": "neck_yaw", "joint": {"name": "head_roll", "at": [0, 0, 0], "axis": [1, 0, 0], "min": -30, "max": 30, "stand": 0}}],  // joint is null for the trunk
   "parts": [{
     "id": "left_eye", "name": "Eye screen", "area": "head", "body": "head", "layer": "electronics", "kind": "bought",
     "purpose": "...", "material": "", "maker": "...", "grams": 8, "price": 18.99, "link": "...",
@@ -41,4 +41,4 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
   "steps": [{"title": "...", "text": "...", "tool": "...", "adds": ["..."]}]
 }
 ```
-Joint angles are in degrees. Every wire point names the body it moves with.
+Joint angles are in degrees. `stand` is a joint's angle when Bob stands (`STAND` in `training/sim.py`); the viewer opens in that pose, or straight-legged where it is missing. `"sample": true` at the top marks made-up data, and the viewer then says so in a banner. Every wire point names the body it moves with.

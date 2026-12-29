@@ -41,6 +41,7 @@ export type PartView = Common & {
 export type WireView = Common & { wire: Wire; tube: Tube; part?: undefined };
 export type Thing = PartView | WireView;
 
+const ORDER = ["head", "antennas", "neck", "body", "left leg", "right leg"];
 const flash = new Color("#ffb347");
 
 /** How far along the build steps the picture is, and in which step each thing goes in. */
@@ -102,7 +103,8 @@ export class Robot {
       this.wires.push(view);
       this.add(view);
     }
-    this.areas = [...new Set(this.parts.map((part) => part.area))];
+    const rank = (area: string) => ORDER.indexOf(area) + 1 || 99;
+    this.areas = [...new Set(this.parts.map((part) => part.area))].sort((a, b) => rank(a) - rank(b));
     this.plan = this.planApart();
   }
 
