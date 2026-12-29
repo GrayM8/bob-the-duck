@@ -7,7 +7,8 @@
 # ///
 """Does the new head fit? Checks what new_head.py built, with the real shapes of every part.
 
-    uv run check_new_head.py
+    uv run check_new_head.py                 the head as it is
+    uv run check_new_head.py --no-bumper     the version without the small bumper sensor
 
 Parts that overlap or are too close, the gaps round everything bought, the neck and the body through every
 head pose, what each lens and the lamp have in their way, whether every panel stays flat on its own face, and
@@ -71,7 +72,7 @@ def mesh(piece):
 
 def head(found=None):
     """The new head's parts by name, one solid each, and which of them are printed."""
-    found = found or pickle.load(open(new_head.OUT / "new_head.pkl", "rb"))
+    found = found or pickle.load(open(new_head.OUT / f"{new_head.NAME}.pkl", "rb"))
     groups = defaultdict(list)
     for part, piece in found.items():
         groups[part.split(".")[0]].append((mesh(piece), piece["body"]))
@@ -171,6 +172,52 @@ def moving(new, rest):
     return lines
 
 
+def near_neck(new, rest):
+    """The computer and the hearing board stand beside the moving neck: their smallest gap to it, in the poses the software allows."""
+    from fcl import CollisionObject, DistanceRequest, DistanceResult, Transform, distance
+
+    necks = {body: lump([s for s in rest if s.item.on == body and not s.id.startswith("head_roll")]) for body in ("neck_yaw", "neck_upper", "neck_lower")}
+    lines = []
+    for id in ("computer", "ears_board", "head_deck"):
+        tree, least = lump([new[id]]), (np.inf, None)
+        for yaw, nod, tilt in product(*POSES.values()):
+            if abs(nod) + abs(tilt) > NOD_TILT:
+                continue
+            moved = joints.pose(dict(head_yaw=yaw, head_pitch=nod, head_roll=tilt, neck_pitch=33.2), ("head",))
+            for body, neck in necks.items():
+                d = distance(CollisionObject(tree, Transform()), CollisionObject(neck, Transform(*check.between(moved["head"], moved[body]))), DistanceRequest(), DistanceResult())
+                least = min(least, (d, f"{body} at turn {yaw:.0f}, nod {nod:.0f}, tilt {tilt:.0f}"))
+        lines.append(f"{id}: {least[0]:.1f} mm to {least[1]}")
+    return lines
+
+
+# ---------------------------------------------------------------- printing
+def printing(new, printed):
+    """For every printed part: its size on the printer, walls that are too thin, and faces that hang in the air."""
+    import trimesh
+    from walls import spots
+
+    lines = []
+    for name in sorted(printed):
+        if name.startswith("screw") or name.endswith("_foam"):
+            continue
+        points, sides = new[name].pieces[0]
+        part = trimesh.Trimesh(points, sides, process=True)
+        up = np.array(new_head.PRINT_UP[name], float)
+        up /= np.linalg.norm(up)
+        walls = spots(part, 2500)
+        thin = walls[walls[:, 3] < 1.15][:, :3]
+        crowd = sorted(((np.linalg.norm(thin - p, axis=1) < 8).sum(), *np.round(p).astype(int).tolist()) for p in thin)[-1:]  # where most of them are
+        tall = part.triangles_center @ up
+        bed = part.vertices @ up
+        hang = (part.face_normals @ up < -np.cos(np.radians(44))) & (tall > bed.min() + 0.3)
+        patches = trimesh.graph.connected_components(part.face_adjacency[hang[part.face_adjacency].all(1)], nodes=np.flatnonzero(hang), min_len=1)
+        big = sorted(((part.area_faces[p].sum(), p) for p in patches), key=lambda row: -row[0])
+        where = [f"{a:.0f} mm2 at {np.round((part.triangles_center[p] * part.area_faces[p][:, None]).sum(0) / a).astype(int).tolist()}" for a, p in big[:4] if a > 60]
+        lines.append(f"{name:20} {np.ptp(bed):4.0f} mm tall, walls under 1.6 mm {(walls[:, 3] < 1.55).mean():4.0%}, under 1.2 mm {len(thin) / len(walls):4.0%} {crowd or ''}, hangs in the air {sum(a for a, _ in big):5.0f} mm2: {', '.join(where) or 'only small spots'}")
+    return lines
+
+
 # ---------------------------------------------------------------- light
 LOOKS = ("sees", "light", "clear in front", "ribbon", "plug", "wires")
 
@@ -186,13 +233,14 @@ def views(new):
             space = check.Solid(id, [room], item)
             blocked = []
             for name, other in new.items():
-                if name == id or not check.close(space, other.low, other.high, 0):
+                if name == id or name.startswith("head_pad") and "USB-C" in room.name or not check.close(space, other.low, other.high, 0):
                     continue
                 inside = space.whole ^ other.whole
                 if inside.volume() > 0.05:
                     low, high = np.array(inside.bounding_box()).reshape(2, 3)
                     blocked.append(f"{name} ({inside.volume():.1f} mm3 at {np.round((low + high) / 2).astype(int).tolist()})")
-            lines.append(f"{id}, {room.name}: " + (", ".join(blocked) or "clear"))
+            near = min((check.gap(space, other)[0], name) for name, other in new.items() if name != id and other.item.on == "head" and check.close(space, other.low, other.high, 15)) if not blocked else None
+            lines.append(f"{id}, {room.name}: " + (", ".join(blocked) or f"clear, {near[0]:.1f} mm to {near[1]}"))
     return lines
 
 
@@ -355,11 +403,12 @@ def main():
         found = cap(new, side)
         lines.append(f"{side} corner cap: front flat within {found['front']:.3f} mm, back within {found['back']:.3f}, chamfer {found['short']:.1f}, margins to the face's edges {found['margins']} mm")
     lines += folded(new) or ["no groove, vent or panel runs over an edge"]
-    lines += ["", "THE NECK AND THE BODY", *moving(new, rest), "today's head, to compare", *moving(todays_head(), rest)]
+    lines += ["", "THE NECK AND THE BODY", *moving(new, rest), "today's head, to compare", *moving(todays_head(), rest), *near_neck(new, rest)]
+    lines += ["", "PRINTING", *printing(new, printed)]
     lines += ["", "VIEWS, LIGHT, PLUGS AND RIBBONS", *views(new), f"lamp straight into the camera: {lamp_to_camera(new):.1f}% of the lines"]
     lines += ["", "BEHIND THE FLOOR, mm (below 0 it touches first)", ", ".join(f"{n} {d}" for d, n in floor(new)[:8])]
     text = "\n".join(lines)
-    (new_head.OUT / "new_head.txt").write_text(text, encoding="utf-8")
+    (new_head.OUT / f"{new_head.NAME}.txt").write_text(text, encoding="utf-8")
     print(text)
 
 

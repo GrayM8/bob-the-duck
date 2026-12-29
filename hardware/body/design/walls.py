@@ -23,6 +23,11 @@ THIN, WEAK = 1.2, 1.6  # mm: three and four lines of a 0.4 mm nozzle
 
 def thickness(part: trimesh.Trimesh, points: int = 900) -> np.ndarray:
     """mm of plastic straight below random points on the surface."""
+    return spots(part, points)[:, 3]
+
+
+def spots(part: trimesh.Trimesh, points: int = 900) -> np.ndarray:
+    """Random points on the surface, and the mm of plastic straight below each: x, y, z, mm."""
     at, faces = trimesh.sample.sample_surface(part, points, seed=0)
     inward = -part.face_normals[faces]
     corner = part.triangles[:, 0]
@@ -39,7 +44,7 @@ def thickness(part: trimesh.Trimesh, points: int = 900) -> np.ndarray:
         deep = np.einsum("ij,ij->i", two, around) / size
         hits = deep[(u >= 0) & (v >= 0) & (u + v <= 1) & (deep > 0.05)]
         if len(hits):
-            found.append(hits.min())
+            found.append([*start, hits.min()])
     return np.array(found)
 
 
