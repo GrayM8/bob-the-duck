@@ -17,6 +17,7 @@ What the robot should be able to do. This list decides the parts, the software a
 
 ## Getting around by itself
 - Avoid walls and anything else that could damage it.
+- Don't fall off things it stands on, like a table or a step, if that is easy to build in.
 - Wander safely.
 - Know where it is in the home and go to a named room.
 - Maybe: find and look at a named object.
