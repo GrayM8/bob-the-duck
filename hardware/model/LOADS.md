@@ -97,7 +97,8 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 | After printing | Nothing | 16 h at 100 °C in an oven. It shrinks up to 0.7% in height, so check the bearing seats after that |
 
 - PETG softens at about 70 °C and PC tired fastest of all in the one test we found, so neither.
-- Everything here is checked with 4 walls and 40% inside, or solid for flat plates. Don't go lower.
+- **How solid it is printed counts.** `strength.py` takes 4 loops of 0.45 mm, 1.2 mm of solid top and bottom, and 40% infill, whose core has only 23% of the strength of solid plastic. The tables on this page are for that, the shin plates too.
+- **Walls up to 3.6 mm are solid with 4 loops, up to 4.5 mm with 5.** Set the loops so your thickest thin wall fills up, and check such a part with `--solid`. The tool's mesh is too coarse to see this by itself in a wall of about 4 mm and calls it weaker than it is. Use `--solid` only if every loaded wall is that thin or you do print it at 100%.
 - Prices are from 29 December 2026.
 
 ## Wall, rib and corner sizes
@@ -108,6 +109,8 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 | Ordinary step | **4.9** | 2.7 | **15** | 7 |
 | Hardest of walking, getting up | 12 | 6.6 | 25 | 12 |
 | Falls, 10 cm drop, blocked servo | 16 | 8.8 | 33 | 16 |
+
+> **Don't use the `trunk_bottom` and `bearing_mount` numbers on this page yet.** Until 29 December, `strength.py` put all of a bearing's push at one height and came out far too low. In our test ring, 0.4 mm more rim changed the stress sixfold. The tool is fixed, so run it again on your shape. The tables here are being redone, and the other parts too: their screw holes changed a little.
 
 **What the plainest blocks need,** from `strength.py`. The number is the worst margin divided by what that case needs: 1.0 is just enough.
 
@@ -155,10 +158,12 @@ Holes, bosses and gaps are in [`design_rules.py`](design_rules.py). What they ho
 Largest pulls, in falls: `trunk_bottom`'s four screws up to 320 N and 180 N sideways each, `bearing_mount`'s two up to 100 N and 130 N. The left knee's horn screws take up to 630 N sideways each in a 20 cm drop, the two into the leg spacer 570 N.
 
 ## Today's parts, weakest first
+
+> The first numbers here were far too low because of the same mistake, so they are gone until they are redone.
 | Part | Reaches, in ASA | In PA612-CF15 | Weakest in |
 |---|---|---|---|
-| `trunk_bottom` | 0.36 of what it needs | 0.75 | Falls, at the bearing rim |
-| `bearing_mount` | 0.54 | 1.1 | Falls, below the bearing |
+| `trunk_bottom` | being redone | | |
+| `bearing_mount` | being redone | | |
 
 The other four and the stock parts are being checked now.
 
@@ -170,6 +175,8 @@ The other four and the stock parts are being checked now.
 | An L on two screws that can lift and pry, against CalculiX, another solver | Screw pull and corner stress within 8%. The usual sum by hand gives half the pull |
 | [Polymaker's printed ASA bars](https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf) | They broke at 73 MPa in bending and 44 in tension. The tool says broken in between, so it errs on the safe side |
 | A 1.2 mm thin shin plate | Caught |
+| A bearing pushed 1 mm off the middle of its wall, against the usual cosine and straight-line pressure by hand | Within 10 and 15% |
+| Three bearing rings with 0.4 mm steps in height, against bending by hand | Within 12% in the arm. The peak changes less than 20% a step |
 
 What it leaves out:
 - **It assumes loose screws.** Tight ones also hold by friction, so real joints do better, until the plastic creeps.

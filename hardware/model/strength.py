@@ -137,6 +137,11 @@ def patches(points, tris, holds):
             for p in (np.eye(3) if free else [unit(-(w @ n[t])) if push is None else np.asarray(push, float)]):
                 out.append(Patch(t, p, w @ c[t], area[t].sum(), owner, i, kind, free))
 
+    def rows(h, lo, hi, least=1):
+        """Which row up the wall of a hole, about 2 mm each. With one row all forces act at one height: a load a little above or below it
+        then has nothing to lean on, and the balance is only found with huge false forces."""
+        n = int(np.clip(round((hi - lo) / 2), least, 3)); return np.clip(np.floor((h - lo) / max(hi - lo, 1e-9) * n), 0, n - 1)
+
     for owner, features in holds.items():
         for i, f in enumerate(features):
             o = unit(f.out); d = c - np.asarray(f.at, float); h = d @ o; q = d - h[:, None] * o; r = np.linalg.norm(q, axis=1); face = n @ o
@@ -155,20 +160,23 @@ def patches(points, tris, holds):
                 wall &= (h > lo - .3) & (h < hi + .3); top = a[wall] @ o - np.asarray(f.at, float) @ o
                 lo, hi = top.min(), top.max()
                 if isinstance(f, Screw):
-                    add(wall, np.floor(th / few), None, owner, i, "wall")
+                    add(wall, np.c_[np.floor(th / few), rows(h, lo, hi)], None, owner, i, "wall")
                     add((face > .9) & (r < f.head) & (abs(h - hi) < .3) & ~used, np.floor(th / few), -o, owner, i, "head")
                 else: add(wall, np.c_[np.floor(th / (math.pi / 2)), h > (lo + hi) / 2], None, owner, i, "thread", True)
                 add((face < -.9) & (r < f.pad) & (abs(h - lo) < .3) & ~used, np.c_[np.floor(th / (few * 4 / 3)), (r > (R + f.pad) / 2) & (R > 1.5)], o, owner, i, "face")
                 assert any(p.kind in ("head", "thread") for p in out[before:]), f"{owner}: nothing for the screw at {f.at} to hold on to"
             elif isinstance(f, Seat):
                 wall = (abs(r - f.r) < .3) & (abs(face) < .35) & (h > -.2) & (h < f.depth + .2) & ~used
-                add(wall, np.floor(th / (math.pi / 8)), None, owner, i, "seat")
+                assert wall.any(), f"{owner}: no round wall of radius {f.r} at {f.at}"
+                top = a[wall] @ o - np.asarray(f.at, float) @ o; add(wall, np.c_[np.floor(th / (math.pi / 8)), rows(h, top.min(), top.max(), 2)], None, owner, i, "seat")
             else:
                 inside = r < f.r if np.isscalar(f.r) else (abs(d) < np.where(abs(o) > .5, 1e9, np.asarray(f.r, float))).all(1)
                 m = inside & (face < -.9) & (abs(h) < .3) & ~used
                 if not m.any() and getattr(f, "maybe", False): continue
                 assert m.any(), f"{owner}: no face at {f.at} looking along {-o}"
-                size = np.clip([np.ptp(q[m] @ u) / 5, np.ptp(q[m] @ v) / 5], 1.2, 12); add(m, np.c_[np.floor(q @ u / size[0]), np.floor(q @ v / size[1])], o, owner, i, "glue" if isinstance(f, Glue) else "face", isinstance(f, Glue))
+                flat = (a[m] - np.asarray(f.at, float)) @ np.c_[u, v]; lo, wide = flat.min((0, 1)), np.ptp(flat, axis=(0, 1))
+                many = np.maximum(np.ceil(wide / np.clip(wide / 5, 1.2, 12)), 2)   # at least two rows each way, also on a narrow face
+                add(m, np.clip(np.floor((np.c_[q @ u, q @ v] - lo) / wide * many), 0, many - 1), o, owner, i, "glue" if isinstance(f, Glue) else "face", isinstance(f, Glue))
             assert len(out) > before, f"{owner}: found no surface for {f}"
     return out
 
@@ -479,13 +487,13 @@ def main():
     a = argparse.ArgumentParser(description="Is a printed part strong enough?"); a.add_argument("parts", nargs="*", metavar="part", help=", ".join(ALL)); a.add_argument("--shape", help="brep, step, stl or obj in robot coordinates")
     a.add_argument("--today", action="store_true", help="the six parts we are replacing"); a.add_argument("--stock", action="store_true", help="the stock parts that carry a servo")
     a.add_argument("--material", default="ASA", help=f"{', '.join(MATERIALS)}, or several with commas"); a.add_argument("--temp", type=float, help="degrees C, 60 for most parts"); a.add_argument("--up", help="which way the layers stack, such as 0,0,1")
-    a.add_argument("--walls", type=int); a.add_argument("--infill", type=float, help="percent"); a.add_argument("--size", type=float, help="mesh, mm"); a.add_argument("--fine", type=float, help="mesh at holes, mm"); a.add_argument("--no-picture", action="store_true")
+    a.add_argument("--walls", type=int, help="loops of 0.45 mm, 4 if not given"); a.add_argument("--infill", type=float, help="percent, 40 if not given"); a.add_argument("--solid", action="store_true", help="printed solid all through, the same as --infill 100"); a.add_argument("--size", type=float, help="mesh, mm"); a.add_argument("--fine", type=float, help="mesh at holes, mm"); a.add_argument("--no-picture", action="store_true")
     a = a.parse_args(); names = a.parts + [f"{n}_today" for n in TODAY if a.today] + [n for n in STOCK if a.stock]
     for n in names: assert n in ALL, f"{n}? The parts are {', '.join(ALL)}"
     assert set(a.material.split(",")) <= set(MATERIALS), f"materials: {', '.join(MATERIALS)}"
     assert names, "name a part, or say --today or --stock"; assert not a.shape or len(names) == 1, "one part for one shape"
     if not a.shape: assert not set(names) & set(NEW), "that part isn't drawn yet: give its file with --shape, or add _today for the one we have now"
-    how = {k: v for k, v in dict(up=a.up and tuple(float(x) for x in a.up.split(",")), walls=a.walls, infill=None if a.infill is None else a.infill / 100).items() if v is not None}; done = {}
+    how = {k: v for k, v in dict(up=a.up and tuple(float(x) for x in a.up.split(",")), walls=a.walls, infill=1.0 if a.solid else None if a.infill is None else a.infill / 100).items() if v is not None}; done = {}
     for n in names:
         done[n] = judge(n, a.shape, a.material, a.temp, a.size, a.fine, not a.no_picture, **how); report(n, done[n])
     if len(done) > 1:

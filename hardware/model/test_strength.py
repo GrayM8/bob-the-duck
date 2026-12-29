@@ -74,6 +74,31 @@ def test_bracket_on_screws(tmp_path, monkeypatch):
     assert tension.max() == pytest.approx(13.0, rel=.08)
 
 
+def test_bearing_in_a_block(tmp_path):
+    """A bearing pushed sideways against the wall of its hole, 1 mm above the wall's middle. By hand: the pressure round the wall follows a
+    cosine, so all the pushes together are 4 / pi times the load, and up the wall it is a straight line, so the top third gets
+    1/3 + 4/3 x (1 mm / height) of it."""
+    high, F = 6.0, 100.0; path = solid(lambda o: o.cut([(3, o.addBox(-40, -40, 0, 80, 80, high))], [(3, o.addCylinder(0, 0, -1, 0, 0, high + 2, 16.1))]), tmp_path / "block.brep")
+    p = S.Part(path, {"bearing": [S.Seat((0, 0, 0), (0, 0, 1), 16.1, high)], "rest": [S.Glue((k * 40, 0, 3), (-k, 0, 0), 60) for k in (1, -1)]}, SAME, S.Print(infill=1), size=5, fine=1)
+    f = p.hold({"bearing": np.r_[F, 0, 0, np.cross((0, 0, high / 2 + 1), (F, 0, 0))]})["f"]; seat = [k for k, q in enumerate(p.patches) if q.kind == "seat"]
+    assert f[seat].sum() / F == pytest.approx(4 / np.pi, rel=.1)
+    top = sum(f[k] * p.patches[k].push[0] for k in seat if p.patches[k].at[2] > high * 2 / 3) / F
+    assert top == pytest.approx(1 / 3 + 4 / 3 / high, rel=.15)
+
+
+def test_ring_height_changes_little(tmp_path):
+    """A bearing ring on an arm, loaded 1 mm above the middle of its wall. By hand, the arm is pulled and bent a little, so its stress is
+    F / (b h) + 6 F e / (b h^2): 0.4 mm more rim takes about 10 percent off, and never more than that by a jump."""
+    def ring(high):
+        def draw(o): r, _ = o.fuse([(3, o.addCylinder(0, 0, 0, 0, 0, high, 20.1))], [(3, o.addBox(-45, -10, 0, 28, 20, high))]); o.cut(r, [(3, o.addCylinder(0, 0, -1, 0, 0, high + 2, 16.1))])
+        p = S.Part(solid(draw, tmp_path / f"ring{high}.brep"), {"bearing": [S.Seat((0, 0, 0), (0, 0, 1), 16.1, high)], "arm": [S.Glue((-45, 0, 3), (1, 0, 0), 20)]}, SAME, S.Print(infill=1), size=2.5, fine=1, blur=.15, depth=0)
+        used = p.use(p.hold({"bearing": np.r_[100, 0, 0, np.cross((0, 0, high / 2 + 1), (100, 0, 0))]})["f"])[0][0] * 50; x = p.P
+        return used[(abs(x[:, 0] + 34) < 2) & (abs(x[:, 1]) < 6)].max(), used.max()
+    high = (5.6, 6.0, 6.4); arm, most = np.array([ring(h) for h in high]).T
+    assert arm == pytest.approx([100 / 20 / h + 6 * 100 / 20 / h ** 2 for h in high], rel=.12)
+    assert (abs(most[1:] / most[:-1] - 1) < .2).all(), most
+
+
 def test_bending_is_judged_kindly_but_not_too_kindly(tmp_path):
     """A published test: Polymaker's ASA bars, 10 x 4 mm on supports 64 mm apart, broke in bending at 73 MPa and in tension at 44.
     A tool that calls the bar broken anywhere between the two is on the safe side."""
