@@ -419,7 +419,7 @@ def task(robot: dict, play=False):
         "stance": RewardTermCfg(func=stance, weight=2.0, params={"std": 0.4}),
         "still": RewardTermCfg(func=still, weight=4.0),
         "servo_heat": RewardTermCfg(
-            func=ServoHeat, weight=-0.005, params={"servo": robot["servo"], "joints": JOINTS}
+            func=ServoHeat, weight=-0.005, params={"joints": JOINTS}
         ),
         "jerky": RewardTermCfg(func=mdp.action_rate_l2, weight=-0.01),
         "buzzing": RewardTermCfg(func=mdp.action_acc_l2, weight=0.0),

@@ -7,7 +7,7 @@
 import math
 import os
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import mujoco
@@ -21,6 +21,7 @@ from mjlab.envs.mdp.actions import JointPositionActionCfg
 from mjlab.managers.command_manager import CommandTerm, CommandTermCfg
 from mjlab.managers.curriculum_manager import CurriculumTermCfg
 from mjlab.managers.event_manager import EventTermCfg
+from mjlab.managers.metrics_manager import MetricsTermCfg
 from mjlab.managers.observation_manager import ObservationGroupCfg, ObservationTermCfg
 from mjlab.managers.reward_manager import RewardTermCfg
 from mjlab.managers.scene_entity_config import SceneEntityCfg
@@ -38,11 +39,13 @@ from mjlab.utils.noise import UniformNoiseCfg as Noise
 from mjlab.viewer import ViewerConfig
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from sim import HEAD, LEGS, STAND, STAND_HEIGHT, STEP_PERIOD, our_robot, robot_spec
+from sim import HEAD, JOINTS, LEGS, STAND, STAND_HEIGHT, STEP_PERIOD, our_robot, robot_spec
 
 FEET = {"left": "foot_assembly", "right": "foot_assembly_2"}
 STANCE = 0.55  # share of a step cycle that each foot is on the ground
 FOOT_LIFT = 0.03  # m
+HEAD_EXTRA = 0.2  # kg more in the head than planned, at worst
+GRIP = (0.3, 1.0)  # of the floor, from slippery to rubbery
 HEAD_RANGE = {
     "neck_pitch": (-0.3, 0.55),
     "head_pitch": (-0.7, 0.7),
@@ -96,6 +99,7 @@ def bare_robot(robot: dict) -> mujoco.MjSpec:
                 mass=0,
                 contype=1,
                 conaffinity=1,
+                priority=1,  # so its own grip counts. Otherwise the floor's wins if it's higher.
             )
         foot.add_site(name=f"{side}_sole", pos=[0.015, -0.0388, 0.0195])
     spec.compile()
@@ -206,16 +210,38 @@ def swing(env):
 # --- Rewards
 
 
-def follow_speed(env, std):
-    command = env.command_manager.get_command("twist")
-    actual = env.scene["robot"].data.root_link_lin_vel_b
-    return torch.exp(-(command[:, :2] - actual[:, :2]).square().sum(dim=1) / std**2)
+class StepAverage:
+    """The average over the last full step cycle, since a walking body always sways."""
+
+    def __init__(self, cfg, env):
+        self.last = None
+        self.ticks = round(STEP_PERIOD / env.step_dt)
+
+    def reset(self, env_ids):
+        if self.last is not None:
+            self.last[:, env_ids] = 0.0
+
+    def average(self, env, now):
+        if self.last is None:
+            self.last = now.new_zeros(self.ticks, *now.shape)
+        self.last[env.common_step_counter % self.ticks] = now
+        return self.last.mean(dim=0)
 
 
-def follow_turn(env, std):
-    command = env.command_manager.get_command("twist")
-    actual = env.scene["robot"].data.root_link_ang_vel_b
-    return torch.exp(-(command[:, 2] - actual[:, 2]).square() / std**2)
+class FollowSpeed(StepAverage):
+    def __call__(self, env, std):
+        command = env.command_manager.get_command("twist")
+        actual = env.scene["robot"].data.root_link_lin_vel_b
+        miss = self.average(env, command[:, :2] - actual[:, :2])
+        return torch.exp(-miss.square().sum(dim=1) / std**2)
+
+
+class FollowTurn(StepAverage):
+    def __call__(self, env, std):
+        command = env.command_manager.get_command("twist")
+        actual = env.scene["robot"].data.root_link_ang_vel_b
+        miss = self.average(env, command[:, 2] - actual[:, 2])
+        return torch.exp(-miss.square() / std**2)
 
 
 def step_in_time(env):
@@ -244,31 +270,55 @@ def feet_touch(env):
     return (env.scene["feet_touch"].data.found > 0).float().sum(dim=1)
 
 
-class ServoHeat:
-    """Torque each leg servo delivers against what it can hold for long, squared.
+class HeatMeter:
+    """Torque each servo delivers against what it can hold for long, squared.
 
-    A servo's heat goes with its torque squared, so an average above 1 overheats it.
+    A servo's heat goes with its torque squared, so an average above 1 overheats it. This
+    looks at every step of the simulation. If it only looked once per tick, the robot would
+    learn to push hard in between.
     """
 
     def __init__(self, cfg, env):
         self.robot = env.scene["robot"]
-        names = cfg.params.get("joints", LEGS)
-        ids = self.robot.find_joints(names, preserve_order=True)[0]
+        ids = self.robot.find_joints(JOINTS, preserve_order=True)[0]
         self.ids = torch.tensor(ids, device=env.device)
-        self.pairs = {}  # left and right together
-        for i, name in enumerate(names):
-            self.pairs.setdefault(name.removeprefix("left_").removeprefix("right_"), []).append(i)
         servo = cfg.params["servo"]
         self.damping = servo["stall_torque"] / servo["no_load_speed"]
         self.rated = servo["rated_torque"]
+        self.total, self.count = torch.zeros(env.num_envs, len(ids), device=env.device), 0
+        env.heat_meter = self
 
-    def __call__(self, env, servo, joints=LEGS):
+    def __call__(self, env, servo):
         data = self.robot.data
         torque = data.qfrc_actuator[:, self.ids] - self.damping * data.joint_vel[:, self.ids]
         heat = (torque / self.rated).square()
+        self.total += heat
+        self.count += 1
+        return heat.sum(dim=1)
+
+    def read(self):
+        """The average since it was last read."""
+        heat = self.total / max(self.count, 1)
+        self.total, self.count = torch.zeros_like(self.total), 0
+        return heat
+
+
+class ServoHeat:
+    """The heat of all servos together. Some joints can count more than others."""
+
+    def __init__(self, cfg, env):
+        self.pairs = {}  # left and right together
+        for joint in cfg.params.get("joints", LEGS):
+            name = joint.removeprefix("left_").removeprefix("right_")
+            self.pairs.setdefault(name, []).append(JOINTS.index(joint))
+
+    def __call__(self, env, joints=LEGS, counts=None):
+        heat = env.heat_meter.read()
+        total = 0.0
         for joint, pair in self.pairs.items():
             env.extras["log"][f"Heat/{joint}"] = heat[:, pair].mean()
-        return heat.sum(dim=1)
+            total = total + (counts or {}).get(joint, 1.0) * heat[:, pair].sum(dim=1)
+        return total
 
 
 # --- The whole task
@@ -280,6 +330,8 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
     heavy_parts = tuple(
         model.body(i).name for i in range(model.nbody) if model.body_mass[i] > 0.001
     )
+    rest = tuple(name for name in heavy_parts if name != "head_assembly")
+    heavy_head = 0.5 * math.log(1 + HEAD_EXTRA / model.body("head_assembly").mass[0]) + 0.05
     legs = SceneEntityCfg("robot", joint_names=tuple(LEGS), preserve_order=True)
     head = SceneEntityCfg("robot", joint_names=tuple(HEAD), preserve_order=True)
     soles = SceneEntityCfg(
@@ -287,24 +339,28 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
     )
     sole_geoms = SceneEntityCfg("robot", geom_names=(".*_sole", ".*_shell"))
 
+    late = {"delay_max_lag": 1, "delay_update_period": 100}  # 0 or 20 ms, for 2 s at a time
     seen = {
         "gyro": ObservationTermCfg(
             func=mdp.builtin_sensor,
             params={"sensor_name": "robot/gyro"},
             noise=Noise(n_min=-0.15, n_max=0.15),
+            **late,
         ),
         "down": ObservationTermCfg(
-            func=mdp.projected_gravity, noise=Noise(n_min=-0.05, n_max=0.05)
+            func=mdp.projected_gravity, noise=Noise(n_min=-0.05, n_max=0.05), **late
         ),
         "leg_angles": ObservationTermCfg(
             func=mdp.joint_pos_rel,
             params={"asset_cfg": legs, "biased": True},
             noise=Noise(n_min=-0.015, n_max=0.015),
+            **late,
         ),
         "leg_speeds": ObservationTermCfg(
             func=mdp.joint_vel_rel,
             params={"asset_cfg": legs},
             noise=Noise(n_min=-0.6, n_max=0.6),
+            **late,
         ),
         "last_action": ObservationTermCfg(func=mdp.last_action),
         "speed": ObservationTermCfg(
@@ -315,7 +371,8 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
         ),
         "clock": ObservationTermCfg(func=clock_signal),
     }
-    # The critic only exists during training, so it may see what the robot can't.
+    # The critic only exists during training, so it may see what the robot can't, at once.
+    prompt = {name: replace(term, delay_max_lag=0) for name, term in seen.items()}
     unseen = {
         "true_speed": ObservationTermCfg(func=mdp.base_lin_vel),
         "true_leg_angles": ObservationTermCfg(
@@ -333,8 +390,8 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
     loose = {".*_hip_yaw": 0.2, ".*_hip_roll": 0.2, ".*(_hip_pitch|_knee|_ankle)": 0.5}
     tight = {".*_hip_yaw": 0.1, ".*_hip_roll": 0.1, ".*(_hip_pitch|_knee|_ankle)": 0.25}
     rewards = {
-        "follow_speed": RewardTermCfg(func=follow_speed, weight=2.5, params={"std": 0.15}),
-        "follow_turn": RewardTermCfg(func=follow_turn, weight=1.25, params={"std": 0.5}),
+        "follow_speed": RewardTermCfg(func=FollowSpeed, weight=2.5, params={"std": 0.1}),
+        "follow_turn": RewardTermCfg(func=FollowTurn, weight=1.25, params={"std": 0.3}),
         "step_in_time": RewardTermCfg(func=step_in_time, weight=1.0),
         "lift_feet": RewardTermCfg(
             func=lift_feet, weight=0.75, params={"asset_cfg": soles}
@@ -358,7 +415,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
             },
         ),
         "servo_heat": RewardTermCfg(
-            func=ServoHeat, weight=-0.01, params={"servo": robot["servo"]}
+            func=ServoHeat, weight=-0.01, params={"counts": {"ankle": 2.0}}
         ),
         "jerky": RewardTermCfg(func=mdp.action_rate_l2, weight=-0.05),
         "wobble": RewardTermCfg(
@@ -424,7 +481,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
             params={
                 "asset_cfg": sole_geoms,
                 "operation": "abs",
-                "ranges": (0.4, 1.2),
+                "ranges": GRIP,
                 "shared_random": True,
             },
         ),
@@ -432,8 +489,16 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
             func=dr.pseudo_inertia,
             mode="startup",
             params={
-                "asset_cfg": SceneEntityCfg("robot", body_names=heavy_parts),
-                "alpha_range": (-0.05, 0.08),
+                "asset_cfg": SceneEntityCfg("robot", body_names=rest),
+                "alpha_range": (-0.05, 0.1),  # 10 % lighter to 22 % heavier
+            },
+        ),
+        "head_weight": EventTermCfg(
+            func=dr.pseudo_inertia,
+            mode="startup",
+            params={
+                "asset_cfg": SceneEntityCfg("robot", body_names=("head_assembly",)),
+                "alpha_range": (-0.05, heavy_head),
             },
         ),
         "balance": EventTermCfg(
@@ -516,7 +581,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
         ),
         observations={
             "actor": ObservationGroupCfg(terms=seen, enable_corruption=True, history_length=4),
-            "critic": ObservationGroupCfg(terms={**seen, **unseen}, enable_corruption=False),
+            "critic": ObservationGroupCfg(terms={**prompt, **unseen}, enable_corruption=False),
         },
         actions={
             "joint_pos": JointPositionActionCfg(
@@ -536,6 +601,11 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
         },
         events=events,
         rewards=rewards,
+        metrics={
+            "heat": MetricsTermCfg(
+                func=HeatMeter, per_substep=True, params={"servo": robot["servo"]}
+            )
+        },
         terminations={
             "time_out": TerminationTermCfg(func=mdp.time_out, time_out=True),
             "tipped_over": TerminationTermCfg(
