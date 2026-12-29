@@ -16,6 +16,8 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `design_rules.py` | The holes, gaps and walls every printed part uses, where each number comes from, and ready-made shapes for them |
 | `fit_test.py` | One small print that shows which of those fit on your printer. [How to read it](FIT_TEST.md) |
 | `check.py` | Finds parts that overlap, are too close, or can't be reached |
+| `loads.py` | What pushes and bends every joint and shell part, as data. [What it means, wall sizes and which plastic](LOADS.md) |
+| `frame_parts.py`, `strength.py` | What holds each frame part, and a check whether a new shape is strong enough |
 | `cut.py` | Draws a true-to-scale cut through the robot, or around one part, with overlaps in pink |
 | `find_room.py` | Finds the roomiest place for a part or a box of any size, with the parts you name taken out |
 | `pull_out.py` | Slides every part out the way `robot.py` says it comes off, and tells what stops it |

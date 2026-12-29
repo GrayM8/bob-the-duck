@@ -1,0 +1,110 @@
+# /// script
+# requires-python = ">=3.11,<3.13"
+# dependencies = [
+#     "ngsolve==6.2.2608", "pypardiso==0.4.7", "gmsh==5.0.0", "tetgen==0.8.4", "pytetwild==0.4.2", "mmgpy==0.18.0",
+#     "trimesh==5.2.6", "numpy==2.6.0", "scipy==1.18.1", "pyvista==0.49.3", "pillow==13.0.0", "pytest==9.2.0",
+# ]
+# ///
+"""Can strength.py be trusted? Textbook parts, a second solver, a published test and a deliberately weak part.
+
+    uv run test_strength.py              everything, a few minutes
+    uv run test_strength.py -k weak      only the tests with "weak" in their name
+"""
+import sys
+import strength as S   # first: it limits how many threads the others use
+import numpy as np
+import pytest
+gmsh = pytest.importorskip("gmsh")   # the model's own tests run without the solver
+
+SAME = S.Material("test", 50, 50, 1e9, 2000, 2000, (1, 1, 1), 1, nu=.35, squash=1.0)   # as strong across the layers as along them
+
+
+def solid(build, path):
+    """A brep file of what build(occ) draws."""
+    gmsh.initialize(interruptible=False); gmsh.option.setNumber("General.Terminal", 0); build(gmsh.model.occ)
+    gmsh.model.occ.synchronize(); gmsh.write(str(path)); gmsh.finalize(); return path
+
+
+def test_beam(tmp_path):
+    """60 x 10 x 5 mm, held at one end, 10 N at the other: how far it bends and the stress halfway."""
+    L, b, h, F = 60, 10, 5, 10
+    path = solid(lambda o: o.addBox(0, 0, 0, L, b, h), tmp_path / "beam.brep")
+    p = S.Part(path, {"wall": [S.Glue((0, 5, 2.5), (1, 0, 0), 50)], "tip": [S.Glue((L, 5, 2.5), (-1, 0, 0), 50)]}, SAME, S.Print(infill=1), size=2, blur=.15, depth=0)
+    r = p.hold({"tip": [0, 0, F, b / 2 * F, -L * F, 0]}); U, I = r["move"], b * h ** 3 / 12; c = np.array([L, 5, 2.5])
+    bend = (U[1][:3] + np.cross(U[1][3:], c) - U[0][:3] - np.cross(U[0][3:], c))[2]
+    assert bend == pytest.approx(F * L ** 3 / 3 / SAME.E / I + 1.2 * F * L / (SAME.E / 2.7) / b / h, rel=.04)
+    x = p.P; mid = (abs(x[:, 0] - 30) < 2) & (x[:, 2] > h - 1e-6); stress = p.use(r["f"])[0][0] * 50
+    assert (stress[mid] / (L - x[mid, 0])).mean() * 30 == pytest.approx(F * 30 * h / 2 / I, rel=.04)
+
+
+@pytest.mark.parametrize("near", (1.0, .6))   # the answer must not depend on the mesh
+def test_plate_with_a_hole(tmp_path, monkeypatch, near):
+    """Pulled lengthwise. The stress beside the hole is 2.52 times the average there (Heywood's formula)."""
+    path = solid(lambda o: o.cut([(3, o.addBox(-40, -20, 0, 80, 40, 4))], [(3, o.addCylinder(0, 0, -1, 0, 0, 6, 4))]), tmp_path / "plate.brep")
+    monkeypatch.setattr(S, "fine_spots", lambda holds, fine: [(np.array([0, 0, 2.]), 4.5, near)])
+    p = S.Part(path, {"left": [S.Glue((-40, 0, 2), (1, 0, 0), 50)], "right": [S.Glue((40, 0, 2), (-1, 0, 0), 50)]}, SAME, S.Print(infill=1), size=3, blur=.15, depth=0)
+    stress = p.use(p.hold({"right": [1000, 0, 0, 0, 2000, 0]})["f"])[0][0] * 50; x = p.P
+    beside = (np.hypot(x[:, 0], x[:, 1]) < 4.02) & (abs(x[:, 1]) > 3.95)
+    assert stress[beside].max() / (1000 / (40 - 8) / 4) == pytest.approx(2.52, rel=.05)
+
+
+def bracket(path, thick=4.0, fillet=2.0):
+    """An L, 30 wide, foot 40 long, upright 40 tall, on two M3 screws."""
+    def draw(o):
+        r, _ = o.fuse([(3, o.addBox(0, 0, 0, 40, 30, thick))], [(3, o.addBox(0, 0, 0, thick, 30, 40))]); o.synchronize()
+        e = [x[1] for x in gmsh.model.getEntities(1) if np.allclose(o.getCenterOfMass(1, x[1]), (thick, 15, thick), atol=.01)]
+        o.cut(o.fillet([r[0][1]], e, [fillet]), [(3, o.addCylinder(25, y, -1, 0, 0, thick + 2, 1.7)) for y in (7.5, 22.5)])
+    return solid(draw, path), {"ground": [*(S.Screw((25, y, 0), (0, 0, 1), 1.7, 2.75) for y in (7.5, 22.5)), S.Contact((20, 15, 0), (0, 0, 1), (21, 16, 1))],
+                               "push": [S.Glue((0, 15, 38), (1, 0, 0), (1, 15.1, 2.05))]}
+
+
+def push(p, F): return p.hold({"push": np.r_[-F, 0, 0, np.cross((0, 15, 38), (-F, 0, 0))]})
+
+
+def test_bracket_on_screws(tmp_path, monkeypatch):
+    """Screws that can lift and pry. CalculiX, another solver, with full contact
+    gives 31.8 N on each screw and 13.0 MPa in the corner for a push of 20 N.
+    The usual sum by hand, 15 N a screw, misses the prying."""
+    path, holds = bracket(tmp_path / "bracket.brep"); same = S.Material("test", 50, 50, 1e9, 2200, 2200, (1, 1, 1), 1); spots = S.fine_spots
+    monkeypatch.setattr(S, "fine_spots", lambda h, fine: [*spots(h, fine), *((np.array([4., y, 4.]), 4, .8) for y in range(3, 28, 6))])
+    p = S.Part(path, holds, same, S.Print(infill=1), 2.2, .6, blur=.15, depth=0); f = push(p, 20)["f"]
+    for pull, _ in p.screws(f[None]).values(): assert pull == pytest.approx(31.8, rel=.05)
+    x = p.P; corner = (np.hypot(x[:, 0] - 6, x[:, 2] - 6) < 2.02) & (x[:, 0] < 6) & (x[:, 2] < 6) & (x[:, 1] > 3) & (x[:, 1] < 27)
+    xx, yy, zz, yz, xz, xy = (p.S @ f.astype(np.float32))[corner].T; tension = np.linalg.eigvalsh(np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]]).transpose(2, 0, 1))[:, 2]
+    assert tension.max() == pytest.approx(13.0, rel=.08)
+
+
+def test_bending_is_judged_kindly_but_not_too_kindly(tmp_path):
+    """A published test: Polymaker's ASA bars, 10 x 4 mm on supports 64 mm apart, broke in bending at 73 MPa and in tension at 44.
+    A tool that calls the bar broken anywhere between the two is on the safe side."""
+    path = solid(lambda o: o.addBox(0, 0, 0, 32, 10, 4), tmp_path / "bar.brep"); asa = S.Material("test", 43.8, 32, 1e9, 2379, 1965, (1, 1, 1), 1)   # half the bar, held in its middle
+    p = S.Part(path, {"middle": [S.Glue((0, 5, 2), (1, 0, 0), 50)], "end": [S.Glue((32, 5, 2), (-1, 0, 0), 50)]}, asa, S.Print(infill=1), size=1.5)
+    x = p.P; near = (x[:, 0] > 2) & (x[:, 0] < 4); r = p.use(p.hold({"end": [0, 0, 1, 5, -32, 0]})["f"])[0][0]
+    breaks = 6 / (10 * 4 ** 2) * ((32 - x[near, 0]) / r[near]).min()   # MPa at the surface when the tool says it breaks
+    assert 43.8 < breaks < 73.4
+
+
+def test_layers_matter(tmp_path):
+    """The same bracket is much weaker when its upright is bent layer from layer than when the layers run round the corner."""
+    path, holds = bracket(tmp_path / "bracket.brep"); case = {"push": {"loads": [{"push": np.r_[-40, 0, 0, np.cross((0, 15, 38), (-40, 0, 0))]}]}}
+    lying, standing = (S.Part(path, holds, "ASA", S.Print(up=up, infill=1), 2.5, .8).check(case)["push"]["margin_elsewhere"] for up in ((0, 1, 0), (0, 0, 1)))
+    assert lying > 1.4 * standing
+
+
+def shin(path, thick):
+    """The plainest left shin plate that fits the screws: a slab with a step for the ankle servo."""
+    def draw(o):
+        y = 109.05; body, _ = o.fuse([(3, o.addBox(-48, y, -110, 26, thick, 42.5))], [(3, o.addBox(-48, 105.9, -138, 26, thick, 29)), (3, o.addBox(-48, 105.9, -112, 26, y - 105.9 + thick, 6))])
+        holes = [(-35.06 + a, y, -78.72 + b, 1.7) for a, b in ((7, 0), (-7, 0), (0, 7), (0, -7))] + [(x, y, -99.05, 1.7) for x in (-27.06, -43.06)] + [(x, 105.9, -128.37, 1.25) for x in (-24.81, -45.31)]
+        o.cut(body, [(3, o.addCylinder(x, q - 5, z, 0, 40, 0, r)) for x, q, z, r in holes])
+    return solid(draw, path)
+
+
+def test_weak_part_is_caught(tmp_path):
+    """A 1.2 mm thin shin plate must fail and a 10 mm one must do far better."""
+    margin = {}
+    for thick in (1.2, 10.0): r = S.judge("left_shin_plate", shin(tmp_path / f"shin{thick}.brep", thick), picture=False); margin[thick] = r["score"]
+    assert margin[1.2] < .5 and margin[10.0] > 3 * margin[1.2], margin
+
+
+if __name__ == "__main__": sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider", *sys.argv[1:]]))

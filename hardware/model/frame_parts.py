@@ -1,0 +1,137 @@
+"""What holds every frame part, and which of the robot's loads go through each connection. In mm, robot coordinates.
+
+NEW   the six parts we are drawing ourselves, with the screws of hardware/body/design/FRAME.md. Draw a part, then
+      `uv run strength.py trunk_bottom --shape mine.step`. If you move a screw, move it here too.
+TODAY the six parts from community mods that they replace
+STOCK the Open Duck Mini v2 parts that carry a servo. The right leg's are mirror images
+"""
+from dataclasses import dataclass, field
+from loads import REST, On
+from strength import Contact, Glue, Print, Screw, Seat, Thread
+
+X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
+def neg(v): return tuple(-a for a in v)
+
+
+@dataclass
+class FramePart:
+    piece: str  # its name in design.pkl
+    holds: dict  # connection -> what touches the part there
+    loads: dict  # connection -> On, a list of On, or REST for whatever is left over
+    how: Print = field(default_factory=Print)
+    temp: float = 60  # degrees C it can reach: 60 next to a servo, 40 for the rest
+    note: str = ""
+    mesh: tuple = (2.5, .7)  # mm, in general and at holes. Coarser for big parts, or it takes an hour
+    drill: list = field(default_factory=list)  # holes design.py adds to the exact solid: (x, y, z0, z1, r)
+
+
+def horn(c, out, head=3.25, hole=1.6):
+    """Four M3 screws on a 14 mm circle into a servo's metal horn. c: middle of the horn's face."""
+    i, j = [k for k in range(3) if abs(out[k]) < .5]; r = []
+    for k in (i, j):
+        for s in (-7, 7): p = list(c); p[k] += s; r.append(Screw(tuple(p), out, hole, head))
+    return r
+def case(points, out): return [Screw(p, out, 1.25, 2.0, 4.0, 6e4) for p in points]   # M2 self-tapping screws into the servo's case
+
+
+def sheet(side, knee_y, face, heads_out, servo_y, servo_z, z, joint, end, extra=()):
+    """The four kinds of leg plate: a horn at the top, the spacer in the middle, the next servo's case at the bottom."""
+    out = Y if heads_out > 0 else neg(Y)
+    return dict(holds={joint: horn((-35.1, knee_y, z), out), "leg": [*(Screw((x, face, z - 20.3), out, 1.6, 3.25) for x in (-27.1, -43.1)), *(Screw((x, servo_y, servo_z), out, 1.25, 2.5, 4.0, 6e4) for x in (-24.8, -45.3)), *extra]},
+                loads={joint: On(joint, "child", end), "leg": REST})
+
+BEARINGS = [On("left_hip_yaw", "parent", "second"), On("right_hip_yaw", "parent", "second")]
+HIPS = {f"{s}_hip_yaw": On(f"{s}_hip_yaw", "parent", "drive") for s in ("left", "right")}
+
+TODAY = {
+    "bearing_mount": FramePart("bearing_mount",
+        {"head_roll": [Seat((-47.9, .1, 193.9), X, 16.1, 7.1)], "head": [Screw((-45.3, y, 214.6), neg(Z), 1.7, 3.0) for y in (-23.4, 23.6)]},
+        {"head_roll": On("head_roll", "child", "second"), "head": REST}, Print(up=X)),
+    "trunk_bottom": FramePart("trunk_bottom",
+        {**{f"{s}_hip_yaw": [Seat((-19, y, -14.9), neg(Z), 16.1, 5.5)] for s, y in (("left", 35), ("right", -35))},
+         "trunk_top_front": [*(Thread((5.3, y, 44.8), neg(Z), 2.0, 5.8) for y in (-7, 7)), Contact((-11, 0, 44.79), neg(Z), (27, 12.7, 1)), Contact((-30.75, 0, 47.3), (.839, 0, .545), (30, 10, 2.3)),
+                             Contact((-24, 10, 47.3), neg(Y), (8, 1, 2.4)), Contact((-24, -10, 47.3), Y, (8, 1, 2.4))]},
+        {**{f"{s}_hip_yaw": On(f"{s}_hip_yaw", "parent", "second") for s in ("left", "right")}, "trunk_top_front": REST}, Print(up=Z),
+        note="held by two screws in front and a hook behind", mesh=(3.5, 1)),
+    "trunk_top_front": FramePart("trunk_top_front",
+        {**{f"{s}_hip_yaw": [*case([(x, k * y, 48.8) for x in (-27.3, -48) for y in (24.8, 45.2)], neg(Z)), *case([(x, k * y, 81) for x in (-27.3, -51.8) for y in (24.8, 45.2)], Z),
+                             Contact((-54.11, k * 35, 65), neg(X), (1, 12.4, 14)), Contact((-31, k * 22.63, 65), (0, -k, 0), (22, 1, 14))] for s, k in (("left", 1), ("right", -1))},
+         "neck_pitch": [*(Screw((x, 16.1, 61), Y, 1.25, 2.4, 4.0, 6e4) for x in (-9.2, 11.2)), *(Screw((x, -16.1, 57.3), neg(Y), 1.25, 2.4, 4.0, 6e4) for x in (-9.2, 11.2)),
+                        Contact((1, 0, 54.89), neg(Z), (12.4, 14.3, 1)), Contact((-11.39, 0, 65), neg(X), (1, 14.3, 10.5))],
+         "trunk_bottom": [*(Screw((5.3, y, 44.8), Z, 1.6, 3.25) for y in (-7, 7)), Contact((-11, 0, 44.79), Z, (27, 12.6, 1)), Contact((-30.85, 0, 47.3), (-.839, 0, -.545), (30, 10, 2.3)),
+                          Contact((-24, 10.1, 47.3), Y, (8, 1, 2.4)), Contact((-24, -10.1, 47.3), neg(Y), (8, 1, 2.4))],
+         "trunk_top_back": [*(Screw((-59.1, y, 53.2), X, 1.6, 3.25) for y in (-27, 27)), *(Thread((-59.1, y, 60.5), X, 2.1, 5.7) for y in (-10, 10)), Contact((-59.11, 0, 55), X, (1, 36, 10))]},
+        {**{f"{s}_hip_yaw": On(f"{s}_hip_yaw", "parent", "drive") for s in ("left", "right")}, "neck_pitch": On("neck_pitch", "parent", "both"),
+         "trunk_bottom": BEARINGS, "trunk_top_back": On("payload", "parent")}, Print(up=Z), mesh=(8, 2.2)),
+    "trunk_top_back": FramePart("trunk_top_back",
+        {"trunk_top_front": [*(Thread((-59.1, y, 53.2), neg(X), 2.1, 5.7) for y in (-27, 27)), *(Screw((-59.1, y, 60.5), neg(X), 1.6, 3.25) for y in (-10, 10)), Contact((-59.11, 0, 55), neg(X), (1, 36.7, 10.3))],
+         "battery_cradle": [Screw((x, y, 47.8), Z, 1.7, 2.75) for x in (-101, -73) for y in (-20.5, 20.5)]},
+        {"battery_cradle": On("payload", "parent"), "trunk_top_front": REST}, Print(up=Z),
+        drill=[(x, y, 40, 70, 1.7) for x in (-101, -73) for y in (-20.5, 20.5)]),
+    "left_shin_plate": FramePart("left_shin_plate", **sheet("left", 109.05, 109.05, 1, 105.9, -128.4, -78.7, "left_knee", "drive"), how=Print(up=Y)),
+    "right_shin_plate": FramePart("right_shin_plate", **sheet("right", -109.25, -109.25, -1, -107.3, -124.6, -78.7, "right_knee", "second"), how=Print(up=Y)),
+}
+
+STOCK = {
+    "left_hip_roll_motor_top": FramePart("left_hip_roll_motor_top",
+        {"left_hip_yaw": horn((-19, 35, 45.94), neg(Z)), "left_hip_roll": [*case([(-3, y, 28.9) for y in (24.7, 45.3)], X), *case([(-35, y, 32.7) for y in (24.7, 45.3)], neg(X)), Contact((-19.4, 35, 35.2), Z, (14, 12.4, 1))]},
+        {"left_hip_yaw": On("left_hip_yaw", "child", "drive"), "left_hip_roll": REST}, Print(up=Z)),
+    "left_hip_roll_motor_bottom": FramePart("left_hip_roll_motor_bottom",
+        {"left_hip_yaw": [Seat((-19, 35, -13.4), neg(Z), 9.97, 6.8)], "left_hip_roll": [*case([(-35, y, 8.2) for y in (24.7, 45.3)], neg(X)), Contact((-19.4, 35, -10.18), neg(Z), (14, 12.4, 1)),
+                          Contact((-19.4, 47.47, 0), Y, (14, 1, 10)), Contact((-19.4, 22.53, 0), neg(Y), (14, 1, 10))]},
+        {"left_hip_yaw": On("left_hip_yaw", "child", "second"), "left_hip_roll": REST}, Print(up=Z), note="its two screws are both on one side"),
+    "left_roll_to_pitch": FramePart("left_bracket_left_roll_to_pitch",
+        {"left_hip_roll": horn((.05, 35, -.1), X), "left_hip_roll_idler": horn((-36.8, 35, -.1), neg(X)),
+         "left_hip_pitch": [*case([(-26.8, 106.1, 10.2), (-6.1, 106.1, 10.2), (-6.1, 106.1, -10.3)], Y), Contact((-15, 73.9, 0), neg(Y), (15, 1, 12.6)), Contact((.05, 90, 0), X, (1, 14, 12.3)),
+                            Contact((-15, 90, 12.49), Z, (15, 14, 1)), Contact((-3, 90, -12.36), neg(Z), (4, 14, 1))]},
+        {"left_hip_roll": On("left_hip_roll", "child", "drive"), "left_hip_roll_idler": On("left_hip_roll", "child", "second"), "left_hip_pitch": REST}, Print(up=Z)),
+    "left_thigh_outer": FramePart("left_thigh_left_knee_to_ankle_left_sheet", **sheet("left", 109.15, 109.15, 1, 106.0, -49.7, -.1, "left_hip_pitch", "drive"), how=Print(up=Y)),
+    "left_thigh_inner": FramePart("left_thigh_left_knee_to_ankle_right_sheet", **sheet("left", 72.05, 72.05, -1, 74.0, -46.0, -.1, "left_hip_pitch", "second"), how=Print(up=Y)),
+    "left_shin_inner": FramePart("left_shin_left_knee_to_ankle_right_sheet", **sheet("left", 71.95, 71.95, -1, 73.9, -124.6, -78.7, "left_knee", "second"), how=Print(up=Y)),
+    "right_shin_inner": FramePart("right_shin_left_knee_to_ankle_left_sheet", **sheet("right", -72.2, -72.2, 1, -75.3, -128.4, -78.7, "right_knee", "drive"), how=Print(up=Y)),
+    "neck_left_sheet": FramePart("neck_lower_neck_left_sheet",
+        {"neck_pitch": horn((1, 19.15, 90), Y), "head_pitch": [*(Screw((x, 16.1, 127), Y, 1.25, 2.4, 4.0, 6e4) for x in (-9.2, 11.2)), Contact((1, 16.1, 112), Y, (12.4, 1, 10))]},
+        {"neck_pitch": On("neck_pitch", "child", "drive"), "head_pitch": REST}, Print(up=Y)),
+    "neck_right_sheet": FramePart("neck_lower_neck_right_sheet",
+        {"neck_pitch": horn((1, -17.7, 90), neg(Y)), "head_pitch": [*(Screw((x, -15.9, 123.3), neg(Y), 1.25, 2.4, 4.0, 6e4) for x in (-9.3, 11.2)), Contact((1, -15.9, 112), neg(Y), (12.4, 1, 10))]},
+        {"neck_pitch": On("neck_pitch", "child", "second"), "head_pitch": REST}, Print(up=Y)),
+    "head_pitch_to_yaw": FramePart("neck_upper_head_pitch_to_yaw",
+        {"head_pitch": horn((1, 19.15, 156), Y, 2.7), "head_pitch_idler": horn((1, -17.75, 156), neg(Y), 2.7), "head_yaw": horn((1, .1, 213), Z, 2.7), "head_yaw_idler": horn((1, .1, 176.1), neg(Z), 2.7)},
+        {"head_pitch": On("head_pitch", "child", "drive"), "head_pitch_idler": On("head_pitch", "child", "second"), "head_yaw": On("head_yaw", "parent", "drive"), "head_yaw_idler": On("head_yaw", "parent", "second")}, Print(up=X)),
+    "head_yaw_to_roll": FramePart("neck_yaw_head_yaw_to_roll",
+        {"head_roll": horn((41.95, .1, 193.9), neg(X), 2.7), "head_roll_bearing": [Seat((-39.2, .1, 193.9), neg(X), 9.97, 6.8)],
+         "head_yaw": [*case([(30, y, 210) for y in (-10.2, 10.3)], Z), *case([(33.7, y, 177.8) for y in (-10.1, 10.3)], neg(Z)), Contact((36.11, .1, 194), X, (1, 12.4, 14))]},
+        {"head_roll": On("head_roll", "parent", "drive"), "head_roll_bearing": On("head_roll", "parent", "second"), "head_yaw": REST}, Print(up=Z)),
+    "head_roll_mount": FramePart("head_head_roll_mount",
+        {"head_roll": [*case([(45, y, 222.9) for y in (-10.2, 10.3)], neg(X)), *case([(77, y, 226.6) for y in (-10.1, 10.3)], X), Contact((61, .1, 228.96), Z, (14, 12.4, 1))],
+         "head": [Screw((x, y, 223.8), neg(Z), 1.8, 2.7) for x in (46, 76) for y in (-27.3, 27.5)]},
+        {"head_roll": On("head_roll", "child", "drive"), "head": REST}, Print(up=Z)),
+    "left_foot_shell": FramePart("left_foot_shell",
+        {"left_ankle": [Glue((-35.1, 109.6, -157.4), Y, 9.9)], "left_ankle_idler": [Glue((-35.1, 71.4, -157.4), neg(Y), 9.9)], "sole": [Glue((-34, 90, -187.6), Z, (47, 27, 1))]},
+        {"left_ankle": On("left_ankle", "child", "drive"), "left_ankle_idler": On("left_ankle", "child", "second"), "sole": REST}, Print(up=Z), note="its screws aren't designed yet, so the horns and the sole hold it as if glued"),
+}
+def J1(z, out, kind): return [kind((x, y, z), out) for x in (10, -46) for y in (-8, 8)]
+def m3(at, out): return Screw(at, out, 1.7, 2.75)
+def insert(at, out): return Thread(at, out, 2.1, 5.7)
+def pa2(points, out): return [Screw(p, out, 1.25, 1.9, 4.0, 6e4) for p in points]
+
+NEW = {
+    "trunk_bottom": FramePart("trunk_bottom",
+        {**{f"{s}_hip_yaw": [Seat((-19, y, -14.9), neg(Z), 16.07, 5.5)] for s, y in (("left", 35), ("right", -35))}, "trunk_top_front": J1(43, neg(Z), m3)},
+        {**{f"{s}_hip_yaw": On(f"{s}_hip_yaw", "parent", "second") for s in ("left", "right")}, "trunk_top_front": REST}, Print(up=Z), mesh=(3.5, 1)),
+    "trunk_top_front": FramePart("trunk_top_front",
+        {**{f"{s}_hip_yaw": [*pa2([(x, k * y, 48) for x in (-27.3, -48) for y in (24.75, 45.25)], neg(Z)), *pa2([(x, k * y, 82) for x in (-27.3, -51.75) for y in (24.75, 45.25)], Z),
+                             Contact((-54.11, k * 35, 65), neg(X), (1, 12.4, 14), maybe=True), Contact((-31, k * 22.63, 65), (0, -k, 0), (22, 1, 14), maybe=True)] for s, k in (("left", 1), ("right", -1))},
+         "neck_pitch": [*pa2([(x, 17, 61) for x in (11.25, -9.25)], Y), *pa2([(x, -17, 57.25) for x in (11.25, -9.25)], neg(Y)), Contact((1, 0, 54.89), neg(Z), (12.4, 14.3, 1), maybe=True), Contact((-11.39, 0, 65), neg(X), (1, 14.3, 10.5), maybe=True)],
+         "trunk_bottom": J1(44.79, Z, insert), "trunk_top_back": [insert((-59.11, y, z), X) for y in (-8, 8) for z in (64, 78)]},
+        {**HIPS, "neck_pitch": On("neck_pitch", "parent", "both"), "trunk_bottom": BEARINGS, "trunk_top_back": On("payload", "parent")}, Print(up=Z), mesh=(8, 2.2)),
+    "trunk_top_back": FramePart("trunk_top_back",
+        {"trunk_top_front": [m3((-61, y, z), neg(X)) for y in (-8, 8) for z in (64, 78)], "battery_cradle": [m3((x, y, 50), Z) for x in (-101, -73) for y in (-20.5, 20.5)]},
+        {"battery_cradle": On("payload", "parent"), "trunk_top_front": REST}, Print(up=Z), temp=50),
+    "left_shin_plate": FramePart("left_shin_plate", **sheet("left", 109.05, 109.05, 1, 105.9, -128.4, -78.7, "left_knee", "drive"), how=Print(up=Y)),
+    "right_shin_plate": FramePart("right_shin_plate", **sheet("right", -109.25, -109.25, -1, -107.3, -124.6, -78.7, "right_knee", "second"), how=Print(up=Y)),
+    "bearing_mount": FramePart("bearing_mount", {"head_roll": [Seat((-47.9, .1, 193.9), X, 16.07, 7.1)], "head": [m3((-45.3, y, 212), neg(Z)) for y in (-23.4, 23.6)]},
+        {"head_roll": On("head_roll", "child", "second"), "head": REST}, Print(up=X), temp=40),
+}
+
+ALL = {**NEW, **{f"{k}_today": p for k, p in TODAY.items()}, **STOCK}

@@ -1,0 +1,492 @@
+# /// script
+# requires-python = ">=3.11,<3.13"
+# dependencies = [
+#     "ngsolve==6.2.2608", "pypardiso==0.4.7", "gmsh==5.0.0", "tetgen==0.8.4", "pytetwild==0.4.2", "mmgpy==0.18.0",
+#     "trimesh==5.2.6", "numpy==2.6.0", "scipy==1.18.1", "pyvista==0.49.3", "pillow==13.0.0",
+# ]
+# ///
+"""Is a printed part strong enough? Finite elements with real screws, bearings and layers. In mm, N and MPa.
+
+    uv run strength.py left_shin_plate --shape mine.step    check a new part against every load in loads.json
+    uv run strength.py trunk_bottom_today                   check a part we have now
+    uv run strength.py --today --stock                      every part we have now, ranked
+    uv run strength.py left_shin_plate --shape mine.step --material PC --up 0,0,1 --walls 6 --infill 100 --temp 60
+
+Shapes: brep, step, stl or obj, in robot coordinates. The parts, their screws and what pulls on them are in frame_parts.py.
+It says OK or TOO WEAK for each case, where the weakest spot is, how far the part bends and what each screw has to hold,
+and puts a picture into _out/strength. It ends with an error if a part is too weak.
+
+LOADS.md says what the numbers mean and how large the margins have to be. test_strength.py checks this tool
+against textbook answers and shows it a deliberately weak part.
+
+How it works: the part is cut into small tetrahedra with curved displacement (NGSolve, order 2). Screws, bearings
+and faces touch it in patches of a few mm, and each patch can push but not pull. The part is solved once for a unit
+push on every patch. For each load the pushes are then found that hold the balance, close no gap the wrong way and
+cost the least energy. That is the exact answer for loose screws: nothing is glued and friction doesn't help.
+"""
+import argparse, math, os, pickle, sys, time
+THREADS = int(os.environ.get("THREADS", 8))
+for key, n in (("MKL_NUM_THREADS", THREADS), ("OMP_NUM_THREADS", THREADS), ("OPENBLAS_NUM_THREADS", 2)): os.environ.setdefault(key, str(n))   # before numpy
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+import numpy as np
+from scipy.sparse import csr_matrix, triu, vstack
+from scipy.spatial import cKDTree
+
+HERE = Path(__file__).parent
+OUT = HERE / "_out" / "strength"
+
+
+# ------------------------------------------------------------------ materials
+@dataclass(frozen=True)
+class Material:
+    """Printed solid in an enclosed printer, at room temperature. Careful numbers: sources and reasons are in LOADS.md."""
+    name: str
+    along: float  # MPa, tension within the layers
+    across: float  # MPa, tension that pulls layers apart
+    shear: float  # MPa, sliding of one layer on the next
+    E: float  # MPa, along the layers
+    Ez: float  # MPa, across
+    warm: tuple  # share of the strength and stiffness left at 40, 60 and 80 degrees C
+    tired: float  # share of the strength left after a million pulls
+    nu: float = 0.36
+    squash: float = 1.3  # how much more it takes in compression than in tension
+    density: float = 1.1  # g/cm3
+
+    def left(self, temp): return float(np.interp(temp, (23, 40, 60, 80), (1, *self.warm)))
+
+    def at(self, temp):
+        """The same plastic at `temp` degrees C."""
+        k = self.left(temp); return replace(self, **{n: getattr(self, n) * k for n in ("along", "across", "shear", "E", "Ez")})
+
+
+MATERIALS = {m.name: m for m in (
+    Material("ASA", 33, 18, 18, 1900, 1700, (.87, .73, .56), .24, density=1.07),
+    Material("ABS", 31, 18, 18, 2000, 1800, (.87, .73, .56), .24, density=1.05),
+    Material("PC", 55, 30, 28, 2100, 1600, (.89, .80, .68), .07, density=1.20),
+    Material("PA-CF", 75, 35, 25, 3400, 2100, (.82, .67, .54), .35, density=1.03),   # nylon with 15% carbon fiber, after it has soaked up moisture from the air
+    Material("PETG", 45, 22, 22, 2200, 2000, (.80, .45, .05), .15, density=1.25),   # its warm numbers are guesses
+    Material("PLA", 45, 22, 22, 2500, 2200, (.65, .02, .01), .11, density=1.24),
+)}
+
+
+@dataclass(frozen=True)
+class Print:
+    """How it is printed. up: which way the layers stack, in robot coordinates."""
+    up: tuple = (0, 0, 1)
+    walls: int = 4
+    line: float = .45  # mm
+    lids: float = 1.2  # mm of solid top and bottom
+    infill: float = .4  # 1 is solid
+
+    def share(self):  # stiffness and strength of the infill against solid plastic
+        return self.infill ** 1.6
+
+
+# ------------------------------------------------------------------ connections
+@dataclass
+class Screw:
+    """A screw through a clearance hole. at: a point on its axis, out: the way from the other part to the screw's head."""
+    at: tuple; out: tuple; hole: float = 1.6; head: float = 2.75; pad: float = 5.0
+    stretch: float = 1.5e5  # N/mm, how stiff the screw is along its length
+
+@dataclass
+class Thread:
+    """A heat-set insert or a screw cut into the plastic, `depth` deep from the face at `at`, going in along `out`."""
+    at: tuple; out: tuple; r: float = 2.0; depth: float = 5.7; pad: float = 5.0
+
+@dataclass
+class Seat:
+    """The round wall a bearing pushes on, or a pin (it finds out which), `depth` long from `at` along `out`."""
+    at: tuple; out: tuple; r: float = 16.1; depth: float = 7.0
+
+@dataclass
+class Contact:
+    """A flat face another part pushes on. out: away from the other part. r: radius, or half the size along each axis.
+    maybe: it doesn't matter if the part has no such face."""
+    at: tuple; out: tuple; r: float | tuple = 10.0; maybe: bool = False
+
+@dataclass
+class Glue:
+    """A flat face held on every side, as if glued. Only for tests and for places that really are glued."""
+    at: tuple; out: tuple; r: float | tuple = 10.0
+
+
+STIFF = 3000.0  # N/mm3, how hard the other side of a contact is: a few mm of metal or glass-filled nylon
+
+
+@dataclass
+class Patch:
+    tris: np.ndarray; push: np.ndarray; at: np.ndarray; area: float
+    owner: str; feature: int; kind: str; free: bool  # free: can also pull
+
+
+def unit(v): v = np.asarray(v, float); return v / np.linalg.norm(v)
+
+
+def patches(points, tris, holds):
+    """Find the triangles every screw, bearing and face touches, in pieces of a few mm."""
+    a = points[tris]; c = a.mean(1); cross = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); area = np.linalg.norm(cross, axis=1) / 2
+    n = cross / np.maximum(2 * area[:, None], 1e-12); used = np.zeros(len(tris), bool); out = []
+
+    def add(mask, key, push, owner, i, kind, free=False):
+        for k in np.unique(key[mask], axis=0):
+            t = np.flatnonzero(mask & (key == k).all(1) if key.ndim > 1 else mask & (key == k))
+            if area[t].sum() < .02: continue
+            w = area[t] / area[t].sum(); used[t] = True
+            for p in (np.eye(3) if free else [unit(-(w @ n[t])) if push is None else np.asarray(push, float)]):
+                out.append(Patch(t, p, w @ c[t], area[t].sum(), owner, i, kind, free))
+
+    for owner, features in holds.items():
+        for i, f in enumerate(features):
+            o = unit(f.out); d = c - np.asarray(f.at, float); h = d @ o; q = d - h[:, None] * o; r = np.linalg.norm(q, axis=1); face = n @ o
+            u = unit(np.cross(o, (1, 0, 0) if abs(o[0]) < .9 else (0, 1, 0))); v = np.cross(o, u); th = np.arctan2(q @ v, q @ u)
+            before = len(out)
+            if isinstance(f, (Screw, Thread)):
+                R = f.hole if isinstance(f, Screw) else f.r; few = math.pi / (4 if R > 1.5 else 2)   # small holes get fewer, wider patches
+                wall = (abs(r - R) < .12 * R + .08) & (abs(face) < .35) & ((n * q).sum(1) < 0) & ~used
+                if isinstance(f, Screw):
+                    near = h[wall]; assert len(near), f"{owner}: no hole of radius {R} at {f.at}"
+                    k = near[abs(near).argmin()]; hs = np.sort(near)  # only the stretch of hole nearest to the mark
+                    lo, hi = k, k
+                    for x in hs[hs >= k]: hi = x if x - hi < 2.5 else hi
+                    for x in hs[hs <= k][::-1]: lo = x if lo - x < 2.5 else lo
+                else: lo, hi = 0, f.depth
+                wall &= (h > lo - .3) & (h < hi + .3); top = a[wall] @ o - np.asarray(f.at, float) @ o
+                lo, hi = top.min(), top.max()
+                if isinstance(f, Screw):
+                    add(wall, np.floor(th / few), None, owner, i, "wall")
+                    add((face > .9) & (r < f.head) & (abs(h - hi) < .3) & ~used, np.floor(th / few), -o, owner, i, "head")
+                else: add(wall, np.c_[np.floor(th / (math.pi / 2)), h > (lo + hi) / 2], None, owner, i, "thread", True)
+                add((face < -.9) & (r < f.pad) & (abs(h - lo) < .3) & ~used, np.c_[np.floor(th / (few * 4 / 3)), (r > (R + f.pad) / 2) & (R > 1.5)], o, owner, i, "face")
+                assert any(p.kind in ("head", "thread") for p in out[before:]), f"{owner}: nothing for the screw at {f.at} to hold on to"
+            elif isinstance(f, Seat):
+                wall = (abs(r - f.r) < .3) & (abs(face) < .35) & (h > -.2) & (h < f.depth + .2) & ~used
+                add(wall, np.floor(th / (math.pi / 8)), None, owner, i, "seat")
+            else:
+                inside = r < f.r if np.isscalar(f.r) else (abs(d) < np.where(abs(o) > .5, 1e9, np.asarray(f.r, float))).all(1)
+                m = inside & (face < -.9) & (abs(h) < .3) & ~used
+                if not m.any() and getattr(f, "maybe", False): continue
+                assert m.any(), f"{owner}: no face at {f.at} looking along {-o}"
+                size = np.clip([np.ptp(q[m] @ u) / 5, np.ptp(q[m] @ v) / 5], 1.2, 12); add(m, np.c_[np.floor(q @ u / size[0]), np.floor(q @ v / size[1])], o, owner, i, "glue" if isinstance(f, Glue) else "face", isinstance(f, Glue))
+            assert len(out) > before, f"{owner}: found no surface for {f}"
+    return out
+
+
+# ------------------------------------------------------------------ meshing
+def quality(P, T):
+    a = P[T]; vol = np.einsum("ij,ij->i", a[:, 1] - a[:, 0], np.cross(a[:, 2] - a[:, 0], a[:, 3] - a[:, 0])) / 6
+    edge = sum(((a[:, i] - a[:, j]) ** 2).sum(1) for i in range(4) for j in range(i)); return vol, 12 * (3 * abs(vol)) ** (2 / 3) / edge
+
+def tidy(P, T):
+    vol, _ = quality(P, T); T = np.where((vol < 0)[:, None], T[:, [0, 2, 1, 3]], T)[abs(vol) > 1e-9]
+    keep, new = np.unique(T, return_inverse=True); return P[keep], new.reshape(-1, 4)
+
+def fine_spots(holds, fine):
+    """Where the mesh has to be fine: round every hole and seat."""
+    for features in holds.values():
+        for f in features:
+            if isinstance(f, (Screw, Thread)): yield np.asarray(f.at, float) + unit(f.out) * 2, 4.5, fine
+            elif isinstance(f, Seat): yield np.asarray(f.at, float) + unit(f.out) * f.depth / 2, f.r + 2, 2 * fine
+
+def mesh_solid(path, size, spots, drill=()):
+    """An exact solid (brep or step) with gmsh."""
+    import gmsh
+    gmsh.initialize(interruptible=False)
+    try:
+        gmsh.option.setNumber("General.Terminal", 0); gmsh.option.setNumber("General.NumThreads", THREADS)
+        body = gmsh.model.occ.importShapes(str(path))
+        if drill: gmsh.model.occ.cut(body, [(3, gmsh.model.occ.addCylinder(x, y, z0, 0, 0, z1 - z0, r)) for x, y, z0, z1, r in drill])
+        gmsh.model.occ.synchronize(); F = gmsh.model.mesh.field; balls = []
+        for c, r, s in spots:
+            b = F.add("Ball"); balls.append(b)
+            for k, x in dict(VIn=s, VOut=size, XCenter=c[0], YCenter=c[1], ZCenter=c[2], Radius=r, Thickness=3 * size).items(): F.setNumber(b, k, x)
+        if balls: m = F.add("Min"); F.setNumbers(m, "FieldsList", balls); F.setAsBackgroundMesh(m)
+        for k, x in dict(MeshSizeMax=size, MeshSizeMin=size / 8, MeshSizeFromCurvature=14, Algorithm=6, Algorithm3D=10, Optimize=1).items(): gmsh.option.setNumber(f"Mesh.{k}", x)
+        gmsh.model.mesh.generate(3); tag, xyz, _ = gmsh.model.mesh.getNodes(); at = np.zeros(int(tag.max()) + 1, int); at[tag.astype(int)] = np.arange(len(tag))
+        kinds, _, nodes = gmsh.model.mesh.getElements(3); return tidy(xyz.reshape(-1, 3), at[nodes[list(kinds).index(4)].astype(int)].reshape(-1, 4))
+    finally: gmsh.finalize()
+
+def mesh_surface(v, f, size, spots):
+    """A closed triangle mesh: fill it with tetrahedra, then even them out with MMG. Tries three ways and takes the first good one."""
+    import trimesh, tetgen, mmgpy
+    m = trimesh.Trimesh(v, f, process=True); m.merge_vertices(digits_vertex=4); m.update_faces(m.nondegenerate_faces()); m.remove_unreferenced_vertices()
+    assert m.is_watertight, "the shape is not closed"; full = abs(m.volume); why = []
+    def fill(how):
+        if how != "wild": g = tetgen.TetGen(np.asarray(m.vertices), np.asarray(m.faces)).tetrahedralize(switches=how); return g[0], g[1]
+        import pytetwild; g = pytetwild.tetrahedralize(m.vertices, m.faces, edge_length_abs=1.6 * size, epsilon=.05 / np.linalg.norm(m.extents), stop_energy=20, num_threads=THREADS); return g[0], g[1]
+    for how in ("pq2.0/0Q", "wild", "pq2.0/0YQ"):
+        try:
+            P, T = tidy(*fill(how)); h = np.full(len(P), float(size))
+            for c, r, s in spots: h = np.minimum(h, s + .5 * np.maximum(np.linalg.norm(P - c, axis=1) - r, 0))
+            g = mmgpy.MmgMesh3D(np.array(P, float, order="C"), np.array(T, np.int32, order="C")); g.set_field("metric", h[:, None].copy())
+            g.remesh(hmax=float(size), hmin=.2, hausd=.02, hgrad=1.5, ar=30.0, verbose=-1)
+            P, T = tidy(np.asarray(g.get_vertices(), float), np.asarray(g.get_tetrahedra(), int)); vol, q = quality(P, T)
+            if abs(vol.sum() / full - 1) < .012 and np.percentile(q, 1) > .3 and q.min() > .005: return P, T
+            why.append(f"{how}: volume {vol.sum() / full:.3f}, quality {q.min():.3f}")
+        except (RuntimeError, ValueError) as e: why.append(f"{how}: {str(e)[:80]}")
+    raise RuntimeError(f"could not mesh it: {why}")
+
+def boundary(T):
+    f = np.vstack([T[:, i] for i in ([1, 2, 3], [0, 3, 2], [0, 1, 3], [0, 2, 1])]); _, i, n = np.unique(np.sort(f, 1), axis=0, return_index=True, return_counts=True)
+    return f[i[n == 1]]
+
+def mesh(shape, holds, size=2.5, fine=.7, drill=()):
+    """shape: a path to brep, step, stl or obj, (points, triangles), or a build123d solid."""
+    spots = list(fine_spots(holds, fine))
+    if hasattr(shape, "tessellate"):
+        import tempfile; from build123d import export_brep
+        path = Path(tempfile.mkdtemp()) / "part.brep"; export_brep(shape, str(path)); shape = path
+    if isinstance(shape, (str, Path)):
+        if Path(shape).suffix.lower() in (".brep", ".step", ".stp"): return mesh_solid(shape, size, spots, drill)
+        import trimesh; m = trimesh.load(shape, force="mesh"); shape = m.vertices, m.faces
+    return mesh_surface(*shape, size, spots)
+
+
+# ------------------------------------------------------------------ the part, solved once per patch
+def layer_axes(up):
+    z = unit(up); x = unit(np.cross(z, (1, 0, 0) if abs(z[0]) < .9 else (0, 1, 0))); return np.array([x, np.cross(z, x), z])
+
+def stiffness(m: Material):
+    """6x6 in the layers' own axes: xx yy zz yz xz xy."""
+    G, Gz = m.E / 2 / (1 + m.nu), min(m.E, m.Ez) / 2 / (1 + m.nu); S = np.zeros((6, 6))
+    S[:3, :3] = [[1 / m.E, -m.nu / m.E, -m.nu / m.E], [-m.nu / m.E, 1 / m.E, -m.nu / m.E], [-m.nu / m.E, -m.nu / m.E, 1 / m.Ez]]
+    S[3:, 3:] = np.diag([1 / Gz, 1 / Gz, 1 / G]); return np.linalg.inv(S)
+
+
+class Part:
+    def __init__(self, shape, holds, material="ASA", how=Print(), size=2.5, fine=.7, blur=1.0, depth=.35, name="part", drill=(), say=print):
+        """holds: what touches it, {connection: [Screw, Thread, Seat, Contact, ...]}. size, fine: mesh, in general and at holes.
+        blur, depth: the stress that counts is the one this many mm under the surface, averaged over a ball of this radius. Printed plastic
+        doesn't break at the first sharp point: LOADS.md has the tests behind it. A sharp corner has no stress of its own."""
+        t0 = time.time(); self.name, self.holds, self.how, self.blur, self.depth = name, holds, how, blur, depth
+        self.material = m = MATERIALS[material] if isinstance(material, str) else material
+        self.P, self.T = P, T = mesh(shape, holds, size, fine, drill) if not (isinstance(shape, tuple) and shape[1].shape[1] == 4) else tidy(*shape)
+        self.tris = boundary(T); self.patches = patches(P, self.tris, holds); self.owners = list(holds)
+        self.solid = self.filled()
+        say(f"{name}: {len(T)} tetrahedra, {len(self.patches)} patches", end="", flush=True)
+        self.solve(m); say(f", solved in {time.time() - t0:.0f} s", flush=True)
+
+    def grams(self): return float((quality(self.P, self.T)[0] * self.fill).sum() / 1000 * self.material.density)
+
+    def filled(self):
+        """Share of solid plastic in every tetrahedron: walls and lids are solid, the inside is infill."""
+        h = self.how; c = self.P[self.T].mean(1)
+        self.fill = np.ones(len(c))
+        if h.infill >= .999: return self.fill
+        a = self.P[self.tris]; n = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); w = np.linalg.norm(n, axis=1); n /= np.maximum(w[:, None], 1e-12)
+        rng = np.random.default_rng(0); k = rng.choice(len(a), max(60000, 4 * len(a)), p=w / w.sum()); b = rng.dirichlet((1, 1, 1), len(k)); s = np.einsum("ij,ijk->ik", b, a[k])
+        flat = abs(n[k] @ unit(h.up)) > .7; size = np.cbrt(quality(self.P, self.T)[0]) * 1.5; solid = np.zeros(len(c))
+        for which, thick in ((flat, h.lids), (~flat, h.walls * h.line)):
+            if which.any(): solid = np.maximum(solid, np.clip((thick - cKDTree(s[which]).query(c)[0]) / size + .5, 0, 1))
+        self.fill = solid + (1 - solid) * h.infill; return solid + (1 - solid) * h.share()
+
+    def solve(self, m):
+        import ngsolve as ng; ng.SetNumThreads(THREADS)
+        from pypardiso import PyPardisoSolver
+        from netgen.meshing import Mesh, MeshPoint, Pnt, FaceDescriptor, Element2D, Element3D
+        P, T, tris, L = self.P, self.T, self.tris, layer_axes(self.how.up); region = np.full(len(tris), 1); sets = []
+        for p in self.patches:   # patches on the same triangles share a region
+            if not sets or sets[-1] is not p.tris: sets.append(p.tris); region[p.tris] = len(sets) + 1
+            p.region = len(sets) + 1
+        g = Mesh(dim=3); g.AddPoints(np.ascontiguousarray(P, float)); g.SetMaterial(1, "part")
+        for i in range(len(sets) + 1): g.Add(FaceDescriptor(surfnr=i + 1, domin=1, domout=0, bc=i + 1)); g.SetBCName(i, f"b{i + 1}")
+        for i in range(len(sets) + 1): g.AddElements(dim=2, index=i + 1, data=np.ascontiguousarray(tris[region == i + 1], np.int32), base=0)
+        g.AddElements(dim=3, index=1, data=np.ascontiguousarray(T, np.int32), base=0)
+        M = ng.Mesh(g); V = ng.VectorH1(M, order=2); u, v = V.TnT(); C = stiffness(m)
+        W = ng.L2(M, order=0); soft = ng.GridFunction(W); soft.vec.FV().NumPy()[:] = self.solid; self.order_check(M)
+        def strain(w):
+            e = ng.Sym(ng.Grad(w)); R = ng.CoefficientFunction(tuple(L.ravel()), dims=(3, 3)); e = R * e * R.trans
+            return ng.CoefficientFunction((e[0, 0], e[1, 1], e[2, 2], 2 * e[1, 2], 2 * e[0, 2], 2 * e[0, 1]))
+        Cc = ng.CoefficientFunction(tuple(C.ravel()), dims=(6, 6))
+        with ng.TaskManager():
+            a = ng.BilinearForm(V, symmetric=True); a += soft * ng.InnerProduct(Cc * strain(u), strain(v)) * ng.dx; a.Assemble()
+            free = V.FreeDofs(); nv = M.nv; pins = self.pins(P)   # six pins that hold it without straining it
+            for node, axis in pins: free[axis * (V.ndof // 3) + node] = False
+            x = ng.CoefficientFunction((ng.x, ng.y, ng.z)); mid = P.mean(0)
+            rigid = [ng.CoefficientFunction(tuple(np.eye(3)[i])) for i in range(3)] + [ng.Cross(ng.CoefficientFunction(tuple(np.eye(3)[i])), x - ng.CoefficientFunction(tuple(mid))) for i in range(3)]
+            def vector(form): f = ng.LinearForm(V); f += form; f.Assemble(); return f.vec.FV().NumPy().copy()
+            mass = [vector(soft * r * v * ng.dx) for r in rigid]; modes = []
+            for r in rigid: q = ng.GridFunction(V); q.Set(r); modes.append(q.vec.FV().NumPy().copy())
+            modes, mass = np.array(modes), np.array(mass); G = mass @ modes.T
+            F = vstack([csr_matrix(vector(ng.CoefficientFunction(tuple(p.push / p.area)) * v * ng.ds(f"b{p.region}"))) for p in self.patches]).tocsr()
+            lift = np.linalg.solve(G, modes @ F.T).T   # what doesn't balance is carried by the part's own weight, spread out: F - lift @ mass
+            ir = ng.IntegrationRule(ng.ET.TET, 2); places = M.MapToAllElements(ir, ng.VOL); w = ng.GridFunction(V); stress = soft * (Cc * strain(w)) / soft
+            gauss = np.array([x(places)]).reshape(-1, 3); near, weight = self.averages(gauss, len(ir.points)); flex, S, moves = [], [], []
+            r, c, x = (np.array(q) for q in a.mat.COO()); on = np.array([bool(q) for q in free]); K = csr_matrix((x, (r, c)), shape=(V.ndof, V.ndof)); del r, c, x
+            K = triu(K[on][:, on], format="csr"); pardiso = PyPardisoSolver(mtype=2); pardiso.factorize(K)
+            for k in range(0, len(self.patches), 24):   # a few at a time, to save memory
+                push = F[k:k + 24].toarray() - lift[k:k + 24] @ mass; U = np.zeros_like(push); U[:, on] = pardiso.solve(K, np.asfortranarray(push[:, on].T)).T
+                for u in U: w.vec.FV().NumPy()[:] = u; S.append((weight @ np.asarray(stress(places)).reshape(-1, 6)).astype(np.float32))
+                U -= np.linalg.solve(G, mass @ U.T).T @ modes   # the pins left some rigid motion in
+                flex.append(F @ U.T - lift @ (mass @ U.T)); moves.append(U.reshape(len(U), 3, -1)[:, :, :nv].astype(np.float32))
+            pardiso.free_memory(everything=True)
+        self.flex = np.hstack(flex); self.flex = (self.flex + self.flex.T) / 2; self.S = np.array(S).transpose(1, 2, 0)   # point, stress, patch
+        self.moves = np.concatenate(moves).transpose(2, 1, 0)   # vertex, axis, patch
+        self.A = {o: np.array([np.r_[p.push, np.cross(p.at, p.push)] * (p.owner == o) for p in self.patches]).T for o in self.owners}
+
+    def order_check(self, M):
+        first = [v.nr for v in M[__import__("ngsolve").ElementId(__import__("ngsolve").VOL, len(self.T) // 2)].vertices]
+        assert sorted(first) == sorted(self.T[len(self.T) // 2]), "the solver changed the order of the elements"
+
+    @staticmethod
+    def pins(P):
+        d = np.ptp(P, axis=0); a = int(d.argmax()); b, c = [i for i in range(3) if i != a]; n0, n1 = int(P[:, a].argmin()), int(P[:, a].argmax()); line = P[n1] - P[n0]
+        q = P - P[n0]; q = q - (q @ line)[:, None] * line / (line @ line)   # third pin: far from the line through the first two
+        k = [(abs(q[:, c]).max(), b, int(abs(q[:, c]).argmax())), (abs(q[:, b]).max(), c, int(abs(q[:, b]).argmax()))]; _, axis, n2 = max(k)
+        return [(n0, 0), (n0, 1), (n0, 2), (n1, b), (n1, c), (n2, axis)]
+
+    def averages(self, gauss, per):
+        """Stress at every corner of the mesh, or `depth` under it at the surface: a straight-line fit through the sample points within the
+        blur radius (or the nearest few). A plain mean would miss how bending grows toward the surface."""
+        a = self.P[self.tris]; n = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); inward = np.zeros_like(self.P)
+        for k in range(3): np.add.at(inward, self.tris[:, k], -n)
+        at = self.P + self.depth * inward / np.maximum(np.linalg.norm(inward, axis=1), 1e-9)[:, None]
+        vol = np.repeat(quality(self.P, self.T)[0] / per, per); d, i = cKDTree(gauss).query(at, k=64, workers=THREADS)
+        reach = np.maximum(self.blur, 1.2 * d[:, 11])[:, None]; w = vol[i] * np.maximum(1 - (d / reach) ** 2, 0); w /= w.sum(1, keepdims=True)
+        X = np.concatenate([np.ones((*i.shape, 1)), (gauss[i] - at[:, None]) / reach[..., None]], -1); N = np.einsum("nk,nka,nkb->nab", w, X, X)
+        N += np.diag([0, 2e-3, 2e-3, 2e-3]); w = w * np.einsum("nka,na->nk", X, np.linalg.solve(N, np.tile(np.eye(4)[0], (len(N), 1))[..., None])[..., 0])
+        return i, csr_matrix((w.ravel(), i.ravel(), np.arange(0, i.size + 1, i.shape[1])), shape=(len(self.P), len(gauss)))
+
+    # -------------------------------------------------------------- one load
+    def hold(self, loads, start=None):
+        """Patch forces for one load: {connection: [Fx, Fy, Fz, Mx, My, Mz]} on the part, moments about the base point.
+        Leave one connection out and it takes whatever is needed for balance."""
+        missing = [o for o in self.owners if o not in loads]; assert len(missing) < 2, f"no load given for {missing}"
+        W = {o: np.asarray(loads[o], float) for o in self.owners if o in loads}
+        if missing: W[missing[0]] = -sum(W.values())
+        if not hasattr(self, "H"):
+            k = np.array([1 / (STIFF * p.area) for p in self.patches]); self.H = self.flex + np.diag(k)
+            for o, features in self.holds.items():
+                for i, f in enumerate(features):
+                    if isinstance(f, Screw): j = np.array([p.owner == o and p.feature == i and p.kind == "head" for p in self.patches]); self.H = self.H + np.outer(j, j) / f.stretch
+            self.B = np.vstack([self.A[o] for o in self.owners]); self.pull = np.array([p.free for p in self.patches]); scale = np.tile([1, 1, 1, 30, 30, 30], len(self.owners)); self.give = 1e-2 * scale ** 2
+        H, B, n = self.H, self.B, len(self.H); b = np.concatenate([W[o] for o in self.owners]); on = np.ones(n, bool) if start is None else start.copy(); seen = set()
+        for turn in range(200):
+            j = np.flatnonzero(on); K = np.block([[H[np.ix_(j, j)], B[:, j].T], [B[:, j], -np.diag(self.give)]]); x = np.linalg.solve(K, np.r_[np.zeros(len(j)), b])
+            f = np.zeros(n); f[j] = x[:len(j)]; lam = x[len(j):]; gap = H @ f + B.T @ lam; tol = 1e-7 * (abs(f).max() + 1e-9)
+            new = (on & (f > -tol)) | (~on & (gap < -1e-9 * max(abs(gap).max(), 1e-12))) | self.pull
+            if (new == on).all(): break
+            if new.tobytes() in seen:   # going in circles: change only the worst one
+                bad = np.flatnonzero(new != on); new = on.copy(); k = bad[np.argmax(np.where(on[bad], -f[bad] / (abs(f).max() + 1e-9), -gap[bad] / (abs(gap).max() + 1e-12)))]; new[k] = ~new[k]
+            seen.add(new.tobytes()); on = new
+        lost = (b - B @ f).reshape(-1, 6); size = max(np.linalg.norm(b.reshape(-1, 6)[:, :3], axis=1).max(), np.linalg.norm(b.reshape(-1, 6)[:, 3:], axis=1).max() / 30, 1e-9)
+        slip = {o: float(max(np.linalg.norm(q[:3]), np.linalg.norm(q[3:]) / 30) / size) for o, q in zip(self.owners, lost)}
+        return dict(f=f, on=on, move=-lam.reshape(-1, 6), lost=slip, turns=turn)
+
+    def use(self, F, k=1.0):
+        """Share of the strength that is used at every point, along and across the layers, for patch forces F (loads, patches). k: how much of the strength is left."""
+        m = self.material; along, across = [], []
+        for f in np.atleast_2d(F):
+            s = self.S @ f.astype(np.float32); x, y, z, yz, xz, xy = s.T; I = x + y + z; J = ((x - y) ** 2 + (y - z) ** 2 + (z - x) ** 2) / 2 + 3 * (yz ** 2 + xz ** 2 + xy ** 2); q = m.squash
+            along.append(((q - 1) * I + np.sqrt((q - 1) ** 2 * I ** 2 + 4 * q * J)) / (2 * q) / (m.along * k))
+            across.append(np.sqrt((np.maximum(z, 0) / m.across) ** 2 + (yz ** 2 + xz ** 2) / m.shear ** 2) / k)
+        return np.array(along), np.array(across)
+
+    def check(self, cases):
+        """cases: {name: {"loads": [{connection: six numbers}, ...], "left": share of the strength}}. The worst load of every case."""
+        out = {}; edge = cKDTree(np.concatenate([self.P[self.tris[p.tris]].reshape(-1, 3) for p in self.patches])); at_screw = edge.query(self.P)[0] < 1.0
+        for name, case in cases.items():
+            H = []; on = None
+            for w in case["loads"]: h = self.hold(w, on); on = h["on"]; H.append(h)
+            F = np.array([h["f"] for h in H]); a, c = self.use(F, case.get("left", 1.0)); both = np.maximum(a, c); i, p = np.unravel_index(both.argmax(), both.shape); r = dict(
+                margin_along=float(1 / a.max()), margin_across=float(1 / c.max()), load=int(i), at=self.P[p].round(1).tolist(), at_screw=bool(at_screw[p]),
+                margin_elsewhere=float(1 / both[:, ~at_screw].max()), at_elsewhere=self.P[~at_screw][both[:, ~at_screw].max(0).argmax()].round(1).tolist(),
+                lost=max(max(h["lost"].values()) for h in H), used=both.max(0), F=F[i], bend=float(max(self.bend(h) for h in H)), screws=self.screws(F))
+            out[name] = r
+        return out
+
+    def bend(self, h):
+        """mm the connections move against each other: how far each one's middle strays from the largest one, taken as fixed."""
+        if not hasattr(self, "spots"): self.spots = {o: np.unique(np.concatenate([self.tris[p.tris].ravel() for p in self.patches if p.owner == o])) for o in self.owners}
+        base = max(self.owners, key=lambda o: np.ptp(self.P[self.spots[o]], axis=0).sum()); U = {o: self.moves[k] @ h["f"].astype(np.float32) for o, k in self.spots.items()}
+        def turn(o): x = self.P[self.spots[o]]; return np.concatenate([np.tile(np.eye(3), (len(x), 1, 1)), np.stack([np.cross(e, x) for e in np.eye(3)], -1)], -1)
+        fixed = np.linalg.lstsq(turn(base).reshape(-1, 6), U[base].ravel(), rcond=None)[0]
+        return max([np.linalg.norm((U[o] - turn(o) @ fixed).mean(0)) for o in self.owners if o != base], default=0)
+
+    def screws(self, F):
+        """The largest pull and side load on every screw, N."""
+        out = {}
+        for o, features in self.holds.items():
+            for i, f in enumerate(features):
+                if not isinstance(f, (Screw, Thread)): continue
+                j = [k for k, p in enumerate(self.patches) if p.owner == o and p.feature == i and p.kind in ("head", "wall", "thread")]; q = F[:, j] @ np.array([self.patches[k].push for k in j]); ax = q @ unit(f.out)
+                out[f"{o} {i + 1}"] = (float(abs(ax).max()), float(np.linalg.norm(q - ax[:, None] * unit(f.out), axis=1).max()))
+        return out
+
+    def picture(self, path, used, title, at=None, f=None, limit=None):
+        import pyvista as pv
+        pv.global_theme.allow_empty_mesh = True; P = self.P.copy(); size = np.ptp(P, axis=0).max(); move = self.moves @ f if f is not None else 0 * P
+        if f is not None: move = move - move.mean(0); P = P + move * (min(.06 * size / max(np.linalg.norm(move, axis=1).max(), 1e-9), 200))
+        m = pv.PolyData(P, np.c_[np.full(len(self.tris), 3), self.tris].ravel()); m["share of strength used"] = used; top = limit or max(float(used.max()), .05)
+        p = pv.Plotter(off_screen=True, shape=(1, 2), window_size=(1800, 860)); c = P.mean(0) if at is None else np.asarray(at, float); mid = (P.min(0) + P.max(0)) / 2
+        look = unit(c - mid + 1e-3 * np.ones(3)); az = math.atan2(look[1], look[0]); el = np.clip(math.asin(look[2]), -.6, .7)
+        for i, (turn, tilt) in enumerate(((0.5, 0.15), (math.pi + .5, .15))):
+            p.subplot(0, i); p.set_background("white"); p.add_mesh(m, scalars="share of strength used", cmap="turbo", clim=(0, top), smooth_shading=False, show_scalar_bar=i == 0, scalar_bar_args=dict(color="black", width=.5, position_x=.25, n_labels=4, fmt="%.2f"))
+            e = m.extract_feature_edges(35, boundary_edges=False, non_manifold_edges=False, manifold_edges=False); p.add_mesh(e, color="black", line_width=1.2, opacity=.5)
+            if at is not None: p.add_mesh(pv.Sphere(radius=size * .012, center=P[np.linalg.norm(self.P - np.asarray(at), axis=1).argmin()]), color="magenta")
+            a, e2 = az + turn, el + tilt; d = np.array([math.cos(e2) * math.cos(a), math.cos(e2) * math.sin(a), math.sin(e2)]); p.camera_position = [mid + d * size * 2.7, mid, (0, 0, 1)]
+            if i == 0: p.add_text(title, color="black", font_size=11)
+        path = Path(path); path.parent.mkdir(parents=True, exist_ok=True); p.screenshot(str(path)); p.close(); return path
+
+
+# ------------------------------------------------------------------ the robot's parts
+def shape_of(part):
+    """A part we have now: the exact solid if there is one, else its mesh from the design."""
+    design = HERE.parent / "body" / "design"; exact = design / "frame" / f"{part.piece}.brep"
+    if exact.exists(): return exact
+    made = design / "_out" / "design.pkl"; assert made.exists(), "run `uv run design.py` in hardware/body/design once"
+    p = pickle.load(open(made, "rb"))["pieces"][part.piece]; return p["v"], p["f"]
+
+
+def judge(name, shape=None, material="ASA", temp=None, size=None, fine=None, picture=True, **how):
+    """Check one part of frame_parts.py against every load. Returns {case: result}, each with margin, needs and ok. material: a name, or
+    several with commas; the part is solved in the first one, and the others only change what it can take."""
+    from frame_parts import ALL
+    from loads import CASES, on_part
+    part = ALL[name]; names = material.split(","); first = MATERIALS[names[0]]; hot = part.temp if temp is None else temp
+    body = Part(shape if shape is not None else shape_of(part), part.holds, first.at(hot), replace(part.how, **how), size or part.mesh[0], fine or part.mesh[1], name=name, drill=() if shape is not None else part.drill)
+    out = {}; rows = {c: on_part(part.loads, c) for c in CASES}
+    for n in names[::-1]:
+        m = MATERIALS[n]; body.material = m.at(hot); often = m.tired * m.left(hot - 10) / m.left(hot)   # a part is about 10 degrees cooler on an ordinary walk than at its worst
+        out[n] = r = body.check({c: dict(loads=rows[c], left=often if k.often else 1.0) for c, k in CASES.items()})
+        for c, k in CASES.items(): r[c]["needs"] = k.needs; r[c]["margin"] = r[c]["margin_elsewhere"]; r[c]["ok"] = r[c]["margin"] >= k.needs
+        r["worst"] = min(CASES, key=lambda c: r[c]["margin"] / r[c]["needs"]); r["score"] = r[r["worst"]]["margin"] / r[r["worst"]]["needs"]
+    out = {**out[names[0]], "grams": body.grams(), "others": {n: out[n] for n in names[1:]}}
+    if picture: r = out[out["worst"]]; out["picture"] = body.picture(OUT / f"{name}.png", r["used"], f"{name}, {names[0]}, {out['worst']}: margin {r['margin']:.2f}, needs {r['needs']}", r["at_elsewhere"], r["F"])
+    return out
+
+
+def report(name, out):
+    from loads import CASES
+    others = out["others"]; print(f"\n{name}: {out['grams']:.0f} g\n{'case':8}{'margin':>8}{'needs':>7}  {'':9}{'along':>6}{'across':>7}{'bends':>9}" + "".join(f"{'in ' + n:>10}" for n in others) + "   weakest spot")
+    for c in CASES:
+        r = out[c]; print(f"{c:8}{r['margin']:8.2f}{r['needs']:7.1f}  {'OK' if r['ok'] else 'TOO WEAK':9}{r['margin_along']:6.2f}{r['margin_across']:7.2f}{r['bend']:6.2f} mm" + "".join(f"{o[c]['margin']:10.2f}" for o in others.values())
+                          + f"   {r['at_elsewhere']}" + (f"   its screws and faces can't hold {r['lost']:.0%} of this load" if r["lost"] > .03 else ""))
+    most = {k: max(((*out[c]["screws"][k], c) for c in CASES), key=lambda x: math.hypot(x[0], x[1])) for k in out["walk"]["screws"]}
+    print("screws: " + "; ".join(f"{k} pull {a:.0f} N, sideways {b:.0f} N ({c})" for k, (a, b, c) in most.items()))
+    if "picture" in out: print("picture:", out["picture"])
+
+
+def main():
+    from frame_parts import ALL, NEW, STOCK, TODAY
+    a = argparse.ArgumentParser(description="Is a printed part strong enough?"); a.add_argument("parts", nargs="*", metavar="part", help=", ".join(ALL)); a.add_argument("--shape", help="brep, step, stl or obj in robot coordinates")
+    a.add_argument("--today", action="store_true", help="the six parts we are replacing"); a.add_argument("--stock", action="store_true", help="the stock parts that carry a servo")
+    a.add_argument("--material", default="ASA", help=f"{', '.join(MATERIALS)}, or several with commas"); a.add_argument("--temp", type=float, help="degrees C, 60 for most parts"); a.add_argument("--up", help="which way the layers stack, such as 0,0,1")
+    a.add_argument("--walls", type=int); a.add_argument("--infill", type=float, help="percent"); a.add_argument("--size", type=float, help="mesh, mm"); a.add_argument("--fine", type=float, help="mesh at holes, mm"); a.add_argument("--no-picture", action="store_true")
+    a = a.parse_args(); names = a.parts + [f"{n}_today" for n in TODAY if a.today] + [n for n in STOCK if a.stock]
+    for n in names: assert n in ALL, f"{n}? The parts are {', '.join(ALL)}"
+    assert set(a.material.split(",")) <= set(MATERIALS), f"materials: {', '.join(MATERIALS)}"
+    assert names, "name a part, or say --today or --stock"; assert not a.shape or len(names) == 1, "one part for one shape"
+    if not a.shape: assert not set(names) & set(NEW), "that part isn't drawn yet: give its file with --shape, or add _today for the one we have now"
+    how = {k: v for k, v in dict(up=a.up and tuple(float(x) for x in a.up.split(",")), walls=a.walls, infill=None if a.infill is None else a.infill / 100).items() if v is not None}; done = {}
+    for n in names:
+        done[n] = judge(n, a.shape, a.material, a.temp, a.size, a.fine, not a.no_picture, **how); report(n, done[n])
+    if len(done) > 1:
+        print(f"\nWeakest first. 1.00 is just enough.\n" + "".join(f"{m:>8}" for m in a.material.split(",")))
+        for n, o in sorted(done.items(), key=lambda x: x[1]["score"]): print("".join(f"{x['score']:8.2f}" for x in (o, *o["others"].values())) + f"  {n}, {o['worst']}")
+    sys.exit(any(o["score"] < 1 for o in done.values()))
+
+
+if __name__ == "__main__":
+    import strength; strength.main()   # by name, so frame_parts.py shares these very classes

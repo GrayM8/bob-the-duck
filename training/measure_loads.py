@@ -1,0 +1,688 @@
+"""Measure what every joint and printed part has to carry, in simulation.
+
+    uv run measure_loads.py record OUT      run every case, raw peaks into folder OUT (about 25 minutes)
+    uv run measure_loads.py settings OUT    how much the peaks depend on what we assume about stiffness
+    uv run measure_loads.py write OUT       turn both into hardware/model/loads.json
+
+`hardware/model/loads.py` reads that file and `hardware/model/LOADS.md` explains it.
+
+Loads are in N and N·mm. Places are in mm in robot coordinates: from the base point, x forward,
+y left, z up, with the robot standing straight-legged. Every load is turned back into that pose
+together with the part it acts on, so it can be put straight onto the part's 3D shape.
+"""
+
+import json
+import pickle
+import sys
+import time
+from dataclasses import asdict, dataclass, replace
+from multiprocessing import Pool
+from pathlib import Path
+
+import mujoco
+import numpy as np
+
+import sim
+from sim import JOINTS, LIMITS, STAND, TICK
+
+WORKERS = 9
+RECORD = 4e-4  # s between the moments that are written down
+STALL_12V6 = 2.94 * 12.6 / 12  # N·m, 30 kg·cm at 12 V on the datasheet, on a full battery
+GRAVITY = 9.81
+
+
+@dataclass
+class Setup:
+    """How the simulator treats contacts and joints."""
+
+    name: str
+    dt: float = sim.SIM_DT  # s
+    softness: float | None = None  # s, MuJoCo's contact time constant. None: as in sim.py
+    # Our own contact instead of MuJoCo's: a plain spring of this many N/m at every point that
+    # touches the floor. Real shells and soles are springs, MuJoCo's contacts are not.
+    spring: dict | float | None = None
+    bounce_loss: float = 0.4  # s/m, damping of that spring (Hunt-Crossley)
+    friction: float = 0.6
+    flex: float | None = None  # N·m/rad between servo gears and the part on the horn
+    tilt: float | None = None  # N·m/rad when a joint is bent sideways: plates, screws, servo case
+
+
+REPO = Setup("repo")
+# N/m where a part meets the floor. The shells are from strength.py: 1e5 to 1e6 depending on the spot.
+# The sole is TPU 95A at 40% infill. The joints' give is from strength.py too: a leg plate holds its
+# horn with 210 to 340 N·m/rad about the joint and a pair of plates with 400 to 980 sideways, there is
+# a pair on both sides of every joint, and the gears give as well. LOADS.md has the study of what these
+# numbers do to the loads.
+SPRINGS = {"sole": 1.5e5, "shell": 3.0e5}
+PHYSICAL = Setup("physical", dt=2e-4, spring=SPRINGS, flex=100.0, tilt=300.0)
+
+
+def make(setup: Setup) -> sim.Bob:
+    """Our robot with these contact settings."""
+    plain = sim.robot_spec
+
+    def flexible(robot=None):
+        spec = plain(robot)
+        for name in JOINTS:
+            joint = spec.joint(name)
+            a = np.array(joint.axis, float)
+            u = np.cross(a, [1, 0, 0] if abs(a[0]) < 0.9 * np.linalg.norm(a) else [0, 1, 0])
+            ways = [("flex", a, setup.flex)]
+            if setup.tilt:
+                ways += [("tilt", u, setup.tilt), ("tip", np.cross(a, u), setup.tilt)]
+            for word, axis, k in ways:
+                joint.parent.add_joint(
+                    name=f"{name} {word}",
+                    type=mujoco.mjtJoint.mjJNT_HINGE,
+                    axis=axis / np.linalg.norm(axis),
+                    pos=joint.pos,
+                    stiffness=k,
+                    damping=0.002 * k,
+                    armature=1e-5,
+                )
+        return spec
+
+    sim.robot_spec = flexible if setup.flex else plain
+    try:
+        model = sim.build_model(sim.our_robot())
+    finally:
+        sim.robot_spec = plain
+    floor = model.geom("floor").id
+    model.opt.timestep = setup.dt
+    model.geom_friction[floor, 0] = setup.friction
+    if setup.softness:
+        model.geom_solref[floor] = [setup.softness, 1]
+    if setup.spring:
+        model.geom_gap[floor] = 1.0  # contacts are still found, but MuJoCo doesn't push back
+    return sim.Bob(model)
+
+
+def cross(a, b):  # np.cross takes most of the time otherwise
+    x, y, z = a.T
+    u, v, w = b.T
+    return np.stack([y * w - z * v, z * u - x * w, x * v - y * u], 1)
+
+
+class Recorder:
+    """Steps one robot and keeps every joint's and part's load."""
+
+    def __init__(self, setup: Setup):
+        self.setup, self.robot = setup, make(setup)
+        m = self.m = self.robot.model
+        d = self.d = self.robot.data
+        self.steps = round(TICK / setup.dt)
+        self.every = max(1, round(RECORD / setup.dt))  # write down every so many steps
+        self.force = np.zeros(6)
+
+        # the zero pose, in mm from the base point
+        q = d.qpos.copy()
+        d.qpos[:] = 0
+        d.qpos[3] = 1
+        mujoco.mj_forward(m, d)
+        base = d.body("base").xpos.copy()
+        self.R0 = d.xmat.reshape(-1, 3, 3).copy()
+        self.p0 = (d.xpos - base) * 1000
+        self.joint_body = np.array([m.joint(j).bodyid[0] for j in JOINTS])
+        self.joint_parent = m.body_parentid[self.joint_body]
+        self.anchor0 = (d.xanchor[[m.joint(j).id for j in JOINTS]] - base) * 1000
+        self.axis0 = d.xaxis[[m.joint(j).id for j in JOINTS]].copy()
+        d.qpos[:] = q
+        mujoco.mj_forward(m, d)
+
+        # which moving section every body belongs to, and the parts fixed to one
+        self.link = np.arange(m.nbody)
+        for b in range(1, m.nbody):
+            if not m.body_jntnum[b] and m.body(b).name not in ("base", "trunk_assembly"):
+                self.link[b] = self.link[m.body_parentid[b]]
+        self.parts = [
+            b
+            for b in range(1, m.nbody)
+            if self.link[b] != b and m.body_mass[b] > 0 and "servo" not in m.body(b).name
+        ]
+        self.part_names = [m.body(b).name for b in self.parts]
+        self.kn = np.zeros(m.ngeom)
+        if setup.spring:
+            for g in range(m.ngeom):
+                b = m.geom_bodyid[g]
+                foot = m.body(b).name.startswith("foot_assembly") or "toe_cap" in m.body(b).name
+                k = setup.spring
+                self.kn[g] = k if isinstance(k, float) else k["sole" if foot else "shell"]
+        self.clear()
+
+    def clear(self):
+        self.rows, self.phase = [], []
+
+    def push_back(self):
+        """Spring contact with the floor: normal force k·x·(1 + c·v), and friction."""
+        m, d, s = self.m, self.d, self.setup
+        d.xfrc_applied[:] = 0
+        self.touching = None
+        if not d.ncon:
+            return
+        con, floor = d.contact, self.robot.floor
+        geom, dist = con.geom, con.dist
+        hit = np.flatnonzero((geom == floor).any(1) & (dist < 0))
+        if not len(hit):
+            return
+        g = geom[hit].sum(1) - floor
+        b = m.geom_bodyid[g]
+        at = con.pos[hit].copy()
+        at[:, 2] = dist[hit]  # the deepest point, not halfway
+        vel = d.cvel[b]
+        v = vel[:, 3:] + cross(vel[:, :3], at - d.subtree_com[2])
+        f = np.empty((len(hit), 3))
+        f[:, 2] = np.maximum(self.kn[g] * -dist[hit] * (1 - s.bounce_loss * v[:, 2]), 0)
+        slide = np.hypot(v[:, 0], v[:, 1])
+        f[:, :2] = -v[:, :2] * np.minimum(s.friction * f[:, 2] / np.maximum(slide, 1e-9), 60)[:, None]
+        np.add.at(d.xfrc_applied, b, np.concatenate([f, cross(at - d.xipos[b], f)], 1))
+        self.touching = b, f, at
+
+    def contacts(self) -> np.ndarray:
+        """Force and place of the floor on every part: 6 numbers each, in the zero pose."""
+        m, d = self.m, self.d
+        out = np.zeros((m.nbody, 6))
+        if self.setup.spring:
+            if not self.touching:
+                return out
+            b, f, at = self.touching
+        else:
+            found = []
+            for i in range(d.ncon):
+                c = d.contact[i]
+                if self.robot.floor not in c.geom or c.efc_address < 0:
+                    continue
+                g = c.geom[0] if c.geom[1] == self.robot.floor else c.geom[1]
+                mujoco.mj_contactForce(m, d, i, self.force)
+                push = c.frame.reshape(3, 3).T @ self.force[:3]
+                found.append((m.geom_bodyid[g], push * np.sign(push[2] or 1), c.pos.copy()))
+            if not found:
+                return out
+            b, f, at = (np.array(x) for x in zip(*found, strict=True))
+        l = self.link[b]
+        turn = self.R0[l] @ d.xmat[l].reshape(-1, 3, 3).transpose(0, 2, 1)
+        size = np.linalg.norm(f, axis=1)[:, None] + 1e-9
+        place = np.einsum("nij,nj->ni", turn, at - d.xpos[l]) * 1000 + self.p0[l]
+        total = np.zeros((m.nbody, 1))
+        np.add.at(out, b, np.concatenate([np.einsum("nij,nj->ni", turn, f), place * size], 1))
+        np.add.at(total, b, size)
+        out[:, 3:] /= np.maximum(total, 1e-9)
+        return out
+
+    def step(self, record=True):
+        m, d = self.m, self.d
+        if self.setup.spring:
+            mujoco.mj_step1(m, d)
+            self.push_back()
+            mujoco.mj_step2(m, d)
+        else:
+            mujoco.mj_step(m, d)
+        if record:
+            mujoco.mj_rnePostConstraint(m, d)
+            com = d.subtree_com[m.body_rootid[2]].copy()
+            row = (d.cfrc_int, com, d.xpos, d.xmat, d.xanchor[: m.njnt], self.contacts())
+            self.rows.append((d.time, *(np.array(x, np.float32) for x in row)))
+            self.phase.append(self.robot.doing)
+
+    def tick(self, record=True):
+        self.robot.think()
+        for i in range(self.steps):
+            self.step(record and i % self.every == 0)
+
+    def history(self) -> dict:
+        """Everything recorded so far, turned into the zero pose."""
+        time, f, com, x, R, anchor, touch = (np.array(c, float) for c in zip(*self.rows, strict=True))
+        R = R.reshape(len(R), -1, 3, 3)
+        torque, force = f[..., :3], f[..., 3:]  # from the parent on this body, about com
+
+        def about(b, point):
+            return torque[:, b] + np.cross(com[:, None] - point, force[:, b])
+
+        ids = [self.m.joint(j).id for j in JOINTS]
+        b, p = self.joint_body, self.joint_parent
+        moment = about(b, anchor[:, ids]) * 1000
+        child = np.einsum("bij,tbkj->tbik", self.R0[b], R[:, b])
+        parent = np.einsum("bij,tbkj->tbik", self.R0[p], R[:, p])
+        turn = lambda T, v: np.einsum("tbij,tbj->tbi", T, v)
+        on_child = np.concatenate([turn(child, force[:, b]), turn(child, moment)], -1)
+        on_parent = -np.concatenate([turn(parent, force[:, b]), turn(parent, moment)], -1)
+
+        # what holds each fixed part to its section, about the base point in the zero pose
+        q = np.array(self.parts)
+        l = self.link[q]
+        T = np.einsum("bij,tbkj->tbik", self.R0[l], R[:, l])
+        F = turn(T, force[:, q])
+        M = turn(T, about(q, x[:, l])) * 1000 + np.cross(self.p0[l], F)
+        return dict(
+            time=time,
+            phase=np.array(self.phase),
+            child=on_child.astype(np.float32),
+            parent=on_parent.astype(np.float32),
+            part=np.concatenate([F, M], -1).astype(np.float32),
+            touch=touch.astype(np.float32),
+        )
+
+
+# ------------------------------------------------------------------ what to keep of a run
+STEADY = ("stand", "look", "walk", "shove")
+LEVER = 30.0  # mm, weighs moments against forces when looking for the worst moment in time
+
+
+def directions(n: int, size: int) -> np.ndarray:
+    v = np.random.default_rng(0).normal(size=(n, size))
+    return v / np.linalg.norm(v, axis=1)[:, None]
+
+
+AIM = np.vstack([np.eye(6), -np.eye(6), directions(52, 6)])
+SCALE = np.array([1, 1, 1, 1 / LEVER, 1 / LEVER, 1 / LEVER])
+
+
+def worst(h: dict, want: np.ndarray) -> dict:
+    """The moments that load some joint, part or contact hardest, and each one's peak."""
+    if not want.any():
+        return {}
+    at = np.flatnonzero(want)
+    child, touch = h["child"][at], h["touch"][at]
+    keep = set((child * SCALE @ AIM.T).argmax(0).ravel().tolist())
+    keep |= set(np.linalg.norm(h["part"][at][..., :3], axis=-1).argmax(0).tolist())
+    size = np.linalg.norm(touch[..., :3], axis=-1)
+    keep |= {int(i) for b, i in enumerate(size.argmax(0)) if size[i, b] > 5}
+    keep = at[sorted(keep)]
+    out = {k: h[k][keep] for k in ("child", "parent", "part")}
+    # touch is mostly zeros, so only list what touches
+    t, b = np.nonzero(np.linalg.norm(h["touch"][keep][..., :3], axis=-1) > 1)
+    out["touch_at"], out["touch"] = np.c_[t, b].astype(np.int32), h["touch"][keep][t, b]
+    dt = np.diff(h["time"][:2])[0]
+    f, m = np.linalg.norm(child[..., :3], axis=-1), np.linalg.norm(child[..., 3:], axis=-1)
+
+    def peak_time(x):
+        """ms the load stays over half of its peak, around the peak"""
+        i = x.argmax(0)
+        res = []
+        for j in range(x.shape[1]):
+            high = x[:, j] > x[i[j], j] / 2
+            a = b = i[j]
+            while a > 0 and high[a - 1]:
+                a -= 1
+            while b < len(x) - 1 and high[b + 1]:
+                b += 1
+            res.append((b - a + 1) * dt * 1000)
+        return np.array(res)
+
+    out["joint_peak"] = np.c_[f.max(0), m.max(0), np.abs(child).max(0)]
+    out["joint_ms"] = np.c_[peak_time(f), peak_time(m)]
+    out["touch_peak"], out["touch_ms"] = size.max(0), peak_time(size)
+    out["total_peak"] = np.array([touch[..., 2].sum(1).max()])
+    return out
+
+
+# ------------------------------------------------------------------ the cases
+def walk(r: Recorder, command, seconds=6.0, look=0, shove=None):
+    """Stand or walk with one command. The head looks around if asked, at up to 1 rad/s."""
+    r.robot.reset()
+    r.clear()
+    rng = np.random.default_rng(look)
+    goal = np.zeros(4)
+    low, high = np.array([LIMITS[j] for j in sim.HEAD]).T * 0.5
+    for i in range(int((1 + seconds) / TICK)):
+        if i == int(0.6 / TICK):
+            r.robot.drive(*command)
+        if look and i % 40 == 0:
+            goal = rng.uniform(low, high)
+        r.robot.head_pose += np.clip(goal - r.robot.head_pose, -0.02, 0.02)
+        if shove and i == int(2.5 / TICK):
+            r.robot.shove(*shove)
+        r.tick(record=i * TICK > 1.0)
+    return r.history()
+
+
+def fall(r: Recorder, command, wait, shove, limp=False):
+    """Knock it over, let it get up, and stop shortly after."""
+    r.robot.reset()
+    r.clear()
+    for i in range(int(wait / TICK)):
+        if i == 10:
+            r.robot.drive(*command)
+        r.tick(record=False)
+    if limp:  # the power goes: no torque, only the friction and rotors of the servos
+        r.m.actuator_forcerange[:] = 0
+    r.robot.shove(*shove)
+    after = 0
+    for i in range(int((1.5 if limp else 9.0) / TICK)):
+        r.tick()
+        after = after + 1 if i * TICK > 0.8 and not r.robot.down else 0
+        if after > 25:
+            break
+    return r.history()
+
+
+def drop(r: Recorder, height, tilt, seconds=1.2):
+    """Let go of it above the floor, in its stance, tilted by a roll and pitch angle."""
+    w = r.robot
+    w.reset()
+    r.clear()
+    roll, pitch = tilt
+    q = np.zeros(4)
+    mujoco.mju_euler2Quat(q, [roll, pitch, 0], "xyz")
+    r.d.qpos[3:7] = q
+    r.d.qpos[2] = 1.0
+    mujoco.mj_forward(r.m, r.d)
+    low = min(lowest(r.m, r.d, g) for g in range(r.m.ngeom) if r.m.geom_bodyid[g])
+    r.d.qpos[2] += height - low
+    mujoco.mj_forward(r.m, r.d)
+    for _ in range(int((np.sqrt(2 * height / GRAVITY) + seconds) / TICK)):
+        r.tick()
+    return r.history()
+
+
+def lowest(m, d, g):
+    k = m.geom_dataid[g]
+    if k < 0 or m.geom_type[g] != mujoco.mjtGeom.mjGEOM_MESH:
+        return d.geom_xpos[g][2] - (m.geom_rbound[g] if m.geom_rbound[g] else 0)
+    v = m.mesh_vert[m.mesh_vertadr[k] : m.mesh_vertadr[k] + m.mesh_vertnum[k]]
+    return (v @ d.geom_xmat[g].reshape(3, 3)[2]).min() + d.geom_xpos[g][2]
+
+
+def reduce(h: dict, kind: str) -> dict:
+    """Peaks per phase, and for steady cases a sample of every load for percentiles."""
+    out = {"seconds": float(h["time"][-1] - h["time"][0])}
+    if kind in STEADY and (h["phase"] != "walking").any():
+        kind = "fall"  # it was only meant to walk, but fell
+    if kind in STEADY:
+        out[kind] = worst(h, np.ones(len(h["time"]), bool))
+        every = max(1, round(0.008 / np.diff(h["time"][:2])[0]))
+        out["series"], out["parent_series"] = h["child"][::every], h["parent"][::every]
+        size = np.linalg.norm(h["touch"][..., :3], axis=-1)
+        out["touch_series"] = size[::every][:, size.max(0) > 1].astype(np.float32)
+    elif kind == "fall":
+        up = h["phase"] == "getting up"
+        rose = np.cumsum(up) > 0
+        out["fall"] = worst(h, ~rose)
+        out["getup"] = worst(h, rose)
+        out["seconds up"] = float(up.sum() * np.diff(h["time"][:2])[0])
+    else:
+        out[kind] = worst(h, np.ones(len(h["time"]), bool))
+    return out
+
+
+_recorder = {}
+
+
+def run(job):
+    setup, kind, args = job
+    key = json.dumps(asdict(setup))
+    limp = kind == "fall" and args.get("limp")
+    if key not in _recorder:
+        _recorder.clear()
+        _recorder[key] = Recorder(setup)
+    r = _recorder[key]
+    ranges = r.m.actuator_forcerange.copy()
+    try:
+        h = (walk if kind in STEADY else globals()[kind])(r, **args)
+        out = reduce(h, kind)
+        out["ok"] = bool(np.isfinite(h["child"]).all())
+        out["stayed up"] = not r.robot.down
+    except Exception as error:  # one bad run must not lose the rest
+        out = {"ok": False, "error": repr(error)}
+    r.m.actuator_forcerange[:] = ranges
+    out.update(kind=kind, args=args, setup=setup.name, limp=bool(limp))
+    return out
+
+
+def jobs(setup: Setup, falls=1500, shoves=200, drops=100, seed=0) -> list:
+    rng = np.random.default_rng(seed)
+    any_command = lambda: tuple(rng.uniform([-0.3, -0.15, -1.2], [0.5, 0.15, 1.2]))
+    todo = [("stand", dict(command=(0, 0, 0)))]
+    todo += [("look", dict(command=(0, 0, 0), look=k)) for k in range(1, 13)]
+    for fwd in (-0.3, -0.15, 0.0, 0.15, 0.35, 0.5):
+        for side in (-0.15, 0.0, 0.15):
+            for turn in (-1.2, 0.0, 1.2):
+                if fwd or side or turn:
+                    todo.append(("walk", dict(command=(fwd, side, turn), look=len(todo) % 3)))
+    for i in range(shoves):
+        a, speed = rng.uniform(0, 2 * np.pi), rng.uniform(0.2, 0.6)
+        command = (0, 0, 0) if i % 3 == 0 else any_command()
+        todo.append(("shove", dict(command=command, seconds=4.0, shove=(speed * np.cos(a), speed * np.sin(a)))))
+    for i in range(falls):
+        a, speed = rng.uniform(0, 2 * np.pi), rng.uniform(0.8, 1.6)
+        command = (0, 0, 0) if i % 3 == 0 else any_command()
+        todo.append(("fall", dict(command=command, wait=float(rng.uniform(1, 2.5)), shove=(speed * np.cos(a), speed * np.sin(a)), limp=i % 10 == 9)))
+    for height in (0.1, 0.2):
+        for i in range(drops):
+            tilt = (0.0, 0.0) if i == 0 else tuple(rng.uniform(-0.2, 0.2, 2))
+            todo.append(("drop", dict(height=height, tilt=tilt)))
+    return [(setup, *job) for job in todo]
+
+
+def stall(r: Recorder, poses=60) -> list[dict]:
+    """A servo pushing with all it has on a full battery while something holds the robot's body and
+    blocks the foot or the head, or the joint sits against its stop. No motion, so plain statics."""
+    m, d = r.m, r.d
+    rng = np.random.default_rng(1)
+    ids = np.array([m.joint(j).id for j in JOINTS])
+    low, high = r.robot.low, r.robot.high
+    tips = {  # where it can get stuck: mm in robot coordinates, on this section
+        "left": ("foot_assembly", [(-72, 90, -196), (-20, 90, -196), (36, 90, -196)]),
+        "right": ("foot_assembly_2", [(-72, -90, -196), (-20, -90, -196), (36, -90, -196)]),
+        "head": ("head_assembly", [(115, 0, 205), (30, 95, 205), (30, -95, 205), (-100, 0, 205), (30, 0, 240)]),
+    }
+    out = []
+    for k in range(poses):
+        q = r.robot.stand.copy() if k == 0 else rng.uniform(low, high)
+        d.qpos[:] = 0
+        d.qpos[3] = 1
+        d.qpos[r.robot.qpos] = q
+        mujoco.mj_forward(m, d)
+        R = d.xmat.reshape(-1, 3, 3)
+        for limb, (section, places) in tips.items():
+            tip = m.body(section).id
+            chain = [i for i, j in enumerate(JOINTS) if (j in sim.HEAD if limb == "head" else j.startswith(limb))]
+            for place in places:
+                at = R[tip] @ r.R0[tip].T @ (np.array(place) - r.p0[tip]) / 1000 + d.xpos[tip]
+                arm = {i: np.cross(d.xaxis[ids[i]], at - d.xanchor[ids[i]]) for i in chain}
+                for i in chain:
+                    lever = np.linalg.norm(arm[i])
+                    if lever < 0.02:
+                        continue
+                    f = arm[i] / lever**2 * STALL_12V6  # the push that takes the whole torque of joint i
+                    f = f * min(1, *(STALL_12V6 / max(abs(arm[j] @ f), 1e-9) for j in chain))
+                    for sign in (1, -1):
+                        child, parent = np.zeros((14, 6)), np.zeros((14, 6))
+                        for j in chain:
+                            moment = np.cross(at - d.xanchor[ids[j]], sign * f) * 1000
+                            c, p = r.joint_body[j], r.joint_parent[j]
+                            for side, b, s in ((child, c, -1), (parent, p, 1)):
+                                turn = r.R0[b] @ R[b].T
+                                side[j] = s * np.r_[turn @ (sign * f), turn @ moment]
+                        out.append(dict(child=child, parent=parent))
+    for i in range(14):  # against its own stop: the torque, and a push back 35 mm from the axis
+        for sign in (1, -1):
+            for a in np.arange(0, 2 * np.pi, np.pi / 4):
+                axis = r.axis0[i]
+                u = np.cross(axis, [1, 0, 0] if abs(axis[0]) < 0.9 else [0, 1, 0])
+                side = np.cos(a) * u + np.sin(a) * np.cross(axis, u)
+                w = np.r_[side * STALL_12V6 / 0.035, axis * sign * STALL_12V6 * 1000]
+                child, parent = np.zeros((14, 6)), np.zeros((14, 6))
+                child[i], parent[i] = w, -w
+                out.append(dict(child=child, parent=parent))
+    return out
+
+
+def simulate(setup: Setup, **how) -> tuple[dict, list]:
+    """Every run with these settings."""
+    todo = jobs(setup, **how)
+    start, done = time.time(), []
+    with Pool(WORKERS) as pool:
+        for i, result in enumerate(pool.imap_unordered(run, todo, chunksize=2)):
+            done.append(result)
+            if i % 100 == 99:
+                print(f"{setup.name}: {i + 1} of {len(todo)} in {time.time() - start:.0f} s", flush=True)
+    r = Recorder(setup)
+    about = dict(
+        joints=JOINTS,
+        parts=r.part_names,
+        bodies=[r.m.body(b).name for b in range(r.m.nbody)],
+        anchor=r.anchor0,
+        setup=asdict(setup),
+        section=[r.m.body(r.link[b]).name for b in range(r.m.nbody)],
+        stall=stall(r),
+    )
+    bad = [x for x in done if not x["ok"]]
+    print(f"{setup.name}: {len(done)} runs, {len(bad)} failed {[x.get('error') for x in bad[:3]]}, {time.time() - start:.0f} s", flush=True)
+    return about, [r for r in done if r["ok"]]
+
+
+# ------------------------------------------------------------------ from raw peaks to loads.json
+CASES = {  # case: the runs it comes from
+    "steps": ("walk",),
+    "walk": ("stand", "look", "walk", "shove"),
+    "getup": ("getup",),
+    "fall": ("fall",),
+    "drop10": ("drop10",),
+    "drop20": ("drop20",),
+}
+
+
+def pick(runs: list, case: str) -> list[dict]:
+    """What was kept of every run of one case."""
+    if case.startswith("drop"):
+        return [r["drop"] for r in runs if r["kind"] == "drop" and (r["args"]["height"] < 0.15) == (case == "drop10")]
+    return [r[k] for r in runs for k in CASES[case] if r.get(k)]
+
+
+def summary(about: dict, runs: list) -> dict:
+    """Peaks per case: the middle, 99% and worst event, for every joint (both sides together) and shell part."""
+    out = {}
+    names = list(dict.fromkeys(j.removeprefix("left_").removeprefix("right_") for j in about["joints"]))
+    for case in CASES:
+        events = pick(runs, case)
+        if not events:
+            continue
+        peak = np.array([e["joint_peak"][:, :2] for e in events])
+        ms = np.array([e["joint_ms"] for e in events])
+        spread = lambda x: [float(f"{v:.3g}") for v in (np.median(x), np.percentile(x, 99), x.max())]
+        row = out[case] = {"events": len(events), "floor": spread(np.array([e["total_peak"][0] for e in events]))}
+        for name in names:
+            at = [i for i, j in enumerate(about["joints"]) if j.endswith(name)]
+            row[name] = {"N": spread(peak[:, at, 0].max(1)), "Nm": spread(peak[:, at, 1].max(1) / 1000), "ms": float(np.median(ms[:, at]).round(1))}
+        touch = np.array([e["touch_peak"] for e in events])
+        long = np.array([e["touch_ms"] for e in events])
+        row["shell"] = {}
+        for b, name in enumerate(about["bodies"]):
+            hit = touch[:, b] > 5
+            if hit.mean() > 0.002 and name not in ("world", "base", "trunk_assembly"):
+                row["shell"][name] = {"N": spread(touch[hit, b]), "share": round(float(hit.mean()), 3), "ms": float(np.median(long[hit, b]).round(1))}
+    return out
+
+
+def settings(out: Path):
+    """The same falls, drops and walks with other guesses about how stiff things are."""
+    stiffer = lambda k: {name: k * x for name, x in SPRINGS.items()}
+    tries = [
+        replace(PHYSICAL, name="as designed for"),
+        replace(PHYSICAL, name="floor contacts 4x softer", spring=stiffer(0.25)),
+        replace(PHYSICAL, name="floor contacts 4x stiffer", spring=stiffer(4), dt=1e-4),
+        replace(PHYSICAL, name="joints 3x softer", flex=33.0, tilt=100.0),
+        replace(PHYSICAL, name="joints 2x stiffer", flex=200.0, tilt=600.0),
+        replace(PHYSICAL, name="joints stiff sideways", tilt=None),
+        replace(PHYSICAL, name="half the time step", dt=1e-4),
+        replace(PHYSICAL, name="grippier floor, 1.0", friction=1.0),
+        replace(REPO, name="MuJoCo's own soft contacts, as in sim.py"),
+    ]
+    path = out / "settings.json"
+    done = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}  # carry on where it stopped
+    for setup in tries:
+        if setup.name in done:
+            continue
+        done[setup.name] = summary(*simulate(setup, falls=60, shoves=0, drops=10))
+        path.write_text(json.dumps(done, indent=1), encoding="utf-8")
+
+
+MODEL = Path(__file__).parents[1] / "hardware" / "model"
+PAYLOAD = ("battery", "battery_cradle", "battery_bar", "charging jack", "power switch")
+KEEP = 8  # rows kept besides the largest of every number
+
+
+def hardest(rows: np.ndarray, event: np.ndarray, middle=False) -> list[int]:
+    """The rows that are furthest out in some direction. Stress grows with the load, so the worst
+    one for any part is among them or close to one. middle: the hardest row of the middle event
+    in every direction, not of the worst event."""
+    x = rows * np.tile(SCALE, rows.shape[1] // 6)
+    aim = np.vstack([np.eye(x.shape[1]), -np.eye(x.shape[1]), directions(400 if middle else 2000, x.shape[1])])
+    far = x / np.abs(x).max(0).clip(1e-9) @ aim.T
+    best = far.argmax(0)
+    if middle:
+        start = np.flatnonzero(np.diff(event, prepend=-1))
+        peak = np.maximum.reduceat(far, start)  # event, direction
+        pick = np.argsort(peak, axis=0)[len(peak) // 2]
+        best = np.array([np.flatnonzero(event == e)[far[event == e, i].argmax()] for i, e in enumerate(event[start][pick])])
+    first = list(dict.fromkeys(best[: 2 * x.shape[1]].tolist()))
+    often, count = np.unique(best, return_counts=True)
+    return first + [i for i in often[np.argsort(-count)].tolist() if i not in first][:KEEP]
+
+
+def write(out: Path):
+    """Put the hardest moments of every moving section and shell part into loads.json."""
+    sys.path.insert(0, str(MODEL))
+    import loads
+
+    about, runs = pickle.load(open(out / "runs.pkl", "rb"))
+    joints, anchor = about["joints"], about["anchor"]
+    payload = [about["parts"].index(p) for p in PAYLOAD]
+    three = lambda v: [float(f"{x:.3g}") for x in v]
+    still = {side: np.array([s[side] for s in about["stall"]]) for side in ("child", "parent")}
+    events = {case: pick(runs, case) for case in CASES} | {"stall": [still]}
+
+    def wrench(event, joint, side):
+        """On one side of a joint, about the base point."""
+        if joint == "payload":
+            return -event["part"][:, payload].sum(1).astype(float) if "part" in event else np.zeros((len(event["child"]), 6))
+        w = event[side][:, joints.index(joint)].astype(float)
+        return np.c_[w[:, :3], w[:, 3:] + np.cross(anchor[joints.index(joint)], w[:, :3])]
+
+    result = {"sections": {}, "shell": {}}
+    for name, ends in loads.SECTIONS.items():
+        for case, found in events.items():
+            rows, event_of = [], []
+            for side in ("left_", "right_") if name in loads.LEGS else ("",):
+                for event in found:
+                    row = [wrench(event, side + j, s) for j, s in ends]
+                    # a leg is the other leg's mirror image, so one set does for both
+                    rows.append(np.hstack([loads.mirror(w) if side == "right_" else w for w in row]))
+                    event_of.append(np.full(len(rows[-1]), len(event_of)))
+            rows, event_of = np.concatenate(rows), np.concatenate(event_of)
+            # moments about the first joint, not the far-off base point, decide which rows matter
+            near = [anchor[joints.index(j if j in joints else f"left_{j}")] if j != "payload" else [-92, 0, 30] for j, _ in ends]
+            local = np.hstack([np.c_[w[:, :3], w[:, 3:] - np.cross(p, w[:, :3])] for w, p in zip(np.split(rows, len(ends), 1), near)])
+            result["sections"].setdefault(name, {})[case] = [
+                [float(f"{x:.4g}") for x in rows[i] / np.tile(loads.SIX, len(ends))] for i in hardest(local, event_of, middle=case == "steps")
+            ]
+    for b, part in enumerate(about["bodies"]):
+        for case in CASES:
+            rows = [e["touch"][e["touch_at"][:, 1] == b] for e in events[case]]
+            rows = np.concatenate(rows).astype(float) if rows else np.zeros((0, 6))
+            rows = rows[np.argsort(-np.linalg.norm(rows[:, :3], axis=1))]
+            kept = []  # the hardest hit in every spot 20 mm wide
+            for r in rows[np.linalg.norm(rows[:, :3], axis=1) > 20]:
+                if len(kept) < 8 and all(np.linalg.norm(r[3:] - k[3:]) > 20 for k in kept):
+                    kept.append(r)
+            if kept and part not in ("world", "base", "trunk_assembly"):
+                result["shell"].setdefault(part, {})[case] = [three(r) for r in kept]
+    result["summary"] = summary(about, runs)
+    if (out / "settings.json").exists():
+        result["study"] = json.loads((out / "settings.json").read_text(encoding="utf-8"))
+    text = json.dumps(result, separators=(",", ":"))
+    for key in ("sections", "shell", "summary", "study", *loads.SECTIONS):
+        text = text.replace(f'"{key}":', f'\n"{key}":')
+    (MODEL / "loads.json").write_text(text + "\n", encoding="utf-8", newline="\n")
+    print(f"loads.json: {len(text) / 1e3:.0f} KB from {len(runs)} runs")
+
+
+if __name__ == "__main__":
+    what, out = sys.argv[1], Path(sys.argv[2])
+    out.mkdir(parents=True, exist_ok=True)
+    if what == "record":
+        pickle.dump(simulate(PHYSICAL, falls=600, shoves=200, drops=60), open(out / "runs.pkl", "wb"))
+    elif what == "settings":
+        settings(out)
+    elif what == "write":
+        write(out)

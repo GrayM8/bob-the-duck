@@ -27,3 +27,6 @@ training/learn/logs/
 # The page to drive the robot, as built
 robot/page/dist/
 robot/page/src/messages.ts
+
+# Pictures of the strength checks
+hardware/model/_out/
