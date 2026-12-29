@@ -72,6 +72,10 @@ export class Stage {
   private count = -1;
   private pace = 1;
   private marked = false;
+  /** Fewer pixels, for a machine that can't keep up. */
+  private share = 1;
+  private late = 0;
+  private shape: [number, number, number] = [1, 1, 1];
   private readonly size = new Vector2(1, 1);
   private readonly around = new Sphere();
 
@@ -151,8 +155,9 @@ export class Stage {
   }
 
   resize(width: number, height: number, density: number) {
+    this.shape = [width, height, density];
     const most = this.small ? 1.6e6 : 4.2e6;
-    const ratio = Math.min(density, 2, Math.sqrt(most / (width * height)));
+    const ratio = Math.min(density, 2, Math.sqrt(most / (width * height))) * this.share;
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(width, height, false);
     this.renderer.getDrawingBufferSize(this.size);
@@ -178,6 +183,12 @@ export class Stage {
     this.scene.updateMatrixWorld();
     look.light.side.value.setFromMatrixColumn(this.camera.matrixWorld, 0);
     if (moving || this.count < 0) {
+      this.late = elapsed > 38 ? this.late + 1 : Math.max(0, this.late - 2);
+      if (this.late > 24 && this.share > 0.5) {
+        this.share *= 0.8;
+        this.late = 0;
+        this.resize(...this.shape);
+      }
       this.count = 0;
       this.shoot(false, 0);
       this.average(this.quick, 1);

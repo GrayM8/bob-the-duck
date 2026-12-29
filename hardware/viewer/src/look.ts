@@ -236,9 +236,9 @@ export const cutMask = (cut: IUniform<Vector4>) =>
   });
 
 /** `mine` is which of the three cuts this face belongs to: only the other two can cut it. */
-export const cutFace = (mine: number, color: Color) =>
+export const cutFace = (mine: number) =>
   new ShaderMaterial({
-    uniforms: { ...shared, mine: u(mine), color: u(color) },
+    uniforms: { ...shared, mine: u(mine), color: u(new Color()) }, // the color is set just before each face is drawn
     vertexShader: flatVertex,
     fragmentShader: /* glsl */ `
       uniform vec4 cuts[3];

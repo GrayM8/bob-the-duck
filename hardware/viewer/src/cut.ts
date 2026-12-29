@@ -8,13 +8,15 @@ import type { State } from "./state.ts";
 
 const AXES = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)] as const;
 
-type Face = { thing: Thing; solid: number; axis: number; mask: Mesh; face: Mesh; around: Sphere; size: number };
+type Face = { mask: Mesh; face: Mesh };
 
 export class Cuts {
   readonly group = new Group();
   private readonly faces = new Map<string, Face>();
   private readonly plane = new PlaneGeometry(2, 2);
+  private readonly balls = new Map<string, Sphere[]>();
   private readonly masks: ShaderMaterial[];
+  private readonly colors = [0, 1, 2].map((axis) => look.cutFace(axis));
   private readonly own: IUniform<Vector4>[];
 
   private readonly robot: Robot;
@@ -44,20 +46,14 @@ export class Cuts {
   }
 
   private fill(thing: Thing, solid: number, axis: number, at: number, flip: boolean) {
-    const key = `${thing.id} ${solid} ${axis}`;
-    let one = this.faces.get(key);
-    if (one && !thing.wire) ball.copy(one.around);
-    else if (one || thing.wire) ball.copy(thing.mesh.geometry.boundingSphere!);
-    else sphere(thing.mesh.geometry, thing.solids[solid]!, ball);
-    const own = ball.radius;
-    const around = one?.around ?? ball.clone();
-    ball.applyMatrix4(thing.mesh.matrix);
+    const around = this.ballOf(thing, solid);
+    const own = around.radius;
+    ball.copy(around).applyMatrix4(thing.mesh.matrix);
     const off = ball.center.getComponent(axis) - at;
     if (Math.abs(off) >= ball.radius) return;
-    if (!one) {
-      one = this.make(thing, solid, axis, around);
-      this.faces.set(key, one);
-    }
+    const key = `${thing.id} ${solid} ${axis}`;
+    let one = this.faces.get(key);
+    if (!one) this.faces.set(key, (one = this.make(thing, solid, axis, own)));
     const { mask, face } = one;
     mask.matrix.copy(thing.mesh.matrix);
     const size = Math.sqrt(own * own - off * off) + 0.5;
@@ -69,7 +65,16 @@ export class Cuts {
     mask.matrixWorldNeedsUpdate = face.matrixWorldNeedsUpdate = true;
   }
 
-  private make(thing: Thing, solid: number, axis: number, around: Sphere): Face {
+  /** A ball around one solid of a part. A wire changes its shape, so its ball does too. */
+  private ballOf(thing: Thing, solid: number): Sphere {
+    if (thing.wire) return thing.mesh.geometry.boundingSphere!;
+    const { solids, mesh } = thing;
+    let balls = this.balls.get(thing.id);
+    if (!balls) this.balls.set(thing.id, (balls = solids.map((one) => sphere(mesh.geometry, one, new Sphere()))));
+    return balls[solid]!;
+  }
+
+  private make(thing: Thing, solid: number, axis: number, radius: number): Face {
     const { start, count, color } = thing.solids[solid]!;
     const source = thing.mesh.geometry;
     const geometry = new BufferGeometry();
@@ -78,15 +83,21 @@ export class Cuts {
     geometry.setIndex(source.index);
     geometry.setDrawRange(start, count);
     const mask = new Mesh(geometry, this.masks[axis]);
-    const face = new Mesh(this.plane, look.cutFace(axis, tint(color, thing)));
+    const material = this.colors[axis]!;
+    const face = new Mesh(this.plane, material);
+    const own = tint(color, thing);
+    face.onBeforeRender = () => {
+      material.uniforms.color!.value = own;
+      material.uniformsNeedUpdate = true;
+    };
     // Big solids first, so a screw in plastic shows as a screw
-    const order = 10 + Math.max(0, 4000 - Math.round(around.radius * 10)) * 2;
+    const order = 10 + Math.max(0, 4000 - Math.round(radius * 10)) * 2;
     mask.renderOrder = order + (this.faces.size % 1000) / 1000;
     face.renderOrder = mask.renderOrder + 0.0005;
     mask.frustumCulled = face.frustumCulled = false;
     mask.matrixAutoUpdate = face.matrixAutoUpdate = false;
     this.group.add(mask, face);
-    return { thing, solid, axis, mask, face, around, size: 0 };
+    return { mask, face };
   }
 }
 
