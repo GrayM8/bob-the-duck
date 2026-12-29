@@ -9,11 +9,15 @@ from dataclasses import replace
 import numpy as np
 
 from core import Item, Robot, Step, turn_for, turned
-from parts import stand_ins
+from parts import hardware, motion, power, stand_ins
 from parts.printed import ours, stock
 from parts.stand_ins import box
 
 UP, DOWN, FRONT, BACK, LEFT, RIGHT = (0, 0, 1), (0, 0, -1), (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)
+
+
+def tidy(values) -> tuple:
+    return tuple((np.round(values, 3) + 0.0).tolist())
 
 
 def out(side: str):
@@ -47,7 +51,9 @@ JOINT_NAMES = {
     "neck_pitch": "neck", "head_pitch": "head nod", "head_yaw": "head turn", "head_roll": "head tilt",
     "hip_yaw": "hip turn", "hip_roll": "hip side", "hip_pitch": "hip swing", "knee": "knee", "ankle": "ankle",
 }  # fmt: skip
-SHAFT = (-25.505, -9.8, 0)  # from that file's zero point to the shaft, halfway between the mounting faces
+# From that file's zero point to the servo's shaft, halfway between its mounting faces. The published
+# servo is 0.35 mm wider over its horns than the maker's drawing, so ours sits in the middle of the gap.
+SHAFT = (-25.505, -9.525, 0)
 
 
 def joint_name(joint: str) -> str:
@@ -58,16 +64,15 @@ def joint_name(joint: str) -> str:
 def servos() -> list[Item]:
     items = []
     for joint, (case, horns, area, at, turn) in SERVOS.items():
-        name = joint_name(joint)
+        name = joint_name(joint).capitalize()
         way = turned(turn)
-        shaft = way[:, 1]  # out of the driving side
-        pull = tuple(np.round(way[:, 0], 3).tolist())
-        place = tuple((way @ SHAFT + at).round(3).tolist())
-        servo, horn, back = f"{joint}_servo", f"{joint}_horn", f"{joint}_back_horn"
+        shaft, along = way[:, 1], way[:, 0]  # out of the driving side, and from the shaft along the case
+        place, turn = tidy(way @ SHAFT + at), turn_for(along, -way[:, 2])
+        servo, horn, back = f"{joint}_servo", f"{joint}_horn", f"{joint}_free_horn"
         items += [
-            Item(servo, replace(stand_ins.SERVO, name=f"{name.capitalize()} servo"), case, area, place, turn_for(way[:, 0], -way[:, 2]), pull, 40, may_touch=(horn, back)),
-            Item(horn, stand_ins.DRIVE_HORN, horns, area, at, turn, tuple(shaft.round(3).tolist()), 38, (), (servo,)),
-            Item(back, stand_ins.BACK_HORN, horns, area, tuple((at + 2.9 * shaft).round(3).tolist()), turn, tuple((-shaft).round(3).tolist()), 38, (), (servo,)),
+            Item(servo, replace(motion.STS3215, name=f"{name} servo"), case, area, place, turn, tidy(along), 40, may_touch=(horn, back)),
+            Item(horn, motion.DRIVE_HORN, horns, area, place, turn, tidy(shaft), 38, may_touch=(servo,)),
+            Item(back, motion.FREE_HORN, horns, area, place, turn, tidy(-shaft), 38, may_touch=(servo,)),
         ]
     return items
 
@@ -83,10 +88,10 @@ def head() -> list[Item]:
         Item("lens_left", ours("lens_left", "Left eye ring", "The wide round rim of the robot's left eye."), "head", "head", pull=FRONT, order=1),
         Item("lens_right", ours("lens_right", "Right eye ring", "The square, longer rim of the robot's right eye."), "head", "head", pull=FRONT, order=1),
         Item("head_bearing_mount", ours("bearing_mount", "Head bearing holder", "Holds the bearing the back of the head tilts on."), "head", "head", pull=BACK, order=30),
-        Item("head_bearing", stand_ins.BEARING, "head", "head", (-125.38, -34.9, 193.85), (0, -90, 0), BACK, 29, ("head_bearing_mount",), ("head_bearing_mount", "head_neck_link")),
+        Item("head_bearing", hardware.bearing(), "head", "head", (-40.1, 0.1, 193.85), (0, -90, 0), BACK, 29, ("head_bearing_mount",), ("head_bearing_mount", "head_neck_link")),
         Item("head_servo_mount", stock("head_servo_mount", "head_roll_mount", "Head servo holder", "Fixes the head to the servo that tilts it.", 12.0), "head", "head", (-19, 0.1, 64.79), pull=UP, order=28, may_touch=("head_roll_servo",)),
         Item("computer", box("computer", "Computer", "Runs the robot: balance, walking, camera, sound and Wi-Fi.", (66, 31, 10), 20, maker="Radxa Zero 3W", note="Only the room kept for a Radxa Zero 3W. The parts review suggests a Raspberry Pi 5, which is bigger."), "head", "head", (33, 48, 219), pull=UP, order=12, decided=False),
-        Item("regulator", box("regulator", "5 V regulator", "Turns the battery's 11 V into 5 V for the computer, eyes and sensors.", (26, 26, 10), 7, "#1f5a34", maker="Pololu D36V50F5"), "head", "head", (56, 28, 199), pull=UP, order=13, decided=False),
+        Item("regulator", power.regulator(), "head", "head", (56, 28, 197.5), pull=UP, order=13, decided=False),
         Item("speaker", box("speaker", "Speaker", "The robot's voice and music.", (41, 21, 41), 27.3, "#2a2b2e", maker="Adafruit 3968"), "head", "head", (36, -71, 203), pull=UP, order=12, decided=False),
         Item("speaker_amp", box("speaker_amp", "Speaker amplifier", "Makes the computer's sound strong enough for the speaker.", (18, 3, 19), 1.2, "#1d5fa8", maker="Adafruit 3006"), "head", "head", (43, -57, 199), pull=UP, order=13, decided=False),
         Item("camera", box("camera", "Camera", "Lets the robot see and stream video.", (9, 25, 24), 4, "#1c3f7a", maker="Radxa Camera 8M 219", note="Only the room kept for a Radxa Camera 8M 219. The parts review suggests another camera."), "head", "head", (89.8, 10.4, 207.3), pull=BACK, order=14, decided=False),
@@ -121,6 +126,26 @@ def neck() -> list[Item]:
 
 
 # ---------------------------------------------------------------- body
+CRADLE_SCREWS = tuple(f"cradle_screw_{i}" for i in range(1, 5))
+
+
+def cradle_screws() -> list[Item]:
+    """The screws of the battery cradle, with the brass inserts they go into."""
+    items = []
+    for i, (x, y) in enumerate([(-101, 20.5), (-73, 20.5), (-101, -20.5), (-73, -20.5)], 1):
+        screw, insert = f"cradle_screw_{i}", f"cradle_insert_{i}"
+        items += [
+            Item(screw, hardware.screw("M3", 16), "trunk", "body", (x, y, 55.79), pull=UP, order=10, may_touch=("trunk_top_back", insert)),
+            Item(insert, hardware.insert("M3"), "trunk", "body", (x, y, 47.75), pull=UP, order=18, held_by=("battery_cradle",), may_touch=("battery_cradle", "trunk_top_back", screw)),
+        ]
+    bar = (-140.55, 37.3)  # beside the battery, where design.py puts the hole
+    items += [
+        Item("battery_bar_screw", hardware.screw("M3", 8), "trunk", "body", (*bar, 16.9), pull=UP, order=7, may_touch=("battery_bar", "battery_bar_insert")),
+        Item("battery_bar_insert", hardware.insert("M3"), "trunk", "body", (*bar, 14.45), pull=UP, order=18, held_by=("battery_cradle",), may_touch=("battery_cradle", "battery_bar_screw", "battery_bar")),
+    ]
+    return items
+
+
 def body() -> list[Item]:
     return [
         Item("trunk_tail", ours("trunk_tail", "Tail cover", "The white back of the body. It slides back, then lifts off, with no wires on it."), "trunk", "body", pull=BACK, order=2),
@@ -130,19 +155,22 @@ def body() -> list[Item]:
         Item("trunk_mid", ours("trunk_mid", "Middle of the body", "The black band over the hips that the chest and tail lap over."), "trunk", "body", pull=UP, order=6),
         Item("pan_front", ours("pan_front", "Front belly", "Closes the body from below and lets cooling air in at the front."), "trunk", "body", pull=DOWN, order=4),
         Item("pan_rear", ours("pan_rear", "Rear belly", "Closes the body below the battery."), "trunk", "body", pull=DOWN, order=4),
-        Item("battery_bar", ours("battery_bar", "Battery bar", "Goes across behind the battery and keeps it in."), "trunk", "body", pull=LEFT, order=8, may_touch=("battery_cradle",)),
-        Item("battery", box("battery", "Battery", "Powers everything: three lithium cells in a row, 11.1 V, with their own protection board.", (72, 58, 21), 155, "#2f6fb5", maker="Liion Wholesale 3s1pmj1", note="A box of the largest size its maker gives. Its wires are missing."), "trunk", "body", (-92, 0, 20.5), pull=BACK, order=9, held_by=("battery_bar",)),
-        Item("battery_cradle", ours("battery_cradle", "Battery cradle", "Holds the battery, the charging jack and the power switch, so the tail comes off without wires."), "trunk", "body", pull=DOWN, order=11, may_touch=("trunk_top_back", "battery_bar", "charging_jack", "power_switch")),
-        Item("charging_jack", stand_ins.CHARGING_JACK, "trunk", "body", pull=FRONT, order=10, held_by=("battery_cradle",), may_touch=("battery_cradle",)),
-        Item("power_switch", stand_ins.POWER_SWITCH, "trunk", "body", pull=(-0.707, 0, 0.707), order=7, held_by=("trunk_tail",), may_touch=("battery_cradle",)),
+        Item("battery_bar", ours("battery_bar", "Battery bar", "Goes across behind the battery and keeps it in."), "trunk", "body", pull=LEFT, order=8, held_by=("battery_bar_screw",), may_touch=("battery_cradle",)),
+        Item("battery", power.battery(), "trunk", "body", (-92, 0, 20.5), pull=BACK, order=9, held_by=("battery_bar",)),
+        Item("battery_cradle", ours("battery_cradle", "Battery cradle", "Holds the battery, the charging jack and the power switch, so the tail comes off without wires."), "trunk", "body", pull=DOWN, order=11, held_by=CRADLE_SCREWS, may_touch=("trunk_top_back", "battery_bar", "charging_jack", "power_switch", "jack_washer")),
+        Item("charging_jack", power.jack(), "trunk", "body", (-142.1, -30, 46), pull=FRONT, order=10, held_by=("jack_nut",), may_touch=("battery_cradle", "jack_washer", "jack_nut")),
+        Item("jack_washer", power.jack_washer(), "trunk", "body", (-145.1, -30, 46), pull=BACK, order=6, held_by=("jack_nut",), may_touch=("battery_cradle", "charging_jack", "jack_nut")),
+        Item("jack_nut", power.jack_nut(), "trunk", "body", (-145.4, -30, 46), pull=BACK, order=5, may_touch=("jack_washer", "charging_jack")),
+        Item("power_switch", power.power_switch(), "trunk", "body", (-134.92, -0.65, 88.25), turn_for((1, 0, 1), (1, 0, -1)), (-0.707, 0, 0.707), 7, held_by=("trunk_tail",), may_touch=("battery_cradle",)),
+        *cradle_screws(),
         Item("body_wiring", box("body_wiring", "Room for the body's wires", "Stands for the weight and room of the wires in the body until they are drawn one by one.", (14, 40, 24), 30, "#5b5e63", layer="wire", kind="wire", note="Not a part. A guess at how much room and weight the wires need."), "trunk", "body", (-120, 5, 50), pull=BACK, order=7, decided=False),
         Item("servo_adapter", stand_ins.SERVO_ADAPTER, "trunk", "body", (-63.49, 16.5, 60.39), (0, 0, 180), UP, 12, decided=False),
         Item("motion_sensor", stand_ins.MOTION_SENSOR, "trunk", "body", (-87.11, 0, 41.79), pull=DOWN, order=12, decided=False),
         Item("trunk_top_back", ours("trunk_top_back", "Rear deck", "The back half of the body's frame. The battery cradle hangs below it."), "trunk", "body", pull=BACK, order=20, may_touch=("trunk_top_front", "battery_cradle")),
         Item("trunk_top_front", ours("trunk_top_front", "Front deck", "The front half of the body's frame. It holds the neck servo and both hip turn servos."), "trunk", "body", pull=UP, order=21, may_touch=("trunk_top_back", "trunk_bottom")),
         Item("trunk_bottom", ours("trunk_bottom", "Hip carrier", "The bottom of the body's frame. It holds the two bearings the legs hang from."), "trunk", "body", pull=DOWN, order=22, may_touch=("trunk_top_front", "left_hip_bearing", "right_hip_bearing")),
-        Item("left_hip_bearing", stand_ins.BEARING, "trunk", "body", (-19, 0, 64.89), pull=DOWN, order=19, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "left_hip_lower")),
-        Item("right_hip_bearing", stand_ins.BEARING, "trunk", "body", (-19, -70, 64.89), pull=DOWN, order=19, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "right_hip_lower")),
+        Item("left_hip_bearing", hardware.bearing(), "trunk", "body", (-19, 35, -20.39), pull=DOWN, order=19, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "left_hip_lower")),
+        Item("right_hip_bearing", hardware.bearing(), "trunk", "body", (-19, -35, -20.39), pull=DOWN, order=19, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "right_hip_lower")),
     ]
 
 
