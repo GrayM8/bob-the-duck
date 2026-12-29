@@ -200,7 +200,7 @@ def raspberry_pi_5(cooler=True):
             "Heights are read off the side view, which is to scale; only some carry a number. The maker calls the drawing approximate. "
             "The cooler is estimated from a photo: no drawing of it was found, and its 12.6 mm height above the board could be 2 mm off.",
         ),
-        grams=50 + (29 if cooler else 0),  # board: shops say 62 to 64 g, probably with its box; not published. Cooler: Waveshare's page
+        grams=52 + (29 if cooler else 0),  # board: 50 to 53 g by shops, not published by the maker. Cooler: 29 g on Waveshare's page, 20 g elsewhere
         maker="Raspberry Pi 5 4 GB, SC1111" + (", with Active Cooler SC1148" if cooler else ""),
         price=110 + (12.95 if cooler else 0),
         link="https://www.pishop.us/product/raspberry-pi-5-4gb/",
@@ -210,4 +210,296 @@ def raspberry_pi_5(cooler=True):
         ),
         holes=tuple(Hole((x, y, 0), (0, 0, 1), 2.7, "M2.5 clearance") for x, y in PI_HOLES),
         rooms=lambda: _pi5_rooms(cooler),
+    )
+
+
+# ---------------------------------------------------------------- camera
+def _camera_bodies():
+    holes = [(x, y) for x in (-10.5, 10.5) for y in (-12.4, 0.1)]
+    return [
+        Body("board", Pos(0, -2.47, 0) * board(25, 23.86, 1.12, 2, [(x, y + 2.47) for x, y in holes], 2.2), GREEN, "board"),
+        Body("lens block", box(-5.4, 5.4, -5.4, 5.4, 0, 4.07), CHIP),
+        Body("lens", post(0, 0, 4.07, 8.13, 6.95) - post(0, 0, 7.6, 9, 5.2), "#0f1012"),
+        Body("glass", post(0, 0, 7.2, 7.7, 5.2), "#26324a", "glass"),
+        Body("chip ribbon", box(-3, 5.9, -12.7, -5.4, 0, 0.5), "#b5772c"),
+        Body("ribbon socket", box(-9.8, 9.8, 3.75, 9.46, -3.87, -1.12), WHITE),
+    ]
+
+
+@cache
+def wide_camera():
+    """The wide camera with a fixed lens. Origin on the lens axis, at the front of the board."""
+    return Part(
+        id="wide_camera",
+        name="Wide camera",
+        kind="bought",
+        layer="electronics",
+        purpose="The live video you drive by: 102 degrees across, with a lens that can't shake loose.",
+        bodies=_camera_bodies,
+        shape=Shape(
+            "estimated",
+            "https://pip-assets.raspberrypi.com/categories/1207-design-files/documents/RP-008155-DS-1-camera-module-3-wide-mechanical-drawing.pdf",
+            1.0,
+            "Drawn from Raspberry Pi's Camera Module 3 Wide, which has the same sensor and board size. A shop lists the Arducam as 25 x 23.86 x 11.5 mm; "
+            "its holes and lens place are not confirmed. Measure the real one before printing its mount.",
+        ),
+        grams=8,  # Arducam's page, as quoted by a search engine
+        maker="Arducam B0309 or B0639 (Sony IMX708, fixed focus)",
+        price=38.02,
+        link="https://www.robotshop.com/products/arducam-12mp-imx708-102-wide-angle-fixed-focus-hdr-high-snr-camera-rpi",
+        ports=(Port("ribbon", (0, 9.46, -2.5), (0, 1, 0), "ribbon, 15-pin 1 mm, 16 mm wide"),),
+        holes=tuple(Hole((x, y, 0), (0, 0, 1), 2.2, "M2 clearance") for x in (-10.5, 10.5) for y in (-12.4, 0.1)),
+        rooms=lambda: [
+            Room("sees 102 x 67 degrees", view((0, 0, 8.13), 102, 67)),
+            Room("ribbon, bending back", box(-8.2, 8.2, 9.46, 15.5, -9, -1.12)),
+        ],
+    )
+
+
+# ---------------------------------------------------------------- RealSense D421
+def _d421_bodies():
+    plate = extrude(RectangleRounded(95, 32, 2.5), -3)
+    plate -= [post(x, y, -4, 1, d) for x in (-43.5, 43.5) for y, d in ((-12, 3.1), (0, 2.5), (12, 3.1))]
+    lenses = [(box(x - 4.1, x + 4.1, -4, 4, 1.8, 5.6), post(x, 0, 5.6, 7.2, 7.6) - post(x, 0, 6.7, 8, 5.5), post(x, 0, 6.4, 6.8, 5.5)) for x in (-25, 25)]
+    return [
+        Body("metal base", plate, "#cfd2d5", "metal"),
+        Body("board", box(-39.8, 39.8, -15, 15, 0, 1.8), GREEN, "board"),
+        Body("lens blocks", many(*[a for a, _, _ in lenses]), BLACK),
+        Body("lenses", many(*[b for _, b, _ in lenses]), "#0f1012"),
+        Body("glass", many(*[c for _, _, c in lenses]), "#5a1520", "glass"),
+        Body("pattern projector", box(-2.1, 1.5, -2, 2, 1.8, 5.0), CHIP),
+        Body("USB-C socket", socket(2.0, 11.1, -15.36, -7.4, 1.8, 5.0, "-y"), STEEL, "metal"),
+        Body("chips", many(box(-14, -6, -4, 4, 1.8, 2.8), box(13, 18, 5, 10, 1.8, 2.8)), CHIP),
+    ]
+
+
+@cache
+def depth_camera():
+    """RealSense D421. Origin in the middle of the metal base, on the side the board is on."""
+    return Part(
+        id="depth_camera",
+        name="Depth camera",
+        kind="bought",
+        layer="electronics",
+        purpose="Measures how far away everything ahead is, down to chair legs, also in the dark.",
+        bodies=_d421_bodies,
+        shape=Shape(
+            "maker drawing",
+            "https://www.realsenseai.com/wp-content/uploads/2026/02/D421-Datasheet-v1.4.pdf",
+            0.4,
+            "The metal base, its holes, the lens places and the depth of 10.2 mm carry numbers (one table says 10.5). The board, the lens blocks and the USB-C socket "
+            "are measured off the same drawing. Where the projector sits up and down, and the chips, are guessed.",
+        ),
+        grams=37.5,
+        maker="RealSense D421, 82635DSD421",
+        price=85.94,
+        link="https://www.digikey.com/en/products/detail/realsense/82635DSD421/24775599",
+        ports=(Port("usb-c", (6.55, -15.36, 3.4), (0, -1, 0), "USB-C"),),
+        holes=(
+            *[Hole((x, 0, 0), (0, 0, 1), 2.5, "M3 thread, 0.5 N.m at most") for x in (-43.5, 43.5)],
+            *[Hole((x, y, 0), (0, 0, 1), 3.1, "M3 clearance") for x in (-43.5, 43.5) for y in (-12, 12)],
+        ),
+        rooms=lambda: [
+            Room("sees 75 x 50 degrees, left", view((25, 0, 7.2), 75, 50, wide=(5.5, 5.5))),
+            Room("sees 75 x 50 degrees, right", view((-25, 0, 7.2), 75, 50, wide=(5.5, 5.5))),
+            Room("light from the projector", view((-0.3, 0, 5.0), 75, 50, wide=(3, 3))),
+            Room("right-angle USB-C plug", box(0.3, 12.8, -28, -15.4, 0.1, 6.7)),
+        ],
+    )
+
+
+# ---------------------------------------------------------------- reSpeaker Flex: main board and ring of microphones
+EARS_NOTE = "Another builder measured 1.51 mm board thickness on the maker's 3D file; the drawing says 1.2 mm."
+
+
+def _ears_bodies():
+    cans = [post(x, 11.7, 1.2, 9.3, 6.3) for x in (-25.7, -12.6)]
+    y0, y1 = -26.1, 26.1
+    return [
+        Body("board", board(70.5, 52.2, 1.2, 1, [(x, y) for x in (-31.25, 31.25) for y in (-22.1, 22.1)], 3.3), BLACK, "board"),
+        Body("USB-C socket", socket(-5.8, 3.2, y0 - 1.33, y0 + 5.9, 0, 3.2, "-y"), STEEL, "metal"),
+        Body("USB plug, 4 pins", box(-26.6, -14.6, y0, y0 + 7.4, 0, 6.8), WHITE),
+        Body("headphone jack", box(19.2, 25.7, y0, y0 + 12, 0, 4.9) + Pos(22.5, y0, 2.4) * Rot(90, 0, 0) * Cylinder(2.4, 2, align=(Align.CENTER, Align.CENTER, Align.MIN)), "#2c2d30"),
+        Body("speaker plug", box(-24.4, -16.8, y1 - 7, y1 - 0.4, 0, 6.0), WHITE),
+        Body("microphone ribbon socket", box(-7.75, 7.75, y1 - 5.9, y1, 0, 2.0), WHITE),
+        Body("power terminal", box(14.3, 21.4, y1 - 7.4, y1, 0, 8.7), "#2f9e5b"),
+        Body("cans", many(*cans, *[post(x, 11.7, 0, 1.2, 6.6) for x in (-25.7, -12.6)]), "#c5c8cc", "metal"),
+        Body("sound chip", box(-13.2, -5.8, -6.2, 1.2, 0, 1), CHIP),
+        Body("other chips", many(box(6, 11, -14, -9, 0, 1), box(-4, 1, 4, 9, 0, 1.2), box(27, 34, 11, 18, 0, 3)), CHIP),
+        Body("buttons", many(box(4.9, 9.4, y0, y0 + 3, 0, 1.8), box(11.7, 16.2, y0, y0 + 3, 0, 1.8)), WHITE),
+    ]
+
+
+EARS_LINK = "https://files.seeedstudio.com/wiki/reSpeaker_flex/reSpeaker_xvf3800_flex_Separate_2d.dxf"
+FLEX_PRICE = 62.73  # both boards and the ribbon
+
+
+@cache
+def ears_board():
+    """Main board of the reSpeaker Flex XVF3800."""
+    y0, y1 = -26.1, 26.1
+    return Part(
+        id="ears_board",
+        name="Hearing and voice board",
+        kind="bought",
+        layer="electronics",
+        purpose="Cleans up what the microphones hear, removes the robot's own voice, and drives the speaker.",
+        bodies=_ears_bodies,
+        shape=Shape(
+            "maker drawing",
+            EARS_LINK,
+            0.4,
+            "The two round cans, the chips and the inductor are not in the drawing: placed from the maker's photo, with the cans 9.3 mm tall as measured by another builder. " + EARS_NOTE,
+        ),
+        grams=20,  # guess: not published
+        maker="Seeed reSpeaker Flex XVF3800 Circular-4, 100005504",
+        price=FLEX_PRICE,
+        link="https://www.robotshop.com/products/respeaker-flex-xvf3800-circular-4-ai-powered-microphone-array-for-robotics-embedded-applications",
+        ports=(
+            Port("usb-c", (-1.3, y0 - 1.33, 1.6), (0, -1, 0), "USB-C"),
+            Port("usb", (-20.6, y0, 3.4), (0, -1, 0), "PH2.0 4-pin, locking", ("5 V", "D-", "D+", "GND")),
+            Port("speaker", (-20.6, y1 - 3.7, 6), (0, 0, 1), "PH2.0 2-pin"),
+            Port("microphones", (0, y1, 1), (0, 1, 0), "ribbon, 24-pin 0.5 mm"),
+            Port("power", (17.8, y1, 4), (0, 1, 0), "screw terminal, 5 or 12 V"),
+        ),
+        holes=tuple(Hole((x, y, 0), (0, 0, 1), 3.3, "M3 clearance") for x in (-31.25, 31.25) for y in (-22.1, 22.1)),
+        rooms=lambda: [
+            Room("USB plug, 4 pins, and its wires", box(-26.6, -14.6, y0 - 12, y0, 0, 7)),
+            Room("speaker plug and its wires", box(-24.4, -16.8, y1 - 7, y1 - 0.4, 6, 14)),
+            Room("ribbon, bending away", box(-6.5, 6.5, y1, y1 + 6, 0, 7)),
+        ],
+    )
+
+
+def _ring_bodies():
+    spots = [(-31.25, 0), (15.625, 27.06), (15.625, -27.06)]
+    mics = [(x, y) for x in (-22, 22) for y in (-22, 22)]
+    ring = post(0, 0, -1.2, 0, 72.5) - post(0, 0, -2, 1, 52.5) - [post(x, y, -2, 1, 3.3) for x, y in spots] - [post(x, y, -2, 1, 0.6) for x, y in mics]
+    return [
+        Body("ring", ring, BLACK, "board"),
+        Body("microphones", many(*[Pos(x, y, 0.52) * Rot(0, 0, 45) * Box(4, 3.1, 1.04) for x, y in mics]), "#cfae5e", "metal"),
+        Body("ribbon socket", box(28.1, 33.8, -7.75, 7.75, 0, 2.05), WHITE),
+        Body("chip", Pos(26.5, -15, 0.5) * Rot(0, 0, 45) * Box(4.5, 4.5, 1), CHIP),
+    ]
+
+
+@cache
+def microphone_ring():
+    """Ring with the four microphones. They hear through small holes in the back, so the back (-z) faces out."""
+    return Part(
+        id="microphone_ring",
+        name="Microphone ring",
+        kind="bought",
+        layer="electronics",
+        purpose="Four microphones that hear you and can tell which direction you are in.",
+        bodies=_ring_bodies,
+        shape=Shape(
+            "maker drawing",
+            "https://files.seeedstudio.com/wiki/reSpeaker_flex/reSpeaker_xvf3800_flex_circular_2d.dxf",
+            0.3,
+            "That the sound goes in through the back is drawn (four 0.6 mm holes). The chip is placed from the maker's photo. " + EARS_NOTE,
+        ),
+        grams=6,  # guess: not published
+        maker="part of the Seeed reSpeaker Flex XVF3800 Circular-4",
+        price=0,  # comes with the board
+        link="https://wiki.seeedstudio.com/respeaker_flex_introduction/",
+        ports=(Port("ribbon", (33.8, 0, 1), (1, 0, 0), "ribbon, 24-pin 0.5 mm, 200 mm long"),),
+        holes=tuple(Hole((x, y, 0), (0, 0, 1), 3.3, "M3 clearance") for x, y in ((-31.25, 0), (15.625, 27.06), (15.625, -27.06))),
+        rooms=lambda: [
+            Room("sound comes in", post(0, 0, -5, -1.2, 72.5) - post(0, 0, -6, 0, 52.5)),
+            Room("ribbon, bending away", box(33.8, 41, -6.5, 6.5, 0, 6)),
+        ],
+    )
+
+
+def _speaker_bodies():
+    case = extrude(RectangleRounded(50, 45, 1.5), -22) - post(0, 0, -6, 1, 36)
+    ears = [box(*sorted((s * 24, s * 28.4)), -3.75, 3.75, -13, -9.5) + post(s * 28.4, 0, -13, -9.5, 7.5) - post(s * 28.4, 0, -14, -9, 3.4) for s in (-1, 1)]
+    return [
+        Body("case", case.fuse(*ears), BLACK),
+        Body("rubber edge", post(0, 0, -6, -1.0, 36) - post(0, 0, -7, 0, 25), "#111214", "rubber"),
+        Body("cone", post(0, 0, -6, -2.5, 25), "#2a2c30"),
+        Body("middle", post(0, 0, -2.5, -1.2, 15), "#0c0d0f", "glass"),
+    ]
+
+
+@cache
+def speaker():
+    """Seeed's closed 4 ohm, 5 W speaker. Origin in the middle of its front."""
+    return Part(
+        id="speaker",
+        name="Speaker",
+        kind="bought",
+        layer="electronics",
+        purpose="The robot's voice, music and sounds.",
+        bodies=_speaker_bodies,
+        shape=Shape(
+            "estimated",
+            "https://core-electronics.com.au/seeed-mono-enclosed-speaker-4ohm-5w.html",
+            1.5,
+            "Only 50 x 45 x 22 mm is published, by a shop. The two ears (64.5 mm over all, holes 56.8 mm apart) are read off the maker's photo with a ruler in it. "
+            "How far back the ears sit and the weight are guessed.",
+        ),
+        grams=45,  # guess: a bare driver of this size weighs 27 g
+        maker="Seeed 114993346",
+        price=2.00,
+        link="https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/114993346/24814470",
+        ports=(Port("wire", (25, -8, -16), (1, 0, 0), "PH2.0 2-pin on its own wire"),),
+        holes=tuple(Hole((x, 0, -9.5), (0, 0, 1), 3.4, "M3 clearance") for x in (-28.4, 28.4)),
+        rooms=lambda: [Room("sound goes out", post(0, 0, 0, 5, 36))],
+    )
+
+
+# ---------------------------------------------------------------- eyes
+def _amoled_bodies():
+    holes = [(15.87, 0), (-10.8, 11.04), (-10.8, -11.04)]  # the drawing shows the back, so left and right swap here
+    round_ = post(0, 0, -6.5, -5.5, 36.4) - [post(x, y, -7, 0, 2.2) for x, y in holes]
+    flat = lambda x, y, turn, l, w, h: Pos(x, y, -6.5 - h / 2) * Rot(0, 0, turn) * Box(l, w, h)
+    return [
+        Body("glass", post(0, 0, -0.55, 0, 34.3), "#0a0b0d", "glass"),
+        Body("lit circle", post(0, 0, 0, 0.02, 33.75), "#101216", "glow"),
+        Body("screen", post(0, 0, -2.29, -0.55, 34.3), "#15161a"),
+        Body("frame", post(0, 0, -5.5, -2.29, 36.4) - [post(x, y, -5.6, -4, 2.2) for x, y in holes], "#3a3c40", "metal"),
+        Body("board", round_, BLUE, "board"),
+        Body("standoffs", many(*[post(x, y, -10, -6.5, 3.6) - post(x, y, -11, -6, 2.0) for x, y in holes]), BRASS, "metal"),
+        Body("USB-C socket", socket(-4.5, 4.5, -18.72, -11.2, -9.7, -6.5, "-y"), STEEL, "metal"),
+        Body("12-pin socket", box(-7.4, 7.4, 10.7, 15.0, -9.9, -6.5), WHITE),
+        Body("battery and speaker sockets", many(flat(-14.2, 5.6, 68, 7.2, 4.2, 4.6), flat(-14.2, -5.0, -68, 7.2, 4.2, 4.6)), WHITE),
+        Body("processor", box(3.3, 10.5, -3.8, 3.4, -7.5, -6.5), CHIP),
+        Body("chips", many(box(-4.6, -1.2, -2, 1.5, -7.4, -6.5), box(-11, -8.4, -2.2, 2.3, -8.1, -6.5), box(-7.5, -5.2, 5.6, 8.6, -8, -6.5)), CHIP),
+        Body("buttons", many(flat(12.6, 11.4, -45, 4.5, 3, 2.0), flat(15.6, 5.4, -70, 4.5, 3, 2.0)), WHITE),
+    ]
+
+
+@cache
+def amoled_eye():
+    """Waveshare's 1.32 inch AMOLED. Seen from the front with the USB socket down; origin in the middle of the glass."""
+    return Part(
+        id="amoled_eye",
+        name="Eye screen",
+        kind="bought",
+        layer="electronics",
+        purpose="One of the robot's eyes: a round screen whose black is truly black.",
+        bodies=_amoled_bodies,
+        shape=Shape(
+            "maker drawing",
+            "https://www.waveshare.com/img/devkit/ESP32-S3-Touch-AMOLED-1.32/ESP32-S3-Touch-AMOLED-1.32-details-size.jpg",
+            0.3,
+            "The maker's 10 mm depth goes to the screw posts: in the same picture the battery and speaker sockets reach about 11.1 mm. "
+            "The 12-pin socket's edge measures 15.0 mm from the middle in the maker's photo, but the drawing says 13.7; drawn at 15.0. Small parts are placed from the photo.",
+        ),
+        grams=14,  # guess: the maker's 32.5 g seems to include its box
+        maker="Waveshare ESP32-S3-Touch-AMOLED-1.32",
+        price=21.99,
+        link="https://www.waveshare.com/esp32-s3-touch-amoled-1.32.htm",
+        ports=(
+            Port("usb-c", (0, -18.72, -8.1), (0, -1, 0), "USB-C, for loading software"),
+            Port("wires", (0, 15, -8.2), (0, 1, 0), "SH1.0 12-pin", ("GND", "VSYS 5 V", "3.3 V", "GPIO0", "GPIO1", "GPIO2", "SCL", "SDA", "D-", "D+", "TX", "RX")),
+        ),
+        holes=tuple(Hole((x, y, -6.5), (0, 0, -1), 2.0, "M2 thread") for x, y in ((15.87, 0), (-10.8, 11.04), (-10.8, -11.04))),
+        rooms=lambda: [
+            Room("must stay clear in front", post(0, 0, 0.02, 12, 33.75)),
+            Room("12-pin plug and its wires", box(-7.4, 7.4, 15, 22, -10.5, -6.5)),
+            Room("USB-C plug", box(-6.4, 6.4, -46, -18.72, -11.6, -4.6)),
+        ],
     )

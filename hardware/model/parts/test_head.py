@@ -8,6 +8,12 @@ from parts import head
 # outside size in the part's own frame: smallest and largest x, y and z. None where nobody publishes it.
 SIZES = {
     "raspberry_pi_5": (head.raspberry_pi_5, (-43.5, 45.5), (-29.66, 28), (-3.35, 16.4)),
+    "wide_camera": (head.wide_camera, (-12.5, 12.5), (-14.4, 9.46), (-3.87, 8.13)),
+    "depth_camera": (head.depth_camera, (-47.5, 47.5), (-16, 16), (-3, 7.2)),
+    "ears_board": (head.ears_board, (-35.25, 35.25), (-28.1, 26.1), (-1.2, 9.3)),
+    "microphone_ring": (head.microphone_ring, (-36.25, 36.25), (-36.25, 36.25), (-1.2, 2.05)),
+    "speaker": (head.speaker, (-32.15, 32.15), (-22.5, 22.5), (-22, 0)),
+    "amoled_eye": (head.amoled_eye, (-18.2, 18.2), (-18.72, 18.2), (-11.1, 0.02)),
 }
 
 
@@ -43,7 +49,9 @@ def test_ports_and_holes_are_on_the_part(name):
         for value, (low, high) in zip(thing.at, size):
             assert low - 0.6 <= value <= high + 0.6, thing
     for hole in part.holes:
-        spot = head.post(*hole.at[:2], -0.5, -0.1, hole.d - 0.1)  # nothing may fill the hole
+        x, y, z = hole.at
+        z -= 0.3 * hole.out[2]  # just inside the hole, which must be empty
+        spot = head.post(x, y, z - 0.2, z + 0.2, hole.d - 0.1)
         assert not any((spot & s).volume > 0.01 for _, s in solids(part) if (spot & s)), hole
 
 
