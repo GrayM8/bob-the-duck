@@ -24,6 +24,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `sim.py`: the simulated robot
 - `drive.py`: the window you drive it in
 - `judge.py`: measures a trained policy. It can also try other servos, less servo force (`--limit 80`), more weight, late sensors or a slippery floor: `uv run judge.py --help`
+- `measure_loads.py`: records what every joint and shell part has to carry in walks, shoves, falls and drops, and writes `hardware/model/loads.json`
 - `clearance.py`: gaps between moving parts, exact to the real shapes. `sim_shapes.py` takes those shapes out of the simulator, for this and the tools in `hardware/body/`.
 - `rooms.py`: furnished homes to wander in, a different one for every number, with what is hard for a small robot: thin legs, gaps under the sofa and bed, cables, rugs, slippers, somebody's feet and a glass door
 - `sensors.py`: what the depth camera (RealSense D421) and the small distance sensor (ST VL53L8CX) would report in them, with their noise, gaps and blind spots. Every number has its source next to it. The wandering that uses them is in [`robot/`](../robot/).

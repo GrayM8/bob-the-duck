@@ -21,8 +21,8 @@ It prints a margin for each case, the weakest spot, how far the part bends and t
 
 ## The short answer
 - **Shell: ASA. Frame: nylon with carbon fiber (PA612-CF15). Soles: TPU 95A.** Not PLA: it is almost gone at 60 °C, and the servos get that hot.
-- **For the leg plates, ordinary walking decides, not falls.** They are bent hard at every step, 7,200 times an hour, and ASA tires. A 6 mm shin plate in ASA has less than half of what it needs. In carbon nylon it passes every case.
-- **For the trunk, falls decide.** Its plain blocks pass in carbon nylon with the sizes below, but not in ASA.
+- **For the leg plates, ordinary walking decides, not falls.** They are bent hard at every step, 7,200 times an hour, and ASA tires. A solid 6 mm left shin plate in ASA has less than half of what it needs. In carbon nylon it passes every case.
+- **For the trunk, falls decide.** `trunk_bottom` just passes in ASA and has 1.7 times what it needs in carbon nylon.
 
 **Still open on 29 December:** the ranking of today's stock parts, `trunk_top_front` with thicker neck walls, and a better `trunk_top_back`. Use the stress table below until then.
 
@@ -97,7 +97,7 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 | After printing | Nothing | 16 h at 100 °C in an oven. It shrinks up to 0.7% in height, so check the bearing seats after that |
 
 - PETG softens at about 70 °C and PC tired fastest of all in the one test we found, so neither.
-- **How solid it is printed counts.** `strength.py` takes 4 loops of 0.45 mm, 1.2 mm of solid top and bottom, and 40% infill, whose core has only 23% of the strength of solid plastic. The tables on this page are for that, the shin plates too.
+- **How solid it is printed counts.** `strength.py` takes 4 loops of 0.45 mm, 1.2 mm of solid top and bottom, and 40% infill, whose core has only 23% of the strength of solid plastic. Rows marked solid are for `--solid`, the others for that.
 - **Walls up to 3.6 mm are solid with 4 loops, up to 4.5 mm with 5.** Set the loops so your thickest thin wall fills up, and check such a part with `--solid`. The tool's mesh is too coarse to see this by itself in a wall of about 4 mm and calls it weaker than it is. Use `--solid` only if every loaded wall is that thin or you do print it at 100%.
 - Prices are from 29 December 2026.
 
@@ -110,19 +110,19 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 | Hardest of walking, getting up | 12 | 6.6 | 25 | 12 |
 | Falls, 10 cm drop, blocked servo | 16 | 8.8 | 33 | 16 |
 
-> **Don't use the `trunk_bottom` and `bearing_mount` numbers on this page yet.** Until 29 December, `strength.py` put all of a bearing's push at one height and came out far too low. In our test ring, 0.4 mm more rim changed the stress sixfold. The tool is fixed, so run it again on your shape. The tables here are being redone, and the other parts too: their screw holes changed a little.
+> **Numbers from before 16:25 on 29 December were wrong for parts with a bearing.** `strength.py` put all of a bearing's push at one height and came out far too low. This table is redone with the fixed tool. `trunk_top_front` and `trunk_top_back` are still from before; they have no bearing, but their screw holes changed a little.
 
 **What the plainest blocks need,** from `strength.py`. The number is the worst margin divided by what that case needs: 1.0 is just enough.
 
 | Part | Shape | ASA | PA612-CF15 |
 |---|---|---|---|
-| `left_shin_plate`, 26 wide | 6 mm flat | 0.44 | **1.0** |
-| | **8 mm flat**, screw heads sunk so the grip stays 3.5 | 0.48 | **1.3** |
-| `right_shin_plate`, 26 wide | **4.4 mm flat** | 0.63 | **1.3** |
-| | 6 mm flat | 0.87 | 1.8 |
-| `trunk_bottom` | Bearing rings 20.4 in radius with a 6 mm floor under the bearing, rim at z -15.4, square notch | 0.53 | 0.69 |
-| | **The same with an 8 mm floor, rim at z -14.4, sloping ends on the notch and a hollow column with 4 mm walls** | 0.75 | **1.25** |
-| `bearing_mount` | **4 mm of wall round the bearing, 9 mm deep** | **2.2** | 4.6 |
+| `left_shin_plate`, 26 wide, solid | 4.4 mm flat | 0.41 | 0.87 |
+| | **6 mm flat** | 0.47 | **1.2** |
+| `right_shin_plate`, 26 wide, solid | **4.4 mm flat** | 0.67 | **1.4** |
+| | 6 mm flat | 0.97 | 2.0 |
+| `trunk_bottom`, solid | **Bearing rings 20.4 in radius with a 6 mm floor under the bearing, rim at z -15.4, solid column** | **1.06** | **1.7** |
+| | The same with an 8 mm floor, rim at z -14.4, sloping ends on the notch and a hollow column with 4 mm walls | 1.0 | 1.65 |
+| `bearing_mount`, solid | **4 mm of wall round the bearing, 9 mm deep** | **2.6** | 5.6 |
 | `trunk_top_front` | The plain block of `test_check_frame.py`. Its weak spot is the thin wall beside the neck servo, about 2.5 mm at the case screws | 0.54 | 0.95 |
 | `trunk_top_back` | The plain block, screws where FRAME.md has them: **far too weak.** The battery hangs on a 4 mm tab and pulls with up to 270 N in a fall | 0.08 | 0.14 |
 
@@ -143,7 +143,7 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 - **Inside corners:** 2 mm radius on a 3 mm wall holds 15% more than a sharp corner, 4 mm 21%. Use 2 or more everywhere, 3 to 4 at the root of arms.
 - **Ribs beat thickness on panels:** at the same weight, ribs hold 40% more than a flat 4 mm. On the shin plate they don't help, because the horn's four screws are its weak spot.
 - **Width beats thickness** in plates bent in their own plane, as the shin plates are: strength grows with the square of the width.
-- **Hollow is fine:** `trunk_bottom` with 4 mm walls is as strong as solid. Its bearing rings fail first.
+- **Hollow is fine:** `trunk_bottom`'s column with 4 mm walls is about 5% weaker than a solid one and 24 g lighter. Its weak spot is the top of the column at the screws, at z 38, not the bearing rings.
 - **Hang loads beside or under their screws, never above:** put `trunk_top_back`'s lower screws at the height of the shelf.
 - **The head's push-off spot** gets up to 850 N when getting up and 1,550 N in a fall. Put 5 to 6 mm of TPU 95A at 40% infill over it (about 40% less push), and 3 mm of ASA with ribs every 10 mm behind it.
 
