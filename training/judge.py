@@ -1,0 +1,473 @@
+"""Put a trained policy through its paces in the simulator and print how it did.
+
+    uv run judge.py walk                     # speed, drift, servo load, battery current, shoves
+    uv run judge.py walk new.onnx --grip 0.3 # another policy, on a slippery floor
+    uv run judge.py walk --stall 1.91 --no-load 5.45 --rated 0.7 --heavier 30
+    uv run judge.py getup                    # from drops and shoves, and what the head takes
+    uv run judge.py getup --hard             # each try with other weights, delays and noise
+    uv run judge.py stand                    # what each leg servo holds while standing still
+"""
+
+import argparse
+import os
+from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
+from functools import cache
+from itertools import product
+from math import acos, degrees, pi
+from pathlib import Path
+
+import mujoco
+import numpy as np
+
+from sim import GETUP, JOINTS, SIM_DT, STAND, STEPS_PER_TICK, TICK, WALK
+from sim import Wigeon, build_model, moving_part, our_robot
+
+COMMANDS = {  # forward and sideways m/s, turn rad/s
+    "standing": (0, 0, 0),
+    "forward 0.15": (0.15, 0, 0),
+    "forward 0.25": (0.25, 0, 0),
+    "forward 0.35": (0.35, 0, 0),
+    "forward 0.50": (0.5, 0, 0),
+    "backward 0.20": (-0.2, 0, 0),
+    "left 0.15": (0, 0.15, 0),
+    "right 0.15": (0, -0.15, 0),
+    "turning left": (0, 0, 1.0),
+    "turning right": (0, 0, -1.0),
+    "curving left": (0.25, 0, 0.7),
+}
+SHOVES = (0.3, 0.4, 0.5, 0.6)  # m/s
+
+# To estimate the battery current. Servo: Feetech STS3215-C018 datasheet, at 12 V.
+STALL_TORQUE, STALL_CURRENT, NO_LOAD_SPEED = 2.94, 2.7, 4.72  # N·m, A, rad/s
+SERVO_VOLTS, BATTERY_VOLTS = 12.0, 11.1
+
+SIDES = ["feet", "back", "belly", "left", "right", "between"]
+SOLE = np.array([0.015, -0.0388, 0.0195])  # m, middle of the sole in the foot's own axes
+
+
+@dataclass(frozen=True)
+class Setup:
+    """The policies to judge, and what to change on the robot in our_robot.toml."""
+
+    walk: str
+    getup: str | None
+    stall: float | None = None
+    no_load: float | None = None
+    heavier: float = 0.0  # percent added to our printed shells
+    grip: float | None = None
+
+
+@cache  # once for each process
+def robot_for(setup: Setup) -> Wigeon:
+    robot = our_robot()
+    servo = robot["servo"]
+    servo["stall_torque"] = setup.stall or servo["stall_torque"]
+    servo["no_load_speed"] = setup.no_load or servo["no_load_speed"]
+    for part in robot["body"]["part"].values():
+        if part["file"].startswith("shell"):
+            part["grams"] *= 1 + setup.heavier / 100
+    model = build_model(robot)
+    if setup.grip:
+        model.geom("floor").friction[0] = setup.grip
+    wigeon = Wigeon(model, Path(setup.walk), Path(setup.getup) if setup.getup else None)
+    wigeon.TOP_SPEED = np.full(3, 9.0)  # judge what was asked for, not what drive() allows
+    return wigeon
+
+
+def torque(robot: Wigeon) -> np.ndarray:
+    """What each servo puts out at its shaft, in N·m."""
+    slowing = robot.model.dof_damping[robot.qvel] * robot.data.qvel[robot.qvel]
+    return robot.data.actuator_force[robot.ctrl] - slowing
+
+
+def battery_current(robot: Wigeon) -> float:
+    """A that all servos draw together, with the current going up with the torque."""
+    force, speed = torque(robot), robot.data.qvel[robot.qvel]
+    amps = np.abs(force) / STALL_TORQUE * STALL_CURRENT
+    volts = amps * SERVO_VOLTS / STALL_CURRENT
+    volts += np.sign(force) * speed * SERVO_VOLTS / NO_LOAD_SPEED
+    return float(np.maximum(volts * amps, 0).sum() / BATTERY_VOLTS)
+
+
+def steps(robot: Wigeon):
+    """One tick, stopping after each step of the simulation."""
+    robot.think()
+    for _ in range(STEPS_PER_TICK):
+        mujoco.mj_step(robot.model, robot.data)
+        yield
+
+
+def run_all(job, tries: list, workers: int) -> list:
+    with ProcessPoolExecutor(workers) as pool:
+        return list(pool.map(job, tries, chunksize=4))
+
+
+# --- Walking
+
+
+def walk(task) -> dict:
+    """Stand for a second, then follow a command. Measured from 2 s to 12 s."""
+    setup, command = task
+    robot = robot_for(setup)
+    robot.reset()
+    torques, amps, feet = [], [], []
+    moved, turned, lean, rubbing = np.zeros(2), 0.0, 1.0, 0
+    for i in range(600):
+        if i == 50:
+            robot.drive(*command)
+        before, heading = robot.position, robot.heading
+        now = [battery_current(robot) for _ in steps(robot)]
+        if robot.fallen:
+            return {"fell": (i + 1) * TICK}
+        if i < 100:
+            continue
+        ahead = np.array([np.cos(heading), np.sin(heading)])
+        step = (robot.position - before)[:2]
+        moved += [step @ ahead, step @ [-ahead[1], ahead[0]]]
+        turned += (robot.heading - heading + pi) % (2 * pi) - pi
+        lean = min(lean, robot.upright)
+        torques.append(torque(robot))
+        amps += now
+        feet.append(sum(robot.feet_down()))
+        contacts = robot.data.contact.geom[: robot.data.ncon]
+        rubbing += bool((contacts != robot.floor).all(1).any())
+    window = round(0.1 / SIM_DT)
+    return {
+        "forward": moved[0] / 10,
+        "sideways": moved[1] / 10,
+        "turn": turned / 10,
+        "lean": degrees(acos(min(lean, 1))),
+        "load": np.sqrt(np.square(torques).mean(0)),
+        "amps": np.mean(amps),
+        "top amps": np.convolve(amps, np.ones(window) / window, "valid").max(),
+        "one foot": np.mean(np.array(feet) == 1),
+        "rubbing": rubbing / len(feet),
+    }
+
+
+def survives(task) -> bool:
+    """Shoved while walking slowly, at some moment of a step."""
+    setup, direction, speed, moment = task
+    robot = robot_for(setup)
+    robot.reset()
+    for i in range(60 + moment):
+        if i == 30:
+            robot.drive(0.15)
+        robot.tick()
+    robot.shove(speed * np.cos(direction), speed * np.sin(direction))
+    for _ in range(150):
+        robot.tick()
+        if robot.fallen:
+            return False
+    return True
+
+
+def judge_walk(setup: Setup, rated: float, workers: int):
+    results = run_all(walk, [(setup, command) for command in COMMANDS.values()], workers)
+    print(f"{'':14}   forward  sideways      turn  lean   battery, top   foot up   hottest servo")
+    print(f"{'':14}       m/s       m/s     rad/s   deg              A              x its limit")
+    for name, r in zip(COMMANDS, results, strict=True):
+        if "fell" in r:
+            print(f"{name:14}  FELL after {r['fell']:.1f} s")
+            continue
+        hottest = int(np.argmax(r["load"]))
+        print(
+            f"{name:14} {r['forward']:+9.2f} {r['sideways']:+9.2f} {r['turn']:+9.2f} {r['lean']:5.0f}"
+            f" {r['amps']:7.1f} {r['top amps']:6.1f} {r['one foot']:9.0%}"
+            f"   {r['load'][hottest] / rated:.2f} {JOINTS[hottest]}"
+            + (f"   own parts touch {r['rubbing']:.0%} of the time" if r["rubbing"] else "")
+        )
+    print("\nServo load, Nm (average that heats it), worst of left and right:")
+    legs = [joint.removeprefix("left_") for joint in JOINTS if joint.startswith("left_")]
+    print(f"{'':14}" + "".join(f"{joint:>11}" for joint in legs))
+    for name, r in zip(COMMANDS, results, strict=True):
+        if "fell" not in r:
+            pairs = [[r["load"][JOINTS.index(f"{s}_{j}")] for s in ("left", "right")] for j in legs]
+            print(f"{name:14}" + "".join(f"{max(pair):11.2f}" for pair in pairs))
+
+    tries = list(product([setup], np.arange(8) * pi / 4, SHOVES, range(0, 27, 3)))
+    stood = Counter()
+    for (_, _, speed, _), ok in zip(tries, run_all(survives, tries, workers), strict=True):
+        stood[speed] += ok
+    each = len(tries) // len(SHOVES)
+    print(f"\nShoves survived: {sum(stood.values())} of {len(tries)}  (", end="")
+    print(", ".join(f"{speed} m/s: {stood[speed]} of {each}" for speed in SHOVES) + ")")
+
+
+# --- Getting up
+
+
+def side_down(robot: Wigeon) -> str:
+    x, y, z = -robot.data.body("base").xmat[6:]
+    tests = zip(SIDES, (z < -0.7, x < -0.7, x > 0.7, y > 0.7, y < -0.7), strict=False)
+    return next((side for side, yes in tests if yes), "between")
+
+
+def drop(robot: Wigeon, rng: np.random.Generator):
+    """Let go of it in a random pose, with the servos holding on."""
+    robot.reset()
+    data = robot.data
+    data.qpos[2] = 0.35
+    turn = rng.normal(size=4)
+    data.qpos[3:7] = turn / np.linalg.norm(turn)
+    mujoco.mj_forward(robot.model, data)
+    data.ctrl[robot.ctrl] = rng.uniform(robot.low, robot.high)
+    mujoco.mj_step(robot.model, data, round(2 / SIM_DT))
+    robot.start("lying")
+    robot.targets = data.ctrl[robot.ctrl].copy()
+
+
+def knock_over(robot: Wigeon, rng: np.random.Generator) -> bool:
+    """Shove it hard while it walks. False if it just won't fall."""
+    for _ in range(20):
+        robot.reset()
+        robot.drive(*(rng.uniform(-1, 1, 3) * Wigeon.TOP_SPEED))
+        for _ in range(int(rng.uniform(50, 150))):
+            robot.tick()
+        direction, speed = rng.uniform(0, 2 * pi), rng.uniform(0.8, 1.6)
+        robot.shove(speed * np.cos(direction), speed * np.sin(direction))
+        for _ in range(75):
+            robot.tick()
+            if robot.doing != "walking":
+                return True
+    return False
+
+
+class HardWigeon(Wigeon):
+    """Never the same robot twice: other weights, servos, floor grip, delays and noisy sensors."""
+
+    late = 0  # simulation steps before a servo hears its new target
+    noise = None
+
+    def harden(self, rng: np.random.Generator):
+        model = self.model
+        kept = ["body_mass", "body_inertia", "body_ipos"]
+        kept += ["actuator_forcerange", "actuator_gainprm", "actuator_biasprm"]
+        if not hasattr(self, "original"):
+            self.original = {name: getattr(model, name).copy() for name in kept}
+        for name, values in self.original.items():
+            getattr(model, name)[:] = values
+        scale = np.exp(rng.uniform(-0.1, 0.16, model.nbody))
+        model.body_mass[:] *= scale
+        model.body_inertia[:] *= scale[:, None]
+        model.body_ipos[model.body("trunk_assembly").id] += rng.uniform(-1, 1, 3) * [0.02, 0.013, 0.016]
+        model.actuator_forcerange[:] *= rng.uniform(0.85, 1.05)
+        stiffness = rng.uniform(0.85, 1.15, model.nu)
+        model.actuator_gainprm[:, 0] *= stiffness
+        model.actuator_biasprm[:, 1] *= stiffness
+        model.geom("floor").friction[0] = rng.uniform(0.35, 1.0)
+        mujoco.mj_setConst(model, self.data)
+        self.late = int(rng.integers(0, 11))
+        self.noise, self.bias = rng, rng.uniform(-0.03, 0.03, len(JOINTS))
+
+    def observe(self) -> np.ndarray:
+        if self.noise is None:
+            return super().observe()
+        true = self.data.qpos[self.qpos].copy()
+        self.data.qpos[self.qpos] += self.bias + self.noise.uniform(-0.015, 0.015, len(JOINTS))
+        seen = super().observe()
+        self.data.qpos[self.qpos] = true
+        joints = len(self.legs) if self.doing == "walking" else len(JOINTS)
+        speeds = 6 * self.MEMORY + joints * self.MEMORY  # after turning, which way is down, angles
+        for first, count, most in (
+            (0, 3 * self.MEMORY, 0.15),
+            (3 * self.MEMORY, 3 * self.MEMORY, 0.05),
+            (speeds, joints * self.MEMORY, 0.6),
+        ):
+            seen[first : first + count] += self.noise.uniform(-most, most, count)
+        return seen.astype(np.float32)
+
+
+def floor_forces(robot: Wigeon) -> dict[tuple[str, str], float]:
+    """N on each part that touches the floor, by (link, part)."""
+    model, data, force, found = robot.model, robot.data, np.zeros(6), Counter()
+    for i in range(data.ncon):
+        pair = data.contact[i].geom
+        if robot.floor in pair:
+            geom = pair[0] if pair[1] == robot.floor else pair[1]
+            body, mesh = model.geom_bodyid[geom], model.geom_dataid[geom]
+            link = model.body(model.body_weldid[body]).name
+            part = model.mesh(mesh).name if mesh >= 0 else model.body(body).name
+            mujoco.mj_contactForce(model, data, i, force)
+            found[link, part] += force[0]
+    return found
+
+
+def get_up(task) -> dict | None:
+    """Put it on the floor, wait until it walks again, then see if it can walk off."""
+    setup, how, seed, hard = task
+    robot = robot_for(setup)
+    rng = np.random.default_rng(seed)
+    if hard:
+        robot.__class__ = HardWigeon
+        robot.harden(rng)
+    if how == "drop":
+        drop(robot, rng)
+    elif not knock_over(robot, rng):
+        return None
+
+    result = {"how": how, "side": None, "time": None, "again": False}
+    time, began, torques, parts, floor, pushing = 0.0, 0.0, [], Counter(), 0.0, 0
+    while robot.doing != "walking" and time < 12:
+        rising = robot.doing == "getting up"
+        if rising and result["side"] is None:
+            result["side"], began = side_down(robot), time
+        old = robot.data.ctrl.copy()
+        robot.think()
+        new = robot.data.ctrl.copy()
+        for k in range(STEPS_PER_TICK):
+            robot.data.ctrl[:] = old if k < getattr(robot, "late", 0) else new
+            mujoco.mj_step(robot.model, robot.data)
+            if rising:
+                forces = floor_forces(robot)
+                floor = max(floor, sum(forces.values()))
+                on_head = {part: f for (link, part), f in forces.items() if link == "head_assembly"}
+                parts["head"] = max(parts["head"], sum(on_head.values()))
+                pushing += parts["head"] > 0 and sum(on_head.values()) > 5
+                for part, newtons in on_head.items():
+                    parts[part] = max(parts[part], newtons)
+        robot.data.ctrl[:] = new
+        time += TICK
+        result["again"] |= robot.doing == "getting up" and robot.time > robot.STUCK - TICK / 2
+        if rising:
+            torques.append(torque(robot))
+    result["side"] = result["side"] or side_down(robot)
+    result |= {"head": parts.pop("head", 0.0), "head parts": dict(parts), "floor": floor}
+    result |= {"pushing": pushing * SIM_DT}
+    result["load"] = np.sqrt(np.square(torques).mean(0)) if torques else np.zeros(len(JOINTS))
+    if robot.doing != "walking":
+        return result
+
+    result["time"] = time - began
+    robot.command[:] = 0
+    for _ in range(50):
+        robot.tick()
+    start, heading = robot.position, robot.heading
+    robot.drive(forward=0.25)
+    stayed_up = True
+    for _ in range(200):
+        robot.tick()
+        stayed_up &= robot.doing == "walking"
+    moved = robot.position - start
+    ahead = moved[0] * np.cos(heading) + moved[1] * np.sin(heading)
+    result["walks off"] = bool(stayed_up and ahead > 0.5)
+    return result
+
+
+def judge_getup(setup: Setup, rated: float, tries: int, seed: int, hard: bool, workers: int):
+    half = tries // 2
+    tasks = [(setup, "drop", seed + i, hard) for i in range(half)]
+    tasks += [(setup, "shove", seed + 10_000 + i, hard) for i in range(tries - half)]
+    results = [r for r in run_all(get_up, tasks, workers) if r]
+    print(f"{'lands on':9} tries  got up  walks off    time s     head on floor N  hottest servo")
+    print(f"{'':9}                        middle, most    middle, most    x its limit, middle")
+    for side in [*SIDES, "all"]:
+        some = [r for r in results if side in ("all", r["side"])]
+        up = [r for r in some if r["time"] is not None]
+        if not some:
+            continue
+        line = f"{side:9} {len(some):5} {len(up):7} {sum(r['walks off'] for r in up):10}"
+        if up:
+            times, heads = [r["time"] for r in up], [r["head"] for r in up]
+            hot = np.median([r["load"].max() for r in up]) / rated
+            line += f" {np.median(times):7.2f} {max(times):5.2f} {np.median(heads):9.0f} {max(heads):5.0f}"
+            line += f" {hot:12.2f}"
+        print(line)
+    print(f"Needed another go: {sum(r['again'] for r in results)}")
+    print(f"Hardest hit on the floor, all parts together: {max(r['floor'] for r in results):.0f} N")
+    used = [r["pushing"] for r in results if r["head"] > 5]
+    if used:
+        print(f"Pushed with its head in {len(used)} tries, for {np.median(used):.2f} s (middle)")
+    parts = defaultdict(list)
+    for r in results:
+        for part, newtons in r["head parts"].items():
+            parts[part].append(newtons)
+    for part, forces in sorted(parts.items(), key=lambda item: -max(item[1])):
+        print(f"  {part:18} touched the floor in {len(forces):4} tries, up to {max(forces):4.0f} N")
+
+
+# --- Standing
+
+
+def judge_stand(setup: Setup, rated: float):
+    """How much each leg servo has to hold, from nearly straight legs to deeply bent ones."""
+    model = robot_for(setup).model
+    data = mujoco.MjData(model)
+    base = model.body("base").id
+    feet = [model.body(name).id for name in ("foot_assembly", "foot_assembly_2")]
+    weight = model.body_subtreemass[base] * 9.81
+
+    def soles():
+        return [data.xpos[foot] + data.xmat[foot].reshape(3, 3) @ SOLE for foot in feet]
+
+    def pose(knee, hip):
+        """Feet flat. Returns how far the robot's middle is ahead of the middle of its soles."""
+        data.qpos[:] = 0
+        data.qpos[3] = 1
+        for side, sign in (("left", 1), ("right", -1)):
+            data.joint(f"{side}_hip_pitch").qpos[0] = sign * hip
+            data.joint(f"{side}_knee").qpos[0] = knee
+            data.joint(f"{side}_ankle").qpos[0] = -hip - knee
+        mujoco.mj_forward(model, data)
+        return data.subtree_com[base][0] - np.mean(soles(), 0)[0]
+
+    legs = ["left_hip_roll", "left_hip_pitch", "left_knee", "left_ankle"]
+    print("Servo load standing still, x its limit. The walk stands with the knees at", end=" ")
+    print(f"{STAND['left_knee']:.2f} rad.\n")
+    print(f"{'knee':>5}{'hip':>7}{'ankle':>7}{'height':>8}   on two feet / on the left foot only")
+    print(f"{'rad':>5}{'rad':>7}{'rad':>7}{'mm':>8}   " + "".join(f"{j[5:]:>14}" for j in legs))
+    for knee in (0.6, 0.8, 1.0, 1.2, 1.4):
+        low, high = -knee, 0.0  # rad, the hip: too far forward, too far back
+        at_low = np.sign(pose(knee, low))
+        for _ in range(30):
+            hip = (low + high) / 2
+            low, high = (hip, high) if np.sign(pose(knee, hip)) == at_low else (low, hip)
+        loads = []
+        for share in ((0.5, 0.5), (1.0, 0.0)):
+            hold = data.qfrc_bias.copy()
+            for foot, sole, part in zip(feet, soles(), share, strict=True):
+                push = np.zeros((3, model.nv))
+                mujoco.mj_jac(model, data, push, None, sole, foot)
+                hold -= push.T @ [0, 0, weight * part]
+            loads.append([abs(hold[model.joint(j).dofadr[0]]) / rated for j in legs])
+        height = -min(sole[2] for sole in soles()) * 1000
+        print(f"{knee:5.2f}{hip:7.2f}{-hip - knee:7.2f}{height:8.0f}   ", end="")
+        print("".join(f"{two:7.2f} /{one:5.2f}" for two, one in zip(*loads, strict=True)))
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("what", choices=["walk", "getup", "stand"])
+    parser.add_argument("policy", nargs="?", help="an .onnx file instead of the one in this folder")
+    parser.add_argument("--stall", type=float, help="servo stall torque, N·m")
+    parser.add_argument("--no-load", type=float, help="servo speed without load, rad/s")
+    parser.add_argument("--rated", type=float, help="torque a servo can hold for long, N·m")
+    parser.add_argument("--heavier", type=float, default=0, help="percent to add to the shells")
+    parser.add_argument("--grip", type=float, help="floor grip, 0.6 if left out")
+    parser.add_argument("--tries", type=int, default=120, help="how many get-ups")
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--hard", action="store_true", help="get-ups with a different robot each try")
+    parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 4))
+    args = parser.parse_args()
+
+    walk_file, getup_file = str(WALK), None
+    if args.what == "walk":
+        walk_file = args.policy or walk_file
+    elif args.what == "getup":
+        getup_file = args.policy or str(GETUP)
+    setup = Setup(walk_file, getup_file, args.stall, args.no_load, args.heavier, args.grip)
+    rated = args.rated or our_robot()["servo"]["rated_torque"]
+    if args.what == "walk":
+        judge_walk(setup, rated, args.jobs)
+    elif args.what == "getup":
+        judge_getup(setup, rated, args.tries, args.seed, args.hard, args.jobs)
+    else:
+        judge_stand(setup, rated)
+
+
+if __name__ == "__main__":
+    main()
