@@ -177,7 +177,7 @@ def servo_bodies(number="3215", metal=False):
     shoulder = Polygon((5.4, -20), (40, -20), (40, 20), (5.4, 20), (5.4, 9.5), (9.2, 6.6), (11.5, 6.6), (11.5, -6.6), (9.2, -6.6), (5.4, -9.5), align=None)
     back += slab(outline & shoulder, END, FACE, lean)
     cover = Plane.XZ * Polygon((17.4, FACE - .2), (17.4, FACE), (19.66, COVER_TOP), (29.35, COVER_TOP), (29.65, FACE), (29.65, FACE - .2), align=None)
-    back += extrude(cover, 8.95, both=True)
+    back += extrude(cover, 9.05, both=True)
     if not metal:
         back -= box(21.4, 27.5, -5.96, 5.96, COVER_TOP - .3, 20)  # depth estimated
     back += rod(0, 0, 10.0, END, END + .1)
@@ -492,4 +492,106 @@ WAGO_5 = Part(
     rooms=lambda: [Room("levers open", box(-14.95, 14.95, -9.3, 9.3, 8.3, 19)), Room("wires", box(-14, 14, -21, -9.3, .8, 5.2))],
 )
 
-PARTS = [STS3215, DRIVE_HORN, FREE_HORN, SERVO_CABLE, SERVO_PLUG, SERVO_ADAPTER, IMU, STS3250, ST3235, WAGO_5]
+
+# ------------------------------------------------------------------ antenna servos
+# Origin on the shaft's axis. z out of the shaft's side, x from the shaft along the case.
+# TowerPro SG92R: z = 0 is the underside of its two ears.
+
+TOWERPRO = "https://www.towerpro.com.tw/product/sg92r-7/"
+EAR_HOLES = [(-8.4, 0), (19.2, 0)]  # 27.6 apart, read off a photo
+SG92R_ARM_TOP = 18.5
+
+
+@cache
+def sg92r_bodies():
+    lower = box(-6, 16.8, -6.3, 6.3, -15.4, -4.5) + box(-4.4, 15.2, -6.3, 6.3, -16, -15.4)
+    upper = box(-6, 16.8, -6.3, 6.3, -4.5, 6.7)
+    ears = box(-10.85, 21.65, -6.3, 6.3, 0, 2.5)
+    for x, y in EAR_HOLES:
+        ears -= rod(x, y, 2.05, -1, 3) + box(*((-12, x) if x < 0 else (x, 23)), -.5, .5, -1, 3)
+    tower = rod(0, 0, 11.9, 6.7, 10.7) + rod(6.1, 0, 5.8, 6.7, 10.7)
+    wires = [Body(f"wire, {name}", Location((-10, y, -14.6), (0, 90, 0)) * Cylinder(.6, 9), color, "rubber") for name, y, color in (("GND", -1.25, "#6b4226"), ("5 V", 0, "#c62f28"), ("signal", 1.25, "#e8892b"))]
+    return [
+        Body("case, lower half", lower, "#2438b0"),
+        Body("case, upper half with ears", upper + ears + tower, "#2b45cf"),
+        Body("toothed shaft", slab(spline(4.8, 4.3, 21), 10.7, 13.8) - rod(0, 0, 2.0, 9, 14), "#232427"),
+        Body("label", box(-3.5, 14.5, -6.36, -6.3, -14, -5), "#6d2f80"),
+        Body("label, middle", box(-2.5, 13.5, -6.4, -6.36, -11.3, -7.7), "#111113"),
+        *wires,
+    ]
+
+
+@cache
+def sg92r_arm_bodies():
+    top = SG92R_ARM_TOP
+    tip = Pos(0, 0, top - 1.5) * extrude(Polygon((0, -3), (14.3, -1.8), (14.3, 1.8), (0, 3), align=None), 1.5)
+    arm = rod(0, 0, 7, top - 4.9, top) + tip + rod(14.3, 0, 3.6, top - 1.5, top)
+    arm -= rod(0, 0, 4.86, top - 6, 13.9) + rod(0, 0, 2.3, 13, top + 1) + rod(0, 0, 4.6, top - 1.6, top + 1)
+    return [Body("arm", arm - [rod(x, 0, 1.0, top - 3, top + 1) for x in (6, 8, 10, 12, 14)], "#1b1c1e")]
+
+
+SG92R = Part(
+    id="sg92r", name="Small servo", kind="bought", layer="servo", purpose="Moves one antenna.", bodies=sg92r_bodies, grams=9, maker="TowerPro SG92R", link=TOWERPRO,
+    shape=Shape("maker drawing", TOWERPRO, .5, "Case 22.8 x 12.6, 32.5 over the ears and 26.7 tall are TowerPro's numbers. Its 34.5 total only fits with an arm on, so the shaft's "
+                "own height is estimated, and the holes are read off a photo. TowerPro's and Adafruit's pages differ by up to 1 mm."),
+    ports=(Port("cable", (-14.5, 0, -14.6), (-1, 0, 0), "2.54 mm 3-pin servo plug", ("GND", "5 V", "signal")),),
+    holes=tuple(Hole((x, y, 2.5), (0, 0, 1), 2.05, "2 mm screw from the box") for x, y in EAR_HOLES),
+    rooms=lambda: [Room("cable", box(-21, -6, -2.2, 2.2, -16, -13))],
+)
+SG92R_ARM = Part(
+    id="sg92r_arm", name="Small servo's arm", kind="bought", layer="servo", purpose="Turns the antenna. Give it the same place as its servo.", bodies=sg92r_arm_bodies, grams=.4,
+    maker="TowerPro, comes with the SG92R", link=TOWERPRO, shape=Shape("estimated", TOWERPRO, 1, "Read off a photo. The box also has a two-sided and a four-sided arm, two screws for the ears and one for the shaft."),
+    holes=(Hole((0, 0, SG92R_ARM_TOP), (0, 0, 1), 4.6, "head of the shaft's screw"),),
+)
+
+# ROBOTIS XL330-M077-T: z = 0 is the front of its case, behind the horn. It is 20 x 34 x 26 over the horn.
+XL330_PAGE = "https://emanual.robotis.com/docs/en/dxl/x/xl330-m077/"
+XL330_HOLES = [(x, y) for x in (-7.7, 22.3) for y in (-8, 8)]
+XL330_PINS = [6.4, 8.9, 11.4]
+
+
+@cache
+def xl330_bodies():
+    outline = Polygon((-9.7, -10), (24.3, -10), (24.3, 10), (-9.7, 10), align=None)
+    outline = fillet(outline.vertices(), 1.2)
+    front, middle, back = slab(outline, -4, 0), slab(outline, -18, -4), slab(outline, -23, -18)
+    front -= join([rod(x, y, 1.6, -4, 1) for x, y in XL330_HOLES] + [rod(x, y, 3.4, -1.6, 1) for x, y in ((-4.9, 8.6), (-4.9, -8.6), (18.6, -8.6), (22.4, 4.4))])
+    front -= box(12.2, 19.0, -6.7, 6.7, -.05, 1)
+    back -= join([rod(x, y, 1.6, -24, -19) for x, y in XL330_HOLES]) + rod(0, 0, 11, -24, -21.5)
+    back -= box(-10, -8.6, -2.65, 2.65, -24, -20.7)
+    pins, housings = [], []
+    for s in (-1, 1):
+        well = box(3.7, 14.1, *sorted((s * 5.9, s * 11)), -24, -13.5)
+        middle, back = middle - well, back - well
+        housings.append(box(3.8, 14.0, *sorted((s * 6.0, s * 9.9)), -15, -13.6))
+        pins += [box(x - .32, x + .32, *sorted((s * 7.6, s * 8.24)), -21.5, -15) for x in XL330_PINS]
+    return [
+        Body("case, front", front, "#2a2b2e"), Body("case, middle", middle, "#323337"), Body("case, back", back, "#2a2b2e"),
+        Body("sockets", join(housings), NYLON), Body("socket pins", join(pins), STEEL, "metal"),
+        Body("light", box(-9.6, -8.6, -2.6, 2.6, -23, -20.7), "#e8e8e4", "glass"),
+        Body("label", box(12.2, 19.0, -6.7, 6.7, -.05, 0), "#e9e9ea"),
+        Body("free side's bearing", (rod(0, 0, 10.9, -23, -21.5) - rod(0, 0, 6.0, -24, -21)), "#8a8c90"),
+    ]
+
+
+@cache
+def xl330_horn_bodies():
+    horn = rod(0, 0, 16, .1, 3) - [rod(x, y, 1.6, 0, 4) for x, y in ((6, 0), (0, 6), (-6, 0), (0, -6))] - rod(0, 0, 6.2, 1.6, 4)
+    return [Body("horn", horn, "#c5c8cc"), Body("screw", cross_screw(0, 0, 5.0, 1.6, 2.9), STEEL, "metal")]
+
+
+XL330 = Part(
+    id="xl330", name="Small smart servo", kind="bought", layer="servo", purpose="Moves one antenna and reports its angle.", bodies=xl330_bodies, grams=17,
+    maker="ROBOTIS DYNAMIXEL XL330-M077-T", price=27.49, link=XL330_PAGE,
+    shape=Shape("estimated", XL330_PAGE, .5, "ROBOTIS gives 20 x 34 x 26 and 18 g with the horn. The hole places (16 x 30 apart) and the horn's 12 circle are worked out from its assembly picture. Its drawing could not be opened: check it before printing a mount."),
+    ports=tuple(Port(name, (XL330_PINS[1], s * 7.92, -21.5), (0, 0, -1), "JST EH 2.5 mm 3-pin", ("GND", "5 V", "data")) for name, s in (("a", -1), ("b", 1))),
+    holes=tuple(Hole((x, y, 0), (0, 0, 1), 1.6, "2 mm self-tapping screw") for x, y in XL330_HOLES) + tuple(Hole((x, y, -23), (0, 0, -1), 1.6, "2 mm self-tapping screw") for x, y in XL330_HOLES),
+    rooms=lambda: [Room(f"plug {n}", box(3.7, 14.1, *sorted((s * 5.9, s * 10)), -34, -23)) for n, s in (("a", -1), ("b", 1))],
+)
+XL330_HORN = Part(
+    id="xl330_horn", name="Small smart servo's horn", kind="bought", layer="servo", purpose="Turns the antenna. Give it the same place as its servo.", bodies=xl330_horn_bodies, grams=1,
+    maker="ROBOTIS, comes with the XL330", link=XL330_PAGE, shape=Shape("estimated", XL330_PAGE, .3, "16 across and 3 thick, from ROBOTIS's screw picture. The 12 circle is worked out from the assembly picture."),
+    holes=tuple(Hole((x, y, 3), (0, 0, 1), 1.6, "M2 x 6 self-tapping screw through a 3 mm part. M2 x 8 breaks the servo") for x, y in ((6, 0), (0, 6), (-6, 0), (0, -6))),
+)
+
+PARTS = [STS3215, DRIVE_HORN, FREE_HORN, SERVO_CABLE, SERVO_PLUG, SERVO_ADAPTER, IMU, STS3250, ST3235, WAGO_5, SG92R, SG92R_ARM, XL330, XL330_HORN]
