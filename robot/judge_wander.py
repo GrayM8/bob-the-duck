@@ -25,7 +25,7 @@ from wander import Settings, Wander
 
 import rooms
 from sensors import World, mount
-from sim import STEPS_PER_TICK, TICK, Bob, add_to_head, build_model, our_robot
+from sim import STEPS_PER_TICK, TICK, Bob, build_model, next_robot, our_robot
 
 SETS = {
     "depth": ["depth camera"],
@@ -46,7 +46,7 @@ class Trial:
     minutes: float = 5.0
     down: float = 28.0  # degrees the depth camera looks down. 12 is far worse, 20 a little.
     small_down: float = 15.0  # and the small sensor
-    head: float = 0.0  # grams added in the head, on top of the sensors
+    next: bool = False  # the robot with its next head and feet, which weigh more
     tape: bool = False  # across the glass door
     dark: bool = False  # everything black or shiny
     stroll: bool = False  # the person walks about
@@ -86,11 +86,10 @@ class Wandering:
                 mount(spec, name, math.radians(down))
             rooms.furnish(spec, self.home)
 
-        robot = our_robot()
-        for name in names:
+        robot = next_robot() if trial.next else our_robot()
+        for name in [] if trial.next else names:  # the next head has them already
             weight = {"name": f"{name} weight", "on": "head", "grams": GRAMS[name]}
             robot["part"].append(weight | {"size": [10, 95, 32], "at": [87, 0, 219]})
-        add_to_head(robot, trial.head)
         self.bob = bob = Bob(build_model(robot, furnish))
         rooms.stand_at(bob, *self.home.start)
         self.world = World(self.home)
@@ -324,7 +323,7 @@ def main():
     parser.add_argument("--first", type=int, default=0, help="number of the first home")
     parser.add_argument("--minutes", type=float, default=5, help="in each home")
     parser.add_argument("--set", nargs="+", default=[], metavar="NAME=VALUE",
-                        help="settings of the wandering, or stroll, dark, tape, down and head")
+                        help="settings of the wandering, or stroll, dark, tape, down and next")
     parser.add_argument("--rate", type=int, help="pictures a second from the depth camera")
     parser.add_argument("--no-glass", action="store_true",
                         help="let the small sensor look through glass even head-on")
