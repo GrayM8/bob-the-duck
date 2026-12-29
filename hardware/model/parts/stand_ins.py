@@ -32,6 +32,25 @@ def box(id, name, purpose, size, grams, color="#3f7d5a", finish="plastic", layer
     )
 
 
+def _wide_screw():
+    from build123d import Cylinder, Pos
+
+    return [Body("screw", Pos(0, 0, 1) * Cylinder(3.5, 2) + Pos(0, 0, -2.5) * Cylinder(1.3, 5), "#b9bcc0", "metal")]
+
+
+WIDE_SCREW = Part(
+    id="screw_3x5_wide",
+    name="Wide-head screw 3 x 5",
+    kind="screw",
+    layer="screw",
+    purpose="Keeps the free horn on the back of its servo.",
+    bodies=_wide_screw,
+    shape=Shape("estimated", note="Its maker only says 3 x 5, self-tapping, with a wide head. The head's size is a guess."),
+    grams=0.4,
+    material="steel",
+    maker="Comes with the Feetech STS3215",
+)
+
 UNKNOWN_BOARD = Part(
     id="unknown_board",
     name="Unknown board",

@@ -155,6 +155,8 @@ def at_rest(solids: list[Solid], pairs) -> list[Clash]:
                 distance, middle = -depth, where
             elif distance == 0:
                 middle = touching_point(a, b)
+        if "screw" in (a.item.part.kind, b.item.part.kind) and distance > -TOUCH:
+            continue  # a screw may sit close to what it holds
         if distance < NEAR:
             fine = allowed(a.item, b.item)
             if not fine or distance < -TOUCH:
@@ -289,7 +291,8 @@ def rooms(solids: list[Solid]) -> list[Clash]:
         item = solid.item
         for room in shapes.build(item.part).rooms:
             space = Solid(f"{item.id} {room.name}", [room], item)
-            for other, depth, where in in_the_way(space.whole, solids, {item.id}):
+            skip = gone(item, solids) if "screwdriver" in room.name else set()  # needed only while it is open
+            for other, depth, where in in_the_way(space.whole, solids, {item.id} | skip):
                 found.append(Clash(item.id, other.id, -depth, tuple(where), f"In the room kept for: {room.name}."))
     return found
 
@@ -315,8 +318,27 @@ def is_screw(item: Item) -> bool:
     return item.part.id.startswith(("screw_", "servo_case_screw"))
 
 
-def screwdrivers(solids: list[Solid]) -> list[Clash]:
-    """Screws whose head a screwdriver can't reach, once everything that comes off earlier is gone."""
+def gone(item: Item, solids: list[Solid]) -> set[str]:
+    """What has come off before this item is taken out: the earlier parts of its area, and every cover."""
+    before = {s.id for s in solids if s.item.area == item.area and s.item.order < item.order}
+    return before | {s.id for s in solids if s.item.part.layer == "shell" and item.part.layer != "shell"}
+
+
+def on_the_bench(robot: Robot) -> dict[str, set[str]]:
+    """For each item, what it is already joined to when its own step begins."""
+    built, there = {}, {}  # each separate piece so far
+    for step in robot.steps:
+        if not step.bench:  # everything made so far comes together
+            built = {"": set().union(*built.values())}
+        piece = built.setdefault(step.bench, set())
+        there |= {id: set(piece) for id in step.adds}
+        piece |= set(step.adds)
+    return there
+
+
+def screwdrivers(robot: Robot, solids: list[Solid]) -> list[Clash]:
+    """Screws a straight screwdriver can't reach when their step comes, however the joints are turned."""
+    there, known = on_the_bench(robot), {solid.id: solid for solid in solids}
     found = []
     for solid in solids:
         item = solid.item
@@ -324,10 +346,25 @@ def screwdrivers(solids: list[Solid]) -> list[Clash]:
             continue
         out = turned(item.turn)[:, 2]
         top = np.array(item.at) + out * (solid.pieces[0][0] @ out - np.array(item.at) @ out).max()
-        gone = {s.id for s in solids if s.item.area == item.area and s.item.order < item.order}
-        gone |= {s.id for s in solids if s.item.part.layer == "shell"} if item.part.layer != "shell" else set()
-        for other, depth, where in in_the_way(rod(top + 0.2 * out, out, *DRIVER), solids, gone | {item.id}):
-            found.append(Clash(item.id, other.id, -depth, tuple(where), "In the way of the screwdriver."))
+        driver = rod(top + 0.2 * out, out, *DRIVER)
+        present = there.get(item.id, set(known) - gone(item, solids)) | set(item.may_touch)
+        others = [known[id] for id in sorted(present) if id in known and id != item.id]
+        nearby = [body["joint"] for body in joints.bodies() if body["joint"] and item.on in (body["id"], body["parent"])]
+        tries = [{}, *({joint["name"]: float(angle)} for joint in nearby for angle in np.linspace(joint["min"], joint["max"], 15))]
+        best = None
+        for pose in tries:
+            moved = joints.pose(pose)
+            blocked = []
+            for body in {other.item.on for other in others}:
+                move = between(moved[body], moved[item.on])  # where the screwdriver is, seen from that body
+                for other, depth, where in in_the_way(driver.transform(np.column_stack(move)), [o for o in others if o.item.on == body]):
+                    blocked.append((depth, other.id, moved[body][0] @ where + moved[body][1], pose))
+            if best is None or len(blocked) < len(best):
+                best = blocked
+            if not best:
+                break
+        for depth, other, where, pose in best:
+            found.append(Clash(item.id, other, -depth, tuple(where), "In the way of the screwdriver.", pose))
     return found
 
 
@@ -407,7 +444,7 @@ def check(robot: Robot, say=lambda text: None) -> list[Clash]:
         ("parts side by side", lambda: at_rest(solids, [p for p in combinations(solids, 2) if p[0].item.on == p[1].item.on])),
         ("parts that move", lambda: moving(solids)),
         ("room for plugs and lenses", lambda: rooms(solids) + ports(solids)),
-        ("screwdrivers", lambda: screwdrivers(solids)),
+        ("screwdrivers", lambda: screwdrivers(robot, solids)),
         ("wires", lambda: wires(robot)),
     ):
         start = time.time()

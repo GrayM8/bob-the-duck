@@ -7,6 +7,8 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `core.py` | What a part, a place, a wire and a step are |
 | `parts/` | One function per bought part, in its own frame, with its plugs and screw holes |
 | `robot.py` | Which part goes where, the wires, and the steps to build it |
+| `screws.py` | Every screw in the frame, and how deep it sits |
+| `simulation.py` | The weights, sizes and places the simulation needs, and where `training/our_robot.toml` differs |
 | `joints.py` | The joints: where they turn and how far, from `training/sim.py` |
 | `shapes.py` | Turns shapes into triangles and remembers them, so only the first run is slow |
 | `export.py` | Writes `robot.json` and `robot.glb` for the viewer, and a STEP file for any CAD program |
@@ -19,7 +21,9 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 
 `uv run export.py` writes everything into `_out/`. The first run takes about a minute, later ones a few seconds.
 
-`uv run check.py` looks for parts that don't fit, prints them worst first and adds them to `robot.json`. It takes about a minute. It moves every joint through its whole range, tries every plug and screwdriver, and measures how sharply wires bend. Parts that are meant to touch are listed in `robot.py`.
+`uv run export.py --step` also writes `robot.step`, with every part named and colored, for FreeCAD, Fusion and others.
+
+`uv run check.py` looks for parts that don't fit, prints them worst first and adds them to `robot.json`. It takes about a minute. It moves every joint through its whole range, tries every plug, tries a screwdriver on every screw when its building step comes, and measures how sharply wires bend. Parts that are meant to touch are listed in `robot.py`, and so are the questions only a real part can answer.
 
 ## Rules for parts
 - **Say where the shape comes from:** `maker file`, `maker drawing`, `measured`, `estimated` or `placeholder`. Never pass off a guess as fact. The viewer stripes estimates and placeholders.

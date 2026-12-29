@@ -7,7 +7,7 @@ import pytest
 
 import check
 import joints
-from core import Body, Item, Part, Port, Question, Robot, Room, Shape, Wire
+from core import Body, Item, Part, Port, Question, Robot, Room, Shape, Step, Wire
 
 
 def boxes(*blocks):
@@ -103,13 +103,31 @@ def test_a_port_facing_a_wall():
     assert not look(a, Item("wall", cube(10), "trunk", "body", at=(-20, 0, 0)))
 
 
+def screw():
+    block = part(((3, 3, 10), (0, 0, 0)), id="screw", kind="screw")
+    return Part(**{**vars(block), "id": "screw_" + block.id})
+
+
 def test_a_screw_the_screwdriver_cannot_reach():
-    screw = Item("screw", part(((3, 3, 10), (0, 0, 0)), id="screw", kind="screw"), "trunk", "body", order=5)
-    screw = Item(**{**vars(screw), "part": Part(**{**vars(screw.part), "id": "screw_" + screw.part.id})})
-    roof = dict(on="trunk", area="body", at=(0, 0, 40))
-    assert "screwdriver" in look(screw, Item("roof", cube(10), **roof, order=9))[0].note
-    assert not look(screw, Item("roof", cube(10), **roof, order=1))  # comes off before the screw
-    assert not look(screw, Item("roof", cube(10), **{**roof, "at": (0, 0, 120)}, order=9))
+    bolt = Item("screw", screw(), "trunk", "body")
+    roof = Item("roof", cube(10), "trunk", "body", at=(0, 0, 40))
+
+    def build(items, *steps):
+        return [clash.note for clash in check.check(Robot(list(items), [], [Step("", "", adds, bench=bench) for adds, bench in steps]))]
+
+    assert build((bolt, roof), (("roof",), ""), (("screw",), "")) == ["In the way of the screwdriver."]
+    assert not build((bolt, roof), (("screw",), ""), (("roof",), ""))  # the screw goes in first
+    assert not build((bolt, roof), (("roof",), "leg"), (("screw",), "body"))  # they are not together yet
+    assert build((bolt, roof), (("roof",), "leg"), ((), "body"), (("screw",), ""))  # now they are
+    assert not build((bolt, Item("roof", cube(10), "trunk", "body", at=(0, 0, 120))), (("roof",), ""), (("screw",), ""))
+
+
+def test_a_joint_may_turn_to_make_room_for_the_screwdriver():
+    bolt = Item("screw", screw(), "trunk", "body", at=(1, 0, 100))
+    head = Item("head", cube(10), "neck_lower", "neck", at=(1, 0, 180))
+    steps = [Step("", "", ("head",)), Step("", "", ("screw",))]
+    assert not check.check(Robot([bolt, head], [], steps))
+    assert check.check(Robot([bolt, Item(**{**vars(head), "on": "trunk"})], [], steps))
 
 
 def wired(via, **more):

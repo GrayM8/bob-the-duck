@@ -155,6 +155,7 @@ class Step:
     text: str
     adds: tuple[str, ...]  # item and wire ids
     tool: str = ""
+    bench: str = ""  # a piece built on its own, such as "left leg". Without it, the step works on the robot itself
 
 
 @dataclass(frozen=True)
