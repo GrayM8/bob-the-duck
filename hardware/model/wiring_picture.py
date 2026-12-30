@@ -1,11 +1,12 @@
 """Draws the whole robot's wiring on one page, wiring.png, for people who don't know electronics.
 
-    uv run --with matplotlib wiring_picture.py
+    uv run wiring_picture.py
 
 What is joined in the body, and with which plugs and wires, comes from wiring.py and robot.py: the script stops if one of
-their wires or one of the head's parts is missing here. The head's own wires aren't in the model yet, so they are listed here.
+their wires or one of the head's parts is missing here. test_wiring_picture.py fails when wiring.png is older than what this draws. The head's own wires aren't in the model yet, so they are listed here.
 """
 
+import hashlib
 from pathlib import Path
 
 import matplotlib
@@ -32,6 +33,7 @@ CABLES = {
     "ribbon": ((RIBBON,), 6.5, "Flat ribbon: camera picture or sound"),
     "signal": ((GREEN,), 2.2, "Thin wires that only carry a signal or sound"),
 }
+PICTURE = Path(__file__).with_name("wiring.png")
 drawn: set[str] = set()  # the ids of wiring.py's and robot.py's wires in the picture
 
 fig = plt.figure(figsize=(19, 15.6), dpi=140, facecolor=PAPER)
@@ -322,15 +324,26 @@ for i, (colors, wide, text) in enumerate(CABLES.values()):
 ax.text(134, -13.2, "Each leg gets power at both ends, so little is lost on the way to the ankle.\nNot settled yet: how the computer's wire talks to the antenna servos,\nand how the 5 V is split up inside the head.", fontsize=10.3, color=SOFT, va="top", linespacing=1.25)
 
 
-def main():
+def mark() -> str:
+    """A short code for all the picture says and joins. It changes when any word, box or wire does."""
+    words = [f"{t.get_text()} {(np.round(t.get_position(), 1) + 0.0).tolist()}" for t in ax.texts]
+    lines = [f"{line.get_color()} {(np.round(line.get_xydata(), 1) + 0.0).tolist()}" for line in ax.lines]
+    boxes = [f"{type(p).__name__} {p.get_facecolor()} {(np.round(p.get_path().vertices, 1) + 0.0).tolist()}" for p in ax.patches]
+    return hashlib.md5("\n".join(words + lines + boxes).encode()).hexdigest()
+
+
+def check():
     missing = {w.id for w in WIRES} - drawn
     assert not missing, f"Not in the picture: {sorted(missing)}"
     known = {"computer", "depth_camera", "heat_plate", "camera", "ears_board", "microphone_ring", "speaker", "headlamp", "regulator", "bumper_sensor",
              *(f"{side}_{part}" for side in ("left", "right") for part in ("eye", "antenna_servo", "antenna_horn"))}  # the bumper sensor is on its way out
     assert HEAD_PARTS <= known, f"New in the head: {sorted(HEAD_PARTS - known)}"
-    file = Path(__file__).with_name("wiring.png")
-    fig.savefig(file, facecolor=PAPER)
-    print(file)
+
+
+def main():
+    check()
+    fig.savefig(PICTURE, facecolor=PAPER, metadata={"Mark": mark()})
+    print(PICTURE)
 
 
 if __name__ == "__main__":
