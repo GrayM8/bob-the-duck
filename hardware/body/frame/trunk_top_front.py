@@ -21,7 +21,7 @@ NECK_BACK, NECK_SIDE, NECK_FRONT, NECK_FLOOR, NECK_TOP = -11.56, 16.0, 13.56, 54
 ARM, POST = 75.5, 80                 # top of the pocket's side walls, under the turning neck, and of the posts
 PLATE, UNDER = 4.2, 2.0              # neck_plate's thickness, and what is left of it under its screws' heads
 RIDGE = 13.0, 15.4, 1.6              # on the front of each post: from y to y, and how tall
-PLATE_SCREWS = [(k * y, z) for k in (1, -1) for y, z in ((19.2, 60), (19.2, 76.5), (8, 51.8))]     # y, z: PA2 x 6
+PLATE_SCREWS = [(k * y, z) for k in (1, -1) for y, z in ((19.2, 65.5), (19.2, 76.5), (8, 51.8))]     # y, z: PA2 x 6
 J1_FRONT, J1_REAR = [(13, 17.5), (13, -17.5)], [(-49, 15.5), (-49, -15.5)]
 J2 = [(12.5, 76.5), (-12.5, 76.5)]   # y, z on the back face
 
@@ -107,7 +107,8 @@ def build():
     for c in cuts:
         s -= c
     # Rounded where the load turns. The corners of the servo bays and of the neck pocket stay sharp: the servos fill them
-    s = round_inside(s, 3, [(-12, -1.5, -20, 20, 72.4, 84.3), (8.5, 10.6, -23, 23, 72.4, 75.6)])
+    s = round_inside(s, 3, [(-12, -1.5, 0, 20, 72.4, 84.3), (8.5, 10.6, -23, 23, 72.4, 75.6)])
+    s = round_inside(s, 1, [(-12, -1.5, -23, 0, 72.4, 84.3)])   # on the right the neck servo's plugs need the room
     return round_inside(s, 1.5, [(BACK, -11.7, -20, 20, 48.8, 81.2), (BACK, -11, -20.3, 20.3, 84.1, 84.3), (-20.1, 15.5, -19.5, 19.5, 48.8, 49)])
 
 

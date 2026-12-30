@@ -141,7 +141,7 @@ def hip_servo(k):
             Contact((-31, k * 22.63, 65), (0, -k, 0), (22, 1, 14), maybe=True), Contact((-31, k * 47.36, 65), (0, k, 0), (22, 1, 14), maybe=True), *(Contact((-18.5, k * (35 + d), 81.09), Z, (6.5, 1.3, 1)) for d in (11, -11))]
 # The neck servo: two screws, its pocket, and neck_plate with its six screws
 NECK = [*pa2([(11.25, 17.5, 61)], Y), *pa2([(11.25, -17.3, 57.25)], neg(Y)), Contact((1, 0, 54.69), neg(Z), (12.4, 14.3, 1)), Contact((-11.56, 0, 65), neg(X), (1, 16, 10.5)),
-        Contact((1, 16.2, 63), Y, (12.3, 1, 12.5)), Contact((1, -16, 63), neg(Y), (12.3, 1, 12.5)), *(Thread((17.6, k * y, z), neg(X), .875, 3.8, 2.4) for k in (1, -1) for y, z in ((19.2, 60), (19.2, 76.5), (8, 51.8)))]
+        Contact((1, 16.2, 63), Y, (12.3, 1, 12.5)), Contact((1, -16, 63), neg(Y), (12.3, 1, 12.5)), *(Thread((17.6, k * y, z), neg(X), .875, 3.8, 2.4) for k in (1, -1) for y, z in ((19.2, 65.5), (19.2, 76.5), (8, 51.8)))]
 
 NEW = {
     # The trunk, from hardware/body/frame/. Its deck and cage only make sense together: bolted.py there joins them into one file

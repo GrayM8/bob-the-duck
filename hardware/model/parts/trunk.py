@@ -12,6 +12,7 @@ from pathlib import Path
 from core import Body, Part, Shape
 
 FRAME = Path(__file__).parents[2] / "body" / "frame"
+SOURCES = tuple(sorted(FRAME / f"{name}.py" for name in ("trunk_shapes", "trunk_bottom", "trunk_top_front", "trunk_top_back", "battery_cradle")))  # shapes.py draws the parts again when one of these changes
 NYLON, ASA = "PA612-CF", "ASA"
 WEIGHT = {NYLON: 1.03, ASA: 1.07}  # g/cm3
 COLOR = {NYLON: "#2a2c30", ASA: "#17181a"}
@@ -50,9 +51,9 @@ def _printed(id: str, name: str, purpose: str, material: str, cm3: float) -> Par
 # The volumes are checked in test_trunk.py. The weight is for a solid print: every wall here is filled up by its loops.
 PARTS = {
     "trunk_bottom": _printed("trunk_bottom", "Hip carrier", "The bottom of the body's frame. It holds the two bearings the legs hang from.", NYLON, 45.0),
-    "trunk_top_front": _printed("trunk_top_front", "Front deck", "The front half of the body's frame. It holds the neck servo and both hip turn servos.", ASA, 63.5),
-    "neck_plate": _printed("neck_plate", "Neck plate", "Closes the neck servo's pocket in front. Take it off to change that servo.", ASA, 4.4),
-    "trunk_top_back": _printed("trunk_top_back", "Back cage", "The back half of the body's frame. It carries the battery cradle, the motion sensor and the power board, and shields the board from below.", ASA, 35.7),
+    "trunk_top_front": _printed("trunk_top_front", "Front deck", "The front half of the body's frame. It holds the neck servo and both hip turn servos.", ASA, 65.6),
+    "neck_plate": _printed("neck_plate", "Neck plate", "Closes the neck servo's pocket in front. Take it off to change that servo.", ASA, 7.1),
+    "trunk_top_back": _printed("trunk_top_back", "Back cage", "The back half of the body's frame. It carries the battery cradle, the motion sensor and the power board, and shields the board from below.", ASA, 35.6),
     "battery_cradle": _printed("battery_cradle", "Battery cradle", "Holds the battery, the charging jack and the power switch, so the tail comes off without wires.", ASA, 47.3),
     "battery_bar": _printed("battery_bar", "Battery bar", "A fork that goes across behind the battery, past its wires, and keeps it in.", ASA, 6.8),
 }
