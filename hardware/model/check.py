@@ -307,6 +307,11 @@ def kept(item: Item) -> list:
     return [room for room in shapes.build(item.part).rooms if (item.id, room.name) not in EMPTY_SOCKETS]
 
 
+def fine(id: str, room: str) -> set[str]:
+    """What may stand in this room, because it is out of the way whenever somebody needs the room."""
+    return set({**FINE_IN, **printed.FINE_IN}.get((id, room), ()))
+
+
 def rooms(solids: list[Solid]) -> list[Clash]:
     """Parts standing where another part needs space."""
     found = []
@@ -317,7 +322,7 @@ def rooms(solids: list[Solid]) -> list[Clash]:
             skip = gone(item, solids) if "screwdriver" in room.name or "levers" in room.name else set()  # needed only while it is open
             if room.name.startswith(("other half", "wires")):  # what belongs in there
                 skip |= set(item.may_touch)
-            skip |= set({**FINE_IN, **printed.FINE_IN}.get((item.id, room.name), ()))
+            skip |= fine(item.id, room.name)
             for other, depth, where in in_the_way(space.whole, solids, {item.id} | skip):
                 found.append(Clash(item.id, other.id, -depth, tuple(where), f"In the room kept for: {room.name}."))
     return found
@@ -343,7 +348,7 @@ def swinging_plugs(solids: list[Solid], still: list[Clash]) -> list[Clash]:
             for other in on[there]:
                 spots = other.corners @ move[0].T + move[1]
                 for plug in plugs:
-                    if not close(plug, spots.min(0), spots.max(0), 0) or not fcl.collide(placed(plug), placed(other, move), fcl.CollisionRequest(), fcl.CollisionResult()):
+                    if other.item.id in fine(plug.item.id, plug.id) or not close(plug, spots.min(0), spots.max(0), 0) or not fcl.collide(placed(plug), placed(other, move), fcl.CollisionRequest(), fcl.CollisionResult()):
                         continue
                     depth, _, where = overlap(plug.whole, other.whole, move)
                     note, key = f"In the room kept for: {plug.id}.", (plug.item.id, other.id, plug.id)
