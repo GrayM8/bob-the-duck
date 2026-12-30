@@ -80,6 +80,8 @@ Legs, feet and the head's bearing holder, drawn in `frame/`. The [3D model](../m
 | Walking until it wears out, **very rough** | | 5 hours | half an hour | **300 hours** | not worked out |
 
   It falls a little short in three cases, by less than the loads are uncertain. Aluminum would stay bent after a fall.
+
+  **The same bracket in carbon nylon on the newer robot, with its calmer walk and a soft sole:** ordinary steps 1.44, which makes about 1,300 hours by the same very rough rule, hardest moment of walking about 1.9, 10 cm drop about 1.0, 20 cm drop about 0.74. Drops get harder because the sole's ribs fold flat, and how hard they are then is a guess. Falls and getting up were not run again.
 - **The hip blocks** are carbon nylon too, solid. The upper one is the published part with slanted corners. The lower one is ours: the published one hangs on two small tabs behind the servo, so every push from the ground pries at two 2 mm screws, with up to 760 N in a drop. Ours holds the servo in front and behind, and its four screws carry 50 N at most. For the calculation, each countersunk head presses on a flat ring halfway down its cone. Needed, as above:
 
 | | needs | upper block | published lower block | **our lower block** |
@@ -148,6 +150,8 @@ In degrees, leaning back above 0, with the head turned as far as you like:
 In 8,000 random poses inside this rule nothing touched. `head_may()` in [`model/joints.py`](../model/joints.py) is the same rule as code, and `keep_head()` in `training/sim.py` keeps the simulated robot to it. The antennas have no software yet: their limit goes into the servos themselves, before the hubs are screwed on.
 
 ## Status
+
+**Print these spares ahead:** one hood, one black floor and one back of the head, about 210 g of ASA or $6. In a hard fall one of them cracks first, and [LOADS.md](../model/LOADS.md#the-new-head) says how often.
 
 The legs stay 3 mm away from the body at every hip angle that the joint rules in [`training/sim.py`](../../training/sim.py) allow: `uv run leg_room.py` in [`hardware/model/`](../model/) tries some 20,000 poses. `design.py` also checks it in our own walk. The simulated robot still wears the first body, which was tighter: in 200 runs of random commands and shoves, a thigh touched the tail in 2 of them (`uv run clearance.py drive --runs 200` in [`training/`](../../training/)).
 

@@ -24,7 +24,7 @@ It prints a margin for each case, the weakest spot, how far the part bends and t
 - **For the leg plates, ordinary walking decides, not falls.** They are bent hard at every step, 7,200 times an hour, and ASA tires. A solid 6 mm left shin plate in ASA has less than half of what it needs. In carbon nylon it passes every case.
 - **For the trunk, falls decide.** `trunk_bottom` just passes in ASA and has 1.7 times what it needs in carbon nylon.
 
-**Still open on 29 December:** the ranking of today's stock parts, `trunk_top_front` with thicker neck walls, and a better `trunk_top_back`. Use the stress table below until then.
+**Still open on 29 December:** recording the loads again for the newer robot (see [Loads](#loads)), and the old plain blocks for `trunk_top_front` and `trunk_top_back`, whose rows below are from before the fix of the tool.
 
 ## Loads
 766 simulated runs with the new head (732 g) and 60% servo force for getting up: 52 walks in all directions, 200 shoves, 400 falls with 389 get-ups, 100 drops. Force in N, then bending and twisting together in N·m, at the drive horn. The ordinary step is the middle of all walks, the rest are the 99% values. `loads.json` has the worst moments in full.
@@ -44,6 +44,19 @@ It prints a margin for each case, the weakest spot, how far the part bends and t
 - A blocked servo pushes with at most 3.09 N·m on a full battery (30 kg·cm at 12 V on its datasheet). A hard landing twists a joint several times harder than that, because the motor's spinning rotor is geared 345 to 1. Past some point the servo's gears give first. Nobody publishes where.
 - Peaks in the joints last 10 to 40 ms, on the shell 2 to 4 ms.
 - Walking is 7,200 steps an hour for each leg, so a million steps are about 140 hours.
+- **The table is from before the robot let go of its joints in a fall and before the 80% force limit.** 90 of the same falls and 40 of the same drops on the newer robot, at the 95% values: bending in a fall changes by -16 to +7%, in a drop hardly at all where it is largest. The force on the left hips grows by up to 22%, to what the right ones already had, and stays below the table. Getting up bends the neck about 40% less. So the table still holds, and is on the safe side for getting up. 
+- **Newer still: a calmer walk, the full new body and legs, and the soft sole.** The same 136 walks, shoves and drops on this robot and on the older one with the 80% limit, late on 29 December. Falls and getting up were not run. The bending changes by these factors:
+
+  | Bending at | Ordinary step | Hardest of walking and shoves | Dropped 10 cm | Dropped 20 cm |
+  |---|---|---|---|---|
+  | Hip yaw | 0.91 | 0.95 | 1.32 | 1.37 |
+  | Hip roll | 0.69 | 1.00 | 1.14 | 1.21 |
+  | Hip pitch | 1.06 | **1.33** | 1.13 | 1.20 |
+  | Knee | 0.96 | 0.94 | 1.21 | 1.18 |
+  | Ankle | 0.76 | 0.77 | 1.12 | 1.10 |
+  | Neck pitch | 0.56 | 0.78 | 1.24 | 1.24 |
+
+  The sole alone halves the floor's push in a step (151 to 75 N), but changes the bending at hip and knee by 7% at most there. In drops it adds up to 16%, because its ribs fold flat, and how hard they are then is a guess. It was the sole before its last change. **`loads.json` still holds the older robot and should be recorded again once walk, body and sole are settled.** A margin doesn't simply follow one of these numbers: the hip bracket's own margin went from 1.13 to 1.44 for steps, and from 0.88 to about 0.74 for the 20 cm drop.
 
 **The floor's push on the shell**, middle / 99% / worst, in N:
 
@@ -97,7 +110,16 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 | The printer needs | A closed, warm chamber (owners report 45 to 60 °C in a P1S; the H2S heats to 65 °C), bed 90 to 100 °C, nozzle 260 °C, fan off, brim, fresh air. Dry it at 70 to 80 °C for 8 h | A hardened steel nozzle and gears (the P1S comes with stainless), 300 °C, bed 50 °C, no warm chamber. Dry it at 100 °C for 10 h and print from a dry box |
 | After printing | Nothing | 16 h at 100 °C in an oven. It shrinks up to 0.7% in height, so check the bearing seats after that |
 
-- PETG softens at about 70 °C and PC tired fastest of all in the one test we found, so neither.
+- PETG softens at about 70 °C and PC tired fastest of all in the one test we found, so neither for the whole robot. For the hood alone there is a choice, because it is hit rarely and stays at about 40 °C:
+
+| For the hood | Strength along / across, MPa | Toughness along / across, kJ/m² | Softens at | Remarks |
+|---|---|---|---|---|
+| **[ASA](https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf)** | 44 / 32 | 10.3 / **6.7** | 103 °C | The best toughness between layers that anyone here has measured |
+| [PolyMax PC](https://wiki.polymaker.com/polymaker-products/more-about-our-products/documents/technical-data-sheets/polycarbonate/polymax-tm-pc) | 53 / 41 | 21 / not given | 114 °C | Helps in falls, see [The new head](#the-new-head). Wants 70 to 100 °C around it while printing. [White, 0.75 kg](https://www.matterhackers.com/store/l/polymaker-polymax-pc-filament-075kg/sk/MYKC5KX6), $39 |
+| [PC-ABS](https://wiki.polymaker.com/polymaker-products/more-about-our-products/documents/technical-data-sheets/polycarbonate/polymaker-pc-abs) | 40 / 23 | 26 / not given, 1.5 at -30 °C | 112 °C | Weaker between layers than ASA |
+| [PolyMax PETG](https://wiki.polymaker.com/polymaker-products/more-about-our-products/documents/technical-data-sheets/petg-pet/polymax-tm-petg) | 38 / 29 | 12 / 2.4 | 76 °C | Splits between layers three times as easily |
+| [PolyMide CoPA](https://wiki.polymaker.com/polymaker-products/more-about-our-products/documents/technical-data-sheets/nylon/polymide-tm-copa), a nylon | 78 / 46 dry, 34 / 14 soaked | 7 dry, 28 soaked / not given | 111 °C | Changes too much with moisture |
+
 - **How solid it is printed counts.** `strength.py` takes 4 loops of 0.45 mm, 1.2 mm of solid top and bottom, and 40% infill, whose core has only 23% of the strength of solid plastic. Rows marked solid are for `--solid`, the others for that.
 - **Walls up to 3.6 mm are solid with 4 loops, up to 4.5 mm with 5.** Set the loops so your thickest thin wall fills up, and check such a part with `--solid`. The tool's mesh is too coarse to see this by itself in a wall of about 4 mm and calls it weaker than it is. Use `--solid` only if every loaded wall is that thin or you do print it at 100%.
 - Prices are from 29 December 2026.
@@ -146,19 +168,75 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 - **Width beats thickness** in plates bent in their own plane, as the shin plates are: strength grows with the square of the width.
 - **Hollow is fine:** `trunk_bottom`'s column with 4 mm walls is about 5% weaker than a solid one and 24 g lighter. Its weak spot is the top of the column at the screws, at z 38, not the bearing rings.
 - **Hang loads beside or under their screws, never above:** put `trunk_top_back`'s lower screws at the height of the shelf.
-- **No thick pad on the brow.** This page used to ask for 5 to 6 mm of TPU there. That was wrong: it assumed a stiff head. The hood itself is springier (30 to 60 N/mm) than 6 mm of soft TPU (about 350 N/mm), so by hand the pad takes only about 15% off the push. See [The new head](#the-new-head).
+- **No thick pad on the brow.** This page used to ask for 5 to 6 mm of TPU there. That was wrong, see [The new head](#the-new-head).
 
 ## The new head
-**Not strong enough for falls yet, work in progress on 29 December.** As drawn in `new_head.py` (cfb202e), solved as five separate parts with real screws and faces that only push, in ASA:
+**When he is knocked over onto a hard floor, something in the head cracks in roughly a quarter to half of the falls, on a rug in 1 of 8 to 1 of 3. What cracks is nearly always a printed shell for $2 to $3, sometimes two.** That is the head as drawn since f38013e, with the changes listed below. We accept it: a head that never cracks would need twice the strength.
 
-| Where it lands | Takes | In how many of 72 falls on its front |
+How it was judged: five separate parts with real screws, faces that only push, every part with its layers as it is printed. 100 knocks with a shove of 0.6 to 1.6 m/s, of which 87 ended in a fall (91 on the rug). Every place of the head that touches the floor gives as much as the solved head does there. Careful = the strengths this page uses. Maker = the filament maker's own test bars, which are about 1.3 times stronger along and 1.8 times across the layers.
+
+**How likely is a crack in one fall?**
+
+| | Typical fall, margin | Bad fall (1 in 10), margin | Falls that crack something |
+|---|---|---|---|
+| Hard floor, careful numbers | 0.96 | 0.58 | 54% |
+| Hard floor, maker's numbers | 1.6 | 0.78 | 28% |
+| Rug, careful numbers | 1.1 | 0.72 | 37% |
+| Rug, maker's numbers | 1.7 | 0.96 | 13% |
+| Before the changes below, hard floor, careful / maker | 0.70 / 1.1 | 0.45 / 0.62 | 84% / 45% |
+
+- Wood, tile and concrete all count as the hard floor. The rug is a guess: 5 mm that give way at 20 N per mm, then flat.
+- The truth on a hard floor should lie between the two rows: our prints will be a little worse than the maker's bars, but plastic also takes short blows better than slow pushes, and a spot that is over its limit bends a little before it cracks.
+- These falls start with a shove. A stumble while walking is not in there.
+- The rows for the rug, and the rubber chin below, are for a slightly stronger ring round the antenna hubs than the one drawn. With it the hard floor gives 52% and 26%, so expect a point or two more.
+- In 6 of the 87 falls the hardest hit was at a place that wasn't judged. The two sharp inner corners of the face opening were taken as rounded by 4 mm, which they aren't.
+- Nobody has dropped a real one yet. How this compares with the stock head is [further down](#how-far-to-trust-strengthpy).
+
+**What goes first,** in the 47 falls out of 87 that are too much by the careful numbers:
+
+| Part | Goes first in | To print again |
 |---|---|---|
-| Low front corner, beside the chin | 150 N | 33 |
-| High side corner | 100 N | 22 |
-| Front upper corner, also used for getting up | 200 N | 11 |
-| Low side corner | 200 N | 6 |
+| Hood, white | 22 | 85 g of ASA, about $2.50 |
+| Floor, black | 13 | 61 g, about $1.80 |
+| Back, white | 11 | 62 g, about $1.90 |
+| Deck, black, inside | 1 | 19 g, about $0.60 |
 
-On a hard floor these falls hit the hood with 250 N in the middle case and 440 N at 90%. So the middle fall has a margin of 0.77, where 1.5 is the goal.
+In 18 of the 47, a second printed part is over its limit too.
+
+**Print one spare hood, one spare black floor and one spare back ahead,** about $6 of ASA.
+
+**The displays in the eyes** feel 33 g in a typical fall, 61 g in a bad one, 123 g at worst, and 18 g getting up. Small displays are usually tested with [30 g for 11 ms](https://www.elecrow.com/download/product/DLP33050B/5.0inch_Specification.pdf) or 60 g for 6 ms; ours has no published test. Between 1 in 10 and 1 in 5 falls are harder than the 60 g test. A soft mount doesn't change that: the head already gives several millimeters, so a ring that gives 1 mm makes a bad fall worse (90 g instead of 73 on the display), and one that helps would need 6 mm. A thin foam ring only keeps the glass off hard edges.
+
+**Where the floor hits,** and what each place takes in careful numbers:
+
+| Place | Of 87 falls | Takes |
+|---|---|---|
+| Antenna hub, resting on the ring of the back shell | 25 | 180 N |
+| **Low front corner of the hood, beside the chin** | 21 | 180 N, the most critical |
+| Front upper corner, also used for getting up | 16 | 215 N |
+| Rear corner | 9 | 190 N |
+| Low side corner | 7 | 210 N |
+| High side corner | 4 | 150 N |
+| Chin and front edge of the black floor | 3 | 160 to 190 N |
+
+**What makes the difference,** all inside, about 8 g: solid blocks in the hood's front corners, ten soft TPU washers under the screws of hood and back, cones at the deck's front posts, and only 0.3 mm between each antenna hub and a ring on the back shell that catches it, so that the small servo's shaft doesn't have to.
+
+**A rubber chin?** No. A strip of TPU on the black floor's front edge, 1 mm proud, changes nothing worth having: 51% of the falls crack something instead of 52%, or 21% instead of 26% with the maker's numbers. The white corner beside it lands too.
+
+**A tougher hood?** Polymaker PolyMax PC White ([0.75 kg, $39](https://www.matterhackers.com/store/l/polymaker-polymax-pc-filament-075kg/sk/MYKC5KX6)) helps in falls, but only some:
+
+| Falls that crack something | Hood in ASA | Hood in PolyMax PC |
+|---|---|---|
+| Hard floor, careful / maker | 54% / 28% | 45% / 18% |
+| Rug, careful / maker | 37% / 13% | 22% / 10% |
+
+The hood then goes first in 12 falls instead of 22 (careful), and the black floor becomes the first to go. Against it: it wants [70 to 100 °C around it](https://wiki.polymaker.com/polymaker-products/more-about-our-products/documents/technical-data-sheets/polycarbonate/polymax-tm-pc) while printing, which a closed printer without a heater (45 to 60 °C) doesn't reach, and [owners report bad warping of large PC parts](https://forum.bambulab.com/t/warping-with-pc-on-p1s/210869) there. Its white is a little darker and grayer (the maker says #DDD7D3, our ASA measures #EBE7E4), so the back would have to be PC too. It is 10 g heavier and tired fastest in the one test we found. So start with ASA, and try PC if the first hood cracks and a printer with a heated chamber is at hand.
+
+**No thick pad on the brow.** The hood gives by itself, about 40 N per mm, and 6 mm of soft TPU is far stiffer (about 350 N per mm).
+
+**Getting up** pushes with 60 N in the middle case and 110 N in 1 of 10, on the front upper corners. The careful margin is 2.3 in the middle case and 1.1 in 1 of 10. In 6 of 87 get-ups the hood is over its limit at a front corner, in 4 by the maker's numbers (on the rug 4 and none, careful and maker). This counts everything after he starts to get up, so also tipping over again.
+
+**Scuffing.** Each get-up rubs the front corners with about 0.1 J, each fall some place with about 0.4 J. Indoors, 300 get-ups leave a matte spot: printed ABS on something smooth loses [about 0.0003 mm³ per J](https://eprints.whiterose.ac.uk/id/eprint/195418/7/Impact%20of%20processing%20defects%20on%20microstructure%2C%20surface%20quality%2C%20and%20tribological%20performance%20in%203D%20printed%20polymers%20.pdf). On something like fresh sandpaper it loses [about 1.6 mm³ per J](https://pmc.ncbi.nlm.nih.gov/articles/PMC11548368/), which would take 2 mm off the corner, of 3.7 mm of plastic there. Concrete lies in between. So no wear part: a scuffed corner is part of his character, and a new hood is cheap.
 
 ## Screws
 Holes, bosses and gaps are in [`design_rules.py`](design_rules.py). What they hold:
@@ -172,13 +250,15 @@ Largest pulls, in falls: `trunk_bottom`'s four screws up to 320 N and 180 N side
 
 ## Today's parts, weakest first
 
-> The first numbers here were far too low because of the same mistake, so they are gone until they are redone.
-| Part | Reaches, in ASA | In PA612-CF15 | Weakest in |
-|---|---|---|---|
-| `trunk_bottom` | being redone | | |
-| `bearing_mount` | being redone | | |
+Reaches = the worst margin divided by what that case needs, so 1.0 is just enough. 4 loops, 40% infill.
 
-The other four and the stock parts are being checked now.
+| Part | Reaches, in ASA | In PA612-CF15 | Decided by | Weakest in |
+|---|---|---|---|---|
+| `left_shin_plate` | 0.30 | 0.64 | 10 cm drop, then every step | Next to the driving horn's screws |
+| `trunk_bottom` | 0.61 | 1.03 | Falls | The foot of its column |
+| `bearing_mount` | 1.6 | 3.4 | Falls | Fine as it is |
+
+The other parts of the first frame were not judged with the fixed tool: our own frame parts replace most of them, see [hardware/body](../body/README.md).
 
 ## How far to trust strength.py
 | Test | Result |
@@ -190,6 +270,8 @@ The other four and the stock parts are being checked now.
 | A 1.2 mm thin shin plate | Caught |
 | A bearing pushed 1 mm off the middle of its wall, against the usual cosine and straight-line pressure by hand | Within 10 and 15% |
 | Three bearing rings with 0.4 mm steps in height, against bending by hand | Within 12% in the arm. The peak changes less than 20% a step |
+
+**Against real robots:** the original head of the Open Duck Mini, already in our simulator, judged in the same way as one piece of PLA (2 loops, 25% infill, more than [its guide](https://github.com/apirrone/Open_Duck_Mini/blob/b23317a485b3cec7d8417f352478778b3475173c/docs/print_guide.md) asks for). When it hits at 1.5 m/s, its margin is 0.8 to 1.4 depending on the corner. So the tool expects cracks in some falls, not in all. Reports are rare: one builder's robot tipped over backward with ["a sickening crack"](https://note.com/big_buddha0794/n/n3a416264f9fe) and [major damage](https://note.com/big_buddha0794/n/nccdcb712a715), without saying which part, and another writes that the head [is slightly damaged and needs reprinting](https://github.com/seanmayer/open-duck-mini-build), without saying why. Nothing in the project's own issues. That fits the tool, but it is far too little to prove it.
 
 What it leaves out:
 - **It assumes loose screws.** Tight ones also hold by friction, so real joints do better, until the plastic creeps.
