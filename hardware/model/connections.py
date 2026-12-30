@@ -81,7 +81,7 @@ ALL = [
     Connection("left_antenna", "Antennas' servo board", "Left antenna servo", "servo", open=NOT_DRAWN, gauge="its own cable"),
     Connection("right_antenna", "Antennas' servo board", "Right antenna servo", "servo", open=NOT_DRAWN, gauge="its own cable, made longer"),
     Connection("depth_camera", "Computer", "Depth camera", "usb", ("usb_camera_cable",)),
-    Connection("camera", "Computer", "Color camera", "ribbon", open=NOT_DRAWN, gauge="its ribbon"),
+    Connection("camera", "Computer", "Color camera", "ribbon", ("camera_ribbon",)),
     Connection("ears_usb", "Computer", "Hearing board", "usb", ("usb_ears_cable",)),
     Connection("microphones", "Hearing board", "Microphone ring", "ribbon", ("microphone_ribbon",)),
     Connection("speaker", "Hearing board", "Speaker", "signal", open=NOT_DRAWN, gauge="its own wire, 65 mm, made longer"),

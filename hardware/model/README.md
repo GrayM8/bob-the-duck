@@ -45,6 +45,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `bundle.py` | Where each wire lies in the flat bundle that goes up the neck, and its way in the tray that lets the head turn |
 | `board_cables.py` | Finds the ways of the wires that lie still inside the body, one round the other, after a change to the power board, the covers or the frame |
 | `one_body.py`, `lead_wire.py` | What these use: how a wire finds its way, and what shape a loose or flat one takes |
+| `tape.py` | The way of a ribbon that is bent and folded by hand, such as the color camera's: only straight bits, bends and square folds |
 | `cut.py` | Draws a true-to-scale cut through the robot, or around one part, with overlaps in pink |
 | `picture.py` | A picture of any parts and wires from any side, with others left out or half clear. For showing how something sits behind a cover |
 | `find_room.py` | Finds the roomiest place for a part or a box of any size, with the parts you name taken out. `--plugs` also keeps the room free that plugs, cables and lenses need |

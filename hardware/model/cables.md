@@ -46,7 +46,7 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 | Regulator to lever connector, ground | 5 volt regulator | Head's ground connector | 1 x 22 AWG | 260 mm | solder hole 1.02 mm | bare wire, 11 mm, 24 to 12 AWG |
 | Hearing board, 5 V | Head's 5 V connector | Hearing and voice board | 1 x 24 AWG | 110 mm | bare wire, 11 mm, 24 to 12 AWG | wire in the plug, PH2.0 |
 | Hearing board, ground | Head's ground connector | Hearing and voice board | 1 x 24 AWG | 160 mm | bare wire, 11 mm, 24 to 12 AWG | wire in the plug, PH2.0 |
-| Head's little board, 5 V | Head's 5 V connector | Head's little board | 1 x 22 AWG | 150 mm | bare wire, 11 mm, 24 to 12 AWG | solder hole 1.0 mm |
+| Head's little board, 5 V | Head's 5 V connector | Head's little board | 1 x 22 AWG | 140 mm | bare wire, 11 mm, 24 to 12 AWG | solder hole 1.0 mm |
 | Head's little board, ground | Head's ground connector | Head's little board | 1 x 22 AWG | 190 mm | bare wire, 11 mm, 24 to 12 AWG | solder hole 1.0 mm |
 | Antennas' servo board, 5 V | Head's little board | Antennas' servo board | 1 x 22 AWG | 70 mm | solder hole 1.0 mm | screw terminal |
 | Antennas' servo board, ground | Head's little board | Antennas' servo board | 1 x 22 AWG | 90 mm | solder hole 1.0 mm | screw terminal |
@@ -55,6 +55,7 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 | Headlamp | Head's little board | Headlamp | 2 x 26 AWG | 140 mm | the lamp's plug, JST PH | 2 wires, soldered flat onto the star |
 | Antennas' USB cable | USB plug of the antennas' cable | Antennas' USB plug | 1 x thin USB 2 cable | 360 mm | 4 solder joints | molded on |
 | Depth camera's USB cable | USB plug of the depth camera's cable | Depth camera's USB plug | 1 x thin USB 2 cable | 360 mm | 4 solder joints | molded on |
+| Color camera's flat cable | Wide camera | Raspberry Pi 5 with fan | 1 x flat cable, 300 mm | its own, about 300 mm | ribbon, 15-pin 1 mm, 16 mm wide | ribbon, 22-pin 0.5 mm |
 | Hearing board's USB cable | USB plug of the hearing board's cable | Hearing and voice board | 2 x thin USB 2 cable without its jacket | 300 mm | 4 solder joints | PH2.0 4-pin, locking |
 | Microphones' flat cable | Microphone ring | Hearing and voice board | 1 x flat cable, 50 mm | its own, about 50 mm | ribbon, 24-pin 0.5 mm | ribbon, 24-pin 0.5 mm |
 
@@ -107,6 +108,7 @@ Wire in all, without anything spare: 0.2 m of 18 AWG, 2.4 m of 22 AWG, 10.2 m of
 - **Headlamp:** carries lamp plus and lamp minus. A bought plug with two wires, soldered to the lamp. The solder may stand up 2 mm at most, or it touches the reflector's metal coat.
 - **Antennas' USB cable:** carries USB 2. Bought with its USB-C plug, the other end cut off. Solder the low USB-A plug onto the four wires, as ../power-board/review/head-5v.md says.
 - **Depth camera's USB cable:** carries USB 2. Bought with its USB-C plug, the other end cut off. Solder the low USB-A plug onto the four wires, as ../power-board/review/head-5v.md says. Drawn as thick as the USB 3 cable that the camera may need one day. Plug it into the computer before the back goes on.
+- **Color camera's flat cable:** carries the camera's picture. Raspberry Pi's cable for the Pi 5, the 22 narrow contacts at the computer. It has 15 contacts at the camera: look at the camera's socket first, for if that has 22, the cable needs 22 at both ends. The first 3 cm at the camera are 16 mm wide. Fold it over once at 45 degrees, 64 mm from its wide end, and press the fold flat with a finger, not with a tool. The spare length lies in five loose layers in the corner in front of the computer.
 - **Hearing board's USB cable:** carries USB data and ground. What is left of the antennas' cable, with its jacket and shield taken off. The white and green wires go to the two middle contacts of the locking plug and stay twisted up to there. The black one is soldered onto the ground wire 3 cm before the plug. The red one is cut off at both ends: the regulator feeds this board, and its 5 V must not meet the computer's.
 - **Microphones' flat cable:** carries the four microphones. 24 contacts, 0.5 mm apart. The one in the box is 200 mm long, too much for the 25 mm between the two boards. Look at it first: a short one has to have its contacts on the same sides.
 
@@ -118,7 +120,6 @@ Wire in all, without anything spare: 0.2 m of 18 AWG, 2.4 m of 22 AWG, 10.2 m of
 | Motion sensor | Computer | 4 x 30 AWG | about 610 mm | Its way up the neck, on top of the regulator's wires, is still being worked out. |
 | Antennas' servo board | Left antenna servo | its own cable | to measure | Its way through the head is not drawn yet. |
 | Antennas' servo board | Right antenna servo | its own cable, made longer | to measure | Its way through the head is not drawn yet. |
-| Computer | Color camera | its ribbon | to measure | Its way through the head is not drawn yet. |
 | Hearing board | Speaker | its own wire, 65 mm, made longer | to measure | Its way through the head is not drawn yet. |
 | Computer's pin 8 | Head's little board, for both eyes | 28 AWG | to measure | Its way through the head is not drawn yet. |
 | Computer's pin 12 | Head's little board, the lamp's switch | 28 AWG | to measure | Its way through the head is not drawn yet. |

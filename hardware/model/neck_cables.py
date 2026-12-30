@@ -93,6 +93,7 @@ def _to_the_floor(name: str, x: float, half: float, long: float, more: dict) -> 
         box=((-75, -85, 145), (40, -8, 236)), step=0.5, piece=1.6, room=1.4, soft=8.0, count=80, flat=(0.03, 0.2, bundle.tied(*ROWS[name])[-1][2], half, True), rooms=("computer",), apart=2.0, **more)  # fmt: skip
 
 
+RIBBON = "color camera's flat cable"  # not one of ours, but a loop goes round it
 LOOPS = {
     "neck servo to nod servo": Loose(
         (LEAN,), (LEANS,), "trunk", ("trunk", (6, -SIDE, 76.7), (0, -1, 0)), ("neck_lower", (6, -SIDE, 142.7), (0, 1, 0)), 92,
@@ -120,8 +121,8 @@ LOOPS = {
     "turn servo to tilt servo": Loose(  # through the channel under the front box of the turn and tilt link. Beside the box the bundle comes by on the left, and the head's floor when it tilts on the right
         (TILT,), (TILTS,), "neck_yaw", ("neck_yaw", (14.3, 5, 184.4 - OUT), (0, 0, -1)), ("head", (77 + OUT, 5, 207.1), (-1, 0, 0)), 108,
         (("neck_yaw", (), 0), ("head", (), 0.3), ("neck_yaw", ("neck_upper", "neck_lower"), 0.6)),
-        ((14.3, 5, 182.3), (14.3, 5, 180), (15.5, 3.8, 177), (19, 2, 175.2), (24, 0.5, 174.9), (30, 0, 175.6), (41, 0, 175.6), (50, 1, 176), (60, 3, 177), (72, 5, 178.5), (80, 4.5, 181), (84.5, 4, 188), (85.5, 4.5, 197), (83.5, 5, 205), (79.1, 5, 207.1)),  # and up behind the depth camera's USB plug
-        box=((-46, -48, 164), (96, 48, 222)), step=0.5, piece=2.0, room=((0, 1.7), (0.62, 1.7), (0.7, 2.0), (1, 2.0)), soft=6.2, count=100, flat=(0.12, 0.66, (0, 0, 1), 1.4)),
+        ((14.3, 5, 182.3), (14.3, 5, 180), (15.5, 3.8, 177), (19, 2, 175.2), (24, -0.5, 174.9), (30, -2.5, 175.6), (41, -4, 175.6), (50, -4, 176), (60, -4, 177), (72, -3.5, 178.5), (80, -2, 181), (84.5, 0.5, 188), (85.5, 3, 197), (83.5, 5, 205), (79.1, 5, 207.1)),  # and up behind the depth camera's USB plug, on the right of the color camera's flat cable
+        box=((-46, -48, 164), (96, 48, 222)), step=0.5, piece=2.0, room=((0, 1.7), (0.62, 1.7), (0.7, 2.0), (1, 2.0)), soft=6.2, count=100, flat=(0.12, 0.66, (0, 0, 1), 1.4), beside=(("tray to blank plug", 3.0), (RIBBON, 2.2))),
 }  # fmt: skip
 # The thin cables are tied to a pair of thick ones with thread every 2 cm, so that they roll along with it in the tray and
 # the order stays. Tie it loosely: on their side of the pair the way is 5 mm longer with the head turned to one side than
@@ -327,10 +328,23 @@ def way(wire: str) -> tuple | None:
     return None
 
 
+def ribbon() -> dict:
+    """The color camera's flat cable where a loop comes near it, as one line that goes to and fro across it."""
+    import head_cables
+
+    laid = head_cables.camera_ribbon()
+    far = np.r_[0, np.linalg.norm(np.diff(laid.points, axis=0), axis=1).cumsum()]
+    near = far < 75
+    across = np.cross(np.gradient(laid.points, axis=0), laid.thin)[near]
+    across *= np.where(far[near] < head_cables.WIDE, 8, 5.75)[:, None] / np.linalg.norm(across, axis=1)[:, None]
+    line = [point + side * out for n, (point, out) in enumerate(zip(laid.points[near], across)) for side in ((-1, 1) if n % 2 else (1, -1))]
+    return {RIBBON: {"on": "head", "points": [np.array(line).round(2).tolist()]}}
+
+
 def main():
     every = [*LOOPS, *RIDES, "bundle", *LEADS]
     for name in [name for name in every if name in sys.argv[1:]] or every:
-        known = read(FILE)
+        known = read(FILE) | ribbon()
         found = solve_bundle() if name == "bundle" else ride(name) if name in RIDES else solve(name, LOOPS[name], known) if name in LOOPS else solve_lead(name, LEADS[name], known)
         write(read(FILE) | {name: found}, FILE)  # read again: another one may have been found meanwhile
 

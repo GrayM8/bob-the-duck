@@ -6,7 +6,7 @@
 Before a part's turn, everything in its area with a lower `order` is gone, and so is what holds it.
 Shell parts come off the whole robot. For the parts inside, all shells are off and their area, such
 as a leg, lies on the bench by itself. A part may rub by as much as it does in its place, and after
-20 mm it is free: from there you can turn it. The hip swing servos don't come out in a straight line: they follow
+20 mm it is free: from there you can turn it, and a plug sooner. The hip swing servos don't come out in a straight line: they follow
 the tilted way that robot.py's building step describes.
 """
 
@@ -21,6 +21,7 @@ from core import Item, left_behind
 from robot import robot
 
 FAR = 20  # mm
+PLUGS = {"usb_camera": 13, "usb_antennas": 13, "usb_ears": 13, "usb_antennas_end": 7}  # mm: a plug is free once it is out of its socket. 12 mm of a USB-A plug are in there, and 6.7 of a USB-C one
 TURNED = {"nod_cheek": {"head_yaw": -100.0}}  # what only comes off with a joint turned: here the wire tray's opening has to face the right
 
 # The hip swing servo's way out of its bracket: mm forward, mm up, and degrees of tilt round the middle of its case, front edge last
@@ -45,7 +46,7 @@ def ways(item: Item) -> list[tuple[float, tuple[np.ndarray, np.ndarray]]]:
         return [(float(np.hypot(x, z)), tilted(x, z, tilt, side)) for x, z, tilt in spots]
     way = np.array(item.pull, float)
     way /= np.linalg.norm(way)
-    return [(far, (np.eye(3), way * far)) for far in range(1, FAR + 1)]
+    return [(far, (np.eye(3), way * far)) for far in range(1, PLUGS.get(item.id, FAR) + 1)]
 
 
 def gone_before(item: Item, items: list[Item]) -> set[str]:
@@ -86,24 +87,28 @@ def stopped_by(solid: check.Solid, others: list[check.Solid]) -> tuple[check.Sol
     return None
 
 
+def stuck(chosen=()) -> list[str]:
+    """What stops each of these parts, or of all, one line for each that doesn't come off freely."""
+    items = [item for item in robot().items if item.part.kind != "wire"]
+    solids, found = [check.Solid(item.id, shapes.build(item.part).bodies, item) for item in items], []
+    for solid in sorted((solid for solid in solids if not chosen or solid.id in chosen), key=lambda s: (s.item.area, s.item.order)):
+        gone = gone_before(solid.item, items)
+        if stop := stopped_by(solid, [other for other in solids if other.id not in gone]):
+            other, far, deep = stop
+            found.append(f"{solid.item.part.name} hits {other.item.part.name} after {far:g} mm, {deep:.1f} mm deep  [{solid.id}, {other.id}]")
+            print(found[-1], flush=True)
+    return found
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("parts", nargs="*", metavar="ITEM", help="ids in robot.py")
     args = parser.parse_args()
-    items = [item for item in robot().items if item.part.kind != "wire"]
-    if unknown := set(args.parts) - {item.id for item in items}:
+    known = {item.id for item in robot().items if item.part.kind != "wire"}
+    if unknown := set(args.parts) - known:
         parser.error(f"not in robot.py: {', '.join(unknown)}")
-    solids = [check.Solid(item.id, shapes.build(item.part).bodies, item) for item in items]
-    stuck = 0
-    chosen = [solid for solid in solids if not args.parts or solid.id in args.parts]
-    for solid in sorted(chosen, key=lambda s: (s.item.area, s.item.order)):
-        gone = gone_before(solid.item, items)
-        found = stopped_by(solid, [other for other in solids if other.id not in gone])
-        if found:
-            other, far, deep = found
-            stuck += 1
-            print(f"{solid.item.part.name} hits {other.item.part.name} after {far:g} mm, {deep:.1f} mm deep  [{solid.id}, {other.id}]", flush=True)
-    print(f"{len(chosen) - stuck} of {len(chosen)} come off freely.")
+    count = len(args.parts or known)
+    print(f"{count - len(stuck(args.parts))} of {count} come off freely.")
 
 
 if __name__ == "__main__":

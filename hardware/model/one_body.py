@@ -33,13 +33,13 @@ class Way:
 
 
 def strands(line, thin, half) -> list[np.ndarray]:
-    """A flat cable's middle and its outer wires."""
+    """A flat cable as lines side by side, at most 1 mm apart, so that nothing slips through between them. The first one is its middle."""
     line = np.array(line, float)
     if not half:
         return [line]
     across = np.cross(np.gradient(line, axis=0), np.array(thin))
     across *= half / np.linalg.norm(across, axis=1)[:, None]
-    return [line, line + across, line - across]
+    return [line, *(line + share * across for share in np.linspace(-1, 1, 2 * int(np.ceil(half)) + 1) if abs(share) > 0.01)]
 
 
 class Room:

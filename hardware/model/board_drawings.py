@@ -152,38 +152,33 @@ def draw_head_board() -> Drawing:
 
 def draw_pin_guard() -> Drawing:
     b = pin_guard.BOARD
-    d = Drawing(b, (16.8, 8.4), (-49, 116, -47.5, 35), big=1.8)
+    d = Drawing(b, (16.8, 8.4), (-49, 116, -47.5, 20), big=1.8)
     d.sheet(0, 1, "Front: the parts, and the wires from the neck")
-    for n in range(17, 35):  # the computer's pins under it
+    for n in range(17, 37):  # the computer's pins under it
         x, y = d.at(pin_guard.pin(n))
-        if pin_guard.pin(n) not in b.legs().values():
+        if pin_guard.pin(n) not in b.legs().values() and n not in pin_guard.WITHOUT_LEG:
             d.ax.add_patch(Circle((x, y), 0.62 * d.big, fc="#c3c8ce", ec=SOFT, lw=0.8, zorder=1.6))
             d.text(x, y, n, 7.5, ha="center", color=SOFT, zorder=1.7)
-    for name, words in (("R1", "470 ohm"), ("R2", "1 k")):
+    for name, words in (("R1", "470 ohm"), ("R2", "1 k"), ("R3", "100 ohm")):
         d.part(name, (0, 0, 6.3, 2.2), words)
-    d.part("R3", (0, 0, 2.2, 5.0), "100\nohm")
-    d.part("D1", (0, 0, 1.8, 4.2), ring=True)
-    x, y = d.at((6, 4))  # the standing one, seen from above
-    d.ax.plot([x, d.at((7, 4))[0]], [y, y], color=SOFT, lw=2.4, zorder=6.5)
-    d.text((x + d.at((7, 4))[0]) / 2, y + 4.9, "D2, ring up", 9.5, ha="center", weight="bold")
-    for name in ("D2", "J1"):
-        for leg, hole in next(p for p in b.pieces if p.name == name).legs.items():
-            x, y = d.at(hole)
-            d.ax.add_patch(Circle((x, y), 0.62 * d.big, fc=d.color[b.net(hole)], ec=INK, lw=0.8, zorder=7))
-            if name == "J1":
-                d.text(x, y, leg.removeprefix("pin "), 8.5, ha="center", color="white", weight="bold")
-    d.ax.add_patch(Circle(d.at((6, 4)), 0.95 * d.big, fc="none", ec=INK, lw=1.8, zorder=6.8))
+    for name in ("D1", "D2"):
+        d.part(name, (0, 0, 4.2, 1.8), ring=True)
+    for leg, hole in next(p for p in b.pieces if p.name == "J1").legs.items():
+        x, y = d.at(hole)
+        d.ax.add_patch(Circle((x, y), 0.62 * d.big, fc=d.color[b.net(hole)], ec=INK, lw=0.8, zorder=7))
+        d.text(x, y, leg.removeprefix("pin "), 8.5, ha="center", color="white", weight="bold")
     d.wire("RX from the neck", (-35, 7), "right")
     d.wire("ground from the neck", (-35, -1.2), "right", "ground")
     d.wire("TX from the neck", (-35, -8), "right")
     d.bare_wires(78, 1, "Front too, before the parts go on: bare wires")
     d.legend(47.5, -14.6, rows=2, step=24)
     d.what_goes_where(-47.5, -15.5)
-    d.text(47.5, -21.0, "It is a strip of the other half of the head board's hole board: 13 x 4 holes.\n"
+    d.text(47.5, -21.0, "It is a strip of the other half of the head board's hole board: 14 x 3 holes.\n"
            "The numbers in the circles are the computer's pins. The gray ones stay free.\n"
-           "1. Solder the bare wires onto the front.\n"
-           "2. Push the socket in from the back, solder its legs on the front and cut them to 1 mm.\n"
-           "3. Put on the resistors and diodes, 1.5 mm above the board, and solder them on the back.\n"
+           "1. Cut nine legs off the socket: 19, 21, 22, 23, 25, 28, 31, 35 and 36. Compare them with the picture first.\n"
+           "2. Solder the bare wires onto the front.\n"
+           "3. Push the socket in from the back, solder its legs on the front and cut them to 1 mm.\n"
+           "4. Put on the resistors and diodes, 1.5 mm above the board, and solder them on the back.\n"
            "The holes are metal inside, so front and back are joined. If yours aren't, solder both sides.\n"
            "The ring of both diodes must be on 3.3 V. Check it before the neck's wires go on:\n"
            "meter on diode mode, red tip in hole 32 of the socket, black tip in hole 17: 0.2 to 0.3 V.\n"

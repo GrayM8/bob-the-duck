@@ -123,8 +123,15 @@
       {
         "version": "v4.8",
         "date": "2026-12-30 12:51",
+        "state": "replaced",
+        "what": "With face v6.2.",
+        "commit": "1ab050b"
+      },
+      {
+        "version": "v4.9",
+        "date": "2026-12-30 13:18",
         "state": "in use",
-        "what": "With face v6.2."
+        "what": "Looks the same as v4.8. The computer's cooler was drawn turned round and covered the camera's socket; now it sits as in the maker's drawing, and the fan is right behind the hood's vent. The pin guard has three rows of holes instead of four, because the fan begins beside it."
       }
     ]
   },
@@ -201,7 +208,8 @@
         "version": "v6.2",
         "date": "2026-12-30 12:51",
         "state": "in use",
-        "what": "The two upper screws sit a little lower and further in, because the recess of each head left a wall of only 0.1 mm at the upper edge, too thin to print."
+        "what": "The two upper screws sit a little lower and further in, because the recess of each head left a wall of only 0.1 mm at the upper edge, too thin to print.",
+        "commit": "1ab050b"
       }
     ]
   },
@@ -441,7 +449,8 @@
         "version": "v3.8",
         "date": "2026-12-30 12:51",
         "state": "in use",
-        "what": "The three slots in the front belly rise by 45 degrees toward the inside. So they print without supports, and nobody sees in."
+        "what": "The three slots in the front belly rise by 45 degrees toward the inside. So they print without supports, and nobody sees in.",
+        "commit": "1ab050b"
       }
     ]
   },
@@ -1162,9 +1171,15 @@
       {
         "version": "v5.4",
         "date": "2026-12-30 11:30",
-        "state": "in use",
+        "state": "replaced",
         "what": "All three USB cables in the head and the microphones' flat cable have a real way, with their plugs. The color camera's flat cable is still open. The USB cables run behind the deck and along the left wall, where the neck's wire tray leaves room. Their plugs at the computer are bare ones, soldered on by hand. The tilt servo's loop is shorter and stays clear of the depth camera's plug.",
         "commit": "c4945c5"
+      },
+      {
+        "version": "v5.5",
+        "date": "2026-12-30 13:18",
+        "state": "in use",
+        "what": "The color camera's flat cable has a way that a real one can take: 300 mm long, folded once, its spare length in loops in front of the computer. The tilt servo's loop runs farther right to stay clear of it, and three thin wires in the head make room for it."
       }
     ]
   },

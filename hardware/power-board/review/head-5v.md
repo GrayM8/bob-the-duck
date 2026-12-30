@@ -106,7 +106,7 @@ The bare plugs are [Adafruit 1827](https://www.adafruit.com/product/1827). Solde
 
 ## The two flat cables
 
-- **Color camera:** Raspberry Pi's cable with 15 contacts at the camera and 22 at the computer, 200 mm. The one in the camera's box is 150 mm and doesn't reach. Look at the camera's socket before ordering: if it has 22 contacts, the cable needs 22 at both ends. Its way isn't settled: the first one we found, 171 mm long, runs through two of the neck's moving cables. Whatever way it gets, a fold is made once and then left alone.
+- **Color camera:** Raspberry Pi's cable with 15 contacts at the camera and 22 at the computer, 300 mm. The one in the camera's box is 150 mm, and 200 mm don't reach either: the shortest way that touches nothing is about 200 mm from socket to socket. The spare 80 mm lie in five loose layers in the free corner in front of the computer. Look at the camera's socket before ordering: if it has 22 contacts, the cable needs 22 at both ends. It's folded once, 64 mm from its wide end, and then left alone. It comes out the right way round: we followed the edge with contact 1 from the camera's socket to the computer's, by [Raspberry Pi's own description](https://www.raspberrypi.com/documentation/accessories/camera.html).
 - **Microphones:** 24 contacts, 0.5 mm apart, 50 mm long. The one in the box is 200 mm long, and there is no room to put the rest away. Buy the short one after a look at that one: the contacts have to be on the same sides.
 
 **To measure:** everything on, both antennas held still by hand, speaker loud. `vcgencmd get_throttled` must stay 0, and the 5 V at the Pi's pins above 4.8 V.
