@@ -93,7 +93,7 @@ In degrees, leaning back above 0, with the head turned as far as you like:
 - nod and tilt together at most 60, whichever way they go.
 - antennas at most 60 forward or back.
 
-In 8,000 random poses inside this rule nothing touched. `allowed()` in `design/check_new_head.py` is the same rule as code.
+In 8,000 random poses inside this rule nothing touched. `head_may()` in [`model/joints.py`](../model/joints.py) is the same rule as code, and `keep_head()` in `training/sim.py` keeps the simulated robot to it. The antennas have no software yet: set their limit in the servos themselves when they are first plugged in.
 
 ## Status
 

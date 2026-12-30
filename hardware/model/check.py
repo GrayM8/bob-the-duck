@@ -23,7 +23,7 @@ import numpy as np
 import joints
 import shapes
 from core import Item, Robot, Wire, turned
-from parts.head_shell import NOT_USED
+from parts.head_shell import FINE_IN, NOT_USED
 
 NEAR = 1.0  # mm: closer than this is reported
 TOUCH = 0.05  # overlapping by less than this is only touching
@@ -191,7 +191,13 @@ def chain(a: str, b: str) -> list[dict]:
 
 
 def poses(between_them: list[dict]) -> list[dict]:
-    """Joint angles to try: every 3 degrees for one joint, a grid for two, and a spread for more."""
+    """Joint angles to try, without those the robot's software keeps its head out of."""
+    straight = {joint["name"]: 0.0 for joint in between_them}
+    return [pose for pose in every_pose(between_them) if joints.may(straight | pose)]
+
+
+def every_pose(between_them: list[dict]) -> list[dict]:
+    """Every 3 degrees for one joint, a grid for two, and a spread for more."""
     names = [joint["name"] for joint in between_them]
     ends = [(joint["min"], joint["max"]) for joint in between_them]
     if len(names) == 1:
@@ -202,7 +208,7 @@ def poses(between_them: list[dict]) -> list[dict]:
         return [dict(zip(names, map(float, point))) for point in np.stack(grid, -1).reshape(-1, 2)]
     from scipy.stats import qmc
 
-    spread = qmc.scale(qmc.Sobol(len(names), scramble=False).random(256), *np.array(ends).T)
+    spread = qmc.scale(qmc.Sobol(len(names), scramble=False).random(512), *np.array(ends).T)
     alone = [{name: float(end)} for name, two in zip(names, ends) for end in two]
     return alone + [dict(zip(names, map(float, point))) for point in spread]
 
@@ -305,6 +311,7 @@ def rooms(solids: list[Solid]) -> list[Clash]:
             skip = gone(item, solids) if "screwdriver" in room.name or "levers" in room.name else set()  # needed only while it is open
             if room.name.startswith(("other half", "wires")):  # what belongs in there
                 skip |= set(item.may_touch)
+            skip |= set(FINE_IN.get((item.id, room.name), ()))
             for other, depth, where in in_the_way(space.whole, solids, {item.id} | skip):
                 found.append(Clash(item.id, other.id, -depth, tuple(where), f"In the room kept for: {room.name}."))
     return found

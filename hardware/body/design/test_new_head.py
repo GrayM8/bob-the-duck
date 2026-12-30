@@ -11,10 +11,13 @@ uv run test_new_head.py
 """
 
 import math
+from collections import Counter
+from types import SimpleNamespace
 
 import new_head  # first: it knows where hardware/model is
 import check_new_head as c
 import numpy as np
+from manifold3d import Manifold
 
 
 def test_corner_caps_are_flat_with_an_even_margin(solids):
@@ -36,6 +39,26 @@ def test_the_back_is_solid_behind_the_seam(solids):
     below = new_head.STEP + 0.8  # mm: in the middle of a wall that is still 1.6 thick
     spots = [np.array([x, y, new_head.roof(x) - below / math.cos(slope)]) for x in np.arange(-26, 4, 0.5) for y in np.arange(-60, 61, 1.0)]
     assert [p.round(1).tolist() for p in spots if c.off_surface(p, points, sides) < 0.75] == []
+
+
+OPENINGS = {
+    "head_hood": {"face": 4, "eye's USB socket": 2, "fan vent": 12, "microphone hole": 28, "screw": 10},
+    "head_cowl": {"antenna": 2, "speaker slot": 7, "screw": 8},
+    "head_tray": {"neck": 2, "air slot": 8, "screw": 4},
+}  # the face counts once for each flat face of the hood it goes through, and the neck once for the hood's floor and once for the back's
+
+
+def test_only_the_openings_we_drew_go_through_the_walls(solids):
+    found = c.openings(solids)
+    assert [hole for hole in found if hole[1] == "?"] == []
+    assert Counter(hole[:2] for hole in found) == {(name, what): n for name, whats in OPENINGS.items() for what, n in whats.items()}
+
+
+def test_a_thin_slit_is_found(solids):
+    """A room cut too deep from the inside once left a slit 0.4 mm wide in the roof, which only a picture showed."""
+    slit = Manifold.cube((0.3, 6, 60), True).translate((-12, -51, 225))
+    cut = SimpleNamespace(whole=solids["head_cowl"].whole - slit)
+    assert [hole[:2] for hole in c.openings({**solids, "head_cowl": cut}) if hole[1] == "?"] == [("head_cowl", "?")]
 
 
 def test_a_folded_cap_is_caught(solids):

@@ -16,7 +16,7 @@ whether anything on the face would touch the floor before the brow and the chin 
 
 import pickle
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import combinations, product
 
 import numpy as np
@@ -35,12 +35,6 @@ MINE = ("head", "left_antenna", "right_antenna")  # the bodies that new_head.py 
 FRAME = ("head_bearing", "head_servo_mount", "head_roll")  # except for these
 CLOSE = 1.0  # mm, between a bought part and anything it isn't fixed to
 POSES = dict(head_yaw=np.linspace(-108.9, 108.9, 9), head_pitch=np.linspace(-45, 45, 9), head_roll=np.linspace(-30, 30, 7))
-ANTENNA = -60, 60  # degrees an antenna may turn back and forward
-
-
-def allowed(neck, nod, tilt):
-    """The poses the software must stay in, in degrees; the head may turn as far as it likes. Leaning back is above 0."""
-    return -(55 - 2 * abs(tilt)) <= neck + nod <= 30 - abs(tilt) / 2 and abs(nod) + abs(tilt) <= 60
 
 
 # Parts that are meant to touch: screwed, pressed or lying on each other.
@@ -173,9 +167,9 @@ def moving(new, rest, count=8000):
         pose = {name: random.uniform(*limits[name]) for name in ("neck_pitch", "head_pitch", "head_yaw", "head_roll")}
         if random.random() < 0.5:  # half of them right at the edge of what is allowed
             pose["head_pitch"] = random.choice([-(54.9 - 2 * abs(pose["head_roll"])), 29.9 - abs(pose["head_roll"]) / 2]) - pose["neck_pitch"]
-        if not allowed(pose["neck_pitch"], pose["head_pitch"], pose["head_roll"]) or not limits["head_pitch"][0] <= pose["head_pitch"] <= limits["head_pitch"][1]:
+        if not joints.head_may(pose["neck_pitch"], pose["head_pitch"], pose["head_roll"]) or not limits["head_pitch"][0] <= pose["head_pitch"] <= limits["head_pitch"][1]:
             continue
-        pose |= {f"{side}_antenna": forward(side, random.uniform(*ANTENNA)) for side in ("left", "right")}
+        pose |= {f"{side}_antenna": forward(side, random.uniform(-joints.ANTENNA_TURN, joints.ANTENNA_TURN)) for side in ("left", "right")}
         done += 1
         moved, touch = joints.pose(pose, (*around, *mine)), False
         for (a, one), (b, two) in product(mine.items(), around.items()):
@@ -205,7 +199,7 @@ def near_neck(new, rest):
     for id in ("computer", "ears_board", "head_deck"):
         tree, least = lump([new[id]]), (np.inf, None)
         for yaw, nod, tilt in product(*POSES.values()):
-            if not any(allowed(neck, nod, tilt) for neck in (-20, 0, 33.2)):
+            if not joints.may(dict(head_pitch=nod, head_roll=tilt)):
                 continue
             moved = joints.pose(dict(head_yaw=yaw, head_pitch=nod, head_roll=tilt), ("head", *necks))
             for body, neck in necks.items():
@@ -269,7 +263,7 @@ LOOKS = ("sees", "light", "clear in front", "ribbon", "plug", "wires", "card")
 
 
 def views(new):
-    """What stands in the way of lenses, eyes, lamp, plugs, ribbons and the memory card. The corner caps are off when an eye is plugged in."""
+    """What stands in the way of lenses, eyes, lamp, plugs, ribbons and the memory card."""
     lines = []
     tilt = next(item for item in robot().items if item.id == "head_roll_servo")
     for item in [*design.layout(), tilt]:
@@ -277,16 +271,16 @@ def views(new):
         for room in shapes.build(item.part).rooms if id != "heat_plate" else []:
             if not any(word in room.name for word in LOOKS) or id == "speaker" or (id, room.name) in head_shell.NOT_USED:
                 continue
-            space = check.Solid(id, [room], item)
+            space, fine = check.Solid(id, [room], item), (id, *head_shell.FINE_IN.get((id, room.name), ()))
             blocked = []
             for name, other in new.items():
-                if name == id or name.startswith("head_pad") and "USB-C" in room.name or not check.close(space, other.low, other.high, 0):
+                if name in fine or not check.close(space, other.low, other.high, 0):
                     continue
                 inside = space.whole ^ other.whole
                 if inside.volume() > 0.05:
                     low, high = np.array(inside.bounding_box()).reshape(2, 3)
                     blocked.append(f"{name} ({inside.volume():.1f} mm3 at {np.round((low + high) / 2).astype(int).tolist()})")
-            near = min((check.gap(space, other)[0], name) for name, other in new.items() if name != id and other.item.on == "head" and not (name.startswith("head_pad") and "USB-C" in room.name) and check.close(space, other.low, other.high, 15)) if not blocked else None
+            near = min((check.gap(space, other)[0], name) for name, other in new.items() if name not in fine and other.item.on == "head" and check.close(space, other.low, other.high, 15)) if not blocked else None
             lines.append(f"{id}, {room.name}: " + (", ".join(blocked) or f"clear, {near[0]:.1f} mm to {near[1]}"))
     return lines
 
@@ -424,6 +418,85 @@ def head_faces():
     }
 
 
+DEEP = 4.5  # mm: what stands closer than this behind an opening closes it
+
+
+def openings(solids):
+    """Every way through the walls of the hood, the back and the floor. It looks at each flat face of the head, straight on and
+    along the robot's axes, because rooms are cut along those, and lists what the part leaves uncovered there: its name, or "?"
+    if nobody asked for it, its size in mm2 and its middle."""
+    import manifold3d
+
+    screws = [np.vstack([p for p, _ in solid.pieces]) for id, solid in solids.items() if id.startswith("screw")]
+    found = []
+    for name, hull, grown, ends in walls():
+        planes = [(n, k + grown) for n, k in hull.pl]
+        body = manifold3d.Manifold.hull_points(hull.verts(planes))
+        for way, far in ends:
+            body = body.trim_by_plane(way, far)
+        for n, k in planes:
+            side = np.cross(n, (0, 1, 0) if abs(n[1]) < 0.9 else (1, 0, 0))
+            side /= np.linalg.norm(side)
+            across, known = np.array([side, np.cross(n, side)]), []  # two directions in this face, and the holes seen in it so far
+            for look in (n, *(axis for axis in np.eye(3) if 0.5 < abs(n @ axis) < 0.999)):
+                lean = across @ look / (n @ look)  # moves everything along the line of sight onto the face
+                turn = np.c_[np.vstack([across - np.outer(lean, n), n]), np.r_[lean * k, 0]]
+
+                def seen(shape, low, high):
+                    return shape.transform(turn).trim_by_plane((0, 0, 1), low).trim_by_plane((0, 0, -1), -high).project()
+
+                face = seen(body, k - 0.05, k + 0.05).offset(-0.3, manifold3d.JoinType.Miter)
+                for hole in (face - seen(solids[name].whole, k - DEEP, k + 5)).decompose():
+                    x0, y0, x1, y1 = hole.bounds()
+                    x, y = (x0 + x1) / 2, (y0 + y1) / 2
+                    if hole.area() < 0.05 or any(a0 - 1 < x < a1 + 1 and b0 - 1 < y < b1 + 1 for a0, b0, a1, b1 in known):
+                        continue
+                    known.append((x0, y0, x1, y1))
+                    middle = np.array([x, y]) @ across + n * k
+                    what = wanted(name, middle, n)
+                    if what == "?" and any(np.linalg.norm((p - middle) @ across.T, axis=1).min() < 1.2 for p in screws):
+                        what = "screw"
+                    found.append((name, what, round(hole.area(), 2), middle.round(1).tolist()))
+    return found
+
+
+def walls():
+    """The parts whose walls openings() looks at: name, hull, how far the part is outside it, and where the part ends."""
+    back, front, up, down = (-1, 0, 0), (1, 0, 0), (0, 0, 1), (0, 0, -1)
+    roof, split, step = design.ROOF, design.SPLIT, design.STEP
+    return (
+        ("head_hood", design.HELM, 0, ((front, roof + 1), (up, split + 1.5))),
+        ("head_cowl", design.HELM, -step, ((back, 1 - roof), (up, split + 1))),
+        ("head_tray", design.HELM, 0, ((front, roof + 4), (down, 2 - split))),
+        ("head_tray", design.FLAT, -step, ((back, 1 - roof), (down, 2 - split))),
+    )
+
+
+def wanted(name, at, out):
+    """Which of the openings we drew this is, or "?"."""
+    x, y, z = at
+    if name == "head_hood":
+        if out[0] > 0.5:
+            return "face"
+        if abs(y) > 80 and 38 < x < 80 and 193 < z < 213:
+            return "fan vent"
+        if abs(out[1]) > 0.5 and out[2] > 0.5 and abs(x - design.EYE[0] + 8.1) < 5:
+            return "eye's USB socket"
+        if any(np.hypot(x - a, y - b) < 4 for a, b in design.MIC_SPOTS):
+            return "microphone hole"
+    if name == "head_cowl":
+        if out[2] > 0.5 and abs(y) < 27 and -89 < x < -57:
+            return "speaker slot"
+        if np.hypot(x - design.ANTENNA[0], z - design.ANTENNA[1]) < 3 and abs(y) > 60:
+            return "antenna"
+    if name == "head_tray":
+        if out[0] > 0.5 and abs(y) < 27:
+            return "air slot"
+        if out[2] < -0.5 and abs(x) < 35 and abs(y) < 1:
+            return "neck"  # in two halves: hood and back each have their part of the floor
+    return "?"
+
+
 def off_surface(p, points, sides):
     """Distance from a point to the nearest triangle."""
     import fcl
@@ -453,6 +526,9 @@ def main():
         found = cap(new, side)
         lines.append(f"{side} corner cap: front flat within {found['front']:.3f} mm, back within {found['back']:.3f}, chamfer {found['short']:.1f}, margins to the face's edges {found['margins']} mm")
     lines += folded(new) or ["no groove, vent or panel runs over an edge"]
+    holes = openings(new)
+    lines += ["ways through the walls: " + ", ".join(f"{count} x {what} in {name}" for (name, what), count in sorted(Counter(hole[:2] for hole in holes).items()))]
+    lines += [f"NOBODY ASKED FOR THIS HOLE in {name}: {size} mm2 at {at}" for name, what, size, at in holes if what == "?"]
     lines += ["", "THE NECK AND THE BODY", *antennas(new), *moving(new, rest), *near_neck(new, rest)]
     lines += ["", "TAKING IT APART", *take_off(new, rest), "", "PRINTING", *printing(new, printed)]
     lines += ["", "VIEWS, LIGHT, PLUGS AND RIBBONS", *views(new), f"lamp straight into the camera: {lamp_to_camera(new):.1f}% of the lines"]

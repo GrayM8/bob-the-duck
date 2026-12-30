@@ -185,7 +185,7 @@ def head_screws(items: dict[str, Item]) -> list[Item]:
         found.append(replace(bolt, on=one["on"]))
         if insert:
             x, y, _ = one["at"]
-            found.append(Item(insert[0], hardware.insert("M3"), "head", "head", (x, y, head_shell.BEARING_TOP), (0, 0, 0), (0, 0, 1), 29, ("head_bearing_mount",), ("head_bearing_mount", bolt.id)))
+            found.append(Item(insert[0], hardware.insert("M3"), "head", "head", (x, y, head_shell.BEARING_TOP), (0, 0, 0), (0, 0, 1), 29, ("head_bearing_mount",), ("head_bearing_mount", bolt.id, "head_cowl")))
     return found
 
 

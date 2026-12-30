@@ -31,6 +31,13 @@ ANTENNA = (-74.5, 194.6)  # the axis the antennas turn about: x, z
 SERVO_FACE = 62.5  # the antenna servo's front, from the middle
 BEARING_TOP = 214.6  # top of the bearing holder, where the back of the head rests on it
 NOT_USED = {("left_antenna_servo", "plug a"), ("right_antenna_servo", "plug b")}  # the upper plug of each: the speaker is in its way, and the lower one is the same
+# What may stand in the room a part needs.
+FINE_IN = {
+    ("left_eye", "USB-C plug"): ("head_pad_left",),  # the corner cap is off when an eye gets new software
+    ("right_eye", "USB-C plug"): ("head_pad_right",),
+    ("speaker", "sound goes out"): ("head_cowl",),  # through the slots over its cone
+    ("microphone_ring", "sound comes in"): ("head_hood",),  # through seven small holes over each microphone
+}
 
 
 # ---------------------------------------------------------------- what is drawn around them

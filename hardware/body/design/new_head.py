@@ -47,8 +47,6 @@ D = _design()  # design.py's own functions, without its robot
 Hull, Region, T15 = D["Hull"], D["Region"], D["T15"]
 box, prism, disc, ring, slab, fuse, cut45, slots, loop, rod, mirror_y = (D[n] for n in "box prism disc ring slab fuse cut45 slots loop rod mirror_y".split())
 WHITE, BLACK, STEEL, FOAM = D["WHITE"], D["BLACK"], "#8e9195", "#101113"
-BLACK_STEEL = "#2f3033"  # screws are steel on white parts and black on black ones
-ON_BLACK = ("cap_", "foot_", "low_", "horn_", "speaker_", "deck_", "eye_", "camera_")  # the screws whose heads sit on a black part
 X, Y, Z = np.eye(3)
 SIDES = (("left", 1), ("right", -1))
 
@@ -262,7 +260,7 @@ class Parts(dict):
         else:
             top = Cone(table.d / 2, table.d / 2 * 0.62, table.h) if head == "button" else Cylinder(table.d / 2, table.h)
             shape = fuse(Pos(0, 0, table.h / 2) * top, Pos(0, 0, -long / 2) * Cylinder(d / 2, long)) - Pos(0, 0, table.h * 0.4) * key
-        self.put(f"screw_{name}", at(np.array(place) - out * sunk, out) * shape, BLACK_STEEL if name.startswith(ON_BLACK) else STEEL, "metal", body)
+        self.put(f"screw_{name}", at(np.array(place) - out * sunk, out) * shape, STEEL, "metal", body)
 
 
 # ---------------------------------------------------------------- hood, back and floor
@@ -442,7 +440,7 @@ def antenna(parts, shape, side, s, inner):
     for k, turn in enumerate((0, 180, 270)):  # the horn's own holes; the fourth is under the rod
         a = math.radians(turn)
         spot = (x + HORN_HOLES * math.cos(a), s * (y + 9.5), z + HORN_HOLES * math.sin(a))
-        deep = y + 9.5 - HORN_FACE - 3  # down to 3 mm above the horn
+        deep = y + 9.5 - HORN_FACE - 3.2  # down to 3.2 mm above the horn, so the tip of the screw stays off the servo
         hub = hub - at(spot, out) * Pos(0, 0, -20) * Cylinder(rules.CLEARANCE["M2"] / 2, 60) - at(spot, out) * Pos(0, 0, 10 - deep / 2) * Cylinder(2.05, deep + 20)
         parts.screw(f"horn_{side}_{k}", spot, out, 6, deep, "M2", "socket", f"{side}_antenna")
     parts.put(f"antenna_{side}_base", hub, BLACK, body=f"{side}_antenna")
@@ -485,7 +483,7 @@ def tray(parts):
     # two air slots in the chin, for the depth camera's heat plate behind it
     ribs = [box(90, 130, y - 1, y + 1, 170, 183) & HELM(-1.2) for y in (-14, 0, 14)]  # behind them, so the printer never has to bridge far
     floor = floor - [box(90, 130, -w, w, z, z + 1.8) - ribs for w, z in ((26, 177.2), (22, 173.6))]
-    # an oval hole with a flared edge: the neck stays clear in all poses that allowed() in check_new_head.py lets through
+    # an oval hole with a flared edge: the neck stays clear in all poses that head_may() in hardware/model/joints.py allows
     a, b = NECK_OPENING
     turns = np.linspace(0, 2 * math.pi, 64, endpoint=False)
     hole = [prism("top", [((a + g) * math.cos(t), (b + g) * math.sin(t)) for t in turns], z0, z1) for g, z0, z1 in ((0, 150, 178), (0.9, 150, 171.8), (1.8, 150, 171.2), (2.7, 150, 170.6), (3.6, 150, 170.05))]

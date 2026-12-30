@@ -99,7 +99,7 @@ def _build_base():
             bob.tick()
             if i % 2 and i > (80 if shove else start): walking.append(bob.data.qpos[bob.qpos].copy())
     home = sim.HOME_POSE.copy(); poses = walking[::20]
-    for pitch, look, yaw, roll in ((.5, 0, 0, 0), (-.25, 0, 0, 0), (0, .5, 0, 0), (0, -.5, 0, 0), (0, 0, 1, 0), (0, 0, -1, 0), (0, 0, 0, .35), (0, 0, 0, -.35), (.4, -.4, .8, 0), (.4, -.4, -.8, 0), (.2, .15, .5, .25), (.2, .15, -.5, -.25)):   # how far the head may move: allowed() in check_new_head.py
+    for pitch, look, yaw, roll in ((.5, 0, 0, 0), (-.25, 0, 0, 0), (0, .5, 0, 0), (0, -.5, 0, 0), (0, 0, 1, 0), (0, 0, -1, 0), (0, 0, 0, .35), (0, 0, 0, -.35), (.4, -.4, .8, 0), (.4, -.4, -.8, 0), (.2, .15, .5, .25), (.2, .15, -.5, -.25)):   # how far the head may move: head_may() in ../../model/joints.py
         q = home.copy(); q[5:9] = np.clip([pitch, look, yaw, roll], limits[5:9, 0], limits[5:9, 1]); poses.append(q)
     look = home.copy(); look[5:9] = [.15, -.22, .45, .22]
     boxes = {p["name"]: (p["on"].replace("body", "trunk"), p["size"], p["at"]) for p in sim.our_robot()["part"] if "wiring" not in p["name"]}

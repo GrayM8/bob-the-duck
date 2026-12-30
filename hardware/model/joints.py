@@ -15,6 +15,7 @@ SAVED = Path(__file__).parent / "_out" / "joints.json"
 
 # Our antenna hubs turn straight about y. The published robot's antenna joints are tilted.
 ANTENNA = {"left_antenna": ((-74.5, 76, 194.6), (0, -1, 0)), "right_antenna": ((-74.5, -76, 194.6), (0, 1, 0))}
+ANTENNA_TURN = 60  # degrees forward and back. The rods would reach the side of the head at 66 forward: set this limit in the servos too
 
 
 def _measure() -> list[dict]:
@@ -41,6 +42,8 @@ def _measure() -> list[dict]:
         if joint.name in ANTENNA:
             at, axis = ANTENNA[joint.name]
         low, high = np.degrees(sim.LIMITS.get(joint.name, joint.range))
+        if joint.name in ANTENNA:
+            low, high = -ANTENNA_TURN, ANTENNA_TURN
         bodies.append(
             {
                 "id": body,
@@ -76,6 +79,20 @@ def bodies() -> list[dict]:
     SAVED.parent.mkdir(exist_ok=True)
     SAVED.write_text(json.dumps({"mark": mark, "bodies": ordered}))
     return ordered
+
+
+def head_may(neck, nod, tilt) -> bool:
+    """The poses the robot's software keeps its head in, in degrees; it may turn as far as it likes. Leaning back is above 0.
+    The same rule as keep_head() in training/sim.py, explained in hardware/body/README.md."""
+    return -(55 - 2 * abs(tilt)) <= neck + nod <= 30 - abs(tilt) / 2 and abs(nod) + abs(tilt) <= 60
+
+
+def may(angles: dict[str, float]) -> bool:
+    """Whether the software lets the head into this pose. If it doesn't say how far the neck leans or the head nods,
+    it only has to be possible with some angle."""
+    ends = {body["joint"]["name"]: (body["joint"]["min"], body["joint"]["max"]) for body in bodies() if body["joint"]}
+    necks, nods = ([angles[name]] if name in angles else np.linspace(*ends[name], 12) for name in ("neck_pitch", "head_pitch"))
+    return any(head_may(neck, nod, angles.get("head_roll", 0)) for neck in necks for nod in nods)
 
 
 def spin(axis, degrees: float) -> np.ndarray:

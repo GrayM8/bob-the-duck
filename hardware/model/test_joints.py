@@ -37,6 +37,20 @@ def test_joints_move_as_in_the_simulator():
         assert ours[body][1] == pytest.approx(bent[body][1] - turn @ rest[body][1], abs=0.05), body
 
 
+def test_the_head_keeps_to_the_same_rule_as_in_the_simulator():
+    sys.path += [str(joints.TRAINING), str(joints.DESIGN)]
+    import sim
+
+    ends = {body["joint"]["name"]: (body["joint"]["min"], body["joint"]["max"]) for body in joints.bodies() if body["joint"]}
+    low, high = np.array([ends[name] for name in ("neck_pitch", "head_pitch", "head_roll")]).T
+    tried = np.random.default_rng(0).uniform(low, high, (2000, 3))
+    kept = [bool(abs(np.degrees(sim.keep_head(*np.radians(angles))) - angles[1]) < 1e-6) for angles in tried]
+    assert 0.2 < np.mean(kept) < 0.9
+    assert kept == [bool(joints.head_may(*angles)) for angles in tried]
+    assert joints.may({"head_pitch": 45, "head_roll": 10}) and not joints.may({"head_pitch": 45, "head_roll": 20})
+    assert all(ends[name] == (-60, 60) for name in joints.ANTENNA)
+
+
 def test_only_works_out_what_is_asked():
     angles = {"left_knee": 40.0, "left_hip_yaw": 10.0}
     some, everything = joints.pose(angles, ("left_shin",)), joints.pose(angles)
