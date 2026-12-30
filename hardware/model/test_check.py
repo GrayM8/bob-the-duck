@@ -182,3 +182,13 @@ def test_plugs_swing_with_their_servo():
     (clash,) = look(servo, wide)
     assert (clash.a, clash.b) == ("servo", "shin") and "plug a" in clash.note
     assert clash.gap < -1 and abs(clash.pose["right_knee"]) > 5
+
+
+def test_the_legs_are_only_tried_where_the_software_lets_them():
+    """By rein_in() in training/sim.py: knee and ankle together, and how far a foot turns when the leg leans or swings."""
+    from sim import KNEE_AND_ANKLE
+
+    bent = [pose["left_knee"] + pose["left_ankle"] for pose in check.poses(check.chain("left_thigh", "left_foot"))]
+    assert max(bent) == pytest.approx(KNEE_AND_ANKLE, abs=0.05)  # it does go to the very end
+    turned = [pose for pose in check.poses(check.chain("trunk", "right_bracket")) if pose["right_hip_roll"] > 20]
+    assert max(pose["right_hip_yaw"] for pose in turned) < 5

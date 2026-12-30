@@ -10,7 +10,7 @@ takes the knee's whole twist, so it is the strong one. FRAME.md says what both h
 import sys
 from pathlib import Path
 
-from build123d import Axis, Cylinder, ExportDXF, Pos, Rot, Unit, export_step
+from build123d import Axis, Box, Cylinder, ExportDXF, Pos, Rot, Unit, export_step
 
 HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "design"), str(HERE.parents[1] / "model")]
@@ -92,6 +92,8 @@ def outer(for_printing=False):
     if for_printing:  # a skin of one layer closes each horn hole, so the seat over it needs no support. A screw breaks it
         for u, w in HORN:
             shape += rod(u, w, 5, SUNK - SKIN, SUNK)
+    for u, w, long, turn in ((-21.7, -12.8, 9, 0), (-16.95, -18.55, 14, -45), (-16.4, -6.5, 14, 45)):  # bevels where it passes the thigh cover's edge
+        shape -= Pos(u, OUT_THICK, w) * Rot(0, turn, 0) * Rot(0, 0, 45) * Box(1.7, 1.7, long)
     shape -= rod(0, 0, 8.2, -1, OUT_THICK + 1)  # the end of the servo's rear shaft and its screw
     for u, w in GUARD:
         shape -= rod(u, w, rules.PILOT_TAPPING["M2"], OUT_THICK - 5, OUT_THICK + 1)

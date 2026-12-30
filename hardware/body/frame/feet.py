@@ -276,7 +276,7 @@ def shin_guard():
     shape -= block(X - 7.7, X + 7.7, 100, GUARD_IN + 0.8, -200, -126)  # the wires come up from the cap here
     for u, w in legs.GUARD:
         shape -= across(u, legs.KNEE[1] + w, rules.CLEARANCE["M2"], 100, 130) + across(u, legs.KNEE[1] + w, 4.6, face + 2.3, 130)
-    shape -= Pos(X, 0, legs.KNEE[1]) * plate(GUARD_TOP, 100, 140) + across(0, Z, 38.4, 60, 140)
+    shape -= Pos(X, 0, legs.KNEE[1]) * plate(GUARD_TOP, 100, 140) + across(0, Z, 2 * CAP + 2.4, 60, 140)  # 1.2 mm round the ankle cap
     return shape
 
 

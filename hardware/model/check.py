@@ -191,9 +191,9 @@ def chain(a: str, b: str) -> list[dict]:
 
 
 def poses(between_them: list[dict]) -> list[dict]:
-    """Joint angles to try, without those the robot's software keeps its head out of."""
+    """Joint angles to try, without those the robot's software keeps its head out of, and with the legs held where it holds them."""
     straight = {joint["name"]: 0.0 for joint in between_them}
-    return [pose for pose in every_pose(between_them) if joints.may(straight | pose)]
+    return [joints.reined_in(pose) for pose in every_pose(between_them) if joints.may(straight | pose)]
 
 
 def every_pose(between_them: list[dict]) -> list[dict]:
@@ -217,6 +217,9 @@ def told(pose: dict) -> str:
     return ", ".join(f"{name.replace('_', ' ')} {angle:.0f}°" for name, angle in pose.items())
 
 
+LOWER = ("_thigh", "_shin", "_foot")  # the parts of a leg that can reach the other one
+
+
 def moving(solids: list[Solid]) -> list[Clash]:
     """Parts on different bodies, over the whole range of the joints between them."""
     on: dict[str, list[Solid]] = {}
@@ -224,6 +227,8 @@ def moving(solids: list[Solid]) -> list[Clash]:
         on.setdefault(solid.item.on, []).append(solid)
     found = []
     for one, two in combinations(on, 2):
+        if one.endswith(LOWER) and two.endswith(LOWER) and one.split("_")[0] != two.split("_")[0]:
+            continue  # nothing stops him from crossing his legs, whatever their shape. feet_apart.py checks real walking
         joined = chain(one, two)
         lows, highs = (np.array([getattr(a, end) for a in on[one]]) for end in ("low", "high"))
         corners = np.array([b.corners for b in on[two]])

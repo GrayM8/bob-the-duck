@@ -95,6 +95,16 @@ def may(angles: dict[str, float]) -> bool:
     return any(head_may(neck, nod, angles.get("head_roll", 0)) for neck in necks for nod in nods)
 
 
+def reined_in(angles: dict[str, float]) -> dict[str, float]:
+    """The nearest pose the software lets the legs into, by its own rules: rein_in() in training/sim.py. Joints that
+    aren't named count as straight, and stay unnamed."""
+    sys.path.append(str(TRAINING))
+    import sim
+
+    held = np.degrees(sim.rein_in(np.radians([angles.get(name, 0.0) for name in sim.JOINTS])))
+    return angles | {name: round(float(angle), 2) for name, angle in zip(sim.JOINTS, held) if name in angles}
+
+
 def spin(axis, degrees: float) -> np.ndarray:
     """The 3x3 matrix that turns by an angle about an axis."""
     x, y, z = np.array(axis, float) / np.linalg.norm(axis)
