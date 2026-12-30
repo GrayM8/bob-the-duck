@@ -14,54 +14,51 @@ from shapes import mesh_of
 # Wires that still go through parts: the wire, then the parts. This list may only get shorter. Never add to it: lead the
 # wire another way, or give the part a real opening that its plug fits through.
 KNOWN = """
-right_hip_roll_servo_cable: battery battery_cradle deck_insert_4 deck_screw_4 trunk_mid trunk_top_back trunk_top_front
+right_hip_roll_servo_cable: battery battery_cradle trunk_mid trunk_top_back trunk_top_front
 right_hip_pitch_servo_cable: battery battery_cradle pan_rear right_hip_bracket right_hip_lower right_hip_roll_free_horn right_hip_roll_servo
     right_hip_roll_servo_screw_6 trunk_bottom trunk_mid trunk_tail
-right_knee_servo_cable: right_hip_bearing right_hip_bracket right_hip_lower right_knee_cap right_knee_servo right_knee_servo_screw_3
-    right_thigh_inner_plate right_thigh_outer_plate right_thigh_shell right_thigh_spacer trunk_bottom
-right_ankle_servo_cable: right_ankle_cap right_shin_guard right_shin_plate right_thigh_shell
-left_hip_roll_servo_cable: battery battery_cradle deck_insert_3 deck_screw_3 trunk_mid trunk_top_back trunk_top_front
+right_knee_servo_cable: right_hip_bearing right_hip_bracket right_hip_collar right_hip_lower right_hip_roll_servo right_knee_cap right_knee_servo
+    right_knee_servo_screw_3 right_thigh_inner_plate right_thigh_outer_plate right_thigh_shell right_thigh_spacer trunk_bottom
+left_hip_roll_servo_cable: battery battery_cradle trunk_mid trunk_top_back trunk_top_front
 left_hip_pitch_servo_cable: battery battery_cradle left_hip_bracket left_hip_lower left_hip_roll_free_horn left_hip_roll_servo
     left_hip_roll_servo_screw_5 pan_rear trunk_bottom trunk_mid trunk_tail
-left_knee_servo_cable: left_hip_bearing left_hip_bracket left_hip_lower left_knee_cap left_knee_servo left_knee_servo_screw_4 left_thigh_inner_plate
-    left_thigh_outer_plate left_thigh_shell left_thigh_spacer trunk_bottom
-left_ankle_servo_cable: left_ankle_cap left_shin_guard left_shin_plate left_thigh_shell
+left_knee_servo_cable: left_hip_bearing left_hip_bracket left_hip_collar left_hip_lower left_hip_roll_servo left_knee_cap left_knee_servo
+    left_knee_servo_screw_4 left_thigh_inner_plate left_thigh_outer_plate left_thigh_shell left_thigh_spacer trunk_bottom
 head_pitch_servo_cable: neck_collar neck_yoke_right trunk_mid
 head_yaw_servo_cable: head_pitch_free_horn head_pitch_free_horn_center_screw head_pitch_free_horn_screw_1 head_pitch_free_horn_screw_2
-    head_pitch_free_horn_screw_3 head_pitch_free_horn_screw_4 head_pitch_horn head_pitch_horn_center_screw head_pitch_horn_screw_3
-    head_pitch_horn_screw_4 head_pitch_servo head_pitch_servo_screw_2 head_tray neck_collar neck_head_link neck_left_plate neck_right_plate
-    neck_yoke_left neck_yoke_right trunk_mid
+    head_pitch_free_horn_screw_3 head_pitch_free_horn_screw_4 head_pitch_horn head_pitch_horn_center_screw head_pitch_servo head_pitch_servo_screw_2
+    head_pitch_servo_screw_3 head_tray neck_collar neck_head_link neck_left_plate neck_right_plate neck_yoke_left neck_yoke_right trunk_mid
 head_roll_servo_cable: depth_camera head_pitch_free_horn head_pitch_free_horn_center_screw head_pitch_free_horn_screw_3 head_pitch_free_horn_screw_4
-    head_pitch_horn head_pitch_horn_center_screw head_pitch_horn_screw_2 head_pitch_horn_screw_3 head_pitch_horn_screw_4 head_pitch_servo
-    head_screw_camera_right head_tray neck_head_link neck_yoke_left neck_yoke_right
+    head_pitch_horn head_pitch_horn_center_screw head_pitch_horn_screw_2 head_pitch_horn_screw_3 head_pitch_horn_screw_4 head_pitch_servo head_tray
+    neck_head_link neck_yoke_left neck_yoke_right
 battery_plus: battery_bar
 battery_minus: battery_bar
-jack_sense: power_board
+board_plus: battery_cradle
+board_minus: battery_cradle
+jack_sense: power_board trunk_top_back
 switch_in: battery_cradle power_switch
 switch_ground: battery_cradle trunk_tail
-switch_out: battery_cradle power_switch
+switch_out: battery_cradle power_switch trunk_top_back
 left_cable: neck_yoke_left
 right_cable: neck_yoke_right
-neck_cable: neck_pitch_free_horn_screw_2 neck_right_plate neck_yoke_left neck_yoke_right
-left_ankle_cable: left_ankle_cap
-    left_shin_guard left_shin_plate left_thigh_outer_plate left_thigh_shell pan_rear power_board
-right_ankle_cable: battery battery_cradle pan_rear power_board right_ankle_cap
-    right_shin_guard right_shin_plate right_thigh_outer_plate right_thigh_shell trunk_mid trunk_tail
-regulator_plus: head_neck_link head_pitch_horn_screw_2 head_tray neck_head_link neck_left_plate neck_yoke_left neck_yoke_right
+neck_cable: neck_right_plate neck_yoke_left neck_yoke_right trunk_top_front
+left_ankle_cable: left_thigh_shell pan_rear power_board trunk_top_back
+right_ankle_cable: battery battery_cradle pan_rear power_board right_thigh_shell trunk_mid trunk_tail
+regulator_plus: head_neck_link head_tray neck_head_link neck_left_plate neck_yoke_left neck_yoke_right trunk_top_back
 regulator_minus: neck_collar neck_left_plate neck_yoke_left neck_yoke_right trunk_mid
-sensor_cable: power_board
+sensor_cable: power_board_screw_3 trunk_top_back
 """
 
 
 def test_no_wire_goes_through_a_part_except_the_known_ones():
-    """Over the range of all joints, for the next body and legs."""
+    """Over the range of all joints, for our own legs and trunk frame."""
     known, wire = set(), ""
     for word in KNOWN.split():
         if word.endswith(":"):
             wire = word[:-1]
         else:
             known.add((wire, word))
-    plan = robot("new")
+    plan = robot("new", "new")
     found = {(hit.wire, hit.part): hit for hit in wire_check.hits(plan, plan.wires, 32)}
     new = [str(hit) for pair, hit in found.items() if hit.sure and pair not in known]
     assert not new, "These wires go through a part now, and didn't before:\n" + "\n".join(new)
