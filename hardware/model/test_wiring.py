@@ -65,6 +65,17 @@ def test_only_the_boards_own_wires_come_before_the_fuse():
     assert WIRES["board_plus"].end == "power_board.battery plus"
 
 
+def test_no_socket_with_12_volts_is_left_open():
+    """An antenna's plug fits them all. The legs' last servos are too far away for its cable."""
+    whole = robot()
+    used = {end for wire in whole.wires for end in (wire.start, wire.end)}
+    neck = {one.id for one in whole.items if one.part.id == "sts3215" and one.area in ("neck", "head")}
+    free = {f"{id}.{port}" for id in neck for port in "ab"} - used
+    assert free == {"head_roll_servo.a"}  # the blank plug is drawn for this one
+    servo, plug = (next(one for one in whole.items if one.id == id) for id in ("head_roll_servo", wiring.BLANK))
+    assert (plug.on, plug.at, plug.turn) == (servo.on, servo.at, servo.turn)
+
+
 def test_added_capacitance_stays_small():
     sys.path.insert(0, str(Path(__file__).parents[1] / "power-board"))
     import design

@@ -3,6 +3,9 @@
 Newest first. Parts and layouts are not final.
 
 ## 2026-12-29
+- **A power board of our own** in place of loose wiring, drawn but not ordered. First come two cheap tests and a look by an engineer. What it does, its price and how to walk without it: [`hardware/power-board/`](../hardware/power-board/).
+- **Two cables for each leg:** one for the three hip servos, one for knee and ankle, instead of one chain fed from both ends. One cable fewer has to bend at the hip and at the knee. The price: a broken cable now makes him fall, where he could have walked on before.
+- **Antenna servos Feetech SCS0009** with a $5 adapter, instead of ROBOTIS XL330: a third of the price, in stock, and they give way when someone bends an antenna. In the head the computer gets 5 V over its own wires, so nothing else can pull it down. [Why, and what to buy](../hardware/power-board/review/head-5v.md).
 - **Softer servos: position gain 20 instead of the factory's 32, and no D.** Tried in simulation from 8 to 32: 20 follows the walk nearly as closely, and the joints shake about 45 % less. The whole start-up routine is in [`robot/servo_settings.toml`](../robot/servo_settings.toml).
 - **A servo model from real recordings,** behind a switch until the final walk is trained with it. It moves within 0.2 to 0.4 degrees of nine real 12 V servos, the old one was 1 to 5 off. Walking takes about half the current we thought, and the knees get warmest, not the ankles. See [`training/`](../training/#the-servo).
 - **Getting up stays at 60 % force.** In simulation it works as often as at 80 % and takes at most 8 A over 0.1 s instead of 12.

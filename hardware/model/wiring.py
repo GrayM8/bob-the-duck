@@ -32,7 +32,7 @@ from math import ceil
 import numpy as np
 
 import joints
-from core import Item, Vec, Wire, turn_for
+from core import Item, Vec, Wire, turn_for, turned
 from parts import motion, power
 from parts.power_board import POWER_BOARD, THICK
 from wiring_ways import WAYS
@@ -56,9 +56,19 @@ def items() -> list[Item]:
     ]  # fmt: skip
 
 
+BLANK = "neck_blank_plug"
+
+
+def blank_plug(servo: Item) -> Item:
+    """Closes the last neck servo's free socket. An antenna plugged in there would get 12 V, and so would the computer
+    through the antennas' adapter."""
+    out = tuple((-turned(servo.turn)[:, 2]).round(6).tolist())  # its sockets are on its back
+    return Item(BLANK, motion.BLANK_PLUG, servo.on, servo.area, servo.at, servo.turn, out, 1, held_by=(servo.id,), may_touch=(servo.id,), rides=servo.id)
+
+
 def fit_into(others: list[Item]) -> list[Item]:
     """The robot's items with these added. Where both have the same id, the one here counts."""
-    mine = {item.id: item for item in items()}
+    mine = {item.id: item for item in [*items(), *(blank_plug(item) for item in others if item.id == "head_roll_servo")]}
     return [item for item in others if item.id not in mine] + list(mine.values())
 
 

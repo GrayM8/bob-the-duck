@@ -263,7 +263,9 @@ tag(112, 47.4, f"Servo plug, {gauge('neck_cable')}")
 cable("servo", (118.6, 59), (120, 59), ids=["head_pitch_servo_cable"])
 cable("servo", (127.3, 62), (127.3, 65), ids=["head_yaw_servo_cable"])
 cable("servo", (120, 68), (118.6, 68), ids=["head_roll_servo_cable"])
-tag(111.3, 73, "blank plug in its free socket", size=8.4)
+shape(FancyBboxPatch, (102.4, 66.6), 2.2, 2.8, boxstyle="round,pad=0,rounding_size=0.3", fc="#e8b84a", ec=INK, lw=1.2)
+tag(101.8, 73, "Yellow: a blank plug, glued in.\nAn antenna plugged in there would get 12 V", ha="left", size=8.4)
+drawn.add(wiring.BLANK)
 
 # ---- head
 pi = (84, 99, 112, 124)
@@ -276,7 +278,7 @@ for a in np.radians(range(0, 360, 60)):
 
 # USB and the motion sensor's cable
 cable("usb", (97, 40.1), (97, 99))
-tag(97, 68.6, "USB cable\nlocking plug below,\nUSB-A above")
+tag(97, 60, "USB cable\nlocking plug below,\nUSB-A above")
 cable("sensor", (58.5, 45), (58.5, 54), (74.5, 54), (74.5, 76.5), (92, 76.5), (92, 99))
 tag(74.5, 66, "Sensor cable\nQwiic plug below,\nthe Pi's pins above")
 
@@ -345,7 +347,8 @@ def mark() -> str:
 
 
 def check():
-    missing = {w.id for w in WIRES} - drawn
+    missing = {w.id for w in WIRES} | {wiring.BLANK}
+    missing -= drawn
     assert not missing, f"Not in the picture: {sorted(missing)}"
     known = {"computer", "depth_camera", "heat_plate", "camera", "ears_board", "microphone_ring", "speaker", "headlamp", "reflector", "regulator",
              *(f"{side}_{part}" for side in ("left", "right") for part in ("eye", "antenna_servo", "antenna_horn"))}

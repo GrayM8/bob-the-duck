@@ -326,6 +326,19 @@ SERVO_PLUG = Part(
 )
 
 
+def blank_plug_bodies():
+    x, y = SOCKETS[0]
+    return [Body("empty plug", Location((x, y, -FACE), PLUG_TURN["servo"], Extrinsic.XYZ) * servo_plug(), "#e8b84a")]
+
+
+BLANK_PLUG = Part(
+    id="blank_plug", name="Blank plug", kind="bought", layer="wire",
+    purpose="Closes a servo's free socket, so nobody can join its 12 volts to the antennas' 5 volts. Same origin as the servo, in its socket a.",
+    bodies=blank_plug_bodies, grams=.3, maker="Molex 50-37-5033, without contacts, held by a drop of hot glue", price=.13,
+    link="https://www.digikey.com/en/products/detail/molex/0050375033/280419", material="nylon", shape=Shape("maker drawing", MOLEX, .1, "Molex's own drawing. Its color is only for the pictures: it comes in white."),
+)
+
+
 # ------------------------------------------------------------------ boards
 # Origin in the middle of the board's underside, z up through the parts.
 
@@ -547,4 +560,4 @@ XL330_HORN = Part(
     holes=tuple(Hole((x, y, 3), (0, 0, 1), 1.6, "M2 x 6 self-tapping screw through a 3 mm part. M2 x 8 breaks the servo") for x, y in ((6, 0), (0, 6), (-6, 0), (0, -6))),
 )
 
-PARTS = [STS3215, DRIVE_HORN, FREE_HORN, SERVO_CABLE, SERVO_PLUG, SERVO_ADAPTER, IMU, STS3250, ST3235, WAGO_5, XL330, XL330_HORN]
+PARTS = [STS3215, DRIVE_HORN, FREE_HORN, SERVO_CABLE, SERVO_PLUG, BLANK_PLUG, SERVO_ADAPTER, IMU, STS3250, ST3235, WAGO_5, XL330, XL330_HORN]
