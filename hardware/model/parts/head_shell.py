@@ -1,0 +1,83 @@
+"""The head: where its bought parts sit, and the printed parts and screws around them.
+
+hardware/body/design/new_head.py draws the printed parts, and takes the places below from here.
+"""
+
+import json
+import math
+import sys
+from functools import lru_cache, partial
+
+import shapes
+from core import Body, Part, Shape
+from parts import printed
+
+FRAME = printed.DESIGN.parent / "frame"
+SOURCES = (printed.DESIGN / "new_head.py", printed.DESIGN / "frame_spec.py", FRAME / "bearing.py", FRAME / "outline.py", shapes.HERE / "design_rules.py", *printed.SOURCES)
+
+# ---------------------------------------------------------------- where the bought parts sit
+EYE = (107.8, 58, 208.5)  # middle of the left eye's glass, 2.2 mm behind its rim: what is on its back just clears the depth camera's base
+SPIN = math.radians(50)  # the eyes' USB sockets point at the middle of the corner caps
+DEPTH = (95.5, 0, 219.0)  # middle of the front of the depth camera's metal base; behind its lower edge are the tilt servo's plugs, which end at 88
+LOOK_DOWN = 15  # degrees it is tilted down, to see the floor near the feet
+CAMERA = (103.0, 14, 195.6)  # front of the camera's board, on the lens axis
+LAMP = (96.7, -14, 195.6)  # front of the headlamp's star; its reflector ends 12 further
+COMPUTER = (34.8, -52, 204.0)  # middle of the Pi's board: its memory card comes out behind the right eye
+EARS = (46, 49.8, 204.8)  # middle of the hearing board: its ribbon needs 6 mm above it
+REGULATOR = (-41.7, -54, 200)  # with its wires in front: behind it is the antenna's servo
+RING = (43.8, 0, 234.2)  # middle of the microphone ring, on the side its parts are on
+SPEAKER = (-71.0, 0, 214.6)  # middle of its front, which lies along the sloping roof; its ears end just above the antenna servos
+ANTENNA = (-74.5, 194.6)  # the axis the antennas turn about: x, z
+SERVO_FACE = 62.5  # the antenna servo's front, from the middle
+BEARING_TOP = 214.6  # top of the bearing holder, where the back of the head rests on it
+NOT_USED = {("left_antenna_servo", "plug a"), ("right_antenna_servo", "plug b")}  # the upper plug of each: the speaker is in its way, and the lower one is the same
+
+
+# ---------------------------------------------------------------- what is drawn around them
+OURS = "Our own design, so this is the exact shape."
+
+
+@lru_cache
+def _drawing():
+    """The parts of design/new_head.py. Drawing them takes half a minute."""
+    sys.path.append(str(printed.DESIGN))
+    import new_head
+
+    return new_head, new_head.build()
+
+
+def _bodies(name: str) -> list[Body]:
+    drawing, parts = _drawing()
+    if name == "heat_plate":
+        return [Body(name, drawing.heat_plate(), "#aab0b5", "metal")]
+    solid, color, finish, _ = parts[name]
+    return [Body(name, solid, color, "plastic" if finish == "matte" else finish)]
+
+
+@lru_cache
+def about() -> dict:
+    """The weight of every printed part, and every screw. Remembered, so only the first run draws them."""
+    file, mark = shapes.CACHE / "head.json", shapes.sources(__name__).hex()
+    saved = json.loads(file.read_text()) if file.exists() else {}
+    if saved.get("mark") != mark:
+        drawing, parts = _drawing()
+        grams = {name: round(drawing.weight(solid), 1) for name, (solid, *_) in parts.items() if not name.startswith("screw")}
+        saved = {"mark": mark, "grams": grams, "screws": parts.screws}
+        shapes.CACHE.mkdir(parents=True, exist_ok=True)
+        file.write_text(json.dumps(saved))
+    return saved
+
+
+def drawn(file: str, name: str, purpose: str, layer: str = "shell", material: str = "PLA", grams: float | None = None) -> Part:
+    """A part from design/new_head.py, already in robot coordinates. file: its name there."""
+    return Part(
+        id=file,
+        name=name,
+        kind="printed" if material == "PLA" else "bought",
+        layer=layer,
+        purpose=purpose,
+        bodies=partial(_bodies, file),
+        shape=Shape("maker file", tolerance=0.2, note=f"{OURS} Prints come out about 0.2 mm off."),
+        grams=about()["grams"][file] if grams is None else grams,
+        material=material,
+    )

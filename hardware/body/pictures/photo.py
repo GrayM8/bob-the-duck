@@ -7,14 +7,13 @@
     uv run photo.py              # all of them
     uv run photo.py hero open    # only these
     uv run photo.py hero --samples 40 --out somewhere   # quicker and grainier
-    uv run photo.py hero foot --head new --legs new     # with the new head (build it first) and our own lower legs
+    uv run photo.py hero foot --shell new --legs new    # with the next body and our own lower legs
 
 `open` shows the back with the tail off.
 """
 
 import argparse
 import math
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -44,19 +43,15 @@ SHOTS = {
     "face": Shot(24, 7, (0.05, 0, 0.385), 0.75, 85, (1400, 1000), blur=8),
     "foot": Shot(-52, 14, (0.0, -0.09, 0.07), 0.75, 120, (1400, 1000), blur=11),
     "heel": Shot(-125, 16, (-0.02, -0.09, 0.07), 0.75, 120, (1400, 1000), blur=11),
+    "face-front": Shot(0, 3, (0.045, 0, 0.375), 0.85, 92, (1400, 1000), blur=11),
+    "head-above": Shot(24, 34, (0.035, 0, 0.375), 0.85, 88, (1400, 1000), blur=11),
+    "head-side": Shot(90, 3, (0, 0, 0.385), 0.85, 88, (1400, 800), blur=11),
+    "head-back": Shot(215, 24, (0, 0, 0.375), 0.85, 88, (1400, 1000), blur=11),
     "open": Shot(208, 24, (-0.08, 0, 0.23), 0.95, 70, (1400, 1500), blur=None),
     "thigh": Shot(75, 6, (-0.03, 0.1, 0.165), 0.7, 85, (1200, 1300), blur=11),
     "hip": Shot(38, -4, (-0.01, 0.06, 0.2), 0.7, 85, (1300, 1100), blur=11),
     "neck": Shot(62, 16, (-0.02, 0, 0.305), 0.7, 85, (1300, 1100), blur=11),
 }
-
-
-def wear_new_head(robot: Robot):
-    """Swap today's head for the one that ../design/new_head.py built."""
-    sys.path.insert(0, str(Path(__file__).parent))  # there is a new_head.py in ../design too
-    from new_head import dress
-
-    dress(robot, "new_head")
 
 
 def main():
@@ -66,7 +61,7 @@ def main():
     parser.add_argument("shots", nargs="*", metavar="shot", help=", ".join(SHOTS))
     parser.add_argument("--samples", type=int, default=160)
     parser.add_argument("--out", type=Path, default=OUT)
-    for part in ("head", "shell", "legs"):
+    for part in ("shell", "legs"):
         parser.add_argument(f"--{part}", choices=("today", "new"), default="today")
     args = parser.parse_args()
     if unknown := set(args.shots) - set(SHOTS):
@@ -77,8 +72,6 @@ def main():
         shot = SHOTS[name]
         scene = start(args.samples, shot.size)
         robot = Robot(model, "--shell", args.shell, "--legs", args.legs)
-        if args.head == "new":
-            wear_new_head(robot)
         robot.stand(model, **(LOOKING if shot.looking else {}))
         if name == "open":
             for part in TAIL:

@@ -6,12 +6,17 @@
 # ]
 # ///
 """Write the design into the repo: one file per printed part, plus body.toml for the simulator. Run design.py first.
-With --new, after design.py --new, the next version goes into _out/new/body/ instead. BOB_BODY=that folder makes the simulator use it."""
-import sys, pickle, shutil, numpy as np, trimesh, mujoco
+With --new, after design.py --new, the next version goes into _out/new/body/ instead. BOB_BODY=that folder makes the simulator use it.
+
+The simulated robot keeps our first head until the walk is trained with the new one's weight. So the files and lines of
+its head stay as they are, until HEAD_TOO is True.
+"""
+import sys, pickle, shutil, tomllib, numpy as np, trimesh, mujoco
 import kit
 sys.path.insert(0, kit.TRAINING); import sim
-NEXT = kit.OUT / "new"; NEW = "--new" in sys.argv
-OUT = NEXT / "body" if NEW else kit.HERE.parent; D = pickle.load(open((NEXT if NEW else kit.OUT) / "design.pkl", "rb")); P = D["pieces"]; zero = D["base"]["zero"]
+HEAD_TOO = False
+NEXT = kit.OUT / "new"; NEW = "--new" in sys.argv; NOW = kit.HERE.parent
+OUT = NEXT / "body" if NEW else NOW; D = pickle.load(open((NEXT if NEW else kit.OUT) / "design.pkl", "rb")); P = D["pieces"]; zero = D["base"]["zero"]
 MODS = kit.MODS
 CREDIT = "# By {}, from github.com/apirrone/Open_Duck_Mini. Converted from STEP, {}.\n# SPDX-License-Identifier: Apache-2.0\n"
 # What the stock battery parts weigh in the published model, in grams. It only gives one sum for the whole trunk; these fit its weight, centre and inertia.
@@ -62,13 +67,21 @@ for link, parts in gone.items():
     lines += [f'[link.{link}]', f"replaces = [{', '.join(chr(34) + n + chr(34) for n in dict.fromkeys(n for n, _ in parts))}]", f"mass = {m2 / 1000:.5f}", f"center = [{', '.join(f'{x:.5f}' for x in p)}]",
               f"inertia = [{', '.join(f'{x:.4e}' for x in eig)}]", f"turn = [{', '.join(f'{x:.5f}' for x in quat)}]", ""]
 
-for sub in ("shell", "frame"): shutil.rmtree(OUT / sub, ignore_errors=True); (OUT / sub).mkdir(parents=True)
-total = 0
+HEAD = ("head", "left_antenna", "right_antenna"); old = tomllib.loads((NOW / "body.toml").read_text(encoding="utf-8"))["part"]
+parts = {} if HEAD_TOO else {n: p for n, p in old.items() if p["on"] in [kit.BODIES[b] for b in HEAD]}
+for sub in ("shell", "frame"):
+    (OUT / sub).mkdir(parents=True, exist_ok=True)
+    for file in (OUT / sub).glob("*.obj"):  # the .py files in there are sources
+        if f"{sub}/{file.name}" not in [p["file"] for p in parts.values()]: file.unlink()
+for p in parts.values() if NEW else (): shutil.copy(NOW / p["file"], OUT / p["file"])
+total = sum(p["grams"] for p in parts.values())
 for n, p in P.items():
-    if p["kind"] != "shell" and n not in MODS: continue
+    if p["kind"] != "shell" and n not in MODS or p["body"] in HEAD and not HEAD_TOO: continue
     sub = "frame" if n in MODS else "shell"; m = solid(p["v"], p["f"]); g = grams(m); total += g; write_obj(m, OUT / sub / f"{n}.obj", CREDIT.format("Justin Andrews (Codezombie23)" if n == "bearing_mount" else "Jaime Machuca (jmachuca77)", "with four screw holes added" if n == "trunk_top_back" else "shape unchanged") if n in MODS else "")
     if not m.is_watertight: print("   not watertight:", n)
-    lines += [f"[part.{n}]", f'file = "{sub}/{n}.obj"', f'on = "{kit.BODIES[p["body"]]}"', f'color = "{p["color"]}"', f"grams = {g:.1f}", ""]
+    parts[n] = dict(file=f"{sub}/{n}.obj", on=kit.BODIES[p["body"]], color=p["color"], grams=g)
+for n in sorted(parts, key=lambda n: list(old).index(n) if n in old else len(old)):   # in the same order as before, so the simulation stays the same to the last digit
+    p = parts[n]; lines += [f"[part.{n}]", f'file = "{p["file"]}"', f'on = "{p["on"]}"', f'color = "{p["color"]}"', f"grams = {p['grams']:.1f}", ""]
 servo = [(kit.BODIES[p["body"]], (p["v"].min(0) + p["v"].max(0)) / 2, np.ptp(p["v"], axis=0)) for n, p in P.items() if "_servo_" in n]
 (OUT / "body.toml").write_text("\n".join(lines[:7] + ["# Servo cases, only for looks: the published model has just a slice of each. Place and size in mm.", "servos = ["] + [f'  {{ on = "{b}", at = [{", ".join(f"{x:.1f}" for x in at)}], size = [{", ".join(f"{x:.1f}" for x in s)}] }},' for b, at, s in servo] + ["]", ""] + lines[7:]), encoding="utf-8", newline="\n")
 print(f"printed parts {total:.0f} g, robot without our electronics {model.body_mass.sum() * 1000 - sum(inertial(s, n)[0] for q in gone.values() for n, s in q) + total:.0f} g, stock {model.body_mass.sum() * 1000:.0f} g")

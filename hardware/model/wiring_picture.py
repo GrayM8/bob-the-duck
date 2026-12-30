@@ -168,8 +168,8 @@ def switch_icon(x, y):
 
 
 # ---------------------------------------------------------------- facts from the model
-WIRES = robot.robot("new").wires
-HEAD_PARTS = {item.id for item in robot.new_head()}
+WIRES = robot.robot().wires
+HEAD_PARTS = {item.id for item in robot.head_bought()}
 
 
 def gauge(id):
@@ -335,8 +335,8 @@ def mark() -> str:
 def check():
     missing = {w.id for w in WIRES} - drawn
     assert not missing, f"Not in the picture: {sorted(missing)}"
-    known = {"computer", "depth_camera", "heat_plate", "camera", "ears_board", "microphone_ring", "speaker", "headlamp", "regulator", "bumper_sensor",
-             *(f"{side}_{part}" for side in ("left", "right") for part in ("eye", "antenna_servo", "antenna_horn"))}  # the bumper sensor is on its way out
+    known = {"computer", "depth_camera", "heat_plate", "camera", "ears_board", "microphone_ring", "speaker", "headlamp", "regulator",
+             *(f"{side}_{part}" for side in ("left", "right") for part in ("eye", "antenna_servo", "antenna_horn"))}
     assert HEAD_PARTS <= known, f"New in the head: {sorted(HEAD_PARTS - known)}"
 
 

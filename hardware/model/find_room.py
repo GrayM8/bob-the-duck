@@ -1,6 +1,6 @@
 """Finds where something fits inside the robot, and how much space it has there.
 
-    uv run find_room.py raspberry_pi_5 --in head --without computer regulator speaker speaker_amp
+    uv run find_room.py raspberry_pi_5 --in head --without computer regulator
     uv run find_room.py 66x31x10 --in head --without computer
     uv run find_room.py lipo_3s_pack --in trunk --without battery --behind -20
 

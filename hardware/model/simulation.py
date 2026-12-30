@@ -2,7 +2,9 @@
 
     uv run simulation.py     lists where training/our_robot.toml says something else
 
-training/our_robot.toml is still written by hand. Once it is made from here, this only guards it.
+training/our_robot.toml is still written by hand, and still has the parts and the shape of our first head:
+the simulated robot gets the new one together with a walk trained for its weight. Once the file is made from
+here, this only guards it.
 """
 
 import tomllib
@@ -25,13 +27,13 @@ PARTS = {
     "computer": ["computer"],
     "regulator": ["regulator"],
     "speaker": ["speaker"],
-    "speaker amp": ["speaker_amp"],
+    "ears board": ["ears_board"],
+    "microphone ring": ["microphone_ring"],
     "left eye screen": ["left_eye"],
     "right eye screen": ["right_eye"],
     "camera": ["camera"],
-    "depth sensor": ["depth_sensor"],
-    "left microphone": ["left_microphone"],
-    "right microphone": ["right_microphone"],
+    "depth camera": ["depth_camera", "heat_plate"],
+    "headlamp": ["headlamp"],
     "head wiring": ["head_wiring"],
 }
 CLOSE = {"grams": 0.5, "size": 1.0, "at": 1.0}  # differences up to this don't matter to the simulation

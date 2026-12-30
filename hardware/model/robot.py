@@ -14,8 +14,9 @@ import new_legs
 import wiring
 from check import bend
 from core import Item, Question, Robot, Step, Wire, turn_for, turned
-from parts import adapted, hardware, motion, power, stand_ins
+from parts import adapted, hardware, motion, power
 from parts import head as head_parts
+from parts import head_shell
 from parts.printed import next_version, only_new, ours, stock
 from parts.stand_ins import box
 from screws import tidy, with_screws
@@ -101,98 +102,73 @@ def directions(legs: str = "today") -> dict[str, str]:
 
 
 # ---------------------------------------------------------------- head
-def antenna_servo(side: str) -> list[Item]:
-    """The servo and its arm, on the shaft of the small servo in the published robot. That shaft leans
-    21 degrees away from the way our antenna hubs turn, so this place can't stay."""
-    s = 1 if side == "left" else -1
-    way = turned((s * 76.31, 3.69, s * -165.19))
-    along, shaft = -way[:, 0], way[:, 2]
-    place, turn = tidy(way @ (5.67, 0, 16.7) + (-60.86, 0.1 + s * 33.14, 187.6)), turn_for(along, np.cross(shaft, along))
-    servo, arm, name = f"{side}_antenna_servo", f"{side}_antenna_arm", side.capitalize()
-    return [
-        Item(servo, replace(motion.SG92R, name=f"{name} antenna servo"), "head", "antennas", place, turn, into(side), 20, may_touch=(arm,), decided=False),
-        Item(arm, replace(motion.SG92R_ARM, name=f"{name} antenna servo's arm"), f"{side}_antenna", "antennas", place, turn, tidy(shaft), 19, (servo,), (servo,), decided=False),
-    ]
+CAP = "Black cap on the head's corner. It comes off to reach the eye's USB port."
+HUB = "Turns with the antenna servo and holds the antenna."
 
 
-def head(layout: str = "today") -> list[Item]:
+def head_bought() -> list[Item]:
+    """The electronics in the head and what cools them."""
+
+    def put(id, part, at, x, y, pull, order, by="face_carrier", **more):
+        return Item(id, part, "head", "head", at, turn_for(x, y), pull, order, held_by=(by,), **more)
+
+    slope, tilt = np.radians(15), np.radians(head_shell.LOOK_DOWN)  # of the back of the head, and of the depth camera
+    plate = head_shell.drawn("heat_plate", "Heat plate", "Carries the depth camera's and the headlamp's heat away.", "frame", "aluminum", grams=9.5)
     items = [
-        Item("head_hood", ours("head_hood", "Head hood", "The white top and front of the head. It takes the knock when the robot falls and props itself up."), "head", "head", pull=UP, order=2),
-        Item("head_cowl", ours("head_cowl", "Back of the head", "Covers the back of the head and carries the antennas."), "head", "head", pull=BACK, order=3, held_by=("left_antenna_hub", "right_antenna_hub")),
-        Item("head_tray", ours("head_tray", "Head floor", "The black underside that the rest of the head sits on."), "head", "head", pull=DOWN, order=5),
-        Item("head_face", ours("head_face", "Face plate", "The flat face behind the eye rings, with holes for the eyes and the camera."), "head", "head", pull=(0.707, 0, 0.707), order=4),
-        Item("sensor_window", ours("sensor_window", "Camera cover", "Frames the camera and the distance sensor between the eyes."), "head", "head", pull=FRONT, order=1),
-        Item("lens_left", ours("lens_left", "Left eye ring", "The wide round rim of the robot's left eye."), "head", "head", pull=FRONT, order=1),
-        Item("lens_right", ours("lens_right", "Right eye ring", "The square, longer rim of the robot's right eye."), "head", "head", pull=FRONT, order=1),
-        Item("head_bearing_mount", ours("bearing_mount", "Head bearing holder", "Holds the bearing the back of the head tilts on."), "head", "head", pull=BACK, order=30),
+        put("computer", head_parts.raspberry_pi_5(), head_shell.COMPUTER, BACK, DOWN, RIGHT, 12, "head_deck"),
+        put("ears_board", head_parts.ears_board(), head_shell.EARS, BACK, UP, LEFT, 12, "head_deck"),
+        put("microphone_ring", head_parts.microphone_ring(), head_shell.RING, LEFT, FRONT, UP, 11, "head_deck"),
+        put("speaker", head_parts.speaker(), head_shell.SPEAKER, RIGHT, (np.cos(slope), 0, np.sin(slope)), (-0.259, 0, 0.966), 11, "speaker_clamp"),
+        put("regulator", power.regulator(), head_shell.REGULATOR, RIGHT, UP, UP, 13, "head_tray", decided=False),
+        put("camera", head_parts.wide_camera(), head_shell.CAMERA, RIGHT, DOWN, FRONT, 12),
+        put("depth_camera", head_parts.depth_camera(), head_shell.DEPTH, LEFT, (np.sin(tilt), 0, np.cos(tilt)), FRONT, 13),
+        put("headlamp", head_parts.headlamp(), head_shell.LAMP, LEFT, UP, FRONT, 12),
+        Item("heat_plate", plate, "head", "head", pull=FRONT, order=14, held_by=("face_carrier",)),
+    ]
+    for side, s in (("left", 1), ("right", -1)):
+        down = (0, -s * np.sin(head_shell.SPIN), -np.cos(head_shell.SPIN))
+        servo, horn, name = f"{side}_antenna_servo", f"{side}_antenna_horn", side.capitalize()
+        (x, z), eye = head_shell.ANTENNA, head_shell.EYE
+        place, turn = (x, s * head_shell.SERVO_FACE, z), turn_for(FRONT, (0, 0, -s))  # in line with the antenna's hub
+        items += [
+            put(f"{side}_eye", replace(head_parts.amoled_eye(), name=f"{name} eye screen"), (eye[0], s * eye[1], eye[2]), np.cross(down, FRONT), down, FRONT, 12),
+            Item(servo, replace(motion.XL330, name=f"{name} antenna servo"), "head", "antennas", place, turn, into(side), 20, ("head_cowl",), (horn,)),
+            Item(horn, replace(motion.XL330_HORN, name=f"{name} antenna servo's horn"), f"{side}_antenna", "antennas", place, turn, out(side), 19, (servo,), (servo,)),
+        ]
+    return items
+
+
+def head() -> list[Item]:
+    """The head, as hardware/body/design/new_head.py draws it, and what is in it."""
+
+    def part(id, name, purpose, pull, order, layer="shell", file=None, by=(), after=(), **more):
+        return Item(id, head_shell.drawn(file or id, name, purpose, layer, **more), "head", "head", pull=pull, order=order, held_by=by, after=after)
+
+    items = [
+        part("head_hood", "Head hood", "The white top and front of the head. It takes the knock when the robot falls and props itself up.", UP, 2),
+        part("head_face", "Face", "The white face: one plate with the eye rings and the holes for lamp and cameras.", FRONT, 3),
+        part("camera_ring", "Camera cone", "Guards the camera's lens from knocks and from the lamp's light.", FRONT, 2, by=("head_face",)),
+        part("face_carrier", "Face carrier", "Holds the eyes, the cameras and the lamp behind the face, and hides the boards.", FRONT, 4, "frame"),
+        part("depth_foam", "Foam round the depth camera", "Covers the green board and keeps stray light out.", FRONT, 11, "frame", by=("depth_camera",), material="black foam"),
+        part("head_cowl", "Back of the head", "Covers the back of the head and carries the speaker and the antennas.", BACK, 5, after=("left_antenna_hub", "right_antenna_hub", *(f"head_screw_horn_{side}_{k}" for side in ("left", "right") for k in range(3)))),
+        part("speaker_foam", "Foam round the speaker", "Seals the speaker against the back of the head, so its sound goes out and not in.", (-0.259, 0, 0.966), 10, "frame", by=("speaker",), material="black foam"),
+        part("speaker_clamp", "Speaker clamp", "Presses the speaker against the back of the head.", (0.259, 0, -0.966), 10, "frame"),
+        part("head_tray", "Head floor", "The black underside with the chin. The face stands on it, and both big boards stand in its grooves.", DOWN, 6),
+        part("head_deck", "Head deck", "Sits on the tilt servo's holder. It carries the roof, the microphones and both big boards.", UP, 7, "frame"),
+        part("head_bearing_mount", "Head bearing holder", "Holds the bearing the back of the head tilts on, and the back of the head.", BACK, 30, "frame", "bearing_mount"),
         Item("head_bearing", replace(hardware.bearing(), name="Head bearing"), "head", "head", (-40.1, 0.1, 193.85), (0, -90, 0), BACK, 29, ("head_bearing_mount",), ("head_bearing_mount", "head_neck_link")),
         Item("head_servo_mount", stock("head_servo_mount", "head_roll_mount", "Head servo holder", "Fixes the head to the servo that tilts it.", 12.0), "head", "head", (-19, 0.1, 64.79), pull=UP, order=28, may_touch=("head_roll_servo",)),
         Item("head_wiring", box("head_wiring", "Room for the head's wires", "Stands for the weight and room of the wires in the head until they are drawn one by one.", (40, 30, 20), 20, "#5b5e63", layer="wire", kind="wire", note="Not a part. A guess at how much room and weight the wires need."), "head", "head", (20, 45, 195), pull=UP, order=11, decided=False),
+        *head_bought(),
     ]
     for side, s in (("left", 1), ("right", -1)):
+        hub, name = f"{side}_antenna_hub", side.capitalize()
         items += [
-            Item(f"head_pad_{side}", ours(f"head_pad_{side}", f"{side.capitalize()} corner cap", "Black cap on the head's corner. It comes off to reach the eye's USB port."), "head", "head", pull=(0, s * 0.707, 0.707), order=1),
-            Item(f"{side}_antenna_hub", ours(f"antenna_{side}_base", f"{side.capitalize()} antenna hub", "Turns with the antenna servo and holds the antenna."), f"{side}_antenna", "antennas", pull=out(side), order=2),
-            Item(f"{side}_antenna", ours(f"antenna_{side}_rod", f"{side.capitalize()} antenna", "Moves to show mood."), f"{side}_antenna", "antennas", pull=(-0.26, 0, 0.97), order=1, held_by=(f"{side}_antenna_hub",), may_touch=(f"{side}_antenna_hub",)),
-        ]
-    return items + HEADS[layout]()
-
-
-def today() -> list[Item]:
-    """What is inside today's head. The computer, its sound and the camera are only boxes."""
-    items = [
-        Item("computer", box("computer", "Computer", "Runs the robot: balance, walking, camera, sound and Wi-Fi.", (66, 31, 10), 20, maker="Radxa Zero 3W", note="Only the room kept for a Radxa Zero 3W. The parts review suggests a Raspberry Pi 5, which is bigger."), "head", "head", (33, 48, 219), pull=UP, order=12, decided=False),
-        Item("regulator", power.regulator(), "head", "head", (56, 28, 197.5), pull=LEFT, order=13, decided=False),
-        Item("speaker", box("speaker", "Speaker", "The robot's voice and music.", (41, 21, 41), 27.3, "#2a2b2e", maker="Adafruit 3968"), "head", "head", (36, -71, 203), pull=UP, order=12, decided=False),
-        Item("speaker_amp", box("speaker_amp", "Speaker amplifier", "Makes the computer's sound strong enough for the speaker.", (18, 3, 19), 1.2, "#1d5fa8", maker="Adafruit 3006"), "head", "head", (43, -57, 199), pull=UP, order=13, decided=False),
-        Item("camera", box("camera", "Camera", "Lets the robot see and stream video.", (9, 25, 24), 4, "#1c3f7a", maker="Radxa Camera 8M 219", note="Only the room kept for a Radxa Camera 8M 219. The parts review suggests another camera."), "head", "head", (89.8, 10.4, 207.3), pull=FRONT, order=14, decided=False),
-        Item("depth_sensor", head_parts.bumper_sensor(), "head", "head", (92.4, -12.6, 207.5), turn_for(LEFT, UP), FRONT, 14, decided=False),
-        Item("spare_board", stand_ins.UNKNOWN_BOARD, "head", "head", (47.5, -33.9, 225.9), (0, 0, -90), UP, 10, decided=False),
-    ]
-    for side, s in (("left", 1), ("right", -1)):
-        items += [
-            # The USB port points at the corner cap, up and out.
-            Item(f"{side}_eye", replace(head_parts.lcd_eye(), name=f"{side.capitalize()} eye screen"), "head", "head", (94, s * 51, 207.5), turn_for((0, -1, s), (0, -s, -1)), FRONT, 14, decided=False),
-            Item(f"{side}_microphone", box("microphone", f"{side.capitalize()} microphone", "Hears you. Two of them can tell which side a sound comes from.", (15, 3, 15), 1, "#1d5fa8", maker="Adafruit 6049"), "head", "head", (78, s * 88, 195), pull=into(side), order=14, decided=False),
-            *antenna_servo(side),
+            part(f"head_pad_{side}", f"{name} corner cap", CAP, (0, s * 0.707, 0.707), 1),
+            Item(hub, head_shell.drawn(f"antenna_{side}_base", f"{name} antenna hub", HUB), f"{side}_antenna", "antennas", pull=out(side), order=2),
+            Item(f"{side}_antenna", head_shell.drawn(f"antenna_{side}_rod", f"{name} antenna", "Moves to show mood."), f"{side}_antenna", "antennas", pull=(-0.26, 0, 0.97), order=1, held_by=(hub,), may_touch=(hub,)),
         ]
     return items
-
-
-def new_head() -> list[Item]:
-    """The parts we picked for the new head, where the fit study put them. They need a slightly bigger
-    shell, which isn't drawn yet: until then they stick out of today's."""
-
-    def put(id, part, at, x, y, pull, order, **more):
-        return Item(id, part, "head", "head", at, turn_for(x, y), pull, order, decided=False, **more)
-
-    slope = np.radians(15)  # the back of the head
-    items = [
-        put("computer", head_parts.raspberry_pi_5(), (37, -52, 205.5), BACK, DOWN, RIGHT, 12),
-        put("depth_camera", head_parts.depth_camera(), (88, 0, 220.5), LEFT, UP, FRONT, 14, may_touch=("heat_plate",)),
-        put("heat_plate", stand_ins.HEAT_PLATE, (84, 0, 220.5), FRONT, LEFT, FRONT, 15),
-        put("camera", head_parts.wide_camera(), (101.4, 0, 200), RIGHT, DOWN, FRONT, 13),
-        put("ears_board", head_parts.ears_board(), (46, 49.8, 207.5), BACK, UP, LEFT, 12),
-        put("microphone_ring", head_parts.microphone_ring(), (43.8, 0, 238.2), LEFT, FRONT, UP, 11),
-        put("speaker", head_parts.speaker(), (-79, 0, 215), LEFT, (-np.cos(slope), 0, -np.sin(slope)), (-0.259, 0, 0.966), 11),
-        put("bumper_sensor", head_parts.bumper_sensor(), (101.7, 26.5, 196.5), DOWN, LEFT, FRONT, 13),
-        put("headlamp", head_parts.headlamp(), (94.3, -25, 197), LEFT, UP, FRONT, 13),
-        put("regulator", power.regulator(), (-42.4, -55, 200), LEFT, UP, UP, 13),
-    ]
-    spin = np.radians(55)  # turns each eye's USB port up and outward, under the corner cap
-    for side, s in (("left", 1), ("right", -1)):
-        down = (0, -s * np.sin(spin), -np.cos(spin))
-        servo, horn, name = f"{side}_antenna_servo", f"{side}_antenna_horn", side.capitalize()
-        place, turn = (-74.5, s * 61.5, 194.6), turn_for(FRONT, (0, 0, -s))  # in line with the antenna's hub
-        items += [
-            put(f"{side}_eye", replace(head_parts.amoled_eye(), name=f"{name} eye screen"), (101.7, s * 58, 208.5), np.cross(down, FRONT), down, FRONT, 14),
-            Item(servo, replace(motion.XL330, name=f"{name} antenna servo"), "head", "antennas", place, turn, into(side), 20, may_touch=(horn,), decided=False),
-            Item(horn, replace(motion.XL330_HORN, name=f"{name} antenna servo's horn"), f"{side}_antenna", "antennas", place, turn, out(side), 19, (servo,), (servo,), decided=False),
-        ]
-    return items
-
-
-HEADS = {"today": today, "new": new_head}
 
 
 # ---------------------------------------------------------------- neck
@@ -392,7 +368,7 @@ STEPS = [
             Step(f"{side.capitalize()} foot", "Join the sole, the foot plate and the toe cap to the foot cover, then the foot to the ankle's horns. The foot cover has no screw holes for the horns yet: they still have to be designed.", (f"{side}_sole", f"{side}_foot_plate", f"{side}_toe_cap", f"{side}_foot_shell"), "", f"{side} leg"),
         )
     ),
-    Step("Head tilt servo", "Put both horns on the tilt servo and screw them to the turn and tilt link, then the servo holder to the servo. The bearing with its holder goes on the other end of the link.", ("head_neck_link", "head_roll_servo", "head_roll_servo_screw_*", "head_roll_*horn*", "head_servo_mount", "head_bearing", "head_bearing_mount"), "2.5 mm hex key", "head"),
+    Step("Head tilt servo", "Put both horns on the tilt servo and screw them to the turn and tilt link, then the servo holder to the servo. Press the two brass inserts into the bearing holder and put it, with its bearing, on the other end of the link.", ("head_neck_link", "head_screw_insert_*", "head_roll_servo", "head_roll_servo_screw_*", "head_roll_*horn*", "head_servo_mount", "head_bearing", "head_bearing_mount"), "2.5 mm hex key", "head"),
     Step("Head turn servo", "Screw it into the other half of the same link, plug in its cable and put on both horns.", ("head_yaw_servo", "head_yaw_servo_screw_*", "head_yaw_horn", "head_yaw_free_horn", "head_yaw_*center_screw", "head_roll_servo_cable"), "Small Phillips screwdriver", "head"),
     Step("Nod and turn link", "Screw it to the two horns of the head turn servo.", ("neck_head_link", "head_yaw_*horn_screw_*"), "2.5 mm hex key", "head"),
     Step("Head nod servo and neck plates", "Put both horns on the nod servo, screw them into the link, then screw the two neck plates to the servo.", ("head_pitch_servo", "head_pitch_servo_screw_*", "head_pitch_*horn*", "head_yaw_servo_cable", "neck_left_plate", "neck_right_plate"), "2.5 mm hex key", "head"),
@@ -404,11 +380,13 @@ STEPS = [
     Step("Charging jack and power switch", "Solder the jack's wires first. Push it through the cradle's back plate from the inside and tighten its nut outside. Slide the switch board into its groove.", ("battery_cradle", "charging_jack", "jack_washer", "jack_nut", "power_switch"), "Soldering iron, small wrench", "cradle"),
     Step("Battery cradle", "Hang it under the rear deck with four long screws from above.", ("cradle_screw_*", "body_wiring"), "2.5 mm hex key"),
     Step("Power board and its wires", "Make the cables in the list of `uv run wiring.py`, which also says how long to cut each wire. Test the board on the bench first, as its README says, and take its fuse out until everything else is checked. It has no mount yet.", ("power_board", "battery_plug_*", *(wire.id for wire in wiring.wires() if not wire.id.startswith("regulator_"))), "Soldering iron, wire stripper, crimping pliers"),
-    Step("Head floor", "It carries everything else in the head. How it is fastened isn't designed yet.", ("head_tray",)),
-    Step("Head electronics", "Computer, regulator, sound and antenna servos. Their places are only ideas so far. In the new head, put each antenna servo's cable into the lower of its two plugs, before the back goes on: the speaker is in the way of the upper one.", ("computer", "regulator", "regulator_*", "speaker", "speaker_amp", "*_microphone", "head_wiring", "spare_board", "ears_board", "microphone_ring", "*_antenna_servo", "*_antenna_arm", "*_antenna_horn")),
-    Step("Face", "Put the eyes, the camera and the distance sensors into the face plate, then the rings and the camera cover in front.", ("head_face", "*_eye", "camera", "depth_sensor", "depth_camera", "heat_plate", "bumper_sensor", "headlamp", "lens_*", "sensor_window")),
-    Step("Close the head", "First the back, then the hood. The black corner caps cover the eyes' USB ports.", ("head_cowl", "head_hood", "head_pad_*")),
-    Step("Antennas", "Push the rods into the hubs and the hubs onto the antenna servos.", ("*_antenna_hub", "*_antenna")),
+    Step("Head deck", "Lay the microphone ring on its two pins and screw the computer and the hearing board to the deck. Then screw the deck to the holder of the tilt servo, from below.", ("head_deck", "microphone_ring", "computer", "ears_board", "head_screw_computer_*", "head_screw_ears_*", "head_screw_deck_*"), "2 and 2.5 mm hex keys"),
+    Step("Head floor", "Push it up over the neck until both big boards stand in its grooves. The regulator goes on it, but has no mount yet.", ("head_tray", "regulator", "regulator_*", "head_wiring")),
+    Step("Back of the head", "Lay in the ring of foam and the speaker, and screw the clamp over them. Put each antenna servo's cable into the lower of its two plugs: the speaker is in the way of the upper one. Then screw in, from outside, both servos. Screw the antenna hubs to the servos' horns and push in the rods.", ("head_cowl", "speaker", "speaker_foam", "speaker_clamp", "*_antenna_servo", "*_antenna_horn", "*_antenna_hub", "*_antenna", "head_screw_speaker_*", "head_screw_servo_*", "head_screw_horn_*"), "1.3, 1.5 and 2 mm hex keys", "back of the head"),
+    Step("Back onto the head", "Two long screws go down into the brass inserts of the bearing holder, and one on each side into the floor.", ("head_screw_bearing_*", "head_screw_back_*"), "2 and 2.5 mm hex keys"),
+    Step("Face", "Screw the eyes, the cameras with their foam, and the heat plate with the lamp into the carrier. Then screw the camera's cone and the face onto its front.", ("face_carrier", "*_eye", "camera", "depth_camera", "depth_foam", "heat_plate", "headlamp", "camera_ring", "head_face", "head_screw_eye_*", "head_screw_camera_*", "head_screw_depth_*", "head_screw_face_*"), "1.3 and 2 mm hex keys", "face"),
+    Step("Face onto the head", "Stand it on the head's floor and put in two screws from below.", ("head_screw_foot_*",), "2.5 mm hex key"),
+    Step("Hood", "Put it on from above: four screws in the roof, one on each side and two from below. Plug in the eyes, then screw on the black corner caps.", ("head_hood", "head_pad_*", "head_screw_roof_*", "head_screw_side_*", "head_screw_low_*", "head_screw_cap_*"), "2 mm hex key"),
     Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the switch is off before you plug it in, and put the fuse in last.", ("battery", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
     Step("Body covers", "The middle first, then both halves of the belly, the chest, the neck collar and the tail.", ("trunk_mid", "pan_front", "pan_rear", "trunk_front", "neck_collar", "trunk_tail", "battery_latch")),
     Step("Leg covers", "Thigh covers with their caps and rings, then the shin guards.", ("*_thigh_shell", "*_hip_ring", "*_hip_cap", "*_knee_cap", "*_shin_guard")),
@@ -473,9 +451,16 @@ MEET = {
     "neck_head_link": "head_pitch_horn head_pitch_free_horn head_yaw_horn head_yaw_free_horn",
     "head_neck_link": "head_yaw_servo head_roll_horn head_roll_free_horn",
     "head_servo_mount": "head_roll_servo",
-    "head_hood": "head_cowl head_tray head_face head_pad_*",
-    "head_cowl": "head_tray",
-    "head_face": "head_tray lens_left lens_right sensor_window",
+    "head_hood": "head_cowl head_tray head_face head_pad_* head_deck",
+    "head_cowl": "head_tray *_antenna_hub *_antenna_servo speaker speaker_clamp speaker_foam head_bearing_mount",
+    "speaker": "speaker_clamp speaker_foam",
+    "head_face": "head_tray camera_ring",
+    "face_carrier": "head_face head_tray *_eye camera depth_camera headlamp depth_foam camera_ring",
+    "head_tray": "computer ears_board",
+    "head_deck": "computer ears_board microphone_ring head_servo_mount",
+    "*_antenna_hub": "*_antenna_horn",
+    "depth_foam": "depth_camera",
+    "heat_plate": "depth_camera headlamp",
     "*_hip_upper": "*_hip_yaw_horn *_hip_yaw_free_horn *_hip_roll_servo",
     "*_hip_lower": "*_hip_roll_servo",
     "*_hip_bracket": "*_hip_roll_horn *_hip_roll_free_horn *_hip_pitch_servo *_hip_collar",
@@ -504,9 +489,9 @@ SHELLS = ("today", "new")  # new: the next version of body, thigh covers and nec
 LEGS = ("today", "new")  # new: our own lower legs and feet (new_legs.py), until the owner has seen them
 
 
-def robot(head_layout: str = "today", shell: str = "today", legs: str = "today") -> Robot:
-    """The whole robot, with today's head or the new one (see HEADS), and today's shell and lower legs or the next ones."""
-    items = [*body(), *neck(shell), *head(head_layout), *leg("left", legs), *leg("right", legs), *servos(legs)]
+def robot(shell: str = "today", legs: str = "today") -> Robot:
+    """The whole robot, with today's shell and lower legs or the next ones."""
+    items = [*body(), *neck(shell), *head(), *leg("left", legs), *leg("right", legs), *servos(legs)]
     if shell == "new":
         items = [replace(item, part=next_version(item.part)) for item in items]
     items = with_screws(wiring.fit_into(items), new_legs if legs == "new" else None)

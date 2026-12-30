@@ -9,7 +9,7 @@ from dataclasses import replace
 import numpy as np
 
 from core import Item, turn_for, turned
-from parts import hardware, stand_ins
+from parts import hardware, head_shell, stand_ins
 
 HORN = hardware.screw("M3", 6, "button")  # nine of these come with each servo
 SHORT = hardware.screw("M3", 5, "button")  # for thin plates: a 6 mm screw goes through the free horn and scrapes the servo
@@ -148,10 +148,51 @@ def deck_screws(items: dict[str, Item]) -> list[Item]:
     return found
 
 
+# What each screw of the head goes through, and what it goes into, by how its name starts in design/new_head.py.
+HEAD = {
+    "roof": ("head_hood", "head_deck"),
+    "side": ("head_hood", "head_tray"),
+    "low": ("head_tray", "head_hood"),
+    "cap_left": ("head_pad_left", "head_hood"),
+    "cap_right": ("head_pad_right", "head_hood"),
+    "back": ("head_cowl", "head_tray"),
+    "bearing": ("head_cowl", "head_bearing_mount"),
+    "speaker": ("speaker_clamp", "head_cowl"),
+    "servo_left": ("head_cowl", "left_antenna_servo"),
+    "servo_right": ("head_cowl", "right_antenna_servo"),
+    "horn_left": ("left_antenna_hub", "left_antenna_horn"),
+    "horn_right": ("right_antenna_hub", "right_antenna_horn"),
+    "foot": ("head_tray", "face_carrier"),
+    "computer": ("computer", "head_deck"),
+    "ears": ("ears_board", "head_deck"),
+    "deck": ("head_servo_mount", "head_deck"),
+    "eye_left": ("left_eye", "face_carrier"),
+    "eye_right": ("right_eye", "face_carrier"),
+    "camera": ("face_carrier", "camera"),
+    "depth": ("heat_plate", "depth_camera", "face_carrier"),
+    "face": ("head_face", "face_carrier"),
+}
+
+
+def head_screws(items: dict[str, Item]) -> list[Item]:
+    """Every screw of the head where design/new_head.py puts it, and the two brass inserts in the bearing holder."""
+    found = []
+    for name, one in head_shell.about()["screws"].items():
+        through, *into = next(parts for start, parts in HEAD.items() if name.startswith(start))
+        insert = (f"head_screw_insert_{name[-1]}",) if name.startswith("bearing") else ()
+        order = min(items[id].order for id in into)
+        bolt = screw(f"head_screw_{name}", hardware.screw(one["size"], one["long"], one["head"]), items[through], one["at"], one["out"], (*into, *insert), order)
+        found.append(replace(bolt, on=one["on"]))
+        if insert:
+            x, y, _ = one["at"]
+            found.append(Item(insert[0], hardware.insert("M3"), "head", "head", (x, y, head_shell.BEARING_TOP), (0, 0, 0), (0, 0, 1), 29, ("head_bearing_mount",), ("head_bearing_mount", bolt.id)))
+    return found
+
+
 def with_screws(items: list[Item], ours=None) -> list[Item]:
     """The items, held by their screws, and the screws. ours: new_legs.py, if the robot has our own lower legs."""
     known = {item.id: item for item in items}
-    found = [*servo_screws(known, ours), *spacer_screws(known, ours), *deck_screws(known), *(ours.screws(known) if ours else [])]
+    found = [*servo_screws(known, ours), *spacer_screws(known, ours), *deck_screws(known), *head_screws(known), *(ours.screws(known) if ours else [])]
     held: dict[str, list[str]] = {}
     for item in found:
         if "screw" in item.id:

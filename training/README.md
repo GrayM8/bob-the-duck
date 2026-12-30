@@ -36,6 +36,8 @@ uv run rooms.py 5         # look at furnished home number 5
 - `learn/`: how the walk and the get-up are trained
 - `open_duck/`: files from the Open Duck Mini project, unchanged. See [IMPORTS.md](../IMPORTS.md).
 
+**The simulated robot still has our first head.** The [3D model](../hardware/model/) has the new one, which holds other parts and is about 200 g heavier. The simulation gets it together with a walk trained for that weight, which `next_robot()` in `sim.py` already has.
+
 What the simulation leaves out so far: the sensors are perfect, nothing is delayed, the floor is flat and hard, and the antennas don't touch anything. On the stock robot, parts also pass through each other. The real robot will have a harder time.
 
 ## The servo

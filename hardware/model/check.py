@@ -2,7 +2,6 @@
 and screwdrivers that can't get in, and wires that bend too sharply or are too short.
 
     uv run check.py              check everything, print the report and add it to robot.json
-    uv run check.py --head new   the same for the new head
     uv run check.py --shell new  the same for the next version of body, thigh covers and neck
     uv run check.py --legs new   the same for our own lower legs and feet. All three can be given together
 
@@ -24,6 +23,7 @@ import numpy as np
 import joints
 import shapes
 from core import Item, Robot, Wire, turned
+from parts.head_shell import NOT_USED
 
 NEAR = 1.0  # mm: closer than this is reported
 TOUCH = 0.05  # overlapping by less than this is only touching
@@ -290,12 +290,17 @@ def in_the_way(room: manifold3d.Manifold, solids: list[Solid], skip=()) -> list[
     return found
 
 
+def kept(item: Item) -> list:
+    """The rooms a part needs, without those for plugs nobody uses."""
+    return [room for room in shapes.build(item.part).rooms if (item.id, room.name) not in NOT_USED]
+
+
 def rooms(solids: list[Solid]) -> list[Clash]:
     """Parts standing where another part needs space."""
     found = []
     for solid in solids:
         item = solid.item
-        for room in shapes.build(item.part).rooms:
+        for room in kept(item):
             space = Solid(f"{item.id} {room.name}", [room], item)
             skip = gone(item, solids) if "screwdriver" in room.name or "levers" in room.name else set()  # needed only while it is open
             if room.name.startswith(("other half", "wires")):  # what belongs in there
@@ -312,7 +317,7 @@ def swinging_plugs(solids: list[Solid], still: list[Clash]) -> list[Clash]:
     on: dict[str, list[Solid]] = {}
     for solid in solids:
         on.setdefault(solid.item.on, []).append(solid)
-    spaces = [Solid(room.name, [room], solid.item) for solid in solids for room in shapes.build(solid.item.part).rooms if "plug" in room.name]
+    spaces = [Solid(room.name, [room], solid.item) for solid in solids for room in kept(solid.item) if "plug" in room.name]
     found = []
     for here, there in permutations(on, 2):
         plugs, joined = [space for space in spaces if space.item.on == here], chain(here, there)
@@ -535,11 +540,11 @@ def main():
     import export
     from robot import robot
 
-    chosen = export.chosen()
-    model = robot(*chosen)
+    layout = export.chosen()
+    model = robot(*layout)
     found = check(model, print)
     export.CLASHES.write_text(json.dumps({"mark": export.mark(model), "clashes": [entry(clash) for clash in found if not clash.about], "questions": questions(model, found)}), encoding="utf-8")
-    export.main(*chosen)
+    export.main(*layout)
     text = report(found, {item.id: item.part.name for item in model.items}, questions(model, found))
     (shapes.OUT / "clashes.txt").write_text(text, encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")

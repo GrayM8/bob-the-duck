@@ -2,7 +2,7 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = [
 #     "build123d==0.15.0", "trimesh==5.2.6", "python-fcl==0.7.0.11", "pyvista==0.49.3", "scipy==1.18.1",
-#     "pillow==13.0.0", "numpy==2.6.0", "mujoco==4.2.0", "onnxruntime==1.32.0",
+#     "pillow==13.0.0", "numpy==2.6.0", "mujoco==4.2.0", "onnxruntime==1.32.0", "manifold3d>=3.3,<4",
 # ]
 # ///
 """The robot's printed shell: clean industrial armour in off-white and black. All in mm.
@@ -11,7 +11,8 @@
     uv run export.py    then write the parts and weights the simulator uses
     uv run design.py --new    the same for the next version of body, thigh covers and neck, into _out/new/
 
-Where the electronics sit comes from training/our_robot.toml. The engraved "02" uses a Windows font.
+The head is drawn in new_head.py and comes in through hardware/model, with everything inside it. Where the
+electronics in the body sit comes from training/our_robot.toml. The engraved "02" uses a Windows font.
 """
 import sys, math, inspect, hashlib, pickle, time
 from pathlib import Path
@@ -161,7 +162,7 @@ def put(name, body, shape, color, finish="plastic"):
 def build(fn, new=False):
     global P_
     here = OUT / "parts"; here.mkdir(parents=True, exist_ok=True)
-    key = hashlib.md5((LIB_SRC + repr([(np.round(n, 6).tolist(), round(float(k), 5)) for h in (HELM, TRUNK) for n, k in h.pl]) + repr((XH, STEP, EYE_Y, EYE_Z, XF, XT)) + inspect.getsource(fn) + (inspect.getsource(leg) if "leg" in fn.__name__ else "") + repr(new)).encode()).hexdigest()[:16]; name = fn.__name__ + "_new" * new; f = here / f"{name}_{key}.pkl"
+    key = hashlib.md5((LIB_SRC + repr([(np.round(n, 6).tolist(), round(float(k), 5)) for n, k in TRUNK.pl]) + repr((STEP, XF, XT)) + inspect.getsource(fn) + (inspect.getsource(leg) if "leg" in fn.__name__ else "") + repr(new)).encode()).hexdigest()[:16]; name = fn.__name__ + "_new" * new; f = here / f"{name}_{key}.pkl"
     if f.exists(): return pickle.load(open(f, "rb"))
     t = time.time(); P_ = []; fn(new) if fn in CHANGED else fn(); print(f"built {name}: {len(P_)} parts, {time.time() - t:.1f} s", flush=True)
     for o in here.glob(f"{name}_{'?' * 16}.pkl"): o.unlink()
@@ -182,54 +183,7 @@ def slots(n, a, b0, b1, w=3, pitch=7):
     """The house vent: upright slots leaning 15 degrees."""
     k = (b1 - b0) * T15; return [[(a + i * pitch, b0), (a + w + i * pitch, b0), (a + w + k + i * pitch, b1), (a + k + i * pitch, b1)] for i in range(n)]
 
-# ------------------------------------------------------------------ head: a visor hood over a rear cowl, both sitting on a dark tray
-XH, STEP = 6, 2.2   # hood ends at the roof break; the cowl and tray sit one wall further in, so parts overlap
-HELM = Hull(side=[(118, 226), (106, 239), (XH, 240), (-94, 240 - 100 * T15), (-106, 200), (-106, 196.4), (-86, 170 + 24 * T15), (-62, 170), (118 - 56 * T15, 170)],
-            top=[(118, -80), (100, -98), (-90, -68.5), (-106, -52), (-106, 52), (-90, 68.5), (100, 98), (118, 80)],
-            front=[(98, 214), (72, 240), (-72, 240), (-98, 214), (-98, 190), (-78, 170), (78, 170), (98, 190)], bevel=2.4, mid=(0, 0, 205),
-            extra=[((-.15, s, -1), (-62, s * 62, 170)) for s in (1, -1)])
-EYE_Y, EYE_Z = 51, 207.5
-def head():
-    SPLIT = 183; far = box(-300, 300, -300, 300, SPLIT, 400)
-    FACE = Region("front", [(-89, 150), (89, 150), (89, 211.5), (68.5, 232), (-68.5, 232), (-89, 211.5)], 80, 140)
-    hood = HELM.layer(-2.6, 0) - FACE(0)
-    hood = fuse(hood, (FACE(2.4) - FACE(0)) & HELM(-2.5) & box(96.6, 140, -200, 200, 100, 300)) & far & box(XH, 300, -300, 300, 0, 400)
-    cowl = fuse(HELM.layer(-STEP - 2.4, -STEP) & box(-300, XH - .4, -300, 300, SPLIT - .5, 400), HELM.layer(-STEP - 2.4, -STEP - .7) & far & box(-300, XH + 8, -300, 300, 0, 400))   # with a lip under the hood
-    hood = hood - loop(HELM, Region("top", cut45(26, 90, -44, 44, 12), 200, 300)); hood = screws(HELM, hood, "top", [(36, -34), (36, 34), (80, -34), (80, 34)], 200, 300)
-    # vents over the computer, in the slope of the cowl
-    for q in slots(7, -26, -66, -34): cowl = cowl - Region("top", [(y - 1, x + 6) for x, y in []] or [(b, a) for a, b in q], 205, 300)(0)
-    for s in (1, -1):
-        lo, hi = sorted((s * 40, s * 120)); R = lambda pts: Region("side", pts, lo, hi)
-        hood = hood - HELM.skin(R(cut45(14, 66, 189.5, 212.5, 6)), -.9, 5)
-        for q in slots(5, 20, 193.5, 208.5): hood = hood - R(q)(0)
-        hood = hood - disc("side", (78, 193), 1.2, lo, hi); cowl = cowl - disc("side", (-74.5, 194.6), 7, lo, hi)
-        cowl = fuse(cowl, (mirror_y if s < 0 else (lambda q: q))(ring("side", (-74.5, 66.5, 194.6), [(7, 0), (12.4, 0), (12.4, 4.1), (7, 4.1)])))   # flat boss the antenna turns on
-        cowl = screws(HELM, cowl, "side", [(-20, 192)], lo, hi)
-        PAD = Region("front", [(s * 73.5, 232.5), (s * 88, 218), (s * 100, 230), (s * 85.5, 244.5)], 50, 104)
-        hood = fuse(hood, HELM.skin(PAD, -3.6, -2.5, 1.5)); put(f"head_pad_{'left' if s > 0 else 'right'}", "head", HELM.skin(PAD, -1.1, 1.2, -.5), ACCENT); hood = hood - HELM.skin(PAD, -1.2, 5)
-    put("head_hood", "head", hood, WHITE); put("head_cowl", "head", cowl, WHITE)
-    low = lambda x0, x1, z1: box(x0, x1, -300, 300, 100, z1)
-    tray = fuse(HELM.layer(-2.4, 0) & low(XH, 300, SPLIT - .8), HELM.layer(-STEP - 2.2, -STEP) & low(-300, XH + 3, SPLIT - .8), HELM.layer(-STEP - 2.8, -2) & low(XH - 4, XH + 3, SPLIT - .8),   # flush with the part above it
-                HELM.layer(-5, -3) & low(XH + 9, 90, SPLIT + 4) & box(0, 300, -300, 300, 177, 300), HELM.layer(-5, -2.2) & low(XH + 9, 90, 181) & box(0, 300, -300, 300, 177, 300),   # lips inside the hood and cowl
-                HELM.layer(-STEP - 4.6, -STEP - 2.8) & low(-46, XH - 1, SPLIT + 4) & box(-300, 300, -300, 300, 177, 300), HELM.layer(-STEP - 4.6, -STEP - 2) & low(-46, XH - 1, 181) & box(-300, 300, -300, 300, 177, 300),
-                (HELM(0) - Pos(-6, 0, 0) * HELM(-1)) & low(90, 300, SPLIT - .8)) - disc("top", (0, 0), 50, 150, 178) - box(12, 60, -100, -58, SPLIT - .4, 300)
-    put("head_tray", "head", tray, DARK)
-    face = prism("front", FACE.p, 94.4, 96.4, 2.4) & HELM(-3) & box(0, 200, -200, 200, 181, 300)
-    for y in (-EYE_Y, EYE_Y): face = face - disc("front", (y, EYE_Z), 16.9, 80, 100)
-    put("head_face", "head", face - prism("front", cut45(-21, 21, 192, 223, 5.1), 80, 100), WHITE)   # hole stays 1.5 mm inside the sensor cover, so no gap shows
-    # wide lens (his left) and long lens (his right)
-    w = ring("front", (96.5, EYE_Y, EYE_Z), [(16.1, -1.5), (16.8, -1.5), (16.8, 0), (23, 0), (23, 5.5), (20.8, 7.7), (20, 7.7), (16.1, 2)])
-    put("lens_left", "head", w, WHITE)
-    q = 22.6; f = slab("front", [(-EYE_Y + a, EYE_Z + b) for a, b in cut45(-q, q, -q, q, 9)], 96.5, 100.5, 1.2) - disc("front", (-EYE_Y, EYE_Z), 17, 90, 120)
-    f = fuse(f, ring("front", (100, -EYE_Y, EYE_Z), [(16.5, 0), (20, 0), (20, 9.5), (18.8, 10.7), (16.5, 10.7)]), ring("front", (95, -EYE_Y, EYE_Z), [(16.1, 0), (16.8, 0), (16.8, 1.5), (17.2, 1.5), (17.2, 4), (16.1, 4)]))
-    put("lens_right", "head", f, WHITE)
-    win = slab("front", cut45(-22.5, 22.5, 190.5, 224.5, 6), 96.5, 101, 1.2) - ring("front", (96.5, 10.2, 207.5), [(0, -1), (6.5, -1), (6.5, .8), (9, 5), (0, 5)]) - prism("front", cut45(-18.5, -6.5, 195, 220, 3), 80, 120)   # solid cover, open where the camera and depth sensor look out
-    put("sensor_window", "head", win, WHITE)
-    for s, L in ((1, "left"), (-1, "right")):
-        m = (lambda q: q) if s > 0 else mirror_y; u = np.array([-math.sin(math.radians(15)), 0, math.cos(math.radians(15))]); c = np.array([-74.5, s * 76.5, 194.6]); p = lambda t: tuple(c + u * t)
-        hub = fuse(ring("side", (-74.5, 71.2 if s > 0 else -80.7, 194.6), [(0, 0), (11, 0), (11, 7.5), (9, 9.5), (0, 9.5)] if s > 0 else [(0, 0), (9, 0), (11, 2), (11, 9.5), (0, 9.5)]), rod(p(3), p(24), 4.2))
-        put(f"antenna_{L}_base", f"{L}_antenna", hub, DARK)
-        put(f"antenna_{L}_rod", f"{L}_antenna", fuse(rod(p(24.4), p(46), 2.6), rod(p(46), p(138), 1.5)), DARK)
+STEP = 2.2   # the middle section sits one wall further in, so parts overlap
 
 # ------------------------------------------------------------------ body: chest and tail lap over a middle section, dark pan underneath
 XF, XT = 14, -62   # shut lines, on the edges of the hip opening
@@ -408,7 +362,20 @@ def left_leg(new=False): leg(1, new)
 def right_leg(new=False): leg(-1, new)
 CHANGED = {trunk, neck, left_leg, right_leg}   # what looks different in the next version
 
-SECTIONS = [head, trunk, power, neck, left_leg, right_leg]
+SECTIONS = [trunk, power, neck, left_leg, right_leg]
+def add_head(d):
+    """The head's printed parts, and everything in it, but not its screws."""
+    sys.path.insert(0, str(kit.HERE.parents[1] / "model"))
+    import shapes; from core import turned; from robot import robot
+    for item in robot().items:
+        if item.on not in ("head", "left_antenna", "right_antenna") or item.part.kind in ("screw", "wire") or item.id.startswith(("head_roll", "head_servo_mount")) or item.id == "head_bearing": continue
+        for mesh in shapes.build(item.part).bodies:
+            v = mesh.corners @ turned(item.turn).T + item.at
+            if item.id == "head_bearing_mount": d.pieces["bearing_mount"].update(v=v, f=mesh.sides)
+            elif item.part.kind == "printed": d.add(item.id, item.on, (v, mesh.sides), mesh.color, mesh.finish)
+            else: d.pieces[f"{item.id} {mesh.name}"] = dict(body=item.on, v=v, f=mesh.sides, color=mesh.color, finish=mesh.finish, kind="skeleton", new=False)
+    del d.pieces["head_board"]   # a board of the published robot that ours doesn't have
+    for name in [n for n, (body, *_) in d.boxes.items() if body == "head"]: del d.boxes[name]   # those are from our first head, which the simulated robot still has
 def make(new=False):
     d = Design("Datum", "Clean industrial: closed off-white armour over dark machinery, 15 and 45 degree planes, one accent where hands and drives are")
     d.remove(*[n for n, p in d.pieces.items() if p["kind"] == "shell"])
@@ -422,11 +389,11 @@ def make(new=False):
             if name in MODS: d.pieces[name].update(v=v, f=f)   # a frame part with our screw holes in it
             else: d.add(name, body, (v, f), color, finish)
     for n, box in (("charging_jack", "charging jack"), ("switch_board", "power switch")): d.pieces[n].update(kind="skeleton", new=False); del d.boxes[box]   # drawn in their real shape instead
-    d.blank_screens(); d.recolor("left_screen", BLACK); d.recolor("right_screen", BLACK)
+    add_head(d)
     return d
 def report(d):
     """What pokes out of the armour."""
-    for b, H, t in (("head", HELM, -4.3), ("trunk", TRUNK, -4.3)):
+    for b, H, t in (("trunk", TRUNK, -4.3),):
         pcs = [(n, p["v"]) for n, p in d.pieces.items() if p["body"] == b and p["kind"] == "skeleton"]
         for n, (bb, size, at) in d.boxes.items():
             if bb == b: pcs.append(("box " + n, np.array([[at[i] + size[i] / 2 * (1 if k >> i & 1 else -1) for i in range(3)] for k in range(8)])))

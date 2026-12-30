@@ -5,7 +5,7 @@
 #     "pillow==13.0.0", "python-fcl==0.7.0.11", "pyvista==0.49.3", "scipy==1.18.1", "trimesh==5.2.6",
 # ]
 # ///
-"""Tests of the new head's outside, on freshly drawn parts.
+"""Tests of the head's outside, on freshly drawn parts.
 
 uv run test_new_head.py
 """
@@ -27,7 +27,7 @@ def test_nothing_runs_over_an_edge(solids):
 
 
 def test_a_folded_cap_is_caught(solids):
-    """The old cap, a rectangle that ran over the lower edge, must fail."""
+    """A cap drawn as a rectangle that runs over the lower edge must fail."""
     pad = new_head.Region("front", [(77, 226), (90, 239), (98, 225), (92, 218)], 55, 109)
     parts = new_head.Parts()
     parts.put("head_pad_left", new_head.HELM.skin(pad, -1.1, 1.2), new_head.BLACK)

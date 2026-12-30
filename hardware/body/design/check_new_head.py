@@ -5,7 +5,7 @@
 #     "pillow==13.0.0", "python-fcl==0.7.0.11", "pyvista==0.49.3", "scipy==1.18.1", "trimesh==5.2.6",
 # ]
 # ///
-"""Does the new head fit? Checks what new_head.py built, with the real shapes of every part.
+"""Does the head fit? Checks what new_head.py built, with the real shapes of every part.
 
     uv run check_new_head.py
 
@@ -22,27 +22,25 @@ from itertools import combinations, product
 import numpy as np
 from scipy.spatial import ConvexHull
 
-import new_head  # first: it knows where hardware/model is
+import new_head as design  # first: it knows where hardware/model is
 
 import check
 import joints
 import shapes
 from core import Item, Part, Shape, turn_for
+from parts import head_shell
 from robot import robot
 
-GONE = ("computer", "regulator", "speaker", "camera", "depth_sensor", "head_wiring", "spare_board", "sensor_window", "lens_", "head_hood", "head_cowl", "head_tray",
-        "head_face", "head_pad", "left_eye", "right_eye", "left_micro", "right_micro", "left_antenna", "right_antenna")  # fmt: skip
-FRAME = ("head_bearing", "head_servo_mount", "head_roll")
+MINE = ("head", "left_antenna", "right_antenna")  # the bodies that new_head.py fills
+FRAME = ("head_bearing", "head_servo_mount", "head_roll")  # except for these
 CLOSE = 1.0  # mm, between a bought part and anything it isn't fixed to
 POSES = dict(head_yaw=np.linspace(-108.9, 108.9, 9), head_pitch=np.linspace(-45, 45, 9), head_roll=np.linspace(-30, 30, 7))
 ANTENNA = -60, 60  # degrees an antenna may turn back and forward
-NOT_USED = {("left_antenna_servo", "plug a"), ("right_antenna_servo", "plug b")}  # the upper plug of each: the speaker is in its way, and the lower one is the same
 
 
 def allowed(neck, nod, tilt):
     """The poses the software must stay in, in degrees; the head may turn as far as it likes. Leaning back is above 0."""
     return -(55 - 2 * abs(tilt)) <= neck + nod <= 30 - abs(tilt) / 2 and abs(nod) + abs(tilt) <= 60
-
 
 
 # Parts that are meant to touch: screwed, pressed or lying on each other.
@@ -78,8 +76,8 @@ def mesh(piece):
 
 
 def head(found=None):
-    """The new head's parts by name, one solid each, and which of them are printed."""
-    found = found or pickle.load(open(new_head.OUT / f"{new_head.NAME}.pkl", "rb"))
+    """The head's parts by name, one solid each, and which of them are printed."""
+    found = found or pickle.load(open(design.OUT / f"{design.NAME}.pkl", "rb"))
     groups = defaultdict(list)
     for part, piece in found.items():
         groups[part.split(".")[0]].append((mesh(piece), piece["body"]))
@@ -88,8 +86,7 @@ def head(found=None):
 
 
 def rest_of_robot():
-    items = [i for i in robot().items if i.part.kind != "wire" and not (i.on in ("head", "left_antenna", "right_antenna") and i.id.startswith(GONE))]
-    items = [i for i in items if i.on != "head" or i.id.startswith(FRAME)]
+    items = [i for i in robot().items if i.part.kind != "wire" and (i.on not in MINE or i.id.startswith(FRAME) and i.id != "head_bearing_mount")]
     return [check.Solid(i.id, shapes.build(i.part).bodies, i) for i in items]
 
 
@@ -223,7 +220,7 @@ def take_off(new, rest):
     """Can every piece come off in a straight line, in the order of TAKE_OFF? Slides each 40 mm."""
     there = {id: s for id, s in {**new, **{s.id: s for s in rest}}.items() if not id.startswith("screw") and not s.item.part.kind == "screw"}
     lines = []
-    for names, way in new_head.TAKE_OFF:
+    for names, way in design.TAKE_OFF:
         way = np.array(way, float) / np.linalg.norm(way)
         moving = [there[n] for n in names if n in there]
         others = [s for id, s in there.items() if id not in names]
@@ -252,7 +249,7 @@ def printing(new, printed):
             continue
         points, sides = new[name].pieces[0]
         part = trimesh.Trimesh(points, sides, process=True)
-        up = np.array(new_head.PRINT_UP[name], float)
+        up = np.array(design.PRINT_UP[name], float)
         up /= np.linalg.norm(up)
         walls = spots(part, 2500)
         thin = walls[walls[:, 3] < 1.15][:, :3]
@@ -275,10 +272,10 @@ def views(new):
     """What stands in the way of lenses, eyes, lamp, plugs, ribbons and the memory card. The corner caps are off when an eye is plugged in."""
     lines = []
     tilt = next(item for item in robot().items if item.id == "head_roll_servo")
-    for item in [*new_head.layout(), tilt]:
+    for item in [*design.layout(), tilt]:
         id = item.id
         for room in shapes.build(item.part).rooms if id != "heat_plate" else []:
-            if not any(word in room.name for word in LOOKS) or id == "speaker" or (id, room.name) in NOT_USED:
+            if not any(word in room.name for word in LOOKS) or id == "speaker" or (id, room.name) in head_shell.NOT_USED:
                 continue
             space = check.Solid(id, [room], item)
             blocked = []
@@ -316,8 +313,8 @@ def lamp_to_camera(new):
     def round_spots(place, r):
         return [np.array(place) + [0, q * r * np.cos(a), q * r * np.sin(a)] for q in (0.4, 0.8, 1) for a in turn]
 
-    lamp = round_spots((new_head.LAMP[0] + 11.9, *new_head.LAMP[1:]), 9)
-    glass = round_spots((new_head.CAMERA[0] + 8.0, *new_head.CAMERA[1:]), 2.6)
+    lamp = round_spots((design.LAMP[0] + 11.9, *design.LAMP[1:]), 9)
+    glass = round_spots((design.CAMERA[0] + 8.0, *design.CAMERA[1:]), 2.6)
     starts, ends = np.array([a for a in lamp for _ in glass]), np.array([b for _ in lamp for b in glass])
     dark = np.zeros(len(starts), bool)
     for name, other in new.items():
@@ -334,7 +331,7 @@ def floor(new):
     for name, part in new.items():
         if name.startswith(("head_face", "camera", "head_visor", "head_mask", "screw_face", "head_bill")) and part.item.on == "head":
             points = np.vstack([p for p, _ in part.pieces])
-            line = np.array([new_head.floor_line(z) for z in points[:, 2]])
+            line = np.array([design.floor_line(z) for z in points[:, 2]])
             lines.append((round(float((line - points[:, 0]).min()), 1), name))
     return sorted(lines)
 
@@ -397,8 +394,8 @@ def cap(solids, side):
 
 def folded(solids, hull=None, parts=None):
     """Places where a groove, vent or panel runs over an edge: the edge isn't there on the finished part. Without a hull it
-    looks at the new head. parts: for each part, how far its face is outside the hull, and which points are on that face."""
-    hull, parts, found = hull or new_head.HELM, parts or head_faces(), []
+    looks at the head. parts: for each part, how far its face is outside the hull, and which points are on that face."""
+    hull, parts, found = hull or design.HELM, parts or head_faces(), []
     for name, (grown, mine) in parts.items():
         planes = [(n, k + grown) for n, k in hull.pl]
         corners = hull.verts(planes)
@@ -417,13 +414,13 @@ def folded(solids, hull=None, parts=None):
 
 
 def head_faces():
-    """Which part of the new head shows which part of its hull."""
-    wide, tall = np.array(new_head.OPENING)[2:4].T  # upper right corner of the opening for the face
-    opening = lambda p: (np.abs(p[:, 1]) < 90) & (p[:, 2] < tall[1] + 1) & (np.abs(p[:, 1]) + p[:, 2] < wide[0] + tall[0] + 1) & (p[:, 0] > new_head.SKIN)  # noqa: E731
+    """Which part of the head shows which part of its hull."""
+    wide, tall = np.array(design.OPENING)[2:4].T  # upper right corner of the opening for the face
+    opening = lambda p: (np.abs(p[:, 1]) < 90) & (p[:, 2] < tall[1] + 1) & (np.abs(p[:, 1]) + p[:, 2] < wide[0] + tall[0] + 1) & (p[:, 0] > design.SKIN)  # noqa: E731
     return {
-        "head_hood": (0, lambda p: (p[:, 0] > new_head.ROOF + 1) & (p[:, 2] > new_head.SPLIT + 1) & ~opening(p)),
-        "head_cowl": (-new_head.STEP, lambda p: (p[:, 0] < new_head.ROOF - 1.5) & (p[:, 2] > new_head.SPLIT + 1)),
-        "head_tray": (0, lambda p: (p[:, 0] > new_head.ROOF + 1) & (p[:, 2] < new_head.SPLIT - 2)),
+        "head_hood": (0, lambda p: (p[:, 0] > design.ROOF + 1) & (p[:, 2] > design.SPLIT + 1) & ~opening(p)),
+        "head_cowl": (-design.STEP, lambda p: (p[:, 0] < design.ROOF - 1.5) & (p[:, 2] > design.SPLIT + 1)),
+        "head_tray": (0, lambda p: (p[:, 0] > design.ROOF + 1) & (p[:, 2] < design.SPLIT - 2)),
     }
 
 
@@ -448,8 +445,6 @@ def main():
     rest = rest_of_robot()
     frame = [s for s in rest if s.item.on == "head"]
     new, printed = head()
-    if "bearing_mount" in new:  # the new head brings its own
-        frame = [s for s in frame if s.id != "head_bearing_mount"]
     bad, table = gaps(new, printed, frame)
     lines = ["OVERLAPS", *(bad or ["none"]), "", "SMALLEST GAP ROUND EACH BOUGHT PART, to anything it isn't fixed to"]
     lines += [f"{n:24}{d:6.1f}  to {other}{'   TIGHT' if d < CLOSE else ''}" for n, (d, other) in sorted(table.items(), key=lambda row: row[1])]
@@ -463,7 +458,7 @@ def main():
     lines += ["", "VIEWS, LIGHT, PLUGS AND RIBBONS", *views(new), f"lamp straight into the camera: {lamp_to_camera(new):.1f}% of the lines"]
     lines += ["", "BEHIND THE FLOOR, mm (below 0 it touches first)", ", ".join(f"{n} {d}" for d, n in floor(new)[:8])]
     text = "\n".join(lines)
-    (new_head.OUT / f"{new_head.NAME}.txt").write_text(text, encoding="utf-8")
+    (design.OUT / f"{design.NAME}.txt").write_text(text, encoding="utf-8")
     print(text)
 
 

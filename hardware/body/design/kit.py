@@ -99,7 +99,7 @@ def _build_base():
             bob.tick()
             if i % 2 and i > (80 if shove else start): walking.append(bob.data.qpos[bob.qpos].copy())
     home = sim.HOME_POSE.copy(); poses = walking[::20]
-    for pitch, look, yaw, roll in ((.5, 0, 0, 0), (-.25, 0, 0, 0), (0, .5, 0, 0), (0, -.5, 0, 0), (0, 0, 1, 0), (0, 0, -1, 0), (0, 0, 0, .35), (0, 0, 0, -.35), (.4, -.4, .8, 0), (.4, -.4, -.8, 0), (.3, .3, .5, .25), (.3, .3, -.5, -.25)):
+    for pitch, look, yaw, roll in ((.5, 0, 0, 0), (-.25, 0, 0, 0), (0, .5, 0, 0), (0, -.5, 0, 0), (0, 0, 1, 0), (0, 0, -1, 0), (0, 0, 0, .35), (0, 0, 0, -.35), (.4, -.4, .8, 0), (.4, -.4, -.8, 0), (.2, .15, .5, .25), (.2, .15, -.5, -.25)):   # how far the head may move: allowed() in check_new_head.py
         q = home.copy(); q[5:9] = np.clip([pitch, look, yaw, roll], limits[5:9, 0], limits[5:9, 1]); poses.append(q)
     look = home.copy(); look[5:9] = [.15, -.22, .45, .22]
     boxes = {p["name"]: (p["on"].replace("body", "trunk"), p["size"], p["at"]) for p in sim.our_robot()["part"] if "wiring" not in p["name"]}
@@ -163,15 +163,6 @@ class Design:
         """Move one of our electronics (a key of self.boxes) to a new centre, in mm."""
         self.boxes[box] = (*self.boxes[box][:2], list(at))
 
-    def blank_screens(self):
-        """The two eye screens, switched off: plain dark glass, 32.4 mm across, on the front of each eye screen box."""
-        for side in ("left", "right"):
-            _, size, at = self.boxes[f"{side} eye screen"]; n = 96; t = np.linspace(0, 2 * np.pi, n, endpoint=False); x0 = at[0] + size[0] / 2
-            ring = np.c_[np.zeros(n), 16.2 * np.cos(t), 16.2 * np.sin(t)]
-            v = np.vstack([ring + [x0 - .5, at[1], at[2]], ring + [x0 + .8, at[1], at[2]], [[x0 - .5, at[1], at[2]], [x0 + .8, at[1], at[2]]]]); i = np.arange(n); j = (i + 1) % n
-            f = np.vstack([np.c_[i, j, n + i], np.c_[j, n + j, n + i], np.c_[j, i, np.full(n, 2 * n)], np.c_[n + i, n + j, np.full(n, 2 * n + 1)]])
-            self.pieces[f"{side}_screen"] = dict(body="head", v=v, f=f, color="#08090b", finish="glass", kind="skeleton", new=False)
-
     def printability(self):
         import trimesh
         P = {n: p for n, p in self.pieces.items() if p["kind"] == "shell"}; out = []
@@ -215,7 +206,7 @@ class Design:
             cm = fcl.Cylinder(size[1] / 2 - .5, size[0] - 1) if round_ else fcl.Box(*(np.array(size) - 1.0))
             R = np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]], float) if round_ else np.eye(3)
             obj = fcl.CollisionObject(cm, fcl.Transform(R, np.array(at, float)))
-            hits = [n for n, p in self.pieces.items() if p["body"] == body and not n.endswith("_screen") and fcl.collide(obj, fcl.CollisionObject(geo[n], still), fcl.CollisionRequest(), fcl.CollisionResult()) > 0]
+            hits = [n for n, p in self.pieces.items() if p["body"] == body and fcl.collide(obj, fcl.CollisionObject(geo[n], still), fcl.CollisionRequest(), fcl.CollisionResult()) > 0]
             if hits: say(f"ELECTRONICS    {box} at {at} touches {', '.join(hits)}")
 
         # movement: every shell against every part on another body, except pairs already touching at rest in the default robot

@@ -180,7 +180,7 @@ def next_robot(head=200.0, feet=6.0, legs=True) -> dict:
             shin = {"on": f"{side}_shin", "grams": 32, "size": [20, 30, 60], "at": [-35, y, -118]}
             robot["part"] += [{"name": f"new {part['on']}"} | part for part in (foot, shin)]
     if head:
-        # Placed so that the middle of the head ends up where new_head.py puts it.
+        # Placed so that the middle of the head ends up where hardware/body/design/new_head.py puts it.
         lump = {"name": "more in the head", "on": "head", "grams": head, "size": [150, 110, 50]}
         robot["part"].append(lump | {"at": [25, -17, 208]})
     robot["feet_forward"] = feet

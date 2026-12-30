@@ -5,7 +5,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | File | What it holds |
 |---|---|
 | `core.py` | What a part, a place, a wire and a step are |
-| `parts/` | One function per bought part, in its own frame, with its plugs and screw holes |
+| `parts/` | One function per bought part, in its own frame, with its plugs and screw holes. `head_shell.py` holds where the parts in the head sit |
 | `robot.py` | Which part goes where, the wires, and the steps to build it |
 | `wiring.py` | The power wiring: what joins what and why, where its loose parts could sit, and how long to cut each wire (`uv run wiring.py`). `robot.py` adds it to the robot |
 | `wiring.png` | The whole robot's wiring on one page. `wiring_picture.py` draws it, stops if a wire of the model is missing, and a test fails when the picture is out of date |
@@ -31,7 +31,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 
 `--shell new` in `export.py`, `check.py`, `pull_out.py` and `leg_room.py` shows the next version of the body, the thigh covers and the neck. Today's stays the default until the next one is approved. `--legs new` does the same for our own lower legs and feet.
 
-`uv run export.py --head new` puts the parts we picked for the new head in place of today's. Its bigger shell isn't drawn yet, so they stick out of the old one. `check.py` takes `--head new` too.
+The head is drawn in [`../body/design/new_head.py`](../body/README.md), around the parts that `parts/head_shell.py` places. The first run after a change there takes half a minute longer. The [simulated robot](../../training/) still has our first head, with other parts and less weight, until its walk is trained again.
 
 `uv run export.py --step` also writes `robot.step`, with every part named and colored, for FreeCAD, Fusion and others.
 

@@ -83,13 +83,8 @@ def test_outside_size(part, wanted, spare):
     assert high - low == pytest.approx(wanted, abs=spare)
 
 
-def test_small_servos():
-    """TowerPro: 22.8 and 12.6 for the case, 32.5 over the ears, 26.7 tall, 16 under the ears, 34.5 with an arm. ROBOTIS: 26 with the horn."""
-    case = {b.name: b.solid.bounding_box() for b in m.SG92R.bodies()}
-    upper, lower = case["case, upper half with ears"], case["case, lower half"]
-    assert (lower.size.X, upper.size.Y, upper.size.X) == pytest.approx((22.8, 12.6, 32.5), abs=.01)
-    assert (upper.max.Z - lower.min.Z, -lower.min.Z) == pytest.approx((26.7, 16), abs=.01)
-    assert size(m.SG92R_ARM.bodies())[1][2] - lower.min.Z == pytest.approx(34.5)
+def test_antenna_servo():
+    """ROBOTIS: 26 with the horn."""
     assert size(m.XL330_HORN.bodies())[1][2] - size(m.XL330.bodies())[0][2] == pytest.approx(26)
 
 

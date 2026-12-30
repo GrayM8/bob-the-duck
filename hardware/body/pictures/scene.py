@@ -18,8 +18,9 @@ from mathutils import Matrix, Vector
 HERE = Path(__file__).parent
 OUT = HERE / "_out"  # not in git
 MODEL = HERE.parents[1] / "model"
-sys.path.insert(0, str(HERE.parents[2] / "training"))
+sys.path[:0] = [str(HERE.parents[2] / "training"), str(MODEL)]
 import sim  # noqa: E402
+from parts.head_shell import EYE  # noqa: E402
 from sim_shapes import Mover, straight  # noqa: E402
 
 SAND, LINES, HAZE = "#cfc6b8", "#a79c8c", "#d3cabd"
@@ -103,6 +104,33 @@ def material(color: str, finish: str = "plastic"):
     return new
 
 
+def blank_glass():
+    """A screen that is switched off: smooth black glass, with a soft light patch of the room along its upper edge."""
+    name = "blank eye"
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    look = bpy.data.materials.new(name)
+    nodes, links = look.node_tree.nodes, look.node_tree.links
+    face = nodes["Principled BSDF"]
+    face.inputs["Base Color"].default_value = linear("#050506")
+    face.inputs["Roughness"].default_value = 0.04
+    face.inputs["Specular IOR Level"].default_value = 0.6
+    where = nodes.new("ShaderNodeUVMap")
+    turn = nodes.new("ShaderNodeMapping")
+    turn.inputs["Rotation"].default_value[2] = math.radians(24)
+    split = nodes.new("ShaderNodeSeparateXYZ")
+    fade = nodes.new("ShaderNodeMapRange")
+    fade.interpolation_type = "SMOOTHERSTEP"
+    fade.inputs["From Min"].default_value, fade.inputs["From Max"].default_value = 0.35, 1.25
+    fade.inputs["To Max"].default_value = 0.065
+    links.new(where.outputs["UV"], turn.inputs["Vector"])
+    links.new(turn.outputs["Vector"], split.inputs["Vector"])
+    links.new(split.outputs["Y"], fade.inputs["Value"])
+    links.new(fade.outputs["Result"], face.inputs["Emission Strength"])
+    face.inputs["Emission Color"].default_value = (0.86, 0.92, 1, 1)
+    return look
+
+
 def add(name: str, points, faces, look) -> bpy.types.Object:
     """Something new in the scene, in m."""
     mesh = bpy.data.meshes.new(name)
@@ -124,6 +152,16 @@ def export_model(*layout: str) -> dict:
     return {part["id"]: part for part in about["parts"]}
 
 
+def blank_eye(x: float, y: float, z: float, radius=18.15) -> bpy.types.Object:
+    """The front of an eye screen, blank until the eyes are designed. Places in mm."""
+    around = np.linspace(0, 2 * np.pi, 128, endpoint=False)
+    points = [(x / 1000, (y + radius * math.cos(a)) / 1000, (z + radius * math.sin(a)) / 1000) for a in around]
+    thing = add("eye", points, [tuple(range(128))], blank_glass())
+    for spot, a in zip(thing.data.uv_layers.new(name="UVMap").data, around, strict=True):
+        spot.uv = 0.5 + 0.5 * math.cos(a), 0.5 + 0.5 * math.sin(a)
+    return thing
+
+
 class Robot:
     """Every part of the robot, to pose and look at. Leaves out the room kept for loose wires."""
 
@@ -142,6 +180,9 @@ class Robot:
                 finish, color = slot.material.name.split()[:2]
                 slot.material = material(color[:7], finish)
             self.parts.append((thing, about[thing.name]["body"], upright @ thing.matrix_world))
+
+        for side in (1, -1):
+            self.parts.append((blank_eye(EYE[0] + 0.03, side * EYE[1], EYE[2]), "head", Matrix()))
 
     def copy(self) -> "Robot":
         """Another one of the same, to pose on its own."""

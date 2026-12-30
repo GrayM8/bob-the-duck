@@ -1,11 +1,11 @@
 # The robot's body
 
-- `shell/`: the 39 shell parts, our own design
+- `shell/`: the 39 shell parts of the simulated robot, our own design. **Its head is still our first one,** which is lighter and holds other parts: the simulated robot gets the new head together with a walk trained for it. Then set `HEAD_TOO` in `design/export.py`.
 - `frame/`: 6 frame parts from two community mods, mostly hidden by the shell. See [IMPORTS.md](../../IMPORTS.md). The rest of the frame is stock Open Duck Mini v2. The `.py` files there draw the parts that will replace them: see [below](#our-own-frame-parts)
 - `body.toml`: which part goes where, its color and its estimated weight. The simulator reads this.
 - `design/`: the design itself, as code. `uv run design.py` rebuilds and checks the parts, then `uv run export.py` updates everything above.
 - `design/walls.py`: how thick the walls of each printed part are, thinnest first
-- `design/new_head.py`: the next head, with the calm face, for the better electronics. `uv run new_head.py` draws it, `uv run check_new_head.py` checks it (clashes, poses, views, taking it apart, walls, printing) and `uv run test_new_head.py` tests its outside.
+- `design/new_head.py`: the head, with its calm face. `uv run new_head.py` draws it, `uv run check_new_head.py` checks it (clashes, poses, views, taking it apart, walls, printing) and `uv run test_new_head.py` tests its outside. [`../model/`](../model/) and `design.py` take it from there.
 - `design/test_new_shell.py`: tests of the next body and thigh covers (`uv run design.py --new`): the hip ring and the screws stay on their flat face, and no line or panel runs over an edge. `uv run test_new_shell.py`
 - `pictures/`: studio photos (`uv run photo.py`) and films of it walking, getting up or racing other walks (`uv run film.py walk`), made with Blender from the [3D model](../model/). uv installs Blender's Python package by itself, about 400 MB. It needs an NVIDIA, AMD, Intel or Apple graphics card to be quick: on an RTX 4070 SUPER, a film takes a few minutes.
 
@@ -19,7 +19,7 @@
 
 Print the cradle standing on its back plate, without supports.
 
-## The new head in numbers
+## The head in numbers
 
 227 mm long, 196 wide and 70 tall without the antennas: x from -103.8 to 123 and z from 170 to 240, in mm from the base point with the robot standing straight-legged. About 701 g with everything on the head's joint, and its middle is at (29, -4, 207):
 
@@ -82,9 +82,9 @@ The rest needs no supports. Carbon nylon means Polymaker Fiberon PA612-CF15: abo
 
 **To change an ankle servo,** take off ankle cap and shin guard, undo the foot's eight horn screws and the four small ones, unplug it and slide it down. The leg stays on the robot.
 
-The depth camera is tilted 15 degrees down behind the flat face (`LOOK_DOWN` in `design/new_head.py`). Standing with the head level, it sees the floor from about 0.47 m on and up to 10 degrees above level. More doesn't fit without making the head bigger: the plugs on the eyes' backs are in the way. The color camera stays level: it sees the floor from about 0.56 m on, and a standing person's face from about 1.9 m away.
+The depth camera is tilted 15 degrees down behind the flat face (`LOOK_DOWN` in `../model/parts/head_shell.py`). Standing with the head level, it sees the floor from about 0.47 m on and up to 10 degrees above level. More doesn't fit without making the head bigger: the plugs on the eyes' backs are in the way. The color camera stays level: it sees the floor from about 0.56 m on, and a standing person's face from about 1.9 m away.
 
-## How far the new head may move
+## How far the head may move
 
 In degrees, leaning back above 0, with the head turned as far as you like:
 

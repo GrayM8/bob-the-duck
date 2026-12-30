@@ -60,9 +60,13 @@ STANDARD = {"socket": "din_en_iso_4762", "button": "din_en_iso_7380-1", "flat": 
 HEAD_NAME = {"socket": "", "button": " round-head", "flat": " countersunk"}
 
 
-@cache
 def screw(size="M3", length=10, head="socket", color=BLACK_STEEL):
     """A machine screw with a hex key head: socket, button or flat (countersunk). Countersunk lengths include the head."""
+    return _screw(size, length, head, color)
+
+
+@cache
+def _screw(size, length, head, color):
     d = rules.THREAD[size]
     if head == "flat":
         h = rules.FLAT[size]

@@ -22,7 +22,6 @@ WHITE, BLACK = "#e6e5e0", "#17181a"  # the design's two filaments
 
 # Which function of design.py draws a part, by how its name starts.
 DRAWN_BY = {
-    ("head_", "lens_", "sensor_", "antenna_"): "head",
     ("battery_cradle", "battery_bar", "trunk_top_back", "charging_jack", "switch_board"): "power",
     ("trunk_", "pan_", "battery_latch", "neck_collar"): "trunk",
     ("neck_yoke",): "neck",
@@ -30,7 +29,6 @@ DRAWN_BY = {
     ("right_",): "right_leg",
 }
 MODS = {
-    "bearing_mount": "Justin Andrews' park-style head mod",
     "trunk_top_back": "Jaime Machuca's mods, with four screw holes of ours",
     "trunk_top_front": "Jaime Machuca's mods",
     "trunk_bottom": "Jaime Machuca's mods",

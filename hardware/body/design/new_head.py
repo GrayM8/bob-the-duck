@@ -5,13 +5,12 @@
 #     "pillow==13.0.0", "python-fcl==0.7.0.11", "pyvista==0.49.3", "scipy==1.18.1", "trimesh==5.2.6",
 # ]
 # ///
-"""The new head with the calm face, for the better electronics. All in mm, in robot coordinates.
+"""The head with its calm face. All in mm, in robot coordinates.
 
     uv run new_head.py                draw it into _out/new_head.pkl
     uv run check_new_head.py          then check it
-    uv run ../pictures/new_head.py    and take its picture
 
-design.py still has today's head: this one replaces it once it is approved.
+hardware/model reads it from here, and design.py and the pictures get it from there.
 
 How it holds together: the deck is screwed to the holder of the tilt servo and carries the roof, the
 microphones and both big boards. The back is screwed to the bearing holder. The floor hangs from both by
@@ -35,9 +34,10 @@ OUT = HERE / "_out"
 sys.path.insert(0, str(HERE.parents[1] / "model"))
 import design_rules as rules  # noqa: E402
 import shapes  # noqa: E402
-from core import Body, Item, Part, Shape, turn_for, turned  # noqa: E402
+from core import Body, Item, turned  # noqa: E402
+from parts.head_shell import ANTENNA, BEARING_TOP, CAMERA, COMPUTER, DEPTH, EYE, LAMP, LOOK_DOWN, RING, SERVO_FACE, SPEAKER, SPIN  # noqa: E402
 from parts.printed import _design  # noqa: E402
-from robot import robot  # noqa: E402
+from robot import head_bought  # noqa: E402
 
 from build123d import Box, Cone, Cylinder, Plane, Polygon, Pos, Rectangle, RegularPolygon, Rot, chamfer, extrude, loft  # noqa: E402
 from scipy.optimize import linprog  # noqa: E402
@@ -108,17 +108,8 @@ def floor_line(z):
     return NOSE - (226 - z) * T15
 
 
-# ---------------------------------------------------------------- where the bought parts sit
-EYE = (107.8, 58, 208.5)  # middle of the left eye's glass, 2.2 mm behind its rim: what is on its back just clears the depth camera's base
-DEPTH = (95.5, 0, 219.0)  # middle of the front of the depth camera's metal base; behind its lower edge are the tilt servo's plugs, which end at 88
-LOOK_DOWN = 15  # degrees it is tilted down, to see the floor near the feet
-CAMERA = (103.0, 14, 195.6)  # front of the camera's board, on the lens axis
-LAMP = (96.7, -14, 195.6)  # front of the headlamp's star; its reflector ends 12 further
-COMPUTER = (34.8, -52, 204.0)  # middle of the Pi's board: its memory card comes out behind the right eye
-REGULATOR = (-41.7, -54, 200)  # with its wires in front: behind it is the antenna's servo
-EARS = (46, 49.8, 204.8)  # middle of the hearing board: its ribbon needs 6 mm above it
-SPEAKER = (-71.0, 0, 214.6)  # middle of its front, which lies along the sloping roof; its ears end just above the antenna servos
-RING = (43.8, 0, 234.2)  # middle of the microphone ring, on the side its parts are on
+# ---------------------------------------------------------------- round the bought parts
+# Where they sit is in hardware/model/parts/head_shell.py.
 CARRIER, SKIN = 105.5, 105.7  # flat front of the carrier, back of the face
 EYE_BACK = EYE[0] - 6.5  # back of an eye's board; its plugs reach further
 PLATE = 1.0  # thickness of the aluminum behind the depth camera
@@ -126,9 +117,6 @@ TILTED = Pos(*DEPTH) * Rot(0, LOOK_DOWN, 0)  # puts what is drawn round the dept
 LENS_FRONT = 7.2  # of the depth camera, from its base's front
 LENSES = (-25, 25)  # the depth camera's, across
 SEES = 75, 50  # degrees, depth camera
-SPIN = math.radians(50)  # the eyes' USB sockets point at the middle of the corner caps
-ANTENNA = (-74.5, 194.6)  # the axis the antennas turn about: x, z
-OLD_SHELL = ("head_", "lens_", "sensor_window", "left_antenna", "right_antenna")
 
 
 def eye_axes(s):
@@ -153,29 +141,11 @@ def heat_plate():
     return plate - box(80, 93, -11.2, 11.2, 190, 211.6)  # open where the tilt servo's plugs are
 
 
-def layout():
-    """Every bought part of the head, from the robot's new layout, with the places the face asks for."""
-    moved = {"depth_camera": DEPTH, "camera": CAMERA, "headlamp": LAMP, "microphone_ring": RING, "computer": COMPUTER, "ears_board": EARS, "regulator": REGULATOR, "speaker": SPEAKER, "heat_plate": (0, 0, 0)}
-    found = []
-    for item in robot("new").items:
-        if item.on not in ("head", "left_antenna", "right_antenna") or item.part.kind != "bought" or item.id.startswith(("head_", "computer_", "bumper_sensor")):
-            continue
-        item = replace(item, at=moved.get(item.id, item.at))
-        if item.id == "heat_plate":
-            item = replace(item, turn=(0, 0, 0), part=Part("heat_plate_bent", "Heat plate", "bought", "frame", item.part.purpose, lambda: [Body("plate", heat_plate(), "#aab0b5", "metal")], Shape("estimated"), 9.5))
-        elif item.id == "depth_camera":
-            item = replace(item, turn=turn_for(Y, on_tilted(0, 0, 1) - DEPTH))
-        elif item.id == "regulator":
-            item = replace(item, turn=turn_for(-Y, Z))
-        elif item.id == "speaker":
-            item = replace(item, turn=turn_for(-Y, (1, 0, T15)))  # its ears sit off its middle: up the slope
-        elif item.id.endswith(("_antenna_servo", "_antenna_horn")):
-            item = replace(item, at=(ANTENNA[0], math.copysign(SERVO_FACE, item.at[1]), ANTENNA[1]))
-        elif item.id.endswith("_eye"):
-            s = 1 if item.id == "left_eye" else -1
-            item = replace(item, at=(EYE[0], s * EYE[1], EYE[2]), turn=turn_for(*eye_axes(s)))
-        found.append(item)
-    return found
+def layout() -> list[Item]:
+    """Every bought part of the head, where hardware/model puts it."""
+    items = {item.id: item for item in head_bought()}
+    items["heat_plate"] = replace(items["heat_plate"], part=replace(items["heat_plate"].part, bodies=lambda: [Body("plate", heat_plate(), "#aab0b5", "metal")]))
+    return list(items.values())
 
 
 # ---------------------------------------------------------------- panels that stay on one flat face
@@ -269,6 +239,10 @@ def stepped(shape, front, c, steps=6):
 class Parts(dict):
     """Name -> (solid, color, finish, moving body)."""
 
+    def __init__(self):
+        super().__init__()
+        self.screws = {}  # name -> what hardware/model needs to put a real one there
+
     def put(self, name, shape, color, finish="plastic", body="head"):
         solids = sorted(shape.solids(), key=lambda s: -s.volume)
         if len(solids) > 1:
@@ -279,6 +253,7 @@ class Parts(dict):
     def screw(self, name, place, out, long, sunk=1.0, size="M3", head="button", body="head"):
         """A screw whose head sits `sunk` below the point `place` on the surface: its underside, or for a flat head its top."""
         out = np.array(out, float) / np.linalg.norm(out)
+        self.screws[name] = dict(at=[round(float(v), 3) for v in np.array(place) - out * sunk], out=[round(float(v), 5) for v in out], size=size, long=long, head=head, on=body)
         d = rules.THREAD[size]
         table = {"button": rules.BUTTON, "socket": rules.SOCKET, "flat": rules.FLAT}[head][size]
         key = extrude(RegularPolygon(table.key / 2, 6, major_radius=False), 3)
@@ -295,7 +270,6 @@ MOUNT_EARS = [(x, s * 27.4) for x in (46, 76) for s in (1, -1)]  # the four hole
 EAR_TOP, EAR_SEAT = 223.8, 222.0  # of those holes: their upper end, and where a screw's head sits below
 ROOF_SCREWS = [(x, s * 38) for x in (27, 76.5) for s in (1, -1)]  # hood to deck
 BEARING_SCREWS = [(-45.3, s * 23.5) for s in (1, -1)]  # back to bearing holder
-BEARING_TOP = 214.6
 SIDE_SCREWS = [(22, 195)]  # hood to floor, from the side: x, z
 LOW_SCREWS = [(88, s * 79) for s in (1, -1)]  # hood to floor, from below: there the hood's rim turns in, and a post on the floor would lock it
 BACK_SCREW = (-35.3, 195)  # back to floor, between the USB plugs and the regulator
@@ -436,8 +410,8 @@ def speaker_holder(parts, shape, inner):
     return shape
 
 
-# The antenna servo's mount. For another servo, change these and its place in layout().
-SERVO_FACE, HORN_FACE = 62.5, 65.5  # its front and its horn's, from the middle of the head
+# The antenna servo's mount. For another servo, change these and SERVO_FACE.
+HORN_FACE = SERVO_FACE + 3  # front of its horn, from the middle of the head
 SERVO_HOLES = [(-7.7, 8), (-7.7, -8), (22.3, 8), (22.3, -8)]  # its M2 screws, from the axis: forward and up
 HORN_HOLES = 6  # how far the horn's M2 screws are from the axis
 
