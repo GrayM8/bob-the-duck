@@ -283,7 +283,6 @@ def leg(side: str, layout: str = "today") -> list[Item]:
     s = 1 if side == "left" else -1
     area, Side = f"{side} leg", side.capitalize()
     away, inward = out(side), into(side)
-    shift = 0 if s > 0 else -70  # the published right hip parts are the left ones, moved over
     low = 0 if s > 0 else -181.2  # and so are the right leg's plates, which swaps their inner and outer sides
     outer, inner = ("left_knee_to_ankle_left_sheet", "left_knee_to_ankle_right_sheet")[:: 1 if s > 0 else -1]
     grams = {"left_knee_to_ankle_left_sheet": 7.1, "left_knee_to_ankle_right_sheet": 6.7}
@@ -310,8 +309,8 @@ def leg(side: str, layout: str = "today") -> list[Item]:
         frame("thigh_inner_plate", inner, "thigh", "Inner thigh plate", "Joins the hip to the knee servo on the inside.", grams[inner], (-19, low, 143.58), inward, 43, held_by=(p("hip_pitch_free_horn"),)),
         frame("thigh_spacer", "leg_spacer", "thigh", "Thigh spacer", "Keeps the two thigh plates apart.", 5.3, (-19, low - 0.1, 143.58), away, 12),
         frame("hip_bracket", f"{side}_roll_to_pitch", "bracket", "Hip bracket", "Joins the servo that leans the leg to the one that swings it.", 21.8, (-19, 0, 64.93), inward, 41),
-        frame("hip_upper", "roll_motor_top", "hip", "Upper hip block", "Hangs the leg from the servo that turns it.", 7.3, (-19, shift, 64.99), DOWN, 45),
-        frame("hip_lower", "roll_motor_bottom", "hip", "Lower hip block", "Holds the leg in the hip bearing.", 7.3, (-19, shift, 64.99), BACK, 24, touch=("hip_bearing",)),
+        Item(p("hip_upper"), adapted.hip_upper(side), p("hip"), "body", pull=DOWN, order=45),
+        Item(p("hip_lower"), adapted.hip_lower(side), p("hip"), "body", pull=BACK, order=24, may_touch=(p("hip_bearing"),)),
         frame("foot_plate", "foot_bottom_pla", "foot", "Foot plate", "The stiff base of the foot.", 10.2, (-18.5, -0.6 if s > 0 else -181.8, 65.43), DOWN, 9, touch=("sole",)),
         frame("sole", "foot_bottom_tpu", "foot", "Sole", "Soft grip against the floor.", 14.2, (-18.5, -0.6 if s > 0 else -181.8, 65.43), DOWN, 8, touch=("foot_plate",), material="TPU", finish="rubber"),
     ]  # fmt: skip

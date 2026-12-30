@@ -15,6 +15,7 @@ from parts import hardware, head_shell, stand_ins
 HORN = hardware.screw("M3", 6, "button")  # nine of these come with each servo
 SHORT = hardware.screw("M3", 5, "button")  # for thin plates: a 6 mm screw goes through the free horn and scrapes the servo
 CASE = hardware.servo_case_screw(6)  # eight of these too
+SUNK = hardware.screw("M2", 6, "flat")  # where a round head would rub on the part that turns behind it
 
 
 def horns(ours=None) -> dict[str, tuple[str, float]]:
@@ -103,7 +104,8 @@ def servo_screws(items: dict[str, Item], ours=None, frame=None) -> list[Item]:
             for i in holes:
                 hole, n = items[servo].part.holes[i], n + 1
                 out = way @ hole.out
-                found.append(screw(f"{servo}_screw_{n}", CASE, items[plate], way @ hole.at + items[servo].at + seat * out, out, (servo,), items[servo].order))
+                bolt = SUNK if plate.endswith("hip_lower") else CASE
+                found.append(screw(f"{servo}_screw_{n}", bolt, items[plate], way @ hole.at + items[servo].at + seat * out, out, (servo,), items[servo].order))
         # The two in the middle hold the horns on the servo.
         drive, free = items[servo.replace("_servo", "_horn")], items.get(servo.replace("_servo", "_free_horn"))
         top, end = drive.part.holes[4], items[servo].part.holes[9]
@@ -216,6 +218,6 @@ def with_screws(items: list[Item], ours=None, frame=None) -> list[Item]:
     for item in found:
         if "screw" in item.id:
             held.setdefault(item.may_touch[0], []).append(item.id)
-            if item.part is CASE or "spacer" in item.id:  # it holds the servo or spacer behind too
+            if item.part in (CASE, SUNK) or "spacer" in item.id:  # it holds the servo or spacer behind too
                 held.setdefault(item.may_touch[1], []).append(item.id)
     return [replace(item, held_by=item.held_by + tuple(held.get(item.id, ()))) for item in items] + found
