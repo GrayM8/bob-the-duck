@@ -789,22 +789,16 @@ def build():
     return parts
 
 
-def weight(solid):
-    """As export.py does it, 1 mm of solid wall with 15% infill inside, but in ASA: 1.07 g/cm3."""
-    wall = min(solid.volume, solid.area)
-    return 1.07 * (wall + 0.15 * (solid.volume - wall)) / 1000
-
-
 def pieces(parts, bought=True):
     """Triangles of everything in and on the head: name -> what it looks like and which body it moves with."""
     found = {}
     for name, (solid, color, finish, body) in parts.items():
         mesh = shapes.mesh_of(name, solid)
-        found[name] = dict(v=mesh.corners, f=mesh.sides, color=color, finish=finish, body=body, grams=weight(solid), bought=False)
+        found[name] = dict(v=mesh.corners, f=mesh.sides, color=color, finish=finish, body=body, cm3=solid.volume / 1000, bought=False)
     for item in layout() if bought else []:
         meshes = [shapes.mesh_of(b.name, b.solid, b.color, b.finish) for b in item.part.bodies()] if item.id == "heat_plate" else shapes.build(item.part).bodies
         for i, mesh in enumerate(meshes):
-            found[f"{item.id}.{mesh.name}"] = dict(v=mesh.corners @ turned(item.turn).T + np.array(item.at), f=mesh.sides, color=mesh.color, finish=mesh.finish, body=item.on, grams=0 if i else item.part.grams, bought=True)
+            found[f"{item.id}.{mesh.name}"] = dict(v=mesh.corners @ turned(item.turn).T + np.array(item.at), f=mesh.sides, color=mesh.color, finish=mesh.finish, body=item.on, bought=True)
     return found
 
 
@@ -818,8 +812,8 @@ def main():
 
     export_step(Compound(children=[solid for solid, *_ in parts.values()]), str(OUT / f"{NAME}.step"))
     printed = {n: p for n, p in found.items() if not p["bought"] and "screw" not in n}
-    print(", ".join(f"{n} {p['grams']:.0f}" for n, p in printed.items()))
-    print(f"{len(printed)} printed parts, {sum(p['grams'] for p in printed.values()):.0f} g, {sum('screw' in n for n in found)} screws and nuts, {time.time() - start:.0f} s")
+    print(", ".join(f"{n} {p['cm3']:.0f}" for n, p in printed.items()))
+    print(f"{len(printed)} printed parts, {sum(p['cm3'] for p in printed.values()):.0f} cm3, {sum('screw' in n for n in found)} screws and nuts, {time.time() - start:.0f} s")
 
 
 if __name__ == "__main__":

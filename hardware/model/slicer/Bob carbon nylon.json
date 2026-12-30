@@ -1,0 +1,11 @@
+{
+  "type": "filament",
+  "name": "Bob carbon nylon",
+  "from": "User",
+  "inherits": "Fiberon PA612-CF @BBL X1C",
+  "filament_density": ["1.03"],
+  "nozzle_temperature": ["300", "300"],
+  "nozzle_temperature_initial_layer": ["300", "300"],
+  "textured_plate_temp": ["50"],
+  "textured_plate_temp_initial_layer": ["50"]
+}

@@ -11,7 +11,7 @@ from functools import lru_cache, partial
 import shapes
 from core import Body, Part, Shape
 from parts import printed
-from parts.plastics import ASA, WEIGHT
+from parts.plastics import ASA, WEIGHT, cover
 
 FRAME = printed.DESIGN.parent / "frame"
 SOURCES = (printed.DESIGN / "new_head.py", printed.DESIGN / "frame_spec.py", FRAME / "bearing.py", FRAME / "outline.py", shapes.HERE / "design_rules.py", *printed.SOURCES)
@@ -55,6 +55,7 @@ FINE_IN = {
 
 # ---------------------------------------------------------------- what is drawn around them
 OURS = "Our own design, so this is the exact shape."
+FOAM = 0.2  # g/cm3, about, of soft foam that isn't printed
 
 
 @lru_cache
@@ -76,13 +77,13 @@ def _bodies(name: str) -> list[Body]:
 
 @lru_cache
 def about() -> dict:
-    """The weight of every printed part, and every screw. Remembered, so only the first run draws them."""
+    """How much plastic is in every printed part, in cm3, and every screw. Remembered, so only the first run draws them."""
     file, mark = shapes.CACHE / "head.json", shapes.sources(__name__).hex()
     saved = json.loads(file.read_text()) if file.exists() else {}
     if saved.get("mark") != mark:
         drawing, parts = _drawing()
-        grams = {name: round(drawing.weight(solid), 1) for name, (solid, *_) in parts.items() if not name.startswith("screw")}
-        saved = {"mark": mark, "grams": grams, "screws": parts.screws}
+        volumes = {name: round(solid.volume / 1000, 2) for name, (solid, *_) in parts.items() if not name.startswith("screw")}
+        saved = {"mark": mark, "cm3": volumes, "screws": parts.screws}
         shapes.CACHE.mkdir(parents=True, exist_ok=True)
         file.write_text(json.dumps(saved))
     return saved
@@ -98,6 +99,6 @@ def drawn(file: str, name: str, purpose: str, layer: str = "shell", material: st
         purpose=purpose,
         bodies=partial(_bodies, file),
         shape=Shape("maker file", tolerance=0.2, note=f"{OURS} Prints come out about 0.2 mm off."),
-        grams=round(about()["grams"][file] * WEIGHT.get(material, WEIGHT[ASA]) / WEIGHT[ASA], 1) if grams is None else grams,  # new_head.py weighs everything as ASA
+        grams=grams if grams is not None else cover(file) if (layer, material) == ("shell", ASA) else round(about()["cm3"][file] * WEIGHT.get(material, FOAM), 1),
         material=material,
     )

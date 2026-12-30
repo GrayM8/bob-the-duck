@@ -1,0 +1,7 @@
+{
+  "type": "filament",
+  "name": "Bob clear PETG",
+  "from": "User",
+  "inherits": "Generic PETG",
+  "filament_density": ["1.27"]
+}

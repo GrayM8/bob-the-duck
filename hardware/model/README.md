@@ -24,6 +24,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `thin_walls.py` | Walls and edges too thin to print: `uv run thin_walls.py nod_cheek`, or a STEP file with `--up 0,0,1` |
 | `overhangs.py` | What hangs in the air while a part is printed, and which way up is best: `uv run overhangs.py head_tray --ways` |
 | `layers.py` | What these three use: a part cut into layers as a slicer does it |
+| `slicing.py` | Slices every part with a real slicer, [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer/releases), and looks for walls it leaves out and pieces that start in the air. The covers weigh in the model what it counts, so slice a cover that has changed. `--get` gets the program first. Our settings for each plastic are in `slicer/`, ready to import |
 | `check.py` | Finds parts that overlap, are too close, or can't be reached |
 | `close_parts.py` | Which parts may be closer than 1 mm, how close, and why. `check.py` reads it |
 | `loads.py` | What pushes and bends every joint and shell part, as data. [What it means, wall sizes and which plastic](LOADS.md) |

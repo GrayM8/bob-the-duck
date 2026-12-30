@@ -69,7 +69,8 @@ def part(side: str, name: str) -> Part:
     words, purpose, (plastic, density), _, volume = PARTS[name]
     return Part(
         f"new_{side}_{name}", f"{side.capitalize()} {words.lower()}", "printed", "shell" if plastic != NYLON[0] else "frame", purpose, partial(_bodies, f"{side}_{name}"),
-        Shape("maker file", tolerance=0.2, note="Our own design, so this is the exact shape. Prints come out about 0.2 mm off."), round(volume * density, 1), plastic,
+        Shape("maker file", tolerance=0.2, note="Our own design, so this is the exact shape. Prints come out about 0.2 mm off."),
+        plastics.cover(f"new_{side}_{name}") if plastic == ASA[0] else round(volume * density, 1), plastic,
     )  # fmt: skip
 
 

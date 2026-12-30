@@ -1,0 +1,7 @@
+{
+  "type": "filament",
+  "name": "Bob TPU 95A",
+  "from": "User",
+  "inherits": "Generic TPU",
+  "filament_density": ["1.21"]
+}

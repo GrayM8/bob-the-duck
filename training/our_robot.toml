@@ -128,441 +128,441 @@ at = [20.0, 45.0, 195.0]
 [[printed]]
 name = "trunk_top_back"
 on = "trunk_assembly"
-grams = 55.4
+grams = 52.0
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "neck_plate"
 on = "trunk_assembly"
-grams = 6.5
+grams = 6.2
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "adapter_holder"
 on = "trunk_assembly"
-grams = 3.3
+grams = 3.1
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "trunk_top_front"
 on = "trunk_assembly"
-grams = 67.2
+grams = 64.3
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "trunk_bottom"
 on = "trunk_assembly"
-grams = 46.2
+grams = 44.3
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "neck_left_plate"
 on = "neck_pitch_assembly"
-grams = 12.1
+grams = 11.5
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "neck_right_plate"
 on = "neck_pitch_assembly"
-grams = 8.1
+grams = 7.8
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "head_yoke"
 on = "neck_yaw_assembly"
-grams = 22.8
+grams = 21.8
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "wire_tray"
 on = "neck_yaw_assembly"
-grams = 7.1
+grams = 6.6
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "nod_cheek"
 on = "head_pitch_to_yaw"
-grams = 4.1
+grams = 3.9
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "neck_head_link"
 on = "head_pitch_to_yaw"
-grams = 38.9
+grams = 37.3
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "head_neck_link"
 on = "neck_yaw_assembly"
-grams = 16.4
+grams = 15.7
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "head_cowl"
 on = "head_assembly"
-grams = 70.1
+grams = 75.2
 layer = "shell"
 color = "#e6e5e0"
 
 [[printed]]
 name = "head_tray"
 on = "head_assembly"
-grams = 74.1
+grams = 77.2
 layer = "shell"
 color = "#17181a"
 
 [[printed]]
 name = "head_deck"
 on = "head_assembly"
-grams = 17.0
+grams = 21.6
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "head_bearing_mount"
 on = "head_assembly"
-grams = 5.9
+grams = 8.5
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "head_servo_mount"
 on = "head_assembly"
-grams = 18.0
+grams = 17.2
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "left_antenna_hub"
 on = "left_antenna_holder"
-grams = 3.1
+grams = 4.1
 layer = "shell"
 color = "#17181a"
 
 [[printed]]
 name = "right_antenna_hub"
 on = "right_antenna_holder"
-grams = 3.1
+grams = 4.1
 layer = "shell"
 color = "#17181a"
 
 [[printed]]
 name = "left_hip_bracket"
 on = "left_roll_to_pitch_assembly"
-grams = 59.3
+grams = 56.8
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "left_thigh_outer_plate"
 on = "knee_and_ankle_assembly"
-grams = 15.1
+grams = 14.5
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "left_thigh_inner_plate"
 on = "knee_and_ankle_assembly"
-grams = 14.0
+grams = 13.4
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "left_thigh_spacer"
 on = "knee_and_ankle_assembly"
-grams = 8.2
+grams = 7.9
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "left_shin_plate"
 on = "knee_and_ankle_assembly_2"
-grams = 11.1
+grams = 10.6
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "left_shin_inner_plate"
 on = "knee_and_ankle_assembly_2"
-grams = 14.7
+grams = 14.1
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "left_shin_spacer"
 on = "knee_and_ankle_assembly_2"
-grams = 8.7
+grams = 8.3
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "left_shin_guard"
 on = "knee_and_ankle_assembly_2"
-grams = 4.1
+grams = 3.8
 layer = "shell"
 color = "#e6e5e0"
 
 [[printed]]
 name = "left_foot_inner_arm"
 on = "foot_assembly"
-grams = 12.1
+grams = 11.5
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "left_foot_outer_arm"
 on = "foot_assembly"
-grams = 8.8
+grams = 8.4
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "left_foot_plate"
 on = "foot_assembly"
-grams = 25.2
+grams = 24.1
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "left_foot_shell"
 on = "foot_assembly"
-grams = 14.1
+grams = 12.8
 layer = "shell"
 color = "#e6e5e0"
 
 [[printed]]
 name = "left_toe_cap"
 on = "foot_assembly"
-grams = 4.9
+grams = 4.7
 layer = "shell"
 color = "#17181a"
 
 [[printed]]
 name = "left_ankle_cap"
 on = "foot_assembly"
-grams = 4.0
+grams = 3.5
 layer = "shell"
 color = "#17181a"
 
 [[printed]]
 name = "left_hip_upper"
 on = "hip_roll_assembly"
-grams = 9.7
+grams = 9.3
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "left_hip_lower"
 on = "hip_roll_assembly"
-grams = 10.6
+grams = 10.2
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "right_hip_bracket"
 on = "right_roll_to_pitch_assembly"
-grams = 59.3
+grams = 56.8
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "right_thigh_outer_plate"
 on = "knee_and_ankle_assembly_3"
-grams = 15.1
+grams = 14.5
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "right_thigh_inner_plate"
 on = "knee_and_ankle_assembly_3"
-grams = 14.0
+grams = 13.4
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "right_thigh_spacer"
 on = "knee_and_ankle_assembly_3"
-grams = 8.2
+grams = 7.9
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "right_shin_plate"
 on = "knee_and_ankle_assembly_4"
-grams = 11.1
+grams = 10.6
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "right_shin_inner_plate"
 on = "knee_and_ankle_assembly_4"
-grams = 14.7
+grams = 14.1
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "right_shin_spacer"
 on = "knee_and_ankle_assembly_4"
-grams = 8.7
+grams = 8.3
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "right_shin_guard"
 on = "knee_and_ankle_assembly_4"
-grams = 4.1
+grams = 3.8
 layer = "shell"
 color = "#e6e5e0"
 
 [[printed]]
 name = "right_foot_inner_arm"
 on = "foot_assembly_2"
-grams = 12.1
+grams = 11.5
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "right_foot_outer_arm"
 on = "foot_assembly_2"
-grams = 8.8
+grams = 8.4
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "right_foot_plate"
 on = "foot_assembly_2"
-grams = 25.2
+grams = 24.1
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "right_foot_shell"
 on = "foot_assembly_2"
-grams = 14.1
+grams = 12.8
 layer = "shell"
 color = "#e6e5e0"
 
 [[printed]]
 name = "right_toe_cap"
 on = "foot_assembly_2"
-grams = 4.9
+grams = 4.7
 layer = "shell"
 color = "#17181a"
 
 [[printed]]
 name = "right_ankle_cap"
 on = "foot_assembly_2"
-grams = 4.0
+grams = 3.5
 layer = "shell"
 color = "#17181a"
 
 [[printed]]
 name = "right_hip_upper"
 on = "hip_roll_assembly_2"
-grams = 9.7
+grams = 9.3
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "right_hip_lower"
 on = "hip_roll_assembly_2"
-grams = 10.6
+grams = 10.2
 layer = "frame"
 color = "#17181a"
 
 [section.trunk_assembly]
 name = "trunk"
-grams = 1011.2
-at = [-51.4, -0.1, 46.5]
+grams = 1006.7
+at = [-51.1, -0.1, 46.7]
 
 [section.hip_roll_assembly]
 name = "left hip"
-grams = 84.5
+grams = 83.7
 at = [-20.1, 35.5, 15.3]
 
 [section.hip_roll_assembly_2]
 name = "right hip"
-grams = 84.5
+grams = 83.7
 at = [-20.1, -35.5, 15.3]
 
 [section.left_roll_to_pitch_assembly]
 name = "left bracket"
-grams = 126.2
-at = [-21.4, 75.5, 0.2]
+grams = 123.7
+at = [-21.4, 75.6, 0.2]
 
 [section.right_roll_to_pitch_assembly]
 name = "right bracket"
-grams = 126.2
-at = [-21.4, -75.5, 0.2]
+grams = 123.7
+at = [-21.4, -75.6, 0.2]
 
 [section.knee_and_ankle_assembly]
 name = "left thigh"
-grams = 173.6
-at = [-34.1, 96.4, -38.5]
+grams = 173.0
+at = [-34.1, 97.2, -38.2]
 
 [section.knee_and_ankle_assembly_3]
 name = "right thigh"
-grams = 173.6
-at = [-34.1, -96.4, -38.5]
+grams = 173.0
+at = [-34.1, -97.2, -38.2]
 
 [section.knee_and_ankle_assembly_2]
 name = "left shin"
-grams = 113.0
-at = [-35.6, 91.3, -122.1]
+grams = 111.2
+at = [-35.6, 91.3, -122.3]
 
 [section.knee_and_ankle_assembly_4]
 name = "right shin"
-grams = 113.0
-at = [-35.6, -91.3, -122.1]
+grams = 111.2
+at = [-35.6, -91.3, -122.3]
 
 [section.foot_assembly]
 name = "left foot"
-grams = 101.9
-at = [-23.1, 91.1, -174.6]
+grams = 97.5
+at = [-23.2, 91.0, -174.6]
 
 [section.foot_assembly_2]
 name = "right foot"
-grams = 101.9
-at = [-23.1, -91.1, -174.6]
+grams = 97.5
+at = [-23.2, -91.0, -174.6]
 
 [section.neck_pitch_assembly]
 name = "neck lower"
-grams = 114.2
-at = [1.5, 0.6, 129.2]
+grams = 115.3
+at = [1.5, 0.5, 129.4]
 
 [section.head_pitch_to_yaw]
 name = "neck upper"
-grams = 66.4
+grams = 64.6
 at = [-3.1, -0.4, 181.3]
 
 [section.neck_yaw_assembly]
 name = "neck yaw"
-grams = 121.6
-at = [14.1, 0.0, 196.5]
+grams = 119.4
+at = [14.2, 0.0, 196.6]
 
 [section.head_assembly]
 name = "head"
-grams = 744.5
-at = [31.0, -2.1, 205.7]
+grams = 764.3
+at = [30.4, -2.0, 205.8]
 
 [section.left_antenna_holder]
 name = "left antenna"
-grams = 5.8
-at = [-78.7, 73.0, 213.9]
+grams = 6.7
+at = [-77.8, 73.1, 211.2]
 
 [section.right_antenna_holder]
 name = "right antenna"
-grams = 5.8
-at = [-78.7, -73.0, 213.9]
+grams = 6.7
+at = [-77.8, -73.1, 211.2]
