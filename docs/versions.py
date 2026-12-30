@@ -1,24 +1,26 @@
 """Which version of what we have. The data is in versions.json, and this writes versions.md from it. Needs only Python.
 
-Push your change to main first. Then add its version in one line, and commit versions.json and versions.md:
+Add a version in one line, commit versions.json and versions.md with your change, and send all of it with tools/ship.py:
 
     python docs/versions.py add head "The hood is 2 mm lower, so that he looks less stern." --state "in use"
     python docs/versions.py add head "Stiffer screw posts." --state "in use" --small      # v4.2 instead of v5: nobody would notice
 
---state is "in use", "being worked on" or "tried, not used". What was in use before becomes "replaced" by itself. The number,
-the date and the commit are filled in for you: the commit is your last one, or the one after --commit.
+--state is "in use", "being worked on" or "tried, not used". What was in use before becomes "replaced" by itself. The number and
+the date are filled in for you, and the commit as soon as the change is on main. If your change is on main already, its last
+commit is taken, or the one after --commit.
 
     python docs/versions.py state "inner frame" v1 "in use"     # changes the state of a version
-    python docs/versions.py approve head v5 --commit 1a2b3c4    # the owner said yes, and this commit says so
+    python docs/versions.py approve head v5                     # the owner said yes. --commit 1a2b3c4 if one on main says so
     python docs/versions.py add "wheel" "First one." --state tried --new --parts "*_wheel"   # something without a history so far
     python docs/versions.py                                     # only writes the page again
 
-Did somebody else add a version at the same time, and git finds a conflict while rebasing? If it is only in versions.md, run
-`python docs/versions.py`. If it is in versions.json, take theirs with `git checkout --ours docs/versions.json` and run your
-line again. Then `git add docs` and `git rebase --continue`.
+Did somebody else add a version at the same time? tools/ship.py puts both in, and gives yours the next number if you both took
+the same. If git finds a conflict while you rebase: take theirs with `git checkout --ours docs/versions.json`, run your line
+again, then `git add docs` and `git rebase --continue`. If it is only in versions.md, `python docs/versions.py` is enough.
 """
 
 import argparse
+import copy
 import json
 import re
 import subprocess
@@ -91,7 +93,7 @@ def problems(data: dict) -> list[str]:
                 found.append(here + f"its state has to be one of: {'; '.join(STATES)}.")
             if wrong_words(one["what"]):
                 found.append(here + wrong_words(one["what"]))
-            if not re.fullmatch(r"[0-9a-f]{7}", one["commit"]):
+            if not re.fullmatch(r"[0-9a-f]{7}", one.get("commit", "0000000")):
                 found.append(here + "its commit has to be the 7 letters that git shows.")
             for when in (one["date"], *([one["approved"]["date"]] if "approved" in one else [])):
                 datetime.strptime(when, "%Y-%m-%d %H:%M")
@@ -126,8 +128,9 @@ def day(date: str) -> str:
     return f"{when:%b} {when.day}, {when.year}, {when:%H:%M}"
 
 
-def link(commit: str) -> str:
-    return f"[`{commit}`]({COMMIT}{commit})"
+def made(one: dict) -> str:
+    """When, and the commit once it is known: a change only gets its number when it is on main."""
+    return day(one["date"]) + (f", [`{one['commit']}`]({COMMIT}{one['commit']})" if "commit" in one else "")
 
 
 def anchor(name: str) -> str:
@@ -153,9 +156,9 @@ def page(data: dict) -> str:
         lines += ["| Version | Made | State | What changed and why |", "|---|---|---|---|"]
         for one in newest:
             yes = one.get("approved")
-            said = f" **Approved** {day(yes['date'])} ({link(yes['commit'])}){': ' + yes['note'] if yes.get('note') else '.'}" if yes else ""
+            said = f" **Approved** {made(yes)}{': ' + yes['note'] if yes.get('note') else '.'}" if yes else ""
             state = f"**{one['state']}**" if one["state"] == "in use" else one["state"]
-            lines.append(f"| {one['version']} | {day(one['date'])}, {link(one['commit'])} | {state} | {one['what']}{said} |")
+            lines.append(f"| {one['version']} | {made(one)} | {state} | {one['what']}{said} |")
     return "\n".join(lines) + "\n"
 
 
@@ -176,16 +179,38 @@ def git(*words: str) -> str:
     return done.stdout.strip()
 
 
-def commit_on_main(commit: str) -> tuple[str, str]:
-    """A commit's 7 letters and its date. Only once it is on main, because a rebase gives it another number."""
-    git("fetch", "--quiet", "origin", "main")
+def on_main(commit: str) -> bool:
+    return not subprocess.run(["git", "merge-base", "--is-ancestor", commit, "origin/main"], cwd=HERE, capture_output=True).returncode
+
+
+def commit_on_main(commit: str) -> dict:
+    """A commit's 7 letters and its date. Only once it is on main, because it gets another number on the way there."""
     if git("log", "--format=%h", "HEAD..origin/main", "--", DATA.name):
-        sys.exit("Somebody else added a version meanwhile. Run `git pull --rebase` first, then this again.")
+        sys.exit("Somebody else added a version meanwhile. Run `git pull --rebase origin main` first, then this again.")
     full = git("rev-parse", "--verify", f"{commit}^{{commit}}")
-    if subprocess.run(["git", "merge-base", "--is-ancestor", full, "origin/main"], cwd=HERE).returncode:
-        sys.exit(f"{full[:7]} is not on main yet. Push your change first, then add its version: a rebase would give it another number.")
+    if not on_main(full):
+        sys.exit(f"{full[:7]} is not on main yet, and it gets another number on the way there. Leave out --commit: it is filled in later.")
     print(f"From the commit {full[:7]}: {git('show', '-s', '--format=%s', full)}")
-    return full[:7], git("show", "-s", "--format=%ad", "--date=format:%Y-%m-%d %H:%M", full)
+    return {"date": git("show", "-s", "--format=%ad", "--date=format:%Y-%m-%d %H:%M", full), "commit": full[:7]}
+
+
+def when_and_where(commit: str | None) -> dict:
+    """The date and commit of a change. One that isn't on main yet has only a date: now."""
+    git("fetch", "--quiet", "origin", "main")
+    mine = [line for line in git("status", "--porcelain", "--untracked-files=no").splitlines() if DATA.name not in line and PAGE.name not in line]
+    if commit or on_main("HEAD") and not mine:
+        return commit_on_main(commit or "HEAD")
+    print("It goes in with your change: commit both and send them with tools/ship.py.")
+    return {"date": f"{datetime.now():%Y-%m-%d %H:%M}"}
+
+
+def fill_in(data: dict):
+    """Looks up the commits of entries that have come to main since they were written."""
+    for one in (one for thing in data.values() for one in thing["versions"] if "commit" not in one):
+        words = json.dumps(one["what"], ensure_ascii=False)
+        found = git("log", "origin/main", "--reverse", "--abbrev=7", "--format=%h", f"-S{words}", "--", DATA.name).split()
+        if found:
+            one["commit"] = found[0][:7]
 
 
 def find(data: dict, name: str) -> str:
@@ -210,6 +235,37 @@ def set_state(thing: dict, one: dict, state: str):
     one["state"] = state
 
 
+def next_version(thing: dict, small: bool) -> str:
+    known = [number(one["version"]) for one in thing["versions"]]
+    if not small:
+        return f"v{max((big for big, _ in known), default=0) + 1}"
+    big = number(in_use(thing)["version"])[0] if in_use(thing) else known[-1][0]
+    return f"v{big}.{max((least for b, least in known if b == big), default=0) + 1}"
+
+
+def merge(before: dict, main: dict, mine: dict) -> tuple[dict, list[str]]:
+    """Main's list with what I changed since `before`. Where main took the number of one of mine, mine gets the next one."""
+    both, said = copy.deepcopy(main), []
+    for name, thing in mine.items():
+        was = before.get(name, {"versions": []})
+        there = both.setdefault(name, {**thing, "versions": []})
+        there.update({key: thing[key] for key in ("name", "about", "parts") if thing[key] != was.get(key)})
+        for one in thing["versions"]:
+            old = next((v for v in was["versions"] if v["version"] == one["version"]), None)
+            now = next((v for v in there["versions"] if v["version"] == one["version"]), None)
+            if old is None and not (now and now["what"] == one["what"]):
+                new = {**one, "version": next_version(there, "." in one["version"]) if now else one["version"]}
+                if now:
+                    said.append(f"{name} {one['version']} is now {new['version']}, because somebody else's {one['version']} came first.")
+                there["versions"].append(new)
+                set_state(there, new, new["state"])
+            elif old and now:
+                now.update({key: value for key, value in one.items() if value != old.get(key) and key != "state"})
+                if one["state"] != old["state"] and now["state"] == old["state"]:
+                    set_state(there, now, one["state"])
+    return both, said
+
+
 def add(data: dict, args) -> str:
     if args.state == "replaced":
         sys.exit("What was in use becomes replaced by itself, when the next version is in use.")
@@ -223,27 +279,22 @@ def add(data: dict, args) -> str:
     else:
         name = find(data, args.name)
     thing = data[name]
-    commit, date = commit_on_main(args.commit or "HEAD")
-    same = [one["version"] for one in thing["versions"] if one["commit"] == commit]
+    base = in_use(thing)
+    if args.small and (not base or base["version"] == "stock"):
+        sys.exit(f"Nothing of ours is in use for {name}, so there is nothing to change a little. Leave out --small.")
+    made = when_and_where(args.commit)
+    same = [one["version"] for one in thing["versions"] if made.get("commit", "") == one.get("commit")]
     if same and not args.commit:
-        sys.exit(f"{name} {same[-1]} already comes from this commit. If that is right, say so with --commit {commit}.")
-    known = [number(one["version"]) for one in thing["versions"]]
-    if args.small:
-        base = in_use(thing)
-        if not base or base["version"] == "stock":
-            sys.exit(f"Nothing of ours is in use for {name}, so there is nothing to change a little. Leave out --small.")
-        big = number(base["version"])[0]
-        version = f"v{big}.{max(small for b, small in known if b == big) + 1}"
-    else:
-        version = f"v{max((big for big, _ in known), default=0) + 1}"
-    one = {"version": version, "date": date, "commit": commit, "state": args.state, "what": args.what}
+        sys.exit(f"{name} {same[-1]} already comes from this commit. If that is right, say so with --commit {made['commit']}.")
+    version = next_version(thing, args.small)
+    one = {"version": version, **made, "state": args.state, "what": args.what}
     if args.picture:
         one["picture"] = args.picture
     thing["versions"].append(one)
     set_state(thing, one, args.state)
     groups = [other for other in data if other != name and thing["parts"] and set(thing["parts"]) < set(data[other]["parts"])]
     if groups:
-        print(f'It is a part of the {groups[0]}, so say that there too: add "{groups[0]}" "With {name} {version}." --state "{args.state}" --small --commit {commit}')
+        print(f'It is a part of the {groups[0]}, so say that there too: add "{groups[0]}" "With {name} {version}." --state "{args.state}" --small{' --commit ' + made['commit'] if 'commit' in made else ''}')
     return f"{name} {version}, {args.state}"
 
 
@@ -255,7 +306,7 @@ def main():
     one.add_argument("what", help="one plain line: what changed and why")
     one.add_argument("--state", type=state_of, required=True)
     one.add_argument("--small", action="store_true", help="nobody would notice: v2.1 instead of v3")
-    one.add_argument("--commit", help="instead of your last one")
+    one.add_argument("--commit", help="the commit on main it comes from, if it isn't your last one")
     one.add_argument("--picture", help="its name in docs/versions/")
     one.add_argument("--new", action="store_true", help="something that has no history so far")
     one.add_argument("--about", help="with --new: one line on what it is")
@@ -267,11 +318,12 @@ def main():
     one = commands.add_parser("approve")
     one.add_argument("name")
     one.add_argument("version")
-    one.add_argument("--commit", required=True, help="the commit that says so")
+    one.add_argument("--commit", help="the commit on main that says so")
     one.add_argument("--note", help="what exactly was approved, if not all of it")
     args = parser.parse_args()
 
     data, done = load(), "docs/versions.md is up to date"
+    fill_in(data)
     if args.command == "add":
         done = add(data, args)
     elif args.command:
@@ -283,8 +335,7 @@ def main():
             set_state(data[name], one, args.state)
             done = f"{name} {args.version}, {args.state}"
         else:
-            commit, date = commit_on_main(args.commit)
-            one["approved"] = {"date": date, "commit": commit} | ({"note": args.note} if args.note else {})
+            one["approved"] = when_and_where(args.commit) | ({"note": args.note} if args.note else {})
             done = f"{name} {args.version}, approved"
     save(data)
     print(f"{done}." + (" Now commit docs/versions.json and docs/versions.md." if args.command else ""))

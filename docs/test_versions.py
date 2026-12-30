@@ -3,6 +3,7 @@
     uv run --with pytest pytest docs/test_versions.py
 """
 
+import copy
 import json
 import shutil
 import subprocess
@@ -73,13 +74,34 @@ def test_a_new_version_in_one_line(repo):
     code, said, _ = run(repo, "add", "head", "The same thing once more by mistake.", "--state", "in use")
     assert code and "already comes from this commit" in said
     git(repo, "commit", "-q", "--allow-empty", "-m", "Stiffen the posts")
-    code, said, _ = run(repo, "add", "head", "Stiffer screw posts.", "--state", "in-use", "--small")
+    code, said, _ = run(repo, "add", "head", "Stiffer screw posts.", "--state", "in-use", "--small", "--commit", "HEAD")
     assert code and "not on main yet" in said
-    git(repo, "push", "-q", "origin", "main")
     code, said, data = run(repo, "add", "head", "Stiffer screw posts.", "--state", "in-use", "--small")
     assert code == 0 and data["head"]["versions"][-1]["version"] == f"v{big + 1}.1", said
+    assert "commit" not in data["head"]["versions"][-1] and "tools/ship.py" in said
+    git(repo, "commit", "-q", "-a", "-m", "Its version")
+    git(repo, "push", "-q", "origin", "main")
+    code, said, data = run(repo)  # whoever uses the list next fills in the commit
+    assert data["head"]["versions"][-1]["commit"] == git(repo, "rev-parse", "--short=7", "HEAD")
+    git(repo, "commit", "-q", "-a", "-m", "Fill it in")
+    git(repo, "push", "-q", "origin", "main")
     code, said, data = run(repo, "approve", "head", f"v{big + 1}.1", "--commit", "HEAD")
     assert code == 0 and "approved" in data["head"]["versions"][-1]
+
+
+def test_two_lists_become_one():
+    before = {"sole": {"name": "Sole", "about": "Soft.", "parts": [], "versions": [{"version": "v1", "state": "in use", "what": "First."}]}}
+    first, main, mine = before["sole"]["versions"][0], copy.deepcopy(before), copy.deepcopy(before)
+    for data, what in ((main, "Theirs."), (mine, "Mine.")):
+        data["sole"]["versions"] = [{**first, "state": "replaced"}, {"version": "v2", "state": "in use", "what": what}]
+    mine["sole"]["versions"].append({"version": "v3", "state": "tried, not used", "what": "Mine too."})
+    mine["wheel"] = {"name": "Wheel", "about": "", "parts": [], "versions": [{"version": "v1", "state": "in use", "what": "New."}]}
+    both, said = versions.merge(before, main, mine)
+    assert [(one["version"], one["state"], one["what"]) for one in both["sole"]["versions"]] == [
+        ("v1", "replaced", "First."), ("v2", "replaced", "Theirs."), ("v3", "in use", "Mine."), ("v4", "tried, not used", "Mine too."),
+    ]  # fmt: skip
+    assert both["wheel"] == mine["wheel"] and len(said) == 2
+    assert versions.merge(before, before, mine)[0] == mine and versions.merge(before, main, before)[0] == main
 
 
 def test_somebody_else_was_quicker(repo):
