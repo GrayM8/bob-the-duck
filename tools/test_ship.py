@@ -190,8 +190,8 @@ def test_two_people_add_a_version_at_the_same_time(desk):
 def test_two_people_add_a_result_at_the_same_time(desk):
     """And one of them a version too, so both lists change."""
     shutil.copytree(DOCS, desk.work / "docs", ignore=shutil.ignore_patterns("__pycache__"), dirs_exist_ok=True)
-    data = json.loads((DOCS / "results.json").read_text(encoding="utf-8"))
-    data["tests"] = {"shoves": data["tests"]["shoves"]}
+    test = {"group": "walking", "name": "Shoves survived", "what": "Shoves from all sides while he walks.", "run": "cd training && uv run judge.py walk", "results": []}
+    data = {"tests": {"shoves": test}}
     (desk.work / "docs/results.json").write_text(json.dumps(data), encoding="utf-8")
     desk.commit({"training/judge.py": "", "README.md": "Hello\n"}, "The lists")
     subprocess.run([sys.executable, "docs/results.py"], cwd=desk.work, check=True, capture_output=True)
