@@ -57,6 +57,24 @@ The page only says where the controls are. Everything that keeps the robot safe 
 
 The camera is on only while somebody watches, and the page says so.
 
+## Not falling off things
+
+`edges.py` keeps the robot from walking off a table, a bed, a step or the top of a stair, whoever drives it. It sits inside `control.py`, below the page and the wandering, and only ever makes a walk slower. To see it, start on a table and drive at the edge:
+
+```
+uv run main.py --table
+```
+
+- **A place is safe when the depth camera saw floor there,** at about the height the robot stands on. Floor it hasn't seen isn't safe. It slows down 0.8 s before the end of what is safe, and stands with its toes about 5 to 10 cm from the edge.
+- **It remembers what it saw.** That matters because it can't see closer than half a meter with its head level, nor beside or behind itself. So it steps back and sideways only onto floor it remembers.
+- **At a new place it looks at the floor first,** left, right and ahead, for about 4 s. That is after it was switched on, after a fall, and after somebody carried it. It notices being carried by the load on its knees, but only while it isn't trying to walk.
+- **When it doesn't see the floor ahead, it looks down there.** Black or shiny floor and bright sunlight can stay empty in the picture. When there is floor at the same height behind that, it goes on, slowly. When there isn't, it stays, because a real edge looks the same. On a glossy black table it doesn't walk at all.
+- **The page says why it stopped,** and the driver can press **Walk on anyway** (Enter, or A on the controller). Then the guard is off for 5 s, at 0.15 m/s at most.
+
+Not covered: being pushed over an edge, and stepping down on purpose. `uv run judge_edges.py` drives it around on things to fall off, with and without the guard, and `--homes` counts how often it stops for nothing.
+
+EDGE NUMBERS
+
 ## Wandering
 
 `wander.py` lets the robot walk around by itself without bumping into things. It isn't connected to the page yet, so for now it only runs in tests in the simulator:
@@ -103,7 +121,8 @@ A two-legged robot sways left and right with every step, and a head that sways w
 - `steady.py`: keeps the head calm, see above. The simulator and the training use the same file.
 - `server.py`: the web server and one WebSocket per page. Messages are defined in [`shared/`](../shared/).
 - `video.py`: the camera, encoded once as H.264 and sent to everybody watching with WebRTC. Sound can go over the same connection later.
-- `wander.py`: walking around by itself, see above. `senses.py` gives it what the simulated robot senses, and `judge_wander.py` tests it in many homes.
+- `nearby.py`: the map of the nearest 2 m that the next two share. `edges.py`: not falling off things, see above.
+- `wander.py`: walking around by itself, see above. `senses.py` gives it what the simulated robot senses, and `judge_wander.py` tests it in many homes. `judge_edges.py` does that for the edges.
 - `page/`: the page, in TypeScript. `main.py` builds it when it changed.
 
 ## Tests
@@ -114,4 +133,4 @@ uv run pytest
 cd page && npm test
 ```
 
-`test_control.py` has the safety rules, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.
+`test_control.py` has the safety rules, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.

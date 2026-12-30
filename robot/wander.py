@@ -28,7 +28,7 @@ class Settings:
     shy: float = 0.10  # m more room for what has just moved, because feet move on
     wait: float = 1.2  # s it stands still when something moves right in front of it
     forget: float = 40.0  # s until something it no longer sees is half forgotten
-    nod: float = 0.0  # degrees it lowers its head while it wanders
+    nod: float = 13.0  # degrees it lowers its head while it wanders
     glance: float = 0.0  # s from one short nod to the next, or 0 to keep the head down
     blind: bool = False  # takes floor it hasn't seen for free, to see what that does
 

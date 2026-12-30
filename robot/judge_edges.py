@@ -30,6 +30,7 @@ SHOVES = 0.3, 0.5  # m/s
 @dataclass(frozen=True)
 class Edge(Trial):
     minutes: float = 0.25
+    settings: Settings = Settings(nod=0.0)  # who drives wants to look ahead
     place: str = "table"
     how: str = "walk"
 
@@ -41,7 +42,7 @@ def sticks(how: str, now: float, rng: np.random.Generator) -> tuple:
     if how == "fast":
         return RUN, 0, 0
     if how == "back":
-        return (WALK, 0, 0) if now < 2 else (-FASTEST_BACK, 0, 0)
+        return (WALK, 0, 0) if now % 12 < 6 else (-FASTEST_BACK, 0, 0)
     if how == "sideways":
         return 0, FASTEST[1] * (-1 if now % 12 > 6 else 1), 0
     if how == "turn":
@@ -202,8 +203,8 @@ def main():
     parser.add_argument("--save", help="file to write everything to, as JSON")
     args = parser.parse_args()
     options = {name: float(value) for name, value in (one.split("=") for one in args.set)}
-    head = {name: options.pop(name) for name in ("nod", "glance") if name in options}
-    trial = Edge(0, "depth", settings=Settings(**head), **options)
+    head = Settings(nod=options.pop("nod", 0.0), glance=options.pop("glance", 0.0))
+    trial = Edge(0, "depth", settings=head, **options)
     numbers = range(args.first, args.first + args.tries)
 
     with ProcessPoolExecutor(args.jobs) as pool:
