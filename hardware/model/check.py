@@ -540,11 +540,11 @@ def main():
     import export
     from robot import robot
 
-    layout = export.chosen()
-    model = robot(*layout)
+    args = export.chosen()
+    model = robot(args.shell, args.legs)
     found = check(model, print)
     export.CLASHES.write_text(json.dumps({"mark": export.mark(model), "clashes": [entry(clash) for clash in found if not clash.about], "questions": questions(model, found)}), encoding="utf-8")
-    export.main(*layout)
+    export.main(args.shell, args.legs, args.to)
     text = report(found, {item.id: item.part.name for item in model.items}, questions(model, found))
     (shapes.OUT / "clashes.txt").write_text(text, encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")

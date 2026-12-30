@@ -3,9 +3,9 @@ name: Simulation
 on:
   push:
     branches: [main]
-    paths: ["training/**", "hardware/body/**", ".github/workflows/training.yml"]
+    paths: ["training/**", "hardware/body/**", "hardware/model/**", ".github/workflows/training.yml"]
   pull_request:
-    paths: ["training/**", "hardware/body/**", ".github/workflows/training.yml"]
+    paths: ["training/**", "hardware/body/**", "hardware/model/**", ".github/workflows/training.yml"]
 
 permissions:
   contents: read
@@ -13,11 +13,14 @@ permissions:
 jobs:
   walk:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: training
+    env:
+      MUJOCO_GL: egl # no screen, and no graphics card either
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.2
+      - run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1-mesa-dri
       - run: uv run --locked pytest

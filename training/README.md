@@ -7,6 +7,8 @@ Needs [uv](https://docs.astral.sh/uv/). From this folder:
 ```
 uv run drive.py           # drive our robot around with the arrow keys
 uv run drive.py --stock   # drive the original
+uv run drive.py --full    # drive ours with every part, screw and wire of the 3D model
+uv run film.py walk.mp4   # a film of that, walking while its covers fade
 uv run pytest             # check that both still walk and ours gets up after a fall
 uv run judge.py walk      # speed, drift, servo heat, battery current and shoves survived
 uv run judge.py getup     # how well it gets up, and how hard its head hits the floor
@@ -24,6 +26,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `sim.py`: the simulated robot
 - `servo.py`: how the servo in every joint behaves. `model = "measured"` in `our_robot.toml` switches it on, see [below](#the-servo)
 - `drive.py`: the window you drive it in
+- `full_model.py`: puts the whole [3D model](../hardware/model/) into the simulator, see [below](#looking-inside-while-it-walks). `film.py` films it.
 - `judge.py`: measures a trained policy. It can also try other servos, less servo force (`--limit 80`), more weight, late sensors or a slippery floor: `uv run judge.py --help`
 - `bench.py`: measures one real servo, see [below](#to-measure-on-a-real-servo)
 - `servo_data.py`: downloads other people's recordings of real servos and checks `servo.py` against them
@@ -38,7 +41,21 @@ uv run rooms.py 5         # look at furnished home number 5
 
 **The simulated robot still has our first head.** The [3D model](../hardware/model/) has the new one, which holds other parts and is about 200 g heavier. The simulation gets it together with a walk trained for that weight, which `next_robot()` in `sim.py` already has.
 
-What the simulation leaves out so far: the sensors are perfect, nothing is delayed, the floor is flat and hard, and the antennas don't touch anything. On the stock robot, parts also pass through each other. The real robot will have a harder time.
+## Looking inside while it walks
+
+`uv run drive.py --full` shows everything the 3D model has: covers, frame, servos, electronics, screws and wires, all moving with the joints. The first time it takes a minute or two to build the model, later a few seconds, and only when something changed.
+
+- **Home** makes the covers see-through, then takes them off, then puts them back on. `--covers see-through` starts that way.
+- **1 to 5** show or hide covers, frame, servos, electronics and screws, and **V** the wires.
+- `--shell new` shows the next body, and `--legs new` our own lower legs and feet.
+
+It is only for looking. The parts weigh and touch nothing, so the robot moves exactly as without them (a test checks that to the last digit). The one difference is that the head gets the weight it has in the 3D model. The wires follow the joints, but they don't hang, bend or pull, so this doesn't show whether a wire is long enough.
+
+**A film or a picture of it:** `uv run film.py walk.mp4` takes under a minute. `--covers see-through` keeps the covers see-through, and `--moves "1 0 0 0, 4 0.3 0 0.5"` makes it stand for 1 s, then walk forward at 0.3 m/s for 4 s while it turns at 0.5 rad/s. `uv run drive.py --full --film mine.mp4` films what you drive yourself, from where you look at it. The file's name says which version of the robot it shows. For a picture, pause the film and save the frame, or take a studio photo with [`photo.py`](../hardware/body/pictures/).
+
+## What it leaves out
+
+So far: the sensors are perfect, nothing is delayed, the floor is flat and hard, and the antennas don't touch anything. On the stock robot, parts also pass through each other. The real robot will have a harder time.
 
 ## The servo
 
