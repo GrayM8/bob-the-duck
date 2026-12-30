@@ -59,18 +59,29 @@ A fuse blows for a reason, so look for the damaged cable first. Then: battery ou
 
 ## Building it
 
-Solder the low parts first. Printed on the board: a name beside each part, a + for the capacitors, and an A where a diode's bent wire goes (its band is at the round end). Four names didn't fit: R11 is between R10 and C7, R14 between R13 and Q2, R16 between the ground wire and R8, R19 behind R18. The [layout drawing](handout/layout.pdf) shows them all.
+From low to tall, so that the board lies flat while you solder. Printed on it: a name beside each part, a + for the capacitors, and an A where a diode's bent wire goes (its band is at the round end). Four names didn't fit: R11 is between R10 and C7, R14 between R13 and Q2, R16 between the ground wire and R8, R19 behind R18. The [layout drawing](handout/layout.pdf) shows them all.
 
-1. Resistors, the small diodes D3 and D5, the ceramic capacitors, F2.
-2. U2 with its notch to the back. Q2, Q4 and U3 as printed.
-3. The five 4 A fuses, 1 mm above the board, so that a cutter fits under them.
-4. Servo sockets, the small TX socket J12, tail and head sockets, fuse holder, D4 (its short leg to the square pad).
-5. Q1 lies on its back on the bare copper. Bend its legs 4 mm from the body, hold it with the nylon screw, then solder its legs and the tab's front edge. The tab carries the servos' voltage, so no metal screw.
-6. Q3 stands upright, D1 and D2 too. C5, C9, C1 and C2 last.
-7. The 2815: set its slider to OFF first. Solder the two rows of pins and four bits of 1 mm copper wire in the big holes. It stands 2.5 mm above the board.
-8. The battery's wires, with the fuse out: into the pads from above, then straight back over the edge, under the cable tie.
-9. The neck's ground wire: down through the bare hole behind J10, then up into its pad from below.
-10. **On the bought adapter,** the yellow caps stay on B (USB). With them there, its TX pin is cut off from the USB chip, so solder one small bridge on its underside: find the yellow cap's pin column that beeps with the TX pin on a meter, and join that column's A pin with the middle one. Then plug J12's cable onto TX and GND: red to TX. The board's timer listens there.
+After each step cut off the wires, 2 mm at most, and look at every joint through a magnifier: shiny, like a small cone, and no bridge to the next one. **The fuse F1 stays out, and the battery away, until step 9.**
+
+1. **Flat parts:** the five 4 A fuses F3 to F7, 1 mm above the board, so that a cutter fits under them later. U2 with its notch to the back.
+2. **Resistors, D3 and D5,** standing up. Measure each resistor first: the colors are easy to mix up.
+3. **Small parts:** C3, C4, C6 to C8, F2. Then Q2, Q4 and U3 with their flat side as printed. They look the same, so read their names. D4 with its short leg to the square hole.
+4. **Q1** lies on its back on the bare copper. Bend its legs 4 mm from the body, hold it with the nylon screw, solder the legs, then the tab's front edge. The tab carries the servos' voltage, so no metal screw.
+5. **Tall parts:** D1 and D2, the capacitors C5, C9, C1 and C2 with their + side as printed (the long leg), then Q3, which stands.
+6. **Sockets:** servos, J12, tail, head, and the fuse holder. Solder one pin, look whether it sits flat, then the others.
+7. **The main switch module, 2815:** set its slider to OFF first. Then its two rows of pins and four bits of 1 mm copper wire in the big holes. It stands 2.5 mm above the board.
+8. **Wires:** the neck's ground wire goes down through the bare hole behind J10, then up into its pad from below. The battery's wires go into their pads from above, then straight back over the edge, under the cable tie. Red is the one nearer the tail socket.
+9. **Look for shorts, before the fuse goes in.** Meter on beep, one tip on the black battery wire:
+   - It must **stay silent** at the red wire, at both fuse clips, at Q1's tab, at the middle pin of every servo socket, and at the tail socket's charger pin (3). A short chirp is only a capacitor filling.
+   - It must **beep** at the ground pin of every servo socket (the square hole) and of the head socket.
+   - Then from Q1's tab: it must **beep** at the middle pin of the five servo sockets. That checks the 4 A fuses. The adapter's socket has nothing there.
+   - Meter on ohms, from U2's pin 16 to pin 8: 1,500 to 2,200.
+
+   Only if all of that is right: fuse in, and on to test 2, with the car bulb before the battery.
+
+**On the bought adapter:** one drop of solder on its underside, and the yellow caps stay on B.
+
+![Where the drop of solder goes on the adapter](adapter.png)
 
 ## Tests
 
@@ -95,8 +106,9 @@ How far the ground rises at the far servos is tested as described in [the shelve
 
 *Calculated* with [simulate.py](simulate.py) and [drops.py](drops.py), 45 C air:
 
-- **Switching on:** the servos' supply rises within 0.04 to 0.09 s after a wait of 0.07 s, with 4 A at most, even with 1000 uF in each servo.
-- **A shorted servo cable:** 32 A at most, its fuse opens after 2 to 50 ms, and at most 4 percent of what the main fuse can take is used up. Switched on into a short: 0.18 s, and Q1 gets 34 degrees warmer inside.
+- **Switching on:** the servos' supply comes 0.2 to 0.5 s after the first message and rises for about 0.2 s, with 1.6 A at most, even with 1000 uF in each servo.
+- **A shorted servo cable:** a hard short takes 45 A at most and opens its fuse within 2 ms, and at most 7 percent of what the main fuse can take is used up. A weak one of 8 A can take seconds.
+- **Switched on into a short:** 8 to 10 A for 0.12 to 0.15 s. Q1 gets 53 to 67 degrees warmer inside. From 55 C while walking that's 122 C at most, and from 80 C, after his highest allowed current, 147 C. Its limit is 175 C.
 - **All servos stuck (12 A or more):** the 7.5 A fuse opens within 5 s, Q1 at 57 C. With a 10 A fuse it could take minutes, and Q1 would be at 164 C after one. That's why it's 7.5 A.
 - **Highest currents in simulation, with 2.7 A for the head:** 10.2 A for 20 ms, 9.2 A for 0.1 s, 6.5 A for 1 s, 4.6 A in the mean while getting up. The fuse carries 8.25 A for hours, and 10.1 A for at least 0.75 s.
 - **Volts lost on the board** at 7 A: under 0.05 V in the copper.
@@ -124,6 +136,7 @@ python make_schematic.py <kicad>/share/kicad/symbols    circuit drawing
 uv run simulate.py                                      switch-on, shorts, stuck servos, wrong chargers
 uv run drops.py                                         volts lost and heat in the copper
 cd ../model && uv run python ../power-board-v3/make_shapes.py    3D shapes
+uv run adapter.py                                       the picture of the adapter
 uv run handout.py <kicad>                               the handout, checked in an empty folder
 ```
 

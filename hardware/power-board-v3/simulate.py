@@ -19,51 +19,52 @@ FULL = 12.6  # V, a charged battery
 BATTERY = 0.20  # ohm: cells, protection, plug and wires. Partly a guess
 AIR = 45  # C inside the body. A guess
 BULK = 550e-6  # F: C1 and C2
-C3, C4, R15, R14 = 100e-9, 1e-6, 220e3, 10e3  # around Q1's gate, see design.py
-OPENS, GAIN, Q1_OHM, Q1_HOT = 3.0, 2.9, 0.020, 0.032  # Q1, IRF4905: gate volts (2 to 4), A/V2 (guess from its curves), ohm at most cold and hot
+C3, C4, R15, R14 = 100e-9, 1e-6, 1e6, 10e3  # around Q1's gate, see design.py
+OPENS, GAIN, Q1_OHM, Q1_HOT = 3.3, 7.0, 0.020, 0.032  # Q1, IRF4905: gate volts (1 more or less) and A/V2 from its figure 3, ohm at most cold and hot
+Q1_WARMS = [(1e-5, 0.0115), (1e-4, 0.04), (1e-3, 0.145), (5e-3, 0.31), (0.01, 0.42), (0.02, 0.55), (0.05, 0.68), (0.1, 0.72), (0.3, 0.745), (1, 0.75)]  # s, degrees per watt after so long: its figure 11
 IDLE = 0.03  # A for each servo that has power and holds still, from its data sheet
 SMALL_MELTS = 2.45  # A2s: a 4 A servo fuse, Littelfuse 0251004
 MAIN_MELTS = 68, 93  # A2s: a 7.5 A and a 10 A main fuse, Littelfuse 297
 SPIKES = 15.8, 21.2, 71  # 1.5KE15A: starts at this many volts at the latest, and holds the second at the third's amps
 
 
-def through_q1(gate, across, opens=OPENS):
+def through_q1(drive, across, opens=OPENS):
     """Amps through Q1 with this many volts at its gate and across it."""
-    over = gate - opens
+    over = drive - opens
     if over <= 0 or across <= 0:
         return 0.0
     return min(GAIN * over**2, across / (1 / (2 * GAIN * over) + Q1_OHM))
 
 
-def balance(gate, behind, opens=OPENS):
-    """Amps at which the battery's sag and Q1 agree. gate: V at Q1's gate. behind: volts behind Q1 at these amps."""
+def balance(drive, behind, opens=OPENS):
+    """Amps at which the battery's sag and Q1 agree. drive: V between Q1's gate and the battery's side, held by C4. behind: volts behind Q1 at these amps."""
     low, high = 0.0, FULL / BATTERY
-    for _ in range(28):
+    for _ in range(26):
         amps = (low + high) / 2
-        front = FULL - amps * BATTERY
-        low, high = (amps, high) if through_q1(front - gate, front - behind(amps), opens) > amps else (low, amps)
+        low, high = (amps, high) if through_q1(drive, FULL - amps * BATTERY - behind(amps), opens) > amps else (low, amps)
     return low
 
 
 def chip_warmer(watts, step):
-    """Degrees the inside of Q1 gains over its case, at most. 0.75 for each watt that lasts, its data sheet."""
+    """Degrees the inside of Q1 gains over its case, at most."""
     every = max(1, len(watts) // 1500)
     watts = np.array(watts[::every])
-    rise = np.minimum(0.75, 0.75 * np.sqrt(np.arange(1, len(watts) + 1) * step * every / 0.2))
+    times, degrees = np.array(Q1_WARMS).T
+    rise = np.interp(np.log(np.arange(1, len(watts) + 1) * step * every), np.log(times), degrees)
     return np.convolve(watts, np.diff(rise, prepend=0))[: len(watts)].max()
 
 
-def switch(per_servo=0.0, on=True, load=0.0, opens=OPENS, step=5e-6):
+def switch(per_servo=0.0, on=True, load=0.0, opens=OPENS, step=1e-5):
     """Q1 switches the servos on or off. per_servo: F inside each. Returns seconds, amps, volts, watts in Q1."""
-    room, gate, volts = BULK + 14 * per_servo, FULL if on else 0.0, 0.0 if on else FULL
+    room, drive, volts = BULK + 14 * per_servo, 0.0 if on else FULL, 0.0 if on else FULL
     log = []
-    for n in range(80_000):
-        amps = balance(gate, lambda _: volts, opens)
+    for n in range(90_000):
+        amps = balance(drive, lambda _: volts, opens)
         front = FULL - amps * BATTERY
         used = (14 * IDLE if volts > 4 else 0) + (load if volts > 5 else 0)
         climb = (amps - used) / room if volts > 0 or amps > used else 0.0
-        push = -gate / R15 if on else max(0, front - 0.6 - gate) / R14
-        gate = min(max(gate + step * (push + C3 * climb) / (C3 + C4), 0), front)
+        push = (front - drive) / R15 if on else -max(0, drive - 0.6) / R14
+        drive = max(0.0, drive + step * (push - C3 * climb) / (C3 + C4))
         volts = max(0.0, volts + step * climb)
         log.append((n * step, amps, volts, amps * (front - volts)))
         if volts > 0.97 * FULL if on else volts < 5:
@@ -71,17 +72,20 @@ def switch(per_servo=0.0, on=True, load=0.0, opens=OPENS, step=5e-6):
     return np.array(log).T
 
 
-def shorted(ohms, already_on, step=2e-5):
-    """A servo cable is shorted. Seconds until its 4 A fuse opens, most amps, degrees in Q1, share of the main fuse used up."""
-    gate, small, main, watts, peak = 0.0 if already_on else FULL, 0.0, 0.0, [], 0.0
-    while small < SMALL_MELTS and len(watts) < 30_000:
-        amps = balance(gate, lambda amps: amps * ohms)
-        gate -= step * gate / R15 / (C3 + C4)
-        watts.append(amps * (FULL - amps * (BATTERY + ohms)))
+def shorted(ohms, already_on, melts=SMALL_MELTS):
+    """A servo cable is shorted. Seconds from then, or from the first amp, until its 4 A fuse opens, most amps, most watts and degrees in Q1, share of the main fuse used up."""
+    step = 1e-5 if already_on else 5e-5
+    drive, small, main, watts, before, log = FULL if already_on else 0.0, 0.0, 0.0, [], 0.0, []
+    while small < melts and len(watts) < 30_000:
+        amps = balance(drive, lambda amps: amps * ohms)
+        front = FULL - amps * BATTERY
+        jump, before = (amps - before) / step if log else 0.0, amps
+        drive += step * ((front - drive) / R15 - C3 * jump * (BATTERY + ohms)) / (C3 + C4)
+        watts.append(amps * (front - amps * ohms))
+        log.append(amps)
         small += amps**2 * step
         main += amps**2 * step if amps > 10 else 0
-        peak = max(peak, amps)
-    return len(watts) * step, peak, chip_warmer(watts, step), main / MAIN_MELTS[0]
+    return sum(amps > 1 for amps in log) * step, max(log), max(watts), chip_warmer(watts, step), main / MAIN_MELTS[0]
 
 
 def stuck(servos, head, seconds):
@@ -146,22 +150,25 @@ def main():
 
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.6), layout="constrained")
     print("Switching the servos on. C inside each servo isn't known")
-    for uf in (0, 100, 470, 1000):
+    for uf in (0, 100, 1000):
         t, amps, volts, watts = switch(uf * 1e-6)
         begins = t[np.argmax(amps > 0.05)]
         print(f"  {uf:4} uF in each: {begins * 1000:.0f} ms wait, {(t[-1] - begins) * 1000:.0f} ms rise, {amps.max():.1f} A at most, {watts.max():.0f} W, Q1 {chip_warmer(watts, t[1]):.0f} degrees warmer")
         (line,) = axes[0].plot(t * 1000, volts, label=f"volts, {uf} uF in each servo")
         axes[0].plot(t * 1000, amps, "--", color=line.get_color(), label="its amps")
     axes[0].set(title="Switching the servos on", xlabel="milliseconds")
+    waits = [t[np.argmax(amps > 0.05)] for t, amps, *_ in (switch(1e-4, opens=opens) for opens in (OPENS - 1, OPENS + 1))]
+    print(f"  the wait can be {waits[0]:.2f} to {waits[1]:.2f} s, by Q1's spread")
     for load in (1, 5, 10):
         t, amps, volts, watts = switch(100e-6, on=False, load=load)
         print(f"  off with {load} A flowing: below 5 V after {t[-1] * 1000:.0f} ms, Q1 {chip_warmer(watts, t[1]):.0f} degrees warmer")
 
-    print("A short on a servo cable")
+    print("A short on a servo cable. Second line: its fuse is twice as slow as listed")
     for already in (True, False):
-        for ohms in (0.02, 0.5, 1.5):
-            seconds, peak, warmer, main = shorted(ohms, already)
-            print(f"  {'while on    ' if already else 'switched on '} {ohms} ohm: its 4 A fuse opens after {seconds * 1000:.0f} ms, {peak:.0f} A at most, Q1 {warmer:.0f} degrees warmer, main fuse {main:.0%} used up")
+        for melts in (1, 2):
+            seconds, peak, most, warmer, main = max((shorted(ohms, already, melts * SMALL_MELTS) for ohms in (0.05, 0.3, 0.7, 1.5)), key=lambda one: one[3])
+            print(f"  {'while on, at worst' if already else 'switched on into it, at worst'}: the 4 A fuse opens after {seconds * 1000:.0f} ms, {peak:.0f} A, {most:.0f} W, Q1 {warmer:.0f} degrees warmer inside, main fuse {main:.0%} used up")
+    print("  Can a hot spot in Q1 run away? 11 V x 0.72 degrees per watt x 0.027 A more per degree (its figure 3, below 14 A) = 0.2. It would from 1")
 
     print("Too much current, from 45 C air: Q1, 2815. Limits 175 and 150 C, but the solder and plastic want less than about 110")
     for name, servos, seconds in (("all 14 stuck at 60 %, 7.5 A fuse opens within 5 s", 12.4, 5), ("the same with a 10 A fuse, after 60 s", 12.4, 60), ("all stuck at 80 %, 7.5 A fuse", 19.1, 2.5),
@@ -193,7 +200,7 @@ def main():
         print(f"  {name}: 0.18 J in 0.02 s up to {braking(0.18, 0.02, away):.1f} V, 1 J in 0.1 s up to {braking(1.0, 0.1, away):.1f} V")
 
     for k, already in enumerate((True, False)):
-        ohms = np.geomspace(0.02, 2.2, 14)
+        ohms = np.geomspace(0.03, 1.5, 8)
         axes[2].loglog(ohms, [shorted(o, already)[0] * 1000 for o in ohms], "-o", ms=3, label="while on" if already else "switched on into the short")
     axes[2].set(title="A shorted servo cable: when its fuse opens", xlabel="ohms in the short", ylabel="milliseconds")
     for axis in axes:

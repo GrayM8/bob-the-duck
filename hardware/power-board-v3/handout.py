@@ -79,7 +79,7 @@ tools.PAGE = """
 PICTURE
 <h2>Questions, worst doubt first</h2>
 <ol>
-<li><b>Can Q1 (IRF4905) start this way?</b> C3, C4 and R15 let the servos' supply rise over 40 to 90 ms at up to 4 A. Into a shorted cable it carries 9 A at 12 V for 0.17 s until the fuse opens. It lies on 1 oz copper, without a heat sink.</li>
+<li><b>Can Q1 (IRF4905) start this way?</b> Into a shorted cable we calculate 8 to 10 A at 11 V for 0.12 to 0.15 s, until the 4 A fuse opens. Its safe-area curve ends at 10 ms (30 A at 12 V). By its heat curve, 0.72 &#176;C/W, the chip gets 53 to 67 &#176;C warmer, starting from 55, at worst 80. Hot spots: 11 V x 0.72 &#176;C/W x 0.027 A/&#176;C (figure 3) = 0.2, well below 1. Normal start: 1.6 A at most.</li>
 <li><b>Is the timer's input safe and sure?</b> U2 (CD74HCT123E) runs on 5 V and listens to the 3.3 V TXD of the adapter's CH343P through R10 and C7. R21 is there so that TXD can't feed U2 through its input while U3 is off: we get 0.9 V.</li>
 <li><b>The charger's guard:</b> 12.6 V must pass and 15 V must not, with D3 at only 50 uA. By our numbers it shuts between 12.8 and 14.7 V.</li>
 <li><b>Is cutting the servos in two ways enough?</b> The key's halves are separate: one works the 2815, the other feeds U3 and so the timer. A program that goes wild and keeps sending keeps them on.</li>

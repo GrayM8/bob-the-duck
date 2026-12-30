@@ -32,7 +32,7 @@ BLOCKS = [
          names="ON_2 11 14 left; P5V 84 14 right; TX 32 44 right; DATA 30 54 right; TRIG 56 44 up; TALKING 102 50 right; TIMER_RC 107 46 right; TIMER_C 107 48 right",
          grounds="78 58"),
     dict(title="4. The servos' switch", at=(170, 84), size=(200, 48),
-         note="C3 and R15 let Q1 open slowly, over about 50 ms. R14 and D5 shut it within 20 ms.",
+         note="C3, C4 and R15 let Q1 open slowly: the servos' supply comes after 0.2 to 0.5 s and rises for about 0.2 s. R14 and D5 shut it within 20 ms.",
          parts="Q1 70 16 90 m; C4 58 20; C3 82 20; R15 46 26 270; D5 46 34 m; R14 30 20; Q2 22 34; R13 12 38; C1 96 17; C2 108 17; D1 122 17 270; R16 136 17; D4 136 25 90",
          wires="14,14 Q1.3; C4.1 y14; C3.1 y14; Q1.2 x160; C1.1 y14; C2.1 y14; D1.1 y14; R16.1 y14; C4.2 y26 x82; C3.2 y26; Q1.1 y26; R15.1 x58; D5.1 x52 y26; D5.2 x40 y26; R15.2 x24; R14.1 y14; R14.2 y26; Q2.3 y26; 8,34 Q2.2; R13.1 y34; R16.2 D4.2",
          names="VQ 14 14 left; VS 160 14 right; GATE 72 26 right; HOLD_OFF 31 26 right; TALKING 8 34 left; LED_A 136 21 right"),

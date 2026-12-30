@@ -49,8 +49,8 @@ What others paid JLCPCB in 2026: $9.59 for ten small boards without any import f
 | 3 | Resistor: 4.7 k 1/4 W 1 percent | R19 R10 R16 | *0.08* | *0.24* | *guess* |
 | 2 | Resistor: 10 k 1/4 W 1 percent | R18 R14 | *0.08* | *0.16* | *guess* |
 | 2 | Resistor: 100 k 1/4 W 1 percent | R11 R13 | *0.08* | *0.16* | *guess* |
-| 2 | Resistor: 220 k 1/4 W 1 percent | R12 R15 | *0.08* | *0.16* | *guess* |
-| 1 | Resistor: 1 M 1/4 W 1 percent | R17 | *0.08* | *0.08* | *guess* |
+| 1 | Resistor: 220 k 1/4 W 1 percent | R12 | *0.08* | *0.08* | *guess* |
+| 2 | Resistor: 1 M 1/4 W 1 percent | R17 R15 | *0.08* | *0.16* | *guess* |
 | 6 | Servo socket, 3 pins 2.5 mm apart: Molex [22-03-5035](https://www.molex.com/en-us/products/part-detail/22035035) | J9 J3 J4 J5 J6 J7 | 0.21 | 1.26 | search result, Dec 29, 2026 |
 | 1 | Micro-Fit socket, 4 pins, lying down, locks: Molex [43045-0400](https://www.molex.com/en-us/products/part-detail/430450400) | J2 | 1.15 | 1.15 | our list of Dec 29, 2026 |
 | 1 | Micro-Fit socket, 6 pins, lying down, locks: Molex [43045-0600](https://www.molex.com/en-us/products/part-detail/430450600) | J8 | 1.65 | 1.65 | our list of Dec 29, 2026 |
