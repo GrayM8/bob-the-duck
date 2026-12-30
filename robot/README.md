@@ -86,7 +86,7 @@ A small distance sensor (VL53L8CX) next to the camera made no difference that co
 A two-legged robot sways left and right with every step, and a head that sways with it makes the picture hard to watch. So the neck turns against the sway, 50 times a second, with one short formula in `steady.py`. It takes which way is down and how fast the body turns, both from the motion sensor, and the direction somebody wants to look in.
 
 - **It counters most of the sway, not all of it,** so the robot still looks alive. `Settings` says how much, and how far ahead of the late servos it aims.
-- **The driver and the wandering stay in charge of where it looks.** The neck only counters the sway around that direction. The more the head looks to the side, the less it can do against leaning left and right, and the picture nods instead.
+- **The driver and the wandering stay in charge of where it looks.** The neck only counters the sway around that direction. Looking far to the side, past about 60 degrees, it can do little against leaning left and right, because no neck joint turns that way, and the picture nods.
 - It never moves the head further than [the shells allow](../hardware/body/README.md), and eases off before it gets there.
 - It lets go when the body leans more than 20 degrees, and is off while the robot lies, gets up, sits or has its servos switched off. Whoever moves the neck then calls `reset()` once, and the steadying comes back within half a second of walking again.
 

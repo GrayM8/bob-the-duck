@@ -1,6 +1,7 @@
-"""Keeps the head level while the body sways under it.
+"""Keeps the head calm while the body sways under it.
 
-The neck turns against the body's lean, around whatever direction somebody wants to look in. It
+The head leans the same way as the body, only less, and never the other way, which looks odd. For
+that the neck turns against the body's lean, around whatever direction somebody wants to look in. It
 is a plain formula, once every 20 ms: from which way is down, how fast the body turns and the
 wanted neck angles to the neck angles for the servos. Servos and sensors are late, so it aims
 for where the body will be a moment later.
@@ -24,12 +25,15 @@ BACK, FRONT, BOTH = np.radians([30, 55, 60]).tolist()
 
 @dataclass(frozen=True)
 class Settings:
-    """How much to counter, from 0 to 1 for each way the body moves, and how early."""
+    """How much to counter for each way the body moves, and how early. Aiming ahead makes quick
+    movements count more: at the rhythm of our steps, 0.35 counters about 0.6 of the lean. With
+    more, the head would lean against the body on a robot whose servos are quicker than we think.
+    training/level_head.py measures it."""
 
-    tilt: float = 0.5  # leaning left and right
-    nod: float = 0.5  # leaning forward and back
+    tilt: float = 0.35  # leaning left and right
+    nod: float = 0.35  # leaning forward and back
     turn: float = 0.0  # swinging around its course with every step. Ours hardly does
-    ahead: float = 0.14  # s
+    ahead: float = 0.15  # s
 
 
 def steady(look, down, turning, swung, want=Settings(), xp=np):

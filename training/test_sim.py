@@ -67,33 +67,43 @@ def test_our_head_moves_while_walking():
     assert np.allclose(np.mean(angles[-2 * round(bob.STEP_PERIOD / TICK):], axis=0), look, atol=0.15)
 
 
-def head_tilts(level, seconds=5, **command):
-    """How far the head tips to the left and right, in degrees, and what the neck was told."""
-    bob = Bob()
+def leaning(level, servo="datasheet", seconds=5, **command):
+    """How far body and head lean to the left, in degrees, and what the neck was told."""
+    robot = our_robot()
+    robot["servo"]["model"] = servo
+    bob = Bob(robot=robot)
     bob.LEVEL = level
     bob.reset()
     bob.drive(**command)
-    tilts, told = [], []
+    leans, told = [], []
     for _ in range(int(seconds / TICK)):
         bob.tick()
-        side = bob.data.body("head_assembly").xmat.reshape(3, 3)[2, 1]  # its left side, up or down
-        tilts.append(np.degrees(np.arcsin(side)))
+        # How far the left side of each points down. The head's own axes are as it was drawn.
+        sides = [bob.data.body(part).xmat.reshape(3, 3)[2, 1] for part in ("base", "head_assembly")]
+        leans.append(-np.degrees(np.arcsin(sides)))
         told.append(np.degrees(bob.targets[bob.head]))
     after = int(2 / TICK)
-    return np.ptp(tilts[after:]), np.ptp(told[after:], axis=0)
+    return *np.array(leans[after:]).T, np.ptp(told[after:], axis=0)
 
 
-def test_the_neck_keeps_the_head_level():
-    still, _ = head_tilts(None, forward=0.25)
-    steadied, told = head_tilts(Bob.LEVEL, forward=0.25)
-    assert still > 8
-    assert steadied < 0.5 * still
+@pytest.mark.parametrize("servo", ["datasheet", "measured"])
+def test_the_head_leans_with_the_body_but_less(servo):
+    body, head, told = leaning(Bob.LEVEL, servo, forward=0.25)
+    assert np.ptp(body) > 6
+    assert 0.1 < np.ptp(head) / np.ptp(body) < 0.55
+    assert np.corrcoef(body, head)[0, 1] > 0.7  # at the same moment, but for small wobbles
+    assert (-head * np.sign(body)).max() < 1  # and never the other way
     assert told[0] == 0  # the lowest joint stays out of it
 
 
+def test_a_still_neck_leans_as_much_as_the_body():
+    body, head, _ = leaning(None, forward=0.25)
+    assert np.ptp(head) == pytest.approx(np.ptp(body), rel=0.1)
+
+
 def test_the_neck_keeps_quiet_while_standing():
-    tilt, told = head_tilts(Bob.LEVEL)
-    assert tilt < 0.5 and told.max() < 0.5
+    _, head, told = leaning(Bob.LEVEL)
+    assert np.ptp(head) < 0.5 and told.max() < 0.5
 
 
 def test_the_neck_leaves_getting_up_alone():

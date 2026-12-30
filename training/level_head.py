@@ -1,13 +1,18 @@
-"""How level does the neck keep the head while the robot walks, and what does it cost?
+"""How calm does the neck keep the head while the robot walks, and what does it cost?
 
     uv run level_head.py                      # a still neck against some shares and timings
     uv run level_head.py --all                # still and steadied, for all ways to walk and look
     uv run level_head.py new.onnx --period 0.68 --share 0.55 --ahead 0.10
-    uv run level_head.py --speed 0.35 --look 45 --servo datasheet
-
+    uv run level_head.py --speed 0.35 --look 45 --servo datasheet   # with quicker servos
 The formula is robot/steady.py. The sensors here are 10 ms late and a little wrong. For shoves,
 rugs and heat of the legs, compare "judge.py walk" with "judge.py walk --still-neck".
 
+The goal is not the smallest sway. Seen from outside, the head should lean the same way as the
+body, only less: about 40 % of it to the sides, at the same moment, and never more than 1 degree
+the other way. Look at that with both servo models, because the real one may be in between.
+
+"Like the body" compares the lean to the sides: the head's share of the body's, how many ms it
+is behind (less than 0: early), and how much of the time it leans the other way.
 Swings are from the 5th to the 95th percentile, over 10 s. "Shake" is how fast the camera turns on
 average apart from the robot's own turning, "fast" the part of that above 8 Hz. Heat is against
 what a servo can take for long: 1 is the most.
@@ -145,6 +150,15 @@ def walk(job: Try) -> dict | None:
     course = np.convolve(course, np.ones(cycle) / cycle, "same")[cycle:-cycle]
     off = [as_vector((turned(2, c) @ wanted).T @ h) for c, h in zip(course, heads, strict=True)]
     sway = [as_vector(turned(2, c).T @ b) for c, b in zip(course, bodies, strict=True)]
+    # The same without the turn: how far body and head lean to the right, seen from behind.
+    right = np.array([
+        [np.degrees(np.arctan2(*(turned(2, f).T @ part)[[2, 2], [1, 2]])) for part in (b, h)]
+        for f, b, h in zip(facing, bodies, [h @ wanted.T for h in heads], strict=True)
+    ])  # fmt: skip
+    steps = right[: len(right) // cycle * cycle]
+    rhythm = np.exp(-2j * np.pi * np.arange(len(steps)) / cycle)
+    body, own = (steps - steps.mean(0)).T @ rhythm
+    sways = swing(right[:, 0]) > 1  # else there is nothing to compare
     speed = np.array([as_vector(b @ a.T) for a, b in zip(heads, heads[1:])]) / TICK
     speed[:, 2] -= np.degrees(np.diff(course)) / TICK
     waves = np.fft.rfft(speed - speed.mean(0), axis=0)
@@ -157,6 +171,9 @@ def walk(job: Try) -> dict | None:
         "off": swing(off),
         "middle": np.mean(off, 0),
         "body": swing(sway),
+        "share": swing(right[:, 1]) / swing(right[:, 0]) if sways else np.nan,
+        "behind": np.angle(body / own) / 2 / np.pi * bob.STEP_PERIOD * 1000 if sways else np.nan,
+        "other way": np.mean(-right[:, 1] * np.sign(right[:, 0]) > 1),
         "shake": np.sqrt((speed**2).sum(1).mean()),
         "fast": np.sqrt((fast**2).sum(1).mean()),
         "bob": swing(places[:, 2]) * 1000,
@@ -182,9 +199,9 @@ def run_all(tries: list[Try], workers: int) -> list[dict | None]:
 
 
 def show(names: list[str], results: list[dict | None]):
-    print(f"{'':26} head, swing in deg    body, swing in deg   camera, deg/s  up-down"
+    print(f"{'':26}    like the body     head, swing in deg    body, swing in deg   camera, deg/s  up-down"
           "      walks at          neck servos' heat      battery")  # fmt: skip
-    print(f"{'':26}  tilt   nod  turn     tilt   nod  turn    shake    fast    mm"
+    print(f"{'':26} share   ms  other   tilt   nod  turn     tilt   nod  turn    shake    fast    mm"
           "    ahead   left  turn    neck  nod  turn  tilt     A")  # fmt: skip
     for name, r in zip(names, results, strict=True):
         if r is None:
@@ -192,7 +209,7 @@ def show(names: list[str], results: list[dict | None]):
             continue
         three = [" ".join(f"{x:5.1f}" for x in r[key]) for key in ("off", "body")]
         print(
-            f"{name:26} {three[0]}    {three[1]}    {r['shake']:5.0f} {r['fast']:7.1f} {r['bob']:5.0f}"
+            f"{name:26} {r['share']:5.0%} {r['behind']:+4.0f} {r['other way']:5.1%}  {three[0]}    {three[1]}    {r['shake']:5.0f} {r['fast']:7.1f} {r['bob']:5.0f}"
             f"   {r['speed'][0]:+6.2f} {r['speed'][1]:+6.2f} {r['speed'][2]:+5.2f}   "
             + " ".join(f"{h:5.2f}" for h in r["heat"])
             + f" {r['amps']:5.2f}"
@@ -234,8 +251,8 @@ def main():
             tries += [replace(still, **case), replace(steadied, **case)]
     else:
         names, tries = ["still"], [still]
-        for share in (0.3, 0.4, 0.55, 0.7) if args.share is None else (args.share,):
-            for ahead in (0.08, 0.1, 0.12, 0.14, 0.16) if args.ahead is None else (args.ahead,):
+        for share in (0.25, 0.35, 0.5) if args.share is None else (args.share,):
+            for ahead in (0.11, 0.13, 0.15, 0.17) if args.ahead is None else (args.ahead,):
                 names.append(f"{share:.0%}, {ahead * 1000:.0f} ms ahead")
                 tries.append(replace(still, share=share, ahead=ahead))
     show(names, run_all(tries, args.jobs))
