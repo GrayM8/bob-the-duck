@@ -39,7 +39,7 @@ UP, DOWN = (0, 0, 1), (0, 0, -1)
 # name, screw length, through, into, way out to the head, face the insert sits in, plastic under the head, order, places
 JOINTS = [
     ("thigh_cover", 8, "thigh_shell", "thigh_outer_plate", OUTWARD, 119.8, 2.6, 3, [(-56.5, -34), (-9.6, -34)]),
-    ("thigh_spacer", 10, "thigh_inner_plate", "thigh_spacer", INWARD, 72.0, 4.35, 43, [(X + a, HIP - 20.33) for a in (8, -8)]),
+    ("thigh_spacer", 10, "thigh_inner_plate", "thigh_spacer", INWARD, 72.0, 4.7, 43, [(X + a, HIP - 20.33) for a in (8, -8)]),
     ("thigh_spacer_out", 10, "thigh_outer_plate", "thigh_spacer", OUTWARD, 109.2, 4.4, 10, [(X + a, HIP - 20.33) for a in (8, -8)]),
     ("shin_spacer", 10, "shin_inner_plate", "shin_spacer", INWARD, 72.15, 4.4, 10, [(X + a, KNEE - 20.33) for a in (8, -8)]),
     ("shin_spacer_out", 10, "shin_plate", "shin_spacer", OUTWARD, 109.35, 4.4, 10, [(X + a, KNEE - 20.33) for a in (8, -8)]),

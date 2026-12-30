@@ -13,7 +13,7 @@ Where they come from. Both are downloaded, not copied here:
 
 How sure is it? The numbers were first fitted to a third of the recordings and tried on the rest,
 other servos and other weights: 0.35 degrees off for "king" and 0.27 for "vato". Then they were
-fitted once more to all of them, which changed little. servo.py has those.
+fitted once more to all of them, which changed little. servo.py has those. servo_fit.py does both.
 
 What these recordings can't tell: the currents. Those rest on a test of a C018 held still on a
 scale by Robonine, https://robonine.com, and on the maker's sheet. Nor do they say which 12 V

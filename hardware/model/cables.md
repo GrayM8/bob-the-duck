@@ -19,7 +19,7 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 | Power button, timer | Button's little board | Power board | 1 x 24 AWG | 110 mm | solder hole 1.0 mm | Micro-Fit 3.0, 6 pins |
 | Power button, light | Power board | Button's little board | 1 x 24 AWG | 80 mm | Micro-Fit 3.0, 6 pins | solder hole 1.0 mm |
 | Power button, ground | Button's little board | Power board | 1 x 24 AWG | 100 mm | solder hole 1.0 mm | Micro-Fit 3.0, 6 pins |
-| Servo board, data | Servo board | Power board | 3 x 22 AWG | 180 mm | Molex 5264 3-pin | JST PH, 4 pins |
+| Servo board, data | Servo board | Power board | 3 x 22 AWG | 190 mm | Molex 5264 3-pin | JST PH, 4 pins |
 | Servo board, what the computer sends | Servo board | Power board | 2 x 26 AWG | 210 mm | 2.54 mm pins | JST PH, 2 pins |
 | Cable to the left leg | Power board | Left hip turn servo | 3 x 22 AWG | 90 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the left knee | Power board | Left knee servo | 3 x 22 AWG | 360 mm | Molex 5264 3-pin | Molex 5264 3-pin |

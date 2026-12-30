@@ -127,8 +127,8 @@ at = [20.0, 45.0, 195.0]
 
 [section.trunk_assembly]
 name = "trunk"
-grams = 1001.6
-at = [-51.3, -0.2, 46.3]
+grams = 1002.9
+at = [-51.4, -0.2, 46.3]
 
 [section.hip_roll_assembly]
 name = "left hip"
@@ -143,12 +143,12 @@ at = [-19.5, -35.2, 15.3]
 [section.left_roll_to_pitch_assembly]
 name = "left bracket"
 grams = 125.2
-at = [-20.6, 75.5, 0.1]
+at = [-20.8, 75.5, 0.1]
 
 [section.right_roll_to_pitch_assembly]
 name = "right bracket"
 grams = 125.2
-at = [-20.6, -75.5, 0.1]
+at = [-20.8, -75.5, 0.1]
 
 [section.knee_and_ankle_assembly]
 name = "left thigh"
@@ -192,7 +192,7 @@ at = [-3.1, -0.5, 179.8]
 
 [section.neck_yaw_assembly]
 name = "neck yaw"
-grams = 118.5
+grams = 118.4
 at = [14.7, 0.0, 196.6]
 
 [section.head_assembly]

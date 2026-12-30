@@ -20,7 +20,7 @@ NOD, TILT = 156.0, 193.85                   # heights of the nod and tilt axes
 TURN_SERVO = Servo((*AXIS, 193.95 + RAISE), (0, 0, 1), (1, 0, 0))
 UPPER, LOWER = 212.75 + RAISE, 176.25 + RAISE        # faces of the turn servo's two horns
 LEFT, RIGHT = 18.9, -17.6                   # faces of the nod servo's two horns
-THIN, SEAT, THICK = 2.4, 3.6, 4.0            # plastic under the heads of the horns' screws: M3 x 5 in the thin left cheek, M3 x 8 at the tilt servo's horn, M3 x 6 elsewhere. Any less, and a screw could reach the servo's case
+THIN, SEAT, THICK = 2.4, 3.6, 4.1            # plastic under the heads of the horns' screws: M3 x 5 in the thin left cheek, M3 x 8 at the tilt servo's horn, M3 x 6 elsewhere. Any less, and a screw could reach the servo's case
 CLEAR = 1.0                                 # room round everything that turns past the link
 UNDER_ROOF = 16.7                           # radius of the room for the nod servo's corners, which reach 16.0. The roof above is thinnest there, and in a fall he'd break there first
 BACK, FLOOR = 27.0, 25.0                    # how far from the turn axis the post's back is, and the floor of the wires' way in it
@@ -29,7 +29,9 @@ SIDES = 23.0                                # how far out the two cheeks reach. 
 CHEEK_SCREWS = [(-18.2, 165), (-24.6, 166), (19.8, 166)]        # x, z: M3 x 10
 BAR = [(13, 169.8), (21, 169.8), (23.5, 167.3), (23.5, 161), (20, 157.5), (13, 157.5)]     # side view of the crossbar in front of the nod servo. It ties the two cheeks together
 FRONT, STOP = 42.2, 36.8                    # face of the tilt servo's horn, and where the yoke's arms end in front
+HEADS = 3.0                                 # radius of the seats at the tilt servo's horn
 HORN_TURNED = 45                            # degrees. Straight up and down, the head of its lowest screw would cut a notch into the corner below, and he'd break there in a fall
+BED = 161.2                                 # head_neck_link prints tilted by 45 degrees, so its layers lie across no big pull. It stands on two flat strips along its lower right edges, where y + z is this
 CHANNEL = 7.0, 177.2                        # how wide the way for the tilt servo's cable is under the box, and how far up it goes
 SIDE, WALL = 12.56, 3.4                     # inside of the box's side walls, and how thick they are
 YOKE = 28.2, 34.2, 191.0, 202.9             # from radius to radius, and heights. The wires pass under it
@@ -60,9 +62,10 @@ def post_plan(back=BACK, wide=36):
     return outline([around(front(a), a) for a in steps] + [around(back, a) for a in reversed(steps)])
 
 
-def horn_holes(face, way, seat, middle, turned=0):
+def horn_holes(face, way, seat, middle, turned=0, sloped=0):
     """What the four screws and the middle screw of a horn need in the part on it. face: a point on the horn's axis and face. way: away from the horn.
-    middle: how wide and how deep the hole for the horn's middle screw is. turned: how far the horn is turned, in degrees."""
+    middle: how wide and how deep the hole for the horn's middle screw is. turned: how far the horn is turned, in degrees.
+    sloped: radius at the bottom of the heads' pockets, if they widen from there at 45 degrees. The layers don't tear as easily from a slope as from a sharp corner."""
     f, w = Vector(*face), Vector(*way)
     side = Vector(1, 0, 0) if abs(w.X) < .5 else Vector(0, 1, 0)
     other = w.cross(side)
@@ -71,7 +74,9 @@ def horn_holes(face, way, seat, middle, turned=0):
     s = rod(middle[0], f - w, f + w * middle[1])
     for d in (side, other, other * -1, side * -1):
         at = f + d * 7
-        s += rod(3.4, at - w, at + w * 30) + rod(6.4, at + w * seat, at + w * 30)
+        s += rod(3.4, at - w, at + w * 30) + rod(2 * sloped or 6.4, at + w * seat, at + w * 30)
+        if sloped:
+            s += Pos(*(at + w * seat)) * (Plane((0, 0, 0), z_dir=tuple(w)).location * Cone(sloped, sloped + 1, 1, align=(Align.CENTER, Align.CENTER, Align.MIN))) + rod(2 * sloped + 2, at + w * (seat + 1), at + w * 30)
     return s
 
 
@@ -176,7 +181,7 @@ def nod_cheek():
 
 
 def nose():
-    """The tilt servo's holder turns past the front edges, so they are cut off by a cone. It also lets head_neck_link print standing on its face without supports."""
+    """The tilt servo's holder turns past the front edges, so they are cut off by a cone."""
     at = Pos(FRONT - 12, AXIS[1], TILT) * Rot(0, 90, 0)
     return at * Cone(31, 19, 12, align=(Align.CENTER, Align.CENTER, Align.MIN)) + box(-99, FRONT - 12, -99, 99, 0, 400)
 
@@ -198,14 +203,15 @@ def head_neck_link():
     s = fillet([e for e in s.edges() if e.bounding_box().max.Z < top + .01 and abs(abs(e.center().Y) - wide / 2) < .01 or abs(e.center().Z - top) < .01 and abs(e.center().Y) < .01], 1.0)
     # the turn servo's front end: case, cover, label and plugs
     s -= box(back - 1, deep, y - SIDE, y + SIDE, mid - land, mid + land)
-    s -= box(back - 1, 35.2, y - 7.2, y + 7.2, mid, mid + 17.3) + box(back - 1, 27, y - 30, y + 30, low - 1, mid - land + .01) + box(back - 1, 30.9, y - 9.3, y + 9.4, mid - land - 2.1, mid)
+    s -= box(back - 1, 35.2, y - 7.2, y + 7.2, mid, mid + 17.3) + box(back - 1, 27, y - 30, y + 30, low - 1, mid - land + .01) + box(back - 1, 30.9, y - 9.3, y + 9.3, mid - land - 2.1, mid)
     s += prism("side", [(31, mid - land - 2.2), (30.3, mid - land - 2.2), (31, mid - land - 1.5)], y - 9.6, y + 9.6)   # softens the corner where the pocket for the label ends, close to the lower screws
     for d in (10.25, -10.25):
         s -= rod(2.5, (x + 29, y + d, mid), (x + 29, y + d, high + 1)) + rod(4.8, (x + 29, y + d, mid + land + 3.2), (x + 29, y + d, high + 9))
-        s -= rod(2.5, (x + 32.75, y + d, mid), (x + 32.75, y + d, low - 1)) + rod(4.4, (x + 32.75, y + d, mid - land - 3.3), (x + 32.75, y + d, low - 9))
+        s -= rod(2.3, (x + 32.75, y + d, mid), (x + 32.75, y + d, low - 1)) + rod(4.4, (x + 32.75, y + d, mid - land - 3.3), (x + 32.75, y + d, low - 9))
     for q, a in YOKE_SCREWS:
         s -= rod(3.4, (a, y + q, hi - 1), (a, y + q, hi + 9)) + rod(6.4, (a, y + q, hi + 4), (a, y + q, hi + 30))
-    return s - horn_holes((FRONT, y, TILT), (-1, 0, 0), THICK, (6.4, 3.2), turned=HORN_TURNED)
+    s -= prism("front", [(-40, BED + 40), (-40, 100), (BED - 100, 100)], 0, 60)
+    return s - horn_holes((FRONT, y, TILT), (-1, 0, 0), THICK, (6.4, 3.2), turned=HORN_TURNED, sloped=HEADS)
 
 
 def ring(r0, r1, lo, hi, a, b):

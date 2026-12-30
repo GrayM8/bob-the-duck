@@ -19,20 +19,20 @@ There is none yet. The first will be v0.1.0.
 | [Head](#head) | **v4.4** | Dec 30, 2026, 00:17 | Looks the same as v4.3. The 5 V regulator is screwed to a mount of its own with air round it, the wires get places to be tied down, and the deck arches over the neck's upper link. |
 | [Face](#face) | **v6** | Dec 29, 2026, 18:24 | The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out. |
 | [Neck](#neck) | **v3.1** | Dec 30, 2026, 02:15 | A groove inside the right half of the cover for the nod servo's two cables. |
-| [Neck links](#neck-links) | **v1.1** | Dec 30, 2026, 04:47 | The roof over the nod servo is up to 1 mm thicker, where the nod link would have broken first. It holds 1.6 times the hardest of 400 falls, before it was 1.4. |
+| [Neck links](#neck-links) | **v1.2** | Dec 30, 2026, 05:06 | The turn and tilt link prints tilted by 45 degrees now, on two narrow strips, so that the horn's screws no longer pull its layers apart. It holds 1.5 times the hardest of 227 falls. Flat on its face it held 1.2. |
 | [Body](#body) | **v3.4** | Dec 30, 2026, 04:28 | Tail cover v4.1 with power button v1.1. |
 | [Tail cover](#tail-cover) | **v4.1** | Dec 30, 2026, 04:28 | 0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before. |
-| [Inner frame](#inner-frame) | **v1.2** | Dec 30, 2026, 04:47 | The back cage has higher feet that run into its shelf without a step, and wedges beside them. In a fall on the tail the battery pulls at them: they hold 1.4 to 1.7 times the hardest of 400 falls, before it was 1.0 to 1.2. 8 g heavier. |
+| [Inner frame](#inner-frame) | **v1.4** | Dec 30, 2026, 04:04 | The hip carrier's bearing rings are slimmer outside, so that the hip bracket passes with 1.1 mm of air instead of 0.4 when the leg leans in. |
 | [Battery cradle](#battery-cradle) | **v3** | Dec 30, 2026, 02:55 | A sloped seat for the power button instead of rails for a slide switch, a fin to tie the wires to, and thicker walls over the slot of the battery's bar. |
-| [Hips](#hips) | **v3** | Dec 29, 2026, 22:21 | Hip blocks v2, with hip bracket v1.1. |
-| [Hip bracket](#hip-bracket) | **v1.1** | Dec 29, 2026, 21:35 | A fuller middle in its arms, and one dot on the right one, two on the left one, to tell them apart. |
-| [Hip blocks](#hip-blocks) | **v2** | Dec 29, 2026, 22:21 | A lower block of our own that holds the servo in front and behind. The published one hung on two small tabs, and every step pried at two thin screws. The upper block is still the one from v1. |
-| [Legs](#legs) | **v3.1** | Dec 29, 2026, 21:45 | The shin plate's edge is tilted, so that it lands flat on the soft pads in a fall. In the simulator since 22:36 that day. |
-| [Thigh cover](#thigh-cover) | **v4.1** | Dec 29, 2026, 20:34 | The caps are screwed on from inside (`b14c757`), and the rear edge is 0.8 mm higher, so that the stretched leg never lands on it. |
+| [Hips](#hips) | **v3.1** | Dec 30, 2026, 04:04 | Hip bracket v1.2 and hip blocks v2.1. |
+| [Hip bracket](#hip-bracket) | **v1.2** | Dec 30, 2026, 04:04 | Stronger for getting up: the rear arm is 0.9 mm thicker where it meets the wall, and there is more plastic under and beside the three small screws that hold the swing servo. The slot for that servo's cable is 2 mm wider with round edges, because the cable moves there with every step. |
+| [Hip blocks](#hip-blocks) | **v2.1** | Dec 30, 2026, 04:04 | The lower block's rear wall is 0.2 mm thinner and two corners are cut further, so that the turning bracket has at least 0.5 mm of air. |
+| [Legs](#legs) | **v3.2** | Dec 30, 2026, 04:04 | Inner thigh plate with more plastic under the spacer's two screws, outer one with more air in the bracket's opening. Thigh cover v4.2. |
+| [Thigh cover](#thigh-cover) | **v4.2** | Dec 30, 2026, 04:04 | Thinner inside by 0.4 mm at one spot under its roof, where the hip bracket swings past. |
 | [Shin plates](#shin-plates) | **v3.1** | Dec 29, 2026, 21:45 | More air at the outer plate's corner, and the inner plate's edges land flat on the soft pads at the end of the knee's travel. |
 | [Feet](#feet) | **v3.4** | Dec 30, 2026, 02:06 | The toe caps are of the soles' softer plastic, so one spool does for both. The shape stays. |
 | [Sole](#sole) | **v2.1** | Dec 30, 2026, 01:55 | Thicker outer ribs, 0.8 instead of 0.5 mm, because v2 gave way too easily: 89 N at 3 mm instead of 62. They are also easier to print. Outside it looks the same. Calculated, none printed yet. |
-| [Wiring](#wiring) | **v5** | Dec 30, 2026, 04:34 | Every wire in the body has a real way around the parts, to power board v3.3 with its own plugs, and one list names all connections of the robot. The two thin cables up the neck and the wires in the head come next. |
+| [Wiring](#wiring) | **v5** | Dec 30, 2026, 05:49 | Every wire in the body has a real way around the parts, to power board v3.3 with its own plugs, and one list names all connections of the robot. The two thin cables up the neck and the wires in the head come next. |
 | [Power board](#power-board) | **v3.3** | Dec 30, 2026, 03:33 | The servo adapter's socket is another kind now, so no servo cable can be plugged in there by mistake. And a guard on the computer's pins keeps 12 V away from it if the adapter breaks. |
 | [Walk](#walk) | **v2** | Dec 29, 2026, 22:36 | Trained again with the measured servo and with our own head, legs and feet, though still for a robot 370 g lighter than drawn. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
 | [Get-up](#get-up) | **v3** | Dec 29, 2026, 23:05 | The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1. |
@@ -98,7 +98,8 @@ The three parts between the neck plates and the head: they join the servos that 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.1 | Dec 30, 2026, 04:47, [`a70ea7b`](https://github.com/GrayM8/bob-the-duck/commit/a70ea7b) | **in use** | The roof over the nod servo is up to 1 mm thicker, where the nod link would have broken first. It holds 1.6 times the hardest of 400 falls, before it was 1.4. |
+| v1.2 | Dec 30, 2026, 05:06, [`5ce4b13`](https://github.com/GrayM8/bob-the-duck/commit/5ce4b13) | **in use** | The turn and tilt link prints tilted by 45 degrees now, on two narrow strips, so that the horn's screws no longer pull its layers apart. It holds 1.5 times the hardest of 227 falls. Flat on its face it held 1.2. |
+| v1.1 | Dec 30, 2026, 04:47, [`a70ea7b`](https://github.com/GrayM8/bob-the-duck/commit/a70ea7b) | replaced | The roof over the nod servo is up to 1 mm thicker, where the nod link would have broken first. It holds 1.6 times the hardest of 400 falls, before it was 1.4. |
 | v1 | Dec 30, 2026, 01:37, [`5962c77`](https://github.com/GrayM8/bob-the-duck/commit/5962c77) | replaced | Drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray for the head's wires. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, 1.3 times at one small screw. The holder of the tilt servo is still the published one. |
 | stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published parts, unchanged. |
 
@@ -139,7 +140,9 @@ The black frame inside the body that holds the servos of hips and neck and carri
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.2 | Dec 30, 2026, 04:47, [`a70ea7b`](https://github.com/GrayM8/bob-the-duck/commit/a70ea7b) | **in use** | The back cage has higher feet that run into its shelf without a step, and wedges beside them. In a fall on the tail the battery pulls at them: they hold 1.4 to 1.7 times the hardest of 400 falls, before it was 1.0 to 1.2. 8 g heavier. |
+| v1.4 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | **in use** | The hip carrier's bearing rings are slimmer outside, so that the hip bracket passes with 1.1 mm of air instead of 0.4 when the leg leans in. |
+| v1.3 | Dec 30, 2026, 05:14, [`5ce4b13`](https://github.com/GrayM8/bob-the-duck/commit/5ce4b13) | replaced | A tie joins the two feet of the back cage. With its screws tight the cage holds 1.6 times the hardest of 227 newly simulated falls, 1.4 without the tie. 1 g heavier. |
+| v1.2 | Dec 30, 2026, 04:47, [`a70ea7b`](https://github.com/GrayM8/bob-the-duck/commit/a70ea7b) | replaced | The back cage has higher feet that run into its shelf without a step, and wedges beside them. In a fall on the tail the battery pulls at them: they hold 1.4 to 1.7 times the hardest of 400 falls, before it was 1.0 to 1.2. 8 g heavier. |
 | v1.1 | Dec 30, 2026, 02:36, [`5962c77`](https://github.com/GrayM8/bob-the-duck/commit/5962c77) | replaced | A holder of its own for the servo board, upright in front of the neck plate, and three small screw holes for it in that plate. |
 | v1 | Dec 29, 2026, 19:15, [`41e8b7d`](https://github.com/GrayM8/bob-the-duck/commit/41e8b7d) | replaced | The first one of our own: hip carrier, front deck, neck plate and back cage, drawn from scratch. Every screw can be reached, no part needs supports, and the power board and the legs' cables have their places. It holds more than 1.5 times the hardest of 400 falls, except at the back cage's lower front corners, where we calculate 1.3. |
 | stock | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | Three parts from Jaime Machuca's mods for Open Duck Mini v2, with four screw holes of ours for the battery cradle since `801340e`. |
@@ -160,7 +163,8 @@ Everything between the body and the thigh: bracket and hip blocks. Both have the
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | **in use** | Hip blocks v2, with hip bracket v1.1. |
+| v3.1 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | **in use** | Hip bracket v1.2 and hip blocks v2.1. |
+| v3 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | replaced | Hip blocks v2, with hip bracket v1.1. |
 | v2 | Dec 29, 2026, 21:06, [`5d2ce97`](https://github.com/GrayM8/bob-the-duck/commit/5d2ce97) | replaced | Hip bracket v1. The black frame is now part of the bracket. With hip blocks v1. |
 | v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | The published parts, with a black frame of our own around them. |
 | stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published hips. |
@@ -171,7 +175,8 @@ The thick black part between the servo that leans the leg and the one that swing
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.1 | Dec 29, 2026, 21:35, [`6e13b1b`](https://github.com/GrayM8/bob-the-duck/commit/6e13b1b) | **in use** | A fuller middle in its arms, and one dot on the right one, two on the left one, to tell them apart. |
+| v1.2 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | **in use** | Stronger for getting up: the rear arm is 0.9 mm thicker where it meets the wall, and there is more plastic under and beside the three small screws that hold the swing servo. The slot for that servo's cable is 2 mm wider with round edges, because the cable moves there with every step. |
+| v1.1 | Dec 29, 2026, 21:35, [`6e13b1b`](https://github.com/GrayM8/bob-the-duck/commit/6e13b1b) | replaced | A fuller middle in its arms, and one dot on the right one, two on the left one, to tell them apart. |
 | v1 | Dec 29, 2026, 21:06, [`5d2ce97`](https://github.com/GrayM8/bob-the-duck/commit/5d2ce97) | replaced | Our own, one thick part of solid carbon nylon. It holds about twice as much, and the cable has a real way through. Two bent aluminum sheets were only calculated: lighter, but a fall would bend them for good. |
 | stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published bracket. Calculated in carbon nylon, it holds about half of what a fall puts on it. |
 
@@ -181,7 +186,8 @@ The upper and the lower block around the servo that leans the leg.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v2 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | **in use** | A lower block of our own that holds the servo in front and behind. The published one hung on two small tabs, and every step pried at two thin screws. The upper block is still the one from v1. |
+| v2.1 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | **in use** | The lower block's rear wall is 0.2 mm thinner and two corners are cut further, so that the turning bracket has at least 0.5 mm of air. |
+| v2 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | replaced | A lower block of our own that holds the servo in front and behind. The published one hung on two small tabs, and every step pried at two thin screws. The upper block is still the one from v1. |
 | v1 | Dec 29, 2026, 20:15, [`cf6b2b9`](https://github.com/GrayM8/bob-the-duck/commit/cf6b2b9) | replaced | The published blocks with slanted corners, so they stay 1.2 mm away from the body, and with two screws sunk in that rubbed on the bracket. |
 | stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published blocks. They came as close as 0.1 mm to the body when the leg turned. |
 
@@ -195,7 +201,8 @@ Thighs and lower legs with their covers. Hips and feet have their own histories.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.1 | Dec 29, 2026, 21:45, [`4255069`](https://github.com/GrayM8/bob-the-duck/commit/4255069) | **in use** | The shin plate's edge is tilted, so that it lands flat on the soft pads in a fall. In the simulator since 22:36 that day. |
+| v3.2 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | **in use** | Inner thigh plate with more plastic under the spacer's two screws, outer one with more air in the bracket's opening. Thigh cover v4.2. |
+| v3.1 | Dec 29, 2026, 21:45, [`4255069`](https://github.com/GrayM8/bob-the-duck/commit/4255069) | replaced | The shin plate's edge is tilted, so that it lands flat on the soft pads in a fall. In the simulator since 22:36 that day. |
 | v3 | Dec 29, 2026, 21:06, [`5d2ce97`](https://github.com/GrayM8/bob-the-duck/commit/5d2ce97) | replaced | Thigh plates of our own too, with soft pads where the swing of hip and knee ends, and one cable to the ankle instead of two. |
 | v2.1 | Dec 29, 2026, 19:00, [`9da0801`](https://github.com/GrayM8/bob-the-duck/commit/9da0801) | replaced | The shin guard laps over the thigh cover, so no wire shows at the knee. **Approved** Dec 29, 2026, 19:31, [`ec3a6fd`](https://github.com/GrayM8/bob-the-duck/commit/ec3a6fd): The look: black arms carry the feet, round black caps on the ankles, and the left leg mirrors the right one. |
 | v2 | Dec 29, 2026, 16:37, [`d380561`](https://github.com/GrayM8/bob-the-duck/commit/d380561) | replaced | Lower legs of our own in carbon nylon, and the left leg mirrors the right one. Until then nothing joined the foot to the ankle. |
@@ -212,7 +219,8 @@ The white armor of the upper leg with its two round caps.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.1 | Dec 29, 2026, 20:34, [`5766d78`](https://github.com/GrayM8/bob-the-duck/commit/5766d78) | **in use** | The caps are screwed on from inside (`b14c757`), and the rear edge is 0.8 mm higher, so that the stretched leg never lands on it. |
+| v4.2 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | **in use** | Thinner inside by 0.4 mm at one spot under its roof, where the hip bracket swings past. |
+| v4.1 | Dec 29, 2026, 20:34, [`5766d78`](https://github.com/GrayM8/bob-the-duck/commit/5766d78) | replaced | The caps are screwed on from inside (`b14c757`), and the rear edge is 0.8 mm higher, so that the stretched leg never lands on it. |
 | v4 | Dec 29, 2026, 18:36, [`95b1d20`](https://github.com/GrayM8/bob-the-duck/commit/95b1d20) | replaced | A round lip at the knee closes the gap over the wires. The line above it is gone. |
 | v3 | Dec 29, 2026, 18:14, [`faf045f`](https://github.com/GrayM8/bob-the-duck/commit/faf045f) | replaced | A smaller round cap at the hip, and caps, screws and lines all on the flat face. 3 mm to the body, and more room for the shin plates. **Approved** Dec 29, 2026, 18:30, [`bb0b5c3`](https://github.com/GrayM8/bob-the-duck/commit/bb0b5c3). |
 | v2 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | replaced | Its open side slopes back, so that it clears the body. |
@@ -268,7 +276,7 @@ What is joined to what, and the way of every cable. The picture of it is on the 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v5 | Dec 30, 2026, 04:34 | **in use** | Every wire in the body has a real way around the parts, to power board v3.3 with its own plugs, and one list names all connections of the robot. The two thin cables up the neck and the wires in the head come next. |
+| v5 | Dec 30, 2026, 05:49 | **in use** | Every wire in the body has a real way around the parts, to power board v3.3 with its own plugs, and one list names all connections of the robot. The two thin cables up the neck and the wires in the head come next. |
 | v4 | Dec 30, 2026, 02:15, [`5b82d75`](https://github.com/GrayM8/bob-the-duck/commit/5b82d75) | replaced | The neck's wires have real ways: clear of every part however neck and head move, with one flat loop in the tray for turning. The cables to the nod, turn and tilt servos are made to length. |
 | v3.2 | Dec 29, 2026, 22:41, [`1e6fe0b`](https://github.com/GrayM8/bob-the-duck/commit/1e6fe0b) | replaced | Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug. |
 | v3.1 | Dec 29, 2026, 21:31, [`555aea8`](https://github.com/GrayM8/bob-the-duck/commit/555aea8) | replaced | The cables to hips and knees run past everything solid, with a loose loop at every joint of the hip. |
@@ -296,7 +304,7 @@ The trained program that moves the legs, `training/walk.onnx`.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3 | Dec 30, 2026, 04:49 | tried, not used | Trained on springs like sole v2.1: 5 hard gear hits a minute instead of 384, and softer steps. Not taken, because he hangs at rugs and door sills more than twice as often as v2, sometimes steps on the spot when told to go back, and is slow sideways (0.07 for 0.15 m/s). Also 60 hits a minute turning left, a shakier picture (33 for 25 degrees a second) and a drift at 0.30 m/s. In training/tried/. |
+| v3 | Dec 30, 2026, 04:49, [`80d32b5`](https://github.com/GrayM8/bob-the-duck/commit/80d32b5) | tried, not used | Trained on springs like sole v2.1: 5 hard gear hits a minute instead of 384, and softer steps. Not taken, because he hangs at rugs and door sills more than twice as often as v2, sometimes steps on the spot when told to go back, and is slow sideways (0.07 for 0.15 m/s). Also 60 hits a minute turning left, a shakier picture (33 for 25 degrees a second) and a drift at 0.30 m/s. In training/tried/. |
 | v2 | Dec 29, 2026, 22:36, [`45a3916`](https://github.com/GrayM8/bob-the-duck/commit/45a3916) | **in use** | Trained again with the measured servo and with our own head, legs and feet, though still for a robot 370 g lighter than drawn. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
 | v1.1 | Dec 29, 2026, 18:57, [`3717438`](https://github.com/GrayM8/bob-the-duck/commit/3717438) | replaced | The same training, but it never aims at a joint's end stop, to spare the gears. The servos were held to 80 % of their force since `0a62a98`. |
 | v1 | Dec 29, 2026, 02:19, [`80cd6d5`](https://github.com/GrayM8/bob-the-duck/commit/80cd6d5) | replaced | Our own, trained on our own body and for 12 V servos. It leaves the head free to look around. Up to 0.5 m/s in simulation, but he swayed 18 degrees from side to side and stepped hard. |

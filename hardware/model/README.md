@@ -12,6 +12,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | [`cables.md`](cables.md) | The list to cut and crimp from: every cable with its length, wire and plugs. `uv run wiring.py` writes it, and a test fails when it is out of date |
 | `wiring.png` | The whole robot's wiring on one page. `wiring_picture.py` draws it, stops if a connection is missing, and a test fails when the picture is out of date |
 | `screws.py` | Every screw in the frame, and how deep it sits. [How to get by with fewer kinds](FEWER_SCREWS.md), not done yet |
+| [`bending_wire.md`](bending_wire.md) | Which wire the shops have for the cables that bend at every step, with prices and how far to trust them |
 | `simulation.py` | The weights, sizes and places the simulation needs. `--write` puts them into `training/our_robot.toml` |
 | `made_of.py` | What he is made of: the weight of every section, plastic and part, and every kind of screw with how many there are |
 | `joints.py` | The joints: where they turn and how far, from `training/sim.py` |
@@ -25,7 +26,9 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `frame_parts.py`, `strength.py` | What holds each frame part, and a check whether a new shape is strong enough |
 | `plain_shapes.py` | How much a plain panel, a ribbed one or a bent corner holds, to choose sizes before drawing a part |
 | `aluminum.py` | The hip bracket and the inner shin plate in aluminum, checked like the printed ones. We chose against both |
+| `how_stiff.py` | How much a frame part gives when it is pushed and twisted where a servo is screwed to it |
 | `judge_frame.py` | Is every frame part strong enough for the robot as it is now? One command |
+| `head_falls.py`, `head_parts.py` | How often a fall cracks the head, and which cover goes first |
 | `wire_check.py` | Finds wires that go through a part, in many poses. The wires that still do are listed in `test_wire_check.py`, and that list may only get shorter |
 | `hip_cables.py` | Finds the ways of the cables through the hips again, after a change to the body cover, the hip bracket or the thigh |
 | `neck_cables.py` | The same for the wires through the neck and into the head, after a change to the neck, the front deck or the head's floor |
@@ -35,7 +38,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `one_body.py`, `lead_wire.py` | What these use: how a wire finds its way, and what shape a loose or flat one takes |
 | `cut.py` | Draws a true-to-scale cut through the robot, or around one part, with overlaps in pink |
 | `picture.py` | A picture of any parts and wires from any side, with others left out or half clear. For showing how something sits behind a cover |
-| `find_room.py` | Finds the roomiest place for a part or a box of any size, with the parts you name taken out |
+| `find_room.py` | Finds the roomiest place for a part or a box of any size, with the parts you name taken out. `--plugs` also keeps the room free that plugs, cables and lenses need |
 | `swept_room.py` | Maps the room inside the body that legs and neck never reach, for designing new frame parts |
 | `new_legs.py` | Our own lower legs and feet: which part goes where, their screws and the way of the ankles' wires |
 | `feet_apart.py` | How close the two feet come to each other while he walks, is driven about and gets up in simulation |

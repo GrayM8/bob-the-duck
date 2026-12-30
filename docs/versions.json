@@ -246,9 +246,16 @@
       {
         "version": "v1.1",
         "date": "2026-12-30 04:47",
-        "state": "in use",
+        "state": "replaced",
         "what": "The roof over the nod servo is up to 1 mm thicker, where the nod link would have broken first. It holds 1.6 times the hardest of 400 falls, before it was 1.4.",
         "commit": "a70ea7b"
+      },
+      {
+        "version": "v1.2",
+        "date": "2026-12-30 05:06",
+        "state": "in use",
+        "what": "The turn and tilt link prints tilted by 45 degrees now, on two narrow strips, so that the horn's screws no longer pull its layers apart. It holds 1.5 times the hardest of 227 falls. Flat on its face it held 1.2.",
+        "commit": "5ce4b13"
       }
     ]
   },
@@ -408,9 +415,23 @@
       {
         "version": "v1.2",
         "date": "2026-12-30 04:47",
-        "state": "in use",
+        "state": "replaced",
         "what": "The back cage has higher feet that run into its shelf without a step, and wedges beside them. In a fall on the tail the battery pulls at them: they hold 1.4 to 1.7 times the hardest of 400 falls, before it was 1.0 to 1.2. 8 g heavier.",
         "commit": "a70ea7b"
+      },
+      {
+        "version": "v1.3",
+        "date": "2026-12-30 05:14",
+        "state": "replaced",
+        "what": "A tie joins the two feet of the back cage. With its screws tight the cage holds 1.6 times the hardest of 227 newly simulated falls, 1.4 without the tie. 1 g heavier.",
+        "commit": "5ce4b13"
+      },
+      {
+        "version": "v1.4",
+        "date": "2026-12-30 04:04",
+        "state": "in use",
+        "what": "The hip carrier's bearing rings are slimmer outside, so that the hip bracket passes with 1.1 mm of air instead of 0.4 when the leg leans in.",
+        "commit": "ee44322"
       }
     ]
   },
@@ -479,8 +500,15 @@
         "version": "v3",
         "date": "2026-12-29 22:21",
         "commit": "e8761c3",
-        "state": "in use",
+        "state": "replaced",
         "what": "Hip blocks v2, with hip bracket v1.1."
+      },
+      {
+        "version": "v3.1",
+        "date": "2026-12-30 04:04",
+        "state": "in use",
+        "what": "Hip bracket v1.2 and hip blocks v2.1.",
+        "commit": "ee44322"
       }
     ]
   },
@@ -509,8 +537,15 @@
         "version": "v1.1",
         "date": "2026-12-29 21:35",
         "commit": "6e13b1b",
-        "state": "in use",
+        "state": "replaced",
         "what": "A fuller middle in its arms, and one dot on the right one, two on the left one, to tell them apart."
+      },
+      {
+        "version": "v1.2",
+        "date": "2026-12-30 04:04",
+        "state": "in use",
+        "what": "Stronger for getting up: the rear arm is 0.9 mm thicker where it meets the wall, and there is more plastic under and beside the three small screws that hold the swing servo. The slot for that servo's cable is 2 mm wider with round edges, because the cable moves there with every step.",
+        "commit": "ee44322"
       }
     ]
   },
@@ -540,8 +575,15 @@
         "version": "v2",
         "date": "2026-12-29 22:21",
         "commit": "e8761c3",
-        "state": "in use",
+        "state": "replaced",
         "what": "A lower block of our own that holds the servo in front and behind. The published one hung on two small tabs, and every step pried at two thin screws. The upper block is still the one from v1."
+      },
+      {
+        "version": "v2.1",
+        "date": "2026-12-30 04:04",
+        "state": "in use",
+        "what": "The lower block's rear wall is 0.2 mm thinner and two corners are cut further, so that the turning bracket has at least 0.5 mm of air.",
+        "commit": "ee44322"
       }
     ]
   },
@@ -608,8 +650,15 @@
         "version": "v3.1",
         "date": "2026-12-29 21:45",
         "commit": "4255069",
-        "state": "in use",
+        "state": "replaced",
         "what": "The shin plate's edge is tilted, so that it lands flat on the soft pads in a fall. In the simulator since 22:36 that day."
+      },
+      {
+        "version": "v3.2",
+        "date": "2026-12-30 04:04",
+        "state": "in use",
+        "what": "Inner thigh plate with more plastic under the spacer's two screws, outer one with more air in the bracket's opening. Thigh cover v4.2.",
+        "commit": "ee44322"
       }
     ]
   },
@@ -661,8 +710,15 @@
         "version": "v4.1",
         "date": "2026-12-29 20:34",
         "commit": "5766d78",
-        "state": "in use",
+        "state": "replaced",
         "what": "The caps are screwed on from inside (`b14c757`), and the rear edge is 0.8 mm higher, so that the stretched leg never lands on it."
+      },
+      {
+        "version": "v4.2",
+        "date": "2026-12-30 04:04",
+        "state": "in use",
+        "what": "Thinner inside by 0.4 mm at one spot under its roof, where the hip bracket swings past.",
+        "commit": "ee44322"
       }
     ]
   },
@@ -891,7 +947,7 @@
       },
       {
         "version": "v5",
-        "date": "2026-12-30 04:34",
+        "date": "2026-12-30 05:49",
         "state": "in use",
         "what": "Every wire in the body has a real way around the parts, to power board v3.3 with its own plugs, and one list names all connections of the robot. The two thin cables up the neck and the wires in the head come next."
       }
@@ -992,7 +1048,8 @@
         "version": "v3",
         "date": "2026-12-30 04:49",
         "state": "tried, not used",
-        "what": "Trained on springs like sole v2.1: 5 hard gear hits a minute instead of 384, and softer steps. Not taken, because he hangs at rugs and door sills more than twice as often as v2, sometimes steps on the spot when told to go back, and is slow sideways (0.07 for 0.15 m/s). Also 60 hits a minute turning left, a shakier picture (33 for 25 degrees a second) and a drift at 0.30 m/s. In training/tried/."
+        "what": "Trained on springs like sole v2.1: 5 hard gear hits a minute instead of 384, and softer steps. Not taken, because he hangs at rugs and door sills more than twice as often as v2, sometimes steps on the spot when told to go back, and is slow sideways (0.07 for 0.15 m/s). Also 60 hits a minute turning left, a shakier picture (33 for 25 degrees a second) and a drift at 0.30 m/s. In training/tried/.",
+        "commit": "80d32b5"
       }
     ]
   },
