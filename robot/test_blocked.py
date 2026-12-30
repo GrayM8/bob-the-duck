@@ -41,12 +41,6 @@ def test_stops_when_it_gets_nowhere(walk, way):
     assert walk.rule.way == pytest.approx(math.atan2(way[1], way[0]))
 
 
-def test_sideways_its_feet_slide_and_count_as_steps(walk):
-    assert walk.run(5, (0, 0.15, 0), 0.9) is None
-    assert walk.run(5, (0, 0.15, 0), 0.5) > 1
-    assert walk.rule.way == pytest.approx(math.pi / 2)
-
-
 def test_a_stumble_is_no_reason(walk):
     walk.run(3, AHEAD, 0.9)
     for _ in range(5):
@@ -56,6 +50,7 @@ def test_a_stumble_is_no_reason(walk):
 
 def test_slow_is_not_stuck(walk):
     assert walk.run(20, AHEAD, 0.5) is None
+    assert walk.run(20, (0, 0.15, 0), 0.4) is None  # walk v3 is about half as fast sideways as it was told
     assert walk.run(20, (0, 0, 0.8), 0.0) is None  # turning on the spot
     assert walk.run(20, (0.03, 0, 0), 0.0) is None
 

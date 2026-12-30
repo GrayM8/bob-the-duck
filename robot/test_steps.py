@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 import senses  # noqa: F401  finds the training folder
+from blocked import Blocked
 from sim import JOINTS, LIMITS, TICK, Bob
 from steps import LEGS, Steps, sole
 
@@ -36,12 +37,13 @@ def test_the_leg_is_the_one_in_the_3d_model(bob):
             assert seen == pytest.approx(zero[side], abs=0.0005)
 
 
-@pytest.mark.parametrize("walk", [(0.25, 0, 0), (0.1, 0, 0), (-0.1, 0, 0), (0, 0.15, 0), (0.2, 0, 0.7), (0, 0, 0.8)])
+@pytest.mark.parametrize("walk", [(0.25, 0, 0), (0.1, 0, 0), (-0.1, 0, 0), (0, 0.15, 0), (0, -0.1, 0), (0.2, 0, 0.7), (0, 0, 0.8)])
 @pytest.mark.parametrize("crooked", [0, 1, -1])
 def test_counts_what_it_walks(bob, walk, crooked):
-    """Also when a sensor sits a degree crooked, and one horn half a degree."""
+    """Also when a sensor sits a degree crooked, and one horn half a degree. And with nothing in his way, he
+    never thinks that there is something."""
     bob.reset()
-    steps, counted, real = Steps(), [], []
+    steps, rule, counted, real = Steps(), Blocked(), [], []
     bob.drive(*walk)
     for i in range(300):
         bob.tick()
@@ -49,6 +51,8 @@ def test_counts_what_it_walks(bob, walk, crooked):
         down = down + crooked * np.array([0.017, 0.017, 0])
         angles = angles + crooked * 0.008 * (np.arange(len(angles)) == IDS[3])
         going = steps.step(angles[IDS], bob.targets[IDS], down / np.linalg.norm(down), turning)
+        rule.limit(bob.command, bob.command, going, bob.heading)
+        assert rule.way is None
         if i >= 50:
             c, s = np.cos(bob.heading), np.sin(bob.heading)
             x, y = bob.data.qvel[:2]

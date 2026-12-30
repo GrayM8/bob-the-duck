@@ -70,7 +70,7 @@ The camera is on only while somebody watches, and the page says so.
 
 ## When something is in the way
 
-`steps.py` counts from the angles of the legs and the motion sensor how fast the robot really walks. If that is less than 30 % of what it was told for a whole second, something is in its way or holds it (70 % when it walks sideways, because its feet slide there). `blocked.py` then lets it stand, and the page says so. Let go of the controls and it tries again, or drive another way. The wandering uses the same rule, steps back and goes around.
+`steps.py` counts from the angles of the legs and the motion sensor how fast the robot really walks. If that is less than 30 % of what it was told for a whole second, something is in its way or holds it. `blocked.py` then lets it stand, and the page says so. Let go of the controls and it tries again, or drive another way. The wandering uses the same rule, steps back and goes around.
 
 Simulated with **walk v2** and the measured servo (`uv run judge_blocked.py`), 20 tries each at 0.10 / 0.25 / 0.30 m/s, sideways at 0.15 at most:
 
