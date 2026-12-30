@@ -6,7 +6,8 @@
 Before a part's turn, everything in its area with a lower `order` is gone, and so is what holds it.
 Shell parts come off the whole robot. For the parts inside, all shells are off and their area, such
 as a leg, lies on the bench by itself. A part may rub by as much as it does in its place, and after
-20 mm it is free: from there you can turn it.
+20 mm it is free: from there you can turn it. The hip swing servos don't come out in a straight line: they follow
+the tilted way that robot.py's building step describes.
 """
 
 import argparse
@@ -22,6 +23,30 @@ from robot import robot
 FAR = 20  # mm
 TURNED = {"nod_cheek": {"head_yaw": -100.0}}  # what only comes off with a joint turned: here the wire tray's opening has to face the right
 
+# The hip swing servo's way out of its bracket: mm forward, mm up, and degrees of tilt round the middle of its case, front edge last
+TILTED = [(0, 0, 0), (-2.5, -1, -6), (-5.5, -2.5, -12), (-8.5, -4.5, -18), (-11.5, -7.5, -24), (-14.5, -10.5, -30), (-17.5, -13.5, -36), (-20.5, -16.5, -42), (-23.5, -19.5, -48), (-25, -34, -60)]
+CASE = np.array([-15.0, 90.0, 0.0])  # the middle of the left one's case
+ON_THE_SERVO = "hip_pitch_horn", "hip_pitch_free_horn", "thigh_inner_plate", "thigh_spacer"  # screwed to it before it goes in, so they come out with it. test_hips.py moves them too
+TILTED_RUB = 0.6  # mm. The bracket holds the servo without play, so on this way it may rub
+
+
+def tilted(x: float, z: float, tilt: float, side: int = 1) -> tuple[np.ndarray, np.ndarray]:
+    """One place on that way, as a turn and a shift. side: 1 for the left servo, -1 for the right one."""
+    a, middle = np.radians(tilt), CASE * (1, side, 1)
+    turn = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
+    return turn, middle - turn @ middle + (x, 0, z)
+
+
+def ways(item: Item) -> list[tuple[float, tuple[np.ndarray, np.ndarray]]]:
+    """Every place on a part's way out: how many mm it has gone, and the turn and shift from where it sits."""
+    if item.id.endswith("_hip_pitch_servo"):
+        side = 1 if item.id.startswith("left") else -1
+        spots = [spot for one, two in zip(TILTED, TILTED[1:]) for spot in np.linspace(one, two, 7)[1:]]
+        return [(float(np.hypot(x, z)), tilted(x, z, tilt, side)) for x, z, tilt in spots]
+    way = np.array(item.pull, float)
+    way /= np.linalg.norm(way)
+    return [(far, (np.eye(3), way * far)) for far in range(1, FAR + 1)]
+
 
 def gone_before(item: Item, items: list[Item]) -> set[str]:
     """What is already off when it is this part's turn, and what comes off together with it."""
@@ -29,6 +54,9 @@ def gone_before(item: Item, items: list[Item]) -> set[str]:
         return left_behind(item, items) | {item.id} | {other.id for other in items if item.id in other.held_by}
     off = {other.id for other in items if other.area == item.area and other.order < item.order}
     off |= set(item.held_by) | set(item.after)
+    if item.id.endswith("_hip_pitch_servo"):
+        side = item.id.partition("_")[0]
+        off |= {other.id for other in items if other.id.startswith(tuple(f"{side}_{part}" for part in ON_THE_SERVO))}
     if item.part.layer != "shell":
         off |= {other.id for other in items if other.area != item.area or other.part.layer == "shell"}
     rides = {item.id} | {other.id for other in items if other.rides == item.id}  # parts held by this one stay on it
@@ -39,13 +67,12 @@ def gone_before(item: Item, items: list[Item]) -> set[str]:
 
 def stopped_by(solid: check.Solid, others: list[check.Solid]) -> tuple[check.Solid, float, float] | None:
     """The first part in the way: which one, after how many mm, and how deep it would have to go through."""
-    way = np.array(solid.item.pull, float)
-    way /= np.linalg.norm(way)
     rubs, moved = {}, joints.pose(TURNED.get(solid.id, {}))
-    for far in range(1, FAR + 1):
+    may_rub = TILTED_RUB if solid.id.endswith("_hip_pitch_servo") else check.PRESS
+    for far, (turned, gone) in ways(solid.item):
         for other in others:
             turn, shift = check.between(moved[other.item.on], moved[solid.item.on])
-            move = turn, shift + turn @ way * far
+            move = turn @ turned, shift + turn @ gone
             spots = solid.corners @ move[0].T + move[1]
             if not check.close(other, spots.min(0), spots.max(0), 0):
                 continue
@@ -54,7 +81,7 @@ def stopped_by(solid: check.Solid, others: list[check.Solid]) -> tuple[check.Sol
             if other.id not in rubs:
                 rubs[other.id] = check.overlap(other.whole, solid.whole, (turn, shift))[0]
             deep = check.overlap(other.whole, solid.whole, move)[0]
-            if deep > max(rubs[other.id], check.PRESS):
+            if deep > max(rubs[other.id], may_rub):
                 return other, far, deep
     return None
 

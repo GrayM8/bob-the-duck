@@ -18,6 +18,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `design_rules.py` | The holes, gaps and walls every printed part uses, where each number comes from, and ready-made shapes for them |
 | `fit_test.py` | One small print that shows which of those fit on your printer. [How to read it](FIT_TEST.md) |
 | `check.py` | Finds parts that overlap, are too close, or can't be reached |
+| `close_parts.py` | Which parts may be closer than 1 mm, how close, and why. `check.py` reads it |
 | `loads.py` | What pushes and bends every joint and shell part, as data. [What it means, wall sizes and which plastic](LOADS.md) |
 | `frame_parts.py`, `strength.py` | What holds each frame part, and a check whether a new shape is strong enough |
 | `judge_frame.py` | Is every frame part strong enough for the robot as it is now? One command |

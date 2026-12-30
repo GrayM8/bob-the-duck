@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 import check
+import close_parts
 import joints
 from core import Body, Item, Part, Port, Question, Robot, Room, Shape, Step, Wire
 
@@ -49,6 +50,31 @@ def test_small_gaps_are_reported_and_bigger_ones_are_not():
     assert clash.gap == pytest.approx(0.6, abs=0.01)
     assert clash.at[0] == pytest.approx(5.3, abs=0.01)
     assert not look(a, Item("b", cube(10), "trunk", "body", at=(11.1, 0, 0)))
+
+
+def test_a_gap_is_fine_only_with_a_reason_and_only_down_to_what_that_allows(monkeypatch):
+    def told(gap):
+        return look(Item("left_a", cube(10), "trunk", "body"), Item("left_b", cube(10), "trunk", "body", at=(10 + gap, 0, 0)))
+
+    monkeypatch.setattr(close_parts, "CLOSE", (close_parts.Close("*_b", "*_a", 0.5, "One screw holds both of them."),))
+    assert not told(0.5) and not told(0.8)
+    assert told(0.3)[0].gap == pytest.approx(0.3, abs=0.01)
+    assert told(-0.1)[0].gap < 0, "an overlap is never excused"
+    assert close_parts.row("left_a", "right_b", 0.8) is None, "a row speaks of one side"
+    assert [row.a for row in close_parts.unused([("left_a", "left_c")])] == ["*_b"] and not close_parts.unused([("left_a", "left_b")])
+
+
+def test_an_excuse_counts_for_parts_that_move_too(monkeypatch):
+    """The neck turns past a block beside it, always 0.5 mm away."""
+    neck, beside = Item("a", cube(10), "neck_lower", "neck", at=(1, 0, 150)), Item("b", cube(10), "trunk", "body", at=(1, 10.5, 150))
+    for least, reported in ((0.4, 0), (0.6, 1)):
+        monkeypatch.setattr(close_parts, "CLOSE", (close_parts.Close("a", "b", least, "Its bearing guides it there."),))
+        assert len(look(neck, beside)) == reported
+
+
+def test_every_excuse_has_a_real_reason():
+    for row in close_parts.CLOSE:
+        assert 0 < row.least < check.NEAR and len(row.why) > 25 and row.why.endswith("."), row
 
 
 def test_turn_counts():
