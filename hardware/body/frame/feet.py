@@ -5,7 +5,7 @@
 What carries the robot: a stiff plate under the ankle servo and an arm on each side of it, screwed to the servo's
 two horns. The arms are flat, so they print lying down and their layers can't split. The white foot cover, the
 soft toe cap and the sole only go round that. The outer arm is narrow at the top, because the servo's plugs swing
-past it as the ankle turns, and a round cap covers the plugs and wires there.
+past it as the ankle turns, and a round cap covers the plugs and the cable there.
 
 Drawn for the left foot (y positive) and mirrored for the right one. a and c are x and z from the ankle's axis.
 """

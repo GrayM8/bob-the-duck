@@ -148,13 +148,13 @@ def wires(today: list[Wire], items: dict[str, Item]) -> list[Wire]:
         ports = sorted((port for port in items[servo].part.ports), key=lambda port: (turned(items[servo].turn) @ port.at)[0])
         return f"{servo}.{ports[-1 if ahead else 0].name}"
 
-    def at_knee(side, name, first):
-        """The loose loop at the knee, as the thigh sees it, from its point number `first`."""
-        whole = np.array([point for _, point in path.cable(name)])[: path.PIECES + 1]
+    def at_knee(side):
+        """The loose loop at the knee, as the thigh sees it, from where the plug ends."""
+        whole = np.array([point for _, point in path.cable()])[: path.PIECES + 1]
         shapes, angles = [], tuple(range(-42, 91, 6))
         for angle in angles:
             whole[:, :2] = path.loop(angle)
-            shapes.append(tuple(tidy((X + u, (-1 if side == "right" else 1) * h, KNEE + w)) for u, w, h in whole[first::2]))
+            shapes.append(tuple(tidy((X + u, (-1 if side == "right" else 1) * h, KNEE + w)) for u, w, h in whole[4::2]))
         return Loop((f"{side}_knee",), f"{side}_thigh", (angles,), tuple(shapes), thin=(0, 1, 0))
 
     changed = []
@@ -163,9 +163,9 @@ def wires(today: list[Wire], items: dict[str, Item]) -> list[Wire]:
         if rest != "ankle_servo_cable":
             changed.append(wire)
             continue
-        s, name = -1 if side == "right" else 1, "servo cable"
-        shin = [(f"{side}_{on}", tidy((X + u, s * h, KNEE + w)), *([(0, 1, 0)] if w > -59 else [])) for on, (u, w, h) in path.cable(name)][path.PIECES + 1 : -3]
-        changed.append(replace(wire, start=front(f"{side}_knee_servo"), end=front(f"{side}_ankle_servo", False), via=(at_knee(side, name, 4), *shin)))
+        s = -1 if side == "right" else 1
+        shin = [(f"{side}_{on}", tidy((X + u, s * h, KNEE + w)), *([(0, 1, 0)] if w > -59 else [])) for on, (u, w, h) in path.cable()][path.PIECES + 1 : -3]
+        changed.append(replace(wire, start=front(f"{side}_knee_servo"), end=front(f"{side}_ankle_servo", False), via=(at_knee(side), *shin)))
     return changed
 
 

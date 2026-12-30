@@ -50,14 +50,14 @@ Lower legs, feet and the head's bearing holder, drawn in `frame/`. The [3D model
 | `frame/legs.py` | Two shin plates and the spacer between them. Also the aluminum version of the inner plate, as STEP and as a DXF for a laser cutter, and a shim for the horns |
 | `frame/feet.py` | Foot plate, two arms, sole, foot cover, toe cap, ankle cap and shin guard |
 | `frame/bearing.py` | The holder of the head's rear bearing |
-| `frame/wires.py` | The way of the ankle's wires, and how their loop at the knee bends |
+| `frame/wires.py` | The way of the ankle's cable, and how its loop at the knee bends |
 
 `uv run --project ../../model legs.py` in that folder writes the STEP files into `_out/`, and the same goes for the others. For photos of them: `uv run photo.py hero foot` in `pictures/`. [FRAME.md](design/FRAME.md) says what the parts have to do and [LOADS.md](../model/LOADS.md) how strong they must be.
 
 ### How a lower leg works
 - The left leg is the mirror image of the right one. For that, the left knee and ankle servos sit turned half round, and turn the other way. The robot's software finds that in [`shared/servos.json`](../../shared/servos.json).
 - The black parts carry the robot. The white ones and the round cap only cover, so a cracked cover doesn't stop him.
-- **The wires:** two servo cables go to the ankle, one from the knee servo and one straight from the power board. At the knee they lie on top of each other in a loose loop of 46 mm, then side by side in a channel in the outer shin plate, where a cable tie holds them, and turn into the ankle servo's two plugs. A test sends both cables, at their full size, past every part of thigh and shin over the knee's whole travel: they go through nothing. Next to the knee's plug and at the thigh cover's edge, 1.5 to 1.8 mm stay between them and what moves. The heads of the knee's outer screws lie below the plate's face, because the cables pass right over them. A little wire may show. From plug to plug the way is 104 mm: make the cable 110 mm long, because the 150 mm one from the box would hang out.
+- **The cable to the ankle** comes from the knee servo's front socket. It makes a loose loop of 46 mm round the back of the knee, then lies in a channel in the outer shin plate, where a cable tie holds it, and turns into the ankle servo's rear plug. A test sends it, at its full size, past every part of thigh and shin over the knee's whole travel: it goes through nothing, and what moves past it stays 1.6 mm or more away. The heads of the knee's outer screws lie below the plate's face, because the cable passes right over them. A little of it may show. From plug to plug the way is 104 mm: make the cable 110 mm long, because the 150 mm one from the box would hang out.
 - **The sole is hollow and soft,** so that the hits of walking reach the servos' gears weaker. Three thin bent ribs run along the foot. They fold a little when he stands (0.3 mm on one foot) and 3 mm in a hard step. The hollows between them are open only to the foot plate, so no dirt gets in. Size and outline are those of the published sole. Calculated, not measured:
 
   | Squeezed by | 0.5 mm | 1 mm | 2 mm | 3 mm | 4 mm |
@@ -85,7 +85,7 @@ The rest needs no supports. Print the outer shin plate from `shin_plate_for_prin
 1. Press in the brass inserts: four in the spacer, eight in the foot plate, three in the foot cover.
 2. Inner shin plate onto the knee's driving horn, with a washer under each screw. Spacer onto it. Plug the ankle's cable into the knee servo's front socket.
 3. Outer shin plate onto the free horn and the spacer.
-4. Horns onto the ankle servo. Slide it up between the plates and hold it with four of its own small screws. Lay the wires into the channel, plug them in, tie them down.
+4. Horns onto the ankle servo. Slide it up between the plates and hold it with four of its own small screws. Lay its cable into the channel, plug it in, tie it down.
 5. Foot on the bench: arms onto the plate, toe cap onto its two studs, cover over them, three screws from below, sole last.
 6. Foot onto the ankle's horns, four screws with washers on each side. Then ankle cap and shin guard.
 

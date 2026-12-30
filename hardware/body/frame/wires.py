@@ -1,11 +1,10 @@
-"""The way of the ankle's wires down the lower leg, and how their loop at the knee moves. In millimeters, right leg.
+"""The way of the ankle's cable down the lower leg, and how its loop at the knee moves. In millimeters, right leg.
 
-Two servo cables of three thin wires each go to the ankle: one from the knee servo, and one straight from the power
-board that feeds the leg from its far end. Both ends of the loop are held: on the thigh by the plugs in the knee servo, on the shin by a
-cable tie in the channel of the outer shin plate. Between them lie LOOP mm that nothing holds, in the 7 mm of room
-between that plate and the thigh cover. The loop goes round the back of the knee, the one from the knee servo on top;
-in the channel they lie side by side. At the ankle nothing moves: servo, plugs and wires all sit on the shin, and the
-foot's cap turns round them.
+A flat servo cable of three thin wires goes from the knee servo to the ankle servo. Both ends of its loop are held: on
+the thigh by the plug in the knee servo, on the shin by a cable tie in the channel of the outer shin plate. Between
+them lie LOOP mm that nothing holds, in the 7 mm of room between that plate and the thigh cover. The loop goes round
+the back of the knee. At the ankle nothing moves: servo, plug and cable all sit on the shin, and the foot's cap turns
+round them.
 
 u is forward and w up from the knee's axis, h is the distance from the robot's middle plane.
 """
@@ -16,11 +15,11 @@ import numpy as np
 
 LOOP = 46.0  # from the middle of the plug to the start of the channel
 START, END = (4.95, 13.3), (0.0, -16.5)  # u, w: the knee servo's front socket, and the channel's mouth on the shin
-REACH = 19.5  # farthest the middle of the bundle may get from the axis: the thigh cover's inside is at 22.4
+REACH = 19.5  # farthest the middle of the cable may get from the axis: the thigh cover's inside is at 22.4
 WIRE = 1.7  # thick: 22 AWG with silicone round it
-LANES = {"servo cable": (-2.6, 0.85), "second cable": (2.5, -0.85)}  # sideways in the channel, and higher or lower in the loop
-LEVEL, CHANNEL, PLUG = 119.1, 114.65, 111.4  # h of the loop, of the wires in the channel, and of a plug's end
-OVER = PLUG + 4 * WIRE  # h where they turn down into the ankle's plugs, under the ankle cap: no sharper than a wire should bend
+LANE = -2.6  # sideways in the channel, on the side of its plug. The other half is free for one more cable
+LEVEL, CHANNEL, PLUG = 119.1, 114.65, 111.4  # h of the loop, of the cable in the channel, and of a plug's end
+OVER = PLUG + 4 * WIRE  # h where it turns down into the ankle's plug, under the ankle cap: no sharper than a wire should bend
 ANKLE_PLUGS = 4.95, -65.35  # u to each side, w
 DIVE = 31.0, 55.5  # mm from the plug: between these the loop sinks from LEVEL to CHANNEL, so it is low before it passes under the thigh cover's edge
 PIECES = 30
@@ -66,7 +65,7 @@ def _loops() -> dict[int, np.ndarray]:
 
 
 def loop(knee: float) -> np.ndarray:
-    """(u, w) points of the bundle's middle as the thigh sees it, for a knee angle in degrees."""
+    """(u, w) points of the cable's middle as the thigh sees it, for a knee angle in degrees."""
     known = _loops()
     ways = np.array(list(known.values()))
     return _points(np.array([np.interp(knee, list(known), column) for column in ways.T]))
@@ -101,14 +100,12 @@ def way(knee: float = 0.0) -> list[tuple[str, np.ndarray]]:
     return points
 
 
-def cable(name: str) -> list[tuple[str, np.ndarray]]:
-    """The way of one of the two cables, with the knee straight."""
-    sideways, higher = LANES[name]
+def cable() -> list[tuple[str, np.ndarray]]:
+    """The way of the ankle's cable with the knee straight: in its lane of the channel, then over to its plug."""
     whole = way()
     points = np.array([point for _, point in whole])
     apart = _smooth(0, 1, (END[1] - points[:, 1]) / 13) * (np.arange(len(points)) >= PIECES)  # 0 in the loop, 1 in the channel
-    points[:, 0] += apart * sideways + (np.sign(sideways) * ANKLE_PLUGS[0] - sideways) * _smooth(0, 1, (-48 - points[:, 1]) / 14)
-    points[:, 2] += (1 - apart) * higher
+    points[:, 0] += apart * LANE - (ANKLE_PLUGS[0] + LANE) * _smooth(0, 1, (-48 - points[:, 1]) / 14)
     return [(on, point) for (on, _), point in zip(whole, points)]
 
 

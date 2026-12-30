@@ -18,17 +18,17 @@ NYLON, ASA, TPU, SOFT_TPU = ("carbon nylon (PA612-CF15)", 1.03), ("ASA", 1.07), 
 
 # name: what to call it, what it is for, plastic, color, cubic centimeters. test_new_legs.py keeps the last one honest.
 PARTS = {
-    "shin_plate": ("Outer shin plate", "Joins the knee to the ankle servo on the outside, and guides the ankle's wires.", NYLON, BLACK, 10.8),
+    "shin_plate": ("Outer shin plate", "Joins the knee to the ankle servo on the outside, and guides the ankle's cable.", NYLON, BLACK, 10.8),
     "shin_inner_plate": ("Inner shin plate", "Takes the knee's force to the ankle servo.", NYLON, BLACK, 14.3),
     "shin_spacer": ("Shin spacer", "Keeps the two shin plates apart. Its length fits the leg to the servo's horns.", NYLON, BLACK, 8.4),
-    "shin_guard": ("Shin guard", "The white armor of the lower leg. It also covers the ankle's wires.", ASA, WHITE, 3.9),
+    "shin_guard": ("Shin guard", "The white armor of the lower leg. It also covers the ankle's cable.", ASA, WHITE, 3.9),
     "foot_plate": ("Foot plate", "The stiff base of the foot.", NYLON, BLACK, 24.5),
     "foot_outer_arm": ("Outer foot arm", "Joins the foot to the ankle servo's free horn.", NYLON, BLACK, 8.5),
     "foot_inner_arm": ("Inner foot arm", "Takes the ankle's force to the foot.", NYLON, BLACK, 11.7),
     "foot_shell": ("Foot cover", "The white top of the foot. It carries nothing.", ASA, WHITE, 13.2),
     "toe_cap": ("Toe cap", "The soft black tip of the foot.", TPU, BLACK, 4.1),
     "sole": ("Sole", "Soft ribs that give way by 3 to 4 mm when the foot lands.", SOFT_TPU, BLACK, 6.7),
-    "ankle_cap": ("Ankle cap", "Covers the ankle servo's plugs, and the wires where they turn up to the shin.", ASA, BLACK, 3.7),
+    "ankle_cap": ("Ankle cap", "Covers the ankle servo's plugs, and the cable where it turns up to the shin.", ASA, BLACK, 3.7),
 }  # fmt: skip
 
 

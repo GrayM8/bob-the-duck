@@ -3,7 +3,7 @@
     uv run --project ../../model legs.py       writes STEP files into _out/
 
 Everything is drawn once, for the right leg, and mirrored for the left one. The outer plate sits on the knee
-servo's free horn and carries the ankle's wires on its outside. The inner plate sits on the driving horn and
+servo's free horn and carries the ankle's cable on its outside. The inner plate sits on the driving horn and
 takes the knee's whole twist, so it is the strong one. FRAME.md says what both have to do.
 """
 

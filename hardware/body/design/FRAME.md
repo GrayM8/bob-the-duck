@@ -49,7 +49,7 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 | C1-4 | trunk_top_back | x -73 and -101, y ±29.5, z 47.77 | -z | M3 x 16 | 7 to 11 | Inserts in the battery cradle |
 | P1-4 | trunk_top_back | x -69 and -102, y ±21.5, z 79.5 | -z | M3 x 10 | the board, 1.6 | Inserts in trunk_top_back. For the power board, or a plate with ready-made modules |
 | sensor | trunk_top_back | x -76.94 and -97.26, y ±10.16, z 44.79 | +z | M2.5 x 6 | | Pilot holes in our part, or slots with nuts |
-| KR1-4 | right_shin_plate | 14 circle round x -35.06, z -78.72: ±7 in x, ±7 in z. y -109.35 | +y | M3 x 6, 0.5 washer | 3.3 to 4.0 with the washer, heads below the face: the ankle's cables pass over them | Knee servo's free horn |
+| KR1-4 | right_shin_plate | 14 circle round x -35.06, z -78.72: ±7 in x, ±7 in z. y -109.35 | +y | M3 x 6, 0.5 washer | 3.3 to 4.0 with the washer, heads below the face: the ankle's cable passes over them | Knee servo's free horn |
 | KRi1-4 | right_shin_inner_plate | Same circle, y -72.15 | -y | M3 x 8, 0.5 washer | 4.5 to 6.0 with the washer | Knee servo's drive horn |
 | SR1-2, SRi1-2 | both plates | x -27.06 and -43.06, z -99.05 | into the spacer | M3 x 10 | 3 to 5.5 | Inserts in right_shin_spacer, 37.2 long |
 | ARc, d | right_shin_plate | x -24.81 and -45.31, y -107.3, z -124.62 | +y | PA2 x 6 | 2.2 to 3.0 | Ankle servo, rear side |
@@ -92,7 +92,7 @@ The three trunk parts are drawn: [`../frame/`](../frame/README.md). What they ha
 - Top of the shelf to z 47.77 is the C grip.
 
 **The shin plates** tie the knee horns, the spacer and the ankle servo together on both sides of the lower leg.
-- The inner plate takes the knee's whole twist, the outer one steadies and carries the ankle's wires.
+- The inner plate takes the knee's whole twist, the outer one steadies and carries the ankle's cable.
 - Horn and spacer touch one plane. The ankle servo sits 3.15 further in on the inside, 2.05 on the outside.
 - The knee servo's two plugs swing past the outer plate, from 83 degrees behind straight up to 131 in front of it. There it must stay within 11.1 of the axis. Between it and the thigh cover are 7 mm of room, out to 22 from the axis.
 - Beside the knee the plates may reach 26 back, but only up to 95 degrees behind straight down, and 18 forward between 45 and 95 degrees. The outer one is pinched at z -102 by the thigh cover's rear wall.
