@@ -293,7 +293,7 @@ def test_drives_the_simulated_robot_through_a_fall(running, visit):
 
     server.robot.pushes.put({"sideways": 2.0})
     wait_for(lambda: page.locator("#doing").text_content() == "Fallen")  # not for long
-    assert "It gets up by itself" in page.locator("#notice").text_content()
+    assert "He gets up by himself" in page.locator("#notice").text_content()
     expect(page.locator("#doing")).to_have_text("Getting up")
     expect(page.locator("#doing")).to_have_text("Standing", timeout=20_000)
     expect(page.locator("#notice")).to_contain_text("Let go of the controls")
@@ -333,12 +333,12 @@ def test_stands_when_a_wall_is_in_its_way_and_says_so(running, visit):
     page = visit(running(AtTheWall()).url)
     start_driving(page)
     page.keyboard.down("w")
-    expect(page.locator("#notice")).to_contain_text("Something is in its way", timeout=30_000)
+    expect(page.locator("#notice")).to_contain_text("Something is in his way", timeout=30_000)
     expect(page.locator("#doing")).to_have_text("Standing")
     page.keyboard.up("w")
     page.keyboard.down("s")
     expect(page.locator("#doing")).to_have_text("Walking", timeout=10_000)
-    expect(page.locator("#notice")).not_to_contain_text("in its way", timeout=10_000)
+    expect(page.locator("#notice")).not_to_contain_text("in his way", timeout=10_000)
 
 
 def test_stops_at_the_edge_of_a_table_and_says_why(running, visit):

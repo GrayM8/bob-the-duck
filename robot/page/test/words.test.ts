@@ -15,21 +15,35 @@ test("says nothing when all is well", () => assert.equal(notice(fine), ""));
 test("says what matters most", () => {
   const bad = { ...state, doing: "fallen", stopped: true, let_go_first: true, battery: 5 } as const;
   assert.match(notice({ ...fine, state: bad, lost: true }), /No connection/);
-  assert.match(notice({ ...fine, state: bad }), /Carry on to let it get up/);
-  assert.match(notice({ ...fine, state: { ...bad, stopped: false } }), /gets up by itself/);
+  assert.match(notice({ ...fine, state: bad }), /Carry on to let him get up/);
+  assert.match(notice({ ...fine, state: { ...bad, stopped: false } }), /gets up by himself/);
   assert.match(notice({ ...fine, state: { ...state, let_go_first: true } }), /Let go/);
   const missing = { ...bad, problem: "No answer from left knee. Check the left knee plug." };
   assert.match(notice({ ...fine, state: missing }), /left knee plug/);
   const walking = { ...state, problem: "No answer from head yaw." };
   assert.match(notice({ ...fine, state: walking }), /head yaw/);
   assert.match(notice({ ...fine, state: walking, held: "edge" }), /floor ends/);
-  assert.match(notice({ ...fine, state, held: "blocked" }), /in its way/);
+  assert.match(notice({ ...fine, state, held: "blocked" }), /in his way/);
   assert.match(notice({ ...fine, held: "edge" }), /floor ends/);
   assert.match(notice({ ...fine, held: "unseen" }), /can't see the floor/);
   assert.match(notice({ ...fine, picture: 2000 }), /frozen/);
   assert.match(notice({ ...fine, picture: undefined, missing: 9000 }), /No picture yet/);
   assert.match(notice({ ...fine, delay: 900 }), /too slow/);
   assert.match(notice({ ...fine, outdated: true }), /Reload/);
+});
+
+test("Bob is a he", () => {
+  const situations = [
+    { ...fine, outdated: true }, { ...fine, state: undefined }, { ...fine, lost: true },
+    ...(["fallen", "getting up"] as const).flatMap((doing) => [true, false].map((stopped) => ({
+      ...fine, state: { ...state, doing, stopped },
+    }))),
+    ...(["edge", "unseen", "looking", "blocked"] as const).map((held) => ({ ...fine, held })),
+  ];
+  for (const now of situations) {
+    assert.match(notice(now), /\w/);
+    assert.doesNotMatch(notice(now), /\b(it|its|itself|robot)\b/i);
+  }
 });
 
 test("tells who drives", () => {

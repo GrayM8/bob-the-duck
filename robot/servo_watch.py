@@ -159,7 +159,7 @@ class ServoWatch:
         do = Do(send=("goals", "read"), force=1.0, ready=True, stay=hip, still=() if hip else group)
         if gone:
             self.part, self.settled, self.lay = "gone", False, None
-            then = "It can't walk like this." if hip else "Carry on to drive without moving its head."
+            then = "He can't walk like this." if hip else "Carry on to drive without moving his head."
             return replace(do, apart=Apart(joint), problem=f"{explain([joint])} {then}")
 
         if self.part == "gone":
@@ -208,7 +208,7 @@ class ServoWatch:
             joint = beyond[0].replace("_", " ")
             problem = f"The {joint} reads {math.degrees(reading[beyond[0]]):.0f} degrees, more than it can turn. Check its horn and its zero."
         elif now - self.since > SLOW:
-            problem = "Waiting until nobody moves its joints." if self.settled else "A servo doesn't keep its settings."
+            problem = "Waiting until nobody moves his joints." if self.settled else "A servo doesn't keep its settings."
         send = ("limp", "read") if self.settled else ("limp", "settings", "read")
         return Do(send=send, problem=problem)
 
