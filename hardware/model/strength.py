@@ -11,10 +11,11 @@
     uv run strength.py trunk_bottom_today                   check a part we have now
     uv run strength.py --today --stock                      every part we have now, ranked
     uv run strength.py left_shin_plate --shape mine.step --material PC --up 0,0,1 --walls 6 --infill 100 --temp 60
+    uv run judge_frame.py                                   the whole frame, with the loads recorded again if the robot has changed
 
 Shapes: brep, step, stl or obj, in robot coordinates. The parts, their screws and what pulls on them are in frame_parts.py.
 It says OK or TOO WEAK for each case, where the weakest spot is, how far the part bends and what each screw has to hold,
-and puts a picture into _out/strength. It ends with an error if a part is too weak.
+and puts a picture into _out/strength. It ends with an error if a part is too weak. A drop doesn't count for that: it is not needed for normal use.
 
 LOADS.md says what the numbers mean and how large the margins have to be. test_strength.py checks this tool
 against textbook answers and shows it a deliberately weak part.
@@ -24,7 +25,7 @@ and faces touch it in patches of a few mm, and each patch can push but not pull.
 push on every patch. For each load the pushes are then found that hold the balance, close no gap the wrong way and
 cost the least energy. That is the exact answer for loose screws: nothing is glued and friction doesn't help.
 """
-import argparse, math, os, pickle, sys, time
+import argparse, hashlib, json, math, os, pickle, sys, time
 THREADS = int(os.environ.get("THREADS", 8))
 for key, n in (("MKL_NUM_THREADS", THREADS), ("OMP_NUM_THREADS", THREADS), ("OPENBLAS_NUM_THREADS", 2)): os.environ.setdefault(key, str(n))   # before numpy
 from dataclasses import dataclass, field, replace
@@ -86,7 +87,8 @@ class Print:
 # ------------------------------------------------------------------ connections
 @dataclass
 class Screw:
-    """A screw through a clearance hole. at: a point on its axis, out: the way from the other part to the screw's head."""
+    """A screw through a clearance hole. at: a point on its axis, out: the way from the other part to the screw's head. If there is no flat
+    face for the head, it sits in a cone, and pushes the plastic apart as a countersunk head does."""
     at: tuple; out: tuple; hole: float = 1.6; head: float = 2.75; pad: float = 5.0
     stretch: float = 1.5e5  # N/mm, how stiff the screw is along its length
 
@@ -167,7 +169,10 @@ def patches(points, tris, holds):
                 lo, hi = top.min(), top.max()
                 if isinstance(f, Screw):
                     add(wall, np.c_[np.floor(th / few), rows(h, lo, hi)], None, owner, i, "wall")
-                    add((face > .9) & (r < f.head) & (abs(h - hi) < .3) & ~used, np.floor(th / few), -o, owner, i, "head")
+                    flat = (face > .9) & (r < f.head) & (abs(h - hi) < .3) & ~used
+                    cone = (face > .4) & (face < .9) & ((n * q).sum(1) < 0) & (r < f.head) & (h > hi - .3) & (h < hi + f.head) & ~used
+                    if flat.any(): add(flat, np.floor(th / few), -o, owner, i, "head")
+                    else: add(cone, np.floor(th / few), None, owner, i, "head")
                 else: add(wall, np.c_[np.floor(th / (math.pi / 2)), h > (lo + hi) / 2], None, owner, i, "thread", True)
                 add((face < -.9) & (r < f.pad) & (abs(h - lo) < .3) & ~used, np.c_[np.floor(th / (few * 4 / 3)), (r > (R + f.pad) / 2) & (R > 1.5)], o, owner, i, "face")
                 assert any(p.kind in ("head", "thread") for p in out[before:]), f"{owner}: nothing for the screw at {f.at} to hold on to"
@@ -465,9 +470,22 @@ def solve(name, shape=None, material="ASA", temp=None, size=None, fine=None, **h
     return Part(shape if shape is not None else shape_of(part), part.holds, MATERIALS[material.split(",")[0]].at(hot), replace(part.how, **how), size or part.mesh[0], fine or part.mesh[1], name=name, drill=() if shape is not None else part.drill)
 
 
+def solved(name, shape, material="ASA", **how):
+    """solve(), or the same part as it was solved last time: from _out/solved, if nothing about it has changed."""
+    from frame_parts import ALL
+    exact = Path(shape).read_bytes().split(b"DATA;", 1)[-1]   # a STEP file's head has the time in it
+    key = hashlib.sha256(exact + repr((ALL[name], material, sorted(how.items()))).encode() + Path(__file__).read_bytes()).hexdigest(); file = HERE / "_out" / "solved" / f"{name}.pkl"
+    if file.exists():
+        with open(file, "rb") as f:
+            if pickle.load(f) == key: print(f"{name}: solved before"); return pickle.load(f)
+    body = solve(name, shape, material, **how); file.parent.mkdir(parents=True, exist_ok=True); half = file.with_suffix(".part")
+    half.write_bytes(pickle.dumps(key) + pickle.dumps(body)); half.replace(file); return body
+
+
 def judge(name, shape=None, material="ASA", temp=None, size=None, fine=None, picture=True, body=None, **how):
     """Check one part of frame_parts.py against every load. Returns {case: result}, each with margin, needs and ok. material: a name, or
-    several with commas; the part is solved in the first one, and the others only change what it can take. body: from solve(), to save time."""
+    several with commas; the part is solved in the first one, and the others only change what it can take. body: from solve(), to save time.
+    worst and score are about normal use, so without the drops."""
     from frame_parts import ALL
     from loads import CASES, on_part
     part = ALL[name]; names = material.split(","); hot = part.temp if temp is None else temp; body = body or solve(name, shape, material, temp, size, fine, **how)
@@ -476,7 +494,7 @@ def judge(name, shape=None, material="ASA", temp=None, size=None, fine=None, pic
         m = MATERIALS[n]; body.material = m.at(hot); often = m.tired * m.left(hot - 10) / m.left(hot)   # a part is about 10 degrees cooler on an ordinary walk than at its worst
         out[n] = r = body.check({c: dict(loads=rows[c], left=often if k.often else 1.0) for c, k in CASES.items()})
         for c, k in CASES.items(): r[c]["needs"] = k.needs; r[c]["margin"] = r[c]["margin_elsewhere"]; r[c]["ok"] = r[c]["margin"] >= k.needs
-        r["worst"] = min(CASES, key=lambda c: r[c]["margin"] / r[c]["needs"]); r["score"] = r[r["worst"]]["margin"] / r[r["worst"]]["needs"]
+        r["worst"] = min((c for c, k in CASES.items() if k.normal), key=lambda c: r[c]["margin"] / r[c]["needs"]); r["score"] = r[r["worst"]]["margin"] / r[r["worst"]]["needs"]
     out = {**out[names[0]], "grams": body.grams(), "others": {n: out[n] for n in names[1:]}}
     if picture: r = out[out["worst"]]; out["picture"] = body.picture(OUT / f"{name}.png", r["used"], f"{name}, {names[0]}, {out['worst']}: margin {r['margin']:.2f}, needs {r['needs']}", r["at_elsewhere"], r["F"])
     return out
@@ -486,11 +504,18 @@ def report(name, out):
     from loads import CASES
     others = out["others"]; print(f"\n{name}: {out['grams']:.0f} g\n{'case':8}{'margin':>8}{'needs':>7}  {'':9}{'along':>6}{'across':>7}{'bends':>9}" + "".join(f"{'in ' + n:>10}" for n in others) + "   weakest spot")
     for c in CASES:
-        r = out[c]; print(f"{c:8}{r['margin']:8.2f}{r['needs']:7.1f}  {'OK' if r['ok'] else 'TOO WEAK':9}{r['margin_along']:6.2f}{r['margin_across']:7.2f}{r['bend']:6.2f} mm" + "".join(f"{o[c]['margin']:10.2f}" for o in others.values())
+        r = out[c]; print(f"{c:8}{r['margin']:8.2f}{r['needs']:7.1f}  {'OK' if r['ok'] else 'TOO WEAK' if CASES[c].normal else 'SHORT *':9}{r['margin_along']:6.2f}{r['margin_across']:7.2f}{r['bend']:6.2f} mm" + "".join(f"{o[c]['margin']:10.2f}" for o in others.values())
                           + f"   {r['at_elsewhere']}" + (f"   its screws and faces can't hold {r['lost']:.0%} of this load" if r["lost"] > .03 else ""))
+    if not all(out[c]["ok"] for c, k in CASES.items() if not k.normal): print("* not needed for normal use")
     most = {k: max(((*out[c]["screws"][k], c) for c in CASES), key=lambda x: math.hypot(x[0], x[1])) for k in out["walk"]["screws"]}
     print("screws: " + "; ".join(f"{k} pull {a:.0f} N, sideways {b:.0f} N ({c})" for k, (a, b, c) in most.items()))
     if "picture" in out: print("picture:", out["picture"])
+
+
+def short(out):
+    """The numbers of judge() that fit in a table."""
+    from loads import CASES
+    return {"grams": round(out["grams"], 1), "worst": out["worst"], **{c: {"margin": round(float(out[c]["margin"]), 3), "needs": out[c]["needs"], "at": str(out[c]["at_elsewhere"])} for c in CASES}}
 
 
 def main():
@@ -499,14 +524,18 @@ def main():
     a.add_argument("--today", action="store_true", help="the six parts we are replacing"); a.add_argument("--stock", action="store_true", help="the stock parts that carry a servo")
     a.add_argument("--material", default="ASA", help=f"{', '.join(MATERIALS)}, or several with commas"); a.add_argument("--temp", type=float, help="degrees C, 60 for most parts"); a.add_argument("--up", help="which way the layers stack, such as 0,0,1")
     a.add_argument("--walls", type=int, help="loops of 0.45 mm, 4 if not given"); a.add_argument("--infill", type=float, help="percent, 40 if not given"); a.add_argument("--solid", action="store_true", help="printed solid all through, the same as --infill 100"); a.add_argument("--size", type=float, help="mesh, mm"); a.add_argument("--fine", type=float, help="mesh at holes, mm"); a.add_argument("--no-picture", action="store_true")
+    a.add_argument("--keep", action="store_true", help="save the solved part in _out/solved, or use it if nothing has changed"); a.add_argument("--json", help="also write the margins into this file")
     a = a.parse_args(); names = a.parts + [f"{n}_today" for n in TODAY if a.today] + [n for n in STOCK if a.stock]
     for n in names: assert n in ALL, f"{n}? The parts are {', '.join(ALL)}"
     assert set(a.material.split(",")) <= set(MATERIALS), f"materials: {', '.join(MATERIALS)}"
     assert names, "name a part, or say --today or --stock"; assert not a.shape or len(names) == 1, "one part for one shape"
+    assert a.shape or not a.keep, "--keep goes with --shape"
     if not a.shape: assert not set(names) & set(NEW), "that part isn't drawn yet: give its file with --shape, or add _today for the one we have now"
     how = {k: v for k, v in dict(up=a.up and tuple(float(x) for x in a.up.split(",")), walls=a.walls, infill=1.0 if a.solid else None if a.infill is None else a.infill / 100).items() if v is not None}; done = {}
     for n in names:
-        done[n] = judge(n, a.shape, a.material, a.temp, a.size, a.fine, not a.no_picture, **how); report(n, done[n])
+        body = solved(n, a.shape, a.material, temp=a.temp, size=a.size, fine=a.fine, **how) if a.keep else None
+        done[n] = judge(n, a.shape, a.material, a.temp, a.size, a.fine, not a.no_picture, body, **how); report(n, done[n])
+    if a.json: Path(a.json).write_text(json.dumps({n: short(o) for n, o in done.items()}, indent=1), encoding="utf-8")
     if len(done) > 1:
         print(f"\nWeakest first. 1.00 is just enough.\n" + "".join(f"{m:>8}" for m in a.material.split(",")))
         for n, o in sorted(done.items(), key=lambda x: x[1]["score"]): print("".join(f"{x['score']:8.2f}" for x in (o, *o["others"].values())) + f"  {n}, {o['worst']}")

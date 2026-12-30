@@ -7,7 +7,17 @@ Where [FRAME.md](../body/design/FRAME.md) says something else about loads or pla
 | [`loads.py`](loads.py), `loads.json` | What pushes and bends every joint and shell part, as data. `python loads.py` prints it all |
 | [`frame_parts.py`](frame_parts.py) | The screws, horns and bearings of every frame part, and which joint's load goes through each |
 | [`strength.py`](strength.py) | Checks a part against all of it |
+| [`judge_frame.py`](judge_frame.py) | Does everything on this page for the whole frame, in one command |
 | [`test_strength.py`](test_strength.py), [`test_loads.py`](test_loads.py) | Check the checker |
+
+## Check the whole frame
+```
+uv run judge_frame.py
+```
+
+If the robot, its walk or its sole has changed, this records the loads again. Then it draws every part of ours, checks it and prints a table with "passes" or "short". Stop it whenever you like, it goes on where it was. All of it takes two to three hours on 4 processors. `--minutes 10` stops by itself, `--same-loads trunk_top` checks one part with the loads we have, and `--table` shows what has been found so far.
+
+The sole's softness is one line in [`measure_loads.py`](../../training/measure_loads.py), `SOLE`. Put a new sole's numbers there.
 
 ## Check a part
 Draw it in robot coordinates with the screws of [FRAME.md](../body/design/FRAME.md), then:
@@ -17,7 +27,7 @@ uv run strength.py right_shin_inner_plate --shape mine.step --material PA-CF,ASA
 uv run strength.py --today --stock --material ASA,PA-CF      every part we have now (about 40 minutes)
 ```
 
-It prints a margin for each case, the weakest spot, how far the part bends and the pull on every screw, and saves a picture. A part is good when every line says OK. If you move a screw, move it in `frame_parts.py` too. The first run needs `uv run design.py` in `hardware/body/design`.
+It prints a margin for each case, the weakest spot, how far the part bends and the pull on every screw, and saves a picture. A part is good when every line says OK. `SHORT *` in a drop is allowed, because normal use doesn't need drops. If you move a screw, move it in `frame_parts.py` too. The first run needs `uv run design.py` in `hardware/body/design`.
 
 ## The short answer
 - **Shell: ASA. Frame: nylon with carbon fiber (PA612-CF15). Soles: hollow, of soft TPU (85A).** Not PLA: it is almost gone at 60 °C, and the servos get that hot.
@@ -96,8 +106,9 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 |---|---|---|
 | Ordinary step | 1.3, against a million-step strength | 1.3 times less stress lasts about 5 times longer |
 | Hardest moments of walking, getting up | 2 | They come back thousands of times |
-| Blocked servo, falls, 10 cm drop | 1.5 | Rare, and the loads are uncertain |
-| 20 cm drop | 1 | May bend, must not break |
+| Blocked servo, falls | 1.5 | Rare, and the loads are uncertain |
+| 10 cm drop | 1.5, as a wish | **Not needed for normal use:** nobody is going to drop or throw him |
+| 20 cm drop | 1, as a wish | The same. May bend, should not break |
 
 ## Plastic
 | | Shell: ASA | Frame: PA612-CF15 |

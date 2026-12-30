@@ -1,8 +1,15 @@
 """Measure what every joint and printed part has to carry, in simulation.
 
-    uv run measure_loads.py record OUT      run every case, raw peaks into folder OUT (about 25 minutes)
-    uv run measure_loads.py settings OUT    how much the peaks depend on what we assume about stiffness
-    uv run measure_loads.py write OUT       turn both into hardware/model/loads.json
+`uv run judge_frame.py` in hardware/model does all of this and then judges every frame part. By hand:
+
+    uv run measure_loads.py record              run every case, in pieces of about a minute. Stop it whenever you
+                                                like: it goes on where it was, unless the robot has changed
+    uv run measure_loads.py write               turn the runs into hardware/model/loads.json
+    uv run measure_loads.py fresh               does loads.json belong to the robot as it is now?
+    uv run measure_loads.py settings            how much the peaks depend on what we assume about stiffness
+
+    --workers 4      how many processors it may use, 9 if not given
+    --minutes 5      record: start no new piece after this many minutes
 
 `hardware/model/loads.py` reads that file and `hardware/model/LOADS.md` explains it.
 
@@ -11,6 +18,9 @@ y left, z up, with the robot standing straight-legged. Every load is turned back
 together with the part it acts on, so it can be put straight onto the part's 3D shape.
 """
 
+import argparse
+import ast
+import hashlib
 import json
 import pickle
 import sys
@@ -23,9 +33,9 @@ import mujoco
 import numpy as np
 
 import sim
-from sim import JOINTS, LIMITS, STAND, TICK
+from sim import JOINTS, LIMITS, TICK
 
-WORKERS = 9
+RUNS = Path(__file__).parent / "_out" / "loads"  # the runs of every robot, in a folder of its own
 RECORD = 4e-4  # s between the moments that are written down
 MORE_IN_HEAD = 30  # g more than drawn, to be on the safe side
 STALL_12V6 = 2.94 * 12.6 / 12  # N·m, 30 kg·cm at 12 V on the datasheet, on a full battery
@@ -40,8 +50,9 @@ class Setup:
     dt: float = sim.SIM_DT  # s
     softness: float | None = None  # s, MuJoCo's contact time constant. None: as in sim.py
     # Our own contact instead of MuJoCo's: a plain spring of this many N/m at every point that
-    # touches the floor. Real shells and soles are springs, MuJoCo's contacts are not.
-    spring: dict | float | None = None
+    # touches the floor. Real shells and soles are springs, MuJoCo's contacts are not. The sole has a
+    # curve instead: how many N the whole sole takes when it is squeezed by so many mm.
+    spring: dict | None = None
     bounce_loss: float = 0.4  # s/m, damping of that spring (Hunt-Crossley)
     friction: float = 0.6
     flex: float | None = None  # N·m/rad between servo gears and the part on the horn
@@ -49,12 +60,14 @@ class Setup:
 
 
 REPO = Setup("repo")
-# N/m where a part meets the floor. The shells are from strength.py: 1e5 to 1e6 depending on the spot.
-# The sole is TPU 95A at 40% infill. The joints' give is from strength.py too: a leg plate holds its
-# horn with 210 to 340 N·m/rad about the joint and a pair of plates with 400 to 980 sideways, there is
-# a pair on both sides of every joint, and the gears give as well. LOADS.md has the study of what these
-# numbers do to the loads.
-SPRINGS = {"sole": 1.5e5, "shell": 3.0e5}
+# The hollow soft sole, mm and N. Up to 3 mm it is the table in hardware/body/README.md. Further down its ribs
+# lie on each other, and how hard it is there is a guess: only drops and hard landings get that far.
+SOLE = ((0, 0), (0.5, 31), (1, 50), (2, 72), (3, 95), (4, 150), (5, 300), (6, 900), (16, 10900))
+# N/m where a shell meets the floor, from strength.py: 1e5 to 1e6 depending on the spot. The joints' give is
+# from strength.py too: a leg plate holds its horn with 210 to 340 N·m/rad about the joint and a pair of plates
+# with 400 to 980 sideways, there is a pair on both sides of every joint, and the gears give as well. LOADS.md
+# has the study of what these numbers do to the loads.
+SPRINGS = {"sole": SOLE, "shell": 3.0e5}
 PHYSICAL = Setup("physical", dt=2e-4, spring=SPRINGS, flex=100.0, tilt=300.0)
 
 
@@ -102,7 +115,7 @@ def make(setup: Setup) -> sim.Bob:
         model.geom_solref[floor] = [setup.softness, 1]
     if setup.spring:
         model.geom_gap[floor] = 1.0  # contacts are still found, but MuJoCo doesn't push back
-    return sim.Bob(model)
+    return sim.Bob(model, robot=robot)
 
 
 def cross(a, b):  # np.cross takes most of the time otherwise
@@ -121,7 +134,6 @@ class Recorder:
         self.steps = round(TICK / setup.dt)
         self.every = max(1, round(RECORD / setup.dt))  # write down every so many steps
         self.force = np.zeros(6)
-        self.full = m.actuator_forcerange.copy()
 
         # the zero pose, in mm from the base point
         q = d.qpos.copy()
@@ -149,19 +161,27 @@ class Recorder:
             if self.link[b] != b and m.body_mass[b] > 0 and "servo" not in m.body(b).name
         ]
         self.part_names = [m.body(b).name for b in self.parts]
-        self.kn = np.zeros(m.ngeom)
-        if setup.spring:
-            for g in range(m.ngeom):
-                b = m.geom_bodyid[g]
-                foot = m.body(b).name.startswith("foot_assembly") or "toe_cap" in m.body(b).name
-                k = setup.spring
-                self.kn[g] = k if isinstance(k, float) else k["sole" if foot else "shell"]
+        # which foot every shape belongs to, 0 for the rest, and how stiff the rest is
+        self.foot = np.zeros(m.ngeom, int)
+        for g in range(m.ngeom):
+            name = m.body(m.geom_bodyid[g]).name
+            if name.startswith("foot_assembly") or "toe_cap" in name:
+                self.foot[g] = self.link[m.geom_bodyid[g]]
+        self.kn = np.full(m.ngeom, setup.spring["shell"] if setup.spring else 0.0)
         self.clear()
 
     def clear(self):
-        self.rows, self.phase, self.limp = [], [], False
+        self.rows, self.phase = [], []
 
-    def push_back(self):
+    def stiffness(self, g, deep):
+        """N/m at every point that touches. The points of one foot share its sole: four corners, a quarter each."""
+        kn, foot = self.kn[g], self.foot[g]
+        for one in set(foot.tolist()) - {0}:
+            q = foot == one
+            kn[q] = np.interp(deep[q] * 1000, *np.transpose(self.setup.spring["sole"])) / max(q.sum(), 4) / deep[q]
+        return kn
+
+    def push_back(self, *_):
         """Spring contact with the floor: normal force k·x·(1 + c·v), and friction."""
         m, d, s = self.m, self.d, self.setup
         d.xfrc_applied[:] = 0
@@ -180,7 +200,7 @@ class Recorder:
         vel = d.cvel[b]
         v = vel[:, 3:] + cross(vel[:, :3], at - d.subtree_com[2])
         f = np.empty((len(hit), 3))
-        f[:, 2] = np.maximum(self.kn[g] * -dist[hit] * (1 - s.bounce_loss * v[:, 2]), 0)
+        f[:, 2] = np.maximum(self.stiffness(g, -dist[hit]) * -dist[hit] * (1 - s.bounce_loss * v[:, 2]), 0)
         slide = np.hypot(v[:, 0], v[:, 1])
         f[:, :2] = -v[:, :2] * np.minimum(s.friction * f[:, 2] / np.maximum(slide, 1e-9), 60)[:, None]
         np.add.at(d.xfrc_applied, b, np.concatenate([f, cross(at - d.xipos[b], f)], 1))
@@ -219,12 +239,12 @@ class Recorder:
 
     def step(self, record=True):
         m, d = self.m, self.d
-        if self.setup.spring:
-            mujoco.mj_step1(m, d)
-            self.push_back()
-            mujoco.mj_step2(m, d)
-        else:
-            mujoco.mj_step(m, d)
+        # MuJoCo calls this in the middle of its step, once it knows what touches
+        mujoco.set_mjcb_control(self.push_back if self.setup.spring else None)
+        try:
+            self.robot.step()  # with the measured servo, as everywhere else
+        finally:
+            mujoco.set_mjcb_control(None)
         if record:
             mujoco.mj_rnePostConstraint(m, d)
             com = d.subtree_com[m.body_rootid[2]].copy()
@@ -234,9 +254,6 @@ class Recorder:
 
     def tick(self, record=True):
         self.robot.think()
-        limp = self.limp or self.robot.doing == "falling"
-        share = 0 if limp else self.robot.GETUP_FORCE if self.robot.doing in ("lying", "getting up") else 1
-        self.m.actuator_forcerange[:] = self.full * share
         for i in range(self.steps):
             self.step(record and i % self.every == 0)
 
@@ -356,7 +373,9 @@ def fall(r: Recorder, command, wait, shove, limp=False):
             r.robot.drive(*command)
         r.tick(record=False)
     if limp:  # the power goes: no torque, only the friction and rotors of the servos
-        r.limp = True
+        r.robot.limp = True
+        r.robot.live[:] = 0
+        r.robot.push()
     r.robot.shove(*shove)
     after = 0
     for i in range(int((1.5 if limp else 9.0) / TICK)):
@@ -517,28 +536,84 @@ def stall(r: Recorder, poses=60) -> list[dict]:
     return out
 
 
-def simulate(setup: Setup, **how) -> tuple[dict, list]:
-    """Every run with these settings."""
-    todo = jobs(setup, **how)
-    start, done = time.time(), []
-    with Pool(WORKERS) as pool:
-        for i, result in enumerate(pool.imap_unordered(run, todo, chunksize=2)):
-            done.append(result)
-            if i % 100 == 99:
-                print(f"{setup.name}: {i + 1} of {len(todo)} in {time.time() - start:.0f} s", flush=True)
+MANY = dict(falls=400, shoves=200, drops=50)  # the runs behind loads.json
+
+
+def fingerprint() -> str:
+    """Changes with everything the loads depend on: the robot, its walk and get-up, the sole, this simulation."""
+    bob = make(PHYSICAL)
+    found = hashlib.sha256(repr((PHYSICAL, MANY)).encode())
+    for name in sorted(dir(bob.model)):
+        value = getattr(bob.model, name)
+        if isinstance(value, np.ndarray) and name != "paths":
+            value = np.round(value, 9) + 0.0 if value.dtype.kind == "f" else value
+            found.update(name.encode() + value.tobytes())
+    for path in (sim.WALK, sim.GETUP, sim.measured_servo.SETTINGS):
+        found.update(path.read_bytes().replace(b"\r\n", b"\n"))
+    # our own programs without their comments, and of this one the part above that does the recording
+    here = Path(__file__).resolve()
+    files = {Path(m.__file__).resolve() for m in list(sys.modules.values()) if getattr(m, "__file__", None)}
+    ours = sorted(f for f in files if here.parents[1] in f.parents and ".venv" not in f.parts and f != here)
+    for text in [f.read_text(encoding="utf-8") for f in ours] + [here.read_text(encoding="utf-8").split("\nMANY = ")[0]]:
+        found.update(ast.dump(ast.parse(text)).encode())
+    return found.hexdigest()[:12]
+
+
+def numbers(folder: Path) -> set[int]:
+    """Which runs are saved in a folder. Every file holds their numbers first, then the runs."""
+    found = set()
+    for piece in folder.glob("*.pkl"):
+        with open(piece, "rb") as file:
+            found |= set(pickle.load(file))
+    return found
+
+
+def numbered(job) -> tuple[int, dict]:
+    return job[0], run(job[1])
+
+
+def simulate(setup: Setup, folder: Path, workers: int, minutes: float | None = None, **how) -> bool:
+    """Every run with these settings, saved about once a minute. It leaves out what is saved already. True if all are done."""
+    folder.mkdir(parents=True, exist_ok=True)
+    todo = list(enumerate(jobs(setup, **how)))
+    have = numbers(folder)
+    left = [job for job in todo if job[0] not in have]
+    print(f"{setup.name}: {len(todo)} runs, {len(todo) - len(left)} of them saved already", flush=True)
+    start = saved = time.time()
+    new = []
+    with Pool(min(workers, max(len(left), 1))) as pool:
+        for i, result in enumerate(pool.imap_unordered(numbered, left), 1):
+            new.append(result)
+            late = minutes and time.time() - start > 60 * minutes
+            if time.time() - saved > 60 or len(new) == 40 or i == len(left) or late:
+                piece = folder / f"{new[0][0]:03}.part"  # renamed at the end, so that a stop leaves no half file
+                piece.write_bytes(pickle.dumps([number for number, _ in new]) + pickle.dumps([x for _, x in new]))
+                piece.replace(piece.with_suffix(".pkl"))
+                new, saved = [], time.time()
+                print(f"{setup.name}: {len(todo) - len(left) + i} of {len(todo)}, {saved - start:.0f} s", flush=True)
+            if late and i < len(left):
+                return False
+    return True
+
+
+def saved(setup: Setup, folder: Path) -> tuple[dict, list]:
+    """What simulate() left in a folder, in the order of the jobs, and what its numbers stand for."""
+    runs = {}
+    for piece in folder.glob("*.pkl"):
+        with open(piece, "rb") as file:
+            runs |= dict(zip(pickle.load(file), pickle.load(file), strict=True))
+    runs = [runs[number] for number in sorted(runs)]
+    bad = [x for x in runs if not x["ok"]]
+    print(f"{setup.name}: {len(runs)} runs, {len(bad)} failed {[x.get('error') for x in bad[:3]]}", flush=True)
     r = Recorder(setup)
     about = dict(
         joints=JOINTS,
         parts=r.part_names,
         bodies=[r.m.body(b).name for b in range(r.m.nbody)],
         anchor=r.anchor0,
-        setup=asdict(setup),
-        section=[r.m.body(r.link[b]).name for b in range(r.m.nbody)],
         stall=stall(r),
     )
-    bad = [x for x in done if not x["ok"]]
-    print(f"{setup.name}: {len(done)} runs, {len(bad)} failed {[x.get('error') for x in bad[:3]]}, {time.time() - start:.0f} s", flush=True)
-    return about, [r for r in done if r["ok"]]
+    return about, [x for x in runs if x["ok"]]
 
 
 # ------------------------------------------------------------------ from raw peaks to loads.json
@@ -584,9 +659,12 @@ def summary(about: dict, runs: list) -> dict:
     return out
 
 
-def settings(out: Path):
+def settings(out: Path, workers: int):
     """The same falls, drops and walks with other guesses about how stiff things are."""
-    stiffer = lambda k: {name: k * x for name, x in SPRINGS.items()}
+
+    def stiffer(k):
+        return {"sole": tuple((mm, k * force) for mm, force in SOLE), "shell": k * SPRINGS["shell"]}
+
     tries = [
         replace(PHYSICAL, name="as designed for"),
         replace(PHYSICAL, name="floor contacts 4x softer", spring=stiffer(0.25)),
@@ -603,7 +681,9 @@ def settings(out: Path):
     for setup in tries:
         if setup.name in done:
             continue
-        done[setup.name] = summary(*simulate(setup, falls=60, shoves=0, drops=10))
+        folder = out / setup.name.replace("'", "").replace(",", "").replace(" ", "-")
+        simulate(setup, folder, workers, falls=60, shoves=0, drops=10)
+        done[setup.name] = summary(*saved(setup, folder))
         path.write_text(json.dumps(done, indent=1), encoding="utf-8")
 
 
@@ -632,10 +712,11 @@ def hardest(rows: np.ndarray, event: np.ndarray, middle=False) -> list[int]:
 
 def write(out: Path):
     """Put the hardest moments of every moving section and shell part into loads.json."""
+    before = json.loads((MODEL / "loads.json").read_text(encoding="utf-8"))
     sys.path.insert(0, str(MODEL))
     import loads
 
-    about, runs = pickle.load(open(out / "runs.pkl", "rb"))
+    about, runs = saved(PHYSICAL, out / "runs")
     joints, anchor = about["joints"], about["anchor"]
     payload = [about["parts"].index(p) for p in PAYLOAD]
     three = lambda v: [float(f"{x:.3g}") for x in v]
@@ -649,7 +730,7 @@ def write(out: Path):
         w = event[side][:, joints.index(joint)].astype(float)
         return np.c_[w[:, :3], w[:, 3:] + np.cross(anchor[joints.index(joint)], w[:, :3])]
 
-    result = {"sections": {}, "shell": {}}
+    result = {"robot": out.name, "sections": {}, "shell": {}}
     for name, ends in loads.SECTIONS.items():
         for case, found in events.items():
             rows, event_of = [], []
@@ -678,8 +759,8 @@ def write(out: Path):
             if kept and part not in ("world", "base", "trunk_assembly"):
                 result["shell"].setdefault(part, {})[case] = [three(r) for r in kept]
     result["summary"] = summary(about, runs)
-    if (out / "settings.json").exists():
-        result["study"] = json.loads((out / "settings.json").read_text(encoding="utf-8"))
+    study = out / "settings.json"
+    result["study"] = json.loads(study.read_text(encoding="utf-8")) if study.exists() else before.get("study", {})
     text = json.dumps(result, separators=(",", ":"))
     for key in ("sections", "shell", "summary", "study", *loads.SECTIONS):
         text = text.replace(f'"{key}":', f'\n"{key}":')
@@ -687,12 +768,27 @@ def write(out: Path):
     print(f"loads.json: {len(text) / 1e3:.0f} KB from {len(runs)} runs")
 
 
-if __name__ == "__main__":
-    what, out = sys.argv[1], Path(sys.argv[2])
-    out.mkdir(parents=True, exist_ok=True)
-    if what == "record":
-        pickle.dump(simulate(PHYSICAL, falls=400, shoves=200, drops=50), open(out / "runs.pkl", "wb"))
-    elif what == "settings":
-        settings(out)
-    elif what == "write":
+def main():
+    parser = argparse.ArgumentParser(description="What every joint and printed part has to carry")
+    parser.add_argument("what", choices=("record", "write", "fresh", "settings"))
+    parser.add_argument("--workers", type=int, default=9, help="how many processors it may use")
+    parser.add_argument("--minutes", type=float, help="record: stop after this long, and go on next time")
+    args = parser.parse_args()
+    robot = fingerprint()
+    out = RUNS / robot
+    if args.what == "fresh":
+        made_for = json.loads((MODEL / "loads.json").read_text(encoding="utf-8")).get("robot", "unknown")
+        print(f"loads.json is for robot {made_for}, and the robot is now {robot}")
+        sys.exit(made_for != robot)
+    done = simulate(PHYSICAL, out / "runs", args.workers, args.minutes, **MANY) if args.what == "record" else True
+    if args.what == "settings":
+        settings(out, args.workers)
+    if args.what == "write":
+        missing = set(range(len(jobs(PHYSICAL, **MANY)))) - numbers(out / "runs")
+        assert not missing, f"{len(missing)} runs are missing. First: uv run measure_loads.py record"
         write(out)
+    sys.exit(0 if done else 3)  # 3: there is more to record
+
+
+if __name__ == "__main__":
+    main()

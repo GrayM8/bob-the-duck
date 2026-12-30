@@ -2,7 +2,8 @@
 import numpy as np
 import pytest
 import loads
-from frame_parts import ALL
+from frame_parts import ALL, NEW
+from judge_frame import PARTS, WORDS
 from loads import REST, On
 
 
@@ -30,3 +31,8 @@ def test_left_and_right_mirror():
 def test_steps_carry_the_robots_weight():
     """2.4 kg: no hard step may put less than that on a knee, or absurdly more."""
     assert 24 < max(np.linalg.norm(r["left_knee"][:3]) for r in loads.sections("left_shin", "steps")) < 400
+
+
+def test_the_one_command_judges_every_part_of_ours():
+    assert set(PARTS) == set(NEW)
+    assert set(WORDS) == set(loads.CASES)

@@ -31,6 +31,7 @@ class Case:
     what: str
     needs: float  # strength over stress must be at least this
     often: bool = False  # millions of times, so the plastic tires
+    normal: bool = True  # False: good to have, but not needed for normal use, because nobody is going to drop him
 
 
 CASES = {
@@ -39,8 +40,8 @@ CASES = {
     "getup": Case("getting up after a fall", 2.0),
     "stall": Case("a servo pushing its hardest on a full battery while something blocks it", 1.5),
     "fall": Case("knocked over from a stand or a walk, up to 1.6 m/s, or the power goes", 1.5),
-    "drop10": Case("dropped 10 cm onto its feet", 1.5),
-    "drop20": Case("dropped 20 cm onto its feet: may bend, must not break", 1.0),
+    "drop10": Case("dropped 10 cm onto its feet", 1.5, normal=False),
+    "drop20": Case("dropped 20 cm onto its feet: may bend, must not break", 1.0, normal=False),
 }
 
 STALL = 3.09  # N*m, STS3215-C018: 30 kg*cm at 12 V, on a full 12.6 V battery

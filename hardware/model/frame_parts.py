@@ -168,7 +168,7 @@ NEW = {
          "left_hip_pitch": [*case([(-26.8, 106.1, 10.2), (-6.1, 106.1, 10.2), (-6.1, 106.1, -10.3)], Y), Contact((-15, 73.9, 0), neg(Y), (15, 1, 12.6)), Contact((.05, 90, 0), X, (1, 14, 12.3)),
                             Contact((-22, 90, 12.49), Z, (22, 14, 1)), Contact((-4, 90, -12.36), neg(Z), (4, 14, 1)), Contact((-37, 104.7, 11.5), Y, (6.5, 1, .8), maybe=True)]},
         {"left_hip_roll": On("left_hip_roll", "child", "drive"), "left_hip_roll_idler": On("left_hip_roll", "child", "second"), "left_hip_pitch": REST}, Print(up=neg(Z), infill=1), mesh=(3.4, 1)),
-    # The same for the lower hip blocks. Their screws are countersunk: here each head presses on a flat ring halfway down its cone, so draw that instead of the cones
+    # The same for the lower hip blocks. Their screws are countersunk: here only the inner half of each cone carries
     "left_hip_lower": FramePart("left_hip_lower",
         {"left_hip_yaw": [Seat((-19, 35, -13.4), neg(Z), 9.97, 6.8)],
          "left_hip_roll": [*(Screw((-35, y, 8.22), neg(X), 1.25, 1.65, 4.0, 6e4) for y in (24.75, 45.25)), *(Screw((-3, y, 8.22), X, 1.25, 1.65, 4.0, 6e4) for y in (24.75, 45.25)),
@@ -183,7 +183,7 @@ NEW = {
     "right_foot_plate": FramePart("right_foot_plate", {"right_ankle": foot_side(-75.2, neg(Y)), "right_ankle_idler": foot_side(-107.4, Y), "sole": [Contact((FOOT_FORWARD - 22.5, -90.25, -188.2), Z, (50, 19, 1)), *(insert((FOOT_FORWARD + x, -90.25, -188.2), Z) for x in (-45.26, -5.26))]},
         {"right_ankle": On("right_ankle", "child", "drive"), "right_ankle_idler": On("right_ankle", "child", "second"), "sole": REST}, Print(up=Z, infill=1), temp=50),
     "bearing_mount": FramePart("bearing_mount", {"head_roll": [Seat((-47.1, .1, 193.85), X, 16.07, 7.0)], "head": [insert((-45.3, y, 214.6), neg(Z)) for y in (-23.5, 23.5)]},
-        {"head_roll": On("head_roll", "child", "second"), "head": REST}, Print(up=X), temp=40),
+        {"head_roll": On("head_roll", "child", "second"), "head": REST}, Print(up=X, infill=1), temp=40),
 }
 
 ALL = {**NEW, **{f"{k}_today": p for k, p in TODAY.items()}, **STOCK}

@@ -1,0 +1,152 @@
+"""Is every printed frame part strong enough for the robot as it is now? One command does it all.
+
+    uv run judge_frame.py                        everything below, and a table at the end
+    uv run judge_frame.py --minutes 10           stop after about 10 minutes, and go on next time
+    uv run judge_frame.py --same-loads           don't record, judge with loads.json as it is
+    uv run judge_frame.py --same-loads trunk_top only this part
+    uv run judge_frame.py --table                only show what has been found so far
+
+1. If the robot, its walk or its sole has changed, it records again what every joint has to carry: 766 walks, shoves,
+   falls and drops (training/measure_loads.py). Then it writes loads.json.
+2. It draws the parts and solves each one that has changed (strength.py).
+3. It judges each of them against every load.
+
+Stop it whenever you like. It saves the recording once a minute and every part when it is done, and starts again from
+there. With 4 processors the recording takes one to two hours, and a part one to five minutes.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from loads import CASES
+
+HERE = Path(__file__).parent
+FRAME = HERE.parent / "body" / "frame"
+TRAINING = HERE.parents[1] / "training"
+OUT = HERE / "_out" / "judged"
+
+# part in frame_parts.py: the plastic it gets, and the program that draws it. The other leg is the mirror image.
+PARTS = {
+    "trunk_bottom": ("PA-CF", "trunk_bottom.py"),
+    "trunk_top": ("ASA", "bolted.py"),  # front deck, neck plate and back cage in one
+    "battery_cradle": ("ASA", "battery_cradle.py"),
+    "left_hip_bracket": ("PA-CF", "hips.py"),
+    "left_hip_lower": ("PA-CF", "hips.py"),
+    "right_thigh_outer_plate": ("PA-CF", "thighs.py"),
+    "right_thigh_inner_plate": ("PA-CF", "thighs.py"),
+    "right_shin_plate": ("PA-CF", "legs.py"),
+    "right_shin_inner_plate": ("PA-CF", "legs.py"),
+    "right_foot_outer_arm": ("PA-CF", "feet.py"),
+    "right_foot_inner_arm": ("PA-CF", "feet.py"),
+    "right_foot_plate": ("PA-CF", "feet.py"),
+    "bearing_mount": ("ASA", "bearing.py"),
+}
+WORDS = {"steps": "ordinary steps", "walk": "hardest walking", "getup": "getting up", "stall": "blocked servo", "fall": "a fall", "drop10": "10 cm drop", "drop20": "20 cm drop"}
+
+
+def shape(part: str) -> Path:
+    return FRAME / "_out" / f"{part}.step"
+
+
+def record(threads: int, minutes: float) -> bool:
+    """Brings loads.json up to date. False if there is more to record."""
+    tool = ["uv", "run", "measure_loads.py"]
+    if subprocess.run([*tool, "fresh"], cwd=TRAINING).returncode == 0:
+        return True
+    found = subprocess.run([*tool, "record", "--workers", str(threads), "--minutes", str(minutes)], cwd=TRAINING).returncode
+    if found == 3:
+        return False
+    assert found == 0, "the recording failed, see above"
+    subprocess.run([*tool, "write"], cwd=TRAINING, check=True)
+    return True
+
+
+def stamp(part: str) -> str:
+    """Changes with everything the verdict depends on."""
+    found = hashlib.sha256(shape(part).read_bytes().split(b"DATA;", 1)[-1] + PARTS[part][0].encode())
+    for name in ("strength.py", "frame_parts.py", "loads.py", "loads.json"):
+        found.update((HERE / name).read_bytes())
+    return found.hexdigest()
+
+
+def saved(part: str) -> dict:
+    file = OUT / f"{part}.json"
+    return json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+
+
+def judge(part: str, threads: int):
+    """Solve and judge one part in a process of its own, so that a crash of the mesh program costs one part only."""
+    now, answer = stamp(part), OUT / f"{part}.part"
+    answer.unlink(missing_ok=True)
+    command = ["uv", "run", "strength.py", part, "--shape", str(shape(part)), "--material", PARTS[part][0], "--keep", "--json", str(answer)]
+    subprocess.run(command, cwd=HERE, env=os.environ | {"THREADS": str(threads)})
+    found = json.loads(answer.read_text(encoding="utf-8"))[part] if answer.exists() else {}
+    answer.unlink(missing_ok=True)
+    (OUT / f"{part}.json").write_text(json.dumps({"stamp": now, **found}, indent=1), encoding="utf-8")
+
+
+def verdict(margin: float, needs: float) -> str:
+    return "passes" if margin >= needs else "**short**"
+
+
+def table(parts: list[str]) -> str:
+    """One line for each part, the weakest first. Drops stand apart, because normal use doesn't need them."""
+    drops = [c for c, k in CASES.items() if not k.normal]
+    head = ["Part", "Plastic", "Worst case", "Margin", "Needed", "Verdict"] + [f"{WORDS[c].capitalize()}, wish {CASES[c].needs}, not needed for normal use" for c in drops]
+    lines, rest = [], []
+    for part in parts:
+        r = saved(part)
+        if "worst" not in r:
+            rest.append(f"| `{part}` | {PARTS[part][0]} | {'failed, see above' if r else 'not judged yet'} |" + " |" * (len(head) - 3))
+            continue
+        w = r[r["worst"]]
+        old = "" if r["stamp"] == stamp(part) else ", but something has changed since"
+        cells = [f"`{part}`", PARTS[part][0], WORDS[r["worst"]], f"{w['margin']:.2f}", str(w["needs"]), verdict(w["margin"], w["needs"]) + old]
+        cells += [f"{r[c]['margin']:.2f}, {'reached' if r[c]['margin'] >= r[c]['needs'] else 'not reached'}" for c in drops]
+        lines.append((w["margin"] / w["needs"], "| " + " | ".join(cells) + " |"))
+    return "\n".join(["| " + " | ".join(head) + " |", "|---" * len(head) + "|", *(line for _, line in sorted(lines)), *rest])
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Is every printed frame part strong enough for the robot as it is now?")
+    parser.add_argument("parts", nargs="*", metavar="part", help=", ".join(PARTS))
+    parser.add_argument("--minutes", type=float, default=1e6, help="start nothing new after this long")
+    parser.add_argument("--threads", type=int, default=4, help="how many processors it may use, 4 if not given")
+    parser.add_argument("--same-loads", action="store_true", help="judge with loads.json as it is")
+    parser.add_argument("--table", action="store_true", help="only show what has been found so far")
+    args = parser.parse_args()
+    unknown = set(args.parts) - set(PARTS)
+    assert not unknown, f"{unknown}? The parts are {', '.join(PARTS)}"
+    parts, start = args.parts or list(PARTS), time.time()
+    left = lambda: args.minutes - (time.time() - start) / 60
+
+    if not args.table:
+        OUT.mkdir(parents=True, exist_ok=True)
+        if not args.same_loads and not record(args.threads, left()):
+            print("Not everything is recorded yet. Run the same command again to go on.")
+            return 3
+        for program in dict.fromkeys(PARTS[p][1] for p in parts):
+            print(f"Drawing with {program}", flush=True)
+            subprocess.run(["uv", "run", str(FRAME / program)], cwd=HERE, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for part in parts:
+            if saved(part).get("stamp") == stamp(part) and "worst" in saved(part):
+                continue
+            if left() <= 0:
+                print("Not every part is judged yet. Run the same command again to go on.")
+                break
+            judge(part, args.threads)
+    print("\n" + table(parts))
+    done = [saved(p) for p in parts]
+    if not all("worst" in r and r["stamp"] == stamp(p) for p, r in zip(parts, done)):
+        return 3
+    return int(any(r[r["worst"]]["margin"] < r[r["worst"]]["needs"] for r in done))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

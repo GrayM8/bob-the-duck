@@ -31,6 +31,7 @@ fp-info-cache
 
 # Training runs
 training/learn/logs/
+training/_out/
 
 # The page to drive the robot, as built
 robot/page/dist/
