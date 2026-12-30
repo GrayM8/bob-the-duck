@@ -5,7 +5,8 @@
     uv run judge_servos.py neck_pitch --sole v2.1   # one servo, on springs like this version of the sole
 
 What should happen is in servo_watch.py. Without a servo of the neck, or a hip's turn or lean, he
-stops and stays on his feet. With one of the neck he then walks on. Without any other he lets go.
+stops and stays on his feet. Without one that moves his head he then walks on. Without any other he
+lets go.
 Then the servo comes back, and he has to end up standing with nothing wrong.
 """
 
@@ -17,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from servo_watch import NECK, PLUGS, STANDS_WITHOUT
+from servo_watch import PLUGS, STANDS_WITHOUT, WALKS_WITHOUT
 
 sys.path.append(str(Path(__file__).parent.parent / "training"))
 from judge import TestBob
@@ -76,7 +77,7 @@ def one(task) -> dict:
     at = bob.position[:2]
     up &= run(4.0)
     found = {"noticed": noticed, "limp": limp, "up": up, "drift": float(np.linalg.norm(bob.position[:2] - at))}
-    if name in NECK and up:
+    if name in WALKS_WITHOUT and up:
         at = bob.position[:2]
         found["fell then"] = not run(5.0, DOING["walking"])
         found["walks on"] = not found["fell then"] and float(np.linalg.norm(bob.position[:2] - at)) > 0.6

@@ -63,8 +63,8 @@ why = "Shows a worn plug or a bad ground before it fails."
 [silent_servos]
 silent_for = 0.2  # s
 do = "say which servo is missing and where to look first: a leg's hip plug feeds its first three servos, its knee plug the knee and the ankle. Then, by what is missing:"
-one_of_the_neck = "stop and stand, that servo limp. Walk on only after somebody pressed Carry on, with the head left as it is"
-a_hips_turn_or_lean = "stop and stand, that servo limp. No walking until it is back"
+the_heads_nod_turn_or_tilt = "stop and stand, that servo limp. Walk on only after somebody pressed Carry on, with the head left as it is"
+a_hips_turn_or_lean_or_the_necks_lowest = "stop and stand, that servo limp. No walking until it is back"
 anything_else = "a hip's swing, a knee, an ankle, two servos or a whole plug: take the force out of all servos, as robot/falling.py does in a fall"
 stand_again = "only after all 14 answer and servo_settings.toml has been written and read back. A single servo that comes back while he stands is woken alone: limp, settings, 0.3 s still, then force over 2 s and slow goals"
 code = "robot/servo_watch.py. The simulated robot shows it: uv run main.py --pull \"left knee\""
