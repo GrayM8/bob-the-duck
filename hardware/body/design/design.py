@@ -266,7 +266,7 @@ def trunk(new=False):
         lo, hi = sorted((s * 20, s * 90)); R = lambda pts: Region("side", pts, lo, hi)
         mid = fuse(mid, TRUNK.skin(R(cut45(-57, 9, 42, 81, 7)), -STEP - 3.3, -STEP - 2)) - TRUNK.skin(R(cut45(-54, 6, 44, 78, 7)), -STEP - .9, 5)
         out, cut, top = (1.3, 12, 48.4) if new else (1.9, 5, 49)   # raised over the hip block, which swings out when the leg turns. New: lower and more cut off, because the leg swings past outside
-        mid = fuse(mid, TRUNK.skin(R(cut45(-47, 9, 25, top, cut, "0011")), -STEP - 1, out) - HIP(0)) - (prism("side", cut45(-43.6, 5.6, 24, 46.5, 12, "0011"), *sorted((s * 20, s * 54.8))) if new else box(-43.6, 5.6, *sorted((s * 20, s * 54.8)), 24, 46.5))
+        mid = fuse(mid, TRUNK.skin(R(cut45(-47, 9, 25, top, cut, "0011")), -STEP - 1, out) - HIP(0)) - (prism("side", cut45(-43.6, 5.6, 24, 46.5, 9.4, "0011"), *sorted((s * 20, s * 54.8))) if new else box(-43.6, 5.6, *sorted((s * 20, s * 54.8)), 24, 46.5))
         for q in slots(6, -46 + 3 * T15, 53, 72): mid = mid - R(q)(0)
         # grips to pull the tail off by
         for k in range(4): tail = fuse(tail, TRUNK.skin(R(rectp(-124 + k * 7, -120.6 + k * 7, 34, 62)), -1, 1.4))
@@ -368,7 +368,7 @@ def leg(side, new=False):
     for i in (6, 7, 0, 1) if new else (6, 7, 0):   # the open side slopes back towards the rear and top edges, to clear the body when the hip turns and leans
         (x0, z0), (x1, z1) = S[i], S[(i + 1) % 8]; k = T15 / math.hypot(x1 - x0, z1 - z0)
         th = split(th, bisect_by=Plane(origin=(x0, 69.4 + 12, z0), z_dir=((z0 - z1) * k, -1, (x1 - x0) * k)), keep=Keep.BOTTOM)
-    th = th - box(-61, 100, 0, 117, -200, -48) - box(-200, 100, 0, 117, -200, -88)
+    th = th - box(-61, 100, 0, 117, -200, -48) - box(-200, 100, 0, 117, -200, -86 if new else -88)   # new: 2 mm more for the shin plates with the knee all the way back
     out = lambda pts: Region("side", pts, 110, 140)
     line = out(strip([(-120, -44), (-64, -44), (-53, -55), (-17, -55), (-6, -44), (40, -44)], 1.3)); R = 28 if new else 33   # the hip ring
     if new: th = th - (TH.skin(line, -1, 5) & prism("side", S, 110, 140, -THIGH_EDGE - 2.7))   # ends as far from the edges as the screws do

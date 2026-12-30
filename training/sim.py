@@ -5,6 +5,7 @@ top of them (floor, servos, motion sensor, what may collide) is added here in co
 our robot changes is listed in our_robot.toml, and its printed body is in hardware/body/.
 """
 
+import os
 import re
 import sys
 import tomllib
@@ -25,7 +26,8 @@ ROBOT = HERE / "open_duck" / "robot_motors.xml"
 POLICY = HERE / "open_duck" / "BEST_WALK_ONNX_2.onnx"
 WALK = HERE / "walk.onnx"
 GETUP = HERE / "getup.onnx"
-BODY = HERE.parent / "hardware" / "body"
+# The next version of the body, from hardware/body/design/export.py --new, or the one we have
+BODY = Path(os.environ.get("BOB_BODY", HERE.parent / "hardware" / "body"))
 BLACK = "#17181a"
 
 SIM_DT = 0.002

@@ -5,11 +5,13 @@
 #     "pillow==13.0.0", "numpy==2.6.0", "mujoco==4.2.0", "onnxruntime==1.32.0",
 # ]
 # ///
-"""Write the design into the repo: one file per printed part, plus body.toml for the simulator. Run design.py first."""
+"""Write the design into the repo: one file per printed part, plus body.toml for the simulator. Run design.py first.
+With --new, after design.py --new, the next version goes into _out/new/body/ instead. BOB_BODY=that folder makes the simulator use it."""
 import sys, pickle, shutil, numpy as np, trimesh, mujoco
 import kit
 sys.path.insert(0, kit.TRAINING); import sim
-OUT = kit.HERE.parent; D = pickle.load(open(kit.OUT / "design.pkl", "rb")); P = D["pieces"]; zero = D["base"]["zero"]
+NEXT = kit.OUT / "new"; NEW = "--new" in sys.argv
+OUT = NEXT / "body" if NEW else kit.HERE.parent; D = pickle.load(open((NEXT if NEW else kit.OUT) / "design.pkl", "rb")); P = D["pieces"]; zero = D["base"]["zero"]
 MODS = kit.MODS
 CREDIT = "# By {}, from github.com/apirrone/Open_Duck_Mini. Converted from STEP, {}.\n# SPDX-License-Identifier: Apache-2.0\n"
 # What the stock battery parts weigh in the published model, in grams. It only gives one sum for the whole trunk; these fit its weight, centre and inertia.
