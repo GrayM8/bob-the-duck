@@ -59,7 +59,7 @@ def _printed(id: str, name: str, purpose: str, material: str, cm3: float) -> Par
 PARTS = {
     "trunk_bottom": _printed("trunk_bottom", "Hip carrier", "The bottom of the body's frame. It holds the two bearings the legs hang from.", NYLON, 44.9),
     "trunk_top_front": _printed("trunk_top_front", "Front deck", "The front half of the body's frame. It holds the neck servo and both hip turn servos.", NYLON, 65.2),
-    "neck_plate": _printed("neck_plate", "Neck plate", "Closes the neck servo's pocket in front. It takes the servo's push forward.", NYLON, 6.2),
+    "neck_plate": _printed("neck_plate", "Neck plate", "Closes the neck servo's pocket in front. It takes the servo's push forward.", NYLON, 6.3),
     "adapter_holder": _printed("adapter_holder", "Servo board's holder", "Carries the servo board upright in front of the neck plate, and keeps its bare metal away from the carbon in that plate.", ASA, 3.1),
     "trunk_top_back": _printed("trunk_top_back", "Back cage", "The back half of the body's frame. It carries the battery cradle, the motion sensor and the power board, and shields the board from below.", ASA, 51.8),
     "battery_cradle": _printed("battery_cradle", "Battery cradle", "Holds the battery, the charging jack and the power button, so the tail comes off without wires.", ASA, 49.4),
@@ -67,13 +67,13 @@ PARTS = {
     "button_key": _printed("button_key", "Power button", "The small black key on the back. Push it in and he is on, push it again and he is off. It is flush while he is on.", ASA, 0.72),
     "button_housing": _printed("button_housing", "Power button's housing", "Guides the key, holds the little board with the switch, and leads the light to its slit.", ASA, 4.0),
     "light_bar": _printed("light_bar", "Light bead", "The clear bead in the slit over the power button. It shines while he is on.", CLEAR, 0.0335),
-    "neck_head_link": _printed("neck_head_link", "Nod and turn link", "Joins the servo that nods the head to the one that turns it. The whole head hangs on its post.", NYLON, 35.7),
+    "neck_head_link": _printed("neck_head_link", "Nod and turn link", "Joins the servo that nods the head to the one that turns it. The whole head hangs on its post.", NYLON, 37.8),
     "nod_cheek": _printed("nod_cheek", "Nod cheek", "The right side of the nod and turn link. Take it off to get at the nod servo.", NYLON, 4.0),
-    "head_neck_link": _printed("head_neck_link", "Turn and tilt link", "Joins the servo that turns the head to the one that tilts it.", NYLON, 15.8),
-    "head_yoke": _printed("head_yoke", "Head yoke", "Goes round the post of the nod and turn link and holds the back of the head in its bearing.", NYLON, 19.1),
+    "head_neck_link": _printed("head_neck_link", "Turn and tilt link", "Joins the servo that turns the head to the one that tilts it.", NYLON, 15.9),
+    "head_yoke": _printed("head_yoke", "Head yoke", "Goes round the post of the nod and turn link and holds the back of the head in its bearing.", NYLON, 22.1),
     "wire_tray": _printed("wire_tray", "Wire tray", "The head's wires lie in it in a flat loop that rolls along as the head turns.", ASA, 6.6),
-    "neck_left_plate": _printed("neck_left_plate", "Left neck plate", "Stands on the neck servo's driving horn and holds the nod servo.", NYLON, 9.5),
-    "neck_right_plate": _printed("neck_right_plate", "Right neck plate", "Stands on the neck servo's free horn and holds the nod servo.", NYLON, 7.6),
+    "neck_left_plate": _printed("neck_left_plate", "Left neck plate", "Stands on the neck servo's driving horn and holds the nod servo.", NYLON, 11.7),
+    "neck_right_plate": _printed("neck_right_plate", "Right neck plate", "Stands on the neck servo's free horn and holds the nod servo.", NYLON, 7.9),
     "head_servo_mount": _printed("head_servo_mount", "Head servo holder", "A cap on the servo that tilts the head. It carries the head's deck.", NYLON, 17.5),
     **{
         f"{side}_hip_upper": _printed(f"{side}_hip_upper", f"{side.capitalize()} upper hip block", "Joins the servo that turns the leg to the one that leans it.", NYLON, 9.4)

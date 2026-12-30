@@ -16,7 +16,7 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 
 ## Rules for all of them
 - One closed solid. Walls 1.6 or more. Printable without supports is the goal; `--supports` allows them.
-- Same few screws everywhere: **M3 socket head** into metal, **PA2 x 6** (comes with the servo) into servo cases, **M2.5** into plain plastic for boards.
+- Same few screws everywhere: **M3 socket head** into metal, **PA2 x 6** (comes with the servo) into servo cases, and **PA2 x 8** in the six places where they pull hardest, **M2.5** into plain plastic for boards.
 - No screw may be trapped behind something fitted earlier.
 - 0.5 or more to anything that moves, at every joint angle in `LIMITS` in `training/sim.py`.
 - Round the inside corners at the root of every arm and wall. Lay parts so the main load doesn't pull the layers apart.
@@ -45,8 +45,8 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 | YL/YR-front-a, b | trunk_top_front | x -27.3, y ±(24.75, 45.25), z 48.99 | +z | PA2 x 6 | 2.2 to 2.35 | Yaw servo, drive side |
 | YL/YR-front-c, d | trunk_top_front | x -48.0, same y, z 48.99 | +z | PA2 x 6 | 2.2 to 3.0 | Yaw servo, drive side |
 | YL/YR-back-c, d | trunk_top_front | x -51.75, same y, z 80.99 | -z | PA2 x 6 | 2.0 to 3.0 | Yaw servo, rear side |
-| N-front-c, d | trunk_top_front | x 11.25 and -9.25, y 16.1, z 61.0 | -y | PA2 x 6 | 2.2 to 3.0 | Neck servo, drive side |
-| N-back-c, d | trunk_top_front | x 11.25 and -9.25, y -15.9, z 57.25 | +y | PA2 x 6 | 2.0 to 3.0 | Neck servo, rear side |
+| N-front-c, d | trunk_top_front | x 11.25 and -9.25, y 16.1, z 61.0 | -y | PA2 x 8 in front, x 6 behind | 4.2 to 5.0 in front, 2.2 to 3.0 behind | Neck servo, drive side |
+| N-back-c, d | trunk_top_front | x 11.25 and -9.25, y -15.9, z 57.25 | +y | PA2 x 8 in front, x 6 behind | 4.0 to 5.0 in front, 2.0 to 3.0 behind | Neck servo, rear side |
 | C1-4 | trunk_top_back | x -73 and -101, y ±29.5, z 47.77 | -z | M3 x 16 | 7 to 11 | Inserts in the battery cradle |
 | P1-4 | trunk_top_back | x -69 and -102, y ±21.5, z 79.5 | -z | M3 x 10 | the board, 1.6 | Inserts in trunk_top_back. For the power board, or a plate with ready-made modules |
 | sensor | trunk_top_back | x -76.94 and -97.26, y ±10.16, z 44.79 | +z | M2.5 x 6 | | Pilot holes in our part, or slots with nuts |
@@ -66,7 +66,7 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 
 **Whole holes only:** the ring under every screw head has to be closed all the way round, 1.6 thick or more. On top of the yaw servos the raised rear cover slides through where holes a and b would be, so those two screws are left out: solved with six and with eight screws, the leg moves the same.
 
-**One length per servo:** every screw into a servo is the PA2 x 6 from its box. A longer one below would reach the gears.
+**How deep into a servo:** every screw reaches 3 to 3.8 mm into its case. Nearly all are the PA2 x 6 from its box. Two each at the neck servo, the nod servo and the head's turn servo are PA2 x 8, and there the plastic under the head is 2 mm thicker. A PA2 x 8 anywhere else would reach the gears.
 
 J1, J2, J3 and C join our own parts, so they can move if both sides agree: give the checker `--moved`. So can the motion sensor and B.
 

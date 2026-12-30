@@ -12,11 +12,11 @@ Our own frame for the robot's body, and what joins the servos in his neck and at
 | Battery cradle, `battery_cradle` | `battery_cradle.py` | Battery, charging jack and power button | **ASA only** | 52 g |
 | Power button, `button_key`, `button_housing` and `light_bar` | `power_button.py` | The key, what guides it, and the bead in the slit of light | ASA, the bead in clear PETG | 5 g |
 | Battery bar, `battery_bar` | `battery_cradle.py` | A fork behind the battery that keeps it in | Carbon nylon | 7 g |
-| Nod and turn link, `neck_head_link` | `neck_links.py` | A post that carries the whole head, on a box round the nod servo | Carbon nylon | 37 g |
+| Nod and turn link, `neck_head_link` | `neck_links.py` | A post that carries the whole head, on a box round the nod servo | Carbon nylon | 39 g |
 | Nod cheek, `nod_cheek` | `neck_links.py` | Its right side. Comes off for the nod servo | Carbon nylon | 4 g |
 | Turn and tilt link, `head_neck_link` | `neck_links.py` | Holds the turn servo in front and the tilt servo's horn | Carbon nylon | 16 g |
-| Left and right neck plate, `neck_left_plate`, `neck_right_plate` | `neck_plates.py` | Stand on the neck servo's horns and hold the nod servo between them | Carbon nylon | 10 and 8 g |
-| Head yoke, `head_yoke` | `neck_links.py` | A ring round the post to the bearing at the back of the head | Carbon nylon | 20 g |
+| Left and right neck plate, `neck_left_plate`, `neck_right_plate` | `neck_plates.py` | Stand on the neck servo's horns and hold the nod servo between them | Carbon nylon | 12 and 8 g |
+| Head yoke, `head_yoke` | `neck_links.py` | A ring round the post to the bearing at the back of the head | Carbon nylon | 23 g |
 | Head servo holder, `head_servo_mount` | `head_holder.py` | A cap on the tilt servo that carries the head's deck | Carbon nylon | 19 g |
 | Upper hip blocks, `left_hip_upper`, `right_hip_upper` | `hip_upper.py` | A cap on the servo that leans the leg, under the horn of the servo that turns it. A finger behind holds two of the hip's cables above their plugs, tied with flat waxed cord, the knot between the two pads | Carbon nylon | 9 g each |
 | Wire tray, `wire_tray` | `neck_links.py` | The head's wires lie in it in a flat loop | **ASA only** | 7 g |
@@ -63,16 +63,17 @@ Carbon nylon is PA612-CF. **Never print the back cage, the cradle, the servo boa
 |---|---|---|
 | M3 x 16, socket head | 8 | Hip carrier 4, battery cradle 4 |
 | M3 x 10, socket head | 13 | Cage to deck 4, power board 4, battery bar 1, head yoke 4 |
-| M3 x 10, round head | 3 | Nod cheek |
-| M3 x 8, round head | 8 | The tilt servo's horn 4, head servo holder to the head's deck 4 |
-| M3 x 6, round head | 28 | Neck servo and turn servo: 4 at each horn. Nod servo's free horn, through the cheek, 4. Upper hip blocks 4 each |
+| M3 x 10, round head | 7 | Nod cheek 3, the turn servo's upper horn 4 |
+| M3 x 8, round head | 16 | The tilt servo's horn 4, the turn servo's lower horn 4, the neck servo's driving horn on the left 4, head servo holder to the head's deck 4 |
+| M3 x 6, round head | 16 | The neck servo's free horn on the right 4, the nod servo's free horn, through the cheek, 4, upper hip blocks 4 each |
 | M3 x 5, round head | 4 | The nod servo's driving horn, on the left |
-| 2 x 6 self-tapping, from the servos' boxes | 45 | Each hip turn servo 5, neck servo 4, neck plate 6, servo board's holder 3, neck plates to the nod servo 4, turn servo 4, wire tray 2, tilt servo 4, upper hip blocks 4 each |
+| 2 x 8 self-tapping, round head | 6 | In front at the neck servo 2, left neck plate to the nod servo 2, from below into the turn servo 2 |
+| 2 x 6 self-tapping, from the servos' boxes | 39 | Each hip turn servo 5, behind at the neck servo 2, neck plate 6, servo board's holder 3, right neck plate to the nod servo 2, from above into the turn servo 2, wire tray 2, tilt servo 4, upper hip blocks 4 each |
 | M2.5 x 6, socket head | 8 | Motion sensor 4, servo board 4 |
 
 The M3 x 10 and x 16 go into 26 brass inserts (M3 x 5.7): 4 in the front deck, 8 in the back cage, 5 in the battery cradle, 3 in the nod and turn link, 4 in the head yoke. Each neck plate has one more, for the neck cover's screw. All are pressed in from an outside face.
 
-**Keep the round-head M3 x 10, x 8, x 6 and x 5 apart.** One that is too long comes out behind the servo's horn and presses on its case.
+**Keep the round-head M3 x 10, x 8, x 6 and x 5 apart.** One that is too long comes out behind the servo's horn and presses on its case. The same goes for the small ones: a 2 x 8 belongs only in the six places above, where the plastic under its head is 2 mm thicker. Anywhere else it would reach the servo's gears.
 
 No hip servo has two kinds of screws, on purpose. The two holes at the front of its upper side stay empty: the servo's raised cover slides past there, so those holes could never be whole. On the lower side, the one at the front toward the robot's middle stays empty, too: beside the horn's opening only a thin web of plastic would be left, and it broke first in a fall.
 
@@ -82,16 +83,16 @@ Worked out with [`strength.py`](../../model/strength.py) against the loads in [L
 
 | Part | Hard fall, needs 1.5 | |
 |---|---|---|
-| Hip carrier | 2.7 | passes |
-| Front deck and neck plate | 1.5 | passes |
+| Hip carrier | 2.5 | passes |
+| Front deck and neck plate | 1.8 | passes. The neck servo's two front screws take the hardest pull, so they are longer, with more plastic under their heads |
 | Back cage | 1.5 | passes, right at the limit. In a fall on his tail the battery hangs far below the two upper screws and pulls the cage backward, away from the deck. So two more screws from below hold its feet, and four share the pull. Weakest behind their brass inserts and beside the slot for the motion sensor's cable. Tight screws don't change much: pressed together, cage and deck hold only about a quarter of that pull by friction |
 | Battery cradle | 1.7 | passes |
 | Battery bar, by hand | 2 | passes |
-| Nod and turn link with its cheek | 1.5 | passes |
-| Neck plates | 1.6 | passes. Weakest at the neck servo's horn, then beside the case screws of the nod servo |
-| Head servo holder | 2.7 | passes |
+| Nod and turn link with its cheek | 1.6 | passes. All that twists the head goes through the four screws of the turn servo's upper horn, for the lower one turns freely. They are the weakest place, everything else holds 1.8 |
+| Neck plates | 1.7 | passes. Weakest on the left at a screw of the neck servo's horn, on the right beside the case screws of the nod servo. Small lips in front of and behind that servo's case catch it before its screws have to |
+| Head servo holder | 2.2 | passes |
 | Upper hip blocks | 3.3 | passes |
-| Turn and tilt link with the head yoke | 1.5 | passes, but only if the link is printed tilted, as above. Flat on its face it holds 1.2, because then the horn's screws pull its layers apart. In a harder fall the plastic breaks first at the tilt servo's lower horn screws. The head then hangs loose on this link and has to be taken apart: a new link is 16 g of carbon nylon |
+| Turn and tilt link with the head yoke | 1.6 | passes, but only if the link is printed tilted, as above. Flat on its face it holds much less, because then the horn's screws pull its layers apart. For the same reason the tilt servo's horn sits turned, so that no screw pulls straight across the layers. In a harder fall the plastic breaks first at the tilt servo's lower horn screws. The head then hangs loose on this link and has to be taken apart: a new link is 16 g of carbon nylon |
 
 The wire tray carries nothing but wires.
 

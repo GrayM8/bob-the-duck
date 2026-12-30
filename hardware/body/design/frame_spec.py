@@ -30,7 +30,7 @@ SCREW = {            # hole (least, aim, most), largest head (across, tall), roo
 INSERT = dict(hole=(4.0, 4.2, 4.3), deep=6.7, wall=1.6)   # M3 heat-set insert, ruthex RX-M3x5.7, 4.6 across
 INTO = {             # what a screw bites into: thread, lengths sold, and how far past the meeting face it must (least) and may (most) reach
     "drive horn": ("M3", (6, 8), 2.0, 3.5), "passive horn": ("M3", (6, 8), 2.0, 2.7),
-    "servo front": ("PA2", (6,), 3.0, 3.8), "servo back": ("PA2", (6,), 3.0, 4.5),
+    "servo front": ("PA2", (6, 8), 3.0, 3.8), "servo back": ("PA2", (6, 8), 3.0, 4.5),
     "cradle foot": ("M3", (8, 10, 12, 16, 20), 5.0, 9.0),
     "insert": ("M3", (8, 10, 12, 16, 20), 4.5, None), "head roof": ("M3", (8, 10, 12, 16), 4.5, 6.5),   # None: as deep as the hole allows
 }

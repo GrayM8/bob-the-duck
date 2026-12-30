@@ -55,6 +55,7 @@ CLOSE: tuple[Close, ...] = (
     Close("head_neck_link", "head_roll_servo", 0.85, "The link is screwed to this servo's horn, which keeps it at this distance."),
     Close("head_neck_link", "head_servo_mount", 0.75, "The link's round end turns in the holder's arch, both centered on the tilt servo."),
     Close("head_servo_mount", "neck_blank_plug", 0.75, "The plug sits in the servo that the holder is screwed to. Neither moves."),
+    Close("head_yaw_horn_screw_*", "head_deck", 0.65, "The heads of the screws on top of the turn servo. The deck above hangs on that servo and the tilt servo, whose horns keep it at its height. If both are 0.2 mm too big, 0.4 mm are left."),
     Close("wire_tray", "neck_head_link", 0.95, "The tray turns round the link's post with the head's yoke, whose bearing and servo keep it in the middle."),
     Close("wire_tray", "nod_cheek", 0.95, "The same: the cheek is screwed to the link."),
     Close("wire_tray", "neck_yoke_*", 0.75, "Only with the head nodded all the way. If both are 0.2 mm too big, they still miss each other by 0.35 mm."),

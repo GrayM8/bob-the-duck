@@ -23,6 +23,23 @@ def test_every_part_has_loads():
             rows = loads.on_part(part.loads, case); assert rows and set(rows[0]) == {k for k, v in part.loads.items() if v != REST}, (name, case)
 
 
+def test_no_free_horn_holds_against_turning():
+    """A servo's second horn turns freely. Where one part sits on both horns, whatever it has besides the driving horn's four screws may only
+    push along the axis, or straight toward it and away. A flat face, a round seat on the axis and a screw that pushes one way (`along`) can do that."""
+    seen = 0
+    for name, part in NEW.items():
+        for joint, on in part.loads.items():
+            if not isinstance(on, On) or on.end != "both" or joint not in loads.JOINT_ENDS: continue
+            p, q = map(np.array, loads.JOINT_ENDS[joint]); axis = (q - p) / np.linalg.norm(q - p); far = lambda at: np.cross(axis, np.array(at, float) - p)
+            horn, rest = part.holds[joint][:4], part.holds[joint][4:]
+            if not all(np.linalg.norm(far(h.at)) == pytest.approx(7, abs=.2) for h in horn): continue   # the servo's case, which does hold
+            for h in rest:
+                twist = 0 if type(h).__name__ == "Contact" and abs(axis @ h.out) > .99 else np.linalg.norm(far(h.at)) if getattr(h, "along", None) is None else abs(np.cross(np.array(h.at, float) - p, h.along) @ axis)
+                assert type(h).__name__ in ("Contact", "Seat") and twist < .3, f"{name}: {h} could hold {joint} against turning"
+            seen += 1
+    assert seen >= 3   # both joints of the nod link, and the tilt joint of the turn link
+
+
 def test_left_and_right_mirror():
     left, right = loads.on_part({"horn": On("left_knee", "child", "both")}, "fall"), loads.on_part({"horn": On("right_knee", "child", "both")}, "fall")
     assert left[0]["horn"] == pytest.approx(loads.mirror(right[0]["horn"]))

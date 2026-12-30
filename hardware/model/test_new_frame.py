@@ -54,8 +54,8 @@ def our_screws(items):
     return [item for id, item in items.items() if id.startswith(names)]
 
 
-def test_only_five_kinds_of_screws(items):
-    assert Counter(item.part.name for item in our_screws(items)) == {"M3 x 16 screw": 8, "M3 x 10 screw": 15, "M3 x 10 round-head screw": 3, "Servo case screw 2 x 6": 26, "M2.5 x 6 screw": 4}
+def test_only_six_kinds_of_screws(items):
+    assert Counter(item.part.name for item in our_screws(items)) == {"M3 x 16 screw": 8, "M3 x 10 screw": 15, "M3 x 10 round-head screw": 3, "Servo case screw 2 x 6": 22, "Servo case screw 2 x 8": 4, "M2.5 x 6 screw": 4}
 
 
 def test_every_screw_has_a_hole_and_a_whole_ring_of_plastic_under_its_head(items, solid):
@@ -64,7 +64,7 @@ def test_every_screw_has_a_hole_and_a_whole_ring_of_plastic_under_its_head(items
         through = screw.may_touch[0]
         if through == "power_board" or through == "motion_sensor":
             continue
-        thick, inside, outside = {"Servo case screw 2 x 6": (1.0, 1.0, 1.8), "M2.5 x 6 screw": (1.0, 1.25, 2.2)}.get(screw.part.name, (1.6, 1.5, 2.7))
+        thick, inside, outside = {"Servo case screw 2 x 6": (1.0, 1.0, 1.8), "Servo case screw 2 x 8": (1.0, 1.0, 1.8), "M2.5 x 6 screw": (1.0, 1.25, 2.2)}.get(screw.part.name, (1.6, 1.5, 2.7))
         part = solid(through)
         assert (tube(screw, 0.05, 1.5, 0, inside) ^ part).volume() < 0.05, f"{screw.id} runs into {through}"
         room = 0.3 if inside > 1.2 else 0.35  # the hole is wider than the screw

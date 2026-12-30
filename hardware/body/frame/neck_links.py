@@ -14,28 +14,31 @@ from trunk_shapes import *
 from frame_spec import Servo
 
 RAISE = 6.5
-ROOF = 172.6                                # top of the roof over the nod servo, 0.85 mm under the plugs
+ROOF = 172.8                                # top of the roof over the nod servo, 0.65 mm under the plugs
 AXIS = 1.0, .1                              # x, y of the turn axis
 NOD, TILT = 156.0, 193.85                   # heights of the nod and tilt axes
 TURN_SERVO = Servo((*AXIS, 193.95 + RAISE), (0, 0, 1), (1, 0, 0))
 UPPER, LOWER = 212.75 + RAISE, 176.25 + RAISE        # faces of the turn servo's two horns
 LEFT, RIGHT = 18.9, -17.6                   # faces of the nod servo's two horns
-THIN, SEAT, THICK = 2.4, 3.6, 4.1            # plastic under the heads of the horns' screws: M3 x 5 in the thin left cheek, M3 x 8 at the tilt servo's horn, M3 x 6 elsewhere. Any less, and a screw could reach the servo's case
+THIN, SEAT, THICK, LONG_SEAT = 2.4, 3.6, 4.1, 5.5       # plastic under the heads of the horns' screws: M3 x 5 in the thin left cheek, M3 x 8 at the tilt servo's horn and at both of the turn servo's, M3 x 6 elsewhere. Any less, and a screw could reach the servo's case
+ROOT = 2.15                                  # how much deeper the upper arm's root reaches than the horn's face. The case turns by .65 mm below it
+OPENING = 5.3, 3.0, 2.5                     # beside the lower arm that roof would thin out to a sliver and tear, so it's left open: half as wide as this, and how round its outer and its inner corners are
 CLEAR = 1.0                                 # room round everything that turns past the link
-UNDER_ROOF = 16.7                           # radius of the room for the nod servo's corners, which reach 16.0. The roof above is thinnest there, and in a fall he'd break there first
+UNDER_ROOF = 16.55                          # radius of the room for the nod servo's corners, which reach 16.0. The roof above is thinnest there, and in a fall he'd break there first
 BACK, FLOOR = 27.0, 25.0                    # how far from the turn axis the post's back is, and the floor of the wires' way in it
 TURN = 108.9                                # how far the head turns each way
 SIDES = 23.0                                # how far out the two cheeks reach. The neck's plates and cover turn past at 24
 CHEEK_SCREWS = [(-18.2, 165), (-24.6, 166), (19.8, 166)]        # x, z: M3 x 10
-BAR = [(13, 169.8), (21, 169.8), (23.5, 167.3), (23.5, 161), (20, 157.5), (13, 157.5)]     # side view of the crossbar in front of the nod servo. It ties the two cheeks together
+BAR = [(13, 169.8), (21.7, 169.8), (23.5, 168), (23.5, 161), (20, 157.5), (13, 157.5)]     # side view of the crossbar in front of the nod servo. It ties the two cheeks together
 FRONT, STOP = 42.2, 36.8                    # face of the tilt servo's horn, and where the yoke's arms end in front
 HEADS = 3.0                                 # radius of the seats at the tilt servo's horn
-HORN_TURNED = 45                            # degrees. Straight up and down, the head of its lowest screw would cut a notch into the corner below, and he'd break there in a fall
+TOP_SEAT, TOP_TURNED = 7.5, 45              # plastic under the heads at the turn servo's upper horn, M3 x 10, and how far that horn is turned. Four screws carry all that twists the head, so they need a long hold
+HORN_TURNED = 62                            # degrees. Straight up and down, the head of its lowest screw would cut into the floor of the box. At 45 its pull in a fall goes just across the layers, and he'd break there
 BED = 236.0                                 # head_neck_link prints upside down and tilted by 45 degrees, so its layers lie across no big pull. It stands on a flat strip along its upper left edge, where y + z is this
 TIPS = [(233.1, 203, 210, 22.4, 30.8), (216.6, 185, 191.2, 22.4, 34.0)]     # the two tips of its left rail hang beside that strip and need something below them. y + z of a flat edge there, and from where to where: z, z, x, x
 CHANNEL = 7.0, 177.2                        # how wide the way for the tilt servo's cable is under the box, and how far up it goes
 SIDE, WALL = 12.56, 3.4                     # inside of the box's side walls, and how thick they are
-YOKE = 28.2, 34.2, 191.0, 202.9             # from radius to radius, and heights. The wires pass under it
+YOKE = 28.2, 36.2, 191.0, 202.9             # from radius to radius, and heights. The wires pass under it
 ARMS = 27.0                                 # how far out the yoke's arms reach to each side
 YOKE_SCREWS = [(k * 21, x) for k in (1, -1) for x in (25.6, 32.3)]   # y, x: M3 x 10 from above
 FINS = 50, -50                              # degrees from straight back, where the tray hangs
@@ -135,11 +138,12 @@ def neck_head_link():
     s += box(-30, -14, RIGHT, LEFT + .1, 169, 172) & circle(BACK, 100, 200)
     s += shoulder(RIGHT, LEFT)
     # A roof over the nod servo ties the wall, the lower arm, the cheeks and the crossbar in front together. On both sides of the post a rib runs up inside the ring that the turn servo's plugs leave free
-    s += (box(-15, 23.5, RIGHT, LEFT + .1, 165, ROOF) & circle(27.6, 100, 200)) + prism("side", BAR, RIGHT, LEFT + .1)
+    s += (box(-15, 23.5, RIGHT, LEFT + .1, 164, ROOF) & circle(27.6, 100, 200)) + prism("side", BAR, RIGHT, LEFT + .1)
     for k, far in ((1, 22.9), (-1, 23.9)):
         s += prism("top", [around(19.8, k * 30), around(far, k * 30), around(far, k * 45), around(far, k * 58), around(19.8, k * 58), around(19.8, k * 45)], 172, 183) & prism("front", [(0, 170), (k * 8, 183), (k * 13, 183), (k * 20.4, 175.6), (k * 20.4, 170)], -60, 60) & box(-60, 60, RIGHT, 60, 100, 200)
-    # upper arm
+    # Upper arm. All that twists the head goes through this one, for the horn below turns freely. Its root reaches down beside the horn, over the case
     top = UPPER + 4.8
+    s += prism("top", [around(10, 27), around(12.6, 30), around(16, 38), around(19, 42), around(26, 34), around(26, -34), around(19, -42), around(16, -38), around(12.6, -30), around(10, -27)], UPPER - ROOT, UPPER + .01) - circle(10.9, 200, 230)
     s += circle(12.4, UPPER, top) + prism("top", [around(26, 34), around(26, -34), around(19, -42), (x, y - 12.4), (x, y + 12.4), around(19, 42)], UPPER, top)
     # lower arm: between the plugs' ring only 29 degrees to each side. In front it reaches 0.4 mm closer to the plugs, for the wall round the front screw's head is thin
     s += circle(10.8, 168, LOWER) + (circle(11.2, 168, LOWER) & prism("top", [AXIS, around(25, 140), around(25, 220)], 160, 200)) + prism("top", [around(r, a) for r, a in ARM] + [around(r, -a) for r, a in reversed(ARM)], 160, LOWER)
@@ -153,11 +157,17 @@ def neck_head_link():
         q = (half + .9) * math.sqrt(2)
         s -= rod(2 * r, (x, RIGHT - 1, NOD), (x, side, NOD)) + prism("side", [(x - q / 2, NOD + q / 2), (x + q / 2, NOD + q / 2), (x + 60, NOD - 60 + q), (x - 60, NOD - 60 + q)], RIGHT - 1, side)
     s -= rod(22.6, (x, 10, NOD), (x, LEFT, NOD))   # its driving horn
+    half, corner, inner = OPENING; cone = lambda r0, r1, lo, hi: Pos(x, y, ROOF + lo) * Cone(r0, r1, hi - lo, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    opening = Pos(x, (16.7 + RIGHT) / 2) * RectangleRounded(2 * half, 16.7 - RIGHT, corner) - Pos(x, y) * Circle(11.2)
+    opening = fillet([v for v in opening.vertices() if abs(math.hypot(v.X - x, v.Y - y) - 11.2) < .01], inner)
+    opening = extrude(Plane.XY.offset(ROOF - 4) * opening, 5)
+    s = s - (opening & box(-60, 60, -60, 60, 160, ROOF + .01)) + ((cone(12.3, 11.6, -.3, .6) + cone(11.6, 11.2, .6, 3)) - opening)   # with a slope where the disc stands on the roof, .6 mm from the plugs
     # the head's deck comes down over the top when the head tilts
     s &= prism("side", [(-60, 100), (60, 100), (60, top), (x - 13.5, top), (x - 17.4, top - 2.2), (x - 22.3, UPPER - 1), (x - 27, UPPER - 5.4), (-60, UPPER - 5.4)], -60, 60)
     lid = [(60, 100), (60, UPPER - 5), (16.6, UPPER - 5), (12.5, UPPER - .3), (12.5, 300)]
     s &= prism("front", [(y + a, z) for a, z in lid] + [(y - a, z) for a, z in lid[::-1]], -60, 60)   # and over its rear corners when it turns, too
-    s -= horn_holes((x, y, UPPER), (0, 0, 1), SEAT, (6.4, 9)) + horn_holes((x, y, LOWER), (0, 0, -1), SEAT, (6.8, 1.5)) + horn_holes((x, LEFT, NOD), (0, 1, 0), THIN, (6.4, 3.2)) + rod(7, (x, LEFT - 1, NOD), (x, 40, NOD))
+    s += circle(12.3, top - .01, UPPER + 6.6) + Pos(x, y, UPPER + 6.6) * Cone(12.3, 11.2, TOP_SEAT - 6.6, align=(Align.CENTER, Align.CENTER, Align.MIN))   # over the middle there is room for more plastic under the horn's screws, if they sit like an X
+    s -= horn_holes((x, y, UPPER), (0, 0, 1), TOP_SEAT, (6.4, 9), turned=TOP_TURNED) + horn_holes((x, y, LOWER), (0, 0, -1), LONG_SEAT, (6.8, 1.5)) + horn_holes((x, LEFT, NOD), (0, 1, 0), THIN, (6.4, 3.2)) + rod(7, (x, LEFT - 1, NOD), (x, 40, NOD)) + rod(9.6, (x, LEFT + THIN, NOD), (x, 40, NOD))   # at the nod servo's horn all five pockets are one, for no thin walls stay between them
     s -= box(x, x + 15, y - 3.4, y + 3.4, LOWER - 1.5, LOWER + 1)   # the end of the servo's lower shaft slides in through here
     s -= wires_way()
     # a tongue keeps the wires in their way: push them in one by one past its end
@@ -178,7 +188,8 @@ def nod_cheek():
     s -= corners()[1]
     for a, z in CHEEK_SCREWS:
         s -= rod(3.4, (a, -30, z), (a, 0, z)) + rod(6.4, (a, RIGHT - 4, z), (a, -40, z))
-    return s
+    (a, z), (b, _), _ = CHEEK_SCREWS
+    return s - box(b, a, -40, RIGHT - 4, z - 1.5, z + 2.5)   # the two pockets behind are one: the wall between them would be thinner than paper
 
 
 def nose():
@@ -202,19 +213,21 @@ def head_neck_link():
     wide, top = CHANNEL
     s -= box(20, 50, -wide / 2, wide / 2, 160, top)
     s = fillet([e for e in s.edges() if e.bounding_box().max.Z < top + .01 and abs(abs(e.center().Y) - wide / 2) < .01 or abs(e.center().Z - top) < .01 and abs(e.center().Y) < .01], 1.0)
-    # the turn servo's front end: case, cover, label and plugs
-    s -= box(back - 1, deep, y - SIDE, y + SIDE, mid - land, mid + land)
+    # the turn servo's front end: case, cover, label and plugs. The case has round edges in front, so the box can be thicker in its corners there, except on top
+    case = box(back - 1, deep, y - SIDE, y + SIDE, mid - land, mid + land)
+    case = chamfer(case.edges().group_by(Axis.X)[-1].filter_by(Axis.Z), 1.4)
+    s -= chamfer(case.edges().group_by(Axis.X)[-1].filter_by(Axis.Y).sort_by(Axis.Z)[0], 1.0)
     s -= box(back - 1, 35.2, y - 7.2, y + 7.2, mid, mid + 17.3) + box(back - 1, 27, y - 30, y + 30, low - 1, mid - land + .01) + box(back - 1, 30.9, y - 9.3, y + 9.3, mid - land - 2.1, mid)
     s += prism("side", [(31, mid - land - 2.2), (30.3, mid - land - 2.2), (31, mid - land - 1.5)], y - 9.6, y + 9.6)   # softens the corner where the pocket for the label ends, close to the lower screws
     for d in (10.25, -10.25):
         s -= rod(2.5, (x + 29, y + d, mid), (x + 29, y + d, high + 1)) + rod(4.8, (x + 29, y + d, mid + land + 3.2), (x + 29, y + d, high + 9))
-        s -= rod(2.3, (x + 32.75, y + d, mid), (x + 32.75, y + d, low - 1)) + rod(4.4, (x + 32.75, y + d, mid - land - 3.3), (x + 32.75, y + d, low - 9))
+        s -= rod(2.3, (x + 32.75, y + d, mid), (x + 32.75, y + d, low - 1)) + rod(4.4, (x + 32.75, y + d, mid - land - 5.3), (x + 32.75, y + d, low - 9))
     for q, a in YOKE_SCREWS:
         s -= rod(3.4, (a, y + q, hi - 1), (a, y + q, hi + 9)) + rod(6.4, (a, y + q, hi + 4), (a, y + q, hi + 30))
     s -= prism("front", [(0, BED), (40, BED), (40, BED - 40)], 0, 60)
     for at, low, high, *_ in TIPS:
         s -= prism("front", [(at - 240, 240), (60, 240), (60, at - 60)], 0, 60) & box(0, 60, 24, 40, low, high)
-    return s - horn_holes((FRONT, y, TILT), (-1, 0, 0), THICK, (6.4, 3.2), turned=HORN_TURNED, sloped=HEADS)
+    return s - (horn_holes((FRONT, y, TILT), (-1, 0, 0), THICK, (6.4, 3.2), turned=HORN_TURNED, sloped=HEADS) & box(0, 60, -40, 40, mid - land, 300))   # the pockets of the heads end at the floor
 
 
 def head_neck_link_to_print():

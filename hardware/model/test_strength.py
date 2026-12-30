@@ -13,6 +13,7 @@
 import sys
 from dataclasses import replace
 import strength as S   # first: it limits how many threads the others use
+import frame_parts
 import numpy as np
 import pytest
 gmsh = pytest.importorskip("gmsh")   # the model's own tests run without the solver
@@ -158,6 +159,19 @@ def test_bearing_in_a_block(tmp_path):
     assert f[seat].sum() / F == pytest.approx(4 / np.pi, rel=.1)
     top = sum(f[k] * p.patches[k].push[0] for k in seat if p.patches[k].at[2] > high * 2 / 3) / F
     assert top == pytest.approx(1 / 3 + 4 / 3 / high, rel=.15)
+
+
+def test_a_free_horn_does_not_hold_against_turning(tmp_path):
+    """A link with one arm on a servo's driving horn and one on its free horn, twisted round the servo's axis. The driving horn takes it all."""
+    def draw(o):
+        r, _ = o.fuse([(3, o.addBox(22, -12, -6, 8, 24, 52))], [(3, o.addBox(-12, -12, z, 35, 24, 6)) for z in (-6, 40)])
+        o.cut(r, [(3, o.addCylinder(x, y, z, 0, 0, h, d)) for x, y in ((7, 0), (-7, 0), (0, 7), (0, -7)) for z, h, d in ((39, 9, 1.6), (43.6, 9, 3.2), (-9, 10, 1.6), (-9, 5.4, 3.2))])
+    holds = {"servo": [*frame_parts.horn((0, 0, 40), (0, 0, 1), 3.0), *frame_parts.free_horn((0, 0, 0), (0, 0, -1), 3.6, hole=None)], "neck": [S.Glue((30, 0, 20), (-1, 0, 0), 50)]}
+    p = S.Part(solid(draw, tmp_path / "link.brep"), holds, SAME, S.Print(infill=1), size=4, blur=.3, depth=0); f = p.hold({"servo": [0, 0, 0, 0, 0, 3000]})["f"]
+    turn = [sum(v * np.cross(q.at, q.push)[2] for v, q in zip(f, p.patches) if q.owner == "servo" and (q.feature < 4) == drive) for drive in (True, False)]
+    assert turn[0] == pytest.approx(3000, rel=.01) and abs(turn[1]) < 30
+    f = p.hold({"servo": [200, 0, 0, 0, 4000, 0]})["f"]; push = sum(v * q.push for v, q in zip(f, p.patches) if q.owner == "servo" and q.feature >= 4)
+    assert push[0] > 50   # but it does help when something pushes sideways
 
 
 def test_ring_height_changes_little(tmp_path):

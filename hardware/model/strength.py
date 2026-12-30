@@ -99,8 +99,9 @@ class Thread:
 
 @dataclass
 class Seat:
-    """The round wall a bearing pushes on, or a pin (it finds out which), `depth` long from `at` along `out`."""
-    at: tuple; out: tuple; r: float = 16.1; depth: float = 7.0
+    """The round wall a bearing pushes on, or a pin (it finds out which), `depth` long from `at` along `out`. along: it only pushes this way
+    and back. So a horn that turns freely can push with its four screws, but never hold against turning."""
+    at: tuple; out: tuple; r: float = 16.1; depth: float = 7.0; along: tuple | None = None
 
 @dataclass
 class Contact:
@@ -184,7 +185,10 @@ def patches(points, tris, holds):
             elif isinstance(f, Seat):
                 wall = (abs(r - f.r) < .3) & (abs(face) < .35) & (h > -.2) & (h < f.depth + .2) & ~used
                 assert wall.any(), f"{owner}: no round wall of radius {f.r} at {f.at}"
-                top = a[wall] @ o - np.asarray(f.at, float) @ o; add(wall, np.c_[np.floor(th / (math.pi / 8)), rows(h, top.min(), top.max(), 2)], None, owner, i, "seat")
+                top = a[wall] @ o - np.asarray(f.at, float) @ o; row = rows(h, top.min(), top.max(), 2)
+                if f.along is None: add(wall, np.c_[np.floor(th / (math.pi / 8)), row], None, owner, i, "seat")
+                else:
+                    for w in (unit(f.along), -unit(f.along)): add(wall & (n @ w < -.7), row, w, owner, i, "seat")   # one piece per row, so it pushes through the middle
             elif isinstance(f, Dot):
                 add((np.linalg.norm(d, axis=1) < f.r) & (face < -.6) & ~used, np.zeros(len(c)), o, owner, i, "dot")
             elif isinstance(f, Spot):

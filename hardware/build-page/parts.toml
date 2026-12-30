@@ -138,7 +138,7 @@ model = ["screw_m3x6_button"]
 of = "sts3215"
 each = 9
 [[with]]
-model = ["servo_case_screw_*"]
+model = ["servo_case_screw_2x6"]
 of = "sts3215"
 each = 8
 [[with]]
@@ -1119,6 +1119,16 @@ reserve = 0.1
 packs = [[12, 4.00]]
 how = "guess"
 note = "We found no shop on this list that has it."
+
+[[part]]
+group = "Screws and small metal parts"
+name = "2 x 8 self-tapping screw for plastic, 50 pieces"
+for = "Six servo screws that go through thicker plastic: two each at the neck servo, the nod servo and the turn servo."
+model = ["servo_case_screw_2x8"]
+reserve = 0.1
+packs = [[50, 5.00]]
+how = "guess"
+note = "We found no shop on this list that has it. Any with a round head about 3.7 mm wide will do. McMaster-Carr may have it: look under metric thread-forming screws for plastic, M2, 8 mm."
 
 [[part]]
 group = "Screws and small metal parts"
