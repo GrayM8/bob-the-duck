@@ -94,14 +94,36 @@ GEARS_COUNT = [(0, 0.1), (600, 0.3), (1200, 0.5), (1500, 1.0), (1650, 1.5), (280
 STEPS_PER_ITERATION = 24
 
 
+HIDDEN = 0.009  # m up, inside the shell, where a part of the foot touches nothing
+
+
+def drawn_foot(model: mujoco.MjModel) -> tuple[np.ndarray, np.ndarray]:
+    """The outermost corners of the drawn sole and of the shell over it, in the foot's own axes. Only as many as their
+    shapes need, seen from below."""
+    data = mujoco.MjData(model)
+    mujoco.mj_kinematics(model, data)
+    foot, sole, shell = model.body(FEET["left"]).id, [], []
+    for geom in range(model.ngeom):
+        mesh = model.mesh(model.geom_dataid[geom]) if model.geom_dataid[geom] >= 0 else None
+        if mesh is None or model.body_weldid[model.geom_bodyid[geom]] != model.body_weldid[foot] or "arm" in mesh.name:
+            continue
+        corners = model.mesh_vert[mesh.vertadr[0] : mesh.vertadr[0] + mesh.vertnum[0]]
+        world = corners @ data.geom_xmat[geom].reshape(3, 3).T + data.geom_xpos[geom]
+        (sole if mesh.name == "foot_bottom_tpu" else shell).append((world - data.xpos[foot]) @ data.xmat[foot].reshape(3, 3))
+    around, down = np.meshgrid(np.radians(np.arange(0, 360, 30)), np.radians([-60, 5, 25, 50, 70, 82, 87]))
+    ways = np.stack([np.cos(around) * np.cos(down), -np.sin(down), np.sin(around) * np.cos(down)], -1).reshape(-1, 3)
+    return tuple(points[np.unique((ways @ points.T).argmax(1))] for points in map(np.concatenate, (sole, shell)))
+
+
 def bare_robot(robot: dict, springs=False) -> mujoco.MjSpec:
-    """Our robot as bare moving parts of the right weight, with simple boxes for feet. On springs
-    the soles don't touch the floor, only a block above them does when they are squeezed flat.
+    """Our robot as bare moving parts of the right weight, with the drawn feet. On springs the sole hides in the shell,
+    and only a block touches the floor when the springs are squeezed flat.
 
     It moves exactly like the full model but simulates much faster.
     """
     spec = robot_spec(robot)
-    weights = combined_weights(spec.compile())
+    whole = spec.compile()
+    weights, (boat, shell) = combined_weights(whole), drawn_foot(whole)
     left, right = (weights[foot][0] for foot in FEET.values())
     assert math.isclose(left, right, rel_tol=0.01), "the feet should weigh the same"
     for geom in list(spec.geoms):
@@ -118,21 +140,21 @@ def bare_robot(robot: dict, springs=False) -> mujoco.MjSpec:
             body.name, (0.0, np.zeros(3), np.zeros(3), [1.0, 0.0, 0.0, 0.0])
         )
     forward = robot["feet_forward"] / 1000
+    spec.add_mesh(name="boat", uservert=boat.flatten())
+    spec.add_mesh(name="shell", uservert=shell.flatten())
+    box, mesh = mujoco.mjtGeom.mjGEOM_BOX, mujoco.mjtGeom.mjGEOM_MESH
     for side, name in FEET.items():
         foot = spec.body(name)
-        # In the foot's own axes: x forward, y up, z across. The sole, then the shell over it.
-        parts = {
-            "sole": ([0.045, 0.004, 0.010], [0.015, -0.0348, 0.0195]),
-            "shell": ([0.057, 0.008, 0.024], [0.013, -0.022, 0.0190]),
-        }
-        if springs:
-            parts["sole"] = ([0.0435, 0.004, 0.008], SOLE_MIDDLE + [0, HARD / 1000 + 0.004, 0])
-        for part, (size, pos) in parts.items():
+        # In the foot's own axes: x forward, y up, z across.
+        block = SOLE_MIDDLE + [forward, HARD / 1000 + 0.004, 0]
+        for part, shape in {
+            "sole": {"type": box, "size": [0.0435, 0.004, 0.008], "pos": block + [0, 0 if springs else HIDDEN, 0]},
+            "boat": {"type": mesh, "meshname": "boat", "pos": [0, HIDDEN if springs else 0, 0]},
+            "shell": {"type": mesh, "meshname": "shell"},
+        }.items():
             foot.add_geom(
                 name=f"{side}_{part}",
-                type=mujoco.mjtGeom.mjGEOM_BOX,
-                size=size,
-                pos=np.array(pos) + [forward, 0, 0],
+                **shape,
                 mass=0,
                 contype=1,
                 conaffinity=1,
@@ -183,7 +205,16 @@ def lay_rugs(spec: mujoco.MjSpec):
         )
 
 
-@requires_model_fields("geom_size")
+def resize(env, ids, size):
+    """Gives boxes another size. MuJoCo Warp only looks for contacts within two sizes of their own, so those must
+    follow. Without that, feet sank through most of every sill, and the walk learned nothing about them."""
+    model = env.sim.model
+    model.geom_size[:, ids] = size
+    model.geom_rbound[:, ids] = size.norm(dim=-1)
+    model.geom_aabb[:, ids, 1] = size
+
+
+@requires_model_fields("geom_size", "geom_rbound", "geom_aabb")
 def lay_sills(env, env_ids, asset_cfg):
     """Turns the last SILLS rugs of every robot into door sills: narrow, long, and lying either way."""
     ids = env.scene[asset_cfg.name].indexing.geom_ids[asset_cfg.geom_ids][-SILLS:]
@@ -193,10 +224,10 @@ def lay_sills(env, env_ids, asset_cfg):
 
     wide, long, across = draw(*SILL_WIDE) / 2, draw(*SILL_LONG) / 2, draw(0, 1) < 0.5
     size = torch.stack([torch.where(across, wide, long), torch.where(across, long, wide), draw(*SILL_THICK)], -1)
-    env.sim.model.geom_size[:, ids] = size
+    resize(env, ids, size)
 
 
-@requires_model_fields("geom_pos", "geom_size")
+@requires_model_fields("geom_pos", "geom_size", "geom_rbound", "geom_aabb")
 def lay_strips(env, env_ids, asset_cfg, share):
     """Some robots get all their rugs as strips right across, one behind the other, so that they meet an edge head-on
     every second or two. With rugs lying anywhere they hang at one too seldom to learn how to get over it."""
@@ -211,7 +242,7 @@ def lay_strips(env, env_ids, asset_cfg, share):
     size = torch.stack([draw(0.03, 0.10), 0 * along + 1.8, draw(RUG_THICK[0], SILL_THICK[1])], -1)
     here, model = env.strips[:, None, None], env.sim.model
     model.geom_pos[:, ids] = torch.where(here, place, tensor(model.geom_pos)[:, ids])
-    model.geom_size[:, ids] = torch.where(here, size, tensor(model.geom_size)[:, ids])
+    resize(env, ids, torch.where(here, size, tensor(model.geom_size)[:, ids]))
 
 
 @requires_model_fields("geom_pos")
@@ -221,6 +252,13 @@ def take_rugs_away(env, env_ids, asset_cfg, share):
     ids = env.scene[asset_cfg.name].indexing.geom_ids[asset_cfg.geom_ids]
     env.has_rugs = torch.rand(env.num_envs, device=env.device) >= share
     env.sim.model.geom_pos[:, ids, 2] = torch.where(env.has_rugs, 0.0, -0.1).unsqueeze(1)
+
+
+def bring_them_there(env, env_ids, asset_cfg):
+    """MuJoCo Warp works out where a shape that never moves stands only once, before anything above moves it. Without
+    this, robots without springs met all rugs in one row, 1 to 12 m ahead, whatever their places said."""
+    ids = env.scene[asset_cfg.name].indexing.geom_ids[asset_cfg.geom_ids]
+    tensor(env.sim.data.geom_xpos)[:, ids] = tensor(env.sim.model.geom_pos)[:, ids]
 
 
 # --- Commands
@@ -394,17 +432,16 @@ def swing(env):
 # --- The soft sole
 
 
-@requires_model_fields("geom_pos", "geom_size", "geom_solref")
-def plain_soles(env, env_ids, asset_cfg, share, seconds):
-    """Some robots get MuJoCo's contact back, with a box for a sole that reaches down to the floor."""
+@requires_model_fields("geom_pos", "geom_solref")
+def plain_soles(env, env_ids, blocks, boats, share, seconds):
+    """Some robots get MuJoCo's contact back: the drawn sole comes down to the floor, and the block hides in the shell."""
     env.plain = torch.rand(env.num_envs, device=env.device) < share
-    ids, low, high = env.scene[asset_cfg.name].indexing.geom_ids[asset_cfg.geom_ids], *seconds
-    model, here = env.sim.model, env.plain.unsqueeze(1)
+    model, here, (low, high) = env.sim.model, env.plain.unsqueeze(1), seconds
     stop = low + (high - low) * torch.rand(env.num_envs, 1, device=env.device)
-    model.geom_solref[:, ids, 0] = torch.where(here, stop, tensor(model.geom_solref)[:, ids, 0])
-    model.geom_pos[:, ids, 1] = torch.where(here, SOLE_MIDDLE[1] + 0.004, tensor(model.geom_pos)[:, ids, 1])
-    size = torch.tensor([0.045, 0.004, 0.010], device=env.device)
-    model.geom_size[:, ids] = torch.where(here.unsqueeze(2), size, tensor(model.geom_size)[:, ids])
+    for part, up in ((blocks, HIDDEN), (boats, -HIDDEN)):
+        ids = env.scene[part.name].indexing.geom_ids[part.geom_ids]
+        model.geom_solref[:, ids, 0] = torch.where(here, stop, tensor(model.geom_solref)[:, ids, 0])
+        model.geom_pos[:, ids, 1] += here * up
 
 
 class SoftSoles:
@@ -944,7 +981,7 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
     soles = SceneEntityCfg(
         "robot", site_names=("left_sole", "right_sole"), preserve_order=True
     )
-    sole_geoms = SceneEntityCfg("robot", geom_names=(".*_sole", ".*_shell"))
+    sole_geoms = SceneEntityCfg("robot", geom_names=(".*_sole", ".*_boat", ".*_shell"))
     rugs = SceneEntityCfg("terrain", geom_names=("rug_.*",))
 
     seen = {
@@ -1118,6 +1155,7 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         "no_rugs": EventTermCfg(
             func=take_rugs_away, mode="startup", params={"asset_cfg": rugs, "share": NO_RUGS}
         ),
+        "rugs_there": EventTermCfg(func=bring_them_there, mode="startup", params={"asset_cfg": rugs}),
         "floor_hardness": EventTermCfg(
             func=hard_floor, mode="startup", params={"asset_cfg": sole_geoms, "seconds": FLOOR_HARD}
         ),
@@ -1219,7 +1257,7 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
                 ContactSensorCfg(
                     name="feet",
                     primary=ContactMatch(
-                        mode="geom", pattern=("left_sole", "right_sole"), entity="robot"
+                        mode="body", pattern=(FEET["left"], FEET["right"]), entity="robot"
                     ),
                     secondary=ContactMatch(mode="body", pattern="terrain"),
                     fields=("found", "force"),
@@ -1346,7 +1384,8 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
             func=plain_soles,
             mode="startup",
             params={
-                "asset_cfg": SceneEntityCfg("robot", geom_names=("left_sole", "right_sole")),
+                "blocks": SceneEntityCfg("robot", geom_names=(".*_sole",)),
+                "boats": SceneEntityCfg("robot", geom_names=(".*_boat",)),
                 "share": PLAIN,
                 "seconds": FLOOR_HARD,
             },

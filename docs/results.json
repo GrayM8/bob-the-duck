@@ -940,6 +940,18 @@
      "passed": false,
      "from": "training/README.md#how-the-get-up-was-judged",
      "commit": "a3130f7"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "169 of 200, 10.2 s at worst, with the head as heavy as a slicer counted",
+     "measured": false,
+     "passed": false,
+     "from": "training/README.md#how-the-get-up-was-judged"
     }
    ]
   },
@@ -1730,7 +1742,8 @@
      "measured": false,
      "passed": false,
      "note": "In one of 100 falls, with every part at its true weight. The next hardest leaves 2.10.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "8549ebc"
     }
    ]
   },
@@ -2316,7 +2329,8 @@
      "measured": false,
      "passed": true,
      "note": "The hardest of 86 get-ups, with every part at its true weight. Get-up v3 comes to 2.11 on the same robot.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "8549ebc"
     }
    ]
   },
@@ -3008,7 +3022,8 @@
      "measured": false,
      "passed": true,
      "note": "With the wider wire tray on its four arms. No two parts come closer than allowed either.",
-     "from": "hardware/model/README.md"
+     "from": "hardware/model/README.md",
+     "commit": "757ba03"
     }
    ]
   },
@@ -3227,7 +3242,8 @@
      "measured": false,
      "passed": true,
      "note": "All of them, with the wider wire tray.",
-     "from": "hardware/model/README.md"
+     "from": "hardware/model/README.md",
+     "commit": "757ba03"
     }
    ]
   },
@@ -4416,7 +4432,8 @@
      "got": "13 to 56 of 100 falls",
      "measured": false,
      "note": "The first number with the filament maker's strengths, the second with careful ones. With every part at its true weight. Most cracks are about 1 cm long.",
-     "from": "hardware/model/LOADS.md#the-new-head"
+     "from": "hardware/model/LOADS.md#the-new-head",
+     "commit": "8549ebc"
     }
    ]
   },
