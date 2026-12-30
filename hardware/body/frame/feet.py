@@ -131,40 +131,41 @@ def foot_plate():
 # Its outside keeps the size and the rounded bottom of the published sole: how deep below its flat top, where it begins
 # and ends along the foot, half its width, and how much of each corner is cut off.
 SOLE_OUTSIDE = [(0, -72.3, 29.1, 20.3, 4), (5.0, -70.6, 28.2, 14.0, 5), (7.3, -67.0, 25.9, 10.6, 6), (8.0, -64.0, 23.1, 8.0, 6)]
-BOTTOM, SIDE, RIB, LEAN = 1.6, 1.35, 0.8, 2.8  # bottom, outer wall (measured level: 0.85 straight through), ribs, and how far a rib's knee stands to the side
-RIBS = [(0, 1), (-6, -1), (6, 1)]  # y of each, and the way its knee points
-HUB = 4.4  # radius of the solid ring under each screw
+BOTTOM, SIDE, END = 1.6, 1.0, 0.6  # bottom, and the outer wall at the sides (measured level: 0.6 straight through) and at both ends
+# y of each rib along the foot, the way its knee points, how thick it is, and how far its knee stands to the side. The
+# outer two are nearly straight: they hold him steady while he stands, and buckle when the foot lands. The middle one
+# only keeps the bottom from sagging while it prints.
+RIBS = [(0, 1, 0.45, 2.8), (-7, -1, 0.5, 0.56), (7, 1, 0.5, 0.56)]
+CONE = [(0, 0), (4.4, 0), (4.4, -1.5), (7.6, -3.95), (5.54, -6.4), (9.6, -6.4), (9.6, -8), (4.86, -8), (4.86, -6.4), (6.92, -3.95), (3.72, -1.6), (0, -1.6)]  # round each screw: radius, height
 
 
-def boat(inset=0.0, deep=8.0):
-    """The outside of the sole, or the same moved inward and only this deep."""
+def boat(inset=0.0, ends=0.0, deep=8.0):
+    """The outside of the sole, or the same moved inward at the sides and the ends, and only this deep."""
     depths = [down for down, *_ in SOLE_OUTSIDE if down < deep] + [deep]
     layers = []
     for down in depths:
         back, front, half, cut = (np.interp(down, [row[0] for row in SOLE_OUTSIDE], [row[k] for row in SOLE_OUTSIDE]) for k in (1, 2, 3, 4))
-        x0, x1, h, c = SHIFT + back + inset, SHIFT + front - inset, half - inset, cut - 0.6 * inset
+        x0, x1, h, c = SHIFT + back + ends, SHIFT + front - ends, half - inset, cut - 0.3 * (inset + ends)
         ring = [(x0 + c, -h), (x1 - c, -h), (x1, -h + c), (x1, h - c), (x1 - c, h), (x0 + c, h), (x0, h - c), (x0, -h + c)]
         layers.append(make_face(Polyline(*[(x, MIDDLE + y, SOLE - down) for x, y in ring], close=True)))
     return loft(layers, ruled=True)
 
 
 def sole():
-    """Of soft TPU (85A). Thin bent ribs along the foot give way under a landing. The cells between them are open only to
-    the foot plate, so no dirt gets in. A soft cone round each screw closes the bottom there too."""
-    room = boat(SIDE, 8 - BOTTOM)
+    """Of soft TPU (85A). Three thin ribs along the foot give way under a landing. The cells between them are open only to
+    the foot plate, so no dirt gets in. A folded skin round each screw closes the bottom there too."""
+    h = 8 - BOTTOM
     ribs = None
-    for y, way in RIBS:
-        h = 8 - BOTTOM
-        line = [(y, 0.5), (y, 0), (y + way * LEAN, -h / 2), (y, -h), (y, -h - 0.5)]
-        strip = Plane((-100, MIDDLE, SOLE), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * thick_line(line, RIB)
+    for y, way, wide, aside in RIBS:
+        line = [(y, 0.5), (y, 0), (y + way * aside, -h / 2), (y, -h), (y, -h - 0.5)]
+        strip = Plane((-100, MIDDLE, SOLE), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * thick_line(line, wide)
         ribs = strip if ribs is None else ribs + strip
-    shape = boat() - (room - ribs)
-    assert shape.volume > 6000, "the outer wall is missing"
+    shape = boat() - (boat(SIDE, END, h) - ribs)
+    assert shape.volume > 4500, "the outer wall is missing"
     for x, y in SOLE_BOLTS:
         at = Pos(x, y, SOLE)
-        cone = [(0, 1), (0, -9), (6.3, -9), (6.3, -6.9), (HUB, -3.7), (HUB, 1)]
         shape -= at * lathe([(0, 1), (0, -9), (9.0, -9), (9.0, -6.6), (6.0, 1)]) & block(-200, 200, 0, 200, SOLE - 7.99, SOLE + 1)
-        shape += at * lathe([(0, 0), (HUB, 0), (HUB, -3.2), (9.6, -8 + BOTTOM), (9.6, -8), (7.6, -8), (8.2, -6.5), (HUB - 0.2, -3.65), (0, -3.6)]) & boat()
+        shape += at * lathe(CONE) & boat()
         shape -= upright(x, y, M3, SOLE - 9, SOLE + 1) + upright(x, y, HEAD, SOLE - 9, SOLE - 1.3)  # so high that the head never meets the floor
     return shape
 

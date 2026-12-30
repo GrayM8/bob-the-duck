@@ -172,13 +172,13 @@ at = [-35.6, -91.3, -122.1]
 
 [section.foot_assembly]
 name = "left foot"
-grams = 102.9
-at = [-23.0, 91.1, -174.8]
+grams = 101.4
+at = [-23.1, 91.1, -174.5]
 
 [section.foot_assembly_2]
 name = "right foot"
-grams = 102.9
-at = [-23.0, -91.1, -174.8]
+grams = 101.4
+at = [-23.1, -91.1, -174.5]
 
 [section.neck_pitch_assembly]
 name = "neck lower"

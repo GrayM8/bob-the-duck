@@ -94,13 +94,15 @@ Legs, feet and the head's bearing holder, drawn in `frame/`. The [3D model](../m
 - The left leg is the mirror image of the right one. For that, the left knee and ankle servos sit turned half round, and turn the other way. The robot's software finds that in [`shared/servos.json`](../../shared/servos.json).
 - The black parts carry the robot. The white ones and the round cap only cover, so a cracked cover doesn't stop him.
 - **The cable to the ankle** comes from the knee servo's front socket. It makes a loose loop of 46 mm round the back of the knee, then lies in a channel in the outer shin plate, where a cable tie holds it, and turns into the ankle servo's rear plug. A test sends it, at its full size, past every part of thigh and shin over the knee's whole travel: it goes through nothing, and what moves past it stays 1.6 mm or more away. The heads of the knee's outer screws lie below the plate's face, because the cable passes right over them. A little of it may show. From plug to plug the way is 104 mm: make the cable 110 mm long, because the 150 mm one from the box would hang out.
-- **The sole is hollow and soft,** so that the hits of walking reach the servos' gears weaker. Three thin bent ribs run along the foot. They fold a little when he stands (0.3 mm on one foot) and 3 mm in a hard step. The hollows between them are open only to the foot plate, so no dirt gets in. Size and outline are those of the published sole. Calculated, not measured:
+- **The sole is hollow and soft,** so that the hits of walking reach the servos' gears weaker. Three thin ribs run along the foot. The outer two are nearly straight: they hold him steady while he stands (0.4 mm on one foot) and buckle when the foot lands, so the force stays low over the next 3 mm. The hollows between them are open only to the foot plate, so no dirt gets in. Size and outline are those of the published sole. Calculated, not measured:
 
-  | Squeezed by | 0.5 mm | 1 mm | 2 mm | 3 mm | 4 mm |
-  |---|---|---|---|---|---|
-  | Force | 40 N | 67 N | 101 N | 162 N | 257 N |
+  | Squeezed by | 0.5 mm | 1 mm | 2 mm | 3 mm |
+  |---|---|---|---|---|
+  | Force | 31 N | 50 N | 72 N | 95 N |
 
-  The same TPU can be half or twice as stiff, depending on brand and heat. So print one sole first and press it onto a bathroom scale with a board: 10 kg should squeeze it by about 2 mm. If it is far off, change `RIB` in `feet.py`, the ribs' thickness.
+  Further down it gets harder, because the ribs then lie on each other. How much harder is not calculated.
+
+  The same TPU can be half or twice as stiff, depending on brand and heat. So print one sole first and press it onto a bathroom scale with a board: 7 kg should squeeze it by about 2 mm. If it takes more than 10 kg, it is too hard: make the ribs (`RIBS`) and the walls (`SIDE`, `END`) in `feet.py` thinner. Too soft is the smaller mistake, because hard soles wear out the gears.
 - **Horn height** is the one size nobody has measured. The free horn slides 0.9 mm on its shaft, and that covers the sizes we found. If it doesn't, only the spacer has to be printed again, in another length, or a shim goes under the free horn's plate and arm.
 
 ### Printing
@@ -112,7 +114,7 @@ Legs, feet and the head's bearing holder, drawn in `frame/`. The [3D model](../m
 | Shin guard, ankle cap | ASA, white and black | On their outer face | 4 and 4 g |
 | Foot cover | White ASA | Standing on its heel, with a thin support under the front edge of the opening | 14 g |
 | Toe cap | Black TPU | On its rear face | 5 g |
-| Sole | Black soft TPU, 85A | Upside down, its flat side on the bed. Its bottom then bridges 6 mm from rib to rib | 8 g |
+| Sole | Black soft TPU, 85A | Upside down, its flat side on the bed. Its bottom then bridges 7 mm from rib to rib. Ribs and walls are one line wide: let the slicer vary the width of lines | 7 g |
 | `bearing_mount`, once | Black ASA, 100% infill | On its back, the bearing's hole up | 9 g |
 
 The rest needs no supports. Print the outer shin plate from `shin_plate_for_printing.step`: a skin of one layer closes its four horn holes, so their seats come out clean. Break it with a screw. Carbon nylon means Polymaker Fiberon PA612-CF15: about 160 g for both legs, from a 1 kg spool for about $50. It takes a hardened nozzle, a dry box and 16 hours in an oven at 100 degrees C afterwards. LOADS.md has the details. The rest of the spool is for the trunk's frame, which needs it too.

@@ -1,20 +1,11 @@
-import sys
-
-import pytest
-
 import check
 import joints
 import leg_room
 import shapes
 from robot import robot
 
-sys.path.append(str(joints.TRAINING))
-import sim  # noqa: E402
-
 OURS = ("trunk_front", "trunk_mid", "trunk_tail", "pan_front", "pan_rear")
 TIGHTEST = [(-20.05, 12), (-20.05, -40), (-20.05, -70), (-4, -12), (-4, -40), (0, -70), (20.05, -40), (20.05, 0)]  # lean and swing
-
-
 FOLDED = [(16, 0), (8, 8), (-4, 12)]  # the same, for the foot of a folded leg
 
 
@@ -29,8 +20,8 @@ def test_the_body_leaves_the_leg_3_mm():
     assert too_close(TIGHTEST, ("bracket", "thigh", "shin")) == []
 
 
-@pytest.mark.xfail(sim.KNEE_AND_ANKLE > 104, reason="With knee and ankle bent more than 104 degrees together, the toe reaches the front belly.")
 def test_the_body_leaves_the_foot_3_mm():
+    """With knee and ankle bent more than 104 degrees together, the toe would reach the front belly."""
     assert too_close(FOLDED, ("foot",)) == []
 
 
