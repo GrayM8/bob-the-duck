@@ -154,6 +154,42 @@ def test_it_says_what_else_came_to_main_meanwhile(desk):
     assert '"Somebody else\'s change" came to main meanwhile. It touches other files, but the same tests as yours (simulation, driving).' in said
 
 
+def test_commits_that_would_undo_what_came_to_main_are_refused(desk):
+    long = "".join(f"{n}\n" for n in range(20))
+    desk.commit({"long.txt": long}, "Long")
+    desk.git("push", "-q", "origin", "HEAD:main")
+    desk.git("checkout", "-q", "-b", "other")
+    desk.commit({"long.txt": long.replace("19\n", "nineteen\n"), "notes.md": "one\ntwo\nthree\n", "new.txt": "new\n"}, "Somebody else's change")
+    desk.git("push", "-q", "origin", "HEAD:main")
+    desk.git("checkout", "-q", "helper")
+    desk.commit({"long.txt": long.replace("2\n", "two\n", 1), "hood.txt": "low\n"}, "Mine")
+    desk.git("reset", "-q", "--soft", "origin/main")  # main has moved since: this is how it goes wrong
+    desk.git("commit", "-q", "-m", "Mine as one")
+    code, said = desk.ship(TITLE, TEXT)
+    assert code and "Somebody else's change: long.txt, new.txt, notes.md" in said and "hood.txt" not in said and "--undo" in said, said
+    assert desk.get("number") == 0
+    desk.git("checkout", "-q", "origin/main", "--", "notes.md", "new.txt")
+    desk.commit({"long.txt": long.replace("2\n", "two\n", 1).replace("19\n", "nineteen\n")}, "Get theirs back")
+    desk.set(events=["running", "passed"])
+    code, said = desk.ship(TITLE, TEXT, "--wait")
+    assert code == 0 and desk.on_main("new.txt") == "new" and desk.on_main("long.txt").endswith("nineteen"), said
+
+
+def test_the_next_change_to_the_same_line_is_fine_and_undoing_on_purpose_too(desk):
+    desk.commit({"hood.txt": "low\n", "face.txt": "calm\n"}, "Lower")
+    desk.git("push", "-q", "origin", "HEAD:main")
+    desk.git("mv", "face.txt", "mood.txt")
+    desk.commit({"hood.txt": "lower\n"}, "Lower still")
+    desk.set(events=["running", "passed", "running", "passed"])
+    code, said = desk.ship(TITLE, TEXT, "--wait")
+    assert code == 0 and desk.on_main("hood.txt") == "lower" and desk.on_main("mood.txt") == "calm", said
+    desk.commit({"hood.txt": "low\n"}, "Not that low")
+    code, said = desk.ship("Lift the hood again", TEXT, "--wait")
+    assert code and "would undo" in said, said
+    code, said = desk.ship("Lift the hood again", TEXT, "--wait", "--undo")
+    assert code == 0 and desk.on_main("hood.txt") == "low", said
+
+
 def test_two_people_add_a_version_at_the_same_time(desk):
     for name in ("versions.py", "versions.json", "versions.md"):
         (desk.work / "docs").mkdir(exist_ok=True)

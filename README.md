@@ -40,7 +40,7 @@ Every change comes to `main` through a pull request, which goes in by itself onc
 
     python tools/ship.py "What changes, in one line" "What and why, in a sentence or two." --wait
 
-It opens the pull request, waits for the tests, which takes up to six minutes, says what failed if something did, and brings your branch up to date afterward. `main` gets each one as a single commit. [`tools/which_tests.py`](tools/which_tests.py) says which tests a change starts, and the check "All tests" sums them up.
+It opens the pull request, waits for the tests, which takes up to six minutes, says what failed if something did, and brings your branch up to date afterward. `main` gets each one as a single commit. It refuses commits that would undo what others brought to `main`, so bring your branch up with `git rebase origin/main`, never with `git reset`. [`tools/which_tests.py`](tools/which_tests.py) says which tests a change starts, and the check "All tests" sums them up.
 
 Before you clear a temp folder or a borrowed computer, `python tools/not_in_git.py <folder>` lists the files in it whose contents aren't in git yet, also over ssh. [`tools/guest.sh`](tools/guest.sh) keeps everything you do on a borrowed Linux computer in one folder and deletes it at a set time.
 
