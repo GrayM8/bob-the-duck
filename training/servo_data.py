@@ -35,7 +35,7 @@ import mujoco
 import numpy as np
 
 from servo import Battery, Servo, Servos, fit
-from sim import SERVO_ARMATURE, SERVO_FRICTION, SERVO_KP, SIM_DT, next_robot
+from sim import SERVO_ARMATURE, SERVO_FRICTION, SERVO_KP, SIM_DT, our_robot
 
 CACHE = Path(__file__).parent / "_recordings"
 KING = "chrisking1981/so101-bam-pendulum", "f47880a38f1ba9d846ca56b6efaa4bedc15ddfba"
@@ -195,7 +195,7 @@ def main():
     print(len(logs), "recordings")
     robots = {}
     for name in ("measured", "datasheet"):
-        robots[name] = next_robot()
+        robots[name] = our_robot()
         robots[name]["servo"]["model"] = name
 
     with ProcessPoolExecutor(args.jobs) as pool:

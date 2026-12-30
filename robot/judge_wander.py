@@ -27,7 +27,7 @@ from wander import Settings, Wander
 
 import rooms
 from sensors import World, mount
-from sim import STEPS_PER_TICK, TICK, Bob, build_model, next_robot, our_robot
+from sim import STEPS_PER_TICK, TICK, Bob, build_model, our_robot
 
 SETS = {
     "depth": ["depth camera"],
@@ -39,7 +39,6 @@ SETS = {
 FLAT = ("rug", "cable", "sunlight", "ground")
 AGAIN = 3.0  # s without touching before the same kind of thing counts as a new bump
 STUCK = 20.0, 0.15  # s in which it got no further than this many m
-GRAMS = {"depth camera": 53.5, "small sensor": 1.0}  # with the depth camera's heat plate
 
 
 @dataclass(frozen=True)
@@ -49,9 +48,8 @@ class Trial:
     minutes: float = 5.0
     down: float = 15.0  # degrees the depth camera is tilted in the head. nod adds to it.
     small_down: float = 15.0  # and the small sensor
-    next: bool = True  # the robot with its next head and feet, which weigh more
     steady: bool = True  # the neck counters the sway of the body
-    measured: bool = False  # servos that move like real ones did, see training/servo.py
+    measured: bool = True  # servos that move like real ones did, see training/servo.py
     tape: bool = False  # across the glass door
     dark: bool = False  # everything black or shiny
     stroll: bool = False  # the person walks about
@@ -96,12 +94,8 @@ class Wandering:
                 mount(spec, name, math.radians(down))
             rooms.furnish(spec, self.home)
 
-        robot = next_robot() if trial.next else our_robot()
-        for name in [] if trial.next else names:  # the next head has them already
-            weight = {"name": f"{name} weight", "on": "head", "grams": GRAMS[name]}
-            robot["part"].append(weight | {"size": [10, 95, 32], "at": [87, 0, 219]})
-        if trial.measured:
-            robot["servo"]["model"] = "measured"
+        robot = our_robot()
+        robot["servo"]["model"] = "measured" if trial.measured else "datasheet"
         self.bob = bob = Bob(build_model(robot, furnish), robot=robot)
         rooms.stand_at(bob, *self.home.start)
         self.world = World(self.home)
@@ -353,7 +347,7 @@ def main():
     parser.add_argument("--first", type=int, default=0, help="number of the first home")
     parser.add_argument("--minutes", type=float, default=5, help="in each home")
     parser.add_argument("--set", nargs="+", default=[], metavar="NAME=VALUE",
-                        help="settings of the wandering, or stroll, dark, tape, down and next")
+                        help="settings of the wandering, or stroll, dark, tape, down and measured")
     parser.add_argument("--rate", type=int, help="pictures a second from the depth camera")
     parser.add_argument("--no-glass", action="store_true",
                         help="let the small sensor look through glass even head-on")

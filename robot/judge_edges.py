@@ -214,7 +214,7 @@ def main():
     parser.add_argument("--how", nargs="+", default=HOWS, choices=HOWS)
     parser.add_argument("--guard", nargs="+", type=int, default=[0, 1])
     parser.add_argument("--set", nargs="+", default=[], metavar="NAME=VALUE",
-                        help="down, nod, glance, dark, sun, minutes or next")
+                        help="down, nod, glance, dark, sun, minutes or measured")
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--save", help="file to write everything to, as JSON")
     args = parser.parse_args()

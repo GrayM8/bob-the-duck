@@ -26,8 +26,9 @@ from rooms import FLOOR, STUFF, Home, furnish
 from sim import place_on
 
 # Where they sit in the head, in mm from the robot's base point: forward, left and up. Of
-# the depth camera it is the left lens, which its picture is seen from.
-PLACES = {"depth camera": (92, 25, 219.5), "small sensor": (102, 26.5, 196)}
+# the depth camera it is the left lens, which its picture is seen from (DEPTH and LENSES in
+# hardware/body/design/new_head.py). The robot has no small sensor, that one is for comparing.
+PLACES = {"depth camera": (102.5, 25, 217), "small sensor": (102, 26.5, 196)}
 
 GLOSSY = np.radians(6)  # how far from head-on a shiny surface still flashes back
 FAR = 6.0  # nothing further away matters here
@@ -86,7 +87,7 @@ class World:
 
 def mount(spec: mujoco.MjSpec, name: str, down: float):
     """Fixes a sensor to the head, looking this many rad down."""
-    spot = place_on(spec)("head_assembly", name, PLACES[name])
+    spot = place_on(spec)("head_assembly", f"{name} view", PLACES[name])
     spot.add_site(name=name, quat=[np.cos(down / 2), 0, np.sin(down / 2), 0])
 
 

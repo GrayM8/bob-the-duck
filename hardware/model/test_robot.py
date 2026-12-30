@@ -148,8 +148,9 @@ def test_differences_with_the_simulation_are_noticed():
     assert "not in the model" in simulation.differences([], [same])[0]
 
 
-@pytest.mark.xfail(reason="our_robot.toml is still written by hand. `uv run simulation.py` lists what differs.")
-def test_the_simulation_has_the_same_electronics(model):
-    said = tomllib.loads(simulation.TOML.read_text(encoding="utf-8"))["part"]
-    lines = simulation.differences(simulation.parts(model), said)
-    assert not lines, "\n".join(lines)
+def test_the_simulation_has_the_same_parts_and_weights():
+    model = robot(simulation.FRAME)
+    said = tomllib.loads(simulation.TOML.read_text(encoding="utf-8"))
+    lines = simulation.differences(simulation.parts(model), said["part"])
+    lines += simulation.heavier(simulation.sections(model), said["section"])
+    assert not lines, "\n".join(lines + ["Put it right with `uv run simulation.py --write`."])

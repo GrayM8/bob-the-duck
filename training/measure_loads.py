@@ -27,7 +27,7 @@ from sim import JOINTS, LIMITS, STAND, TICK
 
 WORKERS = 9
 RECORD = 4e-4  # s between the moments that are written down
-HEAD = 732, (22, -3, 206)  # g, and its middle in mm: the new head, with everything in and on it
+MORE_IN_HEAD = 30  # g more than drawn, to be on the safe side
 STALL_12V6 = 2.94 * 12.6 / 12  # N·m, 30 kg·cm at 12 V on the datasheet, on a full battery
 GRAVITY = 9.81
 
@@ -59,20 +59,8 @@ PHYSICAL = Setup("physical", dt=2e-4, spring=SPRINGS, flex=100.0, tilt=300.0)
 
 
 def the_robot() -> dict:
-    """Our robot with the head's weight and middle as in HEAD, whatever our_robot.toml has in it so far."""
     robot = sim.our_robot()
-    model = sim.build_model(robot)
-    data = mujoco.MjData(model)
-    data.qpos[:] = 0
-    data.qpos[3] = 1
-    mujoco.mj_forward(model, data)
-    head = model.body("head_assembly").id
-    parts = [b for b in range(model.nbody) if head in (b, up := model.body_parentid[b], model.body_parentid[up])]
-    grams = model.body_mass[parts] * 1000
-    at = ((data.xipos[parts] - data.body("base").xpos) * 1000 * grams[:, None]).sum(0)
-    more = HEAD[0] - grams.sum()
-    place = (np.array(HEAD[1]) * HEAD[0] - at) / more
-    robot["part"].append(dict(name="more in the head", on="head", grams=more, size=[10, 10, 10], at=place.tolist()))
+    robot["section"]["head_assembly"]["grams"] += MORE_IN_HEAD
     return robot
 
 

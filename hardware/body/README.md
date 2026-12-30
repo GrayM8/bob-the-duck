@@ -1,8 +1,8 @@
 # The robot's body
 
-- `shell/`: the 39 shell parts of the simulated robot, our own design. **They are still our first head and our first body:** the simulated robot gets the new ones, which weigh a little more and have another shape, together with a walk trained for them. Then set `HEAD_TOO` and `BODY_TOO` in `design/export.py`. To try the new body before that: `uv run export.py --try`, then start the simulator with `BOB_BODY` set to `design/_out/body`.
+- `shell/`: the 37 shell parts of the simulated robot, our own design. To try a change in the simulator before it goes in here: `uv run export.py --try`, then start the simulator with `BOB_BODY` set to `design/_out/body`.
 - `frame/`: 6 frame parts from two community mods, mostly hidden by the shell. See [IMPORTS.md](../../IMPORTS.md). The rest of the frame is stock Open Duck Mini v2. The `.py` files there draw the parts that will replace them: see [below](#our-own-frame-parts)
-- `body.toml`: which part goes where, its color and its estimated weight. The simulator reads this.
+- `body.toml`: which part goes where, its color and its estimated weight. The simulator reads this. What a whole section weighs comes from the [3D model](../model/), though.
 - `design/`: the design itself, as code. `uv run design.py` rebuilds and checks the parts, then `uv run export.py` updates everything above.
 - `design/walls.py`: how thick the walls of each printed part are, thinnest first
 - `design/new_head.py`: the head, with its calm face. `uv run new_head.py` draws it, `uv run check_new_head.py` checks it (clashes, poses, views, taking it apart, walls, printing) and `uv run test_new_head.py` tests its outside. [`../model/`](../model/) and `design.py` take it from there.

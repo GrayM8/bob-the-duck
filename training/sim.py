@@ -112,8 +112,8 @@ LIMITS = {
 # (hardware/model/leg_room.py measures it). In degrees:
 #   a foot may turn up to 24, less what the leg leans out,
 #   and outward up to 65, less what the thigh is swung back,
-#   and knee and ankle together may bend up to 128, or the toes reach the thigh cover.
-TURN_AND_LEAN, TURN_AND_SWING, KNEE_AND_ANKLE = 24, 65, 128
+#   and knee and ankle together may bend up to 104, or the toes press into the belly.
+TURN_AND_LEAN, TURN_AND_SWING, KNEE_AND_ANKLE = 24, 65, 104
 
 
 def most_turn(lean_out: float, back: float) -> tuple[float, float]:
@@ -167,24 +167,6 @@ MAX_COMMAND = np.array([0.15, 0.2, 1.0])
 def our_robot() -> dict:
     robot = tomllib.loads((HERE / "our_robot.toml").read_text(encoding="utf-8"))
     robot["body"] = tomllib.loads((BODY / "body.toml").read_text(encoding="utf-8"))
-    return robot
-
-
-def next_robot(head=200.0, feet=6.0, legs=True) -> dict:
-    """Our robot with what is designed but not in our_robot.toml yet: a head that weighs about
-    200 g more, feet that sit 6 mm further forward under the ankles, and our own lower legs and
-    feet, which are 64 g heavier on each side. The walk and the get-up are trained for this one."""
-    robot = our_robot()
-    if legs:  # weights from hardware/model/new_legs.py, places estimated
-        for side, y in (("left", 90), ("right", -90)):
-            foot = {"on": f"{side}_foot", "grams": 34, "size": [80, 30, 10], "at": [-31, y, -176]}
-            shin = {"on": f"{side}_shin", "grams": 30, "size": [20, 30, 60], "at": [-35, y, -118]}
-            robot["part"] += [{"name": f"new {part['on']}"} | part for part in (foot, shin)]
-    if head:
-        # Placed so that the middle of the head ends up where hardware/body/design/new_head.py puts it.
-        lump = {"name": "more in the head", "on": "head", "grams": head, "size": [150, 110, 50]}
-        robot["part"].append(lump | {"at": [25, -17, 208]})
-    robot["feet_forward"] = feet
     return robot
 
 
@@ -281,6 +263,30 @@ def move_feet(spec: mujoco.MjSpec, forward: float):
             thing.pos = thing.pos + [forward / 1000, 0, 0]
 
 
+def weigh(spec: mujoco.MjSpec, sections: dict):
+    """Give every moving section the weight and the middle the 3D model has for it, with all its
+    screws, wires and small parts. The stock part of the section takes the difference."""
+    model = spec.compile()
+    data = mujoco.MjData(model)
+    data.qpos[:] = 0
+    data.qpos[3] = 1
+    mujoco.mj_forward(model, data)
+    for name, section in sections.items():
+        id = model.body(name).id
+        others = [i for i in range(model.nbody) if i != id and model.body_weldid[i] == model.body_weldid[id]]
+        mass = section["grams"] / 1000 - model.body_mass[others].sum()
+        if mass <= 0:
+            raise ValueError(f"the parts on {name} weigh more than {section['grams']} g")
+        middle = data.body("base").xpos + np.array(section["at"]) / 1000
+        middle = middle * section["grams"] / 1000 - model.body_mass[others] @ data.xipos[others]
+        link = spec.body(name)
+        link.explicitinertial = True
+        link.inertia = model.body_inertia[id] * mass / model.body_mass[id]
+        link.iquat = model.body_iquat[id]
+        link.mass = mass
+        link.ipos = data.xmat[id].reshape(3, 3).T @ (middle / mass - data.xpos[id])
+
+
 def moving_part(body: mujoco.MjsBody) -> str:
     """The link that something is fixed to."""
     while not body.joints and body.name != "trunk_assembly":
@@ -311,8 +317,9 @@ def robot_spec(robot: dict | None = None) -> mujoco.MjSpec:
 
     if robot:
         swap_body(spec, robot["body"])
+        move_feet(spec, robot["feet_forward"])
         add_parts(spec, robot["part"])
-        move_feet(spec, robot.get("feet_forward", 0))
+        weigh(spec, robot["section"])
 
     base = spec.body("base")
     base.add_site(name="imu", pos=[-0.08, 0.0, 0.05])
@@ -551,8 +558,7 @@ class Bob(Duck):
     CALM = 0.5  # rad/s, turning slower than this counts as holding still
     CLOSE = 0.2  # rad, how near the walk's stance every joint must be to walk on
     LEVEL = Settings()  # how the neck counters the body's sway while walking, None: not at all
-    REIN_IN = False  # True keeps the legs' joints to the rules at LIMITS
-    ROOM = np.radians(3)  # the walk aims no nearer than this to a joint's end stop
+    ROOM = np.radians(3)  # it aims no nearer than this to a joint's end stop
     LET_GO = True  # takes the force out of its servos in a fall, see robot/falling.py
     ACTION_SCALE = 0.25
     STEP_PERIOD = STEP_PERIOD
@@ -654,6 +660,10 @@ class Bob(Duck):
         self.seen = (self.seen or [now] * self.MEMORY)[1:] + [now]
         return np.concatenate([part for each in zip(*self.seen, strict=True) for part in each])
 
+    def keep_off_the_stops(self, targets: np.ndarray) -> np.ndarray:
+        """Without this it slams its joints into them while it tries to catch itself."""
+        return np.clip(targets, self.low + self.ROOM, self.high - self.ROOM)
+
     def think(self):
         """Run the right policy once and move the servo targets."""
         if self.getup:
@@ -664,8 +674,7 @@ class Bob(Duck):
             self.action = self.policy.run(None, {"obs": self.observe()[None]})[0][0]
             self.targets = self.stand.copy()
             self.targets[self.legs] += self.ACTION_SCALE * self.action
-            # Without this it slams its joints into their stops while it tries to catch itself.
-            self.targets = np.clip(self.targets, self.low + self.ROOM, self.high - self.ROOM)
+            self.targets = self.keep_off_the_stops(self.targets)
             self.targets[self.head] = self.head_pose
             if self.leveler:
                 turning, down = self.seen[-1][:2]
@@ -674,18 +683,14 @@ class Bob(Duck):
                 )
         elif self.doing == "getting up":
             self.action = self.getup.run(None, {"obs": self.observe()[None]})[0][0]
-            room = self.ROOM if self.REIN_IN else 0.0
-            self.targets = np.clip(
-                self.stand + GETUP_SCALE * self.action, self.low + room, self.high - room
-            )
+            self.targets = self.keep_off_the_stops(self.stand + GETUP_SCALE * self.action)
             step = self.slowly * TICK
             self.targets = np.clip(self.targets, before - step, before + step)
         for joint, slowly in self.easy.items():
             step = slowly * TICK
             self.targets[joint] = np.clip(self.targets[joint], before[joint] - step, before[joint] + step)
-        if self.REIN_IN:
+        if self.doing in ("walking", "getting up"):
             self.targets = rein_in(self.targets, self.data.qpos[self.qpos])
-        if self.REIN_IN or self.doing == "walking":  # today's get-up can't do without it yet
             neck, nod, _, tilt = self.head
             self.targets[nod] = keep_head(*self.targets[[neck, nod, tilt]])
         for joint, goal in self.instead.items():

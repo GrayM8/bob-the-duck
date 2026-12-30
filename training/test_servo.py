@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from servo import SETTINGS, Battery, Servo, Servos, settings
-from sim import JOINTS, Bob, build_model, next_robot
+from sim import JOINTS, Bob, build_model, our_robot
 
 SERVO = Servo()
 
@@ -60,14 +60,14 @@ def test_start_up_settings():
     assert 0.3 < chosen.getup_limit < chosen.limit <= 0.8
     assert found["stored"]["most_torque"]["value"] == found["torque_limit"]["value"]["walking"]
     # The simulator gets its limits from elsewhere. They must say the same.
-    limit = next_robot()["servo"]["force_limit"]
+    limit = our_robot()["servo"]["force_limit"]
     assert chosen.limit == pytest.approx(limit)
     assert chosen.getup_limit == pytest.approx(limit * Bob.GETUP_FORCE)
 
 
 @pytest.fixture(scope="module")
 def bob():
-    robot = next_robot()
+    robot = our_robot()
     robot["servo"]["model"] = "measured"
     return Bob(build_model(robot), robot=robot)
 
@@ -138,7 +138,7 @@ def test_gears_hold_the_leg_up_without_power():
         motor.trntype = mujoco.mjtTrn.mjTRN_JOINT
         import servo as module
 
-        robot = next_robot()
+        robot = our_robot()
         robot["servo"]["model"] = "measured"
         module.fit(spec, robot)
         model = spec.compile()

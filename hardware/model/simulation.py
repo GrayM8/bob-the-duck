@@ -1,13 +1,16 @@
-"""What the simulation has to know about our electronics, worked out from the model: weight, size and place.
+"""What the simulation has to know about our robot, worked out from the model: weight, size and place of the
+electronics, and what every moving section weighs with all its screws and wires.
 
-    uv run simulation.py     lists where training/our_robot.toml says something else
+    uv run simulation.py             lists where training/our_robot.toml says something else
+    uv run simulation.py --write     writes it in there
 
-training/our_robot.toml is still written by hand, and still has the parts and the shape of our first head:
-the simulated robot gets the new one together with a walk trained for its weight. Once the file is made from
-here, this only guards it.
+Only the part of the file below MARK is written from here. The servo's numbers above it stay as they are.
 """
 
+import json
+import sys
 import tomllib
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +19,7 @@ import shapes
 from core import Robot
 
 TOML = Path(__file__).parents[2] / "training" / "our_robot.toml"
+MARK = "# --- Written by `uv run simulation.py --write` in hardware/model. Change it there. ---\n"
 
 # The names in our_robot.toml, and the items that make up each. Screws, inserts and the parts the
 # published robot already has (servo board, motion sensor, antenna servos) are left out there.
@@ -36,6 +40,7 @@ PARTS = {
     "headlamp": ["headlamp", "reflector"],
     "head wiring": ["head_wiring"],
 }
+FRAME = "new"  # the robot will be built with our own trunk frame, so that is what counts
 CLOSE = {"grams": 0.5, "size": 1.0, "at": 1.0}  # differences up to this don't matter to the simulation
 
 
@@ -61,6 +66,31 @@ def parts(model: Robot) -> list[dict]:
     return entries
 
 
+def sections(model: Robot) -> dict[str, dict]:
+    """What each moving section weighs, and its middle, under the names the simulator has for them.
+    The power board's wires are in the two stand-ins, body_wiring and head_wiring."""
+    import kit
+
+    grams, sums = defaultdict(float), defaultdict(lambda: np.zeros(3))
+    for item in model.items:
+        corners = shapes.put(item, shapes.build(item.part).corners)
+        grams[item.on] += item.part.grams
+        sums[item.on] += item.part.grams * (corners.min(0) + corners.max(0)) / 2
+    for wire in model.wires:
+        points = [at for at in wire.via if isinstance(at, tuple)] if wire.part else []
+        for section, point, *_ in points:
+            grams[section] += wire.part.grams / len(points)
+            sums[section] += wire.part.grams / len(points) * np.array(point)
+    return {
+        link: {
+            "name": section.replace("_", " "),
+            "grams": round(grams[section], 1),
+            "at": [round(float(v), 1) + 0.0 for v in sums[section] / grams[section]],
+        }
+        for section, link in kit.BODIES.items()
+    }
+
+
 def differences(ours: list[dict], theirs: list[dict]) -> list[str]:
     """One line for each thing the model and our_robot.toml disagree about."""
     said, lines = {part["name"]: part for part in theirs}, []
@@ -77,11 +107,38 @@ def differences(ours: list[dict], theirs: list[dict]) -> list[str]:
     return lines + [f"{name}: not in the model" for name in said]
 
 
+def heavier(ours: dict[str, dict], theirs: dict[str, dict]) -> list[str]:
+    """One line for each section that weighs something else, or has its middle elsewhere."""
+    lines = []
+    for link, section in ours.items():
+        old = theirs.get(link, {"grams": 0, "at": [0, 0, 0]})
+        if any(np.abs(np.subtract(section[what], old[what])).max() > CLOSE[what] for what in ("grams", "at")):
+            lines.append(
+                f"{section['name']}: {section['grams']} g around {section['at']} in the model, "
+                f"{old['grams']} g around {old['at']} in our_robot.toml"
+            )
+    return lines
+
+
+def written(model: Robot) -> str:
+    lines = [MARK]
+    for part in parts(model):
+        lines += ["[[part]]", *(f"{key} = {json.dumps(value)}" for key, value in part.items()), ""]
+    for link, section in sections(model).items():
+        lines += [f"[section.{link}]", *(f"{key} = {json.dumps(value)}" for key, value in section.items()), ""]
+    return "\n".join(lines)
+
+
 def main():
     from robot import robot
 
-    lines = differences(parts(robot()), tomllib.loads(TOML.read_text(encoding="utf-8"))["part"])
+    model, text = robot(FRAME), TOML.read_text(encoding="utf-8")
+    said = tomllib.loads(text)
+    lines = differences(parts(model), said["part"]) + heavier(sections(model), said.get("section", {}))
     print("\n".join(lines) or "The model and our_robot.toml agree.")
+    if "--write" in sys.argv:
+        TOML.write_text(text.split(MARK)[0] + written(model), encoding="utf-8", newline="\n")
+        print(f"written into {TOML}")
 
 
 if __name__ == "__main__":

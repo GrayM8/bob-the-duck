@@ -7,15 +7,13 @@
 # ///
 """Write the design into the repo: one file per printed part, plus body.toml for the simulator. Run design.py first.
 
-The simulated robot keeps our first head and our first body until the walk is trained with the new ones. So their files
-and lines stay as they are, until HEAD_TOO and BODY_TOO are True. To try the new body before that, --try writes it into
-_out/body/ instead, and BOB_BODY=that folder makes the simulator use it.
+To try a design in the simulator first, --try writes it into _out/body/ instead, and BOB_BODY=that folder makes the
+simulator use it.
 """
-import sys, pickle, shutil, tomllib, numpy as np, trimesh, mujoco
+import sys, pickle, tomllib, numpy as np, trimesh, mujoco
 import kit
 sys.path.insert(0, kit.TRAINING); import sim
 TRY = "--try" in sys.argv; NOW = kit.HERE.parent
-HEAD_TOO = False; BODY_TOO = TRY
 OUT = kit.OUT / "body" if TRY else NOW; D = pickle.load(open(kit.OUT / "design.pkl", "rb")); P = D["pieces"]; zero = D["base"]["zero"]
 MODS = kit.MODS
 CREDIT = "# By {}, from github.com/apirrone/Open_Duck_Mini. Converted from STEP, {}.\n# SPDX-License-Identifier: Apache-2.0\n"
@@ -67,16 +65,14 @@ for link, parts in gone.items():
     lines += [f'[link.{link}]', f"replaces = [{', '.join(chr(34) + n + chr(34) for n in dict.fromkeys(n for n, _ in parts))}]", f"mass = {m2 / 1000:.5f}", f"center = [{', '.join(f'{x:.5f}' for x in p)}]",
               f"inertia = [{', '.join(f'{x:.4e}' for x in eig)}]", f"turn = [{', '.join(f'{x:.5f}' for x in quat)}]", ""]
 
-HEAD = ("head", "left_antenna", "right_antenna"); STAYS = [b for b in kit.BODIES if not (HEAD_TOO if b in HEAD else BODY_TOO)]; old = tomllib.loads((NOW / "body.toml").read_text(encoding="utf-8"))["part"]
-parts = {n: p for n, p in old.items() if p["on"] in [kit.BODIES[b] for b in STAYS]}
+old = tomllib.loads((NOW / "body.toml").read_text(encoding="utf-8"))["part"]
+parts = {}
 for sub in ("shell", "frame"):
     (OUT / sub).mkdir(parents=True, exist_ok=True)
-    for file in (OUT / sub).glob("*.obj"):  # the .py files in there are sources
-        if f"{sub}/{file.name}" not in [p["file"] for p in parts.values()]: file.unlink()
-for p in parts.values() if TRY else (): shutil.copy(NOW / p["file"], OUT / p["file"])
-total = sum(p["grams"] for p in parts.values())
+    for file in (OUT / sub).glob("*.obj"): file.unlink()  # the .py files in there are sources
+total = 0
 for n, p in P.items():
-    if p["kind"] != "shell" and n not in MODS or p["body"] in STAYS: continue
+    if p["kind"] != "shell" and n not in MODS: continue
     sub = "frame" if n in MODS else "shell"; m = solid(p["v"], p["f"]); g = grams(m); total += g; write_obj(m, OUT / sub / f"{n}.obj", CREDIT.format("Justin Andrews (Codezombie23)" if n == "bearing_mount" else "Jaime Machuca (jmachuca77)", "with four screw holes added" if n == "trunk_top_back" else "shape unchanged") if n in MODS else "")
     if not m.is_watertight: print("   not watertight:", n)
     parts[n] = dict(file=f"{sub}/{n}.obj", on=kit.BODIES[p["body"]], color=p["color"], grams=g)

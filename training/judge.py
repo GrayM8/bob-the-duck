@@ -3,7 +3,7 @@
     uv run judge.py walk                     # speed, drift, servo heat, battery current, shoves
     uv run judge.py walk new.onnx --grip 0.3 # another policy, on a slippery floor
     uv run judge.py walk --stall 1.91 --no-load 5.45 --rated 0.7 --heavier 30
-    uv run judge.py walk --head 200 --foot 6 --legs   # with the next head and feet, see next_robot()
+    uv run judge.py walk --head 100 --foot 2   # with a head 100 g heavier than drawn, and other feet
     uv run judge.py walk --still-neck        # without the neck countering the body's sway
     uv run judge.py walk --limit 80 --weight 10 --delay 20   # weaker, heavier, slower to feel
     uv run judge.py getup                    # from drops and shoves, and what the head takes
@@ -27,7 +27,7 @@ import numpy as np
 
 from sim import GETUP, JOINTS, LEGS, SIM_DT, STAND, STEPS_PER_TICK, TICK, WALK
 from servo import Battery, Servo
-from sim import Bob, build_model, next_robot, our_robot
+from sim import Bob, build_model, our_robot
 from steady import Settings
 
 COMMANDS = {  # forward and sideways m/s, turn rad/s
@@ -73,9 +73,8 @@ class Setup:
     stall: float | None = None
     no_load: float | None = None
     heavier: float = 0.0  # percent added to our printed shells
-    head: float = 0.0  # grams added in the head
-    foot: float = 0.0  # mm the feet sit further forward
-    legs: bool = False  # our own lower legs and feet instead of the published ones
+    head: float = 0.0  # grams the head is heavier than drawn
+    foot: float = 0.0  # mm the feet sit further forward than drawn
     inertia: float = 0.0  # percent added to what the servos' own motors and gears weigh in turning
     grip: float | None = None
     limit: float | None = None  # percent of its force a servo may use
@@ -84,7 +83,6 @@ class Setup:
     floor: tuple[str, int] | None = None  # one of FLOORS instead of a flat one
     weight: float = 0.0  # percent added to the whole robot
     delay: float = 0.0  # ms until the robot feels something
-    rein_in: bool = False  # keep the legs to the rules at LIMITS in sim.py
     period: float | None = None  # s for one left and one right step
     servo: str | None = None  # "datasheet" or "measured" instead of what our_robot.toml says
     volts: float | None = None  # of the battery without load, only for the measured servo
@@ -134,7 +132,9 @@ def lay_floor(spec: mujoco.MjSpec, floor: tuple[str, int] | None):
 
 @cache  # once for each process
 def robot_for(setup: Setup) -> TestBob:
-    robot = next_robot(setup.head, setup.foot, setup.legs)
+    robot = our_robot()
+    robot["section"]["head_assembly"]["grams"] += setup.head
+    robot["feet_forward"] += setup.foot
     servo = robot["servo"]
     servo["stall_torque"] = setup.stall or servo["stall_torque"]
     servo["no_load_speed"] = setup.no_load or servo["no_load_speed"]
@@ -144,7 +144,7 @@ def robot_for(setup: Setup) -> TestBob:
     servo["volts"] = setup.volts or BATTERY_VOLTS
     for part in robot["body"]["part"].values():
         if part["file"].startswith("shell"):
-            part["grams"] *= 1 + setup.heavier / 100
+            robot["section"][part["on"]]["grams"] += part["grams"] * setup.heavier / 100
     model = build_model(robot, lambda spec: lay_floor(spec, setup.floor))
     if setup.grip:
         model.geom("floor").friction[0] = setup.grip
@@ -156,9 +156,8 @@ def robot_for(setup: Setup) -> TestBob:
     bob = TestBob(model, Path(setup.walk), Path(setup.getup) if setup.getup else None, robot)
     mujoco.mj_setConst(model, bob.data)
     bob.LATE = round(setup.delay / 1000 / SIM_DT)
-    bob.REIN_IN = setup.rein_in
     bob.LEVEL = setup.level
-    bob.FEET_FORWARD = setup.foot / 1000
+    bob.FEET_FORWARD = robot["feet_forward"] / 1000
     bob.STEP_PERIOD = setup.period or bob.STEP_PERIOD
     if setup.getup_limit:
         bob.GETUP_FORCE = setup.getup_limit / 100 / servo["force_limit"]
@@ -629,22 +628,20 @@ def main():
     parser.add_argument("--no-load", type=float, help="servo speed without load, rad/s")
     parser.add_argument("--rated", type=float, help="torque a servo can hold for long, N·m")
     parser.add_argument("--heavier", type=float, default=0, help="percent to add to the shells")
-    parser.add_argument("--head", type=float, default=0, help="grams to add in the head")
-    parser.add_argument("--foot", type=float, default=0, help="mm to move the feet forward")
+    parser.add_argument("--head", type=float, default=0, help="grams the head is heavier than drawn")
+    parser.add_argument("--foot", type=float, default=0, help="mm the feet sit further forward than drawn")
     parser.add_argument("--inertia", type=float, default=0, help="percent to add to the servos' own")
     parser.add_argument("--weight", type=float, default=0, help="percent to add to all of it")
     parser.add_argument("--grip", type=float, help="floor grip, 0.6 if left out")
     parser.add_argument("--limit", type=float, help="percent of its force a servo may use, 80 if left out")
     parser.add_argument("--getup-limit", type=float, help="the same until it stands again, 60 if left out")
     parser.add_argument("--delay", type=float, default=0, help="ms until it feels something")
-    parser.add_argument("--rein-in", action="store_true", help="keep the legs to the rules at LIMITS in sim.py")
     parser.add_argument("--still-neck", action="store_true", help="don't let the neck counter the sway")
     parser.add_argument("--period", type=float, help="s for a left and a right step, as in training")
     parser.add_argument("--servo", choices=["datasheet", "measured"], help="which model of the servo")
     parser.add_argument("--volts", type=float, help="of the battery without load, 11.1 if left out")
     parser.add_argument("--p", type=int, help="the legs' position gain in the servos, register 21")
     parser.add_argument("--hard-floor", type=float, help="s the floor takes to stop a foot, 0.02 if left out")
-    parser.add_argument("--legs", action="store_true", help="with our own lower legs and feet")
     parser.add_argument("--friction", type=float, default=1, help="times the friction of the measured servo")
     parser.add_argument("--tries", type=int, default=120, help="how many get-ups")
     parser.add_argument("--seed", type=int, default=0)
@@ -671,7 +668,6 @@ def main():
         getup_limit=args.getup_limit,
         weight=args.weight,
         delay=args.delay,
-        rein_in=args.rein_in,
         level=None if args.still_neck else Bob.LEVEL,
         period=args.period,
         servo=args.servo,
@@ -679,7 +675,6 @@ def main():
         p=args.p,
         friction=args.friction,
         hard=args.hard_floor,
-        legs=args.legs,
     )
     servo = our_robot()["servo"]
     if (setup.servo or servo["model"]) == "measured":

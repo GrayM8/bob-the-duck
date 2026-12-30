@@ -97,7 +97,7 @@ turn = [0.51410, 0.49122, 0.50915, 0.48495]
 file = "frame/bearing_mount.obj"
 on = "head_assembly"
 color = "#17181a"
-grams = 5.4
+grams = 6.8
 
 [part.trunk_top_back]
 file = "frame/trunk_top_back.obj"
@@ -133,91 +133,49 @@ grams = 7.5
 file = "shell/head_pad_left.obj"
 on = "head_assembly"
 color = "#17181a"
-grams = 3.0
+grams = 4.3
 
 [part.head_pad_right]
 file = "shell/head_pad_right.obj"
 on = "head_assembly"
 color = "#17181a"
-grams = 3.0
+grams = 4.3
 
 [part.head_hood]
 file = "shell/head_hood.obj"
 on = "head_assembly"
 color = "#e6e5e0"
-grams = 85.3
+grams = 91.2
 
 [part.head_cowl]
 file = "shell/head_cowl.obj"
 on = "head_assembly"
 color = "#e6e5e0"
-grams = 76.6
+grams = 79.1
 
 [part.head_tray]
 file = "shell/head_tray.obj"
 on = "head_assembly"
 color = "#17181a"
-grams = 77.7
+grams = 77.6
 
 [part.head_face]
 file = "shell/head_face.obj"
 on = "head_assembly"
 color = "#e6e5e0"
-grams = 15.4
-
-[part.lens_left]
-file = "shell/lens_left.obj"
-on = "head_assembly"
-color = "#e6e5e0"
-grams = 4.6
-
-[part.lens_right]
-file = "shell/lens_right.obj"
-on = "head_assembly"
-color = "#e6e5e0"
-grams = 7.6
-
-[part.sensor_window]
-file = "shell/sensor_window.obj"
-on = "head_assembly"
-color = "#e6e5e0"
-grams = 4.1
-
-[part.antenna_left_base]
-file = "shell/antenna_left_base.obj"
-on = "left_antenna_holder"
-color = "#17181a"
-grams = 2.6
-
-[part.antenna_left_rod]
-file = "shell/antenna_left_rod.obj"
-on = "left_antenna_holder"
-color = "#17181a"
-grams = 1.4
-
-[part.antenna_right_base]
-file = "shell/antenna_right_base.obj"
-on = "right_antenna_holder"
-color = "#17181a"
-grams = 2.6
-
-[part.antenna_right_rod]
-file = "shell/antenna_right_rod.obj"
-on = "right_antenna_holder"
-color = "#17181a"
-grams = 1.4
+grams = 18.1
 
 [part.pan_front]
 file = "shell/pan_front.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 47.9
+grams = 45.2
 
 [part.pan_rear]
 file = "shell/pan_rear.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 43.4
+grams = 42.3
 
 [part.battery_latch]
 file = "shell/battery_latch.obj"
@@ -229,13 +187,13 @@ grams = 2.7
 file = "shell/trunk_front.obj"
 on = "trunk_assembly"
 color = "#e6e5e0"
-grams = 54.1
+grams = 53.6
 
 [part.trunk_mid]
 file = "shell/trunk_mid.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 52.5
+grams = 50.9
 
 [part.trunk_tail]
 file = "shell/trunk_tail.obj"
@@ -247,7 +205,7 @@ grams = 84.5
 file = "shell/neck_collar.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 9.7
+grams = 9.5
 
 [part.battery_cradle]
 file = "shell/battery_cradle.obj"
@@ -261,41 +219,23 @@ on = "trunk_assembly"
 color = "#17181a"
 grams = 3.7
 
-[part.neck_yoke]
-file = "shell/neck_yoke.obj"
-on = "neck_pitch_assembly"
-color = "#17181a"
-grams = 30.1
-
-[part.left_hip_collar]
-file = "shell/left_hip_collar.obj"
-on = "left_roll_to_pitch_assembly"
-color = "#17181a"
-grams = 2.8
-
 [part.left_thigh_shell]
 file = "shell/left_thigh_shell.obj"
 on = "knee_and_ankle_assembly"
 color = "#e6e5e0"
-grams = 53.8
-
-[part.left_hip_ring]
-file = "shell/left_hip_ring.obj"
-on = "knee_and_ankle_assembly"
-color = "#17181a"
-grams = 6.9
+grams = 56.2
 
 [part.left_hip_cap]
 file = "shell/left_hip_cap.obj"
 on = "knee_and_ankle_assembly"
 color = "#17181a"
-grams = 8.0
+grams = 10.1
 
 [part.left_knee_cap]
 file = "shell/left_knee_cap.obj"
 on = "knee_and_ankle_assembly"
 color = "#17181a"
-grams = 3.5
+grams = 3.4
 
 [part.left_shin_guard]
 file = "shell/left_shin_guard.obj"
@@ -315,35 +255,23 @@ on = "foot_assembly"
 color = "#e6e5e0"
 grams = 21.9
 
-[part.right_hip_collar]
-file = "shell/right_hip_collar.obj"
-on = "right_roll_to_pitch_assembly"
-color = "#17181a"
-grams = 2.8
-
 [part.right_thigh_shell]
 file = "shell/right_thigh_shell.obj"
 on = "knee_and_ankle_assembly_3"
 color = "#e6e5e0"
-grams = 53.8
-
-[part.right_hip_ring]
-file = "shell/right_hip_ring.obj"
-on = "knee_and_ankle_assembly_3"
-color = "#17181a"
-grams = 6.9
+grams = 56.2
 
 [part.right_hip_cap]
 file = "shell/right_hip_cap.obj"
 on = "knee_and_ankle_assembly_3"
 color = "#17181a"
-grams = 8.0
+grams = 10.1
 
 [part.right_knee_cap]
 file = "shell/right_knee_cap.obj"
 on = "knee_and_ankle_assembly_3"
 color = "#17181a"
-grams = 3.5
+grams = 3.4
 
 [part.right_shin_guard]
 file = "shell/right_shin_guard.obj"
@@ -362,3 +290,63 @@ file = "shell/right_foot_shell.obj"
 on = "foot_assembly_2"
 color = "#e6e5e0"
 grams = 21.9
+
+[part.neck_yoke_left]
+file = "shell/neck_yoke_left.obj"
+on = "neck_pitch_assembly"
+color = "#17181a"
+grams = 15.5
+
+[part.neck_yoke_right]
+file = "shell/neck_yoke_right.obj"
+on = "neck_pitch_assembly"
+color = "#17181a"
+grams = 15.5
+
+[part.camera_ring]
+file = "shell/camera_ring.obj"
+on = "head_assembly"
+color = "#17181a"
+grams = 1.1
+
+[part.face_carrier]
+file = "shell/face_carrier.obj"
+on = "head_assembly"
+color = "#17181a"
+grams = 19.4
+
+[part.speaker_clamp]
+file = "shell/speaker_clamp.obj"
+on = "head_assembly"
+color = "#17181a"
+grams = 3.1
+
+[part.head_deck]
+file = "shell/head_deck.obj"
+on = "head_assembly"
+color = "#17181a"
+grams = 18.9
+
+[part.left_antenna_hub]
+file = "shell/left_antenna_hub.obj"
+on = "left_antenna_holder"
+color = "#17181a"
+grams = 3.7
+
+[part.left_antenna]
+file = "shell/left_antenna.obj"
+on = "left_antenna_holder"
+color = "#17181a"
+grams = 1.4
+
+[part.right_antenna_hub]
+file = "shell/right_antenna_hub.obj"
+on = "right_antenna_holder"
+color = "#17181a"
+grams = 3.7
+
+[part.right_antenna]
+file = "shell/right_antenna.obj"
+on = "right_antenna_holder"
+color = "#17181a"
+grams = 1.4

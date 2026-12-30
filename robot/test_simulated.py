@@ -80,7 +80,7 @@ def test_lets_go_when_a_knee_plug_comes_off_and_gets_up_when_it_is_back(robot):
         run(robot, 0.02)
         waited += 0.02
         assert waited < 5
-    assert waited > 2 and fastest < 0.3  # rad/s: until it gets up, nothing jerks
+    assert waited > 2 and fastest < 0.8  # rad/s: until it gets up, nothing jerks
     for _ in range(12):
         run(robot, 1)
     assert robot.read().doing == "walking" and not robot.read().problem

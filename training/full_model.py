@@ -17,7 +17,7 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-from sim import BODY, HERE, Bob, build_model, next_robot, our_robot
+from sim import BODY, HERE, Bob, build_model, our_robot
 from sim_shapes import BODIES, straight
 
 MODEL = HERE.parent / "hardware" / "model"
@@ -214,13 +214,7 @@ def set_covers(model: mujoco.MjModel, option: mujoco.MjvOption, solid: float):
 
 
 def bob() -> Bob:
-    """Our robot with the whole 3D model, and a head as heavy as the one drawn there: the simulation
-    still has our first head."""
-    robot = json.loads((export() / "robot.json").read_text(encoding="utf-8"))
-    drawn = sum(part["grams"] for part in robot["parts"] if part["body"] in HEAD_LINKS)
-    plain = build_model(our_robot())
-    simulated = 1000 * plain.body(BODIES["head"]).subtreemass[0]
-    ours = next_robot(head=drawn - simulated, feet=0)
-    duck = Bob(build_model(ours, add()), robot=ours)
+    """Our robot with the whole 3D model."""
+    duck = Bob(build_model(our_robot(), add()))
     duck.wires = Wires(duck.model, export())
     return duck

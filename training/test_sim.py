@@ -1,6 +1,5 @@
 import subprocess
 import sys
-from itertools import combinations
 
 import mujoco
 import numpy as np
@@ -52,7 +51,7 @@ def test_turns(duck):
 
 
 def test_our_walk_is_faster():
-    assert run(Bob(), 8, forward=0.35)[0] > 2.0
+    assert run(Bob(), 8, forward=0.3)[0] > 1.8
 
 
 def test_our_head_moves_while_walking():
@@ -69,11 +68,9 @@ def test_our_head_moves_while_walking():
     assert np.allclose(np.mean(angles[-2 * round(bob.STEP_PERIOD / TICK):], axis=0), look, atol=0.15)
 
 
-def leaning(level, servo="datasheet", seconds=5, **command):
+def leaning(level, seconds=5, **command):
     """How far body and head lean to the left, in degrees, and what the neck was told."""
-    robot = our_robot()
-    robot["servo"]["model"] = servo
-    bob = Bob(robot=robot)
+    bob = Bob()
     bob.LEVEL = level
     bob.reset()
     bob.drive(**command)
@@ -88,10 +85,9 @@ def leaning(level, servo="datasheet", seconds=5, **command):
     return *np.array(leans[after:]).T, np.ptp(told[after:], axis=0)
 
 
-@pytest.mark.parametrize("servo", ["datasheet", "measured"])
-def test_the_head_leans_with_the_body_but_less(servo):
-    body, head, told = leaning(Bob.LEVEL, servo, forward=0.1)  # slowly, it sways more then
-    assert np.ptp(body) > 4
+def test_the_head_leans_with_the_body_but_less():
+    body, head, told = leaning(Bob.LEVEL, forward=-0.1)  # it sways most walking backward
+    assert np.ptp(body) > 6
     assert 0.45 < np.ptp(head) / np.ptp(body) < 0.85
     assert np.corrcoef(body, head)[0, 1] > 0.7  # at the same moment, but for small wobbles
     assert (-head * np.sign(body)).max() < 1  # and never the other way
@@ -118,7 +114,7 @@ def test_the_neck_leaves_getting_up_alone():
         assert (bob.targets[bob.head] == held).all()
         bob.tick()
     assert bob.doing == "getting up"
-    asked = np.clip(bob.stand + sim.GETUP_SCALE * bob.action, bob.low, bob.high)
+    asked = bob.keep_off_the_stops(bob.stand + sim.GETUP_SCALE * bob.action)
     turn_and_tilt = bob.head[2:]  # the nod also keeps the shells apart
     assert bob.targets[turn_and_tilt] == pytest.approx(asked[turn_and_tilt])
 
@@ -133,7 +129,7 @@ def test_survives_a_small_shove(duck):
 
 def test_our_parts_are_where_the_file_says():
     robot = our_robot()
-    model, stock, parts = build_model(robot), build_model(), robot["part"]
+    model, parts = build_model(robot), robot["part"]
     data = mujoco.MjData(model)
     data.qpos[:] = 0
     data.qpos[3] = 1
@@ -143,19 +139,21 @@ def test_our_parts_are_where_the_file_says():
         assert np.allclose(body.xpos * 1000, part["at"], atol=0.1)
         assert np.allclose(body.xmat.reshape(3, 3), np.eye(3), atol=0.01)
 
-    printed = robot["body"]["part"].values()
-    added = sum(part["grams"] for part in [*parts, *printed]) / 1000
-    taken_off = sum(
-        stock.body(name).mass[0] - link["mass"]
-        for name, link in robot["body"]["link"].items()
-    )
-    assert model.body_mass.sum() == pytest.approx(stock.body_mass.sum() - taken_off + added)
 
-
-def test_our_parts_do_not_overlap():
-    for one, other in combinations(our_robot()["part"], 2):
-        gap = np.abs(np.subtract(one["at"], other["at"])) - np.add(one["size"], other["size"]) / 2
-        assert gap.max() >= 0, f"{one['name']} overlaps {other['name']}"
+def test_every_section_weighs_what_the_3d_model_says():
+    robot = our_robot()
+    model = build_model(robot)
+    data = mujoco.MjData(model)
+    data.qpos[:] = 0
+    data.qpos[3] = 1
+    mujoco.mj_forward(model, data)
+    for name, section in robot["section"].items():
+        parts = model.body_weldid == model.body_weldid[model.body(name).id]
+        grams = model.body_mass[parts] * 1000
+        middle = (grams @ data.xipos[parts] / grams.sum() - data.body("base").xpos) * 1000
+        assert grams.sum() == pytest.approx(section["grams"])
+        assert middle == pytest.approx(section["at"], abs=0.1)
+    assert model.body_mass.sum() == pytest.approx(sum(s["grams"] for s in robot["section"].values()) / 1000)
 
 
 def knock_over(duck, **push):

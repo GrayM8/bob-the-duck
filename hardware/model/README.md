@@ -10,7 +10,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `wiring.py` | The power wiring: what joins what and why, where its loose parts could sit, and how long to cut each wire (`uv run wiring.py`). `robot.py` adds it to the robot |
 | `wiring.png` | The whole robot's wiring on one page. `wiring_picture.py` draws it, stops if a wire of the model is missing, and a test fails when the picture is out of date |
 | `screws.py` | Every screw in the frame, and how deep it sits |
-| `simulation.py` | The weights, sizes and places the simulation needs, and where `training/our_robot.toml` differs |
+| `simulation.py` | The weights, sizes and places the simulation needs. `--write` puts them into `training/our_robot.toml` |
 | `joints.py` | The joints: where they turn and how far, from `training/sim.py` |
 | `shapes.py` | Turns shapes into triangles and remembers them, so only the first run is slow |
 | `export.py` | Writes `robot.json` and `robot.glb` for the viewer, and a STEP file for any CAD program |
@@ -31,7 +31,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 
 `uv run export.py` writes everything into `_out/`. The first run takes about a minute, later ones a few seconds.
 
-The head is drawn in [`../body/design/new_head.py`](../body/README.md), around the parts that `parts/head_shell.py` places. The first run after a change there takes half a minute longer. The [simulated robot](../../training/) still has our first head, with other parts and less weight, until its walk is trained again.
+The head is drawn in [`../body/design/new_head.py`](../body/README.md), around the parts that `parts/head_shell.py` places. The first run after a change there takes half a minute longer.
 
 `uv run export.py --step` also writes `robot.step`, with every part named and colored, for FreeCAD, Fusion and others.
 

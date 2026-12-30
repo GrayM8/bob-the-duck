@@ -1,5 +1,5 @@
-# What our robot changes on the stock Open Duck Mini v2. Not final: edit, then run
-# `uv run pytest` and `uv run drive.py` to see what it does to the walking.
+# What our robot changes on the stock Open Duck Mini v2. The servo and the feet are written by
+# hand here, and the electronics and weights come from hardware/model.
 #
 # on     "body" or "head"
 # grams  weight added on top of the stock robot
@@ -7,117 +7,205 @@
 # at     mm from the robot's base point to the middle of the part: forward, left, up,
 #        with the robot standing straight-legged and looking ahead
 #
-# Places are where the parts fit inside our own body, hardware/body/. Only the battery,
-# charging jack and power switch have mounts so far, and cables are not designed yet.
+# A section is everything that moves together, with its printed parts, servos, screws and wires.
+
+feet_forward = 6  # mm our feet sit further forward under the ankles than the stock robot's
 
 [servo]  # Feetech STS3215-C018 in every joint, on three cells in a row (11.1 V)
-model = "datasheet"   # or "measured": how other people's servos really moved, see servo.py
+model = "measured"    # how other people's servos really moved, see servo.py. Or "datasheet"
 stall_torque = 2.72   # N·m, scaled from 12 V on its datasheet
 no_load_speed = 4.36  # rad/s, scaled the same way
 rated_torque = 0.98   # N·m it can hold without overheating
 force_limit = 0.8     # share of its force it may ever use, stored in the servo itself
 
+# --- Written by `uv run simulation.py --write` in hardware/model. Change it there. ---
+
 [[part]]
 name = "battery"
 on = "body"
-grams = 155  # guess: Liion Wholesale 3s1pmj1, three cells in a row with their protection board
-size = [72, 58, 21]  # at most
-at = [-92, 0, 20.5]
+grams = 155
+size = [73.0, 58.0, 21.0]
+at = [-92.5, 0.0, 20.5]
 
 [[part]]
 name = "charging jack"
 on = "body"
-grams = 5  # guess: Same Sky PJ-005A
-size = [21, 11.6, 11.6]
-at = [-137.3, -30, 46]
+grams = 5.7
+size = [21.2, 10.9, 10.9]
+at = [-137.8, -30.0, 46.0]
 
 [[part]]
 name = "power switch"
 on = "body"
-grams = 2.6  # Pololu 2815
-size = [16, 4, 16]  # really 20 x 23 x 4, turned 45 degrees under the pod on its back
-at = [-126.8, 0, 80.2]
+grams = 2.7
+size = [30.5, 4.0, 30.5]
+at = [-126.8, -0.2, 80.2]
 
 [[part]]
 name = "body wiring"
 on = "body"
-grams = 30  # guess
-size = [14, 40, 24]
-at = [-120, 5, 50]
+grams = 30
+size = [14.0, 40.0, 24.0]
+at = [-120.0, 5.0, 50.0]
 
 [[part]]
 name = "computer"
 on = "head"
-grams = 20  # guess: Radxa Zero 3W with heatsink, less the 10 g Pi it replaces
-size = [66, 31, 10]
-at = [33, 48, 219]
+grams = 81
+size = [89.0, 19.8, 57.7]
+at = [33.8, -58.5, 204.8]
 
 [[part]]
 name = "regulator"
 on = "head"
-grams = 7  # Pololu D36V50F5
-size = [26, 26, 10]
-at = [56, 28, 199]
+grams = 7
+size = [9.5, 25.4, 25.4]
+at = [-43.1, -54.0, 200.0]
 
 [[part]]
 name = "speaker"
 on = "head"
-grams = 27.3  # Adafruit 3968
-size = [41, 21, 41]
-at = [36, -71, 203]
+grams = 27
+size = [36.5, 83.5, 25.7]
+at = [-68.7, 0.0, 206.0]
 
 [[part]]
-name = "speaker amp"
+name = "ears board"
 on = "head"
-grams = 1.2  # Adafruit 3006
-size = [18, 3, 19]
-at = [43, -57, 199]
+grams = 20
+size = [70.5, 10.2, 54.2]
+at = [46.0, 53.4, 203.8]
+
+[[part]]
+name = "microphone ring"
+on = "head"
+grams = 6
+size = [72.5, 72.5, 3.6]
+at = [43.8, 0.0, 233.9]
 
 [[part]]
 name = "left eye screen"
 on = "head"
-grams = 8.3  # Adafruit 6178, 1.28 inch round
-size = [8, 38, 38]
-at = [90, 51, 207.5]
+grams = 14
+size = [11.3, 38.7, 36.5]
+at = [102.2, 57.5, 208.5]
 
 [[part]]
 name = "right eye screen"
 on = "head"
-grams = 8.3
-size = [8, 38, 38]
-at = [90, -51, 207.5]
+grams = 14
+size = [11.3, 36.5, 38.2]
+at = [102.2, -58.0, 207.7]
 
 [[part]]
 name = "camera"
 on = "head"
-grams = 4  # guess
-size = [9, 25, 24]
-at = [89.8, 10.4, 207.3]
+grams = 8
+size = [12.0, 25.0, 23.9]
+at = [105.1, 14.0, 198.1]
 
 [[part]]
-name = "depth sensor"
+name = "depth camera"
 on = "head"
-grams = 4  # guess
-size = [6, 20, 30]
-at = [91.3, -12.6, 207.5]
+grams = 47.0
+size = [16.5, 95.0, 49.9]
+at = [95.2, 0.0, 210.5]
 
 [[part]]
-name = "left microphone"
+name = "headlamp"
 on = "head"
-grams = 1  # guess
-size = [15, 3, 15]
-at = [78, 88, 195]
-
-[[part]]
-name = "right microphone"
-on = "head"
-grams = 1  # guess
-size = [15, 3, 15]
-at = [78, -88, 195]
+grams = 3
+size = [14.4, 21.5, 20.0]
+at = [101.7, -14.0, 195.6]
 
 [[part]]
 name = "head wiring"
 on = "head"
-grams = 20  # guess
-size = [40, 30, 20]
-at = [20, 45, 195]
+grams = 20
+size = [40.0, 30.0, 20.0]
+at = [20.0, 45.0, 195.0]
+
+[section.trunk_assembly]
+name = "trunk"
+grams = 990.0
+at = [-51.4, 0.0, 45.3]
+
+[section.hip_roll_assembly]
+name = "left hip"
+grams = 85.7
+at = [-21.2, 34.9, 15.6]
+
+[section.hip_roll_assembly_2]
+name = "right hip"
+grams = 85.7
+at = [-21.2, -34.9, 15.6]
+
+[section.left_roll_to_pitch_assembly]
+name = "left bracket"
+grams = 126.1
+at = [-20.9, 75.0, 0.1]
+
+[section.right_roll_to_pitch_assembly]
+name = "right bracket"
+grams = 126.1
+at = [-20.9, -75.0, 0.1]
+
+[section.knee_and_ankle_assembly]
+name = "left thigh"
+grams = 181.5
+at = [-33.9, 96.5, -37.7]
+
+[section.knee_and_ankle_assembly_3]
+name = "right thigh"
+grams = 181.5
+at = [-33.9, -96.5, -37.7]
+
+[section.knee_and_ankle_assembly_2]
+name = "left shin"
+grams = 114.6
+at = [-35.6, 91.6, -121.9]
+
+[section.knee_and_ankle_assembly_4]
+name = "right shin"
+grams = 114.6
+at = [-35.6, -91.6, -121.9]
+
+[section.foot_assembly]
+name = "left foot"
+grams = 102.9
+at = [-23.0, 91.1, -174.8]
+
+[section.foot_assembly_2]
+name = "right foot"
+grams = 102.9
+at = [-23.0, -91.1, -174.8]
+
+[section.neck_pitch_assembly]
+name = "neck lower"
+grams = 112.8
+at = [1.6, -1.5, 131.2]
+
+[section.head_pitch_to_yaw]
+name = "neck upper"
+grams = 30.0
+at = [-1.1, 0.8, 178.0]
+
+[section.neck_yaw_assembly]
+name = "neck yaw"
+grams = 85.6
+at = [13.8, -0.3, 191.4]
+
+[section.head_assembly]
+name = "head"
+grams = 683.0
+at = [30.0, -4.5, 205.8]
+
+[section.left_antenna_holder]
+name = "left antenna"
+grams = 6.3
+at = [-78.4, 71.6, 212.5]
+
+[section.right_antenna_holder]
+name = "right antenna"
+grams = 6.3
+at = [-78.4, -71.6, 212.5]

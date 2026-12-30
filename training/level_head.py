@@ -60,9 +60,8 @@ class Try:
     ways: tuple = ("tilt", "nod")  # what to counter: leaning to the sides, forward, or "turn"
     command: tuple = (0.25, 0, 0)
     look: tuple = (0, 0)  # degrees up and left
-    head: float = 200  # g more in the head than in our_robot.toml
-    foot: float = 6  # mm the feet are further forward
-    legs: bool = True  # our own lower legs, which are heavier
+    head: float = 0  # g the head is heavier than drawn
+    foot: float = 0  # mm the feet sit further forward than drawn
     servo: str = "measured"
     delay: float = 10  # ms until the sensors' news arrive
     noise: float = 1.0  # times what a good motion sensor has
@@ -101,7 +100,7 @@ def swing(values) -> np.ndarray:
 
 def robot_for(job: Try) -> NoisyBob:
     bob = judge.robot_for(
-        judge.Setup(job.walk, None, head=job.head, foot=job.foot, legs=job.legs,
+        judge.Setup(job.walk, None, head=job.head, foot=job.foot,
                     servo=job.servo, delay=job.delay, period=job.period)
     )  # fmt: skip
     bob.__class__ = NoisyBob
@@ -231,8 +230,8 @@ def main():
     parser.add_argument("--turn", action="store_true", help="counter the body's swinging too")
     parser.add_argument("--delay", type=float, default=Try.delay, help="ms until it feels something")
     parser.add_argument("--noise", type=float, default=Try.noise, help="times the sensor's noise")
-    parser.add_argument("--head", type=float, default=Try.head, help="grams to add in the head")
-    parser.add_argument("--foot", type=float, default=Try.foot, help="mm to move the feet forward")
+    parser.add_argument("--head", type=float, default=Try.head, help="grams the head is heavier than drawn")
+    parser.add_argument("--foot", type=float, default=Try.foot, help="mm the feet sit further forward than drawn")
     parser.add_argument("--servo", choices=["datasheet", "measured"], default=Try.servo)
     parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 4))
     args = parser.parse_args()

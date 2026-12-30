@@ -244,13 +244,11 @@ def main():
     parser.add_argument("--walk", default=str(WALK))
     parser.add_argument("--getup", default=str(GETUP))
     parser.add_argument("--period", type=float)
-    parser.add_argument("--head", type=float, default=200)
-    parser.add_argument("--foot", type=float, default=6)
-    parser.add_argument("--old-legs", action="store_true", help="not our own, heavier ones")
+    parser.add_argument("--head", type=float, default=0, help="grams the head is heavier than drawn")
     parser.add_argument("--tries", type=int, default=40)
     parser.add_argument("--jobs", type=int, default=6)
     args = parser.parse_args()
-    setup = {"servo": "measured", "volts": args.volts, "limit": args.limit, "head": args.head, "foot": args.foot, "legs": not args.old_legs, "period": args.period}
+    setup = {"servo": "measured", "volts": args.volts, "limit": args.limit, "head": args.head, "period": args.period}
     walking = Setup(args.walk, args.getup, **setup)
 
     print(f"Battery {args.volts} V without load. A, unless it says otherwise. Two numbers: worst try / 99 of 100 stay under")

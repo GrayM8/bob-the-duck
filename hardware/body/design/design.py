@@ -373,7 +373,7 @@ def add_head(d):
             elif item.part.kind == "printed": d.add(item.id, item.on, (v, mesh.sides), mesh.color, mesh.finish)
             else: d.pieces[f"{item.id} {mesh.name}"] = dict(body=item.on, v=v, f=mesh.sides, color=mesh.color, finish=mesh.finish, kind="skeleton", new=False)
     del d.pieces["head_board"]   # a board of the published robot that ours doesn't have
-    for name in [n for n, (body, *_) in d.boxes.items() if body == "head"]: del d.boxes[name]   # those are from our first head, which the simulated robot still has
+    for name in [n for n, (body, *_) in d.boxes.items() if body == "head"]: del d.boxes[name]   # their real shapes are in here already
 def make():
     d = Design("Datum", "Clean industrial: closed off-white armour over dark machinery, 15 and 45 degree planes, one accent where hands and drives are")
     d.remove(*[n for n, p in d.pieces.items() if p["kind"] == "shell"])
