@@ -34,7 +34,9 @@ ROOM = 0.2  # beside the servo
 
 # ---------------------------------------------------------------- how thick, and how deep the screws go
 THICK = 5.4
-GRIP = THICK - 0.5  # under the horn screws' washers, so M3 x 8 reaches 2.6 into a horn. On the outer plate they lie on its face and reach 2.1, as deep as the free horn's thread
+GRIP = THICK - 0.5  # under the horn screws' washers, so M3 x 8 reaches 2.6 into a horn
+OUT_THICK = 6.0  # the outer plate
+SUNK = 3.4  # under its horn screws' washers: M3 x 6 reaches 2.1, as deep as the free horn's thread, and the heads lie below the face, so the wires can't rub on them
 WASHER = 7.6  # width of the washers' seats
 GRIP_CASE = 2.65  # under the heads of the servo's own 2 x 6 screws
 BOTTOM = -58.8  # w of the plates' lower end
@@ -74,17 +76,17 @@ def outer():
     step = -OUTER + SERVO - spec.LAND
     outline = [*octagon(11.1, -90, 135), (8.6, -8.6, 3), (17.5, -17.5, 0), (17.5, -28.0, 0), (15.2, -30.3, 3), (15.2, BOTTOM + 3, 0), (12.2, BOTTOM, 0), (-12.0, BOTTOM, 0),
                (-15.0, BOTTOM + 3, 0), (-15.0, -30.5, 0), (-12.2, -27.7, 4), (-12.2, -23.3, 4), (-21.7, -13.8, 0), (-21.7, -11.8, 0), (-11.1, -1.2, 3)]  # fmt: skip
-    shape = plate(outline, 0, THICK) + cup(step)
+    shape = plate(outline, 0, OUT_THICK) + cup(step)
     shape -= box(-9.7, 9.7, -9, 0.3, BOTTOM - 1, ANKLE + 30.0)  # the servo's raised rear cover
     # the wires: a channel with a mouth at each end, over the edge at the bottom, and slots for cable ties
     h = WAY / 2
-    shape -= plate([(h, -13, 0), (h, -51, 6), (h + 2.5, BOTTOM - 1, 0), (-h - 2.5, BOTTOM - 1, 0), (-h, -51, 6), (-h, -18, 6), (-h - 4.5, -13, 0)], WAY_FLOOR, THICK + 1)
+    shape -= plate([(h, -13, 0), (h, -46, 6), (h + 3, BOTTOM - 1, 0), (-h - 3, BOTTOM - 1, 0), (-h, -46, 6), (-h, -18, 6), (-h - 4.5, -13, 0)], WAY_FLOOR, OUT_THICK + 1)
     for w in (STRAP,):
         shape -= both(lambda s: box(*sorted((s * (h + 0.3), s * (h + 2.2))), -9, 9, w - 1.7, w + 1.7))
-    shape -= screw_holes(HORN, THICK) + screw_holes(TIES, 4.4) + case_screws(step, 32.75)
+    shape -= screw_holes(HORN, SUNK, WASHER) + screw_holes(TIES, 4.4) + case_screws(step, 32.75)
     shape -= rod(0, 0, 8.2, -1, 3)  # the end of the servo's rear shaft and its screw
     for u, w in GUARD:
-        shape -= rod(u, w, rules.PILOT_TAPPING["M2"], THICK - 5, THICK + 1)
+        shape -= rod(u, w, rules.PILOT_TAPPING["M2"], OUT_THICK - 5, OUT_THICK + 1)
     return shape
 
 

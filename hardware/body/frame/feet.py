@@ -196,28 +196,27 @@ def turned(profile, start):
 
 
 GUARD_SIDE = [(-11, -95), (-11, -138), (-20, -156), (-46, -156), (-58.5, -138.8), (-58.5, -95)]
-GUARD_IN, GUARD_OUT = 119.0, 121.2  # y of its outer wall: just outside the round lip of the thigh cover, which ends at 118.4
+GUARD_IN, GUARD_OUT = 118.5, 120.9  # y of its outer wall
+GUARD_TOP = [(-60, 30, 0), (-60, -50.5, 0), (-9, -33.5, 0), (9, -33.5, 0), (60, -50.5, 0), (60, 30, 0)]  # above this it is cut off, in three straight edges that clear the thigh cover at every angle
 
 
 def shin_guard():
     """The white cover of the shin, held by two screws to the outer shin plate. It ends on circles round the knee and the ankle."""
     g = GUARD_OUT
-    hull = Hull(side=GUARD_SIDE, top=[(100, 66), (100, g), (-160, g), (-160, 66)], front=[(66, -60), (66, -200), (g, -200), (g, -60)], extra=chamfer_ring(GUARD_SIDE, g, 9.9), bevel=2, mid=(-35, 93, -125))
+    hull = Hull(side=GUARD_SIDE, top=[(100, 66), (100, g), (-160, g), (-160, 66)], front=[(66, -60), (66, -200), (g, -200), (g, -60)], extra=chamfer_ring(GUARD_SIDE, g, 9.7), bevel=2, mid=(-35, 93, -125))
     shape = hull.layer(-WALL, 0) - block(-200, -13.5, 0, 70, -300, 200) - block(-51.1, -19, 0, 115.2, -300, 200) - block(-47.6, -22.5, 0, GUARD_IN, -300, 200) - block(-200, 200, 0, 66.1, -300, 200)
     shape -= block(-200, -40, 0, 111.6, -300, 200)  # behind, only the facet that goes round the plate's edge
     shape = shape - block(-200, 200, 0, 200, -100, 0) - block(-30, 200, 0, GUARD_IN, -200, -133.5)
     # and it ends in one straight cut, clear of the heel when the foot points down
     shape -= plate([(-70, -129.5, 0), (-59.5, -129.5, 0), (-47.5, -145.5, 0), (-47.5, -170, 0), (-70, -170, 0)], 100, 130)
-    face = -legs.OUTER + legs.THICK
+    face = -legs.OUTER + legs.OUT_THICK
     for u, w in legs.GUARD:
         shape += across(u, legs.KNEE[1] + w, 7.0, face, GUARD_IN + 0.5)
     shape -= block(X - 7.7, X + 7.7, 100, GUARD_IN + 0.8, -200, -126)  # the wires come up from the cap here
     for u, w in legs.GUARD:
         shape -= across(u, legs.KNEE[1] + w, rules.CLEARANCE["M2"], 100, 130) + across(u, legs.KNEE[1] + w, 4.6, face + 2.3, 130)
-    shape = shape - across(0, legs.KNEE[1], 79, 108, 140) - across(0, Z, 38.4, 60, 140)
-    # a tongue over the wires. It laps 0.6 over the thigh cover's lip, 32 from the knee's axis, so nothing shows between them
-    tongue = [(8.6, -41, 0), (8.6, -33.2, 0), (3.5, -31.4, 0), (0, -31.4, 0), (-7.4, -30.6, 0), (-8.6, -31.8, 0), (-8.6, -41, 0)]
-    return shape + Pos(X, 0, legs.KNEE[1]) * plate(tongue, GUARD_IN, GUARD_OUT)
+    shape -= Pos(X, 0, legs.KNEE[1]) * plate(GUARD_TOP, 100, 140) + across(0, Z, 38.4, 60, 140)
+    return shape
 
 
 def parts():

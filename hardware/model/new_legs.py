@@ -42,7 +42,7 @@ SERVOS = {
 OUT = {"left_ankle": (0, 0, -1), "right_ankle": (0, 0, -1)}  # these servos slide out downward, with the leg still on the robot
 
 # What sits on a horn: the part, how much plastic is under each washer, and how long its four screws are
-ON_HORNS = {"knee_horn": ("shin_inner_plate", 4.9, 8), "knee_free_horn": ("shin_plate", 5.4, 8), "ankle_horn": ("foot_inner_arm", 4.9, 8), "ankle_free_horn": ("foot_outer_arm", 4.9, 8)}
+ON_HORNS = {"knee_horn": ("shin_inner_plate", 4.9, 8), "knee_free_horn": ("shin_plate", 3.4, 6), "ankle_horn": ("foot_inner_arm", 4.9, 8), "ankle_free_horn": ("foot_outer_arm", 4.9, 8)}
 INWARD, OUTWARD = (0, 1, 0), (0, -1, 0)  # toward the other leg and away from it, on the right leg
 UP, DOWN = (0, 0, 1), (0, 0, -1)
 # Where two parts are screwed together with brass inserts, on the right leg:
@@ -134,7 +134,7 @@ def screws(items: dict[str, Item]) -> list[Item]:
                 add(bolt, hardware.screw("M3", long, "button"), through, turn(at + grip * np.array(out)), turn(out), (into.id, pocket), order - 1)
                 found.append(Item(pocket, hardware.insert("M3"), into.on, into.area, tidy(turn(at)), facing(turn(out)), into.pull, into.order + 1, (into.id,), (into.id, through.id, bolt)))
     for side in ("right", "left"):
-        for cover, into, a, y, z in (("ankle_cap", "foot_outer_arm", 13 * np.sqrt(3) / 2, -116.2, ANKLE - 6.5), ("shin_guard", "shin_plate", 10.9, -117.05, KNEE - 52)):
+        for cover, into, a, y, z in (("ankle_cap", "foot_outer_arm", 13 * np.sqrt(3) / 2, -116.2, ANKLE - 6.5), ("shin_guard", "shin_plate", 10.9, -117.65, KNEE - 52)):
             for n, way in enumerate((1, -1), 1):
                 at, out = (X + way * a, y, z), OUTWARD
                 if side == "left":
