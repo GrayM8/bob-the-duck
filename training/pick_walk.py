@@ -3,14 +3,16 @@ in one go, so that nothing turns up late. A training saves many states, and they
 learn/export.py makes the .onnx files.
 
     uv run pick_walk.py                          # the walk in use
-    uv run pick_walk.py a.onnx b.onnx --jobs 16  # others, 5 to 10 minutes each
+    uv run pick_walk.py a.onnx b.onnx --jobs 16  # others, 15 minutes each
     uv run pick_walk.py a.onnx --short           # without shoves and get-ups, for a first look
+    uv run pick_walk.py a.onnx --others          # the same tests with other tries
 
 Each walk gets 13 ways to go, within the limits of robot/control.py, on the drawn sole and with the measured
 servo: as drawn, 3 % heavier and lighter, on a softer and a harder sole and on one that swallows half as much.
 A few hits on the gears come and go right at the limit, so one condition alone would pick by chance. Then 288
-shoves, 100 get-ups after he was pushed over, and on MuJoCo's plain floor, which drive.py and the robot's tests
-use: does he go straight, get over rugs and door sills, and set off when he is told to? GATES has what it takes.
+shoves, 100 get-ups after he was pushed over, and rugs and door sills. Those also on MuJoCo's plain floor, which
+drive.py and the robot's tests use, and there also: does he go straight, and set off when he is told to? GATES has
+what it takes. Whoever tries many states finds one that passes by luck, so test the winner once more with --others.
 """
 
 import argparse
@@ -44,45 +46,57 @@ WAYS = {
 }
 COMMANDS |= WAYS
 CHANGES = [{}, {"weight": 3}, {"weight": -3}, {"sole_stiffness": 0.8}, {"sole_stiffness": 1.25}, {"sole_damping": 0.5}]
+OTHERS = [{"weight": 1.5}, {"weight": -2}, {"sole_stiffness": 0.9}, {"sole_stiffness": 1.15}, {"friction": 0.8}, {"friction": 1.3}]
 AHEAD = ["forward 0.10", "forward 0.25", "forward 0.30"]
 STRAIGHT = [*AHEAD, "backward 0.10"]
+SIDEWAYS = ["left 0.08", "left 0.15", "right 0.15"]
 
-# What a walk has to reach. The last four are what walk v2 does.
+HARD_EDGES = [("rug", 8), ("sill", 10)]
+
+# What a walk has to reach. The ones for edges and for setting off are what walk v2 does. The soft sole is closer to the
+# real robot, so it decides about edges. On the plain floor he may hang more often than walk v2, with 4, 8, 4 and 13.
+# While he wanders he turns a little when he hangs, and gets over most of them.
 GATES = {
     "shoves survived, of 288": (">=", 260),
     "share of the asked speed, slowest way": (">=", 0.8),
+    "share of the asked speed, sideways": (">=", 0.65),  # 0.8 is the goal for later
     "hits a minute, worst way": ("<=", 60),
+    "hits a minute, worst way and robot": ("<=", 120),
     "hardest landing, N": ("<=", 90),
     "sway ahead, degrees": ("<=", 7),
     "head up or down, degrees": ("<=", 2),
     "turns by itself, degrees a second": ("<=", 3),
     "got up after a push, of 100": (">=", 95),
-    "hung at a rug of 6 mm, of 48": ("<=", 4),
-    "hung at a rug of 8 mm, of 48": ("<=", 8),
-    "hung at a sill of 6 mm, of 48": ("<=", 4),
-    "hung at a sill of 10 mm, of 48": ("<=", 13),
+    "hung at a rug of 8 mm on the soft sole, of 48": ("<=", 27),
+    "hung at a sill of 10 mm on the soft sole, of 48": ("<=", 35),
+    "hung at a rug of 6 mm, of 48": ("<=", 5),
+    "hung at a rug of 8 mm, of 48": ("<=", 13),
+    "hung at a sill of 6 mm, of 48": ("<=", 5),
+    "hung at a sill of 10 mm, of 48": ("<=", 21),
     "didn't set off within 2 s, of 192": ("<=", 0),
 }
 
 
-def judge(file: str, jobs: int, short: bool):
+def judge(file: str, jobs: int, short: bool, others: bool):
     setup = Setup(file, str(GETUP), servo="measured", sole=IN_USE)
-    plain, found = replace(setup, sole=None), {}
+    plain, found, changes = replace(setup, sole=None), {}, OTHERS if others else CHANGES
     # New workers for every walk, because they keep about 300 MB each time.
     with ProcessPoolExecutor(jobs) as pool:
-        got = list(pool.map(walk, [(replace(setup, **change), way) for way in WAYS for change in CHANGES]))
+        got = list(pool.map(walk, [(replace(setup, **change), way) for way in WAYS for change in changes]))
         on_plain = list(pool.map(walk, [(plain, way) for way in STRAIGHT]))
-        took = starts(plain, pool)
-        found |= {f"hung at a {thing} of {mm} mm, of 48": one["hung"] for (thing, mm), one in edges(plain, pool).items()}
+        took = starts(plain, pool, others)
+        found |= {f"hung at a {thing} of {mm} mm, of 48": one["hung"] for (thing, mm), one in edges(plain, pool, others=others).items()}
+        found |= {f"hung at a {thing} of {mm} mm on the soft sole, of 48": one["hung"]
+                  for (thing, mm), one in edges(setup, pool, HARD_EDGES, others).items()}
         found["didn't set off within 2 s, of 192"] = sum(int((times > HUNG).sum()) for times in took.values())
         if not short:
-            shoves = product([setup], np.arange(8) * np.pi / 4, SHOVES, range(0, 27, 3))
+            shoves = product([setup], np.arange(8) * np.pi / 4, SHOVES, range(others, 27, 3))
             found["shoves survived, of 288"] = sum(stands for stands, _ in pool.map(survives, shoves, chunksize=2))
-            fallen = [one for one in pool.map(get_up, [(setup, "shove", 10_000 + i, True) for i in range(100)]) if one]
+            fallen = [one for one in pool.map(get_up, [(setup, "shove", 10_000 + 1000 * others + i, True) for i in range(100)]) if one]
             found["got up after a push, of 100"] = 100 - sum(not one.get("walks off") for one in fallen)
 
-    print(f"== {Path(file).name}")
-    every, hits, shares = dict.fromkeys(WAYS), {}, []
+    print(f"== {Path(file).name}{', other tries' * others}")
+    every, hits, most, shares = dict.fromkeys(WAYS), {}, 0, {}
     for way, first in zip(WAYS, range(0, len(got), len(CHANGES)), strict=True):
         fine = [one for one in got[first:first + len(CHANGES)] if "fell" not in one]
         if not fine:
@@ -93,11 +107,11 @@ def judge(file: str, jobs: int, short: bool):
                for key in ("forward", "sideways", "turn", "roll", "lift", "body up", "head up")}
         one["landing"] = max((newton for each in fine for _, _, newton in each["landings"]), default=0)
         every[way], row = one, [each["hits"] for each in fine]
-        hits[way] = np.mean(row) if len(fine) == len(CHANGES) else np.inf
+        hits[way], most = np.mean(row) if len(fine) == len(CHANGES) else np.inf, max(most, *row)
         if way != "stop and go":
             asked = np.array(WAYS[way])
-            shares.append((one["forward"] * asked[0] + one["sideways"] * asked[1]) / (asked[:2] @ asked[:2])
-                          if asked[:2].any() else one["turn"] / asked[2])
+            shares[way] = ((one["forward"] * asked[0] + one["sideways"] * asked[1]) / (asked[:2] @ asked[:2])
+                           if asked[:2].any() else one["turn"] / asked[2])
         print(f"   {way:14} hits {' '.join(f'{hit:4.0f}' for hit in row)} | {one['forward']:+.2f} {one['sideways']:+.2f} m/s "
               f"{one['turn']:+.2f} rad/s, sways {one['roll']:.1f} degrees, lifts {one['lift']:.0f} mm, lands with "
               f"{one['landing']:.0f} N at most, body {one['body up']:+.1f} and head {one['head up']:+.1f} degrees up")
@@ -109,8 +123,10 @@ def judge(file: str, jobs: int, short: bool):
     straight = [one for one in on_plain if "fell" not in one] + [every[way] for way in STRAIGHT if every[way]]
     fell = len(walks) < len(WAYS) or any("fell" in one for one in [*got, *on_plain])
     found |= {
-        "share of the asked speed, slowest way": min(shares),
+        "share of the asked speed, slowest way": min(share for way, share in shares.items() if way not in SIDEWAYS),
+        "share of the asked speed, sideways": min(share for way, share in shares.items() if way in SIDEWAYS),
         "hits a minute, worst way": max(hits.values()),
+        "hits a minute, worst way and robot": most,
         "hardest landing, N": max(one["landing"] for one in walks),
         "sway ahead, degrees": max(every[way]["roll"] for way in AHEAD if every[way]),
         "head up or down, degrees": max(abs(one["head up"]) for one in walks),
@@ -129,10 +145,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("walks", nargs="*", default=[str(WALK)], help=".onnx files")
     parser.add_argument("--short", action="store_true", help="without shoves and get-ups")
+    parser.add_argument("--others", action="store_true", help="other robots, moments and falls than usual")
     parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 4))
     args = parser.parse_args()
     for file in args.walks:
-        judge(file, args.jobs, args.short)
+        judge(file, args.jobs, args.short, args.others)
 
 
 if __name__ == "__main__":

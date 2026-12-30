@@ -2,6 +2,7 @@
 
     uv run getup.py
     uv run getup.py --agent.max-iterations 50  # options go to mjlab
+    uv run getup.py --like model_1499.pt       # moves like that older one
 
 It builds on the walking task in walk.py and changes what is different here.
 """
@@ -30,8 +31,9 @@ from mjlab.tasks.registry import register_mjlab_task
 from mjlab.utils.lab_api.math import quat_from_euler_xyz, quat_mul
 from mjlab.utils.noise import UniformNoiseCfg as Noise
 from mujoco import rollout
+from export import Policy
 from walk import LATE, STEPS_PER_ITERATION, CalmRunner, ServoHeat
-from walk import bare_robot, learner, off_the_end_stops, strained_gears
+from walk import bare_robot, feet_down, learner, off_the_end_stops, strained_gears
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from sim import (
@@ -75,12 +77,13 @@ BOXES = {
         ([-35, 89, -117], [21, 39, 99], 0.4),
         ([-35, 91, -112], [50, 52, 40], 83.2),
     ],
-    "left_foot": [([-35, 90, -167], [16, 48, 53], 0.0)],
+    "left_foot": [([-35, 95, -163], [40, 56, 49], 0.0)],  # the ankle over the box it walks on
 }
 
 
-def solid_robot(robot: dict) -> str:
-    """The robot from the walking task, with a trunk, head and legs that can touch things."""
+def solid_robot(robot: dict, springs=False) -> str:
+    """The robot from the walking task, with a trunk, head and legs that can touch things. On springs
+    its soles don't touch the floor, see bare_robot() in walk.py."""
     full = robot_spec(robot).compile()
     data = mujoco.MjData(full)
     data.qpos[:] = 0
@@ -88,7 +91,7 @@ def solid_robot(robot: dict) -> str:
     mujoco.mj_forward(full, data)
     base = data.body("base").xpos
 
-    spec = bare_robot(robot)
+    spec = bare_robot(robot, springs)
     boxes = dict(BOXES)
     for part, fitted in BOXES.items():
         if part.startswith("left"):
@@ -325,7 +328,7 @@ def balanced(env, asset_cfg):
 def only_feet_touch(env):
     """Nothing but the feet on the floor."""
     shells = env.scene["armor"].data.found.sum(dim=1) > 0
-    feet = env.scene["feet"].data.found.sum(dim=1) > 0
+    feet = feet_down(env).any(1)
     return (feet & ~shells).float() * level(env)
 
 
@@ -358,7 +361,29 @@ def tumbling(env):
 def slam(env, gentle):
     """How hard any part hits the floor, in multiples of a force that is fine."""
     force = env.scene["floor"].data.force_history.norm(dim=-1).amax(dim=-1)
-    return (force / gentle - 1).clamp(0, 4).sum(dim=1)
+    # The sensor doesn't feel the springs under the soles.
+    feet, env.soles.hardest = env.soles.hardest * ~env.plain, torch.zeros_like(env.soles.hardest)
+    return (force / gentle - 1).clamp(0, 4).sum(dim=1) + (feet / gentle - 1).clamp(0, 4)
+
+
+class LikeBefore:
+    """How far it moves from what an older get-up would do right now, so that a new one still looks the same."""
+
+    def __init__(self, cfg, env):
+        self.old = Policy(torch.load(cfg.params["saved"], map_location=env.device, weights_only=False)["actor_state_dict"])
+
+    def __call__(self, env, saved):
+        with torch.no_grad():  # what the policy saw when it chose this action
+            before = self.old(env.obs_buf["actor"])
+        return (env.action_manager.action - before).square().mean(dim=1).clamp(max=4)
+
+
+def touching(env):
+    """Which parts lie or stand on the floor."""
+    found = env.scene["floor"].data.found > 0
+    feet = [i for i, name in enumerate(env.scene["floor"].primary_names) if "foot" in name]
+    found[:, feet] |= feet_down(env)
+    return found.float().flatten(1)
 
 
 def self_touch(env):
@@ -400,10 +425,11 @@ GENTLER = {
 }
 
 
-def task(robot: dict, play=False):
-    cfg = walk.task(robot, play, springs=False)
-    xml = solid_robot(robot)
-    cfg.scene.entities["robot"].spec_fn = lambda: mujoco.MjSpec.from_string(xml)
+def task(robot: dict, play=False, like=None):
+    """like: a saved state of an older get-up, if the new one has to look the same."""
+    cfg = walk.task(robot, play)
+    xml, on_springs = solid_robot(robot), solid_robot(robot, springs=True)
+    cfg.scene.entities["robot"].spec_fn = lambda: mujoco.MjSpec.from_string(on_springs)
 
     servos = SceneEntityCfg("robot", joint_names=tuple(JOINTS), preserve_order=True)
     soles = SceneEntityCfg(
@@ -444,7 +470,7 @@ def task(robot: dict, play=False):
             func=mdp.joint_pos_rel, params={"asset_cfg": servos}
         ),
         "touching": ObservationTermCfg(
-            func=lambda env: (env.scene["floor"].data.found > 0).float().flatten(1)
+            func=touching
         ),
         "time": ObservationTermCfg(
             func=lambda env: (env.episode_length_buf / env.max_episode_length).unsqueeze(1)
@@ -464,6 +490,7 @@ def task(robot: dict, play=False):
         )
     }
     cfg.commands = {}
+    cfg.metrics.pop("at_a_wall")
 
     parts = tuple(f"^{SOLID[part]}$" for part in SOLID)
     feet = tuple(f"^{SOLID[part]}$" for part in SOLID if "foot" in part)
@@ -487,7 +514,8 @@ def task(robot: dict, play=False):
             name="feet",
             primary=ContactMatch(mode="body", pattern=feet, entity="robot"),
             secondary=ContactMatch(mode="body", pattern="terrain"),
-            fields=("found",),
+            fields=("found", "force"),
+            reduce="netforce",
         ),
         ContactSensorCfg(
             name="self_touch",
@@ -519,11 +547,16 @@ def task(robot: dict, play=False):
         "self_touch": RewardTermCfg(func=self_touch, weight=-0.1),
     }
 
+    if like:
+        cfg.rewards["like_before"] = RewardTermCfg(func=LikeBefore, weight=-2.0, params={"saved": like})
+
     # The rest of what varies between robots is the same as for the walk. No rugs: the poses it
     # starts from come from robots that fell on a flat floor.
     cfg.scene.spec_fn = None
-    for name in ("pose", "rug_sizes", "rug_places", "no_rugs"):
+    for name in ("pose", "rug_sizes", "sill_sizes", "rug_places", "strips", "no_rugs"):
         cfg.events.pop(name)
+    if not play:
+        cfg.events["shove"].interval_range_s = (3.0, 6.0)
     cfg.events["place"] = EventTermCfg(
         func=Fallen, mode="reset", params={"xml": xml, "count": 64 if play else 12000}
     )
@@ -579,9 +612,11 @@ if __name__ == "__main__":
     settings = learner(name)
     settings.max_iterations = 2300
     settings.algorithm.entropy_coef = 0.01  # keeps it trying things a little longer
+    like = sys.argv.pop(sys.argv.index("--like") + 1) if "--like" in sys.argv else None
+    sys.argv = [word for word in sys.argv if word != "--like"]
     register_mjlab_task(
         task_id=name,
-        env_cfg=task(robot),
+        env_cfg=task(robot, like=like),
         play_env_cfg=task(robot, play=True),
         rl_cfg=settings,
         runner_cls=GetupRunner,

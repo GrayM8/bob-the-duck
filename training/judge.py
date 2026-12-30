@@ -19,7 +19,7 @@ import os
 from collections import Counter, defaultdict, deque
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
-from functools import cache, partial
+from functools import lru_cache, partial
 from itertools import product
 from math import acos, degrees, pi
 from pathlib import Path
@@ -165,7 +165,7 @@ def lay_floor(spec: mujoco.MjSpec, floor: tuple[str, int] | None):
             )
 
 
-@cache  # once for each process
+@lru_cache(maxsize=6)  # for each process. A robot takes 60 MB, and every floor needs its own
 def robot_for(setup: Setup) -> TestBob:
     robot = our_robot()
     robot["section"]["head_assembly"]["grams"] += setup.head
