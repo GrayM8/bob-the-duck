@@ -20,6 +20,7 @@ class Drive:
         self.number = 0
         self.doing = "standing"
         self.trouble = {}  # with the servos
+        self.gets = 0.9  # share of the walk it really gets
         self.orders = None
         self.control.take("me", False, self.now)
 
@@ -38,7 +39,7 @@ class Drive:
             self.now += TICK
             if sticks.get("silent") is None:
                 self.say(page, **sticks)
-            state = State(self.doing, 0.0, 0.0, 90.0, "left knee", 30.0, **self.trouble)
+            state = State(self.doing, 0.0, 0.0, 90.0, "left knee", 30.0, going=tuple(self.gets * self.control.walk[:2]), **self.trouble)
             self.orders = self.control.step(state, self.now)
         return self.orders
 
@@ -66,6 +67,22 @@ def test_never_faster_than_the_walk_can(me):
     assert me.run(3, forward=-1).walk == pytest.approx([-FASTEST_BACK, 0, 0])
     me.control.wish("app", [9, 9, 9], [9, 9], me.now)
     assert (np.abs(me.run(1, silent=True).walk) <= FASTEST).all()
+
+
+def test_something_in_its_way_stops_it_until_a_new_command(me):
+    assert me.run(1, forward=1).walk[0] > 0
+    me.gets = 0.0
+    assert me.run(2, forward=1).walk == pytest.approx([0, 0, 0])
+    assert me.control.report("me", me.now)["held_back"] == "blocked"
+    assert me.run(5, forward=1).walk == pytest.approx([0, 0, 0])  # it doesn't try by itself
+    me.gets = 0.9
+    assert me.run(0.5, forward=-1).walk[0] < 0
+    assert me.control.report("me", me.now)["held_back"] == ""
+    assert me.run(1, forward=1).walk[0] > 0
+    me.gets = 0.0
+    me.run(2, forward=1)
+    me.run(0.1)
+    assert me.run(0.5, forward=1).walk[0] > 0
 
 
 def test_a_servo_he_can_walk_without_stops_him_until_carry_on(me):

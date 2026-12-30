@@ -222,6 +222,7 @@ class SimulatedRobot:
             hottest=JOINTS[hottest].replace("_", " "),
             celsius=float(self.heat[hottest]),
             where=tuple(self.senses.where),
+            going=tuple(self.senses.going),
             lifted=self.senses.lifted(),
             problem=duck.do.problem,
             stay=duck.do.stay,

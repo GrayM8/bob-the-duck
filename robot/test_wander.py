@@ -30,7 +30,7 @@ def drive(wander: Wander, sight=None, seconds=1.0, at=HERE) -> np.ndarray:
     for i in range(round(seconds * 50)):
         if sight and i % 3 == 0:
             see(wander, sight)
-        walk = wander.step(at, False, 0.02)
+        walk = wander.step(at, None, 0.02)
     return walk
 
 
@@ -51,7 +51,7 @@ def test_the_map_stays_put_while_the_robot_walks():
 def test_stands_still_while_it_sees_nothing():
     wander = Wander(Nearby())
     for _ in range(500):
-        assert wander.step(HERE, False, 0.02)[0] == 0
+        assert wander.step(HERE, None, 0.02)[0] == 0
 
 
 def test_walks_over_free_floor_and_turns_away_from_a_wall():
@@ -77,16 +77,31 @@ def test_a_stair_down_is_in_the_way():
 def test_steps_back_after_a_bump_and_stays_away():
     wander = Wander(Nearby())
     drive(wander, flat_floor())
-    assert wander.step(HERE, True, 0.02)[0] < 0
+    assert wander.step(HERE, 0.0, 0.02)[0] < 0
     walk = drive(wander, flat_floor(), seconds=3)
     assert wander.doing != "backing off" and (walk[0] == 0 or abs(walk[2]) > 0.3)
     assert abs(turn_between(0, wander.way)) > 0.5
 
 
+def test_steps_back_from_where_it_was_felt_if_it_knows_the_floor_there():
+    for bump, known in ((0.0, True), (0.0, False), (0.9, True)):
+        wander = Wander(Nearby())
+        drive(wander, flat_floor())
+        if known:
+            for x in np.arange(-0.5, 0.05, 0.05):
+                for y in (-0.3, 0.0, 0.3):
+                    wander.map.stand(x, y)
+        walk = wander.step(HERE, bump, 0.02)
+        assert walk == pytest.approx([-0.1 * np.cos(bump), -0.1 * np.sin(bump), 0])
+        assert (wander.backing > 1) == known
+        x, y, _ = np.mean(wander.felt, axis=0)
+        assert np.arctan2(y, x) == pytest.approx(bump)
+
+
 def test_gets_away_when_it_ends_up_where_it_felt_something():
     wander = Wander(Nearby())
     drive(wander, flat_floor())
-    wander.step(HERE, True, 0.02)
+    wander.step(HERE, 0.0, 0.02)
     there = np.array([0.17, 0.0, 0.0])
     drive(wander, flat_floor(), seconds=5, at=there)
     assert wander.look_along(0.17, 0.0)[0].max() > 1

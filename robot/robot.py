@@ -21,6 +21,7 @@ class State:
     hottest: str  # joint
     celsius: float
     where: tuple = (0.0, 0.0, 0.0)  # m, m and rad: where it thinks it is, by its own steps
+    going: tuple | None = None  # m/s ahead and left, by its own steps, if it can tell
     lifted: bool = False  # nothing presses on its feet, so somebody carries it
     problem: str = ""  # with its servos, in words for whoever drives
     stay: bool = False  # because of that it may stand, but not walk

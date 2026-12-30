@@ -37,6 +37,7 @@ export function notice(now: Situation): string {
   if (now.held === "edge") return "The floor ends there, so it stopped.";
   if (now.held === "unseen") return "It can't see the floor there, so it stopped.";
   if (now.held === "looking") return "It looks at the floor around it first.";
+  if (now.held === "blocked") return "Something is in its way. Let go to try again, or go another way.";
   if (state.problem) return state.problem;
   if ((now.missing ?? 0) > MISSING) return "No picture yet. Trying again …";
   if ((now.picture ?? 0) > FROZEN) return "The picture is frozen.";

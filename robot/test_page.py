@@ -11,7 +11,7 @@ from playwright.sync_api import expect, sync_playwright
 
 from conftest import wait_for
 from messages import FROM_ROBOT, TO_ROBOT, check
-from simulated import SimulatedRobot
+from simulated import SimulatedRobot, stand_at
 
 PHONE = {"viewport": {"width": 390, "height": 664}, "has_touch": True, "is_mobile": True}
 
@@ -322,6 +322,23 @@ def test_a_missing_neck_servo_stops_it_until_carry_on(running, visit, monkeypatc
     page.wait_for_timeout(300)
     page.keyboard.down("w")
     expect(page.locator("#doing")).to_have_text("Walking", timeout=10_000)
+
+
+class AtTheWall(SimulatedRobot):
+    def put_back(self):
+        stand_at(self.duck, 2.5, 0.4, 0.0)
+
+
+def test_stands_when_a_wall_is_in_its_way_and_says_so(running, visit):
+    page = visit(running(AtTheWall()).url)
+    start_driving(page)
+    page.keyboard.down("w")
+    expect(page.locator("#notice")).to_contain_text("Something is in its way", timeout=30_000)
+    expect(page.locator("#doing")).to_have_text("Standing")
+    page.keyboard.up("w")
+    page.keyboard.down("s")
+    expect(page.locator("#doing")).to_have_text("Walking", timeout=10_000)
+    expect(page.locator("#notice")).not_to_contain_text("in its way", timeout=10_000)
 
 
 def test_stops_at_the_edge_of_a_table_and_says_why(running, visit):

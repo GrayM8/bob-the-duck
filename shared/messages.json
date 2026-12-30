@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Messages",
   "description": "What the robot and a page that drives it say to each other, as JSON over one WebSocket.",
-  "version": 4,
+  "version": 5,
   "definitions": {
     "ToRobot": {
       "title": "ToRobot",
@@ -197,8 +197,8 @@
         "stopped": { "description": "Somebody pressed stop.", "type": "boolean" },
         "let_go_first": { "description": "It ignores the driver until all controls have been let go once.", "type": "boolean" },
         "held_back": {
-          "description": "Why it walks slower than the driver wants, or not at all: the floor ends there, it can't see the floor there, or it is still looking around at a new place.",
-          "enum": ["", "edge", "unseen", "looking"]
+          "description": "Why it walks slower than the driver wants, or not at all: the floor ends there, it can't see the floor there, it is still looking around at a new place, or something is in its way.",
+          "enum": ["", "edge", "unseen", "looking", "blocked"]
         },
         "on_table": { "description": "The driver said that it stands on something it can fall off.", "type": "boolean" },
         "speed": { "description": "m/s", "type": "number", "minimum": 0 },
