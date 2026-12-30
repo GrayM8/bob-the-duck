@@ -30,7 +30,7 @@ def test_every_picture_is_used_and_small():
 
 
 def test_a_part_knows_its_versions():
-    use = {name: versions.in_use(thing)["version"] for name, thing in versions.load().items()}
+    use = {name: one["version"] for name, thing in versions.load().items() if (one := versions.in_use(thing))}  # some have none, such as a board nobody orders
     assert versions.of("left_sole") == f"Feet {use['feet']}, sole {use['sole']}"
     assert versions.of("computer") == ""
 
