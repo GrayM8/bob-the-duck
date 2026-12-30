@@ -169,6 +169,8 @@ python make_footprints.py
 python make_schematic.py <kicad>/share/kicad/symbols    circuit drawing
 <kicad>/bin/python build_board.py                       board without thin wires, and a plan for the router
 <kicad>/bin/python build_board.py routed.ses            board with them. Then run KiCad's two checks
+<kicad>/bin/python copper_reach.py                      where the wide copper is only joined through a narrow neck
+python build_all.py <kicad>                             all of the above in one go, with KiCad's two checks
 uv run simulate.py                                      switch-on, shorts, stuck servos, wrong chargers
 uv run drops.py                                         volts lost and heat in the copper
 cd ../model && uv run python ../power-board-v3/make_shapes.py    3D shapes
