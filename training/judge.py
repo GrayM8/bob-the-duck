@@ -643,7 +643,7 @@ def main():
     parser.add_argument("--servo", choices=["datasheet", "measured"], help="which model of the servo")
     parser.add_argument("--volts", type=float, help="of the battery without load, 11.1 if left out")
     parser.add_argument("--p", type=int, help="the legs' position gain in the servos, register 21")
-    parser.add_argument("--hard", type=float, help="s the floor takes to stop a foot, 0.02 if left out")
+    parser.add_argument("--hard-floor", type=float, help="s the floor takes to stop a foot, 0.02 if left out")
     parser.add_argument("--legs", action="store_true", help="with our own lower legs and feet")
     parser.add_argument("--friction", type=float, default=1, help="times the friction of the measured servo")
     parser.add_argument("--tries", type=int, default=120, help="how many get-ups")
@@ -678,7 +678,7 @@ def main():
         volts=args.volts,
         p=args.p,
         friction=args.friction,
-        hard=args.hard,
+        hard=args.hard_floor,
         legs=args.legs,
     )
     servo = our_robot()["servo"]

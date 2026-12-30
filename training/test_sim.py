@@ -1,3 +1,5 @@
+import subprocess
+import sys
 from itertools import combinations
 
 import mujoco
@@ -282,3 +284,9 @@ def test_the_legs_keep_to_the_rules_for_joints_turned_together():
             assert kept[f"{side}_knee"] + kept[f"{side}_ankle"] <= sim.KNEE_AND_ANKLE + 1e-6
     stand = np.array([sim.STAND.get(joint, 0.0) for joint in sim.JOINTS])
     assert (sim.rein_in(stand) == stand).all()
+
+
+def test_the_judge_starts():
+    """A test, because the other ones import judge.py without its options."""
+    done = subprocess.run([sys.executable, "judge.py", "--help"], cwd=sim.HERE, capture_output=True)
+    assert done.returncode == 0, done.stderr.decode()
