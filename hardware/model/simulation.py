@@ -15,7 +15,9 @@ from pathlib import Path
 
 import numpy as np
 
+import check
 import shapes
+import wiring
 from core import Robot
 
 TOML = Path(__file__).parents[2] / "training" / "our_robot.toml"
@@ -42,6 +44,7 @@ PARTS = {
 }
 FRAME = "new"  # the robot will be built with our own trunk frame, so that is what counts
 CLOSE = {"grams": 0.5, "size": 1.0, "at": 1.0}  # differences up to this don't matter to the simulation
+PLUGS, SERVO_WIRE = 1.0, 0.016  # g, and g per mm: a servo cable made to length, from three 22 AWG silicone wires and two plugs
 
 
 def parts(model: Robot) -> list[dict]:
@@ -76,11 +79,15 @@ def sections(model: Robot) -> dict[str, dict]:
         corners = shapes.put(item, shapes.build(item.part).corners)
         grams[item.on] += item.part.grams
         sums[item.on] += item.part.grams * (corners.min(0) + corners.max(0)) / 2
+    items, in_stand_ins = {item.id: item for item in model.items}, {wire.id for wire in wiring.wires()}
     for wire in model.wires:
-        points = [at for at in wire.via if isinstance(at, tuple)] if wire.part else []
-        for section, point, *_ in points:
-            grams[section] += wire.part.grams / len(points)
-            sums[section] += wire.part.grams / len(points) * np.array(point)
+        if not wire.part and wire.id in in_stand_ins:
+            continue
+        points = check.way_points(wire, items)
+        weighs = wire.part.grams if wire.part else PLUGS + SERVO_WIRE * check.length(np.array([point for _, point in points]))
+        for section, point in points:
+            grams[section] += weighs / len(points)
+            sums[section] += weighs / len(points) * point
     return {
         link: {
             "name": section.replace("_", " "),

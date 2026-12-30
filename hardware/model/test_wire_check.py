@@ -14,12 +14,6 @@ from shapes import mesh_of
 # Wires that still go through parts: the wire, then the parts. This list may only get shorter. Never add to it: lead the
 # wire another way, or give the part a real opening that its plug fits through.
 KNOWN = """
-right_hip_roll_servo_cable: battery battery_cradle trunk_mid trunk_top_back trunk_top_front
-right_hip_pitch_servo_cable: battery battery_cradle pan_rear right_hip_bracket right_hip_lower right_hip_roll_free_horn right_hip_roll_servo
-    right_hip_roll_servo_screw_6 trunk_bottom trunk_mid trunk_tail
-left_hip_roll_servo_cable: battery battery_cradle trunk_mid trunk_top_back trunk_top_front
-left_hip_pitch_servo_cable: battery battery_cradle left_hip_bracket left_hip_lower left_hip_roll_free_horn left_hip_roll_servo
-    left_hip_roll_servo_screw_5 pan_rear trunk_bottom trunk_mid trunk_tail
 head_pitch_servo_cable: neck_collar neck_yoke_right trunk_mid
 head_yaw_servo_cable: head_pitch_free_horn head_pitch_free_horn_center_screw head_pitch_free_horn_screw_1 head_pitch_free_horn_screw_2
     head_pitch_free_horn_screw_3 head_pitch_free_horn_screw_4 head_pitch_horn head_pitch_horn_center_screw head_pitch_servo head_pitch_servo_screw_2

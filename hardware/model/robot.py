@@ -9,6 +9,7 @@ from fnmatch import fnmatchcase
 
 import numpy as np
 
+import hip_cables
 import joints
 import new_frame
 import new_legs
@@ -291,9 +292,9 @@ def leg(side: str) -> list[Item]:
 # from wiring.py: each leg has two short rows. A letter names the socket a cable goes into, or leaves from, where that
 # isn't free to choose: the ankle's loop needs the knee servo's front socket, so the cable from the board gets the rear one.
 ROWS = {
-    "right leg": ["right_hip_yaw_servo.a", "right_hip_roll_servo", "right_hip_pitch_servo"],
+    "right leg": ["right_hip_yaw_servo.a", "right_hip_roll_servo.a", "right_hip_pitch_servo.b"],
     "right lower leg": ["right_knee_servo.b", "right_ankle_servo.a"],
-    "left leg": ["left_hip_yaw_servo.b", "left_hip_roll_servo", "left_hip_pitch_servo"],
+    "left leg": ["left_hip_yaw_servo.b", "left_hip_roll_servo.b", "left_hip_pitch_servo.a"],
     "left lower leg": ["left_knee_servo.a", "left_ankle_servo.b"],
     "neck": ["neck_pitch_servo.a", "head_pitch_servo", "head_yaw_servo", "head_roll_servo"],
 }
@@ -333,9 +334,11 @@ def wires(items: list[Item]) -> list[Wire]:
             return min(ways, key=lambda way: way[0])
 
         for one, start, two, end in shortest(first, start, names[1:])[1]:
+            made = two.endswith("hip_pitch_servo")  # its own cable would be too long
             found.append(
-                Wire(f"{two}_cable", f"Cable to the {known[two].part.name.lower()}", f"{one}.{start}", f"{two}.{end}", sweep(known[one], start, known[two], end),
-                     flat=(4.6, 1.5), color="#c5202a", carries="11.1 V, ground and servo data", gauge="22 AWG", part=motion.SERVO_CABLE, long=150, decided=False)
+                Wire(f"{two}_cable", f"Cable to the {known[two].part.name.lower()}", f"{one}.{start}", f"{two}.{end}", hip_cables.short(two) or sweep(known[one], start, known[two], end),
+                     flat=(4.6, 1.5), color="#c5202a", carries="11.1 V, ground and servo data", gauge="22 AWG",
+                     part=None if made else motion.SERVO_CABLE, long=None if made else 150, decided=False, note=wiring.SHORT if made else "")
             )  # fmt: skip
     return found
 
@@ -356,8 +359,8 @@ STEPS = [
         step
         for side in ("left", "right")
         for step in (
-            Step(f"{side.capitalize()} hip swing servo", "Put both horns on the servo and screw the inner thigh plate to its free horn. Plug in its cable. Screw the spacer to the plate. Swing the plate about 40 degrees back, bring the servo into the hip bracket from below, its front edge first, tilt it up under the roof and screw it in. The screws of the inner plate and the spacer can't be reached later.", (f"{side}_hip_bracket", f"{side}_hip_pitch_servo", f"{side}_hip_pitch_servo_screw_*", f"{side}_hip_pitch_horn", f"{side}_hip_pitch_free_horn*", f"{side}_hip_pitch_*center_screw", f"{side}_thigh_inner_plate", f"{side}_thigh_spacer", f"{side}_thigh_spacer_screw_*"), "Small Phillips screwdriver, 2.5 mm hex key", f"{side} leg"),
-            Step(f"{side.capitalize()} upper leg", "Screw the knee servo to the inner thigh plate, then close it with the outer plate, which also goes onto the hip swing servo's horn, with a washer under each screw. Press the three soft pads into their holes: two under the inner plate, one in front on the outer plate.", (f"{side}_thigh_outer_plate", f"{side}_thigh_spacer_out_screw_*", f"{side}_hip_pitch_horn_screw_*", f"{side}_hip_pitch_horn_washer_*", f"{side}_*_pad*", f"{side}_knee_servo*", f"{side}_knee_horn", f"{side}_knee_free_horn", f"{side}_knee_*center_screw"), "2.5 mm hex key", f"{side} leg"),
+            Step(f"{side.capitalize()} hip swing servo", "Put both horns on the servo and screw the inner thigh plate to its free horn. Plug in its cable. Screw the spacer to the plate. Swing the plate about 40 degrees back, bring the servo into the hip bracket from below, its front edge first, tilt it up under the roof and screw it in. Its cable lies flat in the slot of the bracket's wall, so split its three wires for the last 2 cm before the plug. The screws of the inner plate and the spacer can't be reached later.", (f"{side}_hip_bracket", f"{side}_hip_pitch_servo", f"{side}_hip_pitch_servo_screw_*", f"{side}_hip_pitch_horn", f"{side}_hip_pitch_free_horn*", f"{side}_hip_pitch_*center_screw", f"{side}_thigh_inner_plate", f"{side}_thigh_spacer", f"{side}_thigh_spacer_screw_*"), "Small Phillips screwdriver, 2.5 mm hex key", f"{side} leg"),
+            Step(f"{side.capitalize()} upper leg", "Screw the knee servo to the inner thigh plate, then close it with the outer plate, which also goes onto the hip swing servo's horn, with a washer under each screw. Press the three soft pads into their holes: two under the inner plate, one in front on the outer plate. Plug the knee's cable into the rear socket, lead it down behind the plug and tie it to the pad on the outer plate.", (f"{side}_thigh_outer_plate", f"{side}_thigh_spacer_out_screw_*", f"{side}_hip_pitch_horn_screw_*", f"{side}_hip_pitch_horn_washer_*", f"{side}_*_pad*", f"{side}_knee_servo*", f"{side}_knee_horn", f"{side}_knee_free_horn", f"{side}_knee_*center_screw"), "2.5 mm hex key", f"{side} leg"),
             Step(f"{side.capitalize()} lower leg", "Screw the inner shin plate to the knee's driving horn, with a washer under each screw, and the spacer to the plate. Plug the ankle's cable into the knee servo. Then screw the outer shin plate to the free horn and the spacer. Put both horns on the ankle servo, slide it up between the plates and hold it with its four small screws. Lay its cable in the channel, plug it in, and tie it down.", (f"{side}_shin_plate", f"{side}_shin_inner_plate", f"{side}_shin_spacer*", f"{side}_knee_*horn_screw_*", f"{side}_knee_*horn_washer_*", f"{side}_ankle_servo*", f"{side}_ankle_horn", f"{side}_ankle_free_horn", f"{side}_ankle_*center_screw", f"{side}_ankle_plus", f"{side}_ankle_minus"), "2.5 mm hex key", f"{side} leg"),
             Step(f"{side.capitalize()} foot", "Screw both arms to the foot plate. Lay the toe cap's shelf over the two studs, lower the foot cover over the arms and screw it on from below. The sole goes on last and hides those screws.", (f"{side}_foot_*arm", f"{side}_*_arm_screw_*", f"{side}_foot_plate", f"{side}_toe_cap", f"{side}_foot_shell", f"{side}_foot_cover_screw_*", f"{side}_sole", f"{side}_sole_screw_*"), "2 mm hex key", f"{side} foot"),
         )
@@ -368,7 +371,7 @@ STEPS = [
     Step("Head nod servo and neck plates", "Put both horns on the nod servo, screw them into the link, then screw the two neck plates to the servo.", ("head_pitch_servo", "head_pitch_servo_screw_*", "head_pitch_*horn*", "head_yaw_servo_cable", "neck_left_plate", "neck_right_plate"), "2.5 mm hex key", "head"),
     Step("Neck onto the body", "Screw the neck plates to the horns of the neck servo.", ("neck_pitch_*horn*", "head_pitch_servo_cable"), "2.5 mm hex key"),
     Step("Neck cover", "Plug in the neck's cables first. Bring the halves together from the left and the right, so the tongues of the left one slide under the right one, and put in one screw on each side.", ("neck_yoke_*", "neck_cover_screw_*"), "2 mm hex key"),
-    Step("Legs onto the hips", "Screw the hip brackets to the horns of the hip side servos, front and back. After every 50 hours of walking, check both brackets for cracks.", ("*_hip_roll_*horn_screw_*", "*_hip_pitch_servo_cable"), "2.5 mm hex key"),
+    Step("Legs onto the hips", "Screw the hip brackets to the horns of the hip side servos, front and back. Plug the swing servo's cable into the side servo. Lead the knee's cable over the bracket's roof and tie it down twice there: 9.5 cm stay loose between the roof and the thigh plate, and 10 cm between the roof and the tie inside the body. Then a drop of hot glue on every plug in hips and knees, so that none shakes loose. After every 50 hours of walking, check both brackets for cracks.", ("*_hip_roll_*horn_screw_*", "*_hip_pitch_servo_cable"), "2.5 mm hex key"),
     Step("Feet onto the ankles", "Slide each foot up over the ankle's horns and screw it to them from both sides, with a washer under each screw. Then put on the ankle caps. To change an ankle servo, undo the same screws.", ("*_ankle_*horn_screw_*", "*_ankle_*horn_washer_*", "*_ankle_cap", "*_ankle_cap_screw_*"), "2 mm hex key, small Phillips screwdriver"),
     Step("Motion sensor", "It goes under the rear deck. It must not wobble, or the robot has a wrong idea of which way is up.", ("motion_sensor",), "Small Phillips screwdriver"),
     Step("Charging jack and power switch", "Solder the jack's wires first. Push it through the cradle's back plate from the inside and tighten its nut outside. Slide the switch board into its groove.", ("battery_cradle", "charging_jack", "jack_washer", "jack_nut", "power_switch"), "Soldering iron, small wrench", "cradle"),

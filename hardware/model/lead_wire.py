@@ -257,12 +257,13 @@ def lead(field: Field, start, out, end, into, d: float, others=(), rooms=(3.0, 2
 
 
 # ---------------------------------------------------------------- a loose bit across one or two joints
-def loop(names, angles, on: str, start, end, long: float, room: float, fields: list[tuple[str, Field, float]], guess: np.ndarray, soft: float, others=()) -> tuple[dict, list]:
+def loop(names, angles, on: str, start, end, long: float, room: float, fields: list[tuple[str, Field, float]], guess: np.ndarray, soft: float, others=lambda at: ()) -> tuple[dict, list]:
     """The strand's shape at every combination of the joints' angles, as the body `on` sees it. It keeps its length.
 
     start, end: (body it is held on, place, heading of the strand there). fields: what counts, as (body, field, mm more
     room than `room`): parts that move against the wire need more than those it is tied to. angles: small steps keep the
     strand from jumping through a thin wall.
+    others: gives the wires it goes round at some angles, as rod() wants them.
     guess: a first shape at rest. Each other shape grows out of its neighbor's. Gives {angles: points} and, for each,
     (angles, tightest bend, least room, length)."""
     grid = [tuple(at) for at in np.stack(np.meshgrid(*angles, indexing="ij"), -1).reshape(-1, len(names))]
@@ -282,7 +283,7 @@ def loop(names, angles, on: str, start, end, long: float, room: float, fields: l
         share = np.linspace(0, 1, len(line))[:, None]
         line = line + (1 - share) * (a - line[0]) + share * (b - line[-1])
         far = np.minimum(np.arange(len(line)), np.arange(len(line))[::-1]) * long / (len(line) - 1)
-        line = rod(line, first, last, long, np.minimum(room, 0.5 + 0.5 * far), views, soft=soft, others=others)
+        line = rod(line, first, last, long, np.minimum(room, 0.5 + 0.5 * far), views, soft=soft, others=others(at))
         shapes[at] = line
         told.append((at, tightest(line), min(float(field.at(line[3:-3] @ turn.T + shift).min()) for field, turn, shift, _ in views), check.length(line)))
     return shapes, told

@@ -78,6 +78,7 @@ def fit_into(others: list[Item]) -> list[Item]:
 OWN = "The battery's own wire. About 80 mm and 22 AWG in our notes: measure it."
 LEAD = "Soldered to the board, with the robot's half of the plug on its end. Keep it this short: nothing before the fuse protects it."
 CABLE = "A servo's own 15 cm cable, not cut."
+SHORT = "Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is about twice as long as the way, and the rest would hang about where parts move."
 KNEE = "Feeds the knee and, through it, the ankle. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. If it breaks or comes loose, both go limp and he falls, so tie it down close to both plugs."
 NECK = "Up through the neck in a braided sleeve, all four on one locking plug. The regulator sits beside the computer, so its 5 volts don't sag on a long wire."
 TAIL = "One of six on the tail's locking plug."
@@ -105,8 +106,8 @@ def wires() -> list[Wire]:
         wire("switch_ground", "Slide switch, ground", "power_switch.small_in_3", "power_board.switch ground", minus, TAIL + " The switch board doesn't work without it."),
         wire("switch_out", "Slide switch, out", "power_switch.small_out_1", "power_board.switch out", plus, TAIL),
         # Servo cables
-        servo("left_cable", "Cable to the left leg", "left hip", "left_hip_yaw_servo.a", CABLE, motion.SERVO_CABLE, 150, hip_cables.get("board to turn", "left")),
-        servo("right_cable", "Cable to the right leg", "right hip", "right_hip_yaw_servo.b", CABLE, motion.SERVO_CABLE, 150, hip_cables.get("board to turn", "right")),
+        servo("left_cable", "Cable to the left leg", "left hip", "left_hip_yaw_servo.a", SHORT, way=hip_cables.get("board to turn", "left", 1, 1)),
+        servo("right_cable", "Cable to the right leg", "right hip", "right_hip_yaw_servo.b", SHORT, way=hip_cables.get("board to turn", "right", 1, 1)),
         servo("neck_cable", "Cable to the neck", "neck", "neck_pitch_servo.b", CABLE, motion.SERVO_CABLE, 150),
         servo("left_knee_cable", "Cable to the left knee", "left knee", "left_knee_servo.b", KNEE, way=hip_cables.to_the_knee("left")),
         servo("right_knee_cable", "Cable to the right knee", "right knee", "right_knee_servo.a", KNEE, way=hip_cables.to_the_knee("right")),
@@ -161,9 +162,11 @@ def cut_length(wire: Wire, places: dict[str, Item]) -> int:
 def main():
     from robot import robot
 
-    places = {item.id: item for item in fit_into(robot().items)}
-    total = {}
-    for wire in wires():
+    whole = robot()
+    places = {item.id: item for item in fit_into(whole.items)}
+    total, mine = {}, wires()
+    known = {wire.id for wire in mine}
+    for wire in [*mine, *(wire for wire in whole.wires if not wire.part and wire.id not in known)]:
         long = wire.long if wire.part else cut_length(wire, places)
         pair = wire.gauge.startswith("2 x ")
         key = wire.gauge.removeprefix("2 x "), "servo's own cable" if wire.part else wire.carries
