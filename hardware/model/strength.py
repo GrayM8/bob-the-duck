@@ -515,6 +515,34 @@ def judge(name, shape=None, material="ASA", temp=None, size=None, fine=None, pic
     return out
 
 
+def _open(name, material):
+    global _part; from loads import one_by_one
+    with open(HERE / "_out" / "solved" / f"{name}.pkl", "rb") as f: pickle.load(f); body = pickle.load(f)
+    body.material = material; edge = cKDTree(np.concatenate([body.P[body.tris[p.tris]].reshape(-1, 3) for p in body.patches])); _part = name, body, edge.query(body.P)[0] >= 1.0, one_by_one()
+
+
+def _margin(case):
+    from frame_parts import ALL
+    from loads import on_part
+    name, body, away, among = _part; F, on = [], None
+    for w in on_part(ALL[name].loads, case, among): h = body.hold(w, on); on = h["on"]; F.append(h["f"])
+    a, c = body.use(np.array(F), 1.0); return float(1 / max(np.maximum(a, c)[:, away].max(), 1e-3))
+
+
+def count(name, body, processes=THREADS):
+    """judge() takes the hardest moment of hundreds of falls. This says how many of them are that bad: every fall, get-up and hard walk by
+    itself. body: from solved(), after judge(). {case: how many there are, how many get less than the part needs, the margin of 99 in 100}"""
+    from loads import CASES, SECTIONS, one_by_one
+    from multiprocessing import get_context
+    events = list(one_by_one()["sections"][next(iter(SECTIONS))])
+    with get_context("spawn").Pool(processes, _open, (name, body.material)) as pool: margins = dict(zip(events, pool.map(_margin, events, chunksize=4)))
+    out = {}
+    for c in dict.fromkeys(e.split()[0] for e in events):
+        m = np.array([x for e, x in margins.items() if e.split()[0] == c]); out[c] = dict(events=len(m), short=int((m < CASES[c].needs).sum()), most=round(float(np.percentile(m, 1)), 3))
+        print(f"one by one, {c}: {out[c]['short']} of {len(m)} are below {CASES[c].needs}, 99 of 100 above {out[c]['most']:.2f}, the hardest {m.min():.2f}")
+    return out
+
+
 def report(name, out):
     from frame_parts import ALL
     from loads import CASES
@@ -532,7 +560,7 @@ def report(name, out):
 def short(out):
     """The numbers of judge() that fit in a table."""
     from loads import CASES
-    return {"grams": round(out["grams"], 1), "worst": out["worst"], **{c: {"margin": round(float(out[c]["margin"]), 3), "needs": out[c]["needs"], "at": str(out[c]["at_elsewhere"])} for c in CASES}}
+    return {"grams": round(out["grams"], 1), "worst": out["worst"], **{c: {"margin": round(float(out[c]["margin"]), 3), "needs": out[c]["needs"], "at": str(out[c]["at_elsewhere"])} for c in CASES}, **({"count": out["count"]} if "count" in out else {})}
 
 
 def main():
@@ -542,16 +570,19 @@ def main():
     a.add_argument("--material", default="ASA", help=f"{', '.join(MATERIALS)}, or several with commas"); a.add_argument("--temp", type=float, help="degrees C, 60 for most parts"); a.add_argument("--up", help="which way the layers stack, such as 0,0,1")
     a.add_argument("--walls", type=int, help="loops of 0.45 mm, 4 if not given"); a.add_argument("--infill", type=float, help="percent, 40 if not given"); a.add_argument("--solid", action="store_true", help="printed solid all through, the same as --infill 100"); a.add_argument("--size", type=float, help="mesh, mm"); a.add_argument("--fine", type=float, help="mesh at holes, mm"); a.add_argument("--no-picture", action="store_true")
     a.add_argument("--keep", action="store_true", help="save the solved part in _out/solved, or use it if nothing has changed"); a.add_argument("--json", help="also write the margins into this file")
+    a.add_argument("--count", action="store_true", help="with --keep: also count how many of the single falls and get-ups are too hard for it. Slow")
     a = a.parse_args(); names = a.parts + [f"{n}_today" for n in TODAY if a.today] + [n for n in STOCK if a.stock]
     for n in names: assert n in ALL, f"{n}? The parts are {', '.join(ALL)}"
     assert set(a.material.split(",")) <= set(MATERIALS), f"materials: {', '.join(MATERIALS)}"
     assert names, "name a part, or say --today or --stock"; assert not a.shape or len(names) == 1, "one part for one shape"
     assert a.shape or not a.keep, "--keep goes with --shape"
+    assert a.keep or not a.count, "--count goes with --keep"
     if not a.shape: assert not set(names) & set(NEW), "that part isn't drawn yet: give its file with --shape, or add _today for the one we have now"
     how = {k: v for k, v in dict(up=a.up and tuple(float(x) for x in a.up.split(",")), walls=a.walls, infill=1.0 if a.solid else None if a.infill is None else a.infill / 100).items() if v is not None}; done = {}
     for n in names:
         body = solved(n, a.shape, a.material, temp=a.temp, size=a.size, fine=a.fine, **how) if a.keep else None
         done[n] = judge(n, a.shape, a.material, a.temp, a.size, a.fine, not a.no_picture, body, **how); report(n, done[n])
+        if a.count: done[n]["count"] = count(n, body)
     if a.json: Path(a.json).write_text(json.dumps({n: short(o) for n, o in done.items()}, indent=1), encoding="utf-8")
     if len(done) > 1:
         print(f"\nWeakest first. 1.00 is just enough.\n" + "".join(f"{m:>8}" for m in a.material.split(",")))

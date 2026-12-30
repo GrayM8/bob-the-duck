@@ -4,7 +4,7 @@ Where [FRAME.md](../body/design/FRAME.md) says something else about loads or pla
 
 | File | What it holds |
 |---|---|
-| [`loads.py`](loads.py), `loads.json` | What pushes and bends every joint and shell part, as data. `python loads.py` prints it all |
+| [`loads.py`](loads.py), `loads.json` | What pushes and bends every joint and shell part, as data. `python loads.py` prints it all, `python loads.py short` the table below |
 | [`frame_parts.py`](frame_parts.py) | The screws, horns and bearings of every frame part, and which joint's load goes through each |
 | [`strength.py`](strength.py) | Checks a part against all of it |
 | [`judge_frame.py`](judge_frame.py) | Does everything on this page for the whole frame, in one command |
@@ -16,6 +16,10 @@ uv run judge_frame.py
 ```
 
 If the robot, its walk or its sole has changed, this records the loads again. Then it draws every part of ours, checks it and prints a table with "passes" or "short". Stop it whenever you like, it goes on where it was. All of it takes two to three hours on 4 processors. `--minutes 10` stops by itself, `--same-loads trunk_top` checks one part with the loads we have, and `--table` shows what has been found so far.
+
+The verdict comes from the hardest moment of some 800 falls and get-ups, so one unlucky fall can make a part "short". `--count` also takes every fall, get-up and hard walk by itself and says how many are too hard for the part. That takes long: about a quarter of an hour for each part on 4 processors.
+
+On a bigger computer, `--threads 40` does the whole thing in half an hour. It needs about 1 GB of memory for each processor.
 
 The feet stand on the springs of [`sole.py`](../../training/sole.py), the same as in `judge.py --sole`. A new sole's numbers go there.
 

@@ -2,6 +2,8 @@
 
     python loads.py                   the tables: every joint, every shell part
     python loads.py shin              every joint of one moving section, case by case
+    python loads.py short             one line for each joint, as in LOADS.md
+    python loads.py short old.json    and how much harder each joint bends than with other loads
 
     import loads
     loads.CASES["fall"].needs                                       the margin a part needs in a fall
@@ -116,23 +118,28 @@ def split(w, joint: str) -> dict:
     return {"drive": np.r_[first, np.cross(p, first) + twist], "second": np.r_[second, np.cross(q, second)], "both": w}
 
 
-def sections(name: str, case: str) -> list[dict]:
+def one_by_one() -> dict:
+    """The same for every single fall, get-up and hard walk: cases such as "fall 12". measure_loads.py writes it next to the pictures."""
+    return json.loads((HERE / "_out" / "one_by_one.json").read_text(encoding="utf-8"))
+
+
+def sections(name: str, case: str, among: dict | None = None) -> list[dict]:
     """Every moment kept for one moving section: {joint: six numbers}. All joints of a row happen at the same time."""
     side = name.split("_")[0] if name.split("_")[0] in ("left", "right") else ""
     key = name.removeprefix(f"{side}_") if side else name
     names = [f"{side}_{j}" if side else j for j, _ in SECTIONS[key]]
-    rows = [np.array(r, float).reshape(-1, 6) * SIX for r in data()["sections"][key][case]]
+    rows = [np.array(r, float).reshape(-1, 6) * SIX for r in (among or data())["sections"][key][case]]
     return [{j: mirror(w) if side == "right" else w for j, w in zip(names, row)} for row in rows]
 
 
-def on_part(loads: dict, case: str) -> list[dict]:
+def on_part(loads: dict, case: str, among: dict | None = None) -> list[dict]:
     """{connection: On(...) or [On, On] or REST} turned into a list of {connection: six numbers}. REST is left out."""
     wants = {k: [v] if isinstance(v, On) else v for k, v in loads.items() if v != REST}
     need = {(o.joint, o.side) for v in wants.values() for o in v}
     for key, joints in SECTIONS.items():
         for side in ("left_", "right_") if key in LEGS else ("",):
             if need <= {(side + j, s) for j, s in joints}:
-                return [{k: sum(split(row[o.joint], o.joint)[o.end] for o in v) for k, v in wants.items()} for row in sections(side + key, case)]
+                return [{k: sum(split(row[o.joint], o.joint)[o.end] for o in v) for k, v in wants.items()} for row in sections(side + key, case, among)]
     raise ValueError(f"no moving section has all of {sorted(need)}")
 
 
@@ -157,6 +164,22 @@ def tables(only: str = "") -> str:
     return "\n".join(out)
 
 
+def short(other: str = "") -> str:
+    """Force in N, then bending and twisting in N·m: the middle of all ordinary walks, and 99 of 100 of everything else."""
+    d, cases = data()["summary"], [c for c in CASES if c in data()["summary"]]
+    which = lambda c: 0 if c == "steps" else 1
+    joints = [j for j in d["steps"] if j not in ("events", "floor", "shell")]
+    name = lambda j: j.replace("_", " ").capitalize()
+    out = ["| Joint | " + " | ".join(cases) + " |", "|---" * (len(cases) + 1) + "|"]
+    out += [f"| {name(j)} | " + " | ".join(f"{d[c][j]['N'][which(c)]:.0f}, {d[c][j]['Nm'][which(c)]:.1f}" for c in cases) + " |" for j in joints]
+    out += ["", "How many: " + ", ".join(f"{d[c]['events']} {c}" for c in cases)]
+    if other:
+        old = json.loads(Path(other).read_text(encoding="utf-8"))["summary"]
+        out += ["", f"Bending against {other}:", *out[:2]]
+        out += [f"| {name(j)} | " + " | ".join(f"{d[c][j]['Nm'][which(c)] / old[c][j]['Nm'][which(c)]:.2f}" for c in cases) + " |" for j in joints]
+    return "\n".join(out)
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    print(tables(*sys.argv[1:]))
+    print(short(*sys.argv[2:]) if sys.argv[1:2] == ["short"] else tables(*sys.argv[1:]))
