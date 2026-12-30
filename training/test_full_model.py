@@ -87,5 +87,5 @@ def test_a_film_says_what_it_shows(full, tmp_path):
         bob.tick()
         film.note(bob.data, 200, covers=covers)
     film.save()
-    assert film.file.name == "test-new-head-todays-body-todays-legs.mp4"
+    assert film.file.name == "test-new-head-and-body-todays-legs.mp4"
     assert film.file.stat().st_size > 10_000

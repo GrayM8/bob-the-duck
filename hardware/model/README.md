@@ -30,7 +30,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 
 `uv run export.py` writes everything into `_out/`. The first run takes about a minute, later ones a few seconds.
 
-`--shell new` in `export.py`, `check.py`, `pull_out.py` and `leg_room.py` shows the next version of the body, the thigh covers and the neck. Today's stays the default until the next one is approved. `--legs new` does the same for our own lower legs and feet.
+`--legs new` in `export.py`, `check.py`, `pull_out.py` and `leg_room.py` shows our own lower legs and feet. Today's stay the default until the new ones are approved.
 
 The head is drawn in [`../body/design/new_head.py`](../body/README.md), around the parts that `parts/head_shell.py` places. The first run after a change there takes half a minute longer. The [simulated robot](../../training/) still has our first head, with other parts and less weight, until its walk is trained again.
 

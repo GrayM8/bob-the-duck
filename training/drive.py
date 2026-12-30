@@ -43,20 +43,19 @@ def main():
     parser.add_argument("--stock", action="store_true", help="the original Open Duck Mini v2")
     parser.add_argument("--full", action="store_true", help="every part of the 3D model, and its head's weight")
     parser.add_argument("--covers", choices=COVERS, help="how to start; turns --full on")
-    parser.add_argument("--shell", choices=VERSIONS, help="new: the next body; turns --full on")
     parser.add_argument("--legs", choices=VERSIONS, help="new: our own lower legs and feet; turns --full on")
     parser.add_argument("--film", type=Path, metavar="FILE", help="save a film; turns --full on")
     args = parser.parse_args()
-    full = args.full or args.covers or args.shell or args.legs or args.film
+    full = args.full or args.covers or args.legs or args.film
     if full and args.stock:
         parser.error("there is no full model of the original")
 
     film, names = None, list(COVERS)
     if full:
-        version = args.shell or "today", args.legs or "today"
-        duck = full_model.bob(*version)
-        film = Film(duck.model, args.film, full_model.shows(*version)) if args.film else None
-        print(f"\nBob with his {full_model.shows(*version)}")
+        legs = args.legs or "today"
+        duck = full_model.bob(legs)
+        film = Film(duck.model, args.film, full_model.shows(legs)) if args.film else None
+        print(f"\nBob with his {full_model.shows(legs)}")
     else:
         duck = Duck() if args.stock else Bob()
     covers = [names.index(args.covers or "on")]  # the last one counts

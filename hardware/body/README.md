@@ -1,12 +1,12 @@
 # The robot's body
 
-- `shell/`: the 39 shell parts of the simulated robot, our own design. **Its head is still our first one,** which is lighter and holds other parts: the simulated robot gets the new head together with a walk trained for it. Then set `HEAD_TOO` in `design/export.py`.
+- `shell/`: the 39 shell parts of the simulated robot, our own design. **They are still our first head and our first body:** the simulated robot gets the new ones, which weigh a little more and have another shape, together with a walk trained for them. Then set `HEAD_TOO` and `BODY_TOO` in `design/export.py`. To try the new body before that: `uv run export.py --try`, then start the simulator with `BOB_BODY` set to `design/_out/body`.
 - `frame/`: 6 frame parts from two community mods, mostly hidden by the shell. See [IMPORTS.md](../../IMPORTS.md). The rest of the frame is stock Open Duck Mini v2. The `.py` files there draw the parts that will replace them: see [below](#our-own-frame-parts)
 - `body.toml`: which part goes where, its color and its estimated weight. The simulator reads this.
 - `design/`: the design itself, as code. `uv run design.py` rebuilds and checks the parts, then `uv run export.py` updates everything above.
 - `design/walls.py`: how thick the walls of each printed part are, thinnest first
 - `design/new_head.py`: the head, with its calm face. `uv run new_head.py` draws it, `uv run check_new_head.py` checks it (clashes, poses, views, taking it apart, walls, printing) and `uv run test_new_head.py` tests its outside. [`../model/`](../model/) and `design.py` take it from there.
-- `design/test_new_shell.py`: tests of the next body and thigh covers (`uv run design.py --new`): the hip ring and the screws stay on their flat face, and no line or panel runs over an edge. `uv run test_new_shell.py`
+- `design/test_shell.py`: tests of the body and the thigh covers: the hip cap and the screws stay on their flat face, and no line or panel runs over an edge. `uv run test_shell.py`
 - `pictures/`: studio photos (`uv run photo.py`) and films of it walking, getting up or racing other walks (`uv run film.py walk`), made with Blender from the [3D model](../model/). uv installs Blender's Python package by itself, about 400 MB. It needs an NVIDIA, AMD, Intel or Apple graphics card to be quick: on an RTX 4070 SUPER, a film takes a few minutes.
 - `pictures/night.py`: what his camera sees in a dark home, with the headlamp's light and the camera's grain worked out in real units (`uv run night.py`). It draws on the processor, about a minute for each picture, and downloads the furniture it needs.
 
@@ -105,6 +105,6 @@ In 8,000 random poses inside this rule nothing touched. `head_may()` in [`model/
 
 ## Status
 
-The legs clear the body when it walks, turns and catches itself from a shove. `design.py` checks this in our own walk and fails if they come within 3 mm of the body or 5 mm of each other. Harder driving breaks that: in 200 runs of random commands and shoves, the legs came within 3 mm of the body in 9 runs, and a thigh touched the tail in 2 of them (`uv run clearance.py drive --runs 200` in [`training/`](../../training/)).
+The legs stay 3 mm away from the body at every hip angle that the joint rules in [`training/sim.py`](../../training/sim.py) allow: `uv run leg_room.py` in [`hardware/model/`](../model/) tries some 20,000 poses. `design.py` also checks it in our own walk. The simulated robot still wears the first body, which was tighter: in 200 runs of random commands and shoves, a thigh touched the tail in 2 of them (`uv run clearance.py drive --runs 200` in [`training/`](../../training/)).
 
-**Not ready to print.** Only the battery cradle has screw mounts so far, some walls are too thin, and the camera and sensor sizes are guesses until we have the real boards.
+**Not ready to print.** The body covers, the shin covers and the foot covers have no mounts yet, some walls are too thin, and the camera and sensor sizes are guesses until we have the real boards.

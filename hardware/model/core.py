@@ -128,6 +128,13 @@ class Item:
     may_touch: tuple[str, ...] = ()  # ids it is meant to touch
     decided: bool = True  # False while its place is only an idea
     after: tuple[str, ...] = ()  # parts of other areas that have to come off before it
+    rides: str = ""  # the part it leaves the robot with. Then it comes apart on the table, with only that part's other riders in the way
+
+
+def left_behind(item: Item, items: list[Item]) -> set[str]:
+    """What is not in the way of a part that rides on another one: the rest of the robot, and the riders that came off before it."""
+    there = {other.id for other in items if item.rides in (other.id, other.rides)}
+    return {other.id for other in items if other.id not in there or other.rides and other.order < item.order}
 
 
 @dataclass(frozen=True)

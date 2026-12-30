@@ -6,6 +6,7 @@ import struct
 import subprocess
 import sys
 import tomllib
+from fnmatch import fnmatchcase
 from functools import partial
 
 import numpy as np
@@ -14,9 +15,11 @@ import pytest
 import check
 import export
 import joints
+import screws
 import shapes
 import simulation
-from robot import robot
+from parts import hardware
+from robot import LEGS, robot
 
 AREAS = {"head", "neck", "body", "left leg", "right leg", "antennas"}
 
@@ -47,6 +50,20 @@ def test_every_part_is_explained(model):
         assert item.part.name and item.part.purpose.endswith("."), item.id
         assert item.part.shape.truth not in ("estimated", "placeholder") or item.part.shape.note, item.id
         assert np.linalg.norm(item.pull) == pytest.approx(1, abs=0.02), item.id
+
+
+@pytest.mark.parametrize("legs", LEGS)
+def test_every_screw_has_the_color_that_was_chosen(legs):
+    """And screws.py knows which parts are white, so that the color can depend on that again."""
+    items = {item.id: item for item in robot(legs).items}
+    color = lambda item: shapes.build(item.part).bodies[0].color
+    found = [item for item in items.values() if check.is_screw(item)]
+    assert len(found) > 200
+    for item in found:
+        assert color(item) == screws.color_of(item.may_touch[0]), item.id
+    for item in items.values():
+        if item.part.kind == "printed":
+            assert (color(item) == "#e6e5e0") == any(fnmatchcase(item.id, name) for name in screws.WHITE), item.id
 
 
 def test_parts_with_the_same_id_have_the_same_shape(model):

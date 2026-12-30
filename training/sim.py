@@ -26,7 +26,7 @@ ROBOT = HERE / "open_duck" / "robot_motors.xml"
 POLICY = HERE / "open_duck" / "BEST_WALK_ONNX_2.onnx"
 WALK = HERE / "walk.onnx"
 GETUP = HERE / "getup.onnx"
-# The next version of the body, from hardware/body/design/export.py --new, or the one we have
+# Another version of the body, from hardware/body/design/export.py --try, or the one the walk is trained with
 BODY = Path(os.environ.get("BOB_BODY", HERE.parent / "hardware" / "body"))
 BLACK = "#17181a"
 

@@ -20,21 +20,21 @@ from sim import BODY, HERE, Bob, build_model, next_robot, our_robot
 from sim_shapes import BODIES, straight
 
 MODEL = HERE.parent / "hardware" / "model"
-VERSIONS = {"today": "today's", "new": "next"}  # of the body shell and of the lower legs, and what to call them
+VERSIONS = {"today": "today's", "new": "next"}  # of the lower legs, and what to call them
 # Geom groups, which the viewer shows and hides with the keys 1 to 5. The floor is in group 0.
 LAYERS = {"shell": 1, "frame": 2, "servo": 3, "electronics": 4, "screw": 5}
 HEAD_LINKS = ("head", "left_antenna", "right_antenna")
 COVERS = {"on": 1.0, "see-through": 0.13, "off": 0.0}  # how solid the covers look
 
 
-def shows(shell: str = "today", legs: str = "today") -> str:
+def shows(legs: str = "today") -> str:
     """Which version of the robot this is, for titles and file names."""
-    return f"new head, {VERSIONS[shell]} body, {VERSIONS[legs]} legs"
+    return f"new head and body, {VERSIONS[legs]} legs"
 
 
-def export(shell: str = "today", legs: str = "today") -> Path:
+def export(legs: str = "today") -> Path:
     """The folder with robot.json and robot.glb, made now if they are missing or out of date."""
-    folder = MODEL / "_out" / f"simulation-{shell}-{legs}"
+    folder = MODEL / "_out" / f"simulation-{legs}"
     file = folder / "robot.json"
     sources = [HERE / "sim.py", BODY / "body.toml"]
     for place in (MODEL, MODEL / "parts", BODY / "design", BODY / "design" / "frame", BODY / "frame"):
@@ -42,7 +42,7 @@ def export(shell: str = "today", legs: str = "today") -> Path:
     if not file.exists() or file.stat().st_mtime < max(path.stat().st_mtime for path in sources):
         why = "has changed" if file.exists() else "isn't here yet"
         print(f"The 3D model {why}, so hardware/model/export.py makes it. That takes a minute or two at first.", flush=True)
-        command = ["uv", "run", "--locked", "export.py", "--shell", shell, "--legs", legs, "--to", str(folder)]
+        command = ["uv", "run", "--locked", "export.py", "--legs", legs, "--to", str(folder)]
         clean = {name: value for name, value in os.environ.items() if name != "VIRTUAL_ENV"}
         if subprocess.run(command, cwd=MODEL, env=clean).returncode:
             raise SystemExit("hardware/model/export.py didn't work: see above.")
@@ -74,9 +74,9 @@ def read_glb(file: Path) -> tuple[dict, list[list[tuple]]]:
     return about, meshes
 
 
-def add(shell: str = "today", legs: str = "today") -> Callable[[mujoco.MjSpec], None]:
+def add(legs: str = "today") -> Callable[[mujoco.MjSpec], None]:
     """What to give sim.build_model as its second argument."""
-    folder = export(shell, legs)
+    folder = export(legs)
     return lambda spec: put_in(spec, folder)
 
 
@@ -172,12 +172,12 @@ def set_covers(model: mujoco.MjModel, option: mujoco.MjvOption, solid: float):
             model.mat_rgba[i, 3] = solid
 
 
-def bob(shell: str = "today", legs: str = "today") -> Bob:
+def bob(legs: str = "today") -> Bob:
     """Our robot with the whole 3D model, and a head as heavy as the one drawn there: the simulation
     still has our first head."""
-    robot = json.loads((export(shell, legs) / "robot.json").read_text(encoding="utf-8"))
+    robot = json.loads((export(legs) / "robot.json").read_text(encoding="utf-8"))
     drawn = sum(part["grams"] for part in robot["parts"] if part["body"] in HEAD_LINKS)
     plain = build_model(our_robot())
     simulated = 1000 * plain.body(BODIES["head"]).subtreemass[0]
     ours = next_robot(head=drawn - simulated, feet=0)
-    return Bob(build_model(ours, add(shell, legs)), robot=ours)
+    return Bob(build_model(ours, add(legs)), robot=ours)

@@ -51,7 +51,7 @@ def _design() -> dict:
 
 
 @lru_cache
-def _section(function: str, new: bool = False) -> dict:
+def _section(function: str) -> dict:
     drawn = {}
     space = _design()
 
@@ -59,7 +59,7 @@ def _section(function: str, new: bool = False) -> dict:
         drawn[name] = max(shape.solids(), key=lambda solid: solid.volume), color, finish
 
     space["put"] = keep
-    space[function](*([True] if new else []))
+    space[function]()
     return drawn
 
 
@@ -67,11 +67,11 @@ def _drawn_by(name: str) -> str:
     return next(f for starts, f in DRAWN_BY.items() if name.startswith(starts))
 
 
-def _ours(name: str, new: bool = False) -> list[Body]:
+def _ours(name: str) -> list[Body]:
     if name in MODS and name != "trunk_top_back":
         solid, color, finish = _design()["kit"].solid(name), BLACK, "plastic"
     else:
-        solid, color, finish = _section(_drawn_by(name), new)[name]
+        solid, color, finish = _section(_drawn_by(name))[name]
     return [Body(name, solid, color, finish)]
 
 
@@ -80,6 +80,10 @@ def _stock(file: str, color: str, finish: str) -> list[Body]:
 
     mesh = trimesh.load(STOCK / f"{file}.stl")
     return [Body(file, (np.array(mesh.vertices) * 1000, np.array(mesh.faces)), color, finish)]
+
+
+# What body.toml doesn't have, because the simulated robot still wears our first body. In grams, worked out as export.py does it
+GRAMS = {"neck_yoke_left": 15.0, "neck_yoke_right": 15.0}
 
 
 @lru_cache
@@ -103,21 +107,9 @@ def ours(id: str, name: str, purpose: str) -> Part:
             tolerance=0.2,
             note=f"From {by}." if by else "Our own design, so this is the exact shape. Prints come out about 0.2 mm off.",
         ),
-        grams=_weights()[id]["grams"],
+        grams=GRAMS.get(id) or _weights()[id]["grams"],
         material="TPU" if "toe_cap" in id else "PLA",
     )
-
-
-def only_new(id: str, name: str, purpose: str, grams: float) -> Part:
-    """A part that only the next version of the body has."""
-    return replace(ours("neck_yoke", name, purpose), id=f"{id}_new", bodies=partial(_ours, id, True), grams=grams)
-
-
-def next_version(part: Part) -> Part:
-    """The same part as the next version of the body has it (design.py --new), or the part itself if nothing changes."""
-    if part.id in MODS or part.id.endswith("_new") or getattr(part.bodies, "func", None) is not _ours or _drawn_by(part.id) not in ("trunk", "neck", "left_leg", "right_leg"):
-        return part
-    return replace(part, id=f"{part.id}_new", bodies=partial(_ours, part.id, True))
 
 
 def stock(id: str, file: str, name: str, purpose: str, grams: float, material="PLA", color=BLACK, finish="plastic") -> Part:

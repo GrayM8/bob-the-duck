@@ -5,6 +5,7 @@ sits was measured on the printed parts, with a line through every hole. All of t
 """
 
 from dataclasses import replace
+from fnmatch import fnmatchcase
 
 import numpy as np
 
@@ -189,6 +190,21 @@ def head_screws(items: dict[str, Item]) -> list[Item]:
             x, y, _ = one["at"]
             found.append(Item(insert[0], hardware.insert("M3"), "head", "head", (x, y, head_shell.BEARING_TOP), (0, 0, 0), (0, 0, 1), 29, ("head_bearing_mount",), ("head_bearing_mount", bolt.id, "head_cowl")))
     return found
+
+
+# The color of every screw's head. hardware.BLACK_STEEL for the second one gives black screws in black parts.
+IN_WHITE, IN_BLACK = hardware.STEEL, hardware.STEEL
+WHITE = ("trunk_front", "trunk_tail", "head_hood", "head_cowl", "head_face", "*_thigh_shell", "*_shin_guard", "*_foot_shell")  # the white parts
+
+
+def color_of(seat: str) -> str:
+    """The color of a screw whose head sits on this item."""
+    return IN_WHITE if any(fnmatchcase(seat, name) for name in WHITE) else IN_BLACK
+
+
+def in_color(items: list[Item]) -> list[Item]:
+    """Every screw and washer in its color. A screw's head sits on the first part it may touch."""
+    return [replace(item, part=hardware.painted(item.part, color_of(item.may_touch[0]))) if item.part.kind == "screw" and item.may_touch else item for item in items]
 
 
 def with_screws(items: list[Item], ours=None, frame=None) -> list[Item]:

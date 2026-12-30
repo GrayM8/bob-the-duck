@@ -61,7 +61,7 @@ def test_no_wire_goes_through_a_part_except_the_known_ones():
             wire = word[:-1]
         else:
             known.add((wire, word))
-    plan = robot("new", "new")
+    plan = robot("new")
     found = {(hit.wire, hit.part): hit for hit in wire_check.hits(plan, plan.wires, 32)}
     new = [str(hit) for pair, hit in found.items() if hit.sure and pair not in known]
     assert not new, "These wires go through a part now, and didn't before:\n" + "\n".join(new)

@@ -2,7 +2,6 @@
 
     uv run pull_out.py                      # every part, in the order robot.py gives
     uv run pull_out.py battery trunk_tail   # only these
-    uv run pull_out.py --shell new          # the next version of body, thigh covers and neck
 
 Before a part's turn, everything in its area with a lower `order` is gone, and so is what holds it.
 Shell parts come off the whole robot. For the parts inside, all shells are off and their area, such
@@ -16,19 +15,21 @@ import numpy as np
 
 import check
 import shapes
-from core import Item
-from robot import FRAMES, LEGS, SHELLS, robot
+from core import Item, left_behind
+from robot import FRAMES, LEGS, robot
 
 FAR = 20  # mm
 
 
 def gone_before(item: Item, items: list[Item]) -> set[str]:
     """What is already off when it is this part's turn, and what comes off together with it."""
+    if item.rides:
+        return left_behind(item, items) | {item.id}
     off = {other.id for other in items if other.area == item.area and other.order < item.order}
     off |= set(item.held_by) | set(item.after)
     if item.part.layer != "shell":
         off |= {other.id for other in items if other.area != item.area or other.part.layer == "shell"}
-    rides = {item.id}  # parts held by this one stay on it
+    rides = {item.id} | {other.id for other in items if other.rides == item.id}  # parts held by this one stay on it
     while more := {other.id for other in items if rides & set(other.held_by)} - rides:
         rides |= more
     return off | rides
@@ -57,11 +58,10 @@ def stopped_by(solid: check.Solid, others: list[check.Solid]) -> tuple[check.Sol
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("parts", nargs="*", metavar="ITEM", help="ids in robot.py")
-    parser.add_argument("--shell", choices=SHELLS, default="today")
     parser.add_argument("--legs", choices=LEGS, default="today")
     parser.add_argument("--frame", choices=FRAMES, default="today")
     args = parser.parse_args()
-    items = [item for item in robot(shell=args.shell, legs=args.legs, frame=args.frame).items if item.part.kind != "wire"]
+    items = [item for item in robot(legs=args.legs, frame=args.frame).items if item.part.kind != "wire"]
     if unknown := set(args.parts) - {item.id for item in items}:
         parser.error(f"not in robot.py: {', '.join(unknown)}")
     solids = [check.Solid(item.id, shapes.build(item.part).bodies, item) for item in items]

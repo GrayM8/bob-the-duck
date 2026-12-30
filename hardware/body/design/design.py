@@ -9,7 +9,6 @@
 
     uv run design.py    rebuild every part, check it, and draw it into _out/
     uv run export.py    then write the parts and weights the simulator uses
-    uv run design.py --new    the same for the next version of body, thigh covers and neck, into _out/new/
 
 The head is drawn in new_head.py and comes in through hardware/model, with everything inside it. Where the
 electronics in the body sit comes from training/our_robot.toml. The engraved "02" uses a Windows font.
@@ -159,12 +158,12 @@ def put(name, body, shape, color, finish="plastic"):
     if len(L) > 1: print(f"   {name}: {len(L)} solids, dropping", [round(x.volume) for x in L[1:8]])
     if not L[0].is_valid: print("   BROKEN SOLID", name)
     P_.append((name, body, *triangles(L[0]), color, finish))
-def build(fn, new=False):
+def build(fn):
     global P_
     here = OUT / "parts"; here.mkdir(parents=True, exist_ok=True)
-    key = hashlib.md5((LIB_SRC + repr([(np.round(n, 6).tolist(), round(float(k), 5)) for n, k in TRUNK.pl]) + repr((STEP, XF, XT)) + inspect.getsource(fn) + (inspect.getsource(leg) if "leg" in fn.__name__ else "") + repr(new)).encode()).hexdigest()[:16]; name = fn.__name__ + "_new" * new; f = here / f"{name}_{key}.pkl"
+    key = hashlib.md5((LIB_SRC + repr([(np.round(n, 6).tolist(), round(float(k), 5)) for n, k in TRUNK.pl]) + repr((STEP, XF, XT)) + inspect.getsource(fn) + (inspect.getsource(leg) if "leg" in fn.__name__ else "")).encode()).hexdigest()[:16]; name = fn.__name__; f = here / f"{name}_{key}.pkl"
     if f.exists(): return pickle.load(open(f, "rb"))
-    t = time.time(); P_ = []; fn(new) if fn in CHANGED else fn(); print(f"built {name}: {len(P_)} parts, {time.time() - t:.1f} s", flush=True)
+    t = time.time(); P_ = []; fn(); print(f"built {name}: {len(P_)} parts, {time.time() - t:.1f} s", flush=True)
     for o in here.glob(f"{name}_{'?' * 16}.pkl"): o.unlink()
     pickle.dump(P_, open(f, "wb")); return P_
 LIB_SRC = Path(__file__).read_text(encoding="utf-8").split("# === PARTS ===")[0]
@@ -192,12 +191,12 @@ BODY = dict(side=[(70, 92), (52, 110), (XT, 110), (-136, 110 - 74 * T15), (-150,
             front=[(60, 90), (40, 110), (-40, 110), (-60, 90), (-50, -34), (50, -34)], bevel=2.4, mid=(-40, 0, 45))
 TAPER = [((-1 / 16, s, z), (XT, s * 60, 90)) for s in (1, -1) for z in (-10 / 124, 1)]   # the tail narrows towards the back, so the thighs clear it when the hips turn
 TRUNK = Hull(**BODY, extra=TAPER)
-def trunk(new=False):
-    """new: 3 mm of room for the legs at every hip angle the rules in training/sim.py allow."""
-    front_x, arch_x, lean, flat = (25.5, 7, 24, 35.5) if new else (22, 4, 17.5, 39)   # front edge of the hip opening, front end of its flat top, how far the rear belly leans in, half the width of its flat floor
+def trunk():
+    """Leaves 3 mm of room for the legs at every hip angle that the rules in training/sim.py allow."""
+    front_x, arch_x, lean, flat = 25.5, 7, 24, 35.5   # front edge of the hip opening, front end of its flat top, how far the rear belly leans in, half the width of its flat floor
     KEEL = Hull(**BODY, extra=TAPER + [((-1 / 16, s, -math.tan(math.radians(lean))), (XT, s * 52.3, 4.6)) for s in (1, -1)])   # the rear pan leans in below its top edge, for the same reason
     HIP = Region("side", [(XT, -90), (XT, 14), (-44, 32), (arch_x, 32), (front_x, 32 + arch_x - front_x), (front_x, -90)], -90, 90)
-    NECK = Region("top", cut45(-42, 45, -31, 31, 6.5 if new else 9), 80, 140); up = box(-300, 300, -300, 300, 6, 300)   # new: more room at the corners for the neck cover
+    NECK = Region("top", cut45(-42, 45, -31, 31, 6.5), 80, 140); up = box(-300, 300, -300, 300, 6, 300)
     skin = (TRUNK.layer(-2.4, 0) & up) - NECK(0) - HIP(4.4)
     front, tail = skin & box(XF, 300, -300, 300, -300, 300), skin & box(-300, XT, -300, 300, -300, 300)
     # the tail slides back 5 mm to clear the lip, then lifts off over the switch and the charging jack, which stay on the cradle
@@ -211,7 +210,7 @@ def trunk(new=False):
     # chest: one raised cover; under it the dark pan climbs into the armour as the air intake for the hip drives
     CP = Region("front", [(-29, 86), (29, 86), (39, 76), (45, 53), (36, 44), (-36, 44), (-45, 53), (-39, 76)], 20, 100)
     front = fuse(front, TRUNK.skin(CP, -1, 1.8)); front = screws(TRUNK, front, "front", [(-35, 53), (35, 53), (-29.5, 77), (29.5, 77)], 20, 100, depth=-.5)
-    IN = Region("front", [(-60, 6.8), (-60, 0), (60, 0), (60, 6.8), (46, 6.8), (30, 36), (-30, 36), (-46, 6.8)], front_x if new else 20, 100)
+    IN = Region("front", [(-60, 6.8), (-60, 0), (60, 0), (60, 6.8), (46, 6.8), (30, 36), (-30, 36), (-46, 6.8)], front_x, 100)
     front = front - TRUNK.skin(IN, -5, 5); lv = fuse(TRUNK.skin(IN, -2.8, 0, -.8), TRUNK.skin(IN, -4.4, -2.7, 3) & box(26.6, 300, -46, 46, 8, 60))
     for k in range(3): lv = lv - Region("front", rectp(-25 - k * 4, 25 + k * 4, 26 - k * 8, 29.4 - k * 8), 20, 100)(0)
     pan = fuse(pan, lv, TRUNK.skin(Region("front", rectp(-50, 50, 0, 38), 26, 100), -7.6, -5.8) & box(front_x + 2, 100, -50, 50, 0, 60), box(front_x + 2, 100, -46, 46, 1, 3) & TRUNK(-1))
@@ -219,8 +218,8 @@ def trunk(new=False):
     for s in (1, -1):
         lo, hi = sorted((s * 20, s * 90)); R = lambda pts: Region("side", pts, lo, hi)
         mid = fuse(mid, TRUNK.skin(R(cut45(-57, 9, 42, 81, 7)), -STEP - 3.3, -STEP - 2)) - TRUNK.skin(R(cut45(-54, 6, 44, 78, 7)), -STEP - .9, 5)
-        out, cut, top = (1.3, 12, 48.4) if new else (1.9, 5, 49)   # raised over the hip block, which swings out when the leg turns. New: lower and more cut off, because the leg swings past outside
-        mid = fuse(mid, TRUNK.skin(R(cut45(-47, 9, 25, top, cut, "0011")), -STEP - 1, out) - HIP(0)) - (prism("side", cut45(-43.6, 5.6, 24, 46.5, 9.4, "0011"), *sorted((s * 20, s * 54.8))) if new else box(-43.6, 5.6, *sorted((s * 20, s * 54.8)), 24, 46.5))
+        out, cut, top = 1.3, 12, 48.4   # raised over the hip block, which swings out when the leg turns. Low and well cut off, because the leg swings past outside
+        mid = fuse(mid, TRUNK.skin(R(cut45(-47, 9, 25, top, cut, "0011")), -STEP - 1, out) - HIP(0)) - prism("side", cut45(-43.6, 5.6, 24, 46.5, 9.4, "0011"), *sorted((s * 20, s * 54.8)))
         for q in slots(6, -46 + 3 * T15, 53, 72): mid = mid - R(q)(0)
         # grips to pull the tail off by
         for k in range(4): tail = fuse(tail, TRUNK.skin(R(rectp(-124 + k * 7, -120.6 + k * 7, 34, 62)), -1, 1.4))
@@ -263,22 +262,7 @@ def power():
     put("switch_board", "trunk", fuse(SWITCH * box(-10.16, 10.16, 0, 22.86, -1.57, 0), SWITCH * box(-7, 7.1, 9, 17.5, -.1, 2.4), SWITCH * box(-3.85, 3.85, .6, 4.2, -.1, 1.4), SWITCH * box(.1, 1.4, -.9, 1, .1, 1.2)), "#1f5a34")
 
 NECK_SCREW = 1, 107   # side view: where a screw holds each half of the neck cover to its neck plate
-def neck(new=False):
-    if new: return neck_halves()
-    arc = Pos(1, 0, 90) * Rot(90, 0, 0) * (Cylinder(39.5, 55) - Cylinder(37.3, 60))   # shutter: a drum round the neck pivot closes the slot at every angle
-    arc = arc & prism("side", [(1, 90)] + [(1 + 90 * math.sin(a), 90 + 90 * math.cos(a)) for a in np.linspace(math.radians(-58), math.radians(73), 7)], -40, 40)
-    P = [(-20, 109), (22, 109), (15, 141), (15, 156), (-13, 156), (-13, 141)]
-    mid = prism("side", [(-20, 122), (22, 122), (19.5, 137), (-17.5, 137)], -25, 25) - prism("side", [(-18, 100), (20, 100), (17.2, 140), (-15.2, 140)], -23.8, 23.8)
-    arc = arc - box(-15, 17, -23.8, 23.8, 100, 140)
-    barrel = Pos(1, 0, 90) * Rot(90, 0, 0) * Cylinder(39.5, 80) & prism("side", [(1, 92)] + [(1 + 90 * math.sin(a), 90 + 90 * math.cos(a)) for a in np.linspace(math.radians(-58), math.radians(73), 7)], -40, 40)
-    body = fuse(arc, *[fuse(barrel & box(-60, 60, *sorted((s * 24, s * 28.4)), 0, 200), prism("side", P, *sorted((s * 24, s * 28.4))), disc("side", (1, 156), 15, *sorted((s * 24, s * 28.4)))) for s in (1, -1)], mid)
-    for s in (1, -1):
-        body = body.fuse(ring("side", (1, 28 if s > 0 else -30.6, 156), [(0, 0), (12, 0), (12, 2.6), (0, 2.6)]))
-        for p in around((1, 156), 8.2, 6): body = body - disc("side", p, 1.3, *sorted((s * 29.4, s * 40)))
-    for z in (126, 132): body = body - prism("side", rectp(-60, 60, z, z + 2.2), -21, 21).intersect(fuse(box(-40, -18, -30, 30, 90, 150), box(20, 40, -30, 30, 90, 150)))
-    put("neck_yoke", "neck_lower", body, DARK)
-
-def neck_halves():
+def neck():
     """The neck cover in a left and a right half that meet on a fine line down the middle. They go on last, over the plugs and
     the horns' screws. Each prints lying on its cheek, without supports."""
     at, seam, c = (1, 0, 90), .15, 2   # neck pivot, half the gap between the halves, the bevel round the cheeks
@@ -310,39 +294,42 @@ def neck_halves():
 THIGH = [(-50, 46), (-11, 46), (15, 20), (-6, -96), (-20, -110), (-49, -110), (-63, -96), (-78, 18)]   # side view, corners of the thigh cover
 THIGH_SCREWS = [(-56.5, -34), (-9.6, -34)]   # they go into posts on the outer thigh plate, see ../frame/thighs.py
 THIGH_EDGE = 9   # its bevel. The flat face inside it is this much smaller all round
-KNEE, LIP = (-35.06, -78.72), 32   # the knee's axis, and how far from it the thigh cover's lip ends
+KNEE = -35.06, -78.72   # the knee's axis
 def thigh_hull(): return Hull(side=THIGH, top=[(100, 67), (100, 124), (-160, 124), (-160, 67)], front=[(67, 60), (67, -140), (124, -140), (124, 60)], extra=chamfer_ring(THIGH, 124, THIGH_EDGE), bevel=2, mid=(-35, 95, -30))
-def leg(side, new=False):
+CAP_SCREWS = ((-35, 0), 8), (KNEE, 6)   # middle and radius of the three screws in the hip cap and in the knee cap
+def cap_screws(c, r0): return around(c, r0, 3, math.pi / 2)
+def prism_holes(c, r0, d, lo, hi): return fuse(*[disc("side", p, d / 2, lo, hi) for p in cap_screws(c, r0)])
+def sinks(c, r0, y): return fuse(*[ring("side", (p[0], y, p[1]), [(0, -1), (2.0, -1), (2.0, 0), (1.25, .75), (0, .75)]) for p in cap_screws(c, r0)])   # for the flat heads of M2 screws, whose tops lie at y
+def leg(side):
     s, L = (1, "left") if side > 0 else (-1, "right"); m = (lambda q: q) if s > 0 else mirror_y
     def add(name, body, shape, *a): put(f"{L}_{name}", f"{L}_{body}", m(shape), *a)
-    arm = slab("side", cut45(-46.1, 9.2, -19, 19, 4.5) if new else cut45(-49, 10, -19, 21, 8), 63, 66.4, 1.4) - prism("side", rectp(-42.8, 5.8, -15.6, 15.6), 40, 80)
+    arm = slab("side", cut45(-46.1, 9.2, -19, 19, 4.5), 63, 66.4, 1.4) - prism("side", rectp(-42.8, 5.8, -15.6, 15.6), 40, 80)
     add("hip_collar", "bracket", arm, DARK)
     # thigh: one wedge from hip to knee, open inside
     S, TH = THIGH, thigh_hull()
     th = TH.layer(-2.2, 0) - box(-200, 200, 0, 69.4, -200, 200)
-    for i in (6, 7, 0, 1) if new else (6, 7, 0):   # the open side slopes back towards the rear and top edges, to clear the body when the hip turns and leans
+    for i in (6, 7, 0, 1):   # the open side slopes back towards the rear and top edges, to clear the body when the hip turns and leans
         (x0, z0), (x1, z1) = S[i], S[(i + 1) % 8]; k = T15 / math.hypot(x1 - x0, z1 - z0)
         th = split(th, bisect_by=Plane(origin=(x0, 69.4 + 12, z0), z_dir=((z0 - z1) * k, -1, (x1 - x0) * k)), keep=Keep.BOTTOM)
-    th = th - box(-61, 100, 0, 117, -200, -48) - box(-200, 100, 0, 117, -200, -86 if new else -88)   # new: 2 mm more for the shin plates with the knee all the way back
-    if new: th = fuse(th, (disc("side", KNEE, LIP, 117.2, 118.4) - TH(-2.2)) & box(-200, 100, 0, 200, -200, -48))   # a thin lip at an even distance round the knee, so the shin guard can close the gap under the cover
-    out = lambda pts: Region("side", pts, 110, 140)
-    R = 28 if new else 33   # the hip ring
-    if not new: th = lines(TH, th, out(strip([(-120, -44), (-64, -44), (-53, -55), (-17, -55), (-6, -44), (40, -44)], 1.3)))
-    for c, r in (((-35, 0), R + .6), ((-35, -79), 17.6)): th = th - disc("side", c, r, 123, 130)
-    if new:   # a seat round each screw, resting on its post, and three pegs that rest on the plate itself
-        for c in THIGH_SCREWS: th = fuse(th, disc("side", c, 5, 119.8, 122.5)) - disc("side", c, 1.7, 115, 130) - disc("side", c, 3.15, 122.4, 130)
-        th = fuse(th, *[disc("side", c, 2.5, 114.7, 122.5) for c in ((-46, 6), (-24, 6), (-45, -52.5))])
-    else: th = screws(TH, th, "side", [(-62, -34), (-8, -34)], 110, 140)
-    inner = 83 if new else 78   # the panel's inner edge. New: clear of the slope on the front upper edge
+    th = th - box(-61, 100, 0, 117, -200, -48) - box(-200, 100, 0, 117, -200, -86)
+    for c, r in (((-35, 0), 28.6), (KNEE, 17.6)): th = th - disc("side", c, r, 123.6, 130)
+    # a seat round each screw, resting on its post, and three pegs that rest on the plate itself
+    for c in THIGH_SCREWS: th = fuse(th, disc("side", c, 5, 119.8, 122.5)) - disc("side", c, 1.7, 115, 130) - disc("side", c, 3.15, 122.4, 130)
+    th = fuse(th, *[disc("side", c, 2.5, 114.7, 122.5) for c in ((-46, 6), (-24, 6), (-45, -52.5))])
+    for c, r0 in CAP_SCREWS: th = th - prism_holes(c, r0, 2.5, 118, 124) - sinks(c, r0, 122.5)   # three small screws from inside hold each cap
+    inner = 83   # the panel's inner edge, clear of the slope on the front upper edge
     FP = Region("front", cut45(inner, 110, -38, 14, 6), -20, 60); th = th - loop(TH, FP); th = screws(TH, th, "front", [(inner / 2 + 55, 7), (inner / 2 + 55, -31)], -20, 60)
     add("thigh_shell", "thigh", th, WHITE)
-    k = R / 33; add("hip_ring", "thigh", ring("side", (-35, 123, 0), [(25 * k, 0), (R, 0), (R, 4), (R - 2.5, 6.5), (25 * k, 6.5)]), ACCENT)
-    cap = ring("side", (-35, 123, 0), [(0, 0), (24.5 * k, 0), (24.5 * k, 6), (24.5 * k - 2.5, 8.5), (12 * k, 8.5), (12 * k - 1.5, 7), (0, 7)])
+    # hip: ring and cap in one part, with the line between them. All 28 / 33 of the size they were first drawn in
+    k = 28 / 33; c = (-35, 123, 0)
+    cap = fuse(ring("side", c, [(25 * k, 0), (28, 0), (28, 4), (25.5, 6.5), (25 * k, 6.5)]), ring("side", c, [(24 * k, 0), (25.5 * k, 0), (25.5 * k, 3), (24 * k, 3)]),
+               ring("side", c, [(0, 0), (24.5 * k, 0), (24.5 * k, 6), (24.5 * k - 2.5, 8.5), (12 * k, 8.5), (12 * k - 1.5, 7), (0, 7)]))
     for p in around((-35, 0), 17.3 * k, 6): cap = cap - disc("side", p, 2 * k, 130, 140)
-    add("hip_cap", "thigh", cap, GREY)
-    kn = ring("side", (-35, 123, -79), [(0, 0), (17, 0), (17, 4), (14.8, 6.2), (7.6, 6.2), (6.4, 5), (0, 5)])
-    for p in around((-35, -79), 11.2, 6): kn = kn - disc("side", p, 1.4, 127.8, 140)
-    add("knee_cap", "thigh", kn, GREY)
+    add("hip_cap", "thigh", cap - prism_holes(*CAP_SCREWS[0], 1.8, 122, 127) - disc("side", (-35, 0), 40, 100, 123.6), GREY)
+    kx, kz = KNEE
+    kn = ring("side", (kx, 123, kz), [(0, 0), (17, 0), (17, 4), (14.8, 6.2), (7.6, 6.2), (6.4, 5), (0, 5)])
+    for p in around((kx, kz), 11.2, 6): kn = kn - disc("side", p, 1.4, 127.8, 140)
+    add("knee_cap", "thigh", kn - prism_holes(*CAP_SCREWS[1], 1.8, 122, 127) - disc("side", KNEE, 40, 100, 123.6), GREY)
     # shin guard: ends on circles round the knee and the ankle, so the gaps stay even as it walks
     SS = [(-11, -95), (-11, -138), (-20, -156), (-43, -156), (-52, -138), (-52, -95)]
     G = Hull(side=SS, top=[(100, 66), (100, 119), (-160, 119), (-160, 66)], front=[(66, -60), (66, -200), (119, -200), (119, -60)], extra=chamfer_ring(SS, 119, 8), bevel=2, mid=(-35, 93, -125))
@@ -358,9 +345,8 @@ def leg(side, new=False):
     add("toe_cap", "foot", f & TOE(-.5), DARK, "rubber"); f = f - TOE(0)
     for p in around((-35, -157.4), 7.5, 4, math.pi / 4): f = f - disc("side", p, 1.4, 114, 130)
     add("foot_shell", "foot", f, WHITE)
-def left_leg(new=False): leg(1, new)
-def right_leg(new=False): leg(-1, new)
-CHANGED = {trunk, neck, left_leg, right_leg}   # what looks different in the next version
+def left_leg(): leg(1)
+def right_leg(): leg(-1)
 
 SECTIONS = [trunk, power, neck, left_leg, right_leg]
 def add_head(d):
@@ -376,7 +362,7 @@ def add_head(d):
             else: d.pieces[f"{item.id} {mesh.name}"] = dict(body=item.on, v=v, f=mesh.sides, color=mesh.color, finish=mesh.finish, kind="skeleton", new=False)
     del d.pieces["head_board"]   # a board of the published robot that ours doesn't have
     for name in [n for n, (body, *_) in d.boxes.items() if body == "head"]: del d.boxes[name]   # those are from our first head, which the simulated robot still has
-def make(new=False):
+def make():
     d = Design("Datum", "Clean industrial: closed off-white armour over dark machinery, 15 and 45 degree planes, one accent where hands and drives are")
     d.remove(*[n for n, p in d.pieces.items() if p["kind"] == "shell"])
     for n, p in d.pieces.items():
@@ -385,7 +371,7 @@ def make(new=False):
         elif "servo" in n or "middlecase" in n or "switch" in n: d.recolor(n, BLACK)
         else: d.recolor(n, DARK)
     for fn in SECTIONS:
-        for name, body, v, f, color, finish in build(fn, new):
+        for name, body, v, f, color, finish in build(fn):
             if name in MODS: d.pieces[name].update(v=v, f=f)   # a frame part with our screw holes in it
             else: d.add(name, body, (v, f), color, finish)
     for n, box in (("charging_jack", "charging jack"), ("switch_board", "power switch")): d.pieces[n].update(kind="skeleton", new=False); del d.boxes[box]   # drawn in their real shape instead
@@ -398,7 +384,7 @@ def report(d):
         for n, (bb, size, at) in d.boxes.items():
             if bb == b: pcs.append(("box " + n, np.array([[at[i] + size[i] / 2 * (1 if k >> i & 1 else -1) for i in range(3)] for k in range(8)])))
         for e in H.poke(pcs, b, t)[:12]: print("  sticks out", b, *e)
-d = make("--new" in sys.argv)
+d = make()
 if __name__ == "__main__":
     if "--report" in sys.argv: report(d)
-    d.save(OUT / "new" if "--new" in sys.argv else OUT)
+    d.save()

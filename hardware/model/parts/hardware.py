@@ -8,7 +8,8 @@ Each function takes sizes and gives a Part. How each one sits:
 Threads are plain cylinders. The XT30 battery plug is in power.py.
 """
 
-from functools import cache
+from dataclasses import replace
+from functools import cache, partial
 
 import build123d as b
 
@@ -60,7 +61,7 @@ STANDARD = {"socket": "din_en_iso_4762", "button": "din_en_iso_7380-1", "flat": 
 HEAD_NAME = {"socket": "", "button": " round-head", "flat": " countersunk"}
 
 
-def screw(size="M3", length=10, head="socket", color=BLACK_STEEL):
+def screw(size="M3", length=10, head="socket", color=STEEL):
     """A machine screw with a hex key head: socket, button or flat (countersunk). Countersunk lengths include the head."""
     return _screw(size, length, head, color)
 
@@ -109,6 +110,19 @@ def washer(size="M3"):
     hole, d, thick = WASHER[size]
     return _part(f"washer_{size.lower()}".replace(".", "_"), f"{size} washer", "screw", "Spreads a screw's pressure so its head doesn't sink into the plastic.",
                  [Body("washer", _ring(d, hole, 0, thick), STEEL, "metal")], Shape("maker drawing", rules.FASTEN + "din_en_iso_7089", 0.2, "From the standard."), "steel", kind="screw")
+
+
+def _painted(bodies, color):
+    return [replace(body, color=color) for body in bodies()]
+
+
+@cache
+def painted(part, color):
+    """The same screw in STEEL or BLACK_STEEL."""
+    if part.bodies()[0].color not in {STEEL, BLACK_STEEL} - {color}:
+        return part  # in that color already, or a brass insert
+    word = "steel" if color == STEEL else "black"
+    return replace(part, id=f"{part.id}_{word}", name=f"{part.name}, {word}", bodies=partial(_painted, part.bodies, color))
 
 
 @cache
