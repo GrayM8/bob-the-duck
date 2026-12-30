@@ -81,16 +81,16 @@ In 48 homes it had never seen, with a person walking about, it bumped into somet
 
 A small distance sensor (VL53L8CX) next to the camera made no difference that could be measured, not even at the glass door: it only sees glass it faces squarely. The simulated floor is flat and dry, there is no sunlight, and how badly the camera sees black things is a guess, so check all of this on the real robot.
 
-## A level head
+## A calm head
 
 A two-legged robot sways left and right with every step, and a head that sways with it makes the picture hard to watch. So the neck turns against the sway, 50 times a second, with one short formula in `steady.py`. It takes which way is down and how fast the body turns, both from the motion sensor, and the direction somebody wants to look in.
 
-- **It counters most of the sway, not all of it,** so the robot still looks alive. `Settings` says how much, and how far ahead of the late servos it aims.
-- **The driver and the wandering stay in charge of where it looks.** The neck only counters the sway around that direction. Looking far to the side, past about 60 degrees, it can do little against leaning left and right, because no neck joint turns that way, and the picture nods.
+- **The head leans the same way as the body, only less:** about 40 % of it, at the same moment. It should never lean the other way, because that looks odd. A level head would be better for the picture, but it is so close to leaning the other way that a slightly quicker servo is enough to get there.
+- **The driver and the wandering stay in charge of where it looks.** The neck only counters the sway around that direction. Looking far to the side, past about 60 degrees, it can do little against leaning left and right, because no neck joint turns that way.
 - It never moves the head further than [the shells allow](../hardware/body/README.md), and eases off before it gets there.
 - It lets go when the body leans more than 20 degrees, and is off while the robot lies, gets up, sits or has its servos switched off. Whoever moves the neck then calls `reset()` once, and the steadying comes back within half a second of walking again.
 
-How much it helps and what it costs is in [the decisions](../docs/decisions.md), and `uv run level_head.py` in [`training/`](../training/) measures it.
+`Settings` says how much it counters and how far ahead of the late servos it aims. The second one depends on the real servos and on the rhythm of the walk, so check it again when either changes: `uv run level_head.py` in [`training/`](../training/) measures the head's share of the lean, its timing and whether it ever leans the other way. What it costs is in [the decisions](../docs/decisions.md).
 
 ## What is where
 
@@ -98,7 +98,7 @@ How much it helps and what it costs is in [the decisions](../docs/decisions.md),
 - `servo_settings.toml`: what the robot has to write into its servos after every power-up, with the reason and the source for each value. The driver for the real servos will read it, and the simulator already does.
 - `robot.py`: what the rest may ask of a robot. `simulated.py` answers it with the simulator, in the room from `room.py`.
 - `control.py`: the rules above. It runs in the robot's own thread, together with the walking.
-- `steady.py`: keeps the head level, see above. The simulator and the training use the same file.
+- `steady.py`: keeps the head calm, see above. The simulator and the training use the same file.
 - `server.py`: the web server and one WebSocket per page. Messages are defined in [`shared/`](../shared/).
 - `video.py`: the camera, encoded once as H.264 and sent to everybody watching with WebRTC. Sound can go over the same connection later.
 - `wander.py`: walking around by itself, see above. `senses.py` gives it what the simulated robot senses, and `judge_wander.py` tests it in many homes.
@@ -112,4 +112,4 @@ uv run pytest
 cd page && npm test
 ```
 
-`test_control.py` has the safety rules, `test_wander.py` the wandering, `test_steady.py` the level head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.
+`test_control.py` has the safety rules, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.

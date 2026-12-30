@@ -62,6 +62,7 @@ class Try:
     look: tuple = (0, 0)  # degrees up and left
     head: float = 200  # g more in the head than in our_robot.toml
     foot: float = 6  # mm the feet are further forward
+    legs: bool = True  # our own lower legs, which are heavier
     servo: str = "measured"
     delay: float = 10  # ms until the sensors' news arrive
     noise: float = 1.0  # times what a good motion sensor has
@@ -100,8 +101,8 @@ def swing(values) -> np.ndarray:
 
 def robot_for(job: Try) -> NoisyBob:
     bob = judge.robot_for(
-        judge.Setup(job.walk, None, head=job.head, foot=job.foot, servo=job.servo,
-                    delay=job.delay, period=job.period)
+        judge.Setup(job.walk, None, head=job.head, foot=job.foot, legs=job.legs,
+                    servo=job.servo, delay=job.delay, period=job.period)
     )  # fmt: skip
     bob.__class__ = NoisyBob
     bob.rng, bob.noise = np.random.default_rng(job.seed), job.noise
