@@ -4139,6 +4139,18 @@
      "note": "The first number with the filament maker's strengths, the second with careful ones. Most cracks are shorter than 1 cm.",
      "from": "hardware/model/LOADS.md#the-new-head",
      "commit": "86eb3de"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.6",
+      "walk v2",
+      "sole v2.1"
+     ],
+     "got": "7 to 39 of 100 falls",
+     "measured": false,
+     "note": "The first number with the filament maker's strengths, the second with careful ones. The same falls as before, on a finer mesh. Most cracks are about 1 cm long.",
+     "from": "hardware/model/LOADS.md#the-new-head"
     }
    ]
   },

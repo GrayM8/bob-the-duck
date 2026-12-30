@@ -165,17 +165,20 @@ def lean(holds, joints, name, a, b, at_a, at_b, way, air, r, soft=None):
 
 
 # ------------------------------------------------------------------ the whole head
+MESH = {"hood": 5}  # mm, how fine the mesh is, 2.5 for the others. With 7 mm the stress at corners was averaged over up to 5 mm
+
+
 def solved_part(name, holds, up):
     """One part, solved for a push on everything that touches it. Kept in _out/head_falls until anything about it changes."""
     how = S.Print(up=tuple(up))
     shape = (OUT / f"{name}.step").read_bytes().split(b"DATA;", 1)[-1]
-    key = hashlib.sha256(shape + repr((holds, how)).encode() + Path(S.__file__).read_bytes()).hexdigest()
+    key = hashlib.sha256(shape + repr((holds, how, MESH)).encode() + Path(S.__file__).read_bytes()).hexdigest()
     file = OUT / f"{name}.pkl"
     if file.exists():
         with open(file, "rb") as f:
             if pickle.load(f) == key:
                 return pickle.load(f)
-    part = S.Part(str(OUT / f"{name}.step"), holds, S.MATERIALS["ASA"].at(WARM), how, size=7, fine=1.6, name=name)
+    part = S.Part(str(OUT / f"{name}.step"), holds, S.MATERIALS["ASA"].at(WARM), how, size=MESH.get(name, 2.5), fine=1.6, name=name)
     file.write_bytes(pickle.dumps(key) + pickle.dumps(part))
     return part
 
