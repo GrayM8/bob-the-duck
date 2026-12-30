@@ -4,7 +4,7 @@
     uv run leg_room.py --free        every angle each joint can reach alone, also those the rules in training/sim.py forbid
 
 check.py only spreads 250 poses over joints like these, and names only the worst pair of each two moving bodies. This tries
-some 20,000 and names every pair. The foot turns to the very ends the rules leave it, because that is where it gets tight.
+some 100,000 and names every pair. The foot turns to the very ends the rules leave it, because that is where it gets tight.
 """
 
 import argparse
@@ -21,8 +21,8 @@ from robot import robot
 
 sys.path.append(str(joints.TRAINING))
 ENOUGH = 3.0  # mm between leg and body, as in design.py
-PARTS = ("bracket", "thigh", "shin")
-KNEES = np.array([-42.4, -30, -15, 0, 20, 40, 60, 75, 90])
+PARTS = ("bracket", "thigh", "shin", "foot")
+KNEES = np.array([-42.4, -30, -15, 0, 20, 40, 60, 68, 75, 82, 90])
 SOLIDS: dict[str, list[check.Solid]] = {}
 LUMPS: dict[str, fcl.BVHModel] = {}
 
@@ -54,7 +54,20 @@ def distance(a, b, move) -> float:
     return max(fcl.distance(one, two, fcl.DistanceRequest(), fcl.DistanceResult()), 0.0)
 
 
-def look(task) -> tuple[int, list]:
+def bends(name: str, free: bool) -> list[tuple[float, float]]:
+    """The knee and ankle angles to try for a part of the leg. The foot reaches furthest with the ankle at an end, as far
+    as the rules let it go there."""
+    if name not in ("shin", "foot"):
+        return [(0.0, 0.0)]
+    if name == "shin":
+        return [(float(knee), 0.0) for knee in KNEES]
+    import sim
+
+    low, high = np.degrees(sim.LIMITS["left_ankle"])
+    return [(float(knee), float(ankle)) for knee in KNEES for ankle in (low, 0, high if free else min(high, sim.KNEE_AND_ANKLE - knee))]
+
+
+def look(task, parts=PARTS) -> tuple[int, list]:
     """All poses for one lean and one swing: how many, and every pair of parts closer than ENOUGH."""
     import sim
 
@@ -62,12 +75,12 @@ def look(task) -> tuple[int, list]:
     toe_in, toe_out = (20.05, 20.05) if free else sim.most_turn(-lean, -swing)
     count, found = 0, []
     for turn in np.linspace(-toe_in, toe_out, 9):
-        for name in PARTS:
+        for name in parts:
             if name == "bracket" and swing != 0:
                 continue
-            for knee in KNEES if name == "shin" else (0.0,):
+            for knee, ankle in bends(name, free):
                 count += 1
-                pose = {"left_hip_yaw": float(turn), "left_hip_roll": float(lean), "left_hip_pitch": float(swing), "left_knee": float(knee)}
+                pose = {"left_hip_yaw": float(turn), "left_hip_roll": float(lean), "left_hip_pitch": float(swing), "left_knee": knee, "left_ankle": ankle}
                 move = joints.pose(pose, (f"left_{name}",))[f"left_{name}"]
                 if distance(LUMPS["trunk"], LUMPS[name], move) >= ENOUGH:
                     continue
@@ -105,7 +118,7 @@ def main():
     print(f"{count} poses. Pairs closer than {ENOUGH:g} mm, worst first; below 0 they overlap:")
     for (a, b), rows in sorted(pairs.items(), key=lambda pair: min(pair[1])):
         gap, pose = min(rows)
-        print(f"{gap:6.1f} mm in {len(rows):4} poses  {a}, {b}: turn {pose[0]}, lean {pose[1]}, swing {pose[2]}, knee {pose[3]}")
+        print(f"{gap:6.1f} mm in {len(rows):4} poses  {a}, {b}: turn {pose[0]}, lean {pose[1]}, swing {pose[2]}, knee {pose[3]}, ankle {pose[4]}")
     if not pairs:
         print("   none")
 
