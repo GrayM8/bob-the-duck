@@ -35,6 +35,7 @@ CLOSE: tuple[Close, ...] = (
     Close("*_hip_bracket", "*_hip_pitch_horn", 0.6, "The horn turns in a round opening of the bracket that holds the horn's own servo."),
     Close("*_hip_bracket", "*_thigh_outer_plate", 0.6, "The plate's round shoulder turns in a round opening of the bracket, both centered on the same servo."),
     Close("*_hip_bracket", "*_thigh_inner_plate", 0.9, "The plate is screwed to the free horn of the servo in the bracket, which keeps it at this distance."),
+    Close("*_hip_bracket", "*_thigh_spacer_screw_*", 0.6, "Round heads that stand a little out of the inner plate, which the servo's free horn keeps at its distance. They have to be tight before the servo goes in."),
     Close("*_hip_pitch_servo", "*_thigh_inner_plate", 0.75, "The plate is screwed flat to this servo's free horn, which keeps it at this distance."),
     Close("*_hip_pitch_servo_screw_1", "*_thigh_outer_plate", 0.5, "The head has to be tight before the plate goes on, and a tight head can't come closer."),
     Close("*_hip_bracket", "*_thigh_shell", 0.8, "Only at the very end of the swing backward, where the cover's roof passes the bracket's front edge."),
