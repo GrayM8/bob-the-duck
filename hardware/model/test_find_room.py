@@ -1,6 +1,6 @@
 import numpy as np
 
-from find_room import Space, dots, parts_by_id, roomiest
+from find_room import Space, dots, inside, parts_by_id, roomiest
 from shapes import from_cad
 
 
@@ -37,3 +37,12 @@ def test_what_moves_past_takes_room():
 
 def test_parts_can_be_named():
     assert {"raspberry_pi_5", "wide_camera", "sts3215"} <= set(parts_by_id())
+
+
+def test_a_room_can_be_kept_free():
+    from build123d import Box, Pos
+
+    points, _, faces = from_cad(Pos(-3, 0, 0) * Box(30, 30, 30))
+    assert roomiest(Space([surface(hollow_cube())], rooms=[(points, faces)]), (10, 10, 10)) is None
+    points, _, faces = from_cad(Pos(35, 20, 20) * Box(50, 20, 200))
+    assert inside(points, faces, (40, 40, 40)).sum() == 30 * 20 * 40

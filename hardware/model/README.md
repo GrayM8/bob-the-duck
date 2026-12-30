@@ -24,6 +24,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `frame_parts.py`, `strength.py` | What holds each frame part, and a check whether a new shape is strong enough |
 | `plain_shapes.py` | How much a plain panel, a ribbed one or a bent corner holds, to choose sizes before drawing a part |
 | `aluminum.py` | The hip bracket and the inner shin plate in aluminum, checked like the printed ones. We chose against both |
+| `how_stiff.py` | How much a frame part gives when it is pushed and twisted where a servo is screwed to it |
 | `judge_frame.py` | Is every frame part strong enough for the robot as it is now? One command |
 | `head_falls.py`, `head_parts.py` | How often a fall cracks the head, and which cover goes first |
 | `wire_check.py` | Finds wires that go through a part, in many poses. The wires that still do are listed in `test_wire_check.py`, and that list may only get shorter |
@@ -32,7 +33,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `bundle.py` | Where each wire lies in the flat bundle that goes up the neck, and its way in the tray that lets the head turn |
 | `cut.py` | Draws a true-to-scale cut through the robot, or around one part, with overlaps in pink |
 | `picture.py` | A picture of any parts and wires from any side, with others left out or half clear. For showing how something sits behind a cover |
-| `find_room.py` | Finds the roomiest place for a part or a box of any size, with the parts you name taken out |
+| `find_room.py` | Finds the roomiest place for a part or a box of any size, with the parts you name taken out. `--plugs` also keeps the room free that plugs, cables and lenses need |
 | `swept_room.py` | Maps the room inside the body that legs and neck never reach, for designing new frame parts |
 | `new_legs.py` | Our own lower legs and feet: which part goes where, their screws and the way of the ankles' wires |
 | `feet_apart.py` | How close the two feet come to each other while he walks, is driven about and gets up in simulation |
