@@ -74,7 +74,7 @@ def model_files(folder: Path) -> dict:
 
 
 def print_files(folder: Path):
-    """A STEP file of every printed part, turned the way it goes onto the printer, all in one zip."""
+    """A STEP file of every printed part, turned the way it goes onto the printer, and our slicer settings, all in one zip."""
     run(["uv", "run", "--locked", "printing.py", "--files"], cwd=MODEL)
     shutil.make_archive(str(folder / "print-files"), "zip", MODEL / "_out" / "print")
 
@@ -132,7 +132,7 @@ def notes(data: dict, one: dict, about: dict, shown: list[str], commit: str) -> 
         "", "## Files", "",
         "- `robot.glb`: the whole robot in 3D, for any viewer of glTF files",
         "- `parts.csv`: every part, how many of it, its weight, price and where to buy it. It opens in any spreadsheet",
-        f"- `print-files.zip`: a STEP file for every printed part, turned the way it goes onto the printer, in one folder for each filament. [PRINTING.md]({versions.REPO}/blob/{one['version']}/hardware/model/PRINTING.md) says how to print them",
+        f"- `print-files.zip`: a STEP file for every printed part, turned the way it goes onto the printer, in one folder for each filament, and our settings for the slicer. [PRINTING.md]({versions.REPO}/blob/{one['version']}/hardware/model/PRINTING.md) says how to print them",
         "", f"Every version and what changed in it: [docs/versions.md]({versions.REPO}/blob/{one['version']}/docs/versions.md)",
     ]  # fmt: skip
     return "\n".join(lines) + "\n"

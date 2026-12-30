@@ -2,6 +2,9 @@
   "type": "filament",
   "name": "Bob TPU 85A",
   "from": "User",
-  "inherits": "Bambu TPU 85A @BBL P1P",
-  "filament_density": ["1.20"]
+  "version": "2.5.5.0",
+  "filament_settings_id": ["Bob TPU 85A"],
+  "inherits": "Bambu TPU 85A @BBL X1C",
+  "filament_density": ["1.20"],
+  "compatible_printers": ["Bambu Lab P1S 0.4 nozzle"]
 }

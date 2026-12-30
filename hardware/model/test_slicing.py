@@ -23,6 +23,14 @@ def test_settings_are_what_the_strength_was_calculated_for():
     assert {printing.settings(item) for item in printing.items().values()} == {(5, 1.0), (4, 0.4)}
 
 
+def test_the_slicers_window_can_import_them():
+    """It leaves out a file without a version or without the field that says what kind it is, and says nothing."""
+    for file in slicing.SETTINGS.glob("Bob *.json"):
+        own = slicing.ours(file.stem)
+        assert own["name"] == file.stem and own["version"].startswith(slicing.VERSION) and own["inherits"] and own["from"] == "User"
+        assert {"process": "print_settings_id", "filament": "filament_settings_id"}[own["type"]] in own
+
+
 def test_filaments_are_the_ones_in_our_lists():
     for plastic, name in slicing.FILAMENT.items():
         own, how = slicing.ours(name), printing.PLASTICS[plastic].how
@@ -52,6 +60,8 @@ def test_solid_parts_weigh_what_the_slicer_says():
 def test_the_slicer_leaves_nothing_out():
     for id, one in sliced().items():
         assert not one["missing"] and not one["in_air"], id
+        if one["warns"] and id in printing.items():
+            assert printing.way(printing.items()[id]).note, f"the slicer has a warning about the shape of {id}. Find out what hangs over, and say it in printing.py"
 
 
 def gcode(y: float) -> str:

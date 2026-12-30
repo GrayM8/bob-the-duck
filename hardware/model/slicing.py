@@ -1,8 +1,8 @@
 """Slices every printed part with a real slicer, OrcaSlicer, and looks at what the printer would lay down.
 
     uv run slicing.py --get                 gets the slicer from its official release, 200 MB, into a folder of its own
-    uv run slicing.py                       slices every part and writes slicer/sliced.json. About five minutes
-    uv run slicing.py head_hood nod_cheek   only these, and says where something is missing or hangs in the air. They go into sliced.json too
+    uv run slicing.py                       slices every part and writes slicer/sliced.json and PRINTING.md. Five to ten minutes
+    uv run slicing.py head_hood nod_cheek   only these, and says where something is missing or hangs in the air. They go into both files too
 
 Our settings are in slicer/: one file for solid parts, one for covers and one for each plastic. They only hold what differs from
 the slicer's own profiles for a Bambu Lab P1S. The slicer's window can import them too, with File, Import, Import Configs.
@@ -17,6 +17,7 @@ import re
 import struct
 import subprocess
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -38,6 +39,7 @@ VERSION = "2.5.5"
 ZIP = f"https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v{VERSION}/OrcaSlicer_Windows_V{VERSION}_x64_portable.zip"
 SHA256 = "19c4abb7d29fc779bdd40c5cd3c2e2ec4b9f02dec4ca3f14325f6677e58a4a3e"  # as its release page gives it
 PROFILES = f"https://raw.githubusercontent.com/OrcaSlicer/OrcaSlicer/v{VERSION}/resources/profiles/BBL/"  # the program only has them packed, and its command line can't look them up
+IN_FOLDERS = {"Fiberon": "Polymaker"}  # some makers' filaments are in a folder of their own
 FOLDER = Path(os.environ.get("BOB_SLICER", Path.home() / ".cache" / f"orcaslicer-{VERSION}"))
 
 PRINTER = "Bambu Lab P1S 0.4 nozzle"
@@ -70,8 +72,17 @@ def profile(name: str) -> dict:
     if not file.exists():
         kind = "machine" if name.startswith(("Bambu Lab P", "fdm_machine", "fdm_bbl")) else "process" if name.startswith(("0.", "fdm_process")) else "filament"
         file.parent.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(PROFILES + kind + "/" + urllib.parse.quote(f"{name}.json")) as page:
-            file.write_bytes(page.read())
+        maker = name.partition(" ")[0]
+        for folder in (f"{kind}/", f"{kind}/{IN_FOLDERS.get(maker, maker)}/"):
+            try:
+                with urllib.request.urlopen(PROFILES + folder + urllib.parse.quote(f"{name}.json")) as page:
+                    file.write_bytes(page.read())
+                break
+            except urllib.error.HTTPError as error:
+                if error.code != 404:
+                    raise
+        else:
+            sys.exit(f"OrcaSlicer {VERSION} has no profile called {name}")
     return whole(json.loads(file.read_text(encoding="utf-8")))
 
 
@@ -272,6 +283,8 @@ def main():
         found = sliced() | found
     lines = [f' "{id}": {json.dumps(one)}' for id, one in sorted(found.items()) if id in printing.items()]
     SLICED.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8", newline="\n")
+    sliced.cache_clear()
+    printing.write_page(printing.checked(list(printing.items()), a.threads))
 
 
 if __name__ == "__main__":
