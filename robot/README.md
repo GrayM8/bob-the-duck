@@ -49,7 +49,7 @@ The page only says where the controls are. Everything that keeps the robot safe 
 - Commands that come out of order, or that answer news older than 0.5 s, don't count.
 - **Stop** beats everything, and anybody watching may press it. It lasts until the driver presses Carry on. While the robot is down, it also keeps it from getting up.
 - One page drives and the others watch. Taking over takes one press, and stops the robot first.
-- In a fall it takes the force out of its servos, about 0.13 s before it would count as fallen, so that its legs give way instead of passing the hit on to their gears (`falling.py`). In simulation that halves the hardest hits (above 6 N·m), and it survives exactly the same shoves as before.
+- In a fall it takes the force out of its servos, about 0.13 s before it would count as fallen, so that its legs give way instead of passing the hit on to their gears (`falling.py`). In simulation that halves the hardest hits (above 6 N·m), and it survives exactly the same shoves as before. **Not connected to real servos yet: try it on the bench before the robot first walks.**
 - After a fall it gets up by itself and ignores the driver until it stands and the controls have been let go.
 - Speeds, and how fast they change, stay within what the walk was trained for.
 - When several things want to drive, the order is controller, app, voice, wandering. Only the app exists so far.

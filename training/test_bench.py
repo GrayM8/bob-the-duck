@@ -5,7 +5,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from bench import LOCK, MIDDLE, ANGLE, GOAL, P, Bench, PretendServo, RealServo
+from bench import ANGLE, GOAL, LOCK, MIDDLE, P, Bench, PretendServo, RealServo, sacrifice
 from servo import Servo
 
 OTHERS = [
@@ -61,6 +61,26 @@ def test_settings_and_stall_protection():
     bus.hang(0.03, 0.0002, stop=0.05)
     assert not bench.lets_go(80)
     assert bench.lets_go(50)
+
+
+def test_knows_whether_it_brakes():
+    braking, coasting = Bench(PretendServo(Servo())).brakes()
+    assert 0 < braking < 0.6 * coasting
+
+
+def test_finds_what_the_gears_take():
+    def please(text, *arm):
+        bus.hang(*arm)
+
+    bus = PretendServo(Servo())
+    assert sacrifice(Bench(bus), please, times=2) is None  # these never break
+    for weakest in (2.5, 3.0):
+        bus = PretendServo(Servo())
+        bus.weakest = weakest
+        assert weakest < sacrifice(Bench(bus), please, times=2) < weakest + 1.0
+    bus = PretendServo(Servo())
+    bus.weakest = 1.0  # gives way at the first, gentle swing
+    assert sacrifice(Bench(bus), please, times=2) == 0.0
 
 
 class Wire:

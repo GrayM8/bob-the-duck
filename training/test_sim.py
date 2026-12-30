@@ -206,6 +206,24 @@ def test_lets_go_in_a_fall_and_only_then(model):
     assert did[:3] == ["falling", "lying", "getting up"]
 
 
+def test_the_walk_never_aims_at_an_end_stop():
+    bob = Bob()
+    bob.drive(forward=0.45)
+    aimed = []
+    for i in range(140):
+        if i == 60:
+            bob.shove(-0.9, 0.9)
+        bob.tick()
+        if bob.doing == "walking":
+            aimed.append(bob.targets[bob.legs])
+            asked = bob.stand[bob.legs] + bob.ACTION_SCALE * bob.action
+            within = np.abs(asked - aimed[-1]) < 1e-9
+            assert within.any()  # the others go where the walk wants them
+    room = 0.999 * bob.ROOM
+    assert (np.array(aimed) > bob.low[bob.legs] + room).all()
+    assert (np.array(aimed) < bob.high[bob.legs] - room).all()
+
+
 def test_can_be_told_to_stay_down():
     bob = Bob()
     knock_over(bob, sideways=2.0)

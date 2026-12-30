@@ -18,7 +18,21 @@ What it does, most important first:
 4. Starting     How fast it gets up to speed gives the inertia of its own motor and gears.
 5. Slow lifts   Up and down with two weights: the difference is what the gears lose.
 6. Settings     Writes P with the lock on. You cut the power. It must read the old value again.
-                Then it checks that the servo lets go when stuck.
+                Then it checks that the servo lets go when stuck, and that it brakes with its limit
+                at 0, which is how the robot falls (robot/falling.py).
+
+With a spare servo you may lose, find out what the gears take:
+
+    uv run --with pyserial bench.py COM5 --sacrifice
+
+Bolt a steel block where it stops the arm. The servo swings the bare arm into it 500 times each, at
+five growing speeds, and turns slowly after every round to feel for damaged teeth. That takes about
+half an hour, and is as many hits as 5 to 10 minutes of walking backward, so it finds what breaks
+them, not what wears them out over weeks. If it survives its own top speed, it asks you to drop
+weights on the arm. Wear glasses, and open the servo at the end:
+worn teeth show before they break. Nobody has published what they take. Nothing here measures the
+torque of a hit, but the speed at which the shaft is stopped says as much, and the simulation knows
+that speed too: GEAR_HITS below.
 """
 
 import argparse
@@ -32,6 +46,8 @@ from servo import Servo
 
 G = 9.81
 STEP = 2 * np.pi / 4096  # rad
+# How fast a joint of our robot turns when its gears get their hardest hit, in rad/s, simulated
+GEAR_HITS = {"usual": 1.5, "hardest tenth": 3.0}
 MIDDLE = 2048  # what the servo calls the angle where the arm hangs down. Here that is 0
 
 # The servo's registers that are used here, with their size in bytes and which bit is the sign.
@@ -40,6 +56,10 @@ GOAL, OPEN_LOOP, SPEED, LIMIT, LOCK = 42, 44, 46, 48, 55
 ANGLE, DUTY, VOLTS, CELSIUS, AMPS, RAMP = 56, 60, 62, 63, 69, 85
 SIGN = {GOAL: 15, ANGLE: 15, OPEN_LOOP: 10, DUTY: 10, AMPS: 15}
 WIDE = {GOAL, OPEN_LOOP, SPEED, LIMIT, ANGLE, DUTY, AMPS}
+
+
+class Slips(RuntimeError):
+    """The motor turns and the arm doesn't."""
 
 
 class RealServo:
@@ -111,6 +131,7 @@ class PretendServo:
         self.rng = np.random.default_rng(seed)
         self.angle = self.speed = self.aim = self.duty = self.amps = self.charge = 0.0
         self.torque, self.inertia, self.stop = 0.0, 0.0, None  # of the arm. Zero is hanging down
+        self.weakest, self.broken = np.inf, False  # rad/s its teeth can be stopped at
         self.stored = {P: 32, D: 32, MODE: 0, STUCK: 80, ACCELERATION: 0, RAMP: 50, LOCK: 0}
         self.start()
 
@@ -144,8 +165,10 @@ class PretendServo:
             load = -self.torque * np.sin(self.angle)
             if self.stop is not None and self.angle > self.stop:
                 load -= 400 * (self.angle - self.stop) + 2 * self.speed
+                self.broken |= self.speed > self.weakest
             inertia = s.inertia + self.inertia
-            free = s.kt * self.amps + load
+            slips = self.broken and -1.2 < self.angle < -1.0  # a gap where the teeth were
+            free = (0.02 if slips else 1.0) * s.kt * self.amps + load
             hold = s.held_back(load, self.speed) + s.drag * abs(self.speed)
             stop = self.speed * inertia / dt + free
             self.speed += (free - np.sign(stop) * min(abs(stop), hold)) / inertia * dt
@@ -370,6 +393,52 @@ class Bench:
         cut_power()
         return self.bus.read(P)[0] == stored
 
+    def brakes(self) -> tuple[float, float]:
+        """s until the bare shaft stands still, with the limit at 0 and with the torque off."""
+        found = []
+        for register in (LIMIT, SWITCH):
+            self.set_up(mode=2)
+            self.bus.write(OPEN_LOOP, 600)
+            self.bus.wait(0.4)
+            self.bus.write(register, 0)
+            t, angle, _ = self.record(0.5).T
+            moving = np.abs(angle - angle[-1]) > 0.01
+            found.append(float(t[moving].max()) if moving.any() else 0.0)
+            self.off()
+            self.bus.wait(0.3)
+        return found[0], found[1]
+
+    def swing_into(self, duty: int, times: int, back=0.5) -> float:
+        """Drives the arm into the block again and again. Returns how fast it was, in rad/s."""
+        self.set_up(mode=2)
+        self.bus.write(OPEN_LOOP, 300)
+        block, speeds = float(self.record(2.0)[-1, 1]), []
+        for _ in range(times):
+            self.bus.write(OPEN_LOOP, -300)
+            start = self.bus.now()
+            while self.bus.read(ANGLE)[0] * STEP > block - back:
+                if self.bus.now() - start > 5:
+                    raise Slips
+            self.bus.write(OPEN_LOOP, duty)
+            t, angle, _ = self.record(back / 0.7 * 300 / duty).T
+            before = (angle < block - 0.03) & (angle > block - 0.25)
+            if before.sum() > 3:
+                speeds.append(np.polyfit(t[before], angle[before], 1)[0])
+        self.off()
+        return float(np.median(speeds)) if speeds else 0.0
+
+    def feel_teeth(self, back=2.2) -> float:
+        """Turns slowly away from the block. The slowest moment against the usual speed: near 1
+        is smooth, near 0 means that the shaft stood still while the motor turned."""
+        self.set_up(mode=2)
+        self.bus.write(OPEN_LOOP, -220)
+        t, angle, _ = self.record(back).T
+        self.off()
+        grid = np.arange(0.3, t[-1], 0.05)
+        speed = -np.diff(np.interp(grid, t, angle)) / 0.05
+        usual = np.median(speed)
+        return float(speed.min() / usual) if usual > 0.1 else 0.0
+
     def lets_go(self, stuck: int, limit=800) -> bool:
         """Does it let go by itself when it is stuck?"""
         self.set_up(limit=limit)
@@ -379,6 +448,50 @@ class Bench:
         duty = abs(self.bus.read(DUTY)[0])
         self.off()
         return duty < 300
+
+
+def sacrifice(bench: Bench, please, times=500) -> float | None:
+    """Hits its own gears harder and harder until they give. Returns the speed that did it."""
+    please("Bare arm on, with room to swing back, and a steel block that stops it.", 0.03, 0.0002, 0.0)
+    try:
+        bench.swing_into(300, 1)
+        smooth = bench.feel_teeth()
+    except Slips:
+        smooth = 0.0
+    if smooth < 0.3:
+        print("It doesn't even turn smoothly before the first hit. Is the arm tight on its shaft?")
+        return 0.0
+    print("In simulation our joints turn this fast at their hardest hits, rad/s:", GEAR_HITS)
+    print(f"Before: slowest moment {smooth:.0%} of the usual speed")
+
+    def damaged(how: str) -> bool:
+        try:
+            bench.swing_into(300, 1)  # back to the block
+            now = bench.feel_teeth()
+        except Slips:
+            now = 0.0
+        print(f"{how}: slowest moment {now:.0%}")
+        if now < 0.5 * smooth:
+            print("Something is damaged. Open it and take pictures.")
+        return now < 0.5 * smooth
+
+    for duty in (300, 450, 600, 750, 970):
+        speed = bench.swing_into(duty, 1)
+        try:
+            bench.swing_into(duty, times)
+        except Slips:
+            pass  # damaged() will notice
+        if damaged(f"{times} hits at {speed:.1f} rad/s"):
+            return speed
+    if not bench.bus.pretend:
+        for kg, cm in ((0.5, 20), (0.5, 40), (1.0, 40), (1.0, 80)):
+            bench.bus.person(f"Arm level, block below it. Drop {kg} kg on it, 100 mm out, from {cm} cm, ten times. Then Enter.")
+            speed = kg * np.sqrt(2 * G * cm / 100) * 0.1 / (kg * 0.01 + Servo.inertia)
+            bench.bus.person("Weight away, arm free, block back in its first place. Then Enter.")
+            if damaged(f"Thrown to about {speed:.1f} rad/s (calculated)"):
+                return speed
+    print("Still smooth. Open it and look at the teeth.")
+    return None
 
 
 def report(found: Found, moving: tuple[float, float] | None):
@@ -400,6 +513,7 @@ def main():
     parser.add_argument("--weights", type=float, nargs=2, default=(500, 1000), help="g, with their bolts")
     parser.add_argument("--reach", type=float, default=150, help="mm from the shaft to the weight")
     parser.add_argument("--pretend", action="store_true", help="use a simulated servo")
+    parser.add_argument("--sacrifice", action="store_true", help="hit its gears until they give")
     args = parser.parse_args()
     if not (args.port or args.pretend):
         parser.error("which port? Or try --pretend")
@@ -429,11 +543,18 @@ def main():
             bus.write(SWITCH, 128)  # "you are in the middle now", kept until the power goes
             bus.wait(0.1)
 
+    if args.sacrifice:
+        if args.pretend:
+            bus.weakest = 3.5
+        sacrifice(bench, please, times=5 if args.pretend else 500)
+        return
+
     against_stop = "Bare arm on, resting against something solid that stops it from turning up."
     please(against_stop, 0.03, 0.0002, 0.05)
     print("R from each:", np.round(bench.held_still(), 2))
     please("Arm off, only the horn.")
     bench.spinning()
+    print("s until it stands still, with the limit at 0 and with the torque off:", bench.brakes())
     print("Times to get up to speed, ms:", np.round(np.array(bench.starting()) * 1000, 1))
     free = "hanging straight down, with room to swing up on both sides."
     please(f"Arm on with {args.weights[1]:.0f} g, {free}", loads[1], inertias[1])

@@ -551,6 +551,7 @@ class Bob(Duck):
     CLOSE = 0.2  # rad, how near the walk's stance every joint must be to walk on
     LEVEL = Settings()  # how the neck counters the body's sway while walking, None: not at all
     REIN_IN = False  # True keeps the legs' joints to the rules at LIMITS
+    ROOM = np.radians(3)  # the walk aims no nearer than this to a joint's end stop
     LET_GO = True  # takes the force out of its servos in a fall, see robot/falling.py
     ACTION_SCALE = 0.25
     STEP_PERIOD = STEP_PERIOD
@@ -642,6 +643,8 @@ class Bob(Duck):
             self.action = self.policy.run(None, {"obs": self.observe()[None]})[0][0]
             self.targets = self.stand.copy()
             self.targets[self.legs] += self.ACTION_SCALE * self.action
+            # Without this it slams its joints into their stops while it tries to catch itself.
+            self.targets = np.clip(self.targets, self.low + self.ROOM, self.high - self.ROOM)
             self.targets[self.head] = self.head_pose
             if self.leveler:
                 turning, down = self.seen[-1][:2]
