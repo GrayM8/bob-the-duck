@@ -2,6 +2,8 @@
   "type": "process",
   "name": "Bob solid",
   "from": "User",
+  "version": "2.5.5.0",
+  "print_settings_id": "Bob solid",
   "inherits": "0.20mm Strength @BBL X1C",
   "layer_height": "0.2",
   "wall_loops": "5",

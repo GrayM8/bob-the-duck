@@ -6,6 +6,7 @@
 
 WAY says which way is up for each part. It has to be the way its strength was calculated for: test_printing.py checks that
 against frame_parts.py. A new part needs a line there, or a test fails. thin_walls.py and overhangs.py do the checking.
+Times and grams come from a real slicer: slicing.py runs it, and writes this page too.
 """
 
 import argparse
@@ -13,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
@@ -24,9 +26,9 @@ import numpy as np
 import check
 import shapes
 from core import Item
-from layers import HEIGHT, NOZZLE, ROUND, Flat, Layers, solid_of, turn_up
+from layers import HEIGHT, NOZZLE, Layers, solid_of, turn_up
 from overhangs import overhangs
-from parts.plastics import ASA, CLEAR, NYLON, SOFT_TPU, TPU, WEIGHT
+from parts.plastics import ASA, CLEAR, NYLON, SOFT_TPU, TPU, sliced
 from robot import robot
 from thin_walls import thin_skins, thin_walls
 
@@ -34,9 +36,9 @@ HERE = Path(__file__).parent
 OUT = HERE / "_out" / "print"
 LOOKED = HERE / "_out" / "looked"  # what it found out about each part last time
 PAGE = HERE / "PRINTING.md"
-BED = 256  # mm, each way: a Bambu P1S, the smaller of the two printers FRAME.md is written for. The H2S has more
+BED = 256  # mm, each way, as in a Bambu Lab P1S. No printer is chosen yet: docs/decisions.md
 EDGE = 8  # mm that a brim needs all round
-LINE = 0.45  # mm, how wide the slicer draws a line
+HEAT_UP = 6  # minutes the printer takes before each plate, to heat up and to measure the bed
 
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 
@@ -56,17 +58,16 @@ class Way:
 
 @dataclass(frozen=True)
 class Plastic:
-    flow: float  # mm3 a second, on average, with all the short lines and corners. A careful guess
     least: float  # mm, a sensible limit for a wall: two lines, or one of soft TPU
     how: str  # to print it. What it costs and where to get it is in LOADS.md
 
 
 PLASTICS = {
-    ASA: Plastic(6, 2 * NOZZLE, "260 °C, bed 100 °C, closed and warm printer, fan off"),
-    NYLON: Plastic(5, 2 * NOZZLE, "PA612-CF15. Hardened nozzle, 300 °C, bed 50 °C, dried for 10 hours at 100 °C and printed from a dry box. Afterward 16 hours at 100 °C in an oven"),
-    SOFT_TPU: Plastic(1.5, NOZZLE, "Slow, dry, and the slicer has to vary the width of its lines: some walls are one line wide"),
-    TPU: Plastic(2.5, NOZZLE, "Slow and dry"),
-    CLEAR: Plastic(5, NOZZLE, "A crumb of it. Any clear PETG will do"),
+    ASA: Plastic(2 * NOZZLE, "260 °C, bed 100 °C, closed and warm printer. Fan off, but at 30% where something hangs over"),
+    NYLON: Plastic(2 * NOZZLE, "PA612-CF15. Hardened nozzle, 300 °C, bed 50 °C, dried for 10 hours at 100 °C and printed from a dry box. Afterward 16 hours at 100 °C in an oven"),
+    SOFT_TPU: Plastic(NOZZLE, "Slow, dry and with the printer's door open. The slicer has to vary the width of its lines: some walls are one line wide"),
+    TPU: Plastic(NOZZLE, "Slow, dry and with the door open"),
+    CLEAR: Plastic(NOZZLE, "A crumb of it. Any clear PETG will do"),
 }
 COLORS = {"#e6e5e0": "white", "#17181a": "black", "#2a2c30": "black", "#f4f8ff": "clear"}
 
@@ -99,19 +100,19 @@ WAY = {
     "neck_yoke_right": Way(Y, "its outer face"),
     "neck_collar": Way(down(Z), "its top"),
     # ---- body
-    "trunk_bottom": Way(Z, "its foot, bearing rings down", brim=True),
+    "trunk_bottom": Way(Z, "its foot, bearing rings down", "The seats of the two front screws hang as rings round their holes. Scrape them flat", brim=True),
     "trunk_top_front": Way(X, "its back face", "Tall on narrow walls", brim=True),
     "neck_plate": Way(down(X), "its front face"),
     "adapter_holder": Way(X, "its back"),
     "trunk_top_back": Way(X, "its back end", brim=True),
-    "battery_cradle": Way(X, "its back plate", brim=True),
+    "battery_cradle": Way(X, "its back plate", "Beside each of the two openings at its sides, a strip 1.4 mm wide ends in the air. Cut it straight if it droops", brim=True),
     "battery_bar": Way(down(X), "its big flat face, the one toward the battery"),
     "button_key": Way((0.7071, 0, -0.7071), "its face"),
     "button_housing": Way((-0.7071, 0, 0.7071), "its open back"),
     "light_bar": Way((-0.7071, 0, 0.7071), "its wide side", brim=True),
     "trunk_front": Way(down(Z), "its top, upside down", brim=True),
     "trunk_mid": Way(down(Z), "its top, upside down", support="Low, under the slanted rear of the roof, and under the edges of the two raised covers over the hips", brim=True),
-    "trunk_tail": Way((0.2588, 0, -0.9659), "its slanted top, upside down"),
+    "trunk_tail": Way((0.2588, 0, -0.9659), "its slanted top, upside down", "One edge of the pocket behind the latch starts 0.65 mm out in the air. It gets a little rough there, but the latch covers it"),
     "battery_latch": Way(down(X), "its outer face"),
     "pan_front": Way(Z, "its floor, as it sits on the robot", brim=True),
     "pan_rear": Way((0.7071, 0, 0.7071), "its slanted back", brim=True),
@@ -213,43 +214,30 @@ def print_file(item: Item):
 # ---------------------------------------------------------------- one part
 
 
-def plastic_used(part: Layers, loops: int, infill: float) -> list[float]:
-    """mm3 for every layer: solid within the loops and in the five layers next to the open air, infill in the rest."""
-    found, cuts = [], part.cuts
-    for i, cut in enumerate(cuts):
-        whole = cut.area()
-        if infill < 1:
-            core = cut.offset(-loops * LINE, ROUND, 2, 24)
-            for k in (-5, 5):
-                core = core ^ cuts[i + k] if 0 <= i + k < len(cuts) else Flat()
-            whole -= core.area() * (1 - infill)
-        found.append(whole * HEIGHT)
-    return found
+def by_slicer(item: Item, volume: float) -> dict | None:
+    """What the slicer found out about a part, unless it was another shape then."""
+    one = sliced().get(item.part.id)
+    return one if one and abs(one["volume"] - volume) < 0.004 * volume + 0.011 else None
 
 
 def look(item: Item) -> dict:
     """Everything the table says about a part. Remembered until its shape, its way up or this check changes."""
     part = lying(item)
     points = part.solid.to_mesh()
-    mark = hashlib.md5(np.round(points.vert_properties, 3).tobytes() + points.tri_verts.tobytes() + repr((settings(item), item.part.material)).encode())
+    mark = hashlib.md5(np.round(points.vert_properties, 3).tobytes() + points.tri_verts.tobytes() + item.part.material.encode())
     for name in ("layers.py", "thin_walls.py", "overhangs.py", "printing.py"):
         mark.update((HERE / name).read_bytes())
     file = LOOKED / f"{item.part.id}.json"
     if file.exists() and (saved := json.loads(file.read_text(encoding="utf-8")))["mark"] == mark.hexdigest():
         return saved
     plastic = PLASTICS[item.part.material]
-    air, used = overhangs(part), plastic_used(part, *settings(item))
-    support = air.support * 1000 * 0.2  # mm3: supports are a loose grid
-    density = WEIGHT[item.part.material]
-    seconds = sum(max(6.0, 3 + layer / plastic.flow) for layer in used) + support / plastic.flow
-    walls = thin_walls(part, NOZZLE)
+    air, walls = overhangs(part), thin_walls(part, NOZZLE)
     found = {
         "mark": mark.hexdigest(),
         "size": part.size.round(1).tolist(),
         "on_bed": round(part.cuts[0].area()),
         "bridge": round(air.bridge),
         "bridge_at": None if air.bridge_at is None else air.bridge_at.round(1).tolist(),
-        "support": round(air.support * 0.2 * density, 1),
         "volume": round(part.solid.volume() / 1000, 2),
         "needs_support": bool(air.area),
         "hangs": [str(hang) for hang in air.hangs],
@@ -257,8 +245,6 @@ def look(item: Item) -> dict:
         "unprintable": [str(one) for one in walls],
         "thin": [str(one) for one in thin_walls(part, plastic.least)],
         "skins": [str(one) for one in thin_skins(part)],
-        "grams": round(sum(used) * density / 1000, 2),
-        "minutes": round(6 + seconds / 60),
     }  # fmt: skip
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(json.dumps(found, indent=1), encoding="utf-8")
@@ -311,6 +297,7 @@ class Row:
     items: list[Item]  # the same shape, or its mirror image
     many: int  # on the robot
     found: dict
+    sliced: dict | None  # what the slicer says
 
 
 def rows(found: dict[str, dict]) -> list[Row]:
@@ -328,7 +315,7 @@ def rows(found: dict[str, dict]) -> list[Row]:
             joined[name].items.append(item)
             joined[name].many += count[id]
         else:
-            joined[name if name not in joined else id] = Row(item.part.name, [item], count[id], found[id])
+            joined[name if name not in joined else id] = Row(item.part.name, [item], count[id], found[id], by_slicer(item, found[id]["volume"]))
     for row in joined.values():
         if len(row.items) > 1:
             row.name = re.sub(r"^(Left|Right) |, (left|right)$| \((left|right)\)", "", row.name)
@@ -358,26 +345,27 @@ def filament(item: Item) -> str:
 
 def page(found: dict[str, dict]) -> str:
     every = rows(found)
-    lines = [HEAD.format(bed=BED, height=HEIGHT, nozzle=NOZZLE)]
-    lines += ["| Filament | Parts | Grams, with supports | Hours | How |", "|---|---|---|---|---|"]
+    lines = [HEAD.format(bed=BED, height=HEIGHT, nozzle=NOZZLE, heat_up=HEAT_UP)]
+    lines += ["| Filament | Parts | Grams, with supports and brims | Hours | How |", "|---|---|---|---|---|"]
     kinds = list(dict.fromkeys(filament(row.items[0]) for row in every))
-    for kind in sorted(kinds, key=lambda kind: -sum(row.found["grams"] * row.many for row in every if filament(row.items[0]) == kind)):
+    for kind in sorted(kinds, key=lambda kind: -sum(row.items[0].part.grams * row.many for row in every if filament(row.items[0]) == kind)):
         mine = [row for row in every if filament(row.items[0]) == kind]
-        grams = sum((row.found["grams"] + row.found["support"]) * row.many for row in mine)
-        hours = sum(row.found["minutes"] * row.many for row in mine) / 60
+        grams = sum((one["grams"] + one["support"] + one["brim"]) * row.many for row in mine if (one := row.sliced))
+        hours = sum(one["minutes"] * row.many for row in mine if (one := row.sliced)) / 60
         lines.append(f"| {kind} | {sum(row.many for row in mine)} | {weight(grams)} | {max(1, round(hours))} | {PLASTICS[mine[0].items[0].part.material].how} |")
     lines += ["", LEGEND]
     for title, areas in SECTIONS.items():
-        lines += [f"## {title}", "", "| Part | How many in all | Filament | Stands on | Supports | Size on the bed, mm | Time each | Grams each | Watch out for |", "|---|---|---|---|---|---|---|---|---|"]
+        lines += [f"## {title}", "", "| Part | How many in all | Filament | Walls | Stands on | Supports | Size on the bed, mm | Time each | Grams each | Watch out for |", "|---|---|---|---|---|---|---|---|---|---|"]
         for row in every:
             if row.items[0].area not in areas:
                 continue
             item, one = row.items[0], row.found
             how = way(item)
-            support = f"{how.support or '**Where? Say it in printing.py**'}, {weight(one['support'])}" if one["needs_support"] else ""
+            real = row.sliced or {}
+            support = how.support + (f", {weight(real['support'])}" if real else "") if how.support else ""
             across, deep, tall = (round(x) for x in one["size"])
             note = ". ".join(words.rstrip(".") for words in (["Use a brim"] if how.brim else []) + ([how.note] if how.note else []))
-            lines.append(f"| {row.name} | {row.many} | {filament(item)} | {how.stands_on[0].upper() + how.stands_on[1:]} | {support} | {across} x {deep}, {tall} tall | {clock(one['minutes'])} | {weight(one['grams'])} | {note} |")
+            lines.append(f"| {row.name} | {row.many} | {filament(item)} | {'solid' if settings(item)[1] == 1 else 'cover'} | {how.stands_on[0].upper() + how.stands_on[1:]} | {support} | {across} x {deep}, {tall} tall | {clock(real['minutes']) if real else '?'} | {weight(real['grams']) if real else '?'} | {note} |")
         lines.append("")
     lines += ["## Not right yet", ""]
     wrong = problems(every)
@@ -398,20 +386,30 @@ def problems(every: list[Row]) -> list[str]:
             found.append(f"**{row.name}** has a wall thinner than {NOZZLE} mm, where a hole will stay: at {places} in robot coordinates.")
         if row.found["needs_support"] and not way(row.items[0]).support:
             found.append(f"**{row.name}** needs a support that nobody has thought of: `uv run printing.py {row.items[0].id}` says where.")
+        if not row.sliced:
+            found.append(f"**{row.name}** has changed since it was sliced. `uv run slicing.py {row.items[0].part.id}` fills in its time and grams.")
+            continue
+        for name, words in (("missing", "The slicer leaves out a wall of"), ("in_air", "The slicer starts in the air with")):
+            for spot in row.sliced[name][:3]:
+                found.append(f"**{row.name}:** {words} {spot['area']} mm2 at {tuple(spot['at'])} in robot coordinates.")
+        if row.sliced["warns"] and not way(row.items[0]).note:
+            found.append(f"**{row.name}:** the slicer has a warning about its shape, mostly because something hangs over. Find out what, and say it in printing.py.")
     return found
 
 
 HEAD = """# Printing every part
 
-How each part goes onto the printer. `uv run printing.py` writes this page from the drawings, so change `printing.py` and not this file. `uv run printing.py --files` writes a STEP file for each part into `_out/print`, **turned the right way up already**, one folder for each filament. Slicers open STEP directly, and round holes stay round that way.
+How each part goes onto the printer. `uv run printing.py` writes this page from the drawings, so change `printing.py` and not this file. `uv run printing.py --files` writes a STEP file for each part into `_out/print`, **turned the right way up already**, one folder for each filament, and one with our slicer settings. Slicers open STEP directly, and round holes stay round that way.
 
-It is worked out for a bed of {bed} x {bed} mm, like that of a Bambu P1S, a nozzle of {nozzle} mm and layers of {height} mm. Every part fits, brim included.
+It is worked out for a bed of {bed} x {bed} mm, like that of a Bambu Lab P1S, a nozzle of {nozzle} mm and layers of {height} mm. Every part fits, brim included.
 
 **The ways up are the ones the strength was calculated for.** Layers come apart more easily than they tear, so a frame part that lies another way can break in a fall. A test compares them.
 
-**Time and grams are estimates,** counted layer by layer but not by a slicer. The time can be off by a third.
+**Time and grams are from a real slicer,** OrcaSlicer, set up for a Bambu Lab P1S. `uv run slicing.py` runs it over every part, and looks at each layer for walls that it leaves out and pieces that start in the air. Each plate takes another {heat_up} minutes to heat up. Several parts on one plate save that.
+
+**Our settings are in [`slicer/`](slicer),** one file for solid parts, one for covers and one for each plastic. OrcaSlicer takes them with File, Import, Import Configs. Turn supports and the brim on where the table has them. It will ask to open the printer's door for ASA, because the bed is as warm as ASA softens: leave it closed, or the part warps.
 """
-LEGEND = """**Walls and infill:** frame, neck and everything small or soft gets 5 loops and 100% infill, because its strength was calculated solid. The white and black covers get 4 loops and 40%.
+LEGEND = """**Walls:** parts marked solid get 5 loops and 100% infill, because their strength was calculated that way. Covers get 4 loops, 40% infill and 6 solid layers at the top and bottom.
 
 **First print the small test piece** ([FIT_TEST.md](FIT_TEST.md)) in both hard plastics. Then the turn and tilt link, because it is the only part that stands tilted and nobody has tried it yet. More on the order and on fitting the bearings is in the [frame's README](../body/frame/README.md#printing).
 """
@@ -434,8 +432,11 @@ def out_of_date() -> list[str]:
 def write_files(found: dict[str, dict]):
     from build123d import export_step
 
-    for old in OUT.glob("*/*.step"):
+    for old in OUT.glob("*/*.*"):
         old.unlink()
+    (OUT / "Slicer settings").mkdir(parents=True, exist_ok=True)
+    for file in (HERE / "slicer").glob("Bob *.json"):
+        shutil.copy(file, OUT / "Slicer settings")
     for row in rows(found):
         same = plain(row.items[0].part.id) in ("washer", "soft_pad")  # one file is enough
         for item in row.items[:1] if same else row.items:
@@ -443,6 +444,11 @@ def write_files(found: dict[str, dict]):
             folder.mkdir(parents=True, exist_ok=True)
             name = plain(item.part.id) if same else item.part.id.removeprefix("new_")
             export_step(print_file(item), str(folder / f"{name}{f' x{row.many}' if same else ''}.step"))
+
+
+def write_page(found: dict[str, dict]):
+    PAGE.write_text(page(found), encoding="utf-8", newline="\n")
+    print(f"{PAGE.name} is written.", *problems(rows(found)), sep="\n")
 
 
 def main():
@@ -457,13 +463,12 @@ def main():
         sys.exit(f"{', '.join(sorted(unknown))}? That is no printed part")
     found = checked([by_item.get(name, name) for name in a.parts] or list(items()), a.threads)
     for id, one in found.items() if a.parts else ():
-        print(f"{id}: {one['size']} mm, stands on {one['on_bed']} mm2, longest bridge {one['bridge']} mm at {one['bridge_at']}, supports {one['support']} g, {one['grams']} g, {clock(one['minutes'])}")
+        print(f"{id}: {one['size']} mm, stands on {one['on_bed']} mm2, longest bridge {one['bridge']} mm at {one['bridge_at']}")
         for name, words in (("hangs", ""), ("unprintable", "too thin, "), ("thin", "under two lines, "), ("skins", "")):
             for line in one[name][:8]:
                 print(f"   {words}{line}")
     if not a.parts:
-        PAGE.write_text(page(found), encoding="utf-8", newline="\n")
-        print(f"{PAGE.name} is written.", *problems(rows(found)), sep="\n")
+        write_page(found)
     if a.files:
         write_files(found)
         print(f"The print files are in {OUT}")

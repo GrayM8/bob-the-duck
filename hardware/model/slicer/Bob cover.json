@@ -2,6 +2,8 @@
   "type": "process",
   "name": "Bob cover",
   "from": "User",
+  "version": "2.5.5.0",
+  "print_settings_id": "Bob cover",
   "inherits": "0.20mm Standard @BBL X1C",
   "layer_height": "0.2",
   "wall_loops": "4",
