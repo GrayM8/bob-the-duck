@@ -187,6 +187,40 @@ def test_two_people_add_a_version_at_the_same_time(desk):
     assert mine["commit"] == desk.git("rev-parse", "--short=7", "origin/main")
 
 
+def test_two_people_add_a_result_at_the_same_time(desk):
+    """And one of them a version too, so both lists change."""
+    shutil.copytree(DOCS, desk.work / "docs", ignore=shutil.ignore_patterns("__pycache__"), dirs_exist_ok=True)
+    data = json.loads((DOCS / "results.json").read_text(encoding="utf-8"))
+    data["tests"] = {"shoves": data["tests"]["shoves"]}
+    (desk.work / "docs/results.json").write_text(json.dumps(data), encoding="utf-8")
+    desk.commit({"training/judge.py": "", "README.md": "Hello\n"}, "The lists")
+    subprocess.run([sys.executable, "docs/results.py"], cwd=desk.work, check=True, capture_output=True)
+    desk.commit({}, "The page")
+    desk.git("push", "-q", "origin", "HEAD:main")
+
+    def add(got):
+        run = subprocess.run([sys.executable, "docs/results.py", "add", "shoves", got, "--on", "walk v2", "--from", "README.md"], cwd=desk.work, capture_output=True, text=True, encoding="utf-8")
+        assert run.returncode == 0, run.stdout + run.stderr
+        return {f"docs/results.{end}": (desk.work / f"docs/results.{end}").read_text(encoding="utf-8") for end in ("json", "md")}
+
+    start = desk.git("rev-parse", "HEAD")
+    theirs = add("1 of 288, theirs")
+    desk.git("reset", "-q", "--hard", start)
+    add("2 of 288, mine")
+    desk.commit({"judge.txt": "again"}, "My result")
+    desk.set(events=["running", theirs, "running", "passed"])
+    code, said = desk.ship(TITLE, TEXT, "--wait")
+    assert code == 0, said
+    both = json.loads(desk.on_main("docs/results.json"))["tests"]["shoves"]["results"][-2:]
+    assert [one["got"] for one in both] == ["1 of 288, theirs", "2 of 288, mine"]
+    page = desk.on_main("docs/results.md")
+    assert "theirs" in page and "mine" in page
+    # The next one who uses the list fills in where the numbers came from
+    subprocess.run([sys.executable, "docs/results.py"], cwd=desk.work, check=True, capture_output=True)
+    mine = json.loads((desk.work / "docs/results.json").read_text(encoding="utf-8"))["tests"]["shoves"]["results"][-1]
+    assert mine["commit"] == desk.git("rev-parse", "--short=7", "origin/main")
+
+
 def test_the_next_one_waits_for_the_last(desk):
     desk.set(rules=True)
     desk.commit({"hood.txt": "low\n"}, "Lower")

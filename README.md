@@ -28,6 +28,10 @@ Every part and program has a number, listed in [docs/versions.md](docs/versions.
 
 `python tools/release.py "What this robot is."` makes the next one out of what is in use, but only while all tests pass and the clash check is as new as the model. With `--try` it only shows what it would do.
 
+## Test results
+
+[docs/results.md](docs/results.md) has what came out of everything we have tested: how well he walks, gets up and wanders, which parts hold, what falls short, and what still has to be tried on real parts. So far all of it is calculated or simulated. Older results stay, so versions can be compared. Whoever tests something adds it: `python docs/results.py add shoves "282 of 288" --on "walk v2" --from training/README.md`.
+
 ## How a change gets in
 
 Every change comes to `main` through a pull request, which goes in by itself once its tests have passed. Nobody has to look at it first. Commit, then:
@@ -48,7 +52,7 @@ Before you clear a temp folder or a borrowed computer, `python tools/not_in_git.
 | `training/` | Simulation and walking policies |
 | `hardware/` | 3D files, wiring, parts list, build sheet |
 | `tools/` | Getting changes into `main`, releases, setup, calibration, bench tests, deploying to the robot |
-| `docs/` | Decisions, versions and notes |
+| `docs/` | Decisions, versions, test results and notes |
 
 A folder appears once something goes in it.
 
