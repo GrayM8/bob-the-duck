@@ -82,6 +82,7 @@ A small distance sensor (VL53L8CX) next to the camera made no difference that co
 
 ## What is where
 
+- `servo_settings.toml`: what the robot has to write into its servos after every power-up, with the reason and the source for each value. The driver for the real servos will read it, and the simulator already does.
 - `robot.py`: what the rest may ask of a robot. `simulated.py` answers it with the simulator, in the room from `room.py`.
 - `control.py`: the rules above. It runs in the robot's own thread, together with the walking.
 - `server.py`: the web server and one WebSocket per page. Messages are defined in [`shared/`](../shared/).

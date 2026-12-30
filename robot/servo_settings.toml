@@ -5,7 +5,7 @@
 # 1. With the servos off (register 40 = 0), write everything in the order below.
 # 2. Read all of it back. One wrong value in one servo: don't switch on, say which servo.
 # 3. Do it again after any reset. A servo whose voltage dips restarts with its stored values,
-#    so also read back "lock" and "p" now and then while running.
+#    so also read back "p" and "torque_limit" now and then while running.
 #
 # With the lock on, a write only changes the working copy: nothing wears out, and the stored
 # values come back at the next power-up. Registers 0 to 39 and 80 to 86 have a stored copy, the
@@ -90,6 +90,14 @@ bytes = 2
 value = { walking = 800, getting_up = 600 }
 why = "In thousandths of the full voltage. It limits the voltage, so it takes away top speed as well as force. Less while getting up, to go easy on the battery and its wires."
 sure = "maker (TABLE), and measured at 500 (KING)"
+
+[stuck]
+order = 11
+register = 36
+value = 50
+why = "Percent of the full voltage above which it checks whether it is stuck. The factory's 80 only reacts above 80, and we never let it have more, so it would never notice. Standing needs about 20. After 2 s without moving (register 35 = 200) it goes down to 20 % (register 34 = 20), and stays there until it is asked for less than that, or to push the other way. So the robot's program must notice a servo that let go: bit 5 of register 65."
+sure = "maker (TABLE) for what it does, firmware for the details. LeRobot's arms also set it below their limit: 25 with a limit of 50"
+not_measured = "Whether it really stays silent at 80, and how it recovers. Bench test: hold the arm still with the limit at 800, and see if it lets go."
 
 # These are stored once, when the servo gets its number, with the lock off (55 = 0) and nothing moving.
 [stored]

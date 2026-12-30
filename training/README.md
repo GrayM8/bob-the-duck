@@ -25,6 +25,8 @@ uv run rooms.py 5         # look at furnished home number 5
 - `servo.py`: how the servo in every joint behaves. `model = "measured"` in `our_robot.toml` switches it on, see [below](#the-servo)
 - `drive.py`: the window you drive it in
 - `judge.py`: measures a trained policy. It can also try other servos, less servo force (`--limit 80`), more weight, late sensors or a slippery floor: `uv run judge.py --help`
+- `bench.py`: measures one real servo, see [below](#to-measure-on-a-real-servo)
+- `servo_data.py`: downloads other people's recordings of real servos and checks `servo.py` against them
 - `currents.py`: what the servos take from the battery while standing, walking, falling, getting up and pushing at a wall, for each leg's cable too
 - `measure_loads.py`: records what every joint and shell part has to carry in walks, shoves, falls and drops, and writes `hardware/model/loads.json`
 - `clearance.py`: gaps between moving parts, exact to the real shapes. `sim_shapes.py` takes those shapes out of the simulator, for this and the tools in `hardware/body/`.
@@ -40,7 +42,7 @@ What the simulation leaves out so far: the sensors are perfect, nothing is delay
 There are two models of it, and `model` in `our_robot.toml` picks one:
 
 - `"datasheet"`: a straight line between the force and the speed the maker promises, with the friction and stiffness of the 7.4 V version. Today's walk and get-up were trained with it.
-- `"measured"`: from recordings other people made of nine real 12 V servos. On servos and loads it wasn't fitted to it is 0.3 degrees off, the other one about 5.
+- `"measured"`: from recordings other people made of nine real 12 V servos. Replaying them, it is 0.2 to 0.4 degrees off on average, the other one 1 to 5. On servos and weights the first fit had not seen it was 0.3 degrees off. `servo_data.py` repeats the comparison and lists the sources.
 
 What the measured one adds: the servo pushes with a share of the battery's voltage, so an empty battery makes it weaker and slower. Turning brakes its motor twice as much as we thought. Its gears rub more the more they carry, which helps to hold a leg up and hinders lifting it. And it heats up with the current in its motor, not with the force at its shaft.
 
@@ -48,14 +50,16 @@ The robot has to set its servos up after every power-up. What to write, why, and
 
 ## To measure on a real servo
 
-The heat of the ankles depends on how hard it is for a servo to spin up its own motor and gears. [BAM](https://github.com/Rhoban/bam/tree/main/bam/params/feetech_sts3215_12V) measured 0.023 to 0.028 kg m² on a 12 V STS3215, and we use 0.027. To check ours, with one servo, the 12 V supply, a stiff arm of about 150 mm and weights of 200 and 500 g:
+`bench.py` measures one real servo in about half an hour and prints the numbers for `servo.py` next to ours. It needs the servo, its USB adapter, the 12 V supply, a printed arm, two weights, and one instrument: a plug-in watt meter that counts Ah, the kind made for model planes. A simple multimeter is not enough, because the current of a moving servo jumps around and only counting it up over some minutes gives a fair average.
 
-1. Clamp the servo with its shaft pointing up, so that weight plays no part. Turn its acceleration limit off (registers 85, then 41, to 0) and use the open-loop (PWM) mode at half power.
-2. Let it spin up from rest and record angle and time as fast as the bus allows, for half a second: with the bare horn, with 200 g and with 500 g at 150 mm. Three times each.
-3. It soon turns at a constant speed. Draw that straight line back to the angle it started from. The time from the first movement to that crossing is T.
-4. T grows with weight x arm². The slope of that line is 1 / D, and the servo's own inertia is D x T of the bare horn. Expect about 20 ms for the bare horn. The arm itself counts as a third of its weight at its end.
+```
+uv run bench.py --pretend                    # try it with a simulated servo
+uv run --with pyserial bench.py COM5         # with a real one. It asks for what it needs
+```
 
-Then see whether the heat is real: follow the ankle's movement from our walk for 20 minutes with nothing on the horn, and compare its current and temperature with holding 0.5 kg at 200 mm, which is the most the maker allows for long.
+The most important result is the current of a moving servo. Nobody has published it, and the heat of the joints, the battery life and the power board all rest on what our model says about it. How sure is that model? The motor's kt, N·m for each A, follows from three things that agree within 5 %: the recordings (2.21), the maker's speed and current without load (2.31), and what other people read while a servo was held still on a scale (their 2.8 and 0.75 A, ours 2.75 and 0.73). What a servo takes while it carries a load in motion is calculated from there.
+
+The recipe also checks two settings nobody has tried: that the gain written with the lock on is gone after a power cut, and that the servo lets go when it is stuck.
 
 ## Training a walk
 

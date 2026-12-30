@@ -81,17 +81,24 @@ def scene(task) -> dict | None:
         for _ in range(500):
             bob.tick()
         return recorder.stop() | {"ok": not bob.fallen}
-    if kind == "wall":  # something heavy holds it by the middle while it wants to walk on
-        bob.drive(*detail)
-        recorder = Recorder(bob)
-        for _ in range(500):
-            here = bob.data.qpos[0]
-            base = bob.model.body("base").id
-            bob.data.xfrc_applied[base, 0] = -max(0.0, here - 0.1) * 400
+    rng = np.random.default_rng(detail)
+    if kind in ("at furniture", "foot caught"):
+        # Something springy holds its body, or one foot, while it wants to walk on.
+        bob.drive(*rng.choice([[0.5, 0, 0], [0.25, 0, 0], [-0.2, 0, 0], [0, 0.15, 0], [0.25, 0, 0.7]]))
+        for _ in range(int(rng.uniform(40, 100))):
             bob.tick()
+        held = "base" if kind == "at furniture" else rng.choice(["foot_assembly", "foot_assembly_2"])
+        held, newtons = bob.model.body(held).id, rng.uniform(300, 3000)  # for each m
+        spot = bob.data.xpos[held].copy()
+        recorder = Recorder(bob)
+        for _ in range(4 * 50 * STEPS_PER_TICK):
+            if bob.data.time * 1000 % 20 < 1000 * SIM_DT:
+                bob.think()
+            pull = (spot - bob.data.xpos[held])[:2] * newtons
+            bob.data.xfrc_applied[held, :2] = np.clip(pull, -60, 60)
+            bob.step()
         bob.data.xfrc_applied[:] = 0
         return recorder.stop() | {"ok": not bob.fallen}
-    rng = np.random.default_rng(detail)
     if kind == "shoved over":
         recorder = Recorder(bob)
         fell = knock_over(bob, rng)
@@ -163,29 +170,41 @@ def given_back(watts: np.ndarray) -> float:
     return most
 
 
-def report(name: str, runs: list[dict], supply_ohms=0.2):
-    runs = [r for r in runs if r]
-    total = [r["amps"].sum(1) for r in runs]
-    chains = {}
-    for chain, joints in CHAINS.items():
-        ids = [JOINTS.index(joint) for joint in joints]
-        chains[chain] = [split(r["amps"][:, ids], "leg" in chain) for r in runs]
-    legs = [np.abs(c) for chain in ("left leg", "right leg") for c in chains[chain]]
-    all_leg = [r["amps"][:, [JOINTS.index(j) for j in CHAINS[c]]].sum(1) for r in runs for c in ("left leg", "right leg")]
-    back = [np.minimum(t, 0) for t in total]
+def per_try(runs: list[dict], what) -> str:
+    """The worst of all tries, and what 99 of 100 tries stay under."""
+    found = [what(r) for r in runs]
+    return f"{max(found):6.1f}/{np.percentile(found, 99):5.1f}"
+
+
+def report(name: str, runs: list[dict]):
+    def total(r):
+        return r["amps"].sum(1)
+
+    def leg(r, seconds):
+        return max(
+            smooth(r["amps"][:, [JOINTS.index(j) for j in CHAINS[c]]].sum(1), seconds).max()
+            for c in ("left leg", "right leg")
+        )
+
+    def cable(r, chain):
+        ids = [JOINTS.index(joint) for joint in CHAINS[chain]]
+        return np.abs(split(r["amps"][:, ids], "leg" in chain))
+
+    sides = ("left leg", "right leg")
     print(
-        f"{name:22}{np.mean([t.mean() for t in total]):6.1f}"
-        f"{max(smooth(t, 0.1).max() for t in total):7.1f}{max(smooth(t, 0.02).max() for t in total):7.1f}"
-        f"{max(t.max() for t in total):7.1f}{max(above(t, 10) for t in total) * 1000:7.0f}"
-        f"{max(above(t, 14.7) for t in total) * 1000:7.0f}{max((t**2).sum() * SIM_DT for t in total):7.0f}"
-        f"{min(r['volts'].min() for r in runs):7.1f}"
-        f"{max(smooth(a, 0.02).max() for a in all_leg):8.1f}"
-        f"{max(np.sqrt((c**2).mean(0)).max() for c in legs):7.1f}{max(smooth(c, 0.02).max() for c in legs):6.1f}"
-        f"{max(smooth(np.abs(c), 0.02).max() for c in chains['neck']):7.1f}"
-        f"{max(smooth(r['motor'], 0.02).max() for r in runs):7.1f}"
-        f"{-min(b.min() for b in back):7.1f}"
-        f"{max(given_back(t * r['volts']) for t, r in zip(total, runs, strict=True)) * 1000:7.0f}"
-        f"{sum(r['ok'] for r in runs):6}/{len(runs)}"
+        f"{name:20}{len(runs):4}{np.mean([total(r).mean() for r in runs]):6.1f}"
+        + "".join(per_try(runs, lambda r, t=t: smooth(total(r), t).max()) for t in (1.0, 0.1, 0.02))
+        + "".join(f"{max(above(total(r), a) for r in runs) * 1000:6.0f}" for a in (7.5, 10, 12, 14.7))
+        + f"{max((total(r) ** 2).sum() * SIM_DT for r in runs):6.0f}{min(r['volts'].min() for r in runs):6.1f} |"
+        + per_try(runs, lambda r: leg(r, 0.1))
+        + f"{max(np.sqrt((cable(r, c) ** 2).mean(0)).max() for r in runs for c in sides):5.1f}"
+        + per_try(runs, lambda r: max(smooth(cable(r, c), 0.02).max() for c in sides))
+        + per_try(runs, lambda r: smooth(cable(r, "neck"), 0.02).max())
+        + f"{max(smooth(r['motor'], 0.02).max() for r in runs):6.1f} |"
+        + f"{-min(min(total(r).min(), 0) for r in runs):5.1f}"
+        + f"{max(given_back(total(r) * r['volts']) for r in runs) * 1000:5.0f}"
+        + f"{sum(bool(r['ok']) for r in runs) / len(runs):6.0%}",
+        flush=True,
     )
 
 
@@ -204,30 +223,29 @@ def main():
     setup = {"servo": "measured", "volts": args.volts, "limit": args.limit, "head": args.head, "foot": args.foot, "period": args.period}
     walking = Setup(args.walk, args.getup, **setup)
 
-    print(f"Battery {args.volts} V without load, A unless it says otherwise")
-    print(f"{'':22}{'mean':>6}{'100 ms':>7}{'20 ms':>7}{'2 ms':>7}{'ms>10':>7}{'>14.7':>7}{'A2s':>7}{'least V':>7}"
-          f"{'one leg':>8}{'plug,rms':>7}{'peak':>6}{'neck':>7}{'motor':>7}{'back':>7}{'mJ':>7}{'ok':>6}")
+    print(f"Battery {args.volts} V without load. A, unless it says otherwise. Two numbers: worst try / 99 of 100 stay under")
+    print(f"{'':20}{'':4}{'':6}{'highest average over':^36}{'longest ms above':^24}{'whole':>6}{'least':>6} |{'one leg':^12}{'plug':>5}{'one plug':^12}{'neck':^12}{'one':>6} |{'given back':>10}")
+    print(f"{'':20}{'n':>4}{'mean':>6}{'1 s':^12}{'100 ms':^12}{'20 ms':^12}{'7.5':>6}{'10':>6}{'12':>6}{'14.7':>6}{'A2s':>6}{'V':>6} |{'100 ms':^12}{'rms':>5}{'20 ms':^12}{'20 ms':^12}{'motor':>6} |{'A':>5}{'mJ':>5}{'ok':>6}")
     names = ["standing", "forward 0.25", "forward 0.35", "forward 0.50", "backward 0.20", "left 0.15", "turning left", "curving left"]
+    seeds = range(args.tries)
     with ProcessPoolExecutor(args.jobs) as pool:
-        def play(tasks):
-            return list(pool.map(scene, tasks))
-        for name, run in zip(names, play([(walking, "walk", COMMANDS[n]) for n in names]), strict=True):
+        def play(setup, kind):
+            return list(pool.map(scene, zip(repeat(setup), repeat(kind), seeds), chunksize=4))
+        for name, run in zip(names, pool.map(scene, [(walking, "walk", COMMANDS[n]) for n in names]), strict=True):
             report(name, [run])
-        report("held at a wall, 0.25", play([(walking, "wall", (0.25, 0, 0))]))
-        report("held at a wall, 0.50", play([(walking, "wall", (0.5, 0, 0))]))
-        report("shoved over", play(zip(repeat(walking), repeat("shoved over"), range(args.tries))))
-        for limit in (60, 80, 97):
-            rising = Setup(args.walk, args.getup, **setup | {"limit": max(limit, args.limit or 80)}, getup_limit=limit)
-            report(f"getting up at {limit} %", play(zip(repeat(rising), repeat("getup"), range(args.tries))))
-
+        for kind in ("at furniture", "foot caught", "shoved over"):
+            report(kind, play(walking, kind))
+        for limit in (60, 80):
+            rising = Setup(args.walk, args.getup, **setup | {"limit": 80}, getup_limit=limit)
+            report(f"getting up at {limit} %", play(rising, "getup"))
         for micro in (660, 2000):
-            most = list(pool.map(cut_off, [(walking, seed, micro * 1e-6) for seed in range(args.tries)]))
+            most = list(pool.map(cut_off, [(walking, seed, micro * 1e-6) for seed in seeds], chunksize=4))
             print(f"Supply cut while moving, {micro} uF on it: up to {max(most):.1f} V, middle {np.median(most):.1f} V")
 
     # Everything stuck at once can't really happen, but nothing can take more.
     servo, wires = robot_for(walking).servos.servo, 0.2
     print("\nAll 14 stuck and pushing as hard as they may:", end=" ")
-    for limit in (0.6, 0.8, 0.97):
+    for limit in (0.6, 0.8):
         share = 14 * limit**2 / servo.ohms
         volts = args.volts / (1 + share * wires)
         print(f"{limit:.0%}: {share * volts:.1f} A at {volts:.1f} V, each motor {limit * volts / servo.ohms:.1f} A", end="; ")

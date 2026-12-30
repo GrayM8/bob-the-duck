@@ -229,6 +229,8 @@ def feetech_servo(screw, axle_screw, **about):
         **about)
 
 
+# Feetech sells two 12 V, 1:345 versions, C018 and C047, with the same promises on paper. Only the label tells which. Register 14
+# (highest voltage) read 140 on the 12 V ones people measured and less on the 7.4 V ones. Register 3 reads 777 on all of them.
 C018_DRAWING = "https://akizukidenshi.com/goodsaffix/STS3215-C018.pdf"
 STS3215 = feetech_servo(
     "2 mm self-tapping screw, at most {} deep", "3 x 5 self-tapping screw with a wide head",

@@ -39,3 +39,6 @@ robot/page/src/messages.ts
 # Pictures of the strength checks
 hardware/model/_out/
 __tracked_surface.stl
+
+# Other people's recordings of servos, downloaded by training/servo_data.py
+training/_recordings/
