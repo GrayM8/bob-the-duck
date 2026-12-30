@@ -164,7 +164,7 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 | `trunk_top_front` | The plain block of `test_check_frame.py`. Its weak spot is the thin wall beside the neck servo, about 2.5 mm at the case screws | 0.54 | 0.95 |
 | `trunk_top_back` | The plain block, screws where FRAME.md has them: **far too weak.** The battery hangs on a 4 mm tab and pulls with up to 270 N in a fall | 0.08 | 0.14 |
 
-**Shell panels** in ASA at 40 °C, 60 x 60 mm, pushed on a 10 mm spot:
+**Shell panels** in ASA at 40 °C, 60 x 60 mm, pushed on a 10 mm spot (`uv run plain_shapes.py panels`, which can try other sizes too):
 
 | Panel | Breaks at | Weight |
 |---|---|---|
@@ -178,7 +178,7 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 
 **Rules**
 - **Layers:** lay every part so the bending runs along the layers. An L printed standing up holds half as much.
-- **Inside corners:** 2 mm radius on a 3 mm wall holds 15% more than a sharp corner, 4 mm 21%. Use 2 or more everywhere, 3 to 4 at the root of arms.
+- **Inside corners** (`uv run plain_shapes.py corners`): 2 mm radius on a 3 mm wall holds 6 to 11% more than a sharp corner, 4 mm 14 to 19%. Use 2 or more everywhere, 3 to 4 at the root of arms.
 - **Ribs beat thickness on panels:** at the same weight, ribs hold 40% more than a flat 4 mm. On the shin plate they don't help, because the horn's four screws are its weak spot.
 - **Width beats thickness** in plates bent in their own plane, as the shin plates are: strength grows with the square of the width.
 - **Hollow is fine:** `trunk_bottom`'s column with 4 mm walls is about 5% weaker than a solid one and 24 g lighter. Its weak spot is the top of the column at the screws, at z 38, not the bearing rings.

@@ -5,6 +5,9 @@
 A leg has two cables: one for its three hip servos, one for knee and ankle. The neck has one for its four, and a ground
 wire of its own to the last one. Over 0.6 V an answer can be misread. The currents come from training/currents.py.
 The ohms are guesses: README.md, test 5, says how to measure them.
+
+"leg" is the way we decided against: all five servos of a leg in one chain, with a cable to each end. The last two rows
+show what happens when one of its two plugs works loose, which nobody would notice.
 """
 
 import sys
@@ -21,9 +24,10 @@ from sim import GETUP, JOINTS, WALK  # noqa: E402
 
 AWG22, AWG26 = 53e-6, 134e-6  # ohm for each mm
 HOP, KNEE, ANKLE = 150, 450, 110  # mm: a servo's own cable, board to knee, knee to ankle
+FAR_END = 550  # mm: board to ankle
 TO_HIP, TO_NECK = 250, 450  # mm: an extra ground wire from the board to the third hip servo, to the last neck servo
 TRIES = 24
-CHAINS = {"hip": ("leg", [0, 1, 2]), "knee": ("leg", [3, 4]), "neck": ("neck", [0, 1, 2, 3])}
+CHAINS = {"hip": ("leg", [0, 1, 2]), "knee": ("leg", [3, 4]), "neck": ("neck", [0, 1, 2, 3]), "leg": ("leg", [0, 1, 2, 3, 4])}
 
 
 def rises(cables, servos: int) -> np.ndarray:
@@ -51,13 +55,18 @@ def layouts(plug: float) -> dict:
         },
         "knee": {
             "as planned": [(0, 1, KNEE * AWG22 + 2 * plug), (1, 2, ANKLE * AWG22 + 2 * plug)],
-            "ground wire to the last servo's free socket": [(0, 1, KNEE * AWG22 + 2 * plug), (1, 2, ANKLE * AWG22 + 2 * plug), (0, 2, 550 * AWG22 + plug)],
+            "ground wire to the last servo's free socket": [(0, 1, KNEE * AWG22 + 2 * plug), (1, 2, ANKLE * AWG22 + 2 * plug), (0, 2, FAR_END * AWG22 + plug)],
         },
         "neck": {
             "without the ground wire": chain(4, AWG26),
             "cables in 22 AWG": chain(4, AWG22),
             "as planned, ground wire 22 AWG": chain(4, AWG26) + [(0, 4, TO_NECK * AWG22 + plug)],
             "ground wire 26 AWG": chain(4, AWG26) + [(0, 4, TO_NECK * AWG26 + plug)],
+        },
+        "leg": {
+            "one chain, fed from both ends": chain(5, AWG26) + [(0, 5, FAR_END * AWG22 + 2 * plug)],
+            "the same, plug at the ankle loose": chain(5, AWG26),
+            "the same, plug at the hip loose": chain(5, AWG26)[1:] + [(0, 5, FAR_END * AWG22 + 2 * plug)],
         },
     }
 
