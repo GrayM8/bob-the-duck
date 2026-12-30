@@ -3,6 +3,9 @@
 Newest first. Parts and layouts are not final.
 
 ## 2026-12-29
+- **Softer servos: position gain 20 instead of the factory's 32, and no D.** Tried in simulation from 8 to 32: 20 follows the walk nearly as closely, and the joints shake about 45 % less. The whole start-up routine is in [`robot/servo_settings.toml`](../robot/servo_settings.toml).
+- **A servo model from real recordings,** behind a switch until the final walk is trained with it. It moves within 0.2 to 0.4 degrees of nine real 12 V servos, the old one was 1 to 5 off. Walking takes about half the current we thought, and the knees get warmest, not the ankles. See [`training/`](../training/#the-servo).
+- **Getting up stays at 60 % force.** In simulation it works as often as at 80 % and takes at most 8 A over 0.1 s instead of 13.
 - **12 V servos in every joint** (Feetech STS3215-C018) instead of the 7.4 V ones. They cost the same. In simulation they walk faster and stay within what they can hold for long at 0.25 m/s, and the 7.4 V ones don't.
 - **A ready-made battery pack** (three lithium cells in a row, 11.1 V, protection built in) instead of loose cells in holders. Less to wire and nothing to shake loose. The servo adapter, 5 V regulator and power switch we picked can all take the higher voltage.
 - **Our own lower legs and feet,** drawn from what they have to do and not from the old parts. Nothing joined the foot to the ankle until now. They wait behind a switch until the owner has seen them (`--legs new` in [`hardware/model/`](../hardware/model/)).

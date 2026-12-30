@@ -99,7 +99,8 @@ def test_the_neck_keeps_quiet_while_standing():
 def test_the_neck_leaves_getting_up_alone():
     bob = Bob()
     knock_over(bob, sideways=2.0)
-    bob.tick()
+    while bob.doing != "lying":
+        bob.tick()
     held = bob.targets[bob.head].copy()
     while bob.doing == "lying":
         assert (bob.targets[bob.head] == held).all()
@@ -177,6 +178,32 @@ def test_gets_up_and_walks_on(push):
         bob.tick()
         assert not bob.down
     assert np.linalg.norm((bob.position - start)[:2]) > 0.6
+
+
+@pytest.mark.parametrize("model", ["datasheet", "measured"])
+def test_lets_go_in_a_fall_and_only_then(model):
+    robot = our_robot()
+    robot["servo"]["model"] = model
+    bob = Bob(build_model(robot), robot=robot)
+    for push in ({"forward": 0.35}, {"sideways": -0.35}):  # it catches these
+        bob.reset()
+        bob.shove(**push)
+        for _ in range(100):
+            bob.tick()
+            assert bob.doing == "walking"
+
+    bob.reset()
+    bob.shove(forward=1.5)
+    did = []
+    for _ in range(200):
+        bob.tick()
+        if bob.doing != (did[-1] if did else "walking"):
+            did.append(bob.doing)
+            if bob.doing == "falling":
+                assert bob.upright > 0.5  # still early in the fall
+        if bob.doing == "falling":
+            assert not bob.data.actuator_force.any()
+    assert did[:3] == ["falling", "lying", "getting up"]
 
 
 def test_can_be_told_to_stay_down():

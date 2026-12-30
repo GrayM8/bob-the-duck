@@ -49,6 +49,7 @@ The page only says where the controls are. Everything that keeps the robot safe 
 - Commands that come out of order, or that answer news older than 0.5 s, don't count.
 - **Stop** beats everything, and anybody watching may press it. It lasts until the driver presses Carry on. While the robot is down, it also keeps it from getting up.
 - One page drives and the others watch. Taking over takes one press, and stops the robot first.
+- In a fall it takes the force out of its servos, about 0.13 s before it would count as fallen, so that its legs give way instead of passing the hit on to their gears (`falling.py`). In simulation that halves the hardest hits (above 6 N·m), and it survives exactly the same shoves as before.
 - After a fall it gets up by itself and ignores the driver until it stands and the controls have been let go.
 - Speeds, and how fast they change, stay within what the walk was trained for.
 - When several things want to drive, the order is controller, app, voice, wandering. Only the app exists so far.
@@ -93,6 +94,7 @@ How much it helps and what it costs is in [the decisions](../docs/decisions.md),
 
 ## What is where
 
+- `falling.py`: notices a fall from the motion sensor, early enough to let go. The simulator runs the same code.
 - `servo_settings.toml`: what the robot has to write into its servos after every power-up, with the reason and the source for each value. The driver for the real servos will read it, and the simulator already does.
 - `robot.py`: what the rest may ask of a robot. `simulated.py` answers it with the simulator, in the room from `room.py`.
 - `control.py`: the rules above. It runs in the robot's own thread, together with the walking.

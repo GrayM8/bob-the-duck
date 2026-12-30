@@ -18,6 +18,7 @@ import servo as measured_servo
 
 HERE = Path(__file__).parent
 sys.path.append(str(HERE.parent / "robot"))  # what the real robot runs too
+from falling import Falling
 from steady import Settings, Steady
 
 ROBOT = HERE / "open_duck" / "robot_motors.xml"
@@ -548,6 +549,7 @@ class Bob(Duck):
     CLOSE = 0.2  # rad, how near the walk's stance every joint must be to walk on
     LEVEL = Settings()  # how the neck counters the body's sway while walking, None: not at all
     REIN_IN = False  # True keeps the legs' joints to the rules at LIMITS
+    LET_GO = True  # takes the force out of its servos in a fall, see robot/falling.py
     ACTION_SCALE = 0.25
     STEP_PERIOD = STEP_PERIOD
     MEMORY = 4  # how many past ticks the policies see, now included
@@ -564,6 +566,7 @@ class Bob(Duck):
         self.head = np.array([JOINTS.index(joint) for joint in HEAD])
         self.low, self.high = np.array([LIMITS[joint] for joint in JOINTS]).T
         self.getup = load_policy(getup) if getup else None
+        self.fall = Falling()
         robot = robot or our_robot()
         model = model or build_model(robot)
         self.full_force = model.actuator_forcerange.copy()
@@ -588,15 +591,16 @@ class Bob(Duck):
         self.start("walking")
 
     def start(self, doing: str):
-        """Walking, lying still after a fall, or getting up."""
+        """Walking, falling, lying still after a fall, or getting up."""
         self.doing = doing
+        self.fall.reset()
         self.head_pose = np.zeros(4)  # in the order of HEAD, ours to set while walking
         self.action = np.zeros(len(LEGS) if doing == "walking" else len(JOINTS))
         self.time = 0.0
         self.steady = 0.0  # s
         self.seen = None
         self.leveler = Steady(self.LEVEL) if self.LEVEL else None
-        share = 1.0 if doing == "walking" else self.GETUP_FORCE
+        share = {"walking": 1.0, "falling": 0.0}.get(doing, self.GETUP_FORCE)
         if self.servos:
             self.servos.share = share
         else:
@@ -660,10 +664,19 @@ class Bob(Duck):
         return self.fallen or self.doing != "walking"
 
     def choose(self):
-        """After a fall: hold still until it has come to rest, get up, then walk on."""
+        """In a fall: let go until it has come to rest, hold still, get up, then walk on."""
         turning = np.linalg.norm(self.data.sensor("gyro").data)
         angles = self.data.qpos[self.qpos]
-        if self.doing == "walking" and self.fallen:
+        if self.doing == "walking" and self.LET_GO:
+            spin, down, *_ = self.sense()
+            if self.fall.step(down, spin) or self.fallen:
+                self.start("falling")
+        elif self.doing == "falling":
+            self.steady = self.steady + TICK if turning < self.CALM else 0.0
+            if self.steady > 0.1 or self.time > 1.5:
+                self.start("lying")
+                self.targets = np.clip(angles, self.low, self.high)
+        elif self.doing == "walking" and self.fallen:
             self.start("lying")
             self.targets = np.clip(angles, self.low, self.high)
         elif self.hold and self.doing != "walking":

@@ -59,6 +59,10 @@ def test_start_up_settings():
     chosen = settings()
     assert 0.3 < chosen.getup_limit < chosen.limit <= 0.8
     assert found["stored"]["most_torque"]["value"] == found["torque_limit"]["value"]["walking"]
+    # The simulator gets its limits from elsewhere. They must say the same.
+    limit = next_robot()["servo"]["force_limit"]
+    assert chosen.limit == pytest.approx(limit)
+    assert chosen.getup_limit == pytest.approx(limit * Bob.GETUP_FORCE)
 
 
 @pytest.fixture(scope="module")

@@ -247,7 +247,8 @@ class Recorder:
 
     def tick(self, record=True):
         self.robot.think()
-        share = 0 if self.limp else GETUP_FORCE if self.robot.doing == "getting up" else 1
+        limp = self.limp or self.robot.doing == "falling"
+        share = 0 if limp else GETUP_FORCE if self.robot.doing == "getting up" else 1
         self.m.actuator_forcerange[:] = self.full * share
         for i in range(self.steps):
             self.step(record and i % self.every == 0)

@@ -47,11 +47,19 @@ There are two models of it, and `model` in `our_robot.toml` picks one:
 
 What the measured one adds: the servo pushes with a share of the battery's voltage, so an empty battery makes it weaker and slower. Turning brakes its motor twice as much as we thought. Its gears rub more the more they carry, which helps to hold a leg up and hinders lifting it. And it heats up with the current in its motor, not with the force at its shaft.
 
+What that means for the battery, calculated for three 3.5 Ah cells and 6 W of electronics: about 2.5 hours standing, 1 h 50 walking at 0.25 m/s, 1 h 15 at top speed. More than half of what the servos take while standing is only for being switched on. The most they take is about 9 A for 0.1 s, when a foot gets caught or while getting up. `currents.py` has all of it. No current of a moving STS3215 has been published, so the test below comes first.
+
+What it can't tell: how much its gears survive. Other people have broken some, see the [evidence](#what-breaks-the-gears).
+
 The robot has to set its servos up after every power-up. What to write, why, and who measured it is in [`robot/servo_settings.toml`](../robot/servo_settings.toml), and the simulator reads the same file. `judge.py` can try both models and other settings: `--servo measured --volts 9.9 --p 32`.
+
+### What breaks the gears
+
+Nobody has published the torque. A robot arm that bounced a ball for a day with about 3.3 N·m three times a second [had damaged teeth afterward](https://github.com/heyskylark/so-101-ping-pong/blob/ccccdcb6fada77e020f5d410fc9a33aa69aceb96/TODO.md#L581-L587), and Robonine [broke several](https://robonine.com/so-arm101-vs-so-arm102-bench-test/). In simulation today's walk has no hits above 3 N·m straight ahead at 0.25 m/s, but hundreds a minute backward, sideways and while turning, and a fall with stiff legs brings about 25, a few of them above 6. On a floor or sole that gives way less than the simulated one (3 mm in a step), everything hits up to twice as hard. So the robot now lets go of its joints in a fall (`robot/falling.py`), which halves the hits above 6. A sole that really gives and training the walk to land softly would help more. A lower gain or force limit in the moment of landing doesn't: the motor's own inertia hits, not its force.
 
 ## To measure on a real servo
 
-`bench.py` measures one real servo in about half an hour and prints the numbers for `servo.py` next to ours. It needs the servo, its USB adapter, the 12 V supply, a printed arm, two weights, and one instrument: a plug-in watt meter that counts Ah, the kind made for model planes. A simple multimeter is not enough, because the current of a moving servo jumps around and only counting it up over some minutes gives a fair average.
+`bench.py` measures one real servo in about half an hour and prints the numbers for `servo.py` next to ours. It needs the servo, its USB adapter, the 12 V supply, a printed arm, two weights, and one instrument: a plug-in watt meter that counts Ah to 0.001, the kind made for model planes ([about $30](https://www.newegg.com/p/0JZ-012X-001N0)). A simple multimeter is not enough, because the current of a moving servo jumps around and only counting it up over some minutes gives a fair average.
 
 ```
 uv run bench.py --pretend                    # try it with a simulated servo
