@@ -10,7 +10,7 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 
 | | Version | Since | What changed last |
 |---|---|---|---|
-| [Head](#head) | **v4.1** | Dec 29, 2026, 20:35 | Looks the same as v4. A stiffer hood, a thin slit in the back closed, and the lamp's real silver cone with a plastic floor behind it. In the simulator since 22:36 that day. |
+| [Head](#head) | **v4.2** | Dec 29, 2026, 22:40 | Looks the same as v4.1, but without the two small screws beside each antenna. Soft washers under the hood and the back, solid front corners, and smaller antenna servos that hang inside, with a place for their adapter and the 5 V connectors. 22 g heavier. |
 | [Face](#face) | **v6** | Dec 29, 2026, 18:24 | The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out. |
 | [Neck](#neck) | **v3** | Dec 29, 2026, 23:02 | The cover is open behind, in the middle, up to 125 mm above the hips' axis, so that the head's wires get in without a pinch. Its edges are round there, and the two rear vents sit higher. |
 | [Neck links](#neck-links) | **stock** | Dec 28, 2026, 19:09 | The published parts, unchanged. |
@@ -44,7 +44,8 @@ The whole head: covers, inside, and the parts that hold the electronics. The fac
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.1 | Dec 29, 2026, 20:35, [`8355bdc`](https://github.com/GrayM8/bob-the-duck/commit/8355bdc) | **in use** | Looks the same as v4. A stiffer hood, a thin slit in the back closed, and the lamp's real silver cone with a plastic floor behind it. In the simulator since 22:36 that day. |
+| v4.2 | Dec 29, 2026, 22:40, [`f38013e`](https://github.com/GrayM8/bob-the-duck/commit/f38013e) | **in use** | Looks the same as v4.1, but without the two small screws beside each antenna. Soft washers under the hood and the back, solid front corners, and smaller antenna servos that hang inside, with a place for their adapter and the 5 V connectors. 22 g heavier. |
+| v4.1 | Dec 29, 2026, 20:35, [`8355bdc`](https://github.com/GrayM8/bob-the-duck/commit/8355bdc) | replaced | Looks the same as v4. A stiffer hood, a thin slit in the back closed, and the lamp's real silver cone with a plastic floor behind it. In the simulator since 22:36 that day. |
 | v4 | Dec 29, 2026, 18:24, [`43eeffa`](https://github.com/GrayM8/bob-the-duck/commit/43eeffa) | replaced | The depth camera looks 15 degrees down, so he sees the floor from half a meter ahead. The eyes sit 3 mm further forward. In the 3D model since that evening. **Approved** Dec 29, 2026, 19:24 ([`89b92c8`](https://github.com/GrayM8/bob-the-duck/commit/89b92c8)): Its look, with the lower window and the eyes further forward. |
 | v3 | Dec 29, 2026, 17:59, [`79f2b64`](https://github.com/GrayM8/bob-the-duck/commit/79f2b64) | replaced | 10 mm shorter than v2, with a thinner speaker (2 watts instead of 5) and without the small distance sensor. About 710 g. |
 | v2 | Dec 29, 2026, 15:30, [`3660393`](https://github.com/GrayM8/bob-the-duck/commit/3660393) | replaced | Drawn from scratch as real parts with walls and screws, and with face v4. Room for round screens as eyes, the D421 depth camera and a Raspberry Pi 5. 15 mm longer, 4 mm taller and about 300 g heavier than v1. **Approved** Dec 29, 2026, 16:48 ([`6322b11`](https://github.com/GrayM8/bob-the-duck/commit/6322b11)): With the wish to get back to the size of v1. |

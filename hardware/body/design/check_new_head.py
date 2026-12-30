@@ -40,7 +40,7 @@ POSES = dict(head_yaw=np.linspace(-108.9, 108.9, 9), head_pitch=np.linspace(-45,
 # Parts that are meant to touch: screwed, pressed or lying on each other.
 JOINED = {
     "face_carrier": "head_face head_tray left_eye right_eye camera depth_camera reflector depth_foam camera_ring",
-    "head_face": "head_tray head_hood camera_ring",
+    "head_face": "head_tray head_hood camera_ring eye_foam_left eye_foam_right",
     "head_hood": "head_cowl head_tray head_deck head_pad_left head_pad_right " + " ".join(f"washer_{name}" for name in design.WASHERS if not name.startswith("back")),
     "head_cowl": "head_tray antenna_left_base antenna_right_base left_antenna_servo right_antenna_servo speaker speaker_clamp speaker_foam bearing_mount washer_back_left washer_back_right",
     "speaker": "speaker_clamp speaker_foam",
@@ -52,6 +52,8 @@ JOINED = {
     "right_antenna_horn": "right_antenna_servo",
     "bearing_mount": "head_bearing washer_back_left washer_back_right",
     "depth_foam": "depth_camera",
+    "eye_foam_left": "left_eye",
+    "eye_foam_right": "right_eye",
     "heat_plate": "depth_camera headlamp",
 }
 

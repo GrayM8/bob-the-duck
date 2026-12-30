@@ -584,7 +584,7 @@ def carrier(parts):
     for side, s in SIDES:
         c = s * EYE[1], EYE[2]
         add.append(round_(c, 20.6, EYE_BACK, CARRIER))
-        cut.append(round_(c, 18.45, 80, 120))
+        cut.append(round_(c, 18.55, 80, 120))  # 0.3 mm of air all round the eye, so that nothing hard pushes on its glass
         across, down = eye_axes(s)
         for k, angle in enumerate(CLIPS[s]):
             way = across * math.cos(math.radians(angle)) + down * math.sin(math.radians(angle))
@@ -671,6 +671,8 @@ def face(parts):
     square = slab("front", [(-y + a, z + b) for a, b in cut45(-22.4, 22.4, -22.4, 22.4, 12)], SKIN, 108.5, 1.2) - cover(90, 130, GAP)
     solid = fuse(solid, square, ring("front", (0, -y, z), [(17.2, SKIN), (20.4, SKIN), (20.4, 109.8), (19.9, 110.4), (18.0, 110.4), (17.2, 109.6)]))
     solid = solid - ring("front", (0, -y, z), [(21.0, 109.3), (20.4, 109.3), (20.4, 109.2), (19.9, 109.2), (19.9, 109.5), (21.0, 109.5)])
+    for side, s in SIDES:  # soft foam between the edge of the glass and the rim, pressed from 0.5 to 0.3 mm. It is hidden behind the rim
+        parts.put(f"eye_foam_{side}", ring("front", (0, s * y, z), [(17.35, EYE[0]), (18.2, EYE[0]), (18.2, EYE[0] + 0.3), (17.35, EYE[0] + 0.3)]), FOAM, "rubber")
     rims = CAMERA[1:], LAMP[1:]  # two equal ones, side by side
     solid = fuse(solid, *[ring("front", (0, *c), [(5, 106.5), (11, 106.5), (11, 109.4), (10.4, 110.0), (5, 110.0)]) for c in rims])
     slot = loft([Plane((x, 0, (low + high) / 2), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * Rectangle(2 * wide, high - low) for x in (SKIN - 0.1, front + 0.1) for wide, low, high in [window(x)]])
@@ -694,7 +696,7 @@ TAKE_OFF = (
     (("head_pad_left",), (0, 1, 1)),
     (("head_pad_right",), (0, -1, 1)),
     (("head_hood", "head_pad_left", "head_pad_right", *(f"washer_{name}" for name in WASHERS if not name.startswith("back"))), Z),
-    (("head_face", "camera_ring"), X),
+    (("head_face", "camera_ring", "eye_foam_left", "eye_foam_right"), X),
     (("face_carrier", "left_eye", "right_eye", "camera", "depth_camera", "heat_plate", "headlamp", "reflector", "depth_foam"), X),
     (("head_cowl", "speaker", "speaker_clamp", "speaker_foam", "left_antenna_servo", "right_antenna_servo", "left_antenna_horn", "right_antenna_horn", "antenna_left_base", "antenna_right_base", "antenna_left_rod", "antenna_right_rod"), -X),
     (("head_deck", "computer", "ears_board", "microphone_ring"), Z),
