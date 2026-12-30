@@ -17,14 +17,14 @@ battery monitor. Rules that shape it:
   speaker can't pull the computer's voltage down. HEAD lists them. Why: ../power-board/review/head-5v.md.
 - The antenna servos run on 5 V and have the same plug as the 12 V ones, which would kill them. So both sockets of their
   adapter are in use, and the free socket of the last neck servo gets a blank plug.
+  It holds one contact, for a second ground wire from the board: with one alone, the neck's ground rises by up to 0.56 V.
 
 The fuse and the battery are enough only because the software limits the servos' force: 60 percent while getting up,
 80 percent always. If it ever doesn't, the board cuts the servos' power: above 12 A after 0.1 s, before the fuse melts.
 
 Places are in robot coordinates at rest. Only ideas so far: nothing here has a mount yet.
-The ways of the wires were found with the robot standing still. The ones that cross joints, to the knees and up
-the neck, kink when it moves: they still need a loop of slack at each joint, and the foot covers an opening. Some of
-the tail's wires bend a little too sharply behind their plug.
+The cables through the hips have a loose loop at every joint and are tied down between them: hip_cables.py. Up the neck
+the wires still kink when it moves. Some of the tail's wires bend a little too sharply behind their plug.
 """
 
 from itertools import product
@@ -32,6 +32,7 @@ from math import ceil
 
 import numpy as np
 
+import hip_cables
 import joints
 from core import Item, Vec, Wire, turn_for, turned
 from parts import motion, power
@@ -87,8 +88,8 @@ def wires() -> list[Wire]:
         color = {"11.1 V": RED, "ground": BLACK, "signal": WHITE}[carries]
         return Wire(id, name, start, end, WAYS[id], {"18 AWG": power.WIRE_18, "22 AWG": 1.7}[gauge], color=color, carries=carries, gauge=gauge, long=long, decided=False, note=note)
 
-    def servo(id, name, socket, end, note, part=None, long=None):
-        return Wire(id, name, f"power_board.{socket}", end, WAYS[id], flat=(4.6, 1.5), color="#c5202a", carries="11.1 V, ground and servo data", gauge="22 AWG", part=part, long=long, decided=False, note=note)
+    def servo(id, name, socket, end, note, part=None, long=None, way=None):
+        return Wire(id, name, f"power_board.{socket}", end, way or WAYS[id], flat=(4.6, 1.5), color="#c5202a", carries="11.1 V, ground and servo data", gauge="22 AWG", part=part, long=long, decided=False, note=note)
 
     plus, minus = "11.1 V", "ground"
     return [
@@ -104,11 +105,11 @@ def wires() -> list[Wire]:
         wire("switch_ground", "Slide switch, ground", "power_switch.small_in_3", "power_board.switch ground", minus, TAIL + " The switch board doesn't work without it."),
         wire("switch_out", "Slide switch, out", "power_switch.small_out_1", "power_board.switch out", plus, TAIL),
         # Servo cables
-        servo("left_cable", "Cable to the left leg", "left hip", "left_hip_yaw_servo.a", CABLE, motion.SERVO_CABLE, 150),
-        servo("right_cable", "Cable to the right leg", "right hip", "right_hip_yaw_servo.b", CABLE, motion.SERVO_CABLE, 150),
+        servo("left_cable", "Cable to the left leg", "left hip", "left_hip_yaw_servo.a", CABLE, motion.SERVO_CABLE, 150, hip_cables.get("board to turn", "left")),
+        servo("right_cable", "Cable to the right leg", "right hip", "right_hip_yaw_servo.b", CABLE, motion.SERVO_CABLE, 150, hip_cables.get("board to turn", "right")),
         servo("neck_cable", "Cable to the neck", "neck", "neck_pitch_servo.b", CABLE, motion.SERVO_CABLE, 150),
-        servo("left_knee_cable", "Cable to the left knee", "left knee", "left_knee_servo.b", KNEE),
-        servo("right_knee_cable", "Cable to the right knee", "right knee", "right_knee_servo.a", KNEE),
+        servo("left_knee_cable", "Cable to the left knee", "left knee", "left_knee_servo.b", KNEE, way=hip_cables.to_the_knee("left")),
+        servo("right_knee_cable", "Cable to the right knee", "right knee", "right_knee_servo.a", KNEE, way=hip_cables.to_the_knee("right")),
         # The head's cable: four wires, one plug
         *[Wire(f"regulator_{sign}", f"Regulator, {sign} (two wires)", f"power_board.head {sign}", f"regulator.{port}", WAYS[f"regulator_{sign}"], flat=(3.6, 1.8), color=color, carries=carries, gauge="2 x 20 AWG", decided=False, note=NECK)
           for sign, port, carries, color in (("plus", "in", plus, RED), ("minus", "ground_in", minus, BLACK))],
