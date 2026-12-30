@@ -401,9 +401,7 @@ def back(parts):
         shape = shape - at(place, out) * rules.screw_hole("M3", 8, "button", 0.8)
         parts.screw(f"back_{side}", place, out, 8, 0.8)
         shape = antenna(parts, shape, side, s, inner)
-    x, y, z = ADAPTER  # a dimple for the tip of the rear screw that holds the antennas' board
-    dimple = at((x - 14, y + 4.9, z - 18.5), -Y) * Cylinder(2.5, 2)
-    parts.put("head_cowl", (shape & box(-300, ROOF + 8, -300, 300, SPLIT - 0.5, 400)) - dimple, WHITE)
+    parts.put("head_cowl", (shape & box(-300, ROOF + 8, -300, 300, SPLIT - 0.5, 400)), WHITE)
 
 
 def thicker():
@@ -491,6 +489,11 @@ def antenna(parts, shape, side, s, inner):
     return shape
 
 
+def into_the_wall(x):
+    """What stands on the floor beside the wall ends in here: in the middle of the wall, which steps in behind ROOF."""
+    return HELM(-1) if x > ROOF else FLAT(-STEP - 1)
+
+
 def tray(parts):
     """The black floor with its chin, lips that reach into the white parts, posts for the screws, and grooves the two boards stand in."""
 
@@ -532,16 +535,15 @@ def tray(parts):
         # a small bridge in front of it, each wire before its own hole: a cable tie goes under it from side to side and round all of them
         floor = fuse(floor, box(x + 21.5, x + 27.5, y - 11.9, y + 11.9, 171, z + 3)) - box(x + 23, x + 26, y - 13, y + 13, z - 0.7, z + 1.2)
     x, y, z = ADAPTER  # two posts behind the antennas' adapter: a screw in each of its lower corners, and nothing behind its solder pins
-    for k, dx in enumerate((-14, 14)):
-        inside = HELM(-1) if dx > 0 else FLAT(-STEP - 1)  # the wall slopes in at the bottom, and the posts must end in it
-        post = box(x + dx - 3.5, x + dx + 3.5, y + 0.1, y + 5.5, 171, z - 14.5) & inside
+    for k, (dx, long) in enumerate(((-14, 4), (14, 6))):  # the rear one is short, for the post behind it is only 3 mm thick there
+        post = box(x + dx - 3.5, x + dx + 3.5, y + 0.1, y + 5.5, 171, z - 14.5) & into_the_wall(x + dx)
         if dx < 0:
             post = post - (box(-100, 0, 0, 200, SPLIT - 0.75, 300) - HELM(-5.7))  # above the seam the back's wall is there, so it stays 1 mm off that
         floor = fuse(floor, post) - at((x + dx, y + 0.1, z - 18.5), -Y) * rules.pilot_hole("M2.5", 5, up=(0, 1))
-        parts.screw(f"adapter_{k}", (x + dx, y - 1.6, z - 18.5), -Y, 6, 0, "M2.5", "socket")
+        parts.screw(f"adapter_{k}", (x + dx, y - 1.6, z - 18.5), -Y, long, 0, "M2.5", "socket")
     # two low blocks along the left wall for the three USB cables, each with a tunnel for a tie
-    for x, y0, y1, inside in ((0, 60.9, 69.3, FLAT(-STEP - 1)), (52, 62.6, 72.4, HELM(-1))):
-        floor = fuse(floor, box(x - 3.5, x + 3.5, y0, y1, 171.5, 177) & inside) - (box(x - 1.5, x + 1.5, y0 - 5, y1 + 5, 173.4, 175.2) & inside)
+    for x, y0, y1 in ((10, 60.9, 69.3), (52, 62.6, 72.4)):
+        floor = fuse(floor, box(x - 3.5, x + 3.5, y0, y1, 171.5, 177) & into_the_wall(x)) - (box(x - 1.5, x + 1.5, y0 - 5, y1 + 5, 173.4, 175.2) & into_the_wall(x))
     x, y, z = HEAD_BOARD  # the same for the little board along the left wall, by the two screw holes at its lower edge
     for k, dx in enumerate((-17.6, 17.6)):
         post = box(x + dx - 3.2, x + dx + 3.2, y + 1.6, y + 9, 171, z - 10.1) & HELM(-1)

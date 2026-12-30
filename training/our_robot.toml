@@ -219,7 +219,7 @@ color = "#e6e5e0"
 [[printed]]
 name = "head_tray"
 on = "head_assembly"
-grams = 74.1
+grams = 73.9
 layer = "shell"
 color = "#17181a"
 
@@ -233,7 +233,7 @@ color = "#17181a"
 [[printed]]
 name = "head_bearing_mount"
 on = "head_assembly"
-grams = 5.9
+grams = 6.0
 layer = "frame"
 color = "#17181a"
 
@@ -554,8 +554,8 @@ at = [14.1, 0.0, 196.5]
 
 [section.head_assembly]
 name = "head"
-grams = 744.5
-at = [31.0, -2.1, 205.7]
+grams = 744.3
+at = [30.8, -2.1, 205.7]
 
 [section.left_antenna_holder]
 name = "left antenna"
