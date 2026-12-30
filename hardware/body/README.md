@@ -43,7 +43,7 @@ Boxes that match its outside, in the form `training/learn/getup.py` uses: middle
 
 ## Our own frame parts
 
-Lower legs, feet and the head's bearing holder, drawn in `frame/`. **Not switched on yet:** the robot keeps today's legs until the owner has approved these.
+Lower legs, feet and the head's bearing holder, drawn in `frame/`. The [3D model](../model/) has them. The simulated robot keeps its older, simpler legs until its next walk is ready.
 
 | File | What it draws |
 |---|---|
@@ -52,7 +52,7 @@ Lower legs, feet and the head's bearing holder, drawn in `frame/`. **Not switche
 | `frame/bearing.py` | The holder of the head's rear bearing |
 | `frame/wires.py` | The way of the ankle's wires, and how their loop at the knee bends |
 
-`uv run --project ../../model legs.py` in that folder writes the STEP files into `_out/`, and the same goes for the others. To see them on the robot: `uv run export.py --legs new` in [`hardware/model/`](../model/), or `uv run photo.py hero foot --legs new` in `pictures/`. [FRAME.md](design/FRAME.md) says what the parts have to do and [LOADS.md](../model/LOADS.md) how strong they must be.
+`uv run --project ../../model legs.py` in that folder writes the STEP files into `_out/`, and the same goes for the others. For photos of them: `uv run photo.py hero foot` in `pictures/`. [FRAME.md](design/FRAME.md) says what the parts have to do and [LOADS.md](../model/LOADS.md) how strong they must be.
 
 ### How a lower leg works
 - The left leg is the mirror image of the right one. For that, the left knee and ankle servos sit turned half round, and turn the other way. The robot's software finds that in [`shared/servos.json`](../../shared/servos.json).

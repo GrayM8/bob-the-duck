@@ -1,12 +1,9 @@
-"""The second layout of the legs: our own lower legs and feet, and a left leg that mirrors the right one.
+"""Our own lower legs and feet: which part goes where, their screws, and the way of the ankles' wires.
 
-    uv run check.py --legs new       checks it
-    uv run export.py --legs new      shows it in the viewer
-    uv run new_legs.py               writes which way every servo turns into shared/servos.json
+    uv run new_legs.py    writes which way every servo turns into shared/servos.json
 
-In the published robot both knee servos and both ankle servos face the same way, so the left leg and the right leg
-need different parts. Here the left servos are turned round: on both legs the driving horn faces the other leg and
-the sockets face out. test_new_legs.py shows that the servo fits both ways.
+The left leg mirrors the right one, with the same parts. For that its knee and ankle servos sit turned half round: on
+both legs the driving horn faces the other leg and the sockets face out. test_new_legs.py shows that a servo fits both ways.
 """
 
 import json
@@ -16,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from core import Item, Loop, Step, Vec, Wire, turn_for, turned
+from core import Item, Loop, Vec, Wire, turned
 from parts import hardware, new_legs
 from screws import facing, tidy
 
@@ -32,14 +29,6 @@ def _spec():
 X, KNEE, ANKLE = -35.06, -78.72, -157.37  # x of the knee's and the ankle's axis, and their heights
 WASHER = 0.5  # thick
 FOOT = _spec().FOOT_FORWARD
-
-# The left knee and ankle servos, in the form of robot.py's SERVOS: the right ones turned half round about z.
-SERVOS = {
-    "left_knee": ("left_thigh", "left_shin", "left leg", (X, 81.6, -53.22), turn_for((0, 0, 1), (0, -1, 0))),
-    "left_ankle": ("left_shin", "left_foot", "left leg", (X, 81.7, -131.87), turn_for((0, 0, 1), (0, -1, 0))),
-}
-
-OUT = {"left_ankle": (0, 0, -1), "right_ankle": (0, 0, -1)}  # these servos slide out downward, with the leg still on the robot
 
 # What sits on a horn: the part, how much plastic is under each washer, and how long its four screws are
 ON_HORNS = {"knee_horn": ("shin_inner_plate", 4.9, 8), "knee_free_horn": ("shin_plate", 3.4, 6), "ankle_horn": ("foot_inner_arm", 4.9, 8), "ankle_free_horn": ("foot_outer_arm", 4.9, 8)}
@@ -94,26 +83,6 @@ def leg(side: str) -> list[Item]:
         put("ankle_cap", "foot", away, 1, touch=("foot_outer_arm", "foot_shell")),
         put("sole", "foot", DOWN, 2, touch=("foot_plate", "foot_shell", "toe_cap")),
     ]
-
-
-def steps(today: list[Step]) -> list[Step]:
-    """robot.py's steps, with ours for the lower legs and feet."""
-    plan = []
-    for step in today:
-        side = step.title.partition(" ")[0].lower()
-        if step.title.endswith("lower leg"):
-            plan.append(replace(step, text="Screw the inner shin plate to the knee's driving horn, with a washer under each screw, and the spacer to the plate. Plug the ankle's cable into the knee servo. Then screw the outer shin plate to the free horn and the spacer. Put both horns on the ankle servo, slide it up between the plates and hold it with its four small screws. Lay the wires in the channel, plug them in, and tie them down.",
-                adds=(f"{side}_shin_plate", f"{side}_shin_inner_plate", f"{side}_shin_spacer", f"{side}_shin_spacer*", f"{side}_knee_*horn_screw_*", f"{side}_knee_*horn_washer_*", f"{side}_ankle_servo*", f"{side}_ankle_horn", f"{side}_ankle_free_horn", f"{side}_ankle_*center_screw", f"{side}_ankle_plus", f"{side}_ankle_minus")))  # fmt: skip
-        elif step.title.endswith("foot"):
-            plan.append(replace(step, text="Screw both arms to the foot plate. Lay the toe cap's shelf over the two studs, lower the foot cover over the arms and screw it on from below. The sole goes on last and hides those screws.",
-                adds=(f"{side}_foot_*arm", f"{side}_*_arm_screw_*", f"{side}_foot_plate", f"{side}_toe_cap", f"{side}_foot_shell", f"{side}_foot_cover_screw_*", f"{side}_sole", f"{side}_sole_screw_*"), tool="2 mm hex key", bench=f"{side} foot"))  # fmt: skip
-        elif step.title == "Leg covers":
-            plan.append(replace(step, adds=(*step.adds, "*_shin_guard_screw_*")))
-        else:
-            plan.append(step)
-        if step.title == "Legs onto the hips":
-            plan.append(Step("Feet onto the ankles", "Slide each foot up over the ankle's horns and screw it to them from both sides, with a washer under each screw. Then put on the ankle caps. To change an ankle servo, undo the same screws.", ("*_ankle_*horn_screw_*", "*_ankle_*horn_washer_*", "*_ankle_cap", "*_ankle_cap_screw_*"), "2 mm hex key, small Phillips screwdriver"))
-    return plan
 
 
 def screws(items: dict[str, Item]) -> list[Item]:
@@ -207,17 +176,17 @@ def wires(today: list[Wire], items: dict[str, Item]) -> list[Wire]:
     return changed
 
 
-ABOUT = """Which way each servo's driving horn turns when its joint's angle grows, looking straight at that horn. \
-"today" is the published robot's legs, "new" our own lower legs: there the left knee and ankle servos sit turned round, \
-so those two turn the other way. Written by hardware/model/new_legs.py. Still to measure on the first real servo: which \
-way its position count grows, and whether that is the same for every joint."""
+ABOUT = """Which way each servo's driving horn turns when its joint's angle grows, looking straight at that horn. The left \
+knee and ankle servos sit turned round, so those two turn the other way than in the published robot. Written by \
+hardware/model/new_legs.py. Still to measure on the first real servo: which way its position count grows, and whether \
+that is the same for every joint."""
 
 
 def main():
-    from robot import LEGS, directions
+    from robot import directions
 
     file = Path(__file__).parents[2] / "shared" / "servos.json"
-    file.write_text(json.dumps({"about": ABOUT, "layouts": {layout: directions(layout) for layout in LEGS}}, indent=2) + "\n", encoding="utf-8", newline="\n")
+    file.write_text(json.dumps({"about": ABOUT, "directions": directions()}, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(file.read_text(encoding="utf-8"))
 
 

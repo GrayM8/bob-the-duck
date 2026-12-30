@@ -23,14 +23,12 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `cut.py` | Draws a true-to-scale cut through the robot, or around one part, with overlaps in pink |
 | `find_room.py` | Finds the roomiest place for a part or a box of any size, with the parts you name taken out |
 | `swept_room.py` | Maps the room inside the body that legs and neck never reach, for designing new frame parts |
-| `new_legs.py` | Our own lower legs and feet as a second layout, with their screws, wires and building steps |
+| `new_legs.py` | Our own lower legs and feet: which part goes where, their screws and the way of the ankles' wires |
 | `feet_apart.py` | How close the two feet come to each other while he walks, is driven about and gets up in simulation |
 | `leg_room.py` | Sweeps the leg past the body with every hip and knee angle combined, some 20,000 poses, and names everything closer than 3 mm |
 | `pull_out.py` | Slides every part out the way `robot.py` says it comes off, and tells what stops it |
 
 `uv run export.py` writes everything into `_out/`. The first run takes about a minute, later ones a few seconds.
-
-`--legs new` in `export.py`, `check.py`, `pull_out.py` and `leg_room.py` shows our own lower legs and feet. Today's stay the default until the new ones are approved.
 
 The head is drawn in [`../body/design/new_head.py`](../body/README.md), around the parts that `parts/head_shell.py` places. The first run after a change there takes half a minute longer. The [simulated robot](../../training/) still has our first head, with other parts and less weight, until its walk is trained again.
 

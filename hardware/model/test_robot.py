@@ -19,7 +19,7 @@ import screws
 import shapes
 import simulation
 from parts import hardware
-from robot import LEGS, robot
+from robot import robot
 
 AREAS = {"head", "neck", "body", "left leg", "right leg", "antennas"}
 
@@ -52,10 +52,9 @@ def test_every_part_is_explained(model):
         assert np.linalg.norm(item.pull) == pytest.approx(1, abs=0.02), item.id
 
 
-@pytest.mark.parametrize("legs", LEGS)
-def test_every_screw_has_the_color_that_was_chosen(legs):
+def test_every_screw_has_the_color_that_was_chosen(model):
     """And screws.py knows which parts are white, so that the color can depend on that again."""
-    items = {item.id: item for item in robot(legs).items}
+    items = {item.id: item for item in model.items}
     color = lambda item: shapes.build(item.part).bodies[0].color
     found = [item for item in items.values() if check.is_screw(item)]
     assert len(found) > 200

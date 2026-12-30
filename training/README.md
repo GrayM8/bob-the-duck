@@ -47,7 +47,6 @@ uv run rooms.py 5         # look at furnished home number 5
 
 - **Home** makes the covers see-through, then takes them off, then puts them back on. `--covers see-through` starts that way.
 - **1 to 5** show or hide covers, frame, servos, electronics and screws, and **V** the wires.
-- `--legs new` shows our own lower legs and feet.
 
 It is only for looking. The parts weigh and touch nothing, so the robot moves exactly as without them (a test checks that to the last digit). The one difference is that the head gets the weight it has in the 3D model. The wires follow the joints, but they don't hang, bend or pull, so this doesn't show whether a wire is long enough.
 

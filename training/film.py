@@ -18,7 +18,7 @@ import numpy as np
 from imageio_ffmpeg import write_frames
 
 import full_model
-from full_model import COVERS, VERSIONS
+from full_model import COVERS
 from sim import TICK
 
 SIZE = 1280, 720
@@ -64,11 +64,10 @@ def main():
     parser.add_argument("file", type=Path)
     parser.add_argument("--moves", default=MOVES)
     parser.add_argument("--covers", choices=[*COVERS, "fade"], default="fade")
-    parser.add_argument("--legs", choices=VERSIONS, default="today", help="new: our own lower legs and feet")
     args = parser.parse_args()
 
-    bob = full_model.bob(args.legs)
-    film = Film(bob.model, args.file, full_model.shows(args.legs), bob.wires)
+    bob = full_model.bob()
+    film = Film(bob.model, args.file, full_model.shows(), bob.wires)
     moves = [[float(number) for number in move.split()] for move in args.moves.split(",")]
     ticks = [move for move in moves for _ in range(round(move[0] / TICK))]
     for i, (_, forward, sideways, turn, *head) in enumerate(ticks):

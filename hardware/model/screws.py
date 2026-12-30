@@ -18,8 +18,8 @@ CASE = hardware.servo_case_screw(6)  # eight of these too
 SUNK = hardware.screw("M2", 6, "flat")  # where a round head would rub on the part that turns behind it
 
 
-def horns(ours=None) -> dict[str, tuple[str, float]]:
-    """Which part is screwed to a horn, and how far from the horn the screw heads rest."""
+def horns() -> dict[str, tuple[str, float]]:
+    """Which part is screwed to a horn, and how far from the horn the screw heads rest. new_legs.py has the knees and ankles."""
     seats = {
         "neck_pitch_horn": ("neck_left_plate", 2.25),
         "neck_pitch_free_horn": ("neck_right_plate", 2.15),
@@ -37,15 +37,10 @@ def horns(ours=None) -> dict[str, tuple[str, float]]:
             f"{side}_hip_pitch_horn": (f"{side}_thigh_outer_plate", 3.15),
             f"{side}_hip_pitch_free_horn": (f"{side}_thigh_inner_plate", 3.2),
         }
-    return seats if ours else seats | {
-        "left_knee_horn": ("left_shin_plate", 3.75),
-        "left_knee_free_horn": ("left_shin_inner_plate", 3.2),
-        "right_knee_horn": ("right_shin_inner_plate", 3.15),
-        "right_knee_free_horn": ("right_shin_plate", 3.85),
-    }  # nothing for the ankles: our foot covers have no holes for their horns yet
+    return seats
 
 
-def cases(ours=None) -> dict[str, list[tuple[str, tuple[int, ...], float]]]:
+def cases() -> dict[str, list[tuple[str, tuple[int, ...], float]]]:
     """Which part is screwed to a servo's case, through which of its holes (0 to 3 on the driving side,
     4 to 7 on the back) and how far out the heads rest."""
     seats = {
@@ -55,15 +50,12 @@ def cases(ours=None) -> dict[str, list[tuple[str, tuple[int, ...], float]]]:
         "head_roll_servo": [("head_servo_mount", (2, 3, 6, 7), 1.0)],
     }
     for side, near in (("left", 1), ("right", 0)):
-        front, back = ("outer", "inner") if side == "left" and not ours else ("inner", "outer")
-        ankle = (2.65, 2.65) if ours else (2.05, 2.0)
-        shin = {"outer": f"{side}_shin_plate", "inner": f"{side}_shin_inner_plate"}
         seats |= {
             f"{side}_hip_yaw_servo": [("trunk_top_front", (0, 1, 2, 3), 2.2), ("trunk_top_front", (4, 5, 6, 7), 2.8)],
             f"{side}_hip_roll_servo": [(f"{side}_hip_upper", (2, 3, 6, 7), 3.0), (f"{side}_hip_lower", (4, 5), 1.5)],
             f"{side}_hip_pitch_servo": [(f"{side}_hip_bracket", (near, 2, 3), 2.0)],  # on its back a wall covers the holes
-            f"{side}_knee_servo": [(f"{side}_thigh_{front}_plate", (2, 3), 2.05), (f"{side}_thigh_{back}_plate", (6, 7), 2.0)],
-            f"{side}_ankle_servo": [(shin[front], (2, 3), ankle[0]), (shin[back], (6, 7), ankle[1])],
+            f"{side}_knee_servo": [(f"{side}_thigh_inner_plate", (2, 3), 2.05), (f"{side}_thigh_outer_plate", (6, 7), 2.0)],
+            f"{side}_ankle_servo": [(f"{side}_shin_inner_plate", (2, 3), 2.65), (f"{side}_shin_plate", (6, 7), 2.65)],
         }
     return seats
 
@@ -84,21 +76,20 @@ def screw(id: str, part, on: Item, at, out, touches: tuple[str, ...], order: int
     return Item(id, part, on.on, on.area, tidy(at), facing(out), tidy(out), min(on.order, order) - 1, may_touch=(on.id, *touches))
 
 
-def servo_screws(items: dict[str, Item], ours=None, frame=None) -> list[Item]:
-    """ours and frame: as in with_screws()."""
+def servo_screws(items: dict[str, Item], legs, frame=None) -> list[Item]:
+    """legs and frame: as in with_screws()."""
     found = []
-    for horn, (plate, seat) in horns(ours).items():
+    for horn, (plate, seat) in horns().items():
         way, servo = turned(items[horn].turn), horn.replace("_free_horn", "_servo").replace("_horn", "_servo")
         for n, hole in enumerate(items[horn].part.holes[:4], 1):
             out = way @ hole.out
             bolt = SHORT if horn.startswith(("neck", "head")) else HORN  # the neck's plates are thin, and one kind is easier than two
             found.append(screw(f"{horn}_screw_{n}", bolt, items[plate], way @ hole.at + items[horn].at + seat * out, out, (horn, servo)))
             found[-1] = replace(found[-1], held_by=(horn,))
-    if ours:
-        for horn in (f"{side}_{name}" for side in ("left", "right") for name in ours.ON_HORNS):
-            way = turned(items[horn].turn)
-            found += ours.horn_screws(items, horn, [(way @ hole.at + items[horn].at, way @ hole.out) for hole in items[horn].part.holes[:4]])
-    for servo, seats in (frame.cases(cases(ours)) if frame else cases(ours)).items():
+    for horn in (f"{side}_{name}" for side in ("left", "right") for name in legs.ON_HORNS):
+        way = turned(items[horn].turn)
+        found += legs.horn_screws(items, horn, [(way @ hole.at + items[horn].at, way @ hole.out) for hole in items[horn].part.holes[:4]])
+    for servo, seats in (frame.cases(cases()) if frame else cases()).items():
         way, n = turned(items[servo].turn), 0
         for plate, holes, seat in seats:
             for i in holes:
@@ -117,23 +108,21 @@ def servo_screws(items: dict[str, Item], ours=None, frame=None) -> list[Item]:
     return found
 
 
-def spacer_screws(items: dict[str, Item], ours=None) -> list[Item]:
-    """Two through each leg plate into the brass inserts in the ends of the spacers."""
+def spacer_screws(items: dict[str, Item]) -> list[Item]:
+    """Two through each thigh plate into the brass inserts in the ends of the spacer."""
     found = []
-    for side in ("left", "right"):
-        for section, z, plates in (("thigh", -20.4, ("thigh_outer_plate", "thigh_inner_plate")), ("shin", -99.05, ("shin_plate", "shin_inner_plate")))[: 1 if ours else 2]:
-            spacer, n = items[f"{side}_{section}_spacer"], 0
-            middle = {"left": {"thigh": 90.7 if ours else 90.5, "shin": 90.4}, "right": {"thigh": -90.7, "shin": -90.8}}[side][section]
-            for plate in plates:
-                plate = items[f"{side}_{plate}"]
-                out = np.array(plate.pull, float)
-                seat = 2.1 if (side == "left") == (out[1] > 0) else 1.85
-                for x in (-27.06, -43.06):
-                    n += 1
-                    face = np.array([x, middle + 18.45 * out[1], z])
-                    pocket, bolt = f"{side}_{section}_spacer_insert_{n}", f"{side}_{section}_spacer_screw_{n}"
-                    found.append(screw(bolt, hardware.screw("M3", 8, "button"), plate, face + seat * out, out, (spacer.id, pocket), spacer.order))
-                    found.append(Item(pocket, hardware.insert("M3"), spacer.on, spacer.area, tidy(face), facing(out), spacer.pull, spacer.order + 1, (spacer.id,), (spacer.id, plate.id, bolt)))
+    for side, middle in (("left", 90.7), ("right", -90.7)):
+        spacer, n = items[f"{side}_thigh_spacer"], 0
+        for plate in ("thigh_outer_plate", "thigh_inner_plate"):
+            plate = items[f"{side}_{plate}"]
+            out = np.array(plate.pull, float)
+            seat = 2.1 if (side == "left") == (out[1] > 0) else 1.85
+            for x in (-27.06, -43.06):
+                n += 1
+                face = np.array([x, middle + 18.45 * out[1], -20.4])
+                pocket, bolt = f"{side}_thigh_spacer_insert_{n}", f"{side}_thigh_spacer_screw_{n}"
+                found.append(screw(bolt, hardware.screw("M3", 8, "button"), plate, face + seat * out, out, (spacer.id, pocket), spacer.order))
+                found.append(Item(pocket, hardware.insert("M3"), spacer.on, spacer.area, tidy(face), facing(out), spacer.pull, spacer.order + 1, (spacer.id,), (spacer.id, plate.id, bolt)))
     return found
 
 
@@ -209,11 +198,11 @@ def in_color(items: list[Item]) -> list[Item]:
     return [replace(item, part=hardware.painted(item.part, color_of(item.may_touch[0]))) if item.part.kind == "screw" and item.may_touch else item for item in items]
 
 
-def with_screws(items: list[Item], ours=None, frame=None) -> list[Item]:
-    """The items, held by their screws, and the screws. ours: new_legs.py, if the robot has our own lower legs.
-    frame: new_frame.py, if it has our own trunk frame."""
+def with_screws(items: list[Item], legs, frame=None) -> list[Item]:
+    """The items, held by their screws, and the screws. legs: new_legs.py, which knows the screws below the hips.
+    frame: new_frame.py, if the robot has our own trunk frame."""
     known = {item.id: item for item in items}
-    found = [*servo_screws(known, ours, frame), *spacer_screws(known, ours), *(frame.screws(known) if frame else deck_screws(known)), *head_screws(known), *(ours.screws(known) if ours else [])]
+    found = [*servo_screws(known, legs, frame), *spacer_screws(known), *(frame.screws(known) if frame else deck_screws(known)), *head_screws(known), *legs.screws(known)]
     held: dict[str, list[str]] = {}
     for item in found:
         if "screw" in item.id:

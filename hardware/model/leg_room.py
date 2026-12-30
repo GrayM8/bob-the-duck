@@ -1,7 +1,6 @@
 """How much room the left leg has beside the body, with every hip and knee angle combined. The right leg is its mirror image.
 
-    uv run leg_room.py               today's legs
-    uv run leg_room.py --legs new    our own lower legs
+    uv run leg_room.py               every pose the rules allow
     uv run leg_room.py --free        every angle each joint can reach alone, also those the rules in training/sim.py forbid
 
 check.py only spreads 250 poses over joints like these, and names only the worst pair of each two moving bodies. This tries
@@ -18,7 +17,7 @@ import numpy as np
 import check
 import joints
 import shapes
-from robot import LEGS, robot
+from robot import robot
 
 sys.path.append(str(joints.TRAINING))
 ENOUGH = 3.0  # mm between leg and body, as in design.py
@@ -40,8 +39,8 @@ def lump(solids: list[check.Solid]) -> fcl.BVHModel:
     return tree
 
 
-def load(legs: str = "today"):
-    for item in robot(legs).items:
+def load():
+    for item in robot().items:
         name = item.on.removeprefix("left_")
         if name in ("trunk", *PARTS) and item.part.kind != "wire":
             SOLIDS.setdefault(name, []).append(check.Solid(item.id, shapes.build(item.part).bodies, item))
@@ -84,23 +83,22 @@ def look(task) -> tuple[int, list]:
     return count, found
 
 
-def sweep(free: bool, workers: int = 5, legs: str = "today") -> tuple[int, list]:
+def sweep(free: bool, workers: int = 5) -> tuple[int, list]:
     leans, swings = np.linspace(-20.05, 20.05, 11), np.append(np.linspace(-70, 12, 22), 0)
     tasks = [(lean, swing, free) for lean in leans for swing in swings]
-    for item in robot(legs).items:
+    for item in robot().items:
         shapes.build(item.part)  # draw what is new once, before the others all try to
-    with ProcessPoolExecutor(workers, initializer=load, initargs=(legs,)) as pool:
+    with ProcessPoolExecutor(workers, initializer=load) as pool:
         results = list(pool.map(look, tasks))
     return sum(n for n, _ in results), [row for _, rows in results for row in rows]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--legs", choices=LEGS, default="today")
     parser.add_argument("--free", action="store_true", help="without the rules")
     parser.add_argument("--jobs", type=int, default=5)
     args = parser.parse_args()
-    count, found = sweep(args.free, args.jobs, args.legs)
+    count, found = sweep(args.free, args.jobs)
     pairs: dict[tuple, list] = {}
     for gap, a, b, pose in found:
         pairs.setdefault((a, b), []).append((gap, pose))

@@ -1,19 +1,16 @@
-import pytest
-
 import check
 import joints
 import leg_room
 import shapes
-from robot import LEGS, robot
+from robot import robot
 
 OURS = ("trunk_front", "trunk_mid", "trunk_tail", "pan_front", "pan_rear")
 TIGHTEST = [(-20.05, 12), (-20.05, -40), (-20.05, -70), (0, -70), (20.05, -40), (20.05, 0)]  # lean and swing
 
 
-@pytest.mark.parametrize("legs", LEGS)
-def test_the_body_leaves_the_leg_3_mm(legs):
+def test_the_body_leaves_the_leg_3_mm():
     leg_room.SOLIDS.clear()
-    leg_room.load(legs)
+    leg_room.load()
     close = [row for lean, swing in TIGHTEST for row in leg_room.look((lean, swing, False))[1] if row[1] in OURS]
     assert close == []
 

@@ -7,7 +7,6 @@
     uv run photo.py              # all of them
     uv run photo.py hero open    # only these
     uv run photo.py hero --samples 40 --out somewhere   # quicker and grainier
-    uv run photo.py hero foot --legs new    # with our own lower legs
 
 `open` shows the back with the tail off.
 """
@@ -61,7 +60,6 @@ def main():
     parser.add_argument("shots", nargs="*", metavar="shot", help=", ".join(SHOTS))
     parser.add_argument("--samples", type=int, default=160)
     parser.add_argument("--out", type=Path, default=OUT)
-    parser.add_argument("--legs", choices=("today", "new"), default="today")
     args = parser.parse_args()
     if unknown := set(args.shots) - set(SHOTS):
         parser.error(f"no shot called {', '.join(unknown)}. There are: {', '.join(SHOTS)}")
@@ -70,7 +68,7 @@ def main():
     for name in args.shots or SHOTS:
         shot = SHOTS[name]
         scene = start(args.samples, shot.size)
-        robot = Robot(model, "--legs", args.legs)
+        robot = Robot(model)
         robot.stand(model, **(LOOKING if shot.looking else {}))
         if name == "open":
             for part in TAIL:

@@ -2,7 +2,6 @@
 
     uv run export.py              robot.json and robot.glb
     uv run export.py --step       robot.step too
-    uv run export.py --legs new   with our own lower legs and feet
     uv run export.py --frame new  with our own trunk frame
     uv run export.py --to folder  robot.json and robot.glb into another folder
 """
@@ -21,7 +20,7 @@ import check
 import joints
 import shapes
 from core import Item, Loop, Part, Robot, Wire, turned
-from robot import FRAMES, LEGS, robot
+from robot import FRAMES, robot
 
 CLASHES = shapes.OUT / "clashes.json"  # what check.py found, and for which robot
 
@@ -259,17 +258,16 @@ def step(model: Robot):
 
 
 def chosen() -> argparse.Namespace:
-    """Which legs and trunk frame were asked for, and where the files go."""
+    """Which trunk frame was asked for, and where the files go."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--legs", choices=LEGS, default="today")
     parser.add_argument("--frame", choices=FRAMES, default="today")
     parser.add_argument("--to", type=Path, default=shapes.OUT)
     return parser.parse_known_args()[0]
 
 
-def main(legs: str = "today", folder: Path = shapes.OUT, frame: str = "today"):
+def main(folder: Path = shapes.OUT, frame: str = "today"):
     start = time.time()
-    model = robot(legs, frame)
+    model = robot(frame)
     glb = Glb()
     for item in model.items:
         glb.add(item)
@@ -296,4 +294,4 @@ def main(legs: str = "today", folder: Path = shapes.OUT, frame: str = "today"):
 
 if __name__ == "__main__":
     args = chosen()
-    main(args.legs, args.to, args.frame)
+    main(args.to, args.frame)

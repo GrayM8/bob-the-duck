@@ -16,7 +16,7 @@ import numpy as np
 import check
 import shapes
 from core import Item, left_behind
-from robot import FRAMES, LEGS, robot
+from robot import FRAMES, robot
 
 FAR = 20  # mm
 
@@ -58,10 +58,9 @@ def stopped_by(solid: check.Solid, others: list[check.Solid]) -> tuple[check.Sol
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("parts", nargs="*", metavar="ITEM", help="ids in robot.py")
-    parser.add_argument("--legs", choices=LEGS, default="today")
     parser.add_argument("--frame", choices=FRAMES, default="today")
     args = parser.parse_args()
-    items = [item for item in robot(legs=args.legs, frame=args.frame).items if item.part.kind != "wire"]
+    items = [item for item in robot(args.frame).items if item.part.kind != "wire"]
     if unknown := set(args.parts) - {item.id for item in items}:
         parser.error(f"not in robot.py: {', '.join(unknown)}")
     solids = [check.Solid(item.id, shapes.build(item.part).bodies, item) for item in items]

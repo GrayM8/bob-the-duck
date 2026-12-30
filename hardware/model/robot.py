@@ -35,7 +35,8 @@ def into(side: str):
 
 # ---------------------------------------------------------------- servos
 # One per joint: the moving body its case sits on, the body its horns turn with, and where the
-# published robot has it (the place and turn of its case file, `wj-wk00-0123middlecase_56`).
+# published robot has it (the place and turn of its case file, `wj-wk00-0123middlecase_56`). Only the left knee and
+# ankle sit turned half round about z, so that the left leg mirrors the right one.
 SERVOS = {
     "neck_pitch": ("trunk", "neck_lower", "neck", (1, 9.7, 64.5), (0, 90, 0)),
     "head_pitch": ("neck_lower", "neck_upper", "neck", (1, 9.7, 130.5), (0, 90, 0)),
@@ -44,8 +45,8 @@ SERVOS = {
     "left_hip_yaw": ("trunk", "left_hip", "body", (-44.5, 35, 55.39), (-90, 0, 180)),
     "left_hip_roll": ("left_hip", "left_bracket", "body", (-9.4, 35, 25.43), (-90, -90, 0)),
     "left_hip_pitch": ("left_bracket", "left_thigh", "left leg", (-9.56, 99.7, -0.07), (0, 0, 0)),
-    "left_knee": ("left_thigh", "left_shin", "left leg", (-35.06, 99.6, -53.22), (0, -90, 0)),
-    "left_ankle": ("left_shin", "left_foot", "left leg", (-35.06, 99.5, -131.87), (0, -90, 0)),
+    "left_knee": ("left_thigh", "left_shin", "left leg", (-35.06, 81.6, -53.22), (180, -90, 0)),
+    "left_ankle": ("left_shin", "left_foot", "left leg", (-35.06, 81.7, -131.87), (180, -90, 0)),
     "right_hip_yaw": ("trunk", "right_hip", "body", (-44.5, -35, 55.39), (-90, 0, 180)),
     "right_hip_roll": ("right_hip", "right_bracket", "body", (-9.4, -35, 25.43), (-90, -90, 0)),
     "right_hip_pitch": ("right_bracket", "right_thigh", "right leg", (-9.56, -99.7, -0.07), (180, 0, 0)),
@@ -67,35 +68,33 @@ def joint_name(joint: str) -> str:
 
 
 # Most servos slide out along their case, and their horns come off first. These don't.
-OUT_ANOTHER_WAY = {"left_hip_yaw": FRONT, "right_hip_yaw": FRONT, "left_hip_roll": DOWN, "right_hip_roll": DOWN, "left_hip_pitch": BACK, "right_hip_pitch": BACK, "left_knee": LEFT, "right_knee": RIGHT}
+OUT_ANOTHER_WAY = {"left_hip_yaw": FRONT, "right_hip_yaw": FRONT, "left_hip_roll": DOWN, "right_hip_roll": DOWN, "left_hip_pitch": BACK, "right_hip_pitch": BACK, "left_knee": LEFT, "right_knee": RIGHT, "left_ankle": DOWN, "right_ankle": DOWN}
 OUT_WITH_HORNS = ("left_hip_yaw", "right_hip_yaw", "left_hip_pitch", "right_hip_pitch", "head_pitch")
 
 
-def servos(legs: str = "today") -> list[Item]:
+def servos() -> list[Item]:
     items = []
-    for joint, (case, horns, area, at, turn) in (SERVOS | (new_legs.SERVOS if legs == "new" else {})).items():
+    for joint, (case, horns, area, at, turn) in SERVOS.items():
         name = joint_name(joint).capitalize()
         way = turned(turn)
         shaft, along = way[:, 1], way[:, 0]  # out of the driving side, and from the shaft along the case
         place, turn = tidy(way @ SHAFT + at), turn_for(along, -way[:, 2])
         servo, horn, back = f"{joint}_servo", f"{joint}_horn", f"{joint}_free_horn"
-        pull = (new_legs.OUT if legs == "new" else {}).get(joint) or OUT_ANOTHER_WAY.get(joint, tidy(along))
+        pull = OUT_ANOTHER_WAY.get(joint, tidy(along))
         ways, order = ((pull, pull), 46) if joint in OUT_WITH_HORNS else ((tidy(shaft), tidy(-shaft)), 38)
         items += [
             Item(servo, replace(motion.STS3215, name=f"{name} servo"), case, area, place, turn, pull, 40, may_touch=(horn, back)),
             Item(horn, replace(motion.DRIVE_HORN, name=f"{name} servo's driving horn"), horns, area, place, turn, ways[0], order, (servo,), (servo,)),
             Item(back, replace(motion.FREE_HORN, name=f"{name} servo's free horn"), horns, area, place, turn, ways[1], order, (servo,), (servo,)),
         ]
-    if legs == "new":
-        items = [new_legs.seated(item, new_legs.PLATES[item.id.partition("_")[2]]) if item.id.partition("_")[2] in new_legs.PLATES else item for item in items]
-    return items
+    return [new_legs.seated(item, new_legs.PLATES[item.id.partition("_")[2]]) if item.id.partition("_")[2] in new_legs.PLATES else item for item in items]
 
 
-def directions(legs: str = "today") -> dict[str, str]:
+def directions() -> dict[str, str]:
     """Which way each servo's driving horn turns when its joint's angle grows, looking straight at that horn."""
     joints_by_name = {body["joint"]["name"]: (body["id"], body["joint"]["axis"]) for body in joints.bodies() if body["joint"]}
     found = {}
-    for joint, (_, horns, _, _, turn) in (SERVOS | (new_legs.SERVOS if legs == "new" else {})).items():
+    for joint, (_, horns, _, _, turn) in SERVOS.items():
         moving, axis = joints_by_name[joint]
         way = np.dot(turned(turn)[:, 1], axis) * (1 if horns == moving else -1)  # where the case is what moves, the horn turns the other way in it
         found[joint] = "counterclockwise" if way > 0 else "clockwise"
@@ -274,54 +273,28 @@ def thigh_cover(side: str) -> list[Item]:
     return items
 
 
-def leg(side: str, layout: str = "today") -> list[Item]:
-    """One leg. In the new layout, new_legs.py draws all of it but the hip and the upper leg's covers."""
-    if layout == "new":
-        lower = new_legs.leg(side)
-        replaced = {item.id for item in lower}
-        return [item for item in leg(side) if item.id not in replaced] + lower
-    s = 1 if side == "left" else -1
+def leg(side: str) -> list[Item]:
+    """One leg. new_legs.py draws all of it but the hip and the upper leg's covers."""
     area, Side = f"{side} leg", side.capitalize()
-    away, inward = out(side), into(side)
-    low = 0 if s > 0 else -181.2  # and so are the right leg's plates, which swaps their inner and outer sides
-    outer, inner = ("left_knee_to_ankle_left_sheet", "left_knee_to_ankle_right_sheet")[:: 1 if s > 0 else -1]
-    grams = {"left_knee_to_ankle_left_sheet": 7.1, "left_knee_to_ankle_right_sheet": 6.7}
     p = lambda name: f"{side}_{name}"
-
-    def shell(id, body, name, purpose, pull, order, **more):
-        return Item(p(id), ours(p(id), f"{Side} {name.lower()}", purpose), p(body), area, pull=pull, order=order, **more)
-
-    def frame(id, file, body, name, purpose, weight, at, pull, order, **more):
-        touch, on_leg = tuple(p(other) for other in more.pop("touch", ())), "body" if body == "hip" else area  # the hip blocks stay on the body when the leg comes off
-        look = {k: more.pop(k) for k in ("material", "finish") if k in more}
-        return Item(p(id), stock(f"stock_{file}", file, f"{Side} {name.lower()}", purpose, weight, **look), p(body), on_leg, at, pull=pull, order=order, may_touch=touch, **more)
-
+    bracket = stock(f"stock_{side}_roll_to_pitch", f"{side}_roll_to_pitch", f"{Side} hip bracket", "Joins the servo that leans the leg to the one that swings it.", 21.8)
     return [
+        *new_legs.leg(side),
         *thigh_cover(side),
-        shell("shin_guard", "shin", "Shin guard", "The white armor of the lower leg.", away, 3),
-        shell("hip_collar", "bracket", "Hip collar", "Covers the inside of the hip.", away, 47),
-        shell("foot_shell", "foot", "Foot cover", "The white top of the foot.", BACK, 4),
-        shell("toe_cap", "foot", "Toe cap", "The soft black tip of the foot.", FRONT, 3),
-        shell("shin_plate", "shin", "Outer shin plate", "Joins the knee to the ankle servo on the outside.", away, 10),
-        frame("shin_inner_plate", inner if s > 0 else "left_knee_to_ankle_left_sheet", "shin", "Inner shin plate", "Joins the knee to the ankle servo on the inside.", grams[inner], (-19, -0.1 if s > 0 else -181.3, 64.93), inward, 10),
-        frame("shin_spacer", "leg_spacer", "shin", "Shin spacer", "Keeps the two shin plates apart.", 5.3, (-19, low - 0.2, 64.93), away, 12),
-        frame("thigh_outer_plate", outer, "thigh", "Outer thigh plate", "Joins the hip to the knee servo on the outside.", grams[outer], (-19, low, 143.58), away, 10),
-        frame("thigh_inner_plate", inner, "thigh", "Inner thigh plate", "Joins the hip to the knee servo on the inside.", grams[inner], (-19, low, 143.58), inward, 43, held_by=(p("hip_pitch_free_horn"),)),
-        frame("thigh_spacer", "leg_spacer", "thigh", "Thigh spacer", "Keeps the two thigh plates apart.", 5.3, (-19, low - 0.1, 143.58), away, 12),
-        frame("hip_bracket", f"{side}_roll_to_pitch", "bracket", "Hip bracket", "Joins the servo that leans the leg to the one that swings it.", 21.8, (-19, 0, 64.93), inward, 41),
+        Item(p("hip_collar"), ours(p("hip_collar"), f"{Side} hip collar", "Covers the inside of the hip."), p("bracket"), area, pull=out(side), order=47),
+        Item(p("hip_bracket"), bracket, p("bracket"), area, (-19, 0, 64.93), pull=into(side), order=41),
         Item(p("hip_upper"), adapted.hip_upper(side), p("hip"), "body", pull=DOWN, order=45),
         Item(p("hip_lower"), adapted.hip_lower(side), p("hip"), "body", pull=BACK, order=24, may_touch=(p("hip_bearing"),)),
-        frame("foot_plate", "foot_bottom_pla", "foot", "Foot plate", "The stiff base of the foot.", 10.2, (-18.5, -0.6 if s > 0 else -181.8, 65.43), DOWN, 9, touch=("sole",)),
-        frame("sole", "foot_bottom_tpu", "foot", "Sole", "Soft grip against the floor.", 14.2, (-18.5, -0.6 if s > 0 else -181.8, 65.43), DOWN, 8, touch=("foot_plate",), material="TPU", finish="rubber"),
-    ]  # fmt: skip
+    ]
 
 
 # ---------------------------------------------------------------- wires
 # The servos in a row, each plugged into the one before. The first servo of each row gets its power and data
-# from wiring.py, and so does each ankle's second socket. The sockets named here are the ones that leaves free.
+# from wiring.py, and so does each ankle's second socket. A letter names the socket a cable goes into, where that isn't
+# free to choose: the ankle's loop needs the knee servo's front socket, so the cable from the hip gets the rear one.
 ROWS = {
-    "right leg": ["right_hip_yaw_servo.a", "right_hip_roll_servo", "right_hip_pitch_servo", "right_knee_servo", "right_ankle_servo.b"],
-    "left leg": ["left_hip_yaw_servo.b", "left_hip_roll_servo", "left_hip_pitch_servo", "left_knee_servo", "left_ankle_servo.a"],
+    "right leg": ["right_hip_yaw_servo.a", "right_hip_roll_servo", "right_hip_pitch_servo", "right_knee_servo.a", "right_ankle_servo.a"],
+    "left leg": ["left_hip_yaw_servo.b", "left_hip_roll_servo", "left_hip_pitch_servo", "left_knee_servo.b", "left_ankle_servo.b"],
     "neck": ["neck_pitch_servo.a", "head_pitch_servo", "head_yaw_servo", "head_roll_servo"],
 }
 
@@ -360,8 +333,13 @@ def wires(items: list[Item]) -> list[Wire]:
             return min(ways, key=lambda way: way[0])
 
         for one, start, two, end in shortest(first, start, names[1:])[1]:
+            way = sweep(known[one], start, known[two], end)
+            if two.endswith("knee_servo"):  # past the hip servo's corner, then between the heads of the thigh spacer's inner screws, 16 apart
+                (_, y1, z1), (_, y2, z2), (_, y3, z3), (_, y4, z4) = (at for _, at in way[1:5])
+                new = (-24.0, 1.14 * y1, z1), (-31.0, 1.14 * y2, z2), (-35.0, y3, z3 - 3), (-35.0, y4, z4 - 3)
+                way = (way[0], *((on, tidy(at)) for (on, _), at in zip(way[1:5], new)), *way[5:])
             found.append(
-                Wire(f"{two}_cable", f"Cable to the {known[two].part.name.lower()}", f"{one}.{start}", f"{two}.{end}", sweep(known[one], start, known[two], end),
+                Wire(f"{two}_cable", f"Cable to the {known[two].part.name.lower()}", f"{one}.{start}", f"{two}.{end}", way,
                      flat=(4.6, 1.5), color="#c5202a", carries="11.1 V, ground and servo data", gauge="22 AWG", part=motion.SERVO_CABLE, long=150, decided=False)
             )  # fmt: skip
     return found
@@ -385,8 +363,8 @@ STEPS = [
         for step in (
             Step(f"{side.capitalize()} hip swing servo", "Put both horns on the servo and screw the inner thigh plate to its free horn. Plug in its cable. Then slide it into the hip bracket from the back and screw it in. The screws of the inner plate can't be reached later.", (f"{side}_hip_bracket", f"{side}_hip_collar", f"{side}_hip_pitch_servo", f"{side}_hip_pitch_servo_screw_*", f"{side}_hip_pitch_horn", f"{side}_hip_pitch_free_horn*", f"{side}_hip_pitch_*center_screw", f"{side}_thigh_inner_plate"), "Small Phillips screwdriver, 2.5 mm hex key", f"{side} leg"),
             Step(f"{side.capitalize()} upper leg", "Screw the knee servo and the spacer to the inner thigh plate, then close it with the outer plate, which also goes onto the hip swing servo's horn.", (f"{side}_thigh_outer_plate", f"{side}_thigh_spacer", f"{side}_thigh_spacer_screw_*", f"{side}_hip_pitch_horn_screw_*", f"{side}_knee_servo*", f"{side}_knee_horn", f"{side}_knee_free_horn", f"{side}_knee_*center_screw"), "2.5 mm hex key", f"{side} leg"),
-            Step(f"{side.capitalize()} lower leg", "Screw the two shin plates to the knee's horns and to the spacer, then the ankle servo between them.", (f"{side}_shin_plate", f"{side}_shin_inner_plate", f"{side}_shin_spacer", f"{side}_shin_spacer_screw_*", f"{side}_knee_*horn_screw_*", f"{side}_ankle_*"), "2.5 mm hex key", f"{side} leg"),
-            Step(f"{side.capitalize()} foot", "Join the sole, the foot plate and the toe cap to the foot cover, then the foot to the ankle's horns. The foot cover has no screw holes for the horns yet: they still have to be designed.", (f"{side}_sole", f"{side}_foot_plate", f"{side}_toe_cap", f"{side}_foot_shell"), "", f"{side} leg"),
+            Step(f"{side.capitalize()} lower leg", "Screw the inner shin plate to the knee's driving horn, with a washer under each screw, and the spacer to the plate. Plug the ankle's cable into the knee servo. Then screw the outer shin plate to the free horn and the spacer. Put both horns on the ankle servo, slide it up between the plates and hold it with its four small screws. Lay the wires in the channel, plug them in, and tie them down.", (f"{side}_shin_plate", f"{side}_shin_inner_plate", f"{side}_shin_spacer*", f"{side}_knee_*horn_screw_*", f"{side}_knee_*horn_washer_*", f"{side}_ankle_servo*", f"{side}_ankle_horn", f"{side}_ankle_free_horn", f"{side}_ankle_*center_screw", f"{side}_ankle_plus", f"{side}_ankle_minus"), "2.5 mm hex key", f"{side} leg"),
+            Step(f"{side.capitalize()} foot", "Screw both arms to the foot plate. Lay the toe cap's shelf over the two studs, lower the foot cover over the arms and screw it on from below. The sole goes on last and hides those screws.", (f"{side}_foot_*arm", f"{side}_*_arm_screw_*", f"{side}_foot_plate", f"{side}_toe_cap", f"{side}_foot_shell", f"{side}_foot_cover_screw_*", f"{side}_sole", f"{side}_sole_screw_*"), "2 mm hex key", f"{side} foot"),
         )
     ),
     Step("Head tilt servo", "Put both horns on the tilt servo and screw them to the turn and tilt link, then the servo holder to the servo. Press the two brass inserts into the bearing holder and put it, with its bearing, on the other end of the link.", ("head_neck_link", "head_screw_insert_*", "head_roll_servo", "head_roll_servo_screw_*", "head_roll_*horn*", "head_servo_mount", "head_bearing", "head_bearing_mount"), "2.5 mm hex key", "head"),
@@ -396,6 +374,7 @@ STEPS = [
     Step("Neck onto the body", "Screw the neck plates to the horns of the neck servo.", ("neck_pitch_*horn*", "head_pitch_servo_cable"), "2.5 mm hex key"),
     Step("Neck cover", "Plug in the neck's cables first. Bring the halves together from the left and the right, so the tongues of the left one slide under the right one, and put in one screw on each side.", ("neck_yoke_*", "neck_cover_screw_*"), "2 mm hex key"),
     Step("Legs onto the hips", "Screw the hip brackets to the horns of the hip side servos, front and back.", ("*_hip_roll_*horn_screw_*", "*_hip_pitch_servo_cable"), "2.5 mm hex key"),
+    Step("Feet onto the ankles", "Slide each foot up over the ankle's horns and screw it to them from both sides, with a washer under each screw. Then put on the ankle caps. To change an ankle servo, undo the same screws.", ("*_ankle_*horn_screw_*", "*_ankle_*horn_washer_*", "*_ankle_cap", "*_ankle_cap_screw_*"), "2 mm hex key, small Phillips screwdriver"),
     Step("Motion sensor", "It goes under the rear deck. It must not wobble, or the robot has a wrong idea of which way is up.", ("motion_sensor",), "Small Phillips screwdriver"),
     Step("Charging jack and power switch", "Solder the jack's wires first. Push it through the cradle's back plate from the inside and tighten its nut outside. Slide the switch board into its groove.", ("battery_cradle", "charging_jack", "jack_washer", "jack_nut", "power_switch"), "Soldering iron, small wrench", "cradle"),
     Step("Battery cradle", "Hang it under the rear deck with four long screws from above.", ("cradle_screw_*", "body_wiring"), "2.5 mm hex key"),
@@ -410,15 +389,14 @@ STEPS = [
     Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the switch is off before you plug it in, and put the fuse in last.", ("battery", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
     Step("Body covers", "The middle first, then both halves of the belly, the chest, the neck collar and the tail.", ("trunk_mid", "pan_front", "pan_rear", "trunk_front", "neck_collar", "trunk_tail", "battery_latch")),
     Step("Thigh covers", "Screw the two caps to each thigh cover from inside.", ("*_thigh_shell", "*_hip_cap", "*_knee_cap", "*_cap_screw_?"), "1.3 mm hex key", "covers"),
-    Step("Leg covers", "Put on the thigh covers, then the shin guards.", ("*_shin_guard",)),
+    Step("Leg covers", "Put on the thigh covers, then the shin guards.", ("*_shin_guard", "*_shin_guard_screw_*")),
 ]  # fmt: skip
 
 
-def steps(ids: list[str], legs: str = "today", frame: str = "today") -> list[Step]:
+def steps(ids: list[str], frame: str = "today") -> list[Step]:
     """STEPS with every "*" filled in."""
     left, filled = list(ids), []
-    plan = new_frame.steps(STEPS) if frame == "new" else STEPS
-    for step in new_legs.steps(plan) if legs == "new" else plan:
+    for step in new_frame.steps(STEPS) if frame == "new" else STEPS:
         adds = tuple(id for id in left if any(fnmatchcase(id, name) for name in step.adds))
         left = [id for id in left if id not in adds]
         if adds or not step.adds:  # leave out steps for parts this version doesn't have
@@ -507,18 +485,15 @@ def meet(items: list[Item]) -> list[Item]:
 
 
 FRAMES = ("today", "new")  # new: our own trunk frame (new_frame.py), until the owner has seen it
-LEGS = ("today", "new")  # new: our own lower legs and feet (new_legs.py), until the owner has seen them
 
 
-def robot(legs: str = "today", frame: str = "today") -> Robot:
-    """The whole robot, with today's lower legs and trunk frame or the next ones."""
-    items = [*body(), *neck(), *head(), *leg("left", legs), *leg("right", legs), *servos(legs)]
+def robot(frame: str = "today") -> Robot:
+    """The whole robot, with today's trunk frame or the next one."""
+    items = [*body(), *neck(), *head(), *leg("left"), *leg("right"), *servos()]
     items = wiring.fit_into(items)
     if frame == "new":
         items = new_frame.fit_into(items)
-    items = in_color(with_screws(items, new_legs if legs == "new" else None, new_frame if frame == "new" else None))
-    cables = [*wires(items), *wiring.wires()]
-    if legs == "new":
-        cables = new_legs.wires(cables, {item.id: item for item in items})
-    plan = steps([thing.id for thing in (*items, *cables)], legs, frame)
+    items = in_color(with_screws(items, new_legs, new_frame if frame == "new" else None))
+    cables = new_legs.wires([*wires(items), *wiring.wires()], {item.id: item for item in items})
+    plan = steps([thing.id for thing in (*items, *cables)], frame)
     return Robot(last_in_first_out(meet(items), plan), cables, plan, QUESTIONS)

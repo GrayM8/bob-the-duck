@@ -74,7 +74,7 @@ def test_every_wire_is_drawn_from_plug_to_plug(full, drawn):
 
 def test_the_loop_at_the_knee_bends_with_it(tmp_path):
     """Its first point stays on the thigh, and its last one follows the shin."""
-    duck = full_model.bob("new")
+    duck = full_model.bob()
     wire = next(wire for wire in duck.wires.wires if wire["loops"])
     ((joint, first, angles, shapes),) = wire["loops"]
     drawn = []

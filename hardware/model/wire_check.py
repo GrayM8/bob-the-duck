@@ -1,6 +1,6 @@
 """Does every wire have a real way? Looks for wires that go through solid parts, standing and while the robot moves.
 
-    uv run wire_check.py                          the coming robot: our own legs and trunk frame
+    uv run wire_check.py                          the coming robot: with our own trunk frame
     uv run wire_check.py --only neck --poses 200  wires with "neck" in their id, in more poses
 
 A wire has its real thickness here, and the way that the web viewer and the simulator draw. A flat cable is its wires side
@@ -148,17 +148,16 @@ def hits(robot: Robot, wires: list[Wire], count: int = 64, room: float = 0.0, pa
 
 
 def main():
-    from robot import FRAMES, LEGS, robot
+    from robot import FRAMES, robot
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--legs", choices=LEGS, default="new")
     parser.add_argument("--frame", choices=FRAMES, default="new")
     parser.add_argument("--only", default="", help="part of a wire's id")
     parser.add_argument("--poses", type=int, default=64)
     parser.add_argument("--room", type=float, default=0.0, help="mm that must stay free round every wire")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    plan = robot(args.legs, args.frame)
+    plan = robot(args.frame)
     wires = [wire for wire in plan.wires if args.only in wire.id]
     found = hits(plan, wires, args.poses, args.room)
     for wire in wires:

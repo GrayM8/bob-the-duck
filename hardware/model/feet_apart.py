@@ -1,6 +1,6 @@
 """How close do the two lower legs come to each other while Bob really walks, is driven about and gets up?
 
-    uv run feet_apart.py               today's legs and our own, over the same motions
+    uv run feet_apart.py
     uv run feet_apart.py --minutes 4   longer random drives
 
 The motions come from the simulation in training/, with the policies that are there now: record them again after a new
@@ -18,7 +18,7 @@ import check
 import joints
 import shapes
 from leg_room import lump
-from robot import LEGS, robot
+from robot import robot
 
 sys.path.append(str(joints.TRAINING))
 ENOUGH = 3.0  # mm
@@ -89,10 +89,10 @@ def closest(motion: np.ndarray, legs: dict, count: int = 4000) -> list[tuple[flo
     return sorted((gap, *pair, pose) for pair, (gap, pose) in best.items())
 
 
-def solids(layout: str) -> dict:
+def solids() -> dict:
     """Each lower-leg section as one shape, with its middle and how far it reaches from there."""
     found = {}
-    for item in robot(legs=layout).items:
+    for item in robot().items:
         if item.on.endswith(LOWER) and item.part.kind != "wire":
             found.setdefault(item.on, []).append(check.Solid(item.id, shapes.build(item.part).bodies, item))
     sections = {}
@@ -107,13 +107,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--minutes", type=float, default=2, help="of random driving")
     motions = record(parser.parse_args().minutes)
-    for layout in LEGS:
-        legs = solids(layout)
-        print(f"\n{layout} legs, smallest gaps in mm:")
-        for kind, motion in motions.items():
-            gap, a, b, pose = closest(motion, legs)[0]
-            at = ", ".join(f"{name.replace('_', ' ')} {angle:.0f}" for name, angle in pose.items() if "yaw" in name or "roll" in name)
-            print(f"  {gap:5.1f}  {kind}: {a.replace('_', ' ')} and {b.replace('_', ' ')}, with {at}")
+    legs = solids()
+    print("Smallest gaps in mm:")
+    for kind, motion in motions.items():
+        gap, a, b, pose = closest(motion, legs)[0]
+        at = ", ".join(f"{name.replace('_', ' ')} {angle:.0f}" for name, angle in pose.items() if "yaw" in name or "roll" in name)
+        print(f"  {gap:5.1f}  {kind}: {a.replace('_', ' ')} and {b.replace('_', ' ')}, with {at}")
 
 
 if __name__ == "__main__":

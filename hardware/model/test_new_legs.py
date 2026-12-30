@@ -19,7 +19,7 @@ sys.path.append(str(drawn.FRAME))  # the drawings: legs.py, feet.py, bearing.py 
 
 @pytest.fixture(scope="module")
 def items():
-    return {item.id: item for item in robot.robot(legs="new").items}
+    return {item.id: item for item in robot.robot().items}
 
 
 def flip(points):
@@ -69,9 +69,9 @@ def test_the_joints_turn_equally_far_on_both_sides():
 def test_the_servo_directions_in_shared_are_the_models():
     """shared/servos.json is what the robot's software reads."""
     said = json.loads((HERE.parents[1] / "shared" / "servos.json").read_text(encoding="utf-8"))
-    assert said["layouts"] == {layout: robot.directions(layout) for layout in robot.LEGS}
-    changed = {joint for joint, way in said["layouts"]["new"].items() if way != said["layouts"]["today"][joint]}
-    assert changed == {"left_knee", "left_ankle"}
+    assert said["directions"] == robot.directions()
+    for joint in ("knee", "ankle"):  # one mirrors the other
+        assert said["directions"][f"left_{joint}"] != said["directions"][f"right_{joint}"]
 
 
 def test_the_loop_at_the_knee_stays_soft_and_under_the_cover():
