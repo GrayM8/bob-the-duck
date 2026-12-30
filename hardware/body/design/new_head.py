@@ -268,6 +268,7 @@ class Parts(dict):
 MOUNT_EARS = [(x, s * 27.4) for x in (46, 76) for s in (1, -1)]  # the four holes of the tilt servo's holder
 EAR_TOP, EAR_SEAT = 223.8, 222.0  # of those holes: their upper end, and where a screw's head sits below
 ROOF_SCREWS = [(x, s * 38) for x in (27, 76.5) for s in (1, -1)]  # hood to deck
+SHOWN = 2.6  # mm from the roof down to the seat of these screws: the head's top is level with the roof at the hole's low edge
 BEARING_SCREWS = [(-45.3, s * 23.5) for s in (1, -1)]  # back to bearing holder
 SIDE_SCREWS = [(22, 195)]  # hood to floor, from the side: x, z
 LOW_SCREWS = [(88, s * 79) for s in (1, -1)]  # hood to floor, from below: there the hood's rim turns in, and a post on the floor would lock it
@@ -382,8 +383,10 @@ def back(parts):
     for k, (x, y) in enumerate(BEARING_SCREWS):
         z = roof(x) - STEP / math.cos(math.radians(15))
         pad = Pos(x, y, 225) * Cylinder(11, 40) & HELM.layer(-STEP - 4.4, -STEP - 1) & box(-53, ROOF - 3, -300, 300, 190, 300)
-        shape = fuse(shape, pad, Pos(x, y, BEARING_TOP + SOFT + 10) * Cylinder(4.2, 20) & inner) - at((x, y, z), Z) * rules.screw_hole("M3", 30, "button", 4.0)
-        parts.screw(f"bearing_{k}", (x, y, z), Z, 10, 4.0, head="button")
+        shape = fuse(shape, pad, Pos(x, y, BEARING_TOP + SOFT + 10) * Cylinder(4.2, 20) & inner) - at((x, y, z), Z) * rules.screw_hole("M3", 30, "button", SHOWN)
+        wide = (rules.BUTTON["M3"].d + rules.HEAD_ROOM) / 2
+        shape = shape - Pos(x, y, z + 1.9) * Cylinder(wide, 4)  # the roof slopes, so the hole goes on above its middle
+        parts.screw(f"bearing_{k}", (x, y, z), Z, 12, SHOWN, head="button")
         parts.put(f"washer_back_{('left', 'right')[k]}", Pos(x, y, BEARING_TOP + SOFT / 2) * (Cylinder(4.6, SOFT) - Cylinder(1.7, 9)), BLACK, "rubber")
     for side, s in SIDES:
         lo, hi = sorted((s * 40, s * 125))
