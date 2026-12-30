@@ -727,6 +727,17 @@
      "passed": true,
      "from": "docs/decisions.md",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "get-up v4"
+     ],
+     "got": "200 of 200",
+     "measured": false,
+     "passed": true,
+     "from": "training/README.md#how-the-get-up-was-judged"
     }
    ]
   },
@@ -767,6 +778,16 @@
      "measured": false,
      "from": "docs/decisions.md",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "get-up v4"
+     ],
+     "got": "2.7 s, 8.8 s at worst",
+     "measured": false,
+     "from": "training/README.md#how-the-get-up-was-judged"
     }
    ]
   },
@@ -798,6 +819,16 @@
      "note": "Good for comparing, but not the real blow: the simulator's floor is too soft for that, see LOADS.md.",
      "from": "docs/decisions.md",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "get-up v4"
+     ],
+     "got": "196 N",
+     "measured": false,
+     "from": "training/README.md#how-the-get-up-was-judged"
     }
    ]
   },
@@ -865,6 +896,44 @@
      "from": "training/README.md#how-the-walk-was-judged",
      "run": "cd training && uv run judge.py getup --hard --servo measured --sole v2.1 --tries 200",
      "commit": "80d32b5"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "get-up v3",
+      "sole v2.1",
+      "head v4.7"
+     ],
+     "got": "187 of 200, 10.8 s at worst",
+     "measured": false,
+     "passed": false,
+     "from": "training/README.md#how-the-get-up-was-judged"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "get-up v4",
+      "sole v2.1",
+      "head v4.7"
+     ],
+     "got": "200 of 200, 9.6 s at worst",
+     "measured": false,
+     "passed": true,
+     "from": "training/README.md#how-the-get-up-was-judged"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "196 of 200, 10.9 s at worst, with the head as heavy as a slicer counted",
+     "measured": false,
+     "passed": false,
+     "from": "training/README.md#how-the-get-up-was-judged"
     }
    ]
   },
@@ -1568,7 +1637,8 @@
      "got": "1.66",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "ca42f4e"
     }
    ]
   },
@@ -1762,7 +1832,8 @@
      "measured": false,
      "passed": false,
      "note": "All that twists the head goes through the four screws of the driving horn.",
-     "from": "hardware/body/frame/README.md"
+     "from": "hardware/body/frame/README.md",
+     "commit": "ca42f4e"
     },
     {
      "day": "2026-12-30",
@@ -1775,7 +1846,8 @@
      "got": "1.59",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "ca42f4e"
     }
    ]
   },
@@ -1844,7 +1916,8 @@
      "measured": false,
      "passed": true,
      "note": "Both plates.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "ca42f4e"
     }
    ]
   },
@@ -1913,7 +1986,8 @@
      "got": "1.65",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "ca42f4e"
     }
    ]
   },
@@ -3931,6 +4005,17 @@
      "note": "23 of 24 with 1.5 rad/s, once with 1.",
      "from": "robot/power_board.toml",
      "commit": "4a4715d"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "get-up v4"
+     ],
+     "got": "24 of 24",
+     "measured": false,
+     "passed": true,
+     "from": "robot/power_board.toml"
     }
    ]
   },
