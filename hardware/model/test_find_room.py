@@ -44,5 +44,5 @@ def test_a_room_can_be_kept_free():
 
     points, _, faces = from_cad(Pos(-3, 0, 0) * Box(30, 30, 30))
     assert roomiest(Space([surface(hollow_cube())], rooms=[(points, faces)]), (10, 10, 10)) is None
-    points, _, faces = from_cad(Pos(35, 20, 20) * Box(50, 20, 200))
-    assert inside(points, faces, (40, 40, 40)).sum() == 30 * 20 * 40
+    points, _, faces = from_cad(Pos(35.5, 20.5, 20) * Box(50, 20, 200))  # from 10.5 to beyond the grid
+    assert inside(points, faces, (40, 40, 40)).sum() == 29 * 20 * 40
