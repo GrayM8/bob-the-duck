@@ -22,8 +22,9 @@ import numpy as np
 
 import joints
 import shapes
-from core import Item, Robot, Wire, turned
+from core import Item, Loop, Robot, Wire, turned
 from parts.head_shell import FINE_IN, NOT_USED
+from wire_shape import between as loop_at
 
 NEAR = 1.0  # mm: closer than this is reported
 TOUCH = 0.05  # overlapping by less than this is only touching
@@ -422,13 +423,14 @@ def screwdrivers(robot: Robot, solids: list[Solid]) -> list[Clash]:
 # ---------------------------------------------------------------- wires
 
 
-def path(wire: Wire, items: dict[str, Item], moved=None) -> np.ndarray:
-    """The points a wire goes through, with the robot at rest or moved."""
-    return np.array([place if moved is None else moved[on][0] @ place + moved[on][1] for on, place in way_points(wire, items)])
+def path(wire: Wire, items: dict[str, Item], pose: dict | None = None, moved=None) -> np.ndarray:
+    """The points a wire goes through at these joint angles, in degrees. moved: the same as joints.pose gives, if you have it."""
+    moved = moved or joints.pose(pose or {})
+    return np.array([moved[on][0] @ place + moved[on][1] for on, place in way_points(wire, items, pose)])
 
 
-def way_points(wire: Wire, items: dict[str, Item]) -> list[tuple[str, np.ndarray]]:
-    """Every point of a wire with the body it moves with: port, a bit straight out, the way, and back in."""
+def way_points(wire: Wire, items: dict[str, Item], pose: dict | None = None) -> list[tuple[str, np.ndarray]]:
+    """Every point of a wire with the body it moves with: port, a bit straight out, the way, and back in. Only loops need the pose."""
 
     def end(name):
         item_id, _, port_name = name.partition(".")
@@ -439,7 +441,12 @@ def way_points(wire: Wire, items: dict[str, Item]) -> list[tuple[str, np.ndarray
         straight = max(2 * (wire.flat[1] if wire.flat else wire.d), 3)
         return [(item.on, start), (item.on, start + straight * (way @ port.out))]
 
-    middle = [(on, np.array(place, float)) for on, place in wire.via]
+    middle = []
+    for point in wire.via:
+        if isinstance(point, Loop):
+            middle += [(point.on, place) for place in loop_at(point.shapes, (pose or {}).get(point.joint, 0.0))]
+        else:
+            middle.append((point[0], np.array(point[1], float)))
     return [*end(wire.start), *middle, *reversed(end(wire.end))]
 
 
@@ -472,7 +479,7 @@ def wires(robot: Robot) -> list[Clash]:
         more = {"wire": wire.id, "about": "" if wire.decided else "wires"}
         sharpest, longest = (np.inf, None, {}), (0.0, None, {})
         for pose in [{}, *(poses(list(used.values())) if used else [])]:
-            points = path(wire, items, joints.pose(pose))
+            points = path(wire, items, pose)
             radius, where = bend(points)
             if radius < sharpest[0]:
                 sharpest = radius, where, pose

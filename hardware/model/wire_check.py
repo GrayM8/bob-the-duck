@@ -21,9 +21,9 @@ import check
 import joints
 import shapes
 from core import Robot, Wire
+from wire_shape import curve, places
 
 PLUG = 9.0  # mm from a socket that belong to its plug
-STEPS = 6  # pieces between two points of a wire
 EDGE = 0.1  # mm. Less than this could be either way
 
 
@@ -38,7 +38,7 @@ def poses(count: int = 64) -> tuple[dict, ...]:
 
     every = [body["joint"] for body in joints.bodies() if body["joint"]]
     names = [joint["name"] for joint in every]
-    low, high = np.array([(-60, 60) if "antenna" in joint["name"] else (joint["min"], joint["max"]) for joint in every], float).T
+    low, high = np.array([(joint["min"], joint["max"]) for joint in every], float).T
 
     def keep(pose: dict) -> dict:
         """The nearest pose the software allows."""
@@ -54,39 +54,9 @@ def poses(count: int = 64) -> tuple[dict, ...]:
 
 
 # ---------------------------------------------------------------- the shape of a wire
-def curve(points: np.ndarray) -> np.ndarray:
-    """The soft line through the points that hardware/viewer/src/wire.ts draws."""
-    before, after = np.vstack([points[:1], points[:-1]]), np.vstack([points[1:], points[-1:]])
-    slope, gap = after - before, np.linalg.norm(np.diff(points, axis=0), axis=1)
-    near = np.minimum(np.r_[np.inf, gap], np.r_[gap, np.inf])
-    long = np.maximum(np.linalg.norm(slope, axis=1), 1e-9)
-    slope = slope * (np.minimum(near, long / 2) / long)[:, None]
-    s = (np.arange(STEPS) / STEPS)[None, :, None]
-    a, b, m, n = (x[:, None] for x in (points[:-1], points[1:], slope[:-1], slope[1:]))
-    line = (2 * s**3 - 3 * s**2 + 1) * a + (s**3 - 2 * s**2 + s) * m + (3 * s**2 - 2 * s**3) * b + (s**3 - s**2) * n
-    return np.vstack([line.reshape(-1, 3), points[-1:]])
-
-
 def piece(wide: float, thick: float, long: float):
     """A short bit of wire: a box, or a capsule if it is round."""
     return fcl.Capsule(thick / 2, long) if wide == thick else fcl.Box(wide, thick, long)
-
-
-def places(line: np.ndarray) -> tuple[list[fcl.Transform], np.ndarray]:
-    """Where each bit of wire between two points sits, and how far along the wire each starts and ends. A flat cable turns with its way, as in the viewer."""
-    step = np.diff(line, axis=0)
-    long = np.linalg.norm(step, axis=1)
-    far = np.r_[0, np.cumsum(long)]
-    along = step / np.maximum(long, 1e-9)[:, None]
-    up = np.array([0, 0, 1.0]) - along[0] * along[0][2]
-    if up @ up < 0.05:
-        up = np.array([1.0, 0, 0]) - along[0] * along[0][0]
-    found = []
-    for a, b, way in zip(line, line[1:], along):
-        up = up - way * (up @ way)
-        up /= np.linalg.norm(up)
-        found.append(fcl.Transform(np.column_stack([np.cross(up, way), up, way]), (a + b) / 2))
-    return found, np.c_[far[:-1], far[1:]]
 
 
 # ---------------------------------------------------------------- wires against parts
@@ -137,11 +107,12 @@ def hits(robot: Robot, wires: list[Wire], count: int = 64, room: float = 0.0, pa
                 if angles not in seen:
                     seen.add(angles)
                     fresh.add(body)
-            points = check.path(wire, items, moved)
+            points = check.path(wire, items, pose, moved)
             wide, thick = wire.flat or (wire.d, wire.d)
             for line, more, drawn in ((curve(points), wide - thick, True), (points, 0.0, False)):
                 size = thick + 2 * (room + EDGE)
-                bits, far = places(line)
+                turned, middle, long = places(line)
+                far = np.cumsum(long)
                 low, high = (np.minimum(line[:-1], line[1:]) - (size + more) / 2, np.maximum(line[:-1], line[1:]) + (size + more) / 2)
                 near = (low[:, None] < highs).all(2) & (high[:, None] > lows).all(2)
                 for k in np.flatnonzero(near.any(0)):
@@ -149,10 +120,10 @@ def hits(robot: Robot, wires: list[Wire], count: int = 64, room: float = 0.0, pa
                     if on[k] not in fresh:
                         continue
                     for b in np.flatnonzero(near[:, k]):
-                        if wire.start.partition(".")[0] == part.id and far[b, 0] < PLUG or wire.end.partition(".")[0] == part.id and far[b, 1] > far[-1, 1] - PLUG:
+                        if wire.start.partition(".")[0] == part.id and far[b] - long[b] < PLUG or wire.end.partition(".")[0] == part.id and far[b] > far[-1] - PLUG:
                             continue
-                        long, result = far[b, 1] - far[b, 0], fcl.CollisionResult()
-                        if not fcl.collide(fcl.CollisionObject(piece(size + more, size, long), bits[b]), there[k], fcl.CollisionRequest(enable_contact=True), result):
+                        place, result = fcl.Transform(turned[b], middle[b]), fcl.CollisionResult()
+                        if not fcl.collide(fcl.CollisionObject(piece(size + more, size, long[b]), place), there[k], fcl.CollisionRequest(enable_contact=True), result):
                             continue
                         hit = found.setdefault((wire.id, part.id), Hit(wire.id, part.id, between[wire.id, on[k]]))
                         if not hit.poses or hit.poses[-1] is not pose:
@@ -162,7 +133,7 @@ def hits(robot: Robot, wires: list[Wire], count: int = 64, room: float = 0.0, pa
                         hit.drawn |= drawn
                         for word, less in (("sure", 2 * EDGE), ("through", size - 0.1)):
                             if not getattr(hit, word):
-                                thin = fcl.CollisionObject(piece(max(size + more - less, 0.1), size - less, long), bits[b])
+                                thin = fcl.CollisionObject(piece(max(size + more - less, 0.1), size - less, long[b]), place)
                                 setattr(hit, word, bool(fcl.collide(thin, there[k], fcl.CollisionRequest(), fcl.CollisionResult())))
     for hit in found.values():
         hit.tried = len(tried[hit.wire, items[hit.part].on])

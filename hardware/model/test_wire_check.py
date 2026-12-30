@@ -6,6 +6,7 @@ from build123d import Box, Cylinder, Pos
 
 import check
 import wire_check
+import wire_shape
 from core import Item, Part, Port, Robot, Shape, Wire
 from robot import robot
 from shapes import mesh_of
@@ -42,9 +43,9 @@ switch_out: battery_cradle power_switch
 left_cable: neck_yoke_left
 right_cable: neck_yoke_right
 neck_cable: neck_pitch_free_horn_screw_2 neck_right_plate neck_yoke_left neck_yoke_right
-left_ankle_cable: left_ankle_cap left_knee_free_horn_screw_1 left_knee_free_horn_screw_2 left_knee_free_horn_screw_3
+left_ankle_cable: left_ankle_cap
     left_shin_guard left_shin_plate left_thigh_outer_plate left_thigh_shell pan_rear power_board
-right_ankle_cable: battery battery_cradle pan_rear power_board right_ankle_cap right_knee_free_horn_screw_4
+right_ankle_cable: battery battery_cradle pan_rear power_board right_ankle_cap
     right_shin_guard right_shin_plate right_thigh_outer_plate right_thigh_shell trunk_mid trunk_tail
 regulator_plus: head_neck_link head_pitch_horn_screw_2 head_tray neck_head_link neck_left_plate neck_yoke_left neck_yoke_right
 regulator_minus: neck_collar neck_left_plate neck_yoke_left neck_yoke_right trunk_mid
@@ -121,5 +122,4 @@ def test_a_wire_on_the_head_is_tried_while_the_head_moves():
 
 def test_the_soft_line_goes_through_every_point():
     points = np.array([(0, 0, 0), (10, 0, 0), (10, 10, 0), (0, 10, 5)], float)
-    line = wire_check.curve(points)
-    assert np.allclose(line[:: wire_check.STEPS], points)
+    assert np.allclose(wire_shape.curve(points)[:: wire_shape.STEPS], points)

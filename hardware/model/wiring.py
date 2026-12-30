@@ -112,7 +112,7 @@ def longest(wire: Wire, places: dict[str, Item]) -> float:
     for body in {body for body, _ in check.way_points(wire, places)}:
         used |= {joint["name"]: joint for joint in _joints(body)}
     ends = [[(name, joint[end]) for end in ("min", "max")] + [(name, 0)] for name, joint in used.items()]
-    return max(check.length(check.path(wire, places, joints.pose(dict(angles)))) for angles in product(*ends))
+    return max(check.length(check.path(wire, places, dict(angles))) for angles in product(*ends))
 
 
 def _joints(body: str) -> list[dict]:

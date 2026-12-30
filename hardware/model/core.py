@@ -131,6 +131,15 @@ class Item:
 
 
 @dataclass(frozen=True)
+class Loop:
+    """A loose bit of a wire at a joint: it has another shape at each angle. Both of its ends are held."""
+
+    joint: str  # such as "left_knee"
+    on: str  # the moving body its points are fixed to, in the robot frame like those of a wire
+    shapes: tuple[tuple[float, tuple[Vec, ...]], ...]  # the joint's angle in degrees, rising, and the points there
+
+
+@dataclass(frozen=True)
 class Wire:
     """A cable from one port to another, bending with the joints."""
 
@@ -138,7 +147,7 @@ class Wire:
     name: str
     start: str  # "item id.port name"
     end: str
-    via: tuple[tuple[str, Vec], ...] = ()  # points along the way: the moving body each is fixed to, in the robot frame
+    via: tuple[tuple[str, Vec] | Loop, ...] = ()  # points along the way: the moving body each is fixed to, in the robot frame
     d: float = 1.5  # outside diameter; flat cables use `flat`
     flat: tuple[float, float] | None = None  # width and thickness
     color: str = "#222222"
