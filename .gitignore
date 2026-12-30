@@ -24,6 +24,9 @@ hardware/build-page/_out/
 hardware/power-board/_out/
 hardware/power-board-v3/_out/
 
+# What the next version of the robot would look like
+tools/_out/
+
 # KiCad's own notes to itself
 *.kicad_prl
 *.lck

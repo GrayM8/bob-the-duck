@@ -6,6 +6,12 @@ Everything here has a number. **Say "head v3", never "the old head".** v2.1 is a
 
 Nothing is built yet. "In use" means: it is what the 3D model, the simulator and the robot's program use now. Dates are when the change was made, from git, in US Central time.
 
+## The whole robot
+
+"Bob v0.2.1" is one fixed set of the versions further down, checked together. The first number stays 0 until the first one is printed: that is v1.0.0. Later it goes up for a robot that has to be built anew in large parts. The middle number goes up when something bigger changed, such as the head, the walk or the frame, and the last one for small things nobody would notice from outside.
+
+There is none yet. The first will be v0.1.0.
+
 ## In use now
 
 | | Version | Since | What changed last |

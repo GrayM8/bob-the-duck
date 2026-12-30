@@ -14,6 +14,16 @@ Drawn from the robot's own model by `hardware/model/wiring_picture.py`, so it st
 
 Every part and program has a number, listed in [docs/versions.md](docs/versions.md) with what is in use now and what changed when. Always say "head v3", never "the old head". A change that deserves one brings it along: `python docs/versions.py add head "What changed and why." --state "in use"`, in the same pull request.
 
+**The whole robot** has versions with three numbers, such as Bob v0.2.1. Each is one fixed set of part versions that were checked together, with a tag and a [release](https://github.com/GrayM8/bob-the-duck/releases) that holds the 3D model, the parts list and what changed:
+
+| Number | Goes up when |
+|---|---|
+| First | 1 is the first printed robot. After that: a robot that has to be built anew in large parts |
+| Middle | Something bigger changed, such as the head, the walk or the frame |
+| Last | Small things that nobody would notice from outside |
+
+`python tools/release.py "What this robot is."` makes the next one out of what is in use, but only while all tests pass and the clash check is as new as the model. With `--try` it only shows what it would do.
+
 ## How a change gets in
 
 Every change comes to `main` through a pull request, which goes in by itself once its tests have passed. Nobody has to look at it first. Commit, then:
@@ -31,7 +41,7 @@ It opens the pull request, waits for the tests, which takes up to six minutes, s
 | `shared/` | What both sides must agree on: messages, joint names, limits, robot model |
 | `training/` | Simulation and walking policies |
 | `hardware/` | 3D files, wiring, parts list, build page |
-| `tools/` | Setup, calibration, bench tests, deploying to the robot |
+| `tools/` | Getting changes into `main`, releases, setup, calibration, bench tests, deploying to the robot |
 | `docs/` | Decisions, versions and notes |
 
 A folder appears once something goes in it.

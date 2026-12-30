@@ -24,7 +24,7 @@ def test_the_page_matches_the_list():
 
 
 def test_every_picture_is_used_and_small():
-    used = {one["picture"] for thing in versions.load().values() for one in thing["versions"] if "picture" in one}
+    used = {one["picture"] for thing in versions.things(versions.load()).values() for one in thing["versions"] if "picture" in one}
     files = {file.name for file in versions.PICTURES.glob("*")}
     assert used == files
     assert all((versions.PICTURES / name).stat().st_size < 60_000 for name in used)
@@ -102,6 +102,54 @@ def test_two_lists_become_one():
     ]  # fmt: skip
     assert both["wheel"] == mine["wheel"] and len(said) == 2
     assert versions.merge(before, before, mine)[0] == mine and versions.merge(before, main, before)[0] == main
+
+
+def robot_of(*numbers):
+    """A list with two things in it, and robots with these numbers."""
+    thing = lambda name, *had: {"name": name, "about": "", "parts": [], "versions": [{"version": v, "date": "2026-12-30 01:00", "state": "replaced", "what": f"{name} {v} is good."} for v in had]}
+    data = {"head": thing("Head", "v1", "v1.1", "v2"), "sole": thing("Sole", "stock", "v1")}
+    data["head"]["versions"][0]["state"] = data["sole"]["versions"][0]["state"] = "in use"
+    for step in numbers:
+        versions.next_robot(data, "A robot that works.", step)
+        moved = data["head"]["versions"]
+        versions.set_state(data["head"], next(one for one in moved if one["state"] != "in use"), "in use")
+    return data
+
+
+def test_versions_of_the_whole_robot():
+    data = robot_of(None)
+    assert [one["version"] for one in versions.robots(data)] == ["v0.1.0"]
+    assert versions.robots(data)[0]["parts"] == {"head": "v1", "sole": "stock"}
+    versions.next_robot(data, "A stiffer head.")  # v1 to v1.1
+    versions.set_state(data["head"], data["head"]["versions"][2], "in use")
+    versions.next_robot(data, "A head that looks different.")  # v1.1 to v2
+    with pytest.raises(SystemExit, match="Nothing in use has changed"):
+        versions.next_robot(data, "The same once more.")
+    with pytest.raises(SystemExit, match="the step can be: small"):
+        versions.set_state(data["sole"], data["sole"]["versions"][1], "in use")
+        versions.next_robot(data, "Too early for this.", "anew")
+    versions.next_robot(data, "The first printed one.", "printed")
+    assert [one["version"] for one in versions.robots(data)] == ["v0.1.0", "v0.1.1", "v0.2.0", "v1.0.0"]
+    assert versions.robot_numbers("v1.0.0") == {"small": "v1.0.1", "bigger": "v1.1.0", "anew": "v2.0.0"}
+    assert [one["state"] for one in versions.robots(data)] == ["replaced"] * 3 + ["in use"]
+    assert versions.robot_problems(data) == []
+    page = versions.page(data)
+    assert "**[v1.0.0](" in page and "sole stock to v1" in page and "head v1.1 to v2" in page
+    versions.robots(data)[1]["version"] = "v0.3.0"
+    assert "it can't come after v0.1.0" in versions.robot_problems(data)[0]
+
+
+def test_the_robot_is_no_part():
+    data = robot_of(None)
+    assert versions.ROBOT not in versions.things(data)
+    with pytest.raises(SystemExit, match="There are: head, sole"):
+        versions.find(data, "robot")
+    main, mine = copy.deepcopy(data), copy.deepcopy(data)
+    versions.next_robot(mine, "A stiffer head.")
+    assert versions.merge(data, main, mine)[0] == mine
+    versions.next_robot(main, "Somebody else's.")
+    with pytest.raises(SystemExit, match="Somebody else made a version of the robot"):
+        versions.merge(data, main, mine)
 
 
 def test_somebody_else_was_quicker(repo):
