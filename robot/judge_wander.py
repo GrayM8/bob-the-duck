@@ -135,7 +135,7 @@ class Wandering:
 
         bob.think()
         for _ in range(STEPS_PER_TICK):
-            mujoco.mj_step(bob.model, bob.data)
+            bob.step()
             self.touch()
         self.now += TICK
         self.keep_track()

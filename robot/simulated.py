@@ -25,6 +25,7 @@ HEATS_UP_IN = 240.0  # s
 BATTERY = 38.9 * 3600  # J, three 3.5 Ah cells in a row
 ELECTRONICS = 6.0  # W
 WATTS_PER_TORQUE = 2.0  # W for each (N·m)², in every servo
+WARMER = 8.0  # °C for each W of heat, only for the measured servo. Between 6 and 11 on other people's
 
 
 class SimulatedRobot:
@@ -65,12 +66,16 @@ class SimulatedRobot:
 
         over_ground = np.linalg.norm(duck.data.qvel[:2])
         self.speed += (over_ground - self.speed) * TICK / 0.5
-        torque = np.square(duck.data.actuator_force[self.motors])
-        warmest = ROOM_TEMPERATURE + (WARM - ROOM_TEMPERATURE) * torque / self.rated**2
+        if duck.servos:
+            amps = duck.servos.servo.amps(duck.servos.motor()[self.motors])
+            warmest = ROOM_TEMPERATURE + WARMER * duck.servos.servo.ohms * np.square(amps)
+            watts = duck.servos.supply_amps * duck.servos.volts
+        else:
+            torque = np.square(duck.data.actuator_force[self.motors])
+            warmest = ROOM_TEMPERATURE + (WARM - ROOM_TEMPERATURE) * torque / self.rated**2
+            watts = WATTS_PER_TORQUE * torque.sum()
         self.heat += (warmest - self.heat) * TICK / HEATS_UP_IN
-        self.charge = max(
-            0.0, self.charge - (ELECTRONICS + WATTS_PER_TORQUE * torque.sum()) * TICK
-        )
+        self.charge = max(0.0, self.charge - (ELECTRONICS + watts) * TICK)
 
         self.due += TICK
         wait = self.due - time.perf_counter()

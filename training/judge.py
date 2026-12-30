@@ -25,7 +25,7 @@ import mujoco
 import numpy as np
 
 from sim import GETUP, JOINTS, LEGS, SIM_DT, STAND, STEPS_PER_TICK, TICK, WALK
-from servo import Servo
+from servo import Battery, Servo
 from sim import Bob, build_model, next_robot, our_robot
 
 COMMANDS = {  # forward and sideways m/s, turn rad/s
@@ -346,7 +346,8 @@ def drop(robot: Bob, rng: np.random.Generator):
     data.qpos[3:7] = turn / np.linalg.norm(turn)
     mujoco.mj_forward(robot.model, data)
     data.ctrl[robot.ctrl] = rng.uniform(robot.low, robot.high)
-    mujoco.mj_step(robot.model, data, round(2 / SIM_DT))
+    for _ in range(round(2 / SIM_DT)):
+        Bob.step(robot)
     robot.start("lying")
     robot.targets = data.ctrl[robot.ctrl].copy()
 
@@ -390,6 +391,11 @@ class HardBob(TestBob):
         stiffness = rng.uniform(0.85, 1.15, model.nu)
         model.actuator_gainprm[:, 0] *= stiffness
         model.actuator_biasprm[:, 1] *= stiffness
+        if self.servos:  # it works out the settings above by itself, from these
+            servos = self.servos
+            servos.battery = Battery(rng.uniform(9.9, 12.6), rng.uniform(0.15, 0.3))
+            servos.stiff = rng.uniform(0.92, 1.08, model.nu)
+            servos.rough = rng.uniform(0.7, 1.4) * rng.uniform(0.85, 1.15, model.nu)
         model.geom("floor").friction[0] = rng.uniform(0.35, 1.0)
         mujoco.mj_setConst(model, self.data)
         self.late = int(rng.integers(0, 11))
