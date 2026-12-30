@@ -38,7 +38,7 @@ It prints a margin for each case, the weakest spot, how far the part bends and t
 
 **If a part is too weak,** look first and change it after that. The true weak place often lies beside the one its coordinates make you think of.
 
-1. Solve it with `--keep`. Then `uv run stress_pictures.py right_shin_inner_plate` shows its weakest places from near, how the plastic is pulled there and which screw does it.
+1. Solve it with `strength.py ... --keep`, or `judge_frame.py --keep PART`. Then `uv run stress_pictures.py right_shin_inner_plate` shows its weakest places from near, how the plastic is pulled there and which screw does it.
 2. Draw a few changes and compare them: `uv run quick_strength.py right_shin_inner_plate thicker.step rounder.step`. That takes a minute or two for each, and with small changes the numbers come close to the full ones: within 2% for the hip bracket and the left neck plate.
 3. Judge the best one in full with `strength.py`.
 
@@ -265,7 +265,9 @@ Holes, bosses and gaps are in [`design_rules.py`](design_rules.py). What they ho
 Largest pulls, in falls: `trunk_bottom`'s four screws up to 320 N and 180 N sideways each, `bearing_mount`'s two up to 100 N and 130 N. The left knee's horn screws take up to 630 N sideways each in a 20 cm drop, the two into the leg spacer 570 N.
 
 ## Our parts, weakest first
-**Every part holds now.** This morning's first table had said so too, but it was wrong: the program averaged the stress over too much plastic where its mesh was coarse, and next to screws its answer depended on the mesh. The corrected one found five parts too weak: hip bracket v1.3, both links and the left plate of the neck, and the front deck. They have become stronger since. [How far to trust it](#how-far-to-trust-strengthpy) says how the program is tested now.
+**Every part holds the loads recorded with head v4.4, but not yet everything that head v4.7 brings.** Neck and head weigh 1,088 g now, 24 g more than with head v4.6 and 57 g more than in the recording, and the first 139 get-ups with them are harder: the hood hits the floor with 75 N instead of 45 in the middle case, and hip bracket v1.4 holds only 1.69 of the 2 it needs. The neck's parts still hold, and falls and walking are as before. It is being looked into, together with a new get-up. The table below is for the recorded loads.
+
+This morning's first table was wrong: the program averaged the stress over too much plastic where its mesh was coarse, and next to screws its answer depended on the mesh. The corrected one found five parts too weak: hip bracket v1.3, both links and the left plate of the neck, and the front deck. They have become stronger since. [How far to trust it](#how-far-to-trust-strengthpy) says how the program is tested now.
 
 Judged on 30 December with the loads above, printed solid. The number is how many times the load the part holds, in the hardest single moment of all runs. Bold is the case that decides.
 

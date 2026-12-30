@@ -11,7 +11,7 @@
     uv run stress_pictures.py left_hip_bracket --case fall     only in falls
     uv run stress_pictures.py nod_link --at 12,-7,140          this place instead
 
-The part has to be solved already: `strength.py PART --shape mine.step --keep` or judge_frame.py leaves it in _out/solved.
+The part has to be solved already: `strength.py PART --shape mine.step --keep` or `judge_frame.py --keep PART` leaves it in _out/solved.
 --solved takes another file, also one of quick_strength.py's in _out/quick.
 
 Look here before you make a part thicker. A weak place often lies beside the one its coordinates make you think of.
@@ -38,6 +38,8 @@ SIDE = 520  # pixels of each picture
 
 def open_solved(file: Path) -> S.Part:
     """A part that strength.py or quick_strength.py has solved."""
+    if not file.exists():
+        raise SystemExit(f"{file.name} isn't solved, or not kept. First run `uv run judge_frame.py --same-loads --keep {file.stem}`.")
     with open(file, "rb") as f:
         body = pickle.load(f)
         return pickle.load(f) if isinstance(body, str) else body  # strength.py puts a key before it
