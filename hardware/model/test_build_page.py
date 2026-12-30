@@ -1,0 +1,122 @@
+"""The build sheet: does it count right, and does it hold everything? Its look is checked by hardware/build-page/check.py."""
+
+import re
+import sys
+from collections import Counter
+from dataclasses import replace
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+sys.path.append(str(Path(__file__).resolve().parent.parent / "build-page"))  # at the end: it has a check.py too
+import build_page  # noqa: E402
+import prices  # noqa: E402
+import shopping  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def robot():
+    return shopping.Robot()
+
+
+@pytest.fixture(scope="module")
+def listed(robot):
+    return shopping.rows(robot)
+
+
+@pytest.fixture(scope="module")
+def page(robot):
+    return build_page.page(robot)
+
+
+def test_packs_are_the_cheapest_mix():
+    packs = [[12, 3.11], [50, 8.40]]
+    assert shopping.cheapest(20, packs) == [(2, 12, 3.11)]
+    assert shopping.cheapest(60, packs) == [(1, 12, 3.11), (1, 50, 8.40)]
+    assert shopping.cheapest(36, packs) == [(1, 50, 8.40)]
+    assert shopping.cheapest(1, packs) == [(1, 12, 3.11)]
+
+
+def test_the_list_counts_what_the_model_holds(robot, listed):
+    need = {row.name: row.need for row in listed}
+    assert need[next(name for name in need if "STS3215-C018, 12 V" in name)] == robot.count["sts3215"]
+    printed = sum(item.part.grams for item in robot.model.items if item.part.kind == "printed")
+    again = sum(row.need for row in listed if row.group == "Spares" and row.unit == "g")
+    assert sum(row.need for row in listed if row.unit == "g") == pytest.approx(printed + 2 * again, abs=1), "some plastic is counted twice or not at all"
+
+
+def test_a_part_nobody_listed_shows_up(robot):
+    part = next(part for part in robot.parts.values() if part.id == "sts3215")
+    robot.count["surprise"], robot.parts["surprise"] = 3, replace(part, id="surprise", name="Surprise", price=2.5)
+    try:
+        found = [row for row in shopping.missing(robot) if row.group == shopping.NEW and row.name.startswith("Surprise")]
+        assert [(row.need, row.cost) for row in found] == [(3, 7.5)]
+    finally:
+        del robot.count["surprise"], robot.parts["surprise"]
+
+
+def test_the_sums_fit_together(listed):
+    said = shopping.totals(listed)
+    assert said["robot"] + said["tools"] == pytest.approx(sum(row.cost for row in listed if not row.optional), abs=0.01)
+    assert said["first"] + said["rest"] == pytest.approx(said["robot"] + said["tools"], abs=0.01)
+    assert said["all"] == pytest.approx(said["robot"] + said["tools"] + said["ships"], abs=0.01)
+    assert 0 < said["first"] < said["rest"]
+
+
+def test_shipping_is_free_from_some_sum_on():
+    assert shopping.shipping({"MatterHackers": 34.0}) == 7
+    assert shopping.shipping({"MatterHackers": 35.0}) == 0
+
+
+def test_every_row_says_where_and_when():
+    data = shopping.load()
+    shops, tests, names = {shop["name"] for shop in data["shop"]}, {test["id"] for test in data["test"]}, Counter(part["name"] for part in data["part"])
+    assert max(names.values()) == 1
+    for part in data["part"]:
+        name = part["name"]
+        assert part.get("shop") is None or part["shop"] in shops, f"{name}: this shop isn't among the shops above"
+        assert all(shop in shops for shop in part.get("shops", [])), name
+        assert part.get("first", {}).get("test") in {None, *tests}, name
+        if "packs" in part:
+            assert part["how"] in ("page", "search", "ours", "guess"), name
+            assert part["how"] == "guess" or part["link"] and part["read"] <= date.today(), f"{name}: a price needs its page and its day"
+        for url in filter(None, [part.get("link"), part.get("also", {}).get("link")]):
+            assert "amazon." not in url and "amzn." not in url, f"{name}: nothing from Amazon"
+
+
+def test_the_page_holds_everything(robot, listed, page):
+    assert "Nothing has to be bought yet" in page
+    assert page.count('<tr class="one"') == len(listed)
+    ids = re.findall(r'\sid="([^"]+)"', page)
+    assert len(ids) == len(set(ids))
+    told = [adds for _, _, some in build_page.once(robot.model.steps) for adds in some]
+    assert sorted(told) == sorted(id for step in robot.model.steps for id in step.adds)
+    assert page.count('<span class="no">') == len(build_page.once(robot.model.steps))
+
+
+def test_the_page_asks_nothing_of_other_sites(page):
+    assert not re.search(r"<(?:script|link|img|iframe|source)\b[^>]*(?:src|href)=\"(?!data:)", page)
+    assert not re.search(r"url\((?!data:)", page)
+
+
+def test_left_and_right_are_told_once():
+    class Step:
+        def __init__(self, title, text, *adds):
+            self.title, self.text, self.tool, self.adds, self.bench = title, text, "", adds, ""
+
+    steps = [Step("Left foot", "Screw it on.", "a"), Step("Deck", "Lay it down.", "b"), Step("Right foot", "Screw it on.", "c")]
+    assert [(title, adds) for title, _, adds in build_page.once(steps)] == [("Foot, twice", ["a", "c"]), ("Deck", ["b"])]
+
+
+def test_prices_find_a_size_in_a_table():
+    table = '<tr><td><a href="x">F2004</a></td><td>12pcs</td><td>$3.97</td></tr><tr><td><a href="x">F2004-50</a></td><td>\n$11.21</td></tr><tr><td>F2008</td><td>sold out</td></tr><tr><td>$9</td></tr>'
+    assert prices.in_table(table, "F2004") == 3.97
+    assert prices.in_table(table, "F2004-50") == 11.21
+    assert prices.in_table(table, "F2008") is None
+
+
+def test_a_new_price_is_written_with_its_day():
+    text = '[[part]]\nname = "A"\npacks = [[1, 2.00]]\nread = 2026-12-29\nhow = "search"\n\n[[part]]\nname = "B"\npacks = [[1, 2.00]]\nread = 2026-12-29\nhow = "page"\n'
+    new = prices.write(text, {"name": "A", "packs": [[1, 2.0]]}, [2.5], date(2026, 12, 30))
+    assert new == text.replace('[[1, 2.00]]\nread = 2026-12-29\nhow = "search"', '[[1, 2.50]]\nread = 2026-12-30\nhow = "page"')

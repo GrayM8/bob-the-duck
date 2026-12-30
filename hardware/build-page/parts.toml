@@ -1,0 +1,1258 @@
+# Everything we would have to buy for one robot, with the day each price was read. US dollars, without tax.
+# How many of each comes from the 3D model (hardware/model), so a change there shows up by itself. build_page.py makes the page.
+#
+# group, name, for   what the page says
+# model              ids of parts in the 3D model that this pays for. A * stands for anything
+# count              how many, for what the model doesn't hold. With `model` too: used as long as the model doesn't have it
+# work               how many, worked out by shopping.py: servo_plugs, servo_contacts, board, board_spares
+# wire               meters of it, from the model's list of wires: thickness, what they carry, and `more` meters for the rest
+# plastic, color     grams of it, from the model's printed parts. The name of the plastic, * stands for anything
+# prints             ids of printed parts we want a second time
+# reserve            how much more than needed, 0.1 = a tenth. For screws, wire and plastic
+# packs              [how many are in it, its price], the cheapest mix is taken
+# once               one is enough, however many places use it
+# optional           nice to have. It stays out of the sums
+# first              what of it gets bought first: how many, for which test, and the price if a single one costs another
+# shop, code         where, and the code to type in where one page sells many sizes. The shops themselves are listed below
+# link, also         the page for exactly this part, and at most one other shop
+# read, how          the day of the price, and from where: "page" the shop's own page, "search" as a web search showed it that day
+#                    (it can be older), "ours" from our earlier list because the shop doesn't let programs read it, "guess"
+
+# The shops, few on purpose: each one ships its own parcel.
+# ships: what that costs, a guess unless `how` says otherwise. free_from: free if what we buy there costs at least this much
+[[shop]]
+name = "WowRobo"
+ships = 7.00
+[[shop]]
+name = "Waveshare"
+ships = 7.00
+note = "It comes from China. Duty may come on top."
+[[shop]]
+name = "DigiKey"
+ships = 6.99
+how = "page"
+[[shop]]
+name = "PiShop"
+ships = 7.00
+[[shop]]
+name = "RobotShop"
+ships = 7.00
+free_from = 100
+[[shop]]
+name = "Adafruit"
+ships = 7.00
+[[shop]]
+name = "Pololu"
+ships = 7.00
+free_from = 100
+[[shop]]
+name = "GetFPV"
+ships = 7.00
+free_from = 199
+[[shop]]
+name = "MatterHackers"
+ships = 7.00
+free_from = 35
+[[shop]]
+name = "Prusa"
+ships = 7.00
+[[shop]]
+name = "RTL Fasteners"
+ships = 7.00
+[[shop]]
+name = "Liion Wholesale"
+ships = 7.00
+[[shop]]
+name = "Avid RC"
+ships = 7.00
+free_from = 100
+[[shop]]
+name = "TH3D Studio"
+ships = 7.00
+[[shop]]
+name = "GigaParts"
+ships = 7.00
+[[shop]]
+name = "JLCPCB"
+ships = 0.00
+note = "Makes the bare power boards. Shipping is in their price."
+[[shop]]
+name = "Any hardware store"
+ships = 0.00
+near = true
+
+# What has to be tested before the big orders
+[[test]]
+id = "servo"
+name = "One servo"
+do = "Measure how far apart its two horns sit. Let it work on the bench and look how hot it gets and how much current it takes. Then wear out its gears on purpose."
+why = "He needs 14 of them, and nobody knows yet how long their gears last."
+link = "https://github.com/GrayM8/bob-the-duck/tree/main/training#how-the-walk-was-judged"
+[[test]]
+id = "sole"
+name = "One printed sole"
+do = "Press it onto a bathroom scale with a board: 7 kg should squeeze it by about 2 mm. If it takes more than 10 kg, it is too hard."
+why = "The same soft plastic can come out half or twice as stiff, and the walk was trained for one stiffness."
+link = "https://github.com/GrayM8/bob-the-duck/tree/main/hardware/body"
+[[test]]
+id = "board"
+name = "The power board's timer, on a breadboard"
+do = "Send it messages, then stop. Its light must go out 0.3 to 0.7 seconds after the last one, and also when the 9 V block comes off."
+why = "This timer cuts the servos' power when the computer goes silent. Only then does the board's drawing go to the factory."
+link = "https://github.com/GrayM8/bob-the-duck/tree/main/hardware/power-board-v3#tests"
+
+# What needs no row of its own: it comes with something else. `each`: how many come with one `of`
+[[with]]
+model = ["drive_horn", "free_horn", "screw_3x5_wide"]
+of = "sts3215"
+each = 1
+[[with]]
+model = ["screw_m3x6_button"]
+of = "sts3215"
+each = 9
+[[with]]
+model = ["servo_case_screw_*"]
+of = "sts3215"
+each = 8
+[[with]]
+model = ["scs0009_horn"]
+of = "scs0009"
+each = 1
+[[with]]
+model = ["jack_nut", "jack_washer"]
+of = "jack"
+each = 1
+[[with]]
+model = ["microphone_ring"]
+of = "ears_board"
+each = 1
+[[with]]
+model = ["power_switch"] # Pololu 2815, on the power board's own list
+of = "power_board"
+each = 1
+
+# ---------------------------------------------------------------- servos
+[[part]]
+group = "Servos"
+name = "Feetech STS3215-C018, 12 V, 30 kg cm"
+for = "Moves one joint each: five for each leg, four for neck and head."
+model = ["sts3215"]
+first = { count = 1, price = 15.99, test = "servo" }
+packs = [[1, 15.99], [5, 74.95], [10, 139.90]]
+shop = "WowRobo"
+link = "https://shop.wowrobo.com/products/feetech-sts3215-servo-12v-30kg-high-torque-servo-for-so-arm100"
+also = { shop = "OpenELAB", price = 27.99, link = "https://openelab.com/products/feetech-sts3215-c018-servo-12v" }
+read = 2026-12-30
+how = "search"
+note = "Make sure it says 12 V and C018: the 7.4 V one looks the same."
+
+[[part]]
+group = "Servos"
+name = "Feetech SCS0009, 6 V, sold as Waveshare SC09"
+for = "Moves one antenna each."
+model = ["scs0009"]
+packs = [[1, 8.99], [2, 17.18]]
+shop = "Waveshare"
+link = "https://www.waveshare.com/sc09-servo.htm"
+also = { shop = "Seeed Studio, US warehouse", price = 10.99, link = "https://www.seeedstudio.com/Feetech-SCS0009-Servo-p-6535.html" }
+read = 2026-12-30
+how = "search"
+note = "Never plug it into a 12 V cable: the plug fits, and it would die."
+
+[[part]]
+group = "Servos"
+name = "Waveshare Bus Servo Adapter (A)"
+for = "Lets the computer talk to the two antenna servos."
+model = ["servo_adapter"]
+first = { count = 1, test = "servo" }
+packs = [[1, 4.99]]
+shop = "Waveshare"
+link = "https://www.waveshare.com/bus-servo-adapter-a.htm"
+read = 2026-12-30
+how = "search"
+note = "A second one, for the other 14 servos, is in the power board's price."
+
+# ---------------------------------------------------------------- computer
+[[part]]
+group = "Computer"
+name = "Raspberry Pi 5, 4 GB"
+for = "The robot's main computer: walking, video, hearing and the page to drive him."
+model = ["raspberry_pi_5"]
+packs = [[1, 110.00]]
+shop = "PiShop"
+link = "https://www.pishop.us/product/raspberry-pi-5-4gb/"
+also = { shop = "CanaKit", price = 110.00, link = "https://www.canakit.com/raspberry-pi-5-4gb.html" }
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Computer"
+name = "Raspberry Pi Active Cooler"
+for = "Fan and heat sink for the computer."
+model = ["raspberry_pi_5"]
+packs = [[1, 12.95]]
+shop = "PiShop"
+link = "https://www.pishop.us/product/raspberry-pi-active-cooler/"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Computer"
+name = "Raspberry Pi microSD card, 32 GB"
+for = "The computer's disk."
+count = 1
+packs = [[1, 19.95]]
+shop = "PiShop"
+link = "https://www.pishop.us/product/raspberry-pi-sd-card-32gb/"
+read = 2026-12-30
+how = "page"
+note = "Sold out on that day. Any 32 GB card marked A2 does. Nobody has decided yet how big it has to be."
+
+# ---------------------------------------------------------------- eyes and ears
+[[part]]
+group = "Eyes and ears"
+name = "RealSense D421 depth camera, 82635DSD421"
+for = "Measures how far away everything ahead is, so that he bumps into nothing and falls off nothing."
+model = ["depth_camera"]
+packs = [[1, 85.94]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/realsense/82635DSD421/24775599"
+read = 2026-12-29
+how = "ours"
+
+[[part]]
+group = "Eyes and ears"
+name = "Arducam B0309, 102 degrees wide"
+for = "The camera for the video you drive by."
+model = ["wide_camera"]
+packs = [[1, 38.02]]
+shop = "RobotShop"
+link = "https://www.robotshop.com/products/arducam-12mp-imx708-102-wide-angle-fixed-focus-hdr-high-snr-camera-rpi"
+also = { shop = "Arducam", price = 35.99, link = "https://www.arducam.com/presalearducam-12mp-imx708-102-degree-wide-angle-fixed-focus-hdr-high-snr-camera-module-for-raspberry-pi.html" }
+read = 2026-12-30
+how = "search"
+note = "The flat cable for the Raspberry Pi 5 is in the box, 15 cm long."
+
+[[part]]
+group = "Eyes and ears"
+name = "Waveshare ESP32-S3-Touch-AMOLED-1.32"
+for = "One round screen for each eye."
+model = ["amoled_eye"]
+packs = [[1, 21.99]]
+shop = "Waveshare"
+link = "https://www.waveshare.com/esp32-s3-touch-amoled-1.32.htm"
+read = 2026-12-30
+how = "search"
+note = "$20.97 each from four."
+
+[[part]]
+group = "Eyes and ears"
+name = "Seeed reSpeaker Flex XVF3800 Circular-4, 100005504"
+for = "Four microphones, and the board that cleans up what they hear and drives the speaker."
+model = ["ears_board"]
+packs = [[1, 62.73]]
+shop = "RobotShop"
+link = "https://www.robotshop.com/products/respeaker-flex-xvf3800-circular-4-ai-powered-microphone-array-for-robotics-embedded-applications"
+also = { shop = "Seeed Studio, US warehouse", price = 58.99, link = "https://www.seeedstudio.com/reSpeaker-Flex-XVF3800-Circular-4-p-6737.html" }
+read = 2026-12-30
+how = "search"
+note = "Dearer than at Seeed, but together with the camera RobotShop ships for free."
+
+[[part]]
+group = "Eyes and ears"
+name = "Same Sky CES-603318-24PM speaker, 2 W"
+for = "His voice, music and sounds."
+model = ["speaker"]
+packs = [[1, 7.42]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/same-sky-formerly-cui-devices/CES-603318-24PM/10821311"
+read = 2026-12-29
+how = "ours"
+
+[[part]]
+group = "Eyes and ears"
+name = "SparkFun motion sensor LSM6DSV16X, SEN-21325"
+for = "Feels which way is down and how fast he turns, so that he can balance."
+model = ["motion_sensor"]
+packs = [[1, 24.54]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/sparkfun-electronics/SEN-21325/21703805"
+also = { shop = "SparkFun", price = 24.54, link = "https://www.sparkfun.com/sparkfun-6dof-imu-breakout-lsm6dsv16x-qwiic.html" }
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Eyes and ears"
+name = "Adafruit 518, white 1 W LED"
+for = "The headlamp."
+model = ["headlamp"]
+packs = [[1, 3.95]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/518"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Eyes and ears"
+name = "Carclo 10170 reflector"
+for = "Throws the headlamp's light forward."
+model = ["reflector"]
+packs = [[1, 2.47]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/carclo-technical-plastics/10170/2641626"
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Eyes and ears"
+name = "IRLB8721 transistor"
+for = "Lets the computer switch the headlamp."
+count = 1
+packs = [[1, 2.25]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/355"
+also = { shop = "DigiKey", price = 2.81, link = "https://www.digikey.com/en/products/detail/infineon-technologies/IRLB8721PBF/2127670" }
+read = 2026-12-30
+how = "page"
+note = "Sold out at Adafruit on that day."
+
+[[part]]
+group = "Eyes and ears"
+name = "Resistor, 5.6 ohm, 1 W or more"
+for = "Keeps the headlamp from burning out."
+count = 1
+packs = [[1, 0.30]]
+shop = "DigiKey"
+how = "guess"
+
+# ---------------------------------------------------------------- power
+[[part]]
+group = "Power"
+name = "Liion Wholesale 3s1pmj1, 11.1 V, 3500 mAh"
+for = "The battery, with its protection built in."
+model = ["battery"]
+packs = [[1, 26.99]]
+shop = "Liion Wholesale"
+link = "https://liionwholesale.com/products/3s1p-3-7v-3500mah-18650-battery-with-wires-and-connector-lg-mj1-cell-inside"
+read = 2026-12-30
+how = "page"
+note = "In stock on December 29, but the search result of the 30th said sold out. Look again before you count on it."
+
+[[part]]
+group = "Power"
+name = "Waveshare charger, 12.6 V 2 A, US plug"
+for = "Charges the battery. Only this one: other chargers with the same plug can set it on fire."
+count = 1
+packs = [[1, 6.99]]
+shop = "Waveshare"
+link = "https://www.waveshare.com/product/accessories/psu-12.6v2a-5.5-2.1-eu.htm"
+read = 2026-12-29
+how = "ours"
+
+[[part]]
+group = "Power"
+name = "Power board v3, all its parts and the bare board"
+for = "Shares out the battery's power, protects against shorts and lets the computer cut the servos' power."
+model = ["power_board"]
+work = "board"
+shops = ["DigiKey", "Pololu", "Waveshare", "Adafruit", "JLCPCB"]
+first = { name = "The parts of power board v3 that go on the breadboard", refs = ["U2", "U3", "R3", "R10", "R11", "R12", "R21", "C5", "C6", "C7", "C8"], test = "board" }
+link = "https://github.com/GrayM8/bob-the-duck/blob/main/hardware/power-board-v3/prices.md"
+note = "You solder it yourself. With the Pololu 2815 main switch and the servo adapter for the 14 big servos. Its own page lists each part."
+
+[[part]]
+group = "Power"
+name = "Pololu 5 V regulator D36V50F5, 4091"
+for = "Turns the battery's 11 V into 5 V for the head."
+model = ["regulator"]
+packs = [[1, 44.95]]
+shop = "Pololu"
+link = "https://www.pololu.com/product/4091"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Power"
+name = "Amass XT30U plugs, 5 pairs"
+for = "The battery's plug. One pair is needed, one is to practice soldering on."
+model = ["xt30_*"]
+packs = [[10, 9.99]]
+shop = "GetFPV"
+link = "https://www.getfpv.com/amass-xt30-u-lipo-connector-set-5-pairs.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Power"
+name = "Same Sky PJ-005A socket"
+for = "Where the charger plugs in, with its nut and washer."
+model = ["jack"]
+packs = [[1, 3.13]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/same-sky-formerly-cui-devices/PJ-005A/165838"
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Power"
+name = "E-Switch TL2230EEF140"
+for = "The switch behind the key on his back. It stays in when pressed."
+model = ["button_switch"]
+count = 1
+packs = [[1, 0.85]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/e-switch/TL2230EEF140/4029358"
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Power"
+name = "Lite-On LTW-420D7, white 3 mm LED"
+for = "Lights the slit over the key while he is on."
+model = ["button_light"]
+count = 1
+packs = [[1, 0.54]]
+shop = "DigiKey"
+link = "https://www.digikey.com/product-detail/en/lite-on-inc/LTW-420D7/160-1782-ND/1835514"
+read = 2026-12-30
+how = "search"
+note = "Its light is narrow, 25 degrees. Sand its tip a little if the slit looks uneven."
+
+[[part]]
+group = "Power"
+name = "Board full of holes, 4 x 6 cm, 3 pieces, Adafruit 4785"
+for = "A small piece of one holds the switch and the light behind the key."
+model = ["button_board"]
+count = 1
+packs = [[3, 2.50]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/4785"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Power"
+name = "WAGO 221-415 lever connector"
+for = "Share out the 5 V in the head: one for plus, one for ground."
+model = ["wago_5"]
+packs = [[1, 1.17]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/wago-corporation/221-415/13549457"
+also = { shop = "Ballastshop, 2 or more", price = 1.50, link = "https://ballastshop.com/221-415-wago-compact-splicing-lever-nuts-connector-5-wire-12-24-awg-solid-strand-flex/" }
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Power"
+name = "Littelfuse 60R110XU"
+for = "A fuse that resets itself, for the antennas' 5 V."
+count = 1
+packs = [[1, 1.30]]
+shop = "DigiKey"
+link = "https://www.digikey.com/catalog/en/partgroup/polyfuse-60r-series/10877"
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Power"
+name = "Diodes Inc. 1N5817-T"
+for = "Keeps a USB cable in an eye from powering the rest of him. One for each eye."
+count = 2
+packs = [[1, 0.39]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/diodes-incorporated/1N5817-T/22052"
+read = 2026-12-29
+how = "ours"
+
+[[part]]
+group = "Power"
+name = "Capacitor, 470 uF, 10 V"
+for = "Keeps the antennas' 5 V steady."
+count = 1
+packs = [[1, 0.40]]
+shop = "DigiKey"
+how = "guess"
+
+# ---------------------------------------------------------------- wires and plugs
+[[part]]
+group = "Wires and plugs"
+name = "Molex 50-37-5033 plug"
+for = "For the servo cables we make ourselves, two for each, and one that closes a free socket."
+work = "servo_plugs"
+model = ["blank_plug"]
+reserve = 0.15
+packs = [[1, 0.14]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/molex/0050375033/280419"
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Wires and plugs"
+name = "Molex 08-70-1040 contact"
+for = "Three go into each of these plugs."
+work = "servo_contacts"
+reserve = 0.25
+packs = [[1, 0.23]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/molex/0008701040/259393"
+also = { shop = "Newark", price = 0.24, link = "https://www.newark.com/molex/08-70-1040/contact-socket-22awg-crimp/dp/54H5573" }
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Wires and plugs"
+name = "Molex Micro-Fit 43025-0400 plug, 4 wires"
+for = "Brings power up to the head."
+count = 1
+packs = [[1, 0.42]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/molex/0430250400/252497"
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Wires and plugs"
+name = "Molex Micro-Fit 43025-0600 plug, 6 wires"
+for = "Joins charging socket, key and light to the power board."
+count = 1
+packs = [[1, 0.51]]
+shop = "DigiKey"
+link = "https://www.trustedparts.com/en/part/molex/43025-0600"
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Wires and plugs"
+name = "Molex Micro-Fit 43030-0007 contact"
+for = "For the two plugs above."
+count = 10
+reserve = 0.4
+packs = [[1, 0.20]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/molex/0430300007/252479"
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Wires and plugs"
+name = "Harwin M20-1070500 plug for 2 x 5 pins"
+for = "Goes onto the computer's first ten pins, so that nothing can be plugged in shifted."
+count = 1
+packs = [[1, 0.42]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/harwin-inc/M20-1070500/3727997"
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Wires and plugs"
+name = "Harwin M20-1160042 contact, 22 to 30 AWG"
+for = "Up to ten go into that plug."
+count = 10
+reserve = 0.5
+packs = [[1, 0.10]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/harwin-inc/M20-1160042/3728123"
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Wires and plugs"
+name = "Silicone wire 22 AWG, red, 1 m"
+for = "12 V in the servo cables and up the neck, and 5 V to the computer."
+wire = { thick = ["22 AWG", "20 AWG"], carries = ["11.1 V", "11.1 V, ground and servo data"], more = 0.3 }
+reserve = 0.1
+packs = [[1, 1.99]]
+shop = "GetFPV"
+link = "https://www.getfpv.com/silicone-wire-22awg-1mtr.html"
+read = 2026-12-30
+how = "page"
+note = "It has to be silicone: other covers don't take the heat of a short."
+
+[[part]]
+group = "Wires and plugs"
+name = "Silicone wire 22 AWG, black, 1 m"
+for = "Ground in the servo cables, up the neck and to the computer."
+wire = { thick = ["22 AWG", "20 AWG"], carries = ["ground", "11.1 V, ground and servo data"], more = 0.3 }
+reserve = 0.1
+packs = [[1, 1.99]]
+shop = "GetFPV"
+link = "https://www.getfpv.com/silicone-wire-22awg-1mtr.html"
+read = 2026-12-30
+how = "page"
+note = "It has to be silicone: other covers don't take the heat of a short."
+
+[[part]]
+group = "Wires and plugs"
+name = "Silicone wire 22 AWG, white, 1 m"
+for = "Data in the servo cables, and the key's wires."
+wire = { thick = ["22 AWG"], carries = ["signal", "11.1 V, ground and servo data"], more = 0 }
+reserve = 0.1
+packs = [[1, 1.99]]
+shop = "GetFPV"
+link = "https://www.getfpv.com/silicone-wire-22awg-1mtr.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Wires and plugs"
+name = "Silicone wire 22 AWG, green, 1 m"
+for = "The neck's second ground wire. Its own color, so that nobody takes it for another."
+count = 1
+packs = [[1, 1.99]]
+shop = "GetFPV"
+link = "https://www.getfpv.com/silicone-wire-22awg-1mtr.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Wires and plugs"
+name = "Silicone wire 18 AWG, 1 m, one red and one black"
+for = "From the battery's plug to the power board."
+count = 2
+packs = [[1, 1.99]]
+shop = "GetFPV"
+link = "https://www.getfpv.com/silicone-wire-18awg-1mtr.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Wires and plugs"
+name = "Silicone wire 22 AWG for inside the head, 1 m, one red and one black"
+for = "5 V to the ears' board, the eyes and the headlamp."
+count = 2
+packs = [[1, 1.99]]
+shop = "GetFPV"
+link = "https://www.getfpv.com/silicone-wire-22awg-1mtr.html"
+read = 2026-12-30
+how = "page"
+note = "24 AWG would do."
+
+[[part]]
+group = "Wires and plugs"
+name = "USB cable, A to C, 1 foot"
+for = "From the computer to the ears' board, the antennas' board and the power board."
+count = 3
+packs = [[1, 4.95]]
+shop = "PiShop"
+link = "https://www.pishop.us/product/usb-type-c-to-usb-a-3-0-cable-1ft/"
+read = 2026-12-30
+how = "page"
+note = "The one to the power board runs down the neck. Its way isn't drawn yet, so it may need another plug or length."
+
+[[part]]
+group = "Wires and plugs"
+name = "USB 3 cable, A to C with an angled plug, 1 foot"
+for = "From the computer to the depth camera."
+count = 1
+packs = [[1, 12.00]]
+how = "guess"
+note = "We found no short one with a price we could read. Without USB 3 the camera sends fewer pictures."
+
+[[part]]
+group = "Wires and plugs"
+name = "SparkFun Qwiic cable, 500 mm, PRT-17257"
+for = "From the motion sensor up to the computer."
+count = 1
+packs = [[1, 2.75]]
+shop = "DigiKey"
+link = "https://www.sparkfun.com/flexible-qwiic-cable-500mm.html"
+read = 2026-12-30
+how = "page"
+note = "The link shows the maker's page. DigiKey sells it for the same. Its way up the neck isn't drawn yet."
+
+[[part]]
+group = "Wires and plugs"
+name = "Shrink tube set, Adafruit 344"
+for = "Covers every solder joint."
+count = 1
+packs = [[1, 4.95]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/344"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Wires and plugs"
+name = "Cable ties 2.5 mm, and woven sleeve 6 mm for the neck"
+for = "Hold the wires where nothing pinches them."
+count = 1
+packs = [[1, 10.00]]
+shop = "Any hardware store"
+how = "guess"
+
+# ---------------------------------------------------------------- screws, bearings and the like
+[[part]]
+group = "Screws and small metal parts"
+name = "Bearing 6804ZZ, 20 x 32 x 7 mm"
+for = "Two carry the hips, one the head."
+model = ["bearing_6804zz"]
+packs = [[1, 1.50]]
+shop = "Avid RC"
+link = "https://www.avidrc.com/product/1/bearings/754/20x32x7-Metal-6804ZZ-bearings.html"
+also = { shop = "RCBearings", price = 5.95, link = "https://rcbearings.com/product/446/" }
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "Brass inserts M3 x 5.7, 100 pieces"
+for = "Pressed into the plastic, so that screws hold."
+model = ["insert_m3"]
+packs = [[100, 11.99]]
+shop = "Prusa"
+link = "https://www.prusa3d.com/product/heat-set-inserts-m3-standard-100-pcs/"
+also = { shop = "CNC Kitchen, their maker, sold out", price = 10.90, link = "https://cnckitchenus.store/products/heat-set-insert-m3-x-5-7-100-pieces" }
+read = 2026-12-30
+how = "page"
+note = "It has to be the 5.7 mm long one."
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M3 x 8 round-head screw"
+for = "Hip brackets, legs and covers."
+model = ["screw_m3x8_button"]
+reserve = 0.1
+packs = [[12, 3.11], [50, 8.40]]
+shop = "RTL Fasteners"
+code = "BH3008"
+link = "https://www.rtlfasteners.com/RC/r1b.html"
+read = 2026-12-30
+how = "page"
+note = "Black. Our pictures show steel ones."
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M3 x 10 round-head screw"
+for = "Legs, feet and covers."
+model = ["screw_m3x10_button"]
+reserve = 0.1
+packs = [[12, 3.28], [50, 8.68]]
+shop = "RTL Fasteners"
+code = "BH3010"
+link = "https://www.rtlfasteners.com/RC/r1b.html"
+read = 2026-12-30
+how = "page"
+note = "Black."
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M3 x 12 round-head screw"
+for = "Legs and feet."
+model = ["screw_m3x12_button"]
+reserve = 0.1
+packs = [[12, 3.34], [50, 9.09]]
+shop = "RTL Fasteners"
+code = "BH3012"
+link = "https://www.rtlfasteners.com/RC/r1b.html"
+read = 2026-12-30
+how = "page"
+note = "Black."
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M3 x 5 round-head screw, 50 pieces"
+for = "Join thin parts to the servos' horns."
+model = ["screw_m3x5_button"]
+reserve = 0.1
+packs = [[50, 6.49]]
+shop = "GetFPV"
+link = "https://www.getfpv.com/m3x5-button-head-steel-screw-set-50pcs.html"
+read = 2026-12-30
+how = "page"
+note = "Sold out on that day, and a length few shops have."
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M3 x 6 screw"
+for = "Head."
+model = ["screw_m3x6_socket"]
+reserve = 0.1
+packs = [[12, 3.11], [50, 9.25]]
+shop = "RTL Fasteners"
+code = "MS1550"
+link = "https://www.rtlfasteners.com/RC/ss4.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M3 x 8 screw"
+for = "Head and battery bar."
+model = ["screw_m3x8_socket"]
+reserve = 0.1
+packs = [[12, 3.16], [50, 9.35]]
+shop = "RTL Fasteners"
+code = "MS1554"
+link = "https://www.rtlfasteners.com/RC/ss4.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M3 x 10 screw"
+for = "Frame and head."
+model = ["screw_m3x10_socket"]
+reserve = 0.1
+packs = [[12, 3.68], [50, 9.55]]
+shop = "RTL Fasteners"
+code = "MS1560"
+link = "https://www.rtlfasteners.com/RC/ss4.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M3 x 12 screw"
+for = "Frame."
+model = ["screw_m3x12_socket"]
+reserve = 0.1
+packs = [[12, 3.80], [50, 9.65]]
+shop = "RTL Fasteners"
+code = "MS1564"
+link = "https://www.rtlfasteners.com/RC/ss4.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M3 x 16 screw"
+for = "Hold the battery's cradle and the frame."
+model = ["screw_m3x16_socket"]
+reserve = 0.1
+packs = [[12, 4.89], [50, 13.99]]
+shop = "RTL Fasteners"
+code = "MS1568"
+link = "https://www.rtlfasteners.com/RC/ss4.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M3 washer"
+for = "Under the screws of thigh, shin and foot."
+model = ["washer_m3"]
+reserve = 0.1
+packs = [[50, 2.82]]
+shop = "RTL Fasteners"
+code = "MF030"
+link = "https://www.rtlfasteners.com/RC/r3.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M2.5 x 4 screw"
+for = "Hold the boards in the head."
+model = ["screw_m2_5x4_socket"]
+reserve = 0.1
+packs = [[12, 3.34], [50, 9.67]]
+shop = "RTL Fasteners"
+code = "MS1528"
+link = "https://www.rtlfasteners.com/RC/ss4.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M2.5 x 6 screw"
+for = "Hold the boards in the head."
+model = ["screw_m2_5x6_socket"]
+reserve = 0.1
+packs = [[12, 3.44], [50, 10.10]]
+shop = "RTL Fasteners"
+code = "MS1530"
+link = "https://www.rtlfasteners.com/RC/ss4.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M2.5 x 8 screw"
+for = "Head."
+model = ["screw_m2_5x8_socket"]
+reserve = 0.1
+packs = [[12, 3.62], [50, 10.34]]
+shop = "RTL Fasteners"
+code = "MS1534"
+link = "https://www.rtlfasteners.com/RC/ss4.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M2 x 6 screw"
+for = "Head."
+model = ["screw_m2x6_socket"]
+reserve = 0.1
+packs = [[12, 3.34], [50, 9.99]]
+shop = "RTL Fasteners"
+code = "MS1508"
+link = "https://www.rtlfasteners.com/RC/ss4.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M2 x 8 screw"
+for = "Head."
+model = ["screw_m2x8_socket"]
+reserve = 0.1
+packs = [[12, 3.42], [50, 10.29]]
+shop = "RTL Fasteners"
+code = "MS1512"
+link = "https://www.rtlfasteners.com/RC/ss4.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M2 x 4 countersunk screw"
+for = "Caps on the thigh covers."
+model = ["screw_m2x4_flat"]
+reserve = 0.1
+packs = [[12, 3.97], [50, 11.21]]
+shop = "RTL Fasteners"
+code = "F2004"
+link = "https://www.rtlfasteners.com/RC/z.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M2 x 6 countersunk screw, 12 pieces"
+for = "Where a round head would rub on the part behind it."
+model = ["screw_m2x6_flat"]
+reserve = 0.1
+packs = [[12, 4.00]]
+how = "guess"
+note = "We found no shop on this list that has it."
+
+[[part]]
+group = "Screws and small metal parts"
+name = "Aluminum sheet, 1.5 mm, a hand's size"
+for = "Carries the heat of the depth camera and the headlamp away."
+model = ["heat_plate"]
+packs = [[1, 6.00]]
+shop = "Any hardware store"
+how = "guess"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "Heat-conducting tape, 80 x 80 mm, Adafruit 1468"
+for = "Sticks the headlamp to that sheet."
+count = 1
+packs = [[1, 4.50]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/1468"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "Black foam tape, 0.5 and 1.5 mm thick"
+for = "Round the eyes, the depth camera, the speaker and the battery."
+model = ["*_foam"]
+once = true
+packs = [[1, 8.00]]
+shop = "Any hardware store"
+how = "guess"
+
+# ---------------------------------------------------------------- plastic
+[[part]]
+group = "Plastic for printing"
+name = "Polymaker PolyLite ASA, white, 1 kg"
+for = "The white covers."
+plastic = ["ASA*", "PLA"]
+color = "#e6e5e0"
+reserve = 0.3
+packs = [[1000, 26.99]]
+shop = "MatterHackers"
+link = "https://www.matterhackers.com/store/l/polymaker-polylite-asa-3d-printer-filament/sk/MJTLC3F6"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Plastic for printing"
+name = "Prusament ASA, black, 800 g"
+for = "The black covers and the inner frame."
+plastic = ["ASA*", "PLA"]
+color = "#17181a"
+reserve = 0.3
+packs = [[800, 23.99]]
+shop = "Prusa"
+link = "https://www.prusa3d.com/product/prusament-asa-jet-black-800g-nfc/"
+also = { shop = "MatterHackers, PolyLite 1 kg, sold out", price = 26.99, link = "https://www.matterhackers.com/store/l/polymaker-polylite-asa-3d-printer-filament/sk/M4QCXUKG" }
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Plastic for printing"
+name = "Polymaker Fiberon PA612-CF15, black, 1 kg"
+for = "Hips, legs and feet: nylon with carbon fiber, which stays stiff when it's warm."
+plastic = ["*PA612*"]
+reserve = 0.3
+packs = [[1000, 49.99]]
+shop = "MatterHackers"
+code = "FG07003"
+link = "https://www.matterhackers.com/store/c/polymaker-fiberon-filament"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Plastic for printing"
+name = "Siraya Tech Flex TPU 85A, black, 1 kg"
+for = "The soles, the toe caps, and the washers under the hood."
+plastic = ["*85A*"]
+first = { count = 1, test = "sole" }
+reserve = 0.3
+packs = [[1000, 39.99]]
+shop = "MatterHackers"
+link = "https://www.matterhackers.com/store/l/siraya-tech-flex-tpu-85a-filament/sk/MWX7A0P4"
+also = { shop = "SnoLabs", price = 29.99, link = "https://snolabs.com/black-1-75-tpu85a/" }
+read = 2026-12-30
+how = "page"
+note = "How hard a print of 85A gets differs a lot, so the first sole is a test."
+
+[[part]]
+group = "Plastic for printing"
+name = "Prusament TPU 95A, black, 25 g sample"
+for = "The soft stops in hip and knee. 85A would be too soft for the knee."
+plastic = ["TPU", "*95A*"]
+reserve = 0.5
+packs = [[25, 3.49]]
+shop = "Prusa"
+link = "https://www.prusa3d.com/product/prusament-tpu-95a-jet-black-25g-sample/"
+read = 2026-12-30
+how = "page"
+note = "Enough for one set. A whole spool costs $30.99."
+
+[[part]]
+group = "Plastic for printing"
+name = "Clear PETG, a hand's length of filament"
+for = "The strip that lets the light over the key shine through."
+plastic = ["*PETG*"]
+packs = [[25, 3.00]]
+how = "guess"
+note = "Any clear leftover does. Ask somebody with a printer."
+
+# ---------------------------------------------------------------- spares, all of them optional
+[[part]]
+group = "Spares"
+name = "Two more STS3215-C018"
+for = "One wears out its gears in a test, the other waits. Two more later are early enough."
+count = 2
+packs = [[1, 15.99]]
+shop = "WowRobo"
+link = "https://shop.wowrobo.com/products/feetech-sts3215-servo-12v-30kg-high-torque-servo-for-so-arm100"
+read = 2026-12-30
+how = "page"
+note = "A pack of five instead of single ones, for these and the last of the 14, saves $5."
+
+[[part]]
+group = "Spares"
+name = "One more eye screen"
+for = "Its glass is thin and sits in front."
+count = 1
+packs = [[1, 21.99]]
+shop = "Waveshare"
+link = "https://www.waveshare.com/esp32-s3-touch-amoled-1.32.htm"
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Spares"
+name = "Fuses for the power board: three of 4 A, one of 7.5 A"
+for = "A 4 A one protects each servo cable, the 7.5 A one everything."
+work = "board_spares"
+shops = ["DigiKey"]
+link = "https://github.com/GrayM8/bob-the-duck/blob/main/hardware/power-board-v3/prices.md"
+
+[[part]]
+group = "Spares"
+name = "A second set of head covers: hood, floor and back"
+for = "They crack first in a hard fall."
+prints = ["head_hood", "head_tray", "head_cowl"]
+note = "Printed from the spools above, whose number already counts them."
+
+# ---------------------------------------------------------------- tools
+[[part]]
+group = "Tools"
+name = "Soldering iron, 60 W, Adafruit 3685"
+for = "The power board, the plugs and the brass inserts."
+count = 1
+packs = [[1, 19.95]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/3685"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Tools"
+name = "Tip for pressing in M3 inserts, Adafruit 4239"
+for = "Keeps the brass inserts straight."
+count = 1
+packs = [[1, 9.95]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/4239"
+read = 2026-12-30
+how = "page"
+note = "Takes the place of the iron's own tip. Adafruit says that any iron for Hakko tips will do, and the one above is."
+
+[[part]]
+group = "Tools"
+name = "Solder 60/40, 0.5 mm, 50 g"
+for = "Lead-based, which is easier for a beginner. Wash your hands afterward."
+count = 1
+packs = [[1, 9.25]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/1886"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Tools"
+name = "Multimeter with a 10 A range"
+for = "Checks every plug before the battery goes on, and measures the test servo's current."
+count = 1
+first = { count = 1, test = "servo" }
+packs = [[1, 21.50]]
+shop = "Any hardware store"
+how = "guess"
+
+[[part]]
+group = "Tools"
+name = "Crimping pliers SN-2549"
+for = "Press the contacts onto the servo cables."
+count = 1
+packs = [[1, 17.99]]
+shop = "TH3D Studio"
+link = "https://www.th3dstudio.com/product/ratcheting-crimping-tool-for-dupont-jst-te-molex-terminals/"
+also = { shop = "Hi-1000ec, Engineer PA-09", price = 55.00, link = "https://www.hi-1000ec.com/product/2259" }
+read = 2026-12-30
+how = "search"
+note = "Pull hard on the first few plugs you make. Its maker names plugs of the same size, not ours by name."
+
+[[part]]
+group = "Tools"
+name = "Hakko wire stripper, 20 to 30 AWG"
+for = "Takes the cover off thin wires without cutting them."
+count = 1
+packs = [[1, 17.50]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/527"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Tools"
+name = "Loctite 243, 10 ml"
+for = "Keeps metal screws in metal from shaking loose. Never on plastic."
+count = 1
+packs = [[1, 16.92]]
+shop = "Any hardware store"
+link = "https://www.rshughes.com/p/Loctite-243-Blue-Threadlocker-IDH-1329837-Medium-Strength-10-Ml-Bottle-43899/079340_43899/"
+read = 2026-12-30
+how = "page"
+note = "The price and the link are from R.S. Hughes. In a store near you it saves the shipping."
+
+[[part]]
+group = "Tools"
+name = "Hex keys 1.3, 1.5, 2 and 2.5 mm, small Phillips screwdriver, hot glue gun"
+for = "For every step."
+count = 1
+packs = [[1, 25.00]]
+shop = "Any hardware store"
+how = "guess"
+
+[[part]]
+group = "Tools"
+name = "Breadboard, 400 holes, Adafruit 64"
+for = "The power board's timer gets tried on it before any board is ordered."
+count = 1
+first = { count = 1, test = "board" }
+packs = [[1, 4.95]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/64"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Tools"
+name = "Jumper wires, Adafruit 1956"
+for = "Join the parts on the breadboard."
+count = 1
+first = { count = 1, test = "board" }
+packs = [[1, 1.95]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/1956"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Tools"
+name = "9 V block"
+for = "Feeds the breadboard, and later plays a wrong charger."
+count = 2
+first = { count = 1, test = "board" }
+packs = [[1, 3.00]]
+shop = "Any hardware store"
+how = "guess"
+
+[[part]]
+group = "Tools"
+name = "Power supply 12 V, 5 A, Adafruit 352"
+for = "Runs the test servo on the bench. Put a label on it: its plug fits the robot's charging socket too."
+count = 1
+first = { count = 1, test = "servo" }
+packs = [[1, 24.95]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/352"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Tools"
+name = "Watt meter with bare ends"
+for = "Shows how much current the test servo takes, and later the whole robot."
+count = 1
+optional = true
+packs = [[1, 38.99]]
+shop = "GigaParts"
+link = "https://www.gigaparts.com/dc-inline-watt-meter-w-bare-ends.html"
+also = { shop = "Bioenno Power, other plugs", price = 39.99, link = "https://www.bioennopower.com/products/dc-inline-wattmeter" }
+read = 2026-12-30
+how = "page"
+note = "Sold out on that day. The multimeter does the job too, only slower."
+
+[[part]]
+group = "Tools"
+name = "Car bulb, 12 V and 21 W"
+for = "Stands in for the battery's wire in the power board's first test, so that a mistake only lights it up."
+count = 1
+packs = [[1, 4.00]]
+shop = "Any hardware store"
+how = "guess"
+
+[[part]]
+group = "Tools"
+name = "Thermometer without contact"
+for = "Finds parts of the power board that get too hot."
+count = 1
+packs = [[1, 15.00]]
+shop = "Any hardware store"
+how = "guess"
+
+[[part]]
+group = "Tools"
+name = "Seeed speaker 114993346, 5 W"
+for = "To compare with ours: the ears' board was tuned for this one."
+count = 1
+packs = [[1, 3.99]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/114993346/24814470"
+read = 2026-12-30
+how = "search"
+optional = true
+note = "The price is OpenELAB's."
