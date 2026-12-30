@@ -13,7 +13,7 @@ sys.path.insert(0, str(HERE.parent / "power-board"))
 sys.modules.pop("make_schematic", None)
 import make_schematic as tools  # noqa: E402
 
-tools.HERE, tools.NAME, tools.VERSION, tools.DATE = HERE, "power-board-v3", "3.1", "2026-12-30"
+tools.HERE, tools.NAME, tools.VERSION, tools.DATE = HERE, "power-board-v3", "3.2", "2026-12-30"
 
 if __name__ == "__main__":
     tools.main(Path(sys.argv[1]))

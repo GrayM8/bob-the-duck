@@ -40,7 +40,7 @@ def blocks(file: Path):
     ax.set(xlim=(0, 100), ylim=(0, 37.5))
     ax.axis("off")
     ax.add_patch(FancyBboxPatch((14.5, 1), 66, 35.5, boxstyle="round,pad=0,rounding_size=1.5", fc=pale, ec=green, lw=1.4))
-    ax.text(15.8, 34.7, "power board v3.1", fontsize=9.5, color=green, weight="bold", va="center")
+    ax.text(15.8, 34.7, "power board v3.2", fontsize=9.5, color=green, weight="bold", va="center")
 
     def box(x, y, w, text, inside=True, h=4.8):
         ax.add_patch(FancyBboxPatch((x, y - h / 2), w, h, boxstyle="round,pad=0,rounding_size=0.6", fc="white" if inside else "#f4efe2", ec=ink, lw=1, zorder=3))
@@ -52,22 +52,22 @@ def blocks(file: Path):
         if tip:
             ax.annotate("", points[-1], points[-2], arrowprops={"arrowstyle": "-|>", "color": color, "lw": wide}, zorder=2)
 
-    box(1, 25, 11, "3-cell battery\n9 to 12.6 V", False), box(1, 32, 11, "key on the back,\ntwo halves", False), box(1, 16.5, 11, "charging jack\n12.6 V, 2 A", False), box(1, 5, 11, "bought servo\nadapter, USB", False, h=7.5)
-    box(17, 25, 8, "F1\n7.5 A blade"), box(31, 25, 12, "U1 main switch\nPololu 2815"), box(48.5, 25, 12.5, "Q1 servo switch\nslow on, fast off"), box(65.5, 25, 12, "F3 to F7\n4 A fast each")
+    box(1, 25, 11, "3-cell battery\n9 to 12.6 V", False), box(1, 32, 11, "key on the back,\ntwo halves", False), box(1, 16.5, 11, "charging jack\n12.6 V, 2 A", False), box(1, 10.2, 11, "Raspberry Pi 5,\nserial port", False), box(1, 3.6, 11, "bought servo\nadapter", False)
+    box(17, 25, 8, "F1\n7.5 A blade"), box(31, 25, 12, "U1 main switch\nPololu 2815"), box(48.5, 25, 12.5, "Q1 servo switch\nslow on, fast off"), box(65.5, 25, 12, "F3 to F7, 4 A\nF8, 0.1 A: adapter")
     box(17, 16.5, 12.5, "D2, Q3, D3, Q4\nblock 15 V up"), box(48.5, 14.5, 12.5, "U2 timer: off after\n0.5 s of silence"), box(65.5, 14.5, 12, "C1, C2, D1\ncatch spikes"), box(65.5, 3.6, 12, "R3 to R7\n330 ohm each")
     box(84, 32, 15, "head: 5 V converter,\nup to 2.7 A", False), box(84, 25, 15, "14 servos on\n5 sockets", False)
     way((12, 25), (17, 25)), way((25, 25), (31, 25)), way((43, 25), (48.5, 25)), way((61, 25), (65.5, 25)), way((77.5, 25), (84, 25)), way((45.7, 25), (45.7, 32), (84, 32)), way((63.2, 25), (63.2, 14.5), (65.5, 14.5))
     way((12, 16.5), (17, 16.5)), way((29.5, 16.5), (30.2, 16.5), (30.2, 20.5), (28, 20.5), (28, 25), tip=False)
     way((12, 32.8), (37, 32.8), (37, 27.4), color=blue), way((12, 31), (33.5, 31), (33.5, 28.6), (29.3, 28.6), (29.3, 22), (33, 22), (33, 13.3), (48.5, 13.3), color=blue)
-    way((12, 3.6), (65.5, 3.6), color=blue), way((12, 7.2), (54.7, 7.2), (54.7, 12.1), color=blue), way((54.7, 16.9), (54.7, 22.6), color=blue), way((77.5, 3.6), (91.5, 3.6), (91.5, 22.6), color=blue)
-    ax.text(37.8, 30.3, "half 1", fontsize=7.2, color=blue), ax.text(33.8, 14.2, "half 2 feeds the timer", fontsize=7.2, color=blue), ax.text(16, 8.1, "what the computer sends", fontsize=7.2, color=blue), ax.text(16, 4.5, "one data wire for all, 1 Mbit/s, 3.3 V", fontsize=7.2, color=blue)
+    way((6.5, 7.8), (6.5, 6), color=blue), way((12, 3.6), (65.5, 3.6), color=blue), way((12, 9.2), (54.7, 9.2), (54.7, 12.1), color=blue), way((54.7, 16.9), (54.7, 22.6), color=blue), way((77.5, 3.6), (91.5, 3.6), (91.5, 22.6), color=blue)
+    ax.text(37.8, 30.3, "half 1", fontsize=7.2, color=blue), ax.text(33.8, 14.2, "half 2 feeds the timer", fontsize=7.2, color=blue), ax.text(16, 10.1, "what the computer sends, 1 Mbit/s, 3.3 V", fontsize=7.2, color=blue), ax.text(16, 4.5, "one data wire for all servos", fontsize=7.2, color=blue)
     fig.savefig(file, dpi=170, metadata={"Creator": None, "Producer": None, "CreationDate": None} if file.suffix == ".pdf" else {"Software": None})
     plt.close(fig)
 
 
 tools.blocks = blocks
 tools.PAGE = """
-<h1>Bob the Duck: power board v3.1, please review</h1>
+<h1>Bob the Duck: power board v3.2, please review</h1>
 <p>Bob is a small two-legged walking robot, a hobby project. This board shares out his battery's power, protects against faults and lets the computer cut the servos' power. A beginner will solder it at home. <b>Nothing has been built or ordered yet.</b></p>
 <h2>Numbers</h2>
 <table>
@@ -80,10 +80,10 @@ PICTURE
 <h2>Questions, worst doubt first</h2>
 <ol>
 <li><b>Can Q1 (IRF4905) start this way?</b> Into a shorted cable we calculate 8 to 10 A at 11 V for 0.12 to 0.15 s, until the 4 A fuse opens. Its safe-area curve ends at 10 ms (30 A at 12 V). By its heat curve, 0.72 &#176;C/W, the chip gets 53 to 67 &#176;C warmer, starting from 55, at worst 80. Hot spots: 11 V x 0.72 &#176;C/W x 0.027 A/&#176;C (figure 3) = 0.2, well below 1. Normal start: 1.6 A at most.</li>
-<li><b>Is the timer's input safe and sure?</b> U2 (CD74HCT123E) runs on 5 V and listens to the 3.3 V TXD of the adapter's CH343P through R10 and C7. R21 is there so that TXD can't feed U2 through its input while U3 is off: we get 0.9 V.</li>
+<li><b>Is the timer's input safe and sure?</b> U2 (CD74HCT123E) runs on 5 V and hears a 3.3 V output of the Raspberry Pi through R10 and C7. R21 keeps that output from feeding U2 while U3 is off: we get 0.9 V.</li>
 <li><b>The charger's guard:</b> 12.6 V must pass and 15 V must not, with D3 at only 50 uA. By our numbers it shuts between 12.8 and 14.7 V.</li>
 <li><b>Is cutting the servos in two ways enough?</b> The key's halves are separate: one works the 2815, the other feeds U3 and so the timer. A program that goes wild and keeps sending keeps them on.</li>
-<li><b>One 330 ohm resistor for each socket, 14 servos on one wire at 1 Mbit/s:</b> will the edges stay clean?</li>
+<li><b>Will the data stay clean?</b> 1 Mbit/s over 60 cm of thin unshielded wire next to a servo cable, then one data wire for 14 servos, 330 ohm at each socket.</li>
 <li><b>What didn't we ask?</b></li>
 </ol>
 <h2>Files</h2>
@@ -95,7 +95,7 @@ PICTURE
 <p class="end">Simulations and test steps exist: ask if you want them. Symbols, pad patterns and shapes from KiCad's libraries are under CC-BY-SA 4.0.</p>
 """
 ours = tools.save
-tools.save = lambda pdf, file, title: ours(pdf, file, title.replace("Power board:", "Power board v3.1:").replace("power board,", "power board v3.1,"))
+tools.save = lambda pdf, file, title: ours(pdf, file, title.replace("Power board:", "Power board v3.2:").replace("power board,", "power board v3.2,"))
 
 if __name__ == "__main__":
     tools.main()
