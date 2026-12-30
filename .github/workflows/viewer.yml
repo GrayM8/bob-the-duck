@@ -1,11 +1,7 @@
 name: Viewer
 
-on:
-  push:
-    branches: [main]
-    paths: ["hardware/viewer/**", "hardware/model/**", ".github/workflows/viewer.yml"]
-  pull_request:
-    paths: ["hardware/viewer/**", "hardware/model/**", ".github/workflows/viewer.yml"]
+# tests.yml starts it. Which changes it is for is in tools/which_tests.py
+on: workflow_call
 
 permissions:
   contents: read
@@ -13,7 +9,7 @@ permissions:
 jobs:
   look:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 12
     defaults:
       run:
         working-directory: hardware/viewer
@@ -33,7 +29,7 @@ jobs:
   # With the real robot, to see that the model and the viewer still fit together
   real:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0

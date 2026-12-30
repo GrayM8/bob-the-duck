@@ -1,11 +1,7 @@
 name: Simulation
 
-on:
-  push:
-    branches: [main]
-    paths: ["training/**", "hardware/body/**", "hardware/model/**", "hardware/power-board/ground_rise.py", ".github/workflows/training.yml"]
-  pull_request:
-    paths: ["training/**", "hardware/body/**", "hardware/model/**", "hardware/power-board/ground_rise.py", ".github/workflows/training.yml"]
+# tests.yml starts it. Which changes it is for is in tools/which_tests.py
+on: workflow_call
 
 permissions:
   contents: read
@@ -13,7 +9,7 @@ permissions:
 jobs:
   walk:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 12
     defaults:
       run:
         working-directory: training

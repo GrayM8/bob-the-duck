@@ -1,11 +1,7 @@
 name: Body
 
-on:
-  push:
-    branches: [main]
-    paths: ["hardware/body/**", "hardware/model/**", ".github/workflows/body.yml"]
-  pull_request:
-    paths: ["hardware/body/**", "hardware/model/**", ".github/workflows/body.yml"]
+# tests.yml starts it. Which changes it is for is in tools/which_tests.py
+on: workflow_call
 
 permissions:
   contents: read
@@ -13,7 +9,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
