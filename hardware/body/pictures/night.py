@@ -19,12 +19,14 @@ import json
 import math
 import urllib.request
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
 import bpy  # isort: skip  (first, since bmesh comes with it)
 import bmesh
 import numpy as np
 from mathutils import Matrix, Vector
+
 from scene import OUT as PICTURES
 from scene import add, aim, linear
 
@@ -57,13 +59,15 @@ def led(rail=4.97, ohms=5.6):
 @dataclass(frozen=True)
 class Beam:
     """The light's shape: a bright middle that is at half after `wide` / 2 and `tall` / 2 degrees,
-    and `spill`, the share of the light that goes all around it, up to `edge` degrees."""
+    and `spill`, the share of the light that goes all around it, up to `edge` degrees. Or, if it is
+    known, `measured`: degrees from the middle, and cd for each lumen of the LED."""
 
     wide: float
     tall: float
     kept: float  # share of the LED's light that gets out of the lens
     spill: float
     edge: float = 80
+    measured: tuple = ()
 
     def shape(self, x, y, z):
         """How bright in this direction, z being straight ahead. The middle and the spill apart."""
@@ -72,6 +76,7 @@ class Beam:
         middle = np.exp2(-((2 * across / self.wide) ** 2) - (2 * up / self.tall) ** 2) * (z > 0)
         return middle, np.clip(z, 0, 1) * np.clip((self.edge + 5 - off) / 10, 0, 1)
 
+    @cache  # noqa: B019, there are only a few lamps
     def candela(self, lumens: float):
         """The strength of the middle and of the spill, in cd, for this much light from the LED."""
         z = (np.arange(4000) + 0.5) / 4000
@@ -81,15 +86,26 @@ class Beam:
         out = lumens * self.kept
         return out * (1 - self.spill) / middle, out * self.spill / spill
 
+    def toward(self, x, y, z, lumens: float):
+        """The strength in this direction, in cd."""
+        if self.measured:
+            return lumens * np.interp(np.degrees(np.arccos(np.clip(z, -1, 1))), *np.transpose(self.measured), right=0)
+        parts = zip(self.candela(lumens), self.shape(x, y, z))
+        return sum(strength * part for strength, part in parts)
 
-BEAMS = {  # Carclo's own measurements, on a Seoul P4, an LED of the same shape
-    "drawn": Beam(60, 60, 0.85, 0.35, 50),  # the reflector as drawn in the model: none is chosen, so this is a guess
+
+# Carclo's own measurement of the 10170 on a Luxeon Rebel ES (10170-Luxeon-Rebel-ES-white.ies on their site), with
+# 89.3% of the light getting out. Rays through the reflector from its drawing say that our LED gives about the same,
+# with the reflector's base level with the light's source, about 2.3 mm above the star.
+CONE = ((0, 0.535), (5, 0.509), (10, 0.512), (15, 0.516), (20, 0.553), (25, 0.621), (30, 0.697), (33, 0.719), (35, 0.576), (37, 0.317), (39, 0.207), (41, 0.122), (43, 0.053), (46, 0.024), (50, 0.02), (60, 0.018), (80, 0.015), (88, 0))
+BEAMS = {  # the lenses: Carclo's measurements on a Seoul P4, an LED of the same shape
     "bare": Beam(140, 140, 0.92, 0, 85),  # only a clear window in front of it
-    "10193 narrow": Beam(18.2, 18.2, 0.852, 0.10),
+    "10170 reflector": Beam(76, 76, 0.893, 0, measured=CONE),
     "10003/25 wide": Beam(41.4, 41.4, 0.88, 0.05),
     "10003/L25 oval": Beam(44.1, 15.3, 0.825, 0.05),
-    "10170 reflector": Beam(31, 31, 0.893, 0.80, 40),  # 76 degrees at half brightness, measured on a Rebel ES
+    "10193 narrow": Beam(18.2, 18.2, 0.852, 0.10),
 }
+PICK = "10170 reflector"  # the owner's choice: reaches further than no lens, and a cone looks good
 
 
 def headlamp(beam: Beam, lumens: float, at=LAMP, down=0.0):
@@ -124,6 +140,20 @@ def headlamp(beam: Beam, lumens: float, at=LAMP, down=0.0):
     spill = math_("MULTIPLY", math_("MAXIMUM", z, 0), fade)
     bright, faint = beam.candela(lumens)
     strength = math_("ADD", math_("MULTIPLY", middle, bright), math_("MULTIPLY", spill, faint))
+    if beam.measured:
+        curve = nodes.new("ShaderNodeFloatCurve")
+        line = curve.mapping.curves[0]
+        most = max(value for _, value in beam.measured)
+        places = [(angle / 90, value / most) for angle, value in beam.measured] + [(1, 0)]
+        for point, place in zip(line.points, (places[0], places[-1])):
+            point.location = place
+        for place in places[1:-1]:
+            line.points.new(*place)
+        for point in line.points:
+            point.handle_type = "VECTOR"
+        curve.mapping.update()
+        links.new(math_("DIVIDE", off, 90), curve.inputs["Value"])
+        strength = math_("MULTIPLY", curve.outputs["Value"], math_("MULTIPLY", math_("GREATER_THAN", z, 0), most * lumens))
     links.new(strength, nodes["Emission"].inputs["Strength"])
     thing = bpy.data.objects.new("headlamp", light)
     bpy.context.scene.collection.objects.link(thing)
@@ -829,16 +859,16 @@ def picture_lamp(samples):
     start(samples)
     home()
     camera()
-    lit = light_of("home drawn", [headlamp(BEAMS["drawn"], LUMENS)])
+    lit = light_of(f"home {PICK}", [headlamp(BEAMS[PICK], LUMENS)])
     room_light, outside = light_of("home evening", evening()), light_of("home street", street(), NIGHT_SKY)
     low = dark(room_light)
     on = develop(low + lit)
     for name, picture in {"off": develop(low, 3000), "on": on, "evening": develop(room_light, 3000)}.items():
         Image.fromarray(picture).save(OUT / f"{name}.png")
     page("1-lamp-off-and-on", "Bob's own view at night", [
-        (develop(low, 3000), "Dark home, lamp off"), (labeled(on, THINGS, "drawn"), f"Dark home, lamp on. The floor is clear up to the yellow line, {floor_reach(BEAMS['drawn'], LUMENS, 0, 0):.1f} m"),
+        (develop(low, 3000), "Dark home, lamp off"), (labeled(on, THINGS, PICK), f"Dark home, lamp on. The floor is clear up to the yellow line, {floor_reach(BEAMS[PICK], LUMENS, 0, 0):.1f} m"),
         (develop(outside, 3000), "Street lamp outside, lamp off"), (develop(outside + lit, 5500), "Street lamp outside, lamp on"),
-    ], 2, "Standing still. 1 watt lamp, 79 lumens when warm, with the lens as drawn today (about 60 degrees).")
+    ], 2, "Standing still. 1 watt lamp, 79 lumens when warm, with the silver cone we picked (76 degrees).")
     page("2-room-lights", "The same place with the room lights on", [(labeled(develop(room_light, 3000), THINGS), "Two ordinary bulbs, 1500 lumens here and 600 in the hallway")], 1)
     page("3-how-sure", "How sure is this? The real camera may see half as well, or twice as well", [
         (develop(low + lit, better=better)[:, 330:980], text) for better, text in ((0.5, "If it sees half as well"), (1, "Our best estimate"), (2, "If it sees twice as well"))
@@ -847,19 +877,19 @@ def picture_lamp(samples):
 
 def picture_walking(samples):
     """How much the picture smears while he walks, with the head steadied."""
-    lamp = "home drawn"
+    lamp = f"home {PICK}"
     if not (OUT / "light" / f"{lamp}.npy").exists():
         start(samples)
         home()
         camera()
-    shots = [(light_of(lamp, [headlamp(BEAMS["drawn"], LUMENS)]), "Standing still")]
+    shots = [(light_of(lamp, [headlamp(BEAMS[PICK], LUMENS)]), "Standing still")]
     for speed, share, text in ((0.25, 0.5, "Walking at 0.25 m/s, a typical moment"), (0.5, 0.5, "Walking at 0.5 m/s, a typical moment"), (0.5, 0.9, "Walking at 0.5 m/s, one of the worst moments")):
         start(samples)
         home()
-        moving = [camera(), headlamp(BEAMS["drawn"], LUMENS)]
+        moving = [camera(), headlamp(BEAMS[PICK], LUMENS)]
         bpy.context.view_layer.update()
         move(moving, *shake(speed, share))
-        shots.append((light_of(f"home walking {speed} {share}", moving[1:]), text))
+        shots.append((light_of(f"home walking {speed} {share} {PICK}", moving[1:]), text))
     x, y = 250, 330  # the part with the shoe, the table and the feet
     wide, tall = 760, 367
     pictures = [(develop(light)[y : y + tall, x : x + wide], text) for light, text in shots]
@@ -871,19 +901,19 @@ def picture_hard(samples):
     start(samples)
     black_things()
     camera()
-    lamp = headlamp(BEAMS["drawn"], LUMENS)
-    beside = light_of("black drawn", [lamp])
+    lamp = headlamp(BEAMS[PICK], LUMENS)
+    beside = light_of(f"black {PICK}", [lamp])
     beside_day = light_of("black evening", evening())
     start(samples)
     home()
     near = (EAST - 0.4, 1.35, HIGH)
     camera(near)
-    wall = light_of("wall drawn", [headlamp(BEAMS["drawn"], LUMENS, (near[0] - 0.0023, near[1] - 0.028, HIGH))])
+    wall = light_of(f"wall {PICK}", [headlamp(BEAMS[PICK], LUMENS, (near[0] - 0.0023, near[1] - 0.028, HIGH))])
     start(samples)
     stairs()
     camera()
     ceiling = [glow("ceiling lamp", "AREA", (0.2, 0, TOP - 0.06), (0.2, 0, 0), 800, tint(3000), 0.3)]
-    down, down_day = light_of("stairs drawn", [headlamp(BEAMS["drawn"], LUMENS)]), light_of("stairs evening", ceiling)
+    down, down_day = light_of(f"stairs {PICK}", [headlamp(BEAMS[PICK], LUMENS)]), light_of("stairs evening", ceiling)
     black = [((1.3, -0.62, -0.03), "black shoe 1.2 m"), ((1.35, 0.42, -0.03), "black shoe 1.2 m"), ((1.75, -1.15, 0.62), "black chair 1.6 m")]
     page("5-hard-to-see", "What is hard to see", [
         (labeled(develop(beside), black), "Black things on a dark floor, lamp on: easy to miss"), (develop(beside_day, 3000), "The same with the room lights on"),
@@ -918,7 +948,7 @@ def picture_shadows(samples):
     places = {"face": (LAMP, "Lamp in the face, right next to the camera: hardly any shadows"), "chest": ((0.06, 0, 0.17), "The same lamp on his chest, 20 cm lower: long shadows show every edge")}
     pictures = []
     for name, (at, text) in places.items():
-        light = light_of(f"small {name}", [headlamp(BEAMS["drawn"], LUMENS, at)])
+        light = light_of(f"small {name} {PICK}", [headlamp(BEAMS[PICK], LUMENS, at)])
         pictures.append((develop(light)[395:680, 465:905], text))
     page("7-shadows", "Small things on the floor: a cable, two toy bricks and a thin book, about 1 m away", pictures, 2, "The middle of the view, enlarged.")
 
@@ -930,9 +960,9 @@ def picture_strip(samples):
         start(samples)
         lineup(far)
         camera()
-        light = light_of(f"lineup {far}", [headlamp(BEAMS["drawn"], LUMENS)])
+        light = light_of(f"lineup {far} {PICK}", [headlamp(BEAMS[PICK], LUMENS)])
         pictures.append((develop(light)[240:600, 320:960], f"{far} m"))
-    page("8-how-far", "Legs, a chair and a shoe, at 1, 2, 3 and 5 m", pictures, 2, "The middle half of Bob's view, with the lamp as drawn today.")
+    page("8-how-far", "Legs, a chair and a shoe, at 1, 2, 3 and 5 m", pictures, 2, "The middle half of Bob's view, with the 1 watt lamp and its silver cone.")
 
 
 LENSES = {  # beam, tipped down in degrees, and what to call it
@@ -964,29 +994,46 @@ def picture_lenses(samples):
         beam = BEAMS[name.removesuffix(", down")]
         light = light_of(f"home {name.replace('/', '-')}", [headlamp(beam, LUMENS, down=down)])
         seen = clear(light) > 3
-        reach = [floor_reach(beam, LUMENS, down, aside) for aside in (0, 20, 40)]
-        print(f"{name:22} {sum(beam.candela(LUMENS)):9.0f} {seen.mean():9.0%}   {seen[SIZE[1] // 2:].mean():9.0%} of the lower half   ", *(f"{r:.1f}" for r in reach))
+        floors = [floor_reach(beam, LUMENS, down, aside) for aside in (0, 20, 40)]
+        print(f"{name:22} {beam.toward(0, 0, 1, LUMENS):9.0f} {seen.mean():9.0%}   {seen[SIZE[1] // 2:].mean():9.0%} of the lower half   ", *(f"{far:.1f}" for far in floors))
         pictures.append((develop(light), text))
-    page("9-lenses", "Which lens? No lens at all lights the whole view", pictures, 3, "All with the same 1 watt LED. The beams are the lens maker's measurements on similar LEDs, the reflector's sharp edge is our guess.")
-    now, best = light_of("home drawn", [headlamp(BEAMS["drawn"], LUMENS)]), light_of("home bare", [])
-    page("10-our-pick", "Our pick: no lens. Twice the light helps less than you would think", [
-        (develop(now), "As drawn today, 60 degrees"), (develop(best), "No lens"),
-        (develop(best, better=0.5), "No lens, if the camera sees half as well as we think"), (develop(2 * best), "No lens, and twice the light: two LEDs, or a 3 watt one"),
-    ], 2, "The floor is clear up to " + ", ".join(f"{floor_reach(BEAMS[b], LUMENS * k, 0, 0):.1f} m" for b, k in (("drawn", 1), ("bare", 1), ("bare", 0.5), ("bare", 2))) + ", in this order.")
+    page("9-lenses", "Which lens? The same 1 watt lamp, six ways", pictures, 3, "All with the same 1 watt LED. The beams are the lens maker's measurements on similar LEDs, the cone's sharp edge is measured too.")
+
+    now, bare = (light_of(f"home {name}", [headlamp(BEAMS[name], LUMENS)]) for name in (PICK, "bare"))
+    for name, times in (("bare", 1), (PICK, 1), (PICK, 2)):
+        beam, lumens = BEAMS[name], LUMENS * times
+        floor = " ".join(f"{floor_reach(beam, lumens, 0, aside):.1f}" for aside in (0, 20, 40))
+        things = ", ".join(f"{what} {reach(beam, lumens, bright):.1f}" for what, bright in (("jeans", 0.15), ("black chair", 0.03), ("white wall", 0.75)))
+        print(f"{name} x{times}: floor clear up to {floor} m, ahead and 20 and 40 degrees aside. Standing things ahead, m: {things}")
+    page("10-our-pick", "Our pick: the silver cone with 1 watt", [
+        (develop(bare), f"No cone, 1 watt: the floor is clear up to {floor_reach(BEAMS['bare'], LUMENS, 0, 0):.1f} m"),
+        (develop(now), f"Silver cone, 1 watt: {floor_reach(BEAMS[PICK], LUMENS, 0, 0):.1f} m"),
+        (develop(2 * now), f"Silver cone, twice the light: {floor_reach(BEAMS[PICK], 2 * LUMENS, 0, 0):.1f} m"),
+        (develop(now, better=0.5), f"Silver cone, 1 watt, if the camera sees half as well as we think: {floor_reach(BEAMS[PICK], LUMENS / 2, 0, 0):.1f} m"),
+    ], 2, "The cone's beam is the maker's own measurement. Twice the light means two LEDs, or a 3 watt one.")
+
+
+def reach(beam, lumens, brightness, aside=0, better=1.0):
+    """How far away, in m, something that stands there is still clear, by the lamp's own light."""
+    strength = beam.toward(math.sin(math.radians(aside)), 0, math.cos(math.radians(aside)), lumens)
+    return max((far for far in np.arange(0.4, 15, 0.05) if plain_to_see(strength / far**2 * brightness / math.pi, better)), default=0)
+
+
+def plain_to_see(brightness, better=1.0):
+    """Whether the camera sees something this bright, in cd/m2, 3 times as strong as the grain."""
+    caught = brightness * LENS * CAUGHT * better * SHUTTER * PIXELS / 2
+    return caught / math.sqrt(caught + READ**2 * PIXELS / 2) > 3
 
 
 def floor_reach(beam, lumens, down, aside, brightness=0.35):
     """How far ahead, in m, a wooden floor is still clear in the picture, by the lamp's own light."""
-    middle, spill = beam.candela(lumens)
     best = 0
     for far in np.arange(0.4, 8, 0.01):
         x, y = far * math.cos(math.radians(aside)), far * math.sin(math.radians(aside))
         tip = math.radians(down)
         ray = np.array([y, -HIGH * math.cos(tip) + x * math.sin(tip), x * math.cos(tip) + HIGH * math.sin(tip)]) / math.hypot(far, HIGH)
-        a, b = beam.shape(*ray)
-        lux = (middle * a + spill * b) * HIGH / math.hypot(far, HIGH) ** 3
-        caught = lux * brightness / math.pi * LENS * CAUGHT * SHUTTER * PIXELS / 2
-        if caught / math.sqrt(caught + READ**2 * PIXELS / 2) > 3:
+        lux = beam.toward(*ray, lumens) * HIGH / math.hypot(far, HIGH) ** 3
+        if plain_to_see(lux * brightness / math.pi):
             best = far
     return best
 
@@ -1005,7 +1052,7 @@ def bob():
     Robot(model).stand(model)
 
 
-def picture_above(samples, choice="bare", down=0.0):
+def picture_above(samples, choice=PICK, down=0.0):
     """Where the light falls and what the camera sees, from above and from behind him."""
     from PIL import Image, ImageDraw
 
@@ -1021,7 +1068,7 @@ def picture_above(samples, choice="bare", down=0.0):
     above.location = (2.2, 0.1, 9)
     bpy.context.scene.collection.objects.link(above)
     bpy.context.scene.camera = above
-    lit = light_of(f"above {choice} {down:.0f}", [lamp]) + 0.006 * light_of("above evening", others)
+    lit = light_of(f"above {choice}", [lamp]) + 0.006 * light_of("above evening", others)
     image = Image.fromarray(eyes(lit, 2))
     draw = ImageDraw.Draw(image, "RGBA")
 
@@ -1044,12 +1091,12 @@ def picture_above(samples, choice="bare", down=0.0):
     words(draw, (330, 56), "Yellow: up to here the floor is clear in the picture", 22)
     words(draw, (330, 96), "Red: closer than 0.6 m the floor is below his view", 22)
     image.save(OUT / "above.png")
-    page("11-from-above", "Where the light falls without a lens, and what the camera sees", [(image, "From above, as your eyes would see it once used to the dark. A little room light is added, so that the furniture shows")], 1)
+    page("11-from-above", "Where the light falls, and what the camera sees", [(image, "From above, as your eyes would see it once used to the dark. A little room light is added, so that the furniture shows")], 1)
     view.type, view.lens = "PERSP", 24
     aim(above, (-1.15, -0.75, 1.05), (1.35, 0.1, 0.12))
-    behind = light_of(f"behind {choice} {down:.0f}", [lamp]) + 0.003 * light_of("behind evening", others)
+    behind = light_of(f"behind {choice}", [lamp]) + 0.003 * light_of("behind evening", others)
     Image.fromarray(eyes(behind, 3)).save(OUT / "behind.png")
-    page("12-from-behind", "Bob lighting his way, without a lens", [(eyes(behind, 3), "From behind him, as your eyes would see it. A little room light is added, so that the furniture shows")], 1)
+    page("12-from-behind", "Bob lighting his way", [(eyes(behind, 3), "From behind him, as your eyes would see it. A little room light is added, so that the furniture shows")], 1)
 
 
 PAGES = {"lamp": picture_lamp, "walking": picture_walking, "hard": picture_hard, "shadows": picture_shadows, "strip": picture_strip, "lenses": picture_lenses, "above": picture_above}

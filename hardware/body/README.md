@@ -8,7 +8,7 @@
 - `design/new_head.py`: the head, with its calm face. `uv run new_head.py` draws it, `uv run check_new_head.py` checks it (clashes, poses, views, taking it apart, walls, printing) and `uv run test_new_head.py` tests its outside. [`../model/`](../model/) and `design.py` take it from there.
 - `design/test_shell.py`: tests of the body and the thigh covers: the hip cap and the screws stay on their flat face, and no line or panel runs over an edge. `uv run test_shell.py`
 - `pictures/`: studio photos (`uv run photo.py`) and films of it walking, getting up or racing other walks (`uv run film.py walk`), made with Blender from the [3D model](../model/). uv installs Blender's Python package by itself, about 400 MB. It needs an NVIDIA, AMD, Intel or Apple graphics card to be quick: on an RTX 4070 SUPER, a film takes a few minutes.
-- `pictures/night.py`: what his camera sees in a dark home, with the headlamp's light and the camera's grain worked out in real units (`uv run night.py`). It draws on the processor, about a minute for each picture, and downloads the furniture it needs.
+- `pictures/night.py`: what his camera sees in a dark home, with the headlamp's light and the camera's grain worked out in real units (`uv run night.py`). It draws on the processor, about a minute for each picture, and downloads the furniture it needs. The lamp is the 1 W LED in a silver cone, a Carclo 10170 (76 degrees).
 
 ## Battery, charging and switch
 
