@@ -51,7 +51,8 @@ COMMANDS = {  # forward and sideways m/s, turn rad/s
 }
 SHOVES = (0.3, 0.4, 0.5, 0.6)  # m/s
 FAST = (0.25, 0.35, 0.5)  # m/s
-FLOORS = [("rug edge", mm) for mm in (8, 12, 16)] + [("uneven", mm) for mm in (10, 15, 20)]
+FLOORS = [("rug edge", mm) for mm in (8, 12, 16)] + [("soft rug", mm) for mm in (12, 16, 20)]
+FLOORS += [("uneven", mm) for mm in (10, 15, 20)]
 # Floor, m/s and degrees the nose points down. He wanders with it 13 degrees down.
 RUGS_FASTER = [(("rug edge", 10), v, nod) for v in (0.35, 0.5) for nod in (0, 13)]
 
@@ -111,12 +112,14 @@ class TestBob(Bob):
 
 
 def lay_floor(spec: mujoco.MjSpec, floor: tuple[str, int] | None):
-    """From 0.3 m ahead: a rug of some mm, or tiles of 10 cm that are up to so many mm high."""
+    """From 0.3 m ahead: a rug of some mm, one that gives way and holds on to the toes, or
+    tiles of 10 cm that are up to so many mm high."""
     if floor is None:
         return
     kind, most = floor
     high = np.random.default_rng(0).uniform(1, most, (30, 20)) if kind == "uneven" else [[most]]
     long, wide = 3 / len(high), 2 / len(high[0])
+    grip, stop = (1.0, 0.03) if kind == "soft rug" else (0.6, 0.02)
     for i, row in enumerate(high):
         for j, mm in enumerate(row):
             spec.worldbody.add_geom(
@@ -126,7 +129,8 @@ def lay_floor(spec: mujoco.MjSpec, floor: tuple[str, int] | None):
                 contype=1,
                 conaffinity=0,
                 priority=1,
-                friction=[0.6, 0.005, 0.0001],
+                friction=[grip, 0.005, 0.0001],
+                solref=[stop, 1],
             )
 
 

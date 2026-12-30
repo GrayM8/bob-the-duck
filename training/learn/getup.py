@@ -27,11 +27,10 @@ from mjlab.managers.scene_entity_config import SceneEntityCfg
 from mjlab.managers.termination_manager import TerminationTermCfg
 from mjlab.sensor import ContactMatch, ContactSensorCfg
 from mjlab.tasks.registry import register_mjlab_task
-from mjlab.tasks.velocity.rl import VelocityOnPolicyRunner
 from mjlab.utils.lab_api.math import quat_from_euler_xyz, quat_mul
 from mjlab.utils.noise import UniformNoiseCfg as Noise
 from mujoco import rollout
-from walk import LATE, STEPS_PER_ITERATION, ServoHeat
+from walk import LATE, STEPS_PER_ITERATION, CalmRunner, ServoHeat
 from walk import bare_robot, learner, off_the_end_stops, strained_gears
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -381,6 +380,10 @@ class HowMany:
         return self.last
 
 
+class GetupRunner(CalmRunner):
+    POLISH = 1600
+
+
 # --- The whole task
 
 
@@ -519,7 +522,7 @@ def task(robot: dict, play=False):
     # The rest of what varies between robots is the same as for the walk. No rugs: the poses it
     # starts from come from robots that fell on a flat floor.
     cfg.scene.spec_fn = None
-    for name in ("pose", "rug_sizes", "rug_places", "no_rugs"):
+    for name in ("pose", "rug_sizes", "rug_places", "rug_grip", "rug_softness", "no_rugs"):
         cfg.events.pop(name)
     cfg.events["place"] = EventTermCfg(
         func=Fallen, mode="reset", params={"xml": xml, "count": 64 if play else 12000}
@@ -574,14 +577,14 @@ if __name__ == "__main__":
     robot = our_robot()
     robot["servo"]["force_limit"] *= Bob.GETUP_FORCE
     settings = learner(name)
-    settings.max_iterations = 2000
+    settings.max_iterations = 2300
     settings.algorithm.entropy_coef = 0.01  # keeps it trying things a little longer
     register_mjlab_task(
         task_id=name,
         env_cfg=task(robot),
         play_env_cfg=task(robot, play=True),
         rl_cfg=settings,
-        runner_cls=VelocityOnPolicyRunner,
+        runner_cls=GetupRunner,
     )
     sys.argv = [sys.argv[0], name, *sys.argv[1:]]
     train.main()

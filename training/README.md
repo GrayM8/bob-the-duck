@@ -154,3 +154,10 @@ uv run getup.py
 The result lands in `learn/logs/rsl_rl/getup/`. Copy it over `getup.onnx`.
 
 Each try starts from a robot that was dropped in a random pose and came to rest: on its back, belly, either side, standing badly, propped on its forehead, or in between. Simple boxes stand in for the shells, because they are much faster to simulate. After changing the body, `uv run boxes.py` tells whether they still match, and with `--fit` it finds new ones. It is rewarded for getting its weight over its feet, standing up into the walk's stance and holding still there, and it loses points for hot servos, fast or jerky moves and hard knocks. Those points start small, so it first learns to get up at all and then to do it gently.
+
+Two things matter, found on December 29, 2026:
+
+- **The rule that keeps the head off the neck comes in slowly** (`FREE_HEAD`). It takes away the easiest way up, far forward on a tilted forehead. With the rule from the start, few robots had found another way after 400 iterations. The other rules for the joints hold from the start.
+- **The last part, with little random trying, is needed** (`GetupRunner`). Before it, nearly every robot in training got up, but on servos that hear their commands 4 ms late or more it stood there trembling and never walked on. Training doesn't show that. `uv run judge.py getup --hard` does: 46 of 100 before, 200 of 200 after.
+
+Today's get-up was trained in steps, starting from the one before it. The same recipe from nothing has not been tried yet.

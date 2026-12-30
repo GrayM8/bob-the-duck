@@ -48,14 +48,16 @@ from sim import keep_head, our_robot, robot_spec
 
 FEET = {"left": "foot_assembly", "right": "foot_assembly_2"}
 STANCE = 0.55  # share of a step cycle that each foot is on the ground
-FOOT_LIFT = 0.034  # m
+FOOT_LIFT = 0.042  # m
 MORE_IN_HEAD = (-100, 150)  # g the head may weigh less or more than in our_robot.toml
 GRIP = (0.3, 1.0)  # of the floor, from slippery to rubbery
 # s, how fast the floor stops a foot: from about twice to half as stiff as our soft sole.
 HARD = (0.010, 0.022)
 RUGS = 12  # around every robot, somewhere else for each
-RUG_THICK = (0.002, 0.015)  # m
-NO_RUGS, FAST_ON_RUGS = 0.4, 0.35  # share of the robots without any, and m/s for the others
+RUG_THICK = (0.002, 0.018)  # m
+# From a thin mat to a fluffy rug that gives way by about 1 cm and holds on to the toes.
+RUG_SOFT, RUG_GRIP = (0.010, 0.034), (0.4, 1.3)
+NO_RUGS, FAST_ON_RUGS = 0.3, 0.35  # share of the robots without any, and m/s for the others
 RUG_SIZE = (0.05, 1.2)  # m long and wide, so some are more like a door sill
 LATE = {"delay_max_lag": 1, "delay_update_period": 100}  # sensors: 0 or 20 ms, for 2 s at a time
 # How much of the body's sway the neck counters and how many s ahead, see robot/steady.py, and
@@ -78,7 +80,6 @@ SHOVES = [(0, 0.3), (500, 0.4), (900, 0.5)]  # m/s forward and sideways, at most
 HEAT_COUNTS = [(0, 0.05), (400, 0.15)]  # learn to walk first, then to save the servos
 # Too much of this too early, and it would rather stand still than walk.
 GEARS_COUNT = [(0, 0.1), (600, 0.3), (1200, 0.5), (1500, 1.0)]
-POLISH = 1100  # iterations. From then on it gets less for trying random things.
 STEPS_PER_ITERATION = 24
 
 
@@ -163,6 +164,7 @@ def lay_rugs(spec: mujoco.MjSpec):
             type=mujoco.mjtGeom.mjGEOM_BOX,
             size=[0.3, 0.3, RUG_THICK[1]],
             pos=[i + 1, 0, 0],
+            priority=2,  # so its own grip and softness count, and not the sole's
         )
 
 
@@ -403,7 +405,7 @@ def strained_gears(env, fine):
 
 @requires_model_fields("geom_solref")
 def hard_floor(env, env_ids, asset_cfg, seconds):
-    """Floors and soles are softer for some robots than for others."""
+    """Floors, soles and rugs are softer for some robots than for others."""
     ids = env.scene[asset_cfg.name].indexing.geom_ids[asset_cfg.geom_ids]
     low, high = seconds
     stop = low + (high - low) * torch.rand(env.num_envs, 1, device=env.device)
@@ -550,21 +552,31 @@ def with_mirror_image(env, obs, actions):
     return obs, actions
 
 
-class MirrorRunner(VelocityOnPolicyRunner):
+class CalmRunner(VelocityOnPolicyRunner):
+    """From POLISH iterations on, trying random things earns next to nothing. Before that, the
+    noise of trying hides a robot that trembles."""
+
+    POLISH = 1100
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        update = self.alg.update
+
+        def polish():
+            if self.current_learning_iteration >= self.POLISH:
+                self.alg.entropy_coef = 0.001
+            return update()
+
+        self.alg.update = polish
+
+
+class MirrorRunner(CalmRunner):
     def __init__(self, env, settings, *args, **kwargs):
         settings["algorithm"]["symmetry_cfg"] = {
             "data_augmentation_func": with_mirror_image,
             "use_data_augmentation": True,
         }
         super().__init__(env, settings, *args, **kwargs)
-        update = self.alg.update
-
-        def polish():
-            if self.current_learning_iteration >= POLISH:
-                self.alg.entropy_coef = 0.001
-            return update()
-
-        self.alg.update = polish
 
 
 def shove_harder(env, env_ids, stages):
@@ -766,6 +778,16 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
                 "operation": "abs",
                 "ranges": {0: (-1.8, 1.8), 1: (-1.8, 1.8)},
             },
+        ),
+        "rug_grip": EventTermCfg(
+            func=dr.geom_friction,
+            mode="startup",
+            params={
+                "asset_cfg": rugs, "operation": "abs", "ranges": RUG_GRIP, "shared_random": True
+            },
+        ),
+        "rug_softness": EventTermCfg(
+            func=hard_floor, mode="startup", params={"asset_cfg": rugs, "seconds": RUG_SOFT}
         ),
         "no_rugs": EventTermCfg(
             func=take_rugs_away, mode="startup", params={"asset_cfg": rugs, "share": NO_RUGS}
