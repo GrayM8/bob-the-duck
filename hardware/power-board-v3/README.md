@@ -140,7 +140,7 @@ How far the ground rises at the far servos is tested as described in [the shelve
 
 ## Numbers
 
-*Calculated* with [simulate.py](simulate.py) and [drops.py](drops.py), 45 C air:
+*Calculated* with [simulate.py](simulate.py), [drops.py](drops.py) and [narrow_copper.py](narrow_copper.py), 45 C air:
 
 - **Switching on:** the servos' supply comes 0.2 to 0.5 s after the first message and rises for about 0.2 s, with 1.6 A at most, even with 1000 uF in each servo.
 - **A shorted servo cable:** a hard short takes 45 A at most and opens its fuse within 2 ms, and at most 7 percent of what the main fuse can take is used up. A weak one of 8 A can take seconds.
@@ -148,10 +148,18 @@ How far the ground rises at the far servos is tested as described in [the shelve
 - **All servos stuck (12 A or more):** the 7.5 A fuse opens within 5 s, Q1 at 57 C. With a 10 A fuse it could take minutes, and Q1 would be at 164 C after one. That's why it's 7.5 A.
 - **Highest currents in simulation, with 2.7 A for the head:** 10.2 A for 20 ms, 9.2 A for 0.1 s, 6.5 A for 1 s, 4.6 A in the mean while getting up. The fuse carries 8.25 A for hours, and 10.1 A for at least 0.75 s.
 - **Volts lost on the board** at 7 A: under 0.05 V in the copper.
+- **Narrow places in the wide copper:** the tightest is 0.2 mm wide, in the ground at (10.7, 26.2) on the top, and 1.3 A of 7 A run through it. It gets about 1 degree warmer than the copper around it, and 91 degrees for a moment when a servo cable is shorted. If it were missing altogether, the ground would lose 46 mV instead of 24.
 - **The timer hears every message:** at least 2.9 V arrive where 2.0 are enough, and each message has a low part seven times as long as the timer needs. Servos without power can't disturb it, because J12 takes the signal off in front of the adapter. (Board v3 listened on that wire, and it was close.)
 - **A shaken key contact:** the main switch holds on for 0.12 s and the timer for 0.026 s, with a nearly empty battery and the worst parts 0.085 and 0.008 s.
 - **Heat,** once it has settled: F1, Q1 and U1 about 85 degrees above the air at 7 A without a break, and about 17 while he walks. While charging with 2 A, D2 about 85. That is with still air inside the body, on the careful side. Test 8 measures it.
 - **The long wire from the head** leaves 0.45 of the 0.5 us between a bit's edge and its middle, with 150 pF of wire and the 470 ohm. Test 5 shows whether that's true.
+
+## For the next version
+
+Neither is worth a new board. If it gets changed anyway:
+
+1. **Widen the ground's bridge at (10.7, 26.2).** The wide charging wire on the top ends right below it, at (10.7, 26.9) in [copper.py](copper.py). Ending 0.5 mm earlier, with its three holes moved along, it leaves 0.7 mm instead of 0.2.
+2. **Widen the ground under R13, at (27.7, 10.4).** It is 0.24 mm wide there, because a thin wire of the servos' supply passes 0.5 mm above that supply's own wide copper. Let it run inside that copper.
 
 ## Change it
 
@@ -170,7 +178,8 @@ python make_footprints.py
 python make_schematic.py <kicad>/share/kicad/symbols    circuit drawing
 <kicad>/bin/python build_board.py                       board without thin wires, and a plan for the router
 <kicad>/bin/python build_board.py routed.ses            board with them. Then run KiCad's two checks
-<kicad>/bin/python copper_reach.py                      where the wide copper is only joined through a narrow neck
+<kicad>/bin/python build_board.py --shapes              the finished board's copper as numbers, for the two that need it
+uv run narrow_copper.py                                 where the wide copper is narrow, the real amps there, and whether it holds
 python build_all.py <kicad>                             all of the above in one go, with KiCad's two checks
 uv run simulate.py                                      switch-on, shorts, stuck servos, wrong chargers
 uv run drops.py                                         volts lost and heat in the copper

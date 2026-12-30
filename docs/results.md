@@ -17,7 +17,7 @@
 | [Wandering](#wandering) | 9 | 3 | **1** | 5 |
 | [Strength of the parts](#strength-of-the-parts) | 17 | 13 | **2** | 2 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 6 | 2 | **4** | 0 |
-| [Power and battery](#power-and-battery) | 14 | 10 | 0 | 4 |
+| [Power and battery](#power-and-battery) | 15 | 11 | 0 | 4 |
 | [Sole](#sole) | 1 | 1 | 0 | 0 |
 | [The servo in the simulation](#the-servo-in-the-simulation) | 1 | 0 | 0 | 1 |
 | [Seeing and hearing](#seeing-and-hearing) | 2 | 0 | 0 | 2 |
@@ -582,22 +582,22 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
-| **Hip carrier.** Holds the two bearings the legs hang from. | 1.5 or more in the hardest of 400 falls | **2.82**<br>passes | Inner frame v1.4, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Front deck with the neck plate.** Holds the neck servo and both hip turn servos. | 1.5 or more in the hardest of 400 falls | **1.65**<br>passes | Inner frame v1.4, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Back cage.** Carries battery, motion sensor and power board. | 1.5 or more in the hardest of 400 falls | **1.11**<br>**short**<br>The battery pulls at its two feet. The screws there move in v1.5. | Inner frame v1.4, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Battery cradle.** Holds battery, charging jack and switch. | 1.5 or more in the hardest of 400 falls | **1.37**<br>**short**<br>Counted one by one, 1 of 439 falls is below 1.5. | Battery cradle v3, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Nod and turn link with its cheek.** The whole head hangs on it. | 1.5 or more in the hardest of 400 falls | **1.55**<br>passes | Neck links v1.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Turn and tilt link with the head yoke.** Joins the servo that turns the head to the one that tilts it. | 1.5 or more in the hardest of 400 falls | **1.51**<br>passes<br>Printed tilted by 45 degrees. Counted one by one, 1 of 439 falls is just below 1.5. | Neck links v1.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Hip bracket, ordinary steps.** A million of them. The whole leg hangs on this part. | 1.3 or more | **1.96**<br>passes | Hip bracket v1.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Hip bracket, hardest moment of walking.** It comes back thousands of times, so the reserve is larger. | 2 or more | **2.16**<br>passes | Hip bracket v1.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Hip bracket, in a fall.** The hardest of the simulated falls. | 1.5 or more | **1.56**<br>passes<br>It has nothing to spare: 2.02 of 2 when he gets up. | Hip bracket v1.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Hip bracket, dropped from 10 cm.** Not needed for normal use: nobody is going to drop him. | none set | **1.04** | Hip bracket v1.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Lower hip block, in a fall.** Holds the leg in its bearing. | 1.5 or more | **1.97**<br>passes | Hip blocks v2.1, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Lower hip block, ordinary steps.** A million of them. | 1.3 or more | **4.89**<br>passes | Hip blocks v2.1, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Thigh plates.** The two plates that carry the knee. | 1.5 or more in the hardest of 400 falls | **1.69**<br>passes<br>The inner plate. The outer one holds 2.65. | Legs v3.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Inner shin plate.** Takes the knee's force down to the ankle. | 1.5 or more, in times what the hardest load needs | **3.03**<br>passes<br>In a fall. Getting up decides: 3.52 of 2. | Shin plates v3.1, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Outer shin plate.** Joins knee and ankle on the outside. | 1.5 or more, in times what the hardest load needs | **1.79**<br>passes<br>In a fall. | Shin plates v3.1, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Foot plate and foot arms.** Carry him at every step. | 1.5 or more, in times what the hardest load needs | **2.99**<br>passes<br>The foot plate in a fall. The arms hold 4.2 and more. | Feet v3.4, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Hip carrier.** Holds the two bearings the legs hang from. | 1.5 or more in the hardest of 400 falls | **2.82**<br>passes | Inner frame v1.4, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Front deck with the neck plate.** Holds the neck servo and both hip turn servos. | 1.5 or more in the hardest of 400 falls | **1.65**<br>passes | Inner frame v1.4, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Back cage.** Carries battery, motion sensor and power board. | 1.5 or more in the hardest of 400 falls | **1.11**<br>**short**<br>The battery pulls at its two feet. The screws there move in v1.5. | Inner frame v1.4, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Battery cradle.** Holds battery, charging jack and switch. | 1.5 or more in the hardest of 400 falls | **1.37**<br>**short**<br>Counted one by one, 1 of 439 falls is below 1.5. | Battery cradle v3, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Nod and turn link with its cheek.** The whole head hangs on it. | 1.5 or more in the hardest of 400 falls | **1.55**<br>passes | Neck links v1.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Turn and tilt link with the head yoke.** Joins the servo that turns the head to the one that tilts it. | 1.5 or more in the hardest of 400 falls | **1.51**<br>passes<br>Printed tilted by 45 degrees. Counted one by one, 1 of 439 falls is just below 1.5. | Neck links v1.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Hip bracket, ordinary steps.** A million of them. The whole leg hangs on this part. | 1.3 or more | **1.96**<br>passes | Hip bracket v1.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Hip bracket, hardest moment of walking.** It comes back thousands of times, so the reserve is larger. | 2 or more | **2.16**<br>passes | Hip bracket v1.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Hip bracket, in a fall.** The hardest of the simulated falls. | 1.5 or more | **1.56**<br>passes<br>It has nothing to spare: 2.02 of 2 when he gets up. | Hip bracket v1.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Hip bracket, dropped from 10 cm.** Not needed for normal use: nobody is going to drop him. | none set | **1.04** | Hip bracket v1.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Lower hip block, in a fall.** Holds the leg in its bearing. | 1.5 or more | **1.97**<br>passes | Hip blocks v2.1, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Lower hip block, ordinary steps.** A million of them. | 1.3 or more | **4.89**<br>passes | Hip blocks v2.1, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Thigh plates.** The two plates that carry the knee. | 1.5 or more in the hardest of 400 falls | **1.69**<br>passes<br>The inner plate. The outer one holds 2.65. | Legs v3.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Inner shin plate.** Takes the knee's force down to the ankle. | 1.5 or more, in times what the hardest load needs | **3.03**<br>passes<br>In a fall. Getting up decides: 3.52 of 2. | Shin plates v3.1, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Outer shin plate.** Joins knee and ankle on the outside. | 1.5 or more, in times what the hardest load needs | **1.79**<br>passes<br>In a fall. | Shin plates v3.1, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Foot plate and foot arms.** Carry him at every step. | 1.5 or more, in times what the hardest load needs | **2.99**<br>passes<br>The foot plate in a fall. The arms hold 4.2 and more. | Feet v3.4, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | **Is the strength program right?.** Against a held beam and a plate with a hole from the textbook, and against bearing rings and bars calculated by hand. | none set | **within 4 % for the beam, 5 % for the plate**<br>The program itself, with no part of him. One maker's printed bars broke where it says or later. No print of ours has been tried. | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/model/LOADS.md#how-far-to-trust-strengthpy) |
 
 <details><summary>Older results, and how to run these tests again</summary>
@@ -606,49 +606,49 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Inner frame v1.4, walk v2, get-up v3, sole v2.1 | 2.82 | passes | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Inner frame v1.4, walk v2, get-up v3, sole v2.1 | 2.82 | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Inner frame v1, walk v2, get-up v3, sole v2 | ~~2.7~~ | No longer valid: in the simulated falls the antennas held him up like steel rods.<br>The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
 
 **Front deck with the neck plate** (goal: 1.5 or more in the hardest of 400 falls)
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Inner frame v1.4, walk v2, get-up v3, sole v2.1 | 1.65 | passes | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Inner frame v1.4, walk v2, get-up v3, sole v2.1 | 1.65 | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Inner frame v1, walk v2, get-up v3, sole v2 | ~~1.7~~ | No longer valid: in the simulated falls the antennas held him up like steel rods.<br>The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
 
 **Back cage** (goal: 1.5 or more in the hardest of 400 falls)
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Inner frame v1.4, walk v2, get-up v3, sole v2.1 | 1.11 | **short**<br>The battery pulls at its two feet. The screws there move in v1.5. | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Inner frame v1.4, walk v2, get-up v3, sole v2.1 | 1.11 | **short**<br>The battery pulls at its two feet. The screws there move in v1.5. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Inner frame v1, walk v2, get-up v3, sole v2 | ~~1.3~~ | No longer valid: in the simulated falls the antennas held him up like steel rods.<br>At its two lower front corners, where it is screwed under the front deck. The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
 
 **Battery cradle** (goal: 1.5 or more in the hardest of 400 falls)
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Battery cradle v3, walk v2, get-up v3, sole v2.1 | 1.37 | **short**<br>Counted one by one, 1 of 439 falls is below 1.5. | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Battery cradle v3, walk v2, get-up v3, sole v2.1 | 1.37 | **short**<br>Counted one by one, 1 of 439 falls is below 1.5. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Battery cradle v2, walk v2, get-up v3, sole v2 | ~~1.6~~ | No longer valid: in the simulated falls the antennas held him up like steel rods.<br>Cradle v3 with the power button hasn't been judged. The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
 
 **Nod and turn link with its cheek** (goal: 1.5 or more in the hardest of 400 falls)
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Neck links v1.2, walk v2, get-up v3, sole v2.1 | 1.55 | passes | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Neck links v1.2, walk v2, get-up v3, sole v2.1 | 1.55 | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Neck links v1, walk v2, get-up v3, sole v2 | ~~1.5~~ | No longer valid: in the simulated falls the antennas held him up like steel rods.<br>The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
 
 **Turn and tilt link with the head yoke** (goal: 1.5 or more in the hardest of 400 falls)
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Neck links v1.2, walk v2, get-up v3, sole v2.1 | 1.51 | passes<br>Printed tilted by 45 degrees. Counted one by one, 1 of 439 falls is just below 1.5. | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Neck links v1.2, walk v2, get-up v3, sole v2.1 | 1.51 | passes<br>Printed tilted by 45 degrees. Counted one by one, 1 of 439 falls is just below 1.5. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Neck links v1, walk v2, get-up v3, sole v2 | ~~1.3~~ | No longer valid: in the simulated falls the antennas held him up like steel rods.<br>It breaks first at the turn servo's lower left screw. We leave it at that: a new link is 16 g of plastic. The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
 
 **Hip bracket, ordinary steps** (goal: 1.3 or more)
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Hip bracket v1.2, walk v2, get-up v3, sole v2.1 | 1.96 | passes | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Hip bracket v1.2, walk v2, get-up v3, sole v2.1 | 1.96 | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Hip bracket v1.1, walk v2 | 1.44 | passes | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
 | Hip bracket v1 | 1.13 | **short** | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
 | Hip bracket stock | 0.58 | **short** | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
@@ -657,7 +657,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Hip bracket v1.2, walk v2, get-up v3, sole v2.1 | 2.16 | passes | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Hip bracket v1.2, walk v2, get-up v3, sole v2.1 | 2.16 | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Hip bracket v1.1, walk v2 | about 1.9 | **short** | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
 | Hip bracket v1 | 2.02 | passes | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
 | Hip bracket stock | 1.02 | **short** | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
@@ -666,7 +666,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Hip bracket v1.2, walk v2, get-up v3, sole v2.1 | 1.56 | passes<br>It has nothing to spare: 2.02 of 2 when he gets up. | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Hip bracket v1.2, walk v2, get-up v3, sole v2.1 | 1.56 | passes<br>It has nothing to spare: 2.02 of 2 when he gets up. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Hip bracket v1 | 1.41 | **short**<br>Not calculated again for v1.1 and walk v2. | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
 | Hip bracket stock | 0.56 | **short** | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
 
@@ -674,7 +674,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Hip bracket v1.2, walk v2, get-up v3, sole v2.1 | 1.04 |  | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Hip bracket v1.2, walk v2, get-up v3, sole v2.1 | 1.04 |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Hip bracket v1.1, walk v2 | about 1.0 |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
 | Hip bracket v1 | 1.13 |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
 | Hip bracket stock | 0.54 |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
@@ -683,7 +683,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Hip blocks v2.1, walk v2, get-up v3, sole v2.1 | 1.97 | passes | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Hip blocks v2.1, walk v2, get-up v3, sole v2.1 | 1.97 | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Hip blocks v2 | 1.89 | passes | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
 | Hip blocks stock | 0.31 | **short** | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
 
@@ -691,7 +691,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Hip blocks v2.1, walk v2, get-up v3, sole v2.1 | 4.89 | passes | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Hip blocks v2.1, walk v2, get-up v3, sole v2.1 | 4.89 | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Hip blocks v2 | 4.28 | passes | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
 | Hip blocks stock | 0.57 | **short** | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
 
@@ -699,7 +699,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Shin plates v3.1, walk v2, get-up v3, sole v2.1 | 3.03 | passes<br>In a fall. Getting up decides: 3.52 of 2. | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Shin plates v3.1, walk v2, get-up v3, sole v2.1 | 3.03 | passes<br>In a fall. Getting up decides: 3.52 of 2. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Shin plates v3.1 | 1.60 | passes<br>In ASA only 0.72, which is why it is carbon nylon. A 10 cm drop decides it. | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | Shin plates v1 | 1.55 | passes | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/9454859/docs/decisions.md) |
 
@@ -707,7 +707,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Shin plates v3.1, walk v2, get-up v3, sole v2.1 | 1.79 | passes<br>In a fall. | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Shin plates v3.1, walk v2, get-up v3, sole v2.1 | 1.79 | passes<br>In a fall. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Shin plates v3 | 1.51 | passes | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | Shin plates v1 | 1.49 | **short** | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/9454859/docs/decisions.md) |
 
@@ -715,7 +715,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Feet v3.4, walk v2, get-up v3, sole v2.1 | 2.99 | passes<br>The foot plate in a fall. The arms hold 4.2 and more. | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Feet v3.4, walk v2, get-up v3, sole v2.1 | 2.99 | passes<br>The foot plate in a fall. The arms hold 4.2 and more. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Feet v3.1 | 1.80, 1.84 and 1.99 | passes | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | Feet v2.1 | 1.53, 1.84 and 1.99 | passes | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/9454859/docs/decisions.md) |
 
@@ -788,7 +788,8 @@ Currents, fuses, heat, and how long the battery lasts.
 | **Volts lost on the board.** In its copper, at 7 A. | none set | **under 0.05 V** | Power board v3.3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1cf0d59/hardware/power-board-v3/README.md#numbers) |
 | **The long wire from the head.** How much of the time from a bit's edge to its middle is left at the servo adapter, at 1 Mbit/s. | at least half of the 0.5 microseconds (suggested) | **0.45 of 0.5 microseconds**<br>passes | Power board v3.3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1cf0d59/hardware/power-board-v3/README.md#numbers) |
 | **The servo adapter breaks.** It puts the battery's 12.6 V on both wires that lead to the computer. This is what arrives at the computer's pins. | 3.8 V at most, what they stand | **3.75 V, for as long as it lasts**<br>passes | Power board v3.3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1cf0d59/hardware/power-board-v3/README.md#12-v-must-never-reach-the-heads-computer) |
-| **His program hangs for a moment.** 300 pauses of 0.1 to 3 s at any moment, also between two messages and while the servos wake up, with every kind of power board. | no servo ever pushes before it has its settings | **none did**<br>passes<br>With pretend servos. Pauses up to 0.2 s change nothing, after longer ones all servos start anew. Test 6 of the power board shows it on real ones. | Calculated [Dec 30, 2026](../robot/README.md) |
+| **His program hangs for a moment.** 300 pauses of 0.1 to 3 s at any moment, also between two messages and while the servos wake up, with every kind of power board. | no servo ever pushes before it has its settings | **none did**<br>passes<br>With pretend servos. Pauses up to 0.2 s change nothing, after longer ones all servos start anew. Test 6 of the power board shows it on real ones. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/9732f37/robot/README.md) |
+| **Narrow places in the board's copper.** How much warmer than the copper around it the worst one gets, for good at 7 A and for a moment in a short. | under 20 °C for good and 300 °C for a moment, where the board would char | **2 °C for good, 91 °C for a moment. The tightest is 0.2 mm wide and carries 1.3 A**<br>passes<br>Without that place the ground would lose 46 mV instead of 24, and still hold. | Power board v3.3<br>Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md#numbers) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -840,6 +841,8 @@ cd hardware/power-board-v3 && uv run simulate.py
 cd hardware/power-board-v3 && uv run drops.py
 # His program hangs for a moment
 cd robot && uv run pytest test_servo_watch.py
+# Narrow places in the board's copper
+cd hardware/power-board-v3 && uv run narrow_copper.py --cut
 ```
 
 </details>

@@ -2,6 +2,7 @@
 
     <kicad>/bin/python.exe build_board.py            draws the parts and the copper areas, then writes _out/power-board-v3.dsn to be routed
     <kicad>/bin/python.exe build_board.py routed.ses takes the routed wires back in and fills the copper
+    <kicad>/bin/python.exe build_board.py --shapes   only writes the finished board's copper into _out/copper.json, for drops.py and narrow_copper.py
 
 The tools come from the shelved board next door.
 """
@@ -202,4 +203,7 @@ def main(routed=None):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    if sys.argv[1:] == ["--shapes"]:
+        tools.copper_shapes(pcbnew.LoadBoard(str(HERE / f"{NAME}.kicad_pcb")))
+    else:
+        main(*sys.argv[1:])
