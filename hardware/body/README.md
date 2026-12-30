@@ -10,13 +10,16 @@
 - `pictures/`: studio photos (`uv run photo.py`) and films of it walking, getting up or racing other walks (`uv run film.py walk`), made with Blender from the [3D model](../model/). uv installs Blender's Python package by itself, about 400 MB. It needs an NVIDIA, AMD, Intel or Apple graphics card to be quick: on an RTX 4070 SUPER, a film takes a few minutes.
 - `pictures/night.py`: what his camera sees in a dark home, with the headlamp's light and the camera's grain worked out in real units (`uv run night.py`). It draws on the processor, about a minute for each picture, and downloads the furniture it needs. The lamp is the 1 W LED in a silver cone, a Carclo 10170 (76 degrees).
 
-## Battery, charging and switch
+## Battery, charging and power button
 
 `battery_cradle` holds all three, so the tail comes off without any wires on it.
 
 - The cradle hangs under the back cage on four M3x16 screws from above, into heat-set inserts in its feet. Put it in before `pan_rear`.
 - The battery slides in from the back, with 1.5 mm of foam on every side. `battery_bar` goes across behind it, from the robot's left, with one M3x10 screw. The plug sits behind the bar: pull it out on its wires, then unplug it.
-- The charging jack (Same Sky PJ-005A) goes through the back plate from the inside, with its washer and nut on the outside. The switch board slides into the grooves at the top, and the tail keeps it there.
+- The charging jack (Same Sky PJ-005A) goes through the back plate from the inside, with its washer and nut on the outside.
+- The power button sits on the cradle's sloped seat: `button_housing` goes on with two M3x10 screws and holds the key, a small switch that stays in (E-Switch TL2230) and a white LED. Push the key in and he is on, flush with his back. Push it again and he is off, and it stands out by 1 mm. The slit of light above it shines while he is on.
+- Its key has 0.2 mm of air all round and a rim behind it, so it can't fall out. A hard push lands on the switch's case, not on its works. Print key, housing and `light_bar` first and try them: the fit is untested on a real print.
+- Keep the light off the white shell: the housing is black, with its own shaft for the LED. Blacken the pocket behind the slit with a permanent marker before the clear bead goes in.
 
 Print the cradle standing on its back plate, without supports.
 

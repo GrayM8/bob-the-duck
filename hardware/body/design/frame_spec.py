@@ -117,7 +117,7 @@ SCREWS = [
 FREE = {"J1": "the joint between trunk_bottom and trunk_top_front", "J2": "the joint between the two top parts", "B": "the joint between bearing_mount and the head shell", "C": "the feet of the battery cradle", "sensor": "the motion sensor"}   # ours to move, if both sides agree
 ORDER = {   # what is on the bench when a screw of that step goes in, besides the parts of earlier steps
     1: ("trunk_top_front", "trunk_top_back", "*_shin_servo*", "*_thigh_servo*", "*_thigh_*_sheet", "neck_yaw_*", "head_roll_bearing"),
-    2: ("trunk_servo_1",), 3: ("trunk_servo_[23]",), 4: ("*_hip_roll_motor*", "*_hip_servo*", "*_hip_*palonier"), 5: ("trunk_bottom", "trunk_roll_bearing*", "*_bracket_*"), 6: ("battery_cradle", "charging_jack", "switch_board"),
+    2: ("trunk_servo_1",), 3: ("trunk_servo_[23]",), 4: ("*_hip_roll_motor*", "*_hip_servo*", "*_hip_*palonier"), 5: ("trunk_bottom", "trunk_roll_bearing*", "*_bracket_*"), 6: ("battery_cradle", "charging_jack", "button_*"),
 }
 BENCH = {"trunk": ("trunk", "*_hip", "*_bracket"), "left_shin": ("left_thigh", "left_shin"), "right_shin": ("right_thigh", "right_shin"), "left_foot": ("left_shin", "left_foot"), "right_foot": ("right_shin", "right_foot"), "head": ("head", "neck_yaw")}   # built as separate lumps, each with these sections
 

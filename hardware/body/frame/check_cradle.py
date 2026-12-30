@@ -14,13 +14,14 @@ HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "design"), str(HERE.parents[1] / "model")]
 import check_frame as cf
 import numpy as np
+import power_button
 from battery_cradle import *
 from trunk_top_back import CRADLE, POWER
 from parts.power_board import POWER_BOARD
 
 BATTERY = box(-128, -56, -29, 29, 10, 31)
 WIRES = [((-128, y, 20.5), (BACK + 3, y, 20.5)) for y in (4, -4)]
-OLD = {"battery_cradle", "battery_bar", "charging_jack", "switch_board", *cf.PARTS}
+OLD = {"battery_cradle", "battery_bar", "charging_jack", "button_switch", "button_key", "button_housing", "light_bar", *cf.PARTS}
 MINE = "trunk_bottom", "trunk_top_front", "trunk_top_back"
 
 
@@ -43,6 +44,13 @@ def bend(wire, steps=200):
 
 
 def lines(cradle, bar):
+    normal = cf.WALL
+    for name, up, least in (("button_housing", 1, normal), ("button_key", -1, rules.WALL_THIN), ("light_bar", 1, rules.WALL_THIN)):  # up: out of the tail's face, or into it
+        shape = cf.load(HERE / "_out" / f"{name}.step").whole
+        part = cf.Part(Plane(origin=power_button.FACE, x_dir=(0, -1, 0), z_dir=power_button.OUT).to_local_coords(shape))
+        cf.WALL = least  # the key and the bead carry nothing
+        yield from ((s, name + " " + w, t) for s, w, t in [*cf.check_solid(part), *cf.check_walls(part), *cf.check_print(part, np.array([0, 0, up]), False)])
+    cf.WALL = normal
     yield from ((s, "cradle " + w, t) for s, w, t in [*cf.check_solid(cradle), *cf.check_walls(cradle), *cf.check_print(cradle, UP, False)])
     yield from ((s, "bar " + w, t) for s, w, t in [*cf.check_solid(bar), *cf.check_walls(bar), *cf.check_print(bar, UP_BAR, False)])
     c, b = cradle.whole, bar.whole
@@ -62,14 +70,18 @@ def lines(cradle, bar):
     away = min(BATTERY.distance_to(q) for q in (c, b))
     yield cf.judge(away >= FOAM - .05, "FOAM", f"{away:.2f} mm round the battery")
 
-    # jack and switch
+    # jack and power button
     jy, jz = JACK
     jack = rod(7.94, (BACK - 3, jy, jz), (BACK + JACK_PLATE, jy, jz)) + rod(11, (BACK + JACK_PLATE, jy, jz), (BACK + JACK_PLATE + 2.7, jy, jz)) + rod(8.4, (BACK + JACK_PLATE, jy, jz), (BACK + JACK_PLATE + 15.2, jy, jz))
     yield cf.judge(volume(jack, c) < .01, "JACK", f"plate {JACK_PLATE} thick, hole {JACK_HOLE}")
-    board, finger, solder = SWITCH * box(-10.41, 10.41, 0, 23.0, -1.67, .1), SWITCH * box(-6, 6, -12, -1, -5, 7), SWITCH * box(-9.5, 9.5, 17, 22.86, -8, -1.57)
-    yield cf.judge(volume(board, c) < .01, "SWITCH", f"groove {GROOVE[0]} x {GROOVE[1]} x {GROOVE[2]}, {volume(board, c):.1f} mm3 in the way")
-    for what, q in (("finger", finger), ("solder and wires", solder)):
-        yield cf.judge(volume(q, c) < .05, "SWITCH", f"room for {what}: {volume(q, c):.2f} mm3 in the way")
+    button = [power_button.housing(), power_button.switch()]
+    seat = power_button.BOARD - power_button.BOARD_SIZE[2]
+    solder = power_button.block(seat - 5, seat, power_button.cut_corners(9, 12, 1.5), power_button.BOARD_UP)
+    for what, q in (("housing", button[0]), ("little board", button[1]), ("solder and wires", solder)):
+        yield cf.judge(volume(q, c) < .05, "POWER BUTTON", f"room for the {what}: {volume(q, c):.2f} mm3 in the way")
+    for i, right in enumerate((power_button.EARS, -power_button.EARS), 1):
+        place = power_button.at(seat, power_button.SCREW_UP, right).origin
+        yield from cf.check_insert(cradle, cf.spec.Screw(f"button {i}", tuple(place), tuple(power_button.OUT * -1), "M3x10", None, "battery_cradle", 0), {})
 
     # the later power board on trunk_top_back, its plugs, and the way of the battery's wires from its notch down to the plug
     cage = cf.load(HERE / "_out" / "trunk_top_back.step").whole
@@ -79,12 +91,12 @@ def lines(cradle, bar):
     under = box(-105, -66, -18.4, 18.4, 77.2, 79.4) - fuse_all(rod(7.5, (x, y, 77), (x, y, 80)) for x, y in POWER) + both(box(-81.2, -74.3, 19.9, 22.1, 77.4, 79.4) + box(-91.9, -85, 19.9, 22.1, 77.4, 79.4))
     yield cf.judge(volume(under, cage) < .1, "POWER BOARD", f"{volume(under, cage):.1f} mm3 in the way of its solder joints and small parts underneath")
     for room in POWER_BOARD.rooms():
-        full = volume(room.solid.moved(at), cage) + volume(room.solid.moved(at), c) + volume(room.solid.moved(at), SWITCH * box(-10.2, 10.2, 0, 22.9, -8, 3))
+        full = volume(room.solid.moved(at), cage) + volume(room.solid.moved(at), c) + sum(volume(room.solid.moved(at), q) for q in button)
         yield cf.judge(full < .1, "POWER BOARD", f"{room.name}: {full:.1f} mm3 in the way")
     for name, y, side in (("plus", 1.2, 12), ("minus", -4.8, 15)):
         lead = Bezier((-102, y, 79), (-102, y, 38), (-140.5, side, 69), (-140.5, side, 28))
         tight = bend(lead)
-        full = sum(volume(sweep(Plane(origin=lead @ 0, z_dir=lead % 0) * Circle(1.5), path=lead), q) for q in (cage, c, b, SWITCH * box(-10.2, 10.2, 0, 22.9, -8, 3)))
+        full = sum(volume(sweep(Plane(origin=lead @ 0, z_dir=lead % 0) * Circle(1.5), path=lead), q) for q in (cage, c, b, *button))
         yield cf.judge(full < .1 and tight > 7, "BATTERY LEAD", f"{name}: {lead.length:.0f} mm long, tightest bend {tight:.0f} mm, {full:.1f} mm3 in the way")
 
     # everything round it

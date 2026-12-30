@@ -144,7 +144,6 @@ def jack_nut():
 # ---------------------------------------------------------------- switch
 
 SWITCH_BOARD = 20.32, 22.86, 1.57  # each edge can be 0.3 off
-SWITCH_GROOVE = 21.0, 23.4, 2.0  # wide, deep, thick, in the printed holder: the largest board, plus 0.2 on each side to slide
 SWITCH_LINK = "https://www.pololu.com/product/2815/resources"
 SWITCH_SMALL = ("in", "in", "ground", "ground")  # the first four small holes on each side, counted from the big holes
 

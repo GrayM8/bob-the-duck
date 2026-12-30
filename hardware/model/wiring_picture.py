@@ -165,9 +165,9 @@ def jack_icon(x, y):
     shape(Circle, (x, y), 0.6, fc="#c9a227", zorder=7.2)
 
 
-def switch_icon(x, y):
-    shape(FancyBboxPatch, (x - 2.6, y - 0.9), 5.2, 1.8, boxstyle="round,pad=0,rounding_size=0.8", fc="#c9cdd4")
-    shape(Circle, (x + 1.5, y), 1.4, fc="#2a2b2e", zorder=7.1)
+def button_icon(x, y):
+    shape(FancyBboxPatch, (x - 1.9, y - 1.5), 3.8, 2.2, boxstyle="round,pad=0,rounding_size=0.5", fc="#2a2b2e")
+    shape(FancyBboxPatch, (x - 1.1, y + 1.3), 2.2, 0.3, boxstyle="round,pad=0,rounding_size=0.1", fc="#ffffff", ec="#9aa0aa", lw=0.8)
 
 
 def split_icon(x, y):
@@ -210,7 +210,7 @@ board = (72, 13, 118, 39)
 ax.add_patch(FancyBboxPatch(board[:2], 46, 26, boxstyle="round,pad=0,rounding_size=1.4", fc="#1d5c3f", ec="#123c29", lw=2, zorder=5))
 ax.text(95, 35.6, "Power board (our own)", fontsize=15, weight="bold", color="white", ha="center", va="center", zorder=8)
 y = 32.2
-for text in ("10 A fuse, and a small one for each servo cable", "Slide switch turns the head on and off", "The computer turns the servos on and off;\nif its program ends, crashes or freezes, they go off", "Cuts the servos off above 12 A, and any short at once", "Guards the charging", "Talks to the servos", "Measures the battery"):
+for text in ("10 A fuse, and a small one for each servo cable", "The power button turns him on and off", "The computer turns the servos on and off;\nif its program ends, crashes or freezes, they go off", "Cuts the servos off above 12 A, and any short at once", "Guards the charging", "Talks to the servos", "Measures the battery"):
     shape(Circle, (75.4, y + 0.15), 0.5, fc="#8fe0b4", zorder=8)
     ax.text(76.8, y + 0.95, text, fontsize=9.8, color="white", va="top", zorder=8, linespacing=1.15)
     y -= 2.5 + 1.6 * text.count("\n")
@@ -227,18 +227,18 @@ for side, edge, lane, x_near, s in (("left", 72, 43, 36, -1), ("right", 118, 147
     cable("servo", (edge + s * 1.1, 20), (lane, 20), (lane, LEG_Y[3]), (x_near, LEG_Y[3]), ids=[f"{side}_knee_cable"])
     tag(edge + s * 13, 34, f"To the hip\nservo plug, {gauge(f'{side}_cable')}"), tag(edge + s * 13, 20, f"To the knee\nservo plug, {gauge(f'{side}_knee_cable')}")
 
-# ---- battery, jack and switch
+# ---- battery, jack and button
 card(50, -1, 76, 8, "Battery", "3 lithium cells, 11.1 V\n(12.6 V when full), 10 A", battery_icon)
 cable("battery", (76, 3.5), (84, 3.5), (84, 11.9), ids=["battery_plus", "battery_minus", "board_plus", "board_minus"])
 shape(Rectangle, (78.4, 1.9), 3.6, 3.2, fc="#e0b83c", ec="#8d7019", lw=1, zorder=6)
 tag(85.6, 0.4, f"XT30 plug: pull it to cut everything\n{gauge('board_plus')} wires", ha="left", va="center")
 socket(84, 13, 4.4, 2.0, "#c8b27a")
 card(120, 3.2, 141, 10.6, "Charging jack", "12.6 V, 2 A charger\nonly", jack_icon, size=11)
-card(120, -3.2, 141, 2.2, "Slide switch", "On and off", switch_icon, size=11)
+card(120, -3.2, 141, 2.2, "Power button", "On, off and a light", button_icon, size=11)
 socket(108, 13, 7, 2.2, "#3a3d44")
 cable("battery", (110, 11.9), (110, 7.4), (120, 7.4), ids=["jack_plus", "jack_minus", "jack_sense"])
-cable("signal", (106.4, 11.9), (106.4, 4.2), (116.8, 4.2), (116.8, -0.6), (120, -0.6), ids=["switch_in", "switch_ground", "switch_out"])
-tag(99.6, 9.6, f"One locking plug\nfor all six wires,\n{gauge('jack_plus')}", size=8.4)
+cable("signal", (106.4, 11.9), (106.4, 4.2), (116.8, 4.2), (116.8, -0.6), (120, -0.6), ids=[wire.id for wire in WIRES if wire.id.startswith("button_")])
+tag(99.6, 9.6, f"One locking plug\nfor all of them,\n{gauge('jack_plus')}", size=8.4)
 
 # ---- motion sensor
 card(48.6, 37.4, 68.6, 45, "Motion sensor", "Feels balance", chip_icon("#b3261e"), size=11)

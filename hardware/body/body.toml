@@ -199,7 +199,7 @@ grams = 50.9
 file = "shell/trunk_tail.obj"
 on = "trunk_assembly"
 color = "#e6e5e0"
-grams = 84.5
+grams = 83.5
 
 [part.neck_collar]
 file = "shell/neck_collar.obj"
@@ -211,13 +211,13 @@ grams = 9.5
 file = "shell/battery_cradle.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 56.6
+grams = 52.5
 
 [part.battery_bar]
 file = "shell/battery_bar.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 3.7
+grams = 5.1
 
 [part.left_thigh_shell]
 file = "shell/left_thigh_shell.obj"
@@ -350,3 +350,21 @@ file = "shell/right_antenna.obj"
 on = "right_antenna_holder"
 color = "#17181a"
 grams = 1.4
+
+[part.button_key]
+file = "shell/button_key.obj"
+on = "trunk_assembly"
+color = "#17181a"
+grams = 0.7
+
+[part.button_housing]
+file = "shell/button_housing.obj"
+on = "trunk_assembly"
+color = "#17181a"
+grams = 4.0
+
+[part.light_bar]
+file = "shell/light_bar.obj"
+on = "trunk_assembly"
+color = "#e6e5e0"
+grams = 0.0

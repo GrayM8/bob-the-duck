@@ -35,11 +35,11 @@ size = [21.2, 10.9, 10.9]
 at = [-137.8, -30.0, 46.0]
 
 [[part]]
-name = "power switch"
+name = "power button"
 on = "body"
-grams = 2.7
-size = [30.5, 4.0, 30.5]
-at = [-126.8, -0.2, 80.2]
+grams = 1.5
+size = [17.8, 14.0, 15.4]
+at = [-131.3, 0.0, 71.6]
 
 [[part]]
 name = "body wiring"
@@ -127,8 +127,8 @@ at = [20.0, 45.0, 195.0]
 
 [section.trunk_assembly]
 name = "trunk"
-grams = 971.0
-at = [-50.1, -0.2, 45.6]
+grams = 977.2
+at = [-50.7, -0.2, 45.3]
 
 [section.hip_roll_assembly]
 name = "left hip"

@@ -2,7 +2,7 @@
 
     uv run wiring.py          prints the list of wires to cut
 
-Battery -> plug -> power board -> servos, head, slide switch and charging jack. wiring.png shows all of it. The board
+Battery -> plug -> power board -> servos, head, power button and charging jack. wiring.png shows all of it. The board
 (hardware/power-board/) holds the fuses, the electronic switches, the capacitors, the servos' data circuit and the
 battery monitor. Rules that shape it:
 - Each leg has two cables from the board: one feeds the three hip servos, the other the knee and the ankle. A chain
@@ -12,7 +12,7 @@ battery monitor. Rules that shape it:
   on the board: if a ground wire comes loose, 12 V can reach the data line, and the resistor keeps that to 23 mA.
 - Each servo socket has its own slow 4 A fuse, for a crushed cable that leaks too little for the board's main switch.
 - The head has two wires each way. If one comes loose, its current doesn't look for another way through the thin cables.
-- The slide switch only carries a signal, so its wires and the jack's share one thin cable.
+- The power button only carries a signal, so its wires and the jack's share one thin cable.
 - In the head, the computer gets 5 V over wires of its own. All else shares a second pair, so a stuck antenna or a loud
   speaker can't pull the computer's voltage down. HEAD lists them. Why: ../power-board/review/head-5v.md.
 - The antenna servos run on 5 V and have the same plug as the 12 V ones, which would kill them. So both sockets of their
@@ -107,13 +107,10 @@ def wires() -> list[Wire]:
         wire("battery_minus", "Battery to its plug, minus", "battery.minus", "battery_plug_female.minus", minus, OWN, long=80),
         wire("board_plus", "Plug to power board, plus", "battery_plug_male.plus", "power_board.battery plus", plus, LEAD, "18 AWG"),
         wire("board_minus", "Plug to power board, minus", "battery_plug_male.minus", "power_board.battery minus", minus, LEAD, "18 AWG"),
-        # The tail's cable: six wires, one plug
-        wire("jack_plus", "Charging jack, plus", "charging_jack.plus", "power_board.charger plus", plus, TAIL + " Charging works with the switch off."),
+        # The tail's cable, with one plug. The power button's five wires join it with power board v3
+        wire("jack_plus", "Charging jack, plus", "charging_jack.plus", "power_board.charger plus", plus, TAIL + " Charging works while he is switched off."),
         wire("jack_minus", "Charging jack, minus", "charging_jack.minus", "power_board.charger minus", minus, TAIL),
         wire("jack_sense", "Charging jack, its own contact", "charging_jack.switched", "power_board.plug sensor", "signal", TAIL + " Tells the board a charger is plugged in. Without one the jack is dead."),
-        wire("switch_in", "Slide switch, in", "power_switch.small_in_1", "power_board.switch in", plus, TAIL + " Only a tiny signal: the board does the switching."),
-        wire("switch_ground", "Slide switch, ground", "power_switch.small_in_3", "power_board.switch ground", minus, TAIL + " The switch board doesn't work without it."),
-        wire("switch_out", "Slide switch, out", "power_switch.small_out_1", "power_board.switch out", plus, TAIL),
         # Servo cables
         servo("left_cable", "Cable to the left leg", "left hip", "left_hip_yaw_servo.a", SHORT, way=hip_cables.get("board to turn", "left", 1, 1)),
         servo("right_cable", "Cable to the right leg", "right hip", "right_hip_yaw_servo.b", SHORT, way=hip_cables.get("board to turn", "right", 1, 1)),

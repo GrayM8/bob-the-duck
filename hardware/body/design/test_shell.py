@@ -67,8 +67,7 @@ def test_nothing_runs_over_an_edge_of_the_body():
     hull, up = DESIGN["TRUNK"], lambda p: p[:, 2] > 50  # the side vents and the chest cover, above the hip opening
     faces = {"trunk_front": (0, lambda p: up(p) & (p[:, 0] > DESIGN["XF"] + 1)), "trunk_tail": (0, lambda p: up(p) & (p[:, 0] < DESIGN["XT"] - 1))}
     found = c.folded(solids(), hull, faces)
-    # the pod over the power switch crosses the tail's top edge on purpose, and one upper corner of the tail has always been reported
-    assert [one for one in found if "[-136, 0, 90]" not in one and "[-126, -53, 93]" not in one] == []
+    assert [one for one in found if "[-126, -53, 93]" not in one] == []  # one upper corner of the tail has always been reported
 
 
 def main():

@@ -36,7 +36,7 @@ def trunk_bottom(bore=32.15, rim=-15.4, insert=(4.2, 7), notch=True, depth=0.0):
         part -= rod((-19, y, -20.4 - depth), (-19, y, 0), bore) + rod((-19, y, -30), (-19, y, 0), 26)
         if notch: part -= Pos(-19, y, 0) * (Rot(0, 0, 165 if y > 0 else 195) * block((14, -11.5, -18.3), (30, 11.5, 0)))   # the hip bracket swings through here
     wide = Plane.YZ * Polygon((-12.9, 27), (12.9, 27), (22.5, 36.6), (22.5, 44.79), (-22.5, 44.79), (-22.5, 36.6), align=None)   # ears for the four screws
-    long = Plane.XZ * Polygon((-36.5, 20), (0, 20), (18, 38), (18, 44.79), (-54, 44.79), (-54, 37.5), align=None)
+    long = Plane.XZ * Polygon((-35, 20), (0, 20), (18, 38), (18, 44.79), (-54, 44.79), (-54, 39), align=None)   # behind it is the battery cradle
     part += (extrude(wide, 80, both=True) & extrude(long, 40, both=True)) - block((-41, 13, 0), (5, 40, 50)) - block((-41, -40, 0), (5, -13, 50))
     return screw_holes(part, "trunk_bottom", 5.4)
 
