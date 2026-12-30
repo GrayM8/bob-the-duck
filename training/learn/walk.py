@@ -11,8 +11,10 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 import mujoco
+import mujoco_warp
 import numpy as np
 import torch
+import warp as wp
 from mjlab.actuator import XmlActuatorCfg
 from mjlab.entity import EntityArticulationInfoCfg, EntityCfg
 from mjlab.envs import ManagerBasedRlEnvCfg, mdp
@@ -41,21 +43,29 @@ from mjlab.viewer import ViewerConfig
 sys.path.insert(0, str(Path(__file__).parent.parent))
 sys.path.append(str(Path(__file__).parent.parent.parent / "robot"))
 from servo import Servo, measured
-from servo_actuator import ServoActuatorCfg, own_friction
+from servo_actuator import ServoActuatorCfg, own_friction, tensor
+from sole import HARD, IN_USE, SOLES, Springs
+from sole import SOLE as SOLE_MIDDLE
 from steady import Settings, Steady
 from sim import HEAD, JOINTS, LEGS, LIMITS, STAND, STAND_HEIGHT, STEP_PERIOD, Bob
 from sim import keep_head, our_robot, robot_spec
 
 FEET = {"left": "foot_assembly", "right": "foot_assembly_2"}
 STANCE = 0.55  # share of a step cycle that each foot is on the ground
-FOOT_LIFT = 0.034  # m
-MORE_IN_HEAD = (-100, 150)  # g the head may weigh less or more than in our_robot.toml
+FOOT_LIFT = 0.036  # m
 GRIP = (0.3, 1.0)  # of the floor, from slippery to rubbery
-# s, how fast the floor stops a foot: from about twice to half as stiff as our soft sole.
-HARD = (0.010, 0.022)
+MORE_IN_HEAD = (-100, 150)  # g the head may weigh less or more than in our_robot.toml
+# On springs, the calculated sole differs from robot to robot: times its stiffness and its damping.
+SOLE_STIFFNESS, SOLE_DAMPING = (0.6, 1.6), (0.2, 1.8)
+WEIGHTS = 0.08  # and every part weighs up to this share more or less than drawn
+# This share of the robots walks on MuJoCo's own soft floor instead, so that no walk depends on one model of the sole.
+PLAIN = 0.4
+# s, how fast that floor stops a foot. From about twice to half as stiff as our soft sole.
+FLOOR_HARD = (0.010, 0.022)
 RUGS = 12  # around every robot, somewhere else for each
-RUG_THICK = (0.002, 0.015)  # m
-NO_RUGS, FAST_ON_RUGS = 0.4, 0.35  # share of the robots without any, and m/s for the others
+RUG_THICK = (0.003, 0.0085)  # m. Thicker ones are no-go zones.
+SILLS, SILL_THICK, SILL_WIDE, SILL_LONG = 4, (0.005, 0.0105), (0.03, 0.10), (0.8, 1.8)  # so many of them are door sills
+NO_RUGS, FAST_ON_RUGS = 0.3, 0.35  # share of the robots without any, and m/s for the others
 RUG_SIZE = (0.05, 1.2)  # m long and wide, so some are more like a door sill
 LATE = {"delay_max_lag": 1, "delay_update_period": 100}  # sensors: 0 or 20 ms, for 2 s at a time
 # How much of the body's sway the neck counters and how many s ahead, see robot/steady.py, and
@@ -73,16 +83,19 @@ SPEEDS = [
     (0, {"lin_vel_x": (-0.10, 0.20), "lin_vel_y": (-0.10, 0.10), "ang_vel_z": (-0.5, 0.5)}),
     (250, {"lin_vel_x": (-0.20, 0.35), "lin_vel_y": (-0.15, 0.15), "ang_vel_z": (-1.0, 1.0)}),
     (600, {"lin_vel_x": (-0.25, 0.50), "lin_vel_y": (-0.20, 0.20), "ang_vel_z": (-1.5, 1.5)}),
+    # From here on it saves its gears, at the speeds that robot/control.py allows and a little more.
+    (1600, {"lin_vel_x": (-0.15, 0.36), "lin_vel_y": (-0.18, 0.18), "ang_vel_z": (-1.0, 1.0)}),
 ]
-SHOVES = [(0, 0.3), (500, 0.4), (900, 0.5)]  # m/s forward and sideways, at most
+SHOVES = [(0, 0.3), (500, 0.4), (900, 0.5), (1600, 0.6), (2200, 0.75)]  # m/s forward and sideways, at most
 HEAT_COUNTS = [(0, 0.05), (400, 0.15)]  # learn to walk first, then to save the servos
 # Too much of this too early, and it would rather stand still than walk.
-GEARS_COUNT = [(0, 0.1), (600, 0.3), (1200, 0.5), (1500, 1.0)]
+GEARS_COUNT = [(0, 0.1), (600, 0.3), (1200, 0.5), (1500, 1.0), (1650, 1.5), (2800, 2.5), (3100, 3.0)]
 STEPS_PER_ITERATION = 24
 
 
-def bare_robot(robot: dict) -> mujoco.MjSpec:
-    """Our robot as bare moving parts of the right weight, with simple boxes for feet.
+def bare_robot(robot: dict, springs=False) -> mujoco.MjSpec:
+    """Our robot as bare moving parts of the right weight, with simple boxes for feet. On springs
+    the soles don't touch the floor, only a block above them does when they are squeezed flat.
 
     It moves exactly like the full model but simulates much faster.
     """
@@ -107,10 +120,13 @@ def bare_robot(robot: dict) -> mujoco.MjSpec:
     for side, name in FEET.items():
         foot = spec.body(name)
         # In the foot's own axes: x forward, y up, z across. The sole, then the shell over it.
-        for part, size, pos in (
-            ("sole", [0.045, 0.004, 0.010], [0.015, -0.0348, 0.0195]),
-            ("shell", [0.057, 0.008, 0.024], [0.013, -0.022, 0.0190]),
-        ):
+        parts = {
+            "sole": ([0.045, 0.004, 0.010], [0.015, -0.0348, 0.0195]),
+            "shell": ([0.057, 0.008, 0.024], [0.013, -0.022, 0.0190]),
+        }
+        if springs:
+            parts["sole"] = ([0.0435, 0.004, 0.008], SOLE_MIDDLE + [0, HARD / 1000 + 0.004, 0])
+        for part, (size, pos) in parts.items():
             foot.add_geom(
                 name=f"{side}_{part}",
                 type=mujoco.mjtGeom.mjGEOM_BOX,
@@ -119,6 +135,7 @@ def bare_robot(robot: dict) -> mujoco.MjSpec:
                 mass=0,
                 contype=1,
                 conaffinity=1,
+                solref=[0.004, 1] if springs and part == "sole" else [0.02, 1],
                 priority=1,  # so its own grip counts. Otherwise the floor's wins if it's higher.
             )
         foot.add_site(name=f"{side}_sole", pos=[0.015 + forward, -0.0388, 0.0195])
@@ -126,8 +143,8 @@ def bare_robot(robot: dict) -> mujoco.MjSpec:
     return spec
 
 
-def training_robot(robot: dict) -> str:
-    return bare_robot(robot).to_xml()
+def training_robot(robot: dict, springs=False) -> str:
+    return bare_robot(robot, springs).to_xml()
 
 
 def combined_weights(model: mujoco.MjModel) -> dict:
@@ -165,6 +182,19 @@ def lay_rugs(spec: mujoco.MjSpec):
         )
 
 
+@requires_model_fields("geom_size")
+def lay_sills(env, env_ids, asset_cfg):
+    """Turns the last SILLS rugs of every robot into door sills: narrow, long, and lying either way."""
+    ids = env.scene[asset_cfg.name].indexing.geom_ids[asset_cfg.geom_ids][-SILLS:]
+
+    def draw(low, high):
+        return low + (high - low) * torch.rand(env.num_envs, SILLS, device=env.device)
+
+    wide, long, across = draw(*SILL_WIDE) / 2, draw(*SILL_LONG) / 2, draw(0, 1) < 0.5
+    size = torch.stack([torch.where(across, wide, long), torch.where(across, long, wide), draw(*SILL_THICK)], -1)
+    env.sim.model.geom_size[:, ids] = size
+
+
 @requires_model_fields("geom_pos")
 def take_rugs_away(env, env_ids, asset_cfg, share):
     """Some robots get a flat floor. Only these practice fast walking: nobody sees a rug
@@ -186,8 +216,8 @@ class Drive(UniformVelocityCommand):
         n, device = len(env_ids), self.device
         kind = torch.rand(n, device=device)
         only = torch.ones(n, 3, device=device)
-        only[kind < 0.55] = torch.tensor([0.0, 0.0, 1.0], device=device)  # only turn
-        only[kind < 0.47] = torch.tensor([0.0, 1.0, 0.0], device=device)  # only sideways
+        only[kind < 0.63] = torch.tensor([0.0, 0.0, 1.0], device=device)  # only turn
+        only[kind < 0.55] = torch.tensor([0.0, 1.0, 0.0], device=device)  # only sideways
         only[kind < 0.40] = torch.tensor([1.0, 0.0, 0.0], device=device)  # only ahead or back
         slow = torch.where(torch.rand(n, 1, device=device) < 0.2, 0.3, 1.0)
         self.vel_command_b[env_ids] *= only * slow
@@ -227,8 +257,9 @@ class HeadPose(CommandTerm):
             return low + (high - low) * torch.rand(self.num_envs, device=self.device)
 
         share = draw(*STEADY) * (draw(0, 1) >= NOT_STEADY)
-        self.steady = Steady(Settings(share, share, share, draw(*EARLY)), torch)
+        self.steady = Steady(Settings(share, share, share, draw(*EARLY), (share > 0).float()), torch)
         self.steady.swung = torch.zeros(self.num_envs, device=self.device)
+        self.steady.leans = torch.zeros(self.num_envs, device=self.device)
         self.sent = torch.zeros_like(self.goal)
         self.late = draw(0, 1).unsqueeze(1) < 0.5  # by one tick
         self.felt = self.feel()
@@ -242,7 +273,7 @@ class HeadPose(CommandTerm):
         return data.projected_gravity_b.clone(), data.root_link_ang_vel_b.clone()
 
     def reset(self, env_ids):
-        self.steady.swung[env_ids] = 0.0
+        self.steady.swung[env_ids] = self.steady.leans[env_ids] = 0.0
         return super().reset(env_ids)
 
     def _update_metrics(self):
@@ -305,6 +336,111 @@ def swing(env):
     return through.clamp(0, 1), (through > 0) & moving(env).unsqueeze(1)
 
 
+# --- The soft sole
+
+
+@requires_model_fields("geom_pos", "geom_size", "geom_solref")
+def plain_soles(env, env_ids, asset_cfg, share, seconds):
+    """Some robots get MuJoCo's contact back, with a box for a sole that reaches down to the floor."""
+    env.plain = torch.rand(env.num_envs, device=env.device) < share
+    ids, low, high = env.scene[asset_cfg.name].indexing.geom_ids[asset_cfg.geom_ids], *seconds
+    model, here = env.sim.model, env.plain.unsqueeze(1)
+    stop = low + (high - low) * torch.rand(env.num_envs, 1, device=env.device)
+    model.geom_solref[:, ids, 0] = torch.where(here, stop, tensor(model.geom_solref)[:, ids, 0])
+    model.geom_pos[:, ids, 1] = torch.where(here, SOLE_MIDDLE[1] + 0.004, tensor(model.geom_pos)[:, ids, 1])
+    size = torch.tensor([0.045, 0.004, 0.010], device=env.device)
+    model.geom_size[:, ids] = torch.where(here.unsqueeze(2), size, tensor(model.geom_size)[:, ids])
+
+
+class SoftSoles:
+    """Puts every robot on the springs of ../sole.py. It looks at each step of the simulation and
+    sets the soles' push for the next one."""
+
+    def __init__(self, cfg, env):
+        robot = env.scene["robot"]
+        self.feet = robot.indexing.body_ids[robot.find_bodies(tuple(FEET.values()), preserve_order=True)[0]]
+        self.soles = robot.indexing.geom_ids[robot.find_geoms(("left_sole", "right_sole"), preserve_order=True)[0]]
+        self.rugs = env.scene["terrain"].indexing.geom_ids[env.scene["terrain"].find_geoms(("rug_.*",))[0]]
+        self.data, self.model, self.springs = env.sim.data, env.sim.model, None
+        self.hardest = torch.zeros(env.num_envs, device=env.device)  # N, both feet together
+        self.down = torch.zeros(env.num_envs, 2, device=env.device)  # N on each foot
+        self.deepest = torch.zeros(env.num_envs, 2, device=env.device)  # mm at one edge
+        env.soles = self
+
+    def start(self, env):
+        """Once every robot has got its own grip and feet."""
+
+        def draw(low, high):
+            return low + (high - low) * torch.rand(env.num_envs, 1, 1, device=env.device)
+
+        def array(values):
+            return torch.tensor(np.array(values), dtype=torch.float32, device=env.device)
+
+        grip = tensor(self.model.geom_friction)[:, self.soles[0], 0].view(-1, 1, 1)
+        forward = tensor(self.model.geom_pos)[:, self.soles[0], 0].view(-1, 1, 1) - SOLE_MIDDLE[0]
+        self.springs = Springs(
+            SOLES[IN_USE], 0.0, env.num_envs, grip, draw(*SOLE_STIFFNESS), draw(*SOLE_DAMPING), torch, array
+        )
+        self.springs.places = self.springs.places + torch.stack([forward, 0 * forward, 0 * forward], -1)
+        self.springs.slopes = self.springs.slopes.clamp(max=300)  # so that they don't ring. The block does the rest.
+        with wp.ScopedDevice(env.sim.wp_device), wp.ScopedCapture() as capture:
+            mujoco_warp.kinematics(env.sim.wp_model, env.sim.wp_data)
+        self.look = capture.graph
+
+    def floor(self, x, y):
+        """mm, the highest rug at each place."""
+        middle, half = (tensor(field)[:, self.rugs] for field in (self.model.geom_pos, self.model.geom_size))
+        inside = (x[..., None] - middle[:, None, None, :, 0]).abs() < half[:, None, None, :, 0]
+        inside &= (y[..., None] - middle[:, None, None, :, 1]).abs() < half[:, None, None, :, 1]
+        top = 1000 * (middle[..., 2] + half[..., 2]).clamp(min=0)
+        return (inside * top[:, None, None]).amax(-1)
+
+    def __call__(self, env):
+        if self.springs is None:
+            self.start(env)
+        with wp.ScopedDevice(env.sim.wp_device):
+            wp.capture_launch(self.look)  # a step leaves the parts where they were before it
+        place, turn, center = (tensor(field)[:, self.feet] for field in (self.data.xpos, self.data.xmat, self.data.xipos))
+        push = self.springs.push(place, turn.view(-1, 2, 3, 3), center, env.physics_dt, self.floor)
+        on_springs = (~env.plain).float().unsqueeze(1)
+        tensor(self.data.xfrc_applied)[:, self.feet] = push * on_springs.unsqueeze(2)
+        # N on each foot. The block above the springs, or the plain sole, adds what it carries.
+        self.down = self.springs.down * on_springs + env.scene["feet"].data.force[..., 2].abs()
+        self.hardest = self.hardest.maximum(self.down.sum(1))
+        self.deepest = self.deepest.maximum(self.springs.deepest * on_springs)
+        return self.springs.deepest.amax(1) * on_springs[:, 0]
+
+    def reset(self, env_ids):
+        if self.springs:
+            self.springs.fresh[env_ids] = True
+            for foot in self.feet:
+                tensor(self.data.xfrc_applied)[env_ids, foot] = 0.0
+
+
+def feet_down(env):
+    """Which feet stand on the floor."""
+    if hasattr(env, "soles") and env.soles.springs:
+        return env.soles.down > 1
+    return env.scene["feet"].data.found > 0
+
+
+def feet_down_or_not(env):
+    return feet_down(env).float()
+
+
+def squeezed_soles(env, most):
+    """How far an edge of a sole is squeezed beyond so many mm. Then its ribs lie on each other."""
+    deepest, env.soles.deepest = env.soles.deepest, torch.zeros_like(env.soles.deepest)
+    env.extras["log"]["Metrics/squeezed_mm"] = deepest.amax(1).mean()
+    return (deepest - most).clamp(0, 3).sum(1) * calm(env)
+
+
+def slipping(env, asset_cfg):
+    """How fast the feet slide while they are down."""
+    speed = env.scene["robot"].data.site_lin_vel_w[:, asset_cfg.site_ids, :2]
+    return (speed.square().sum(-1) * feet_down(env)).sum(1)
+
+
 # --- Rewards
 
 
@@ -342,6 +478,26 @@ class FollowSpeed(StepAverage):
         return torch.exp(-miss.norm(dim=1) / std)
 
 
+class Stalling:
+    """How little of the way it was told to go it made lately, 0 to 1: not setting off, stepping on the spot, or
+    hanging at the edge of a rug."""
+
+    def __init__(self, cfg, env):
+        self.went = torch.zeros(env.num_envs, device=env.device)  # share of the asked speed
+
+    def __call__(self, env, enough, seconds):
+        command = env.command_manager.get_command("twist")[:, :2]
+        asked = command.norm(dim=1)
+        speed = (env.scene["robot"].data.root_link_lin_vel_b[:, :2] * command).sum(1) / asked.clamp(min=0.01)
+        share = (speed / asked.clamp(min=0.05)).clamp(-1, 2)
+        told = asked > 0.03
+        self.went = torch.where(told, self.went + (share - self.went) * env.step_dt / seconds, 0.0)
+        return ((enough - self.went) / enough).clamp(0, 1) * told * calm(env)
+
+    def reset(self, env_ids):
+        self.went[env_ids] = 0.0
+
+
 class FollowTurn(StepAverage):
     def __call__(self, env, std):
         command = env.command_manager.get_command("twist")
@@ -352,9 +508,9 @@ class FollowTurn(StepAverage):
 
 def step_in_time(env):
     """Each foot is down when the clock says down, and up when it says up."""
-    down = env.scene["feet"].data.found > 0
+    down = feet_down(env)
     _, up = swing(env)
-    return (down != up).float().mean(dim=1)
+    return torch.where(calm(env) > 0, (down != up).float().mean(dim=1), 1.0)
 
 
 def lift_feet(env, asset_cfg):
@@ -362,7 +518,28 @@ def lift_feet(env, asset_cfg):
     height = env.scene["robot"].data.site_pos_w[:, asset_cfg.site_ids, 2]
     through, up = swing(env)
     miss = (height - FOOT_LIFT * torch.sin(math.pi * through).square()) * up
-    return torch.exp(-(miss / 0.02).square().sum(dim=1))
+    return torch.where(calm(env) > 0, torch.exp(-(miss / 0.02).square().sum(dim=1)), 1.0)
+
+
+def low_feet(env, least):
+    """In the middle of its step, how much lower than so many m a foot's lowest edge is, 0 to 1. Also when it
+    stands still although it should walk."""
+    through, up = swing(env)
+    lowest = env.soles.springs.lowest.amin(-1)
+    middle = up & (through > 0.3) & (through < 0.7)
+    return ((least - lowest) / least).clamp(0, 1).mul(middle).sum(dim=1) * calm(env)
+
+
+def narrow_feet(env, least, asset_cfg):
+    """How much closer together than so many m the feet are, sideways, 0 to 1. Close together they spare the gears,
+    but a shove from the side topples the robot sooner."""
+    data = env.scene["robot"].data
+    left, right = data.site_pos_w[:, asset_cfg.site_ids].unbind(1)
+    w, x, y, z = data.root_link_quat_w.unbind(1)
+    aside = torch.stack([2 * (x * y - w * z), 1 - 2 * (x * x + z * z)], 1)
+    apart = ((left - right)[:, :2] * aside).sum(1) / aside.norm(dim=1)
+    env.extras["log"]["Metrics/feet_apart_mm"] = 1000 * apart.mean()
+    return ((least - apart) / 0.05).clamp(0, 1)
 
 
 def flat_feet(env, asset_cfg):
@@ -375,6 +552,8 @@ def flat_feet(env, asset_cfg):
 
 def feet_force(env):
     """How hard each foot presses on the floor."""
+    if hasattr(env, "soles") and env.soles.springs:
+        return env.soles.down.log1p()
     return env.scene["feet"].data.force[..., 2].abs().log1p()
 
 
@@ -386,18 +565,53 @@ def wobble(env, turns):
     return turning[:, :2].square().sum(dim=1) + turns * swings.square()
 
 
+def sway(env, free):
+    """How far the body leans to one side beyond so many rad, as a share of that, 0 to 2."""
+    lean = env.scene["robot"].data.projected_gravity_b[:, 1].abs()
+    return ((lean - free) / free).clamp(0, 2) * calm(env)
+
+
+def leaning_back(env, free):
+    """How far the body leans back beyond so many rad, as a share of that, 0 to 2. With its weight that far back it
+    steps onto a sill and falls back off it."""
+    back = -env.scene["robot"].data.projected_gravity_b[:, 0]
+    return ((back - free) / free).clamp(0, 2) * calm(env)
+
+
+def calm(env):
+    """Which robots weren't shoved within the last second. While it catches itself, it may be as rough as it has to."""
+    if not hasattr(env, "shoved_at"):
+        return torch.ones(env.num_envs, device=env.device)
+    ticks = env.episode_length_buf - env.shoved_at
+    return ((ticks < 0) | (ticks * env.step_dt > 1.0)).float()
+
+
+def shove(env, env_ids, velocity_range):
+    if not hasattr(env, "shoved_at"):
+        env.shoved_at = torch.full((env.num_envs,), 10**6, device=env.device)
+    env.shoved_at[env_ids] = env.episode_length_buf[env_ids]
+    mdp.push_by_setting_velocity(env, env_ids, velocity_range)
+
+
 def hard_steps(env, weight, gentle):
     """How far the push of the floor goes above some times the robot's weight, within a tick.
     Hard steps are loud, and wear out the gears."""
-    push = env.scene["feet"].data.force_history[..., 2].abs().sum(dim=1).amax(dim=1)
-    return (push / weight - gentle).clamp(0, 5)
+    if hasattr(env, "soles"):
+        push, env.soles.hardest = env.soles.hardest, torch.zeros_like(env.soles.hardest)
+        env.extras["log"]["Metrics/landing_n"] = push.mean()
+    else:
+        push = env.scene["feet"].data.force_history[..., 2].abs().sum(dim=1).amax(dim=1)
+    return (push / weight - gentle).clamp(0, 5) * calm(env)
 
 
-def strained_gears(env, fine):
-    """How far the gears are loaded beyond what they can take again and again, in N·m."""
+def strained_gears(env, fine, hard=None):
+    """How far the gears are loaded beyond what they can take again and again, in N·m. Beyond hard it counts four times."""
     strain = env.heat_meter.read_strain()
     env.extras["log"]["Metrics/strained_above_3"] = (strain > 3).float().sum(dim=1).mean()
-    return (strain - fine).clamp(min=0).sum(dim=1)
+    over = (strain - fine).clamp(min=0)
+    if hard:
+        over = over + 3 * (strain - hard).clamp(min=0)
+    return over.sum(dim=1) * calm(env)
 
 
 @requires_model_fields("geom_solref")
@@ -554,6 +768,8 @@ class CalmRunner(VelocityOnPolicyRunner):
     noise of trying hides a robot that trembles."""
 
     POLISH = 1100
+    # From this iteration to that one, the noise itself shrinks to so much. None: it finds its own.
+    QUIET = None
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -562,12 +778,20 @@ class CalmRunner(VelocityOnPolicyRunner):
         def polish():
             if self.current_learning_iteration >= self.POLISH:
                 self.alg.entropy_coef = 0.001
-            return update()
+            result = update()
+            if self.QUIET and self.current_learning_iteration >= self.QUIET[0]:
+                start, end, least = self.QUIET
+                share = min(max((self.current_learning_iteration - start) / (end - start), 0), 1)
+                noise = self.alg.actor.distribution.std_param
+                noise.data.clamp_(max=0.5 + share * (least - 0.5))
+            return result
 
         self.alg.update = polish
 
 
 class MirrorRunner(CalmRunner):
+    QUIET = (2300, 2600, 0.17)
+
     def __init__(self, env, settings, *args, **kwargs):
         settings["algorithm"]["symmetry_cfg"] = {
             "data_augmentation_func": with_mirror_image,
@@ -593,8 +817,9 @@ def off_the_end_stops(joints) -> dict:
     return {f"{j}$": (LIMITS[j][0] + room, LIMITS[j][1] - room) for j in joints}
 
 
-def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
-    xml = training_robot(robot)
+def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
+    """springs: on the drawn sole. Without them on MuJoCo's soft floor, which is faster and enough to get up."""
+    xml = training_robot(robot, springs)
     model = mujoco.MjModel.from_xml_string(xml)
     heavy_parts = tuple(
         model.body(i).name for i in range(model.nbody) if model.body_mass[i] > 0.001
@@ -767,6 +992,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
                 },
             },
         ),
+        "sill_sizes": EventTermCfg(func=lay_sills, mode="startup", params={"asset_cfg": rugs}),
         "rug_places": EventTermCfg(
             func=dr.geom_pos,
             mode="startup",
@@ -780,7 +1006,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
             func=take_rugs_away, mode="startup", params={"asset_cfg": rugs, "share": NO_RUGS}
         ),
         "floor_hardness": EventTermCfg(
-            func=hard_floor, mode="startup", params={"asset_cfg": sole_geoms, "seconds": HARD}
+            func=hard_floor, mode="startup", params={"asset_cfg": sole_geoms, "seconds": FLOOR_HARD}
         ),
         "weights": EventTermCfg(
             func=dr.pseudo_inertia,
@@ -916,8 +1142,8 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
         commands={
             "twist": DriveCfg(
                 entity_name="robot",
-                resampling_time_range=(3.0, 8.0),
-                rel_standing_envs=0.15,
+                resampling_time_range=(2.5, 7.0),
+                rel_standing_envs=0.25,  # so that it often has to set off
                 rel_heading_envs=0.0,
                 rel_forward_envs=0.0,
                 ranges=UniformVelocityCommandCfg.Ranges(**SPEEDS[0][1]),
@@ -981,6 +1207,39 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
         decimation=4,
         episode_length_s=20.0,
     )
+    if springs:  # they are stiff, so the simulation takes shorter steps
+        cfg.sim.mujoco.timestep, cfg.decimation = 0.002, 10
+        actuator.delay_max_lag = 10
+        soles_first = {"squeezed": MetricsTermCfg(func=SoftSoles, per_substep=True)}
+        cfg.metrics = soles_first | cfg.metrics
+        cfg.rewards["strained_gears"].params["hard"] = 2.7
+        cfg.rewards["squeezed_soles"] = RewardTermCfg(func=squeezed_soles, weight=-2.0, params={"most": 3.6})
+        # Otherwise it hardly lifts its feet while turning, because that is the easiest way to spare the gears.
+        cfg.rewards["low_feet"] = RewardTermCfg(func=low_feet, weight=-4.0, params={"least": 0.020})
+        cfg.rewards["narrow_feet"] = RewardTermCfg(func=narrow_feet, weight=-3.0, params={"least": 0.165, "asset_cfg": soles})
+        cfg.rewards["lift_feet"].weight = 2.5
+        cfg.rewards["leaning_back"] = RewardTermCfg(func=leaning_back, weight=-1.0, params={"free": 0.04})
+        cfg.rewards["stalling"] = RewardTermCfg(func=Stalling, weight=-3.0, params={"enough": 0.8, "seconds": 0.5})
+        # Without this it slowly turns while it should walk straight ahead.
+        cfg.rewards["follow_turn"].weight, cfg.rewards["follow_turn"].params["std"] = 4.0, 0.2
+        cfg.rewards["follow_speed"].weight, cfg.rewards["follow_speed"].params["least"] = 5.0, 0.07
+        cfg.rewards["slipping"] = RewardTermCfg(func=slipping, weight=-1.0, params={"asset_cfg": soles})
+        cfg.observations["critic"].terms["feet_down"] = ObservationTermCfg(func=feet_down_or_not)
+        cfg.events["shove"].func, cfg.events["shove"].interval_range_s = shove, (1.5, 4.5)
+        cfg.rewards["fall"].weight, cfg.rewards["wobble"].weight = -250.0, -0.4
+        # Feet this far apart make it sway more. 0.035 rad to each side are 4 degrees from end to end.
+        cfg.rewards["sway"] = RewardTermCfg(func=sway, weight=-3.0, params={"free": 0.035})
+        cfg.events["floor_hardness"] = EventTermCfg(
+            func=plain_soles,
+            mode="startup",
+            params={
+                "asset_cfg": SceneEntityCfg("robot", geom_names=("left_sole", "right_sole")),
+                "share": PLAIN,
+                "seconds": FLOOR_HARD,
+            },
+        )
+        for name in ("weights", "head_weight"):
+            cfg.events[name].params["alpha_range"] = (math.log(1 - WEIGHTS) / 2, math.log(1 + WEIGHTS) / 2)
     if play:
         cfg.episode_length_s = 1e9
         cfg.observations["actor"].enable_corruption = False
@@ -1016,7 +1275,7 @@ def learner(name: str) -> RslRlOnPolicyRunnerCfg:
         upload_model=False,
         save_interval=100,
         num_steps_per_env=STEPS_PER_ITERATION,
-        max_iterations=1500,
+        max_iterations=4000,
     )
 
 

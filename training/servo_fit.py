@@ -1,6 +1,6 @@
 """Finds the numbers in servo.py: the ones with which a pretend servo moves most like the recorded real ones.
 
-    uv run --with cma servo_fit.py                 # about ten minutes. Prints every number next to servo.py's
+    uv run --with cma servo_fit.py                 # a quarter of an hour. Prints every number next to servo.py's
     uv run --with cma servo_fit.py --part          # may only see a third of the recordings, then shows how it does on the rest
 
 The recordings are the ones from servo_data.py. All of them swing at the same time here, in steps of 5 ms, which is much

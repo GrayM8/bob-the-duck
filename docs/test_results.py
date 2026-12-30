@@ -100,6 +100,14 @@ def test_two_lists_go_together(data):
     assert results.merge(data, main, data)[0] == main and results.merge(data, data, mine)[0] == mine
 
 
+def test_a_new_test_keeps_its_place(data):
+    main, mine = copy.deepcopy(data), copy.deepcopy(data)
+    main["tests"]["theirs"] = data["tests"]["one-servo"]
+    results.put(mine["tests"], "wire", data["tests"]["one-servo"], "shoves")
+    assert list(mine["tests"]) == ["shoves", "wire", "one-servo"]
+    assert list(results.merge(data, main, mine)[0]["tests"]) == ["shoves", "wire", "one-servo", "theirs"]
+
+
 @pytest.fixture
 def run(tmp_path):
     """Runs the command in a small repo with the small list."""

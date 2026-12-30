@@ -109,6 +109,11 @@ class Contact:
     at: tuple; out: tuple; r: float | tuple = 10.0; maybe: bool = False
 
 @dataclass
+class Dot:
+    """A small round place where another part may lean on this one, on any face. It only pushes. out: away from the other part."""
+    at: tuple; out: tuple; r: float = 2.5
+
+@dataclass
 class Glue:
     """A flat face held on every side, as if glued. Only for tests and for places that really are glued."""
     at: tuple; out: tuple; r: float | tuple = 10.0
@@ -180,6 +185,8 @@ def patches(points, tris, holds):
                 wall = (abs(r - f.r) < .3) & (abs(face) < .35) & (h > -.2) & (h < f.depth + .2) & ~used
                 assert wall.any(), f"{owner}: no round wall of radius {f.r} at {f.at}"
                 top = a[wall] @ o - np.asarray(f.at, float) @ o; add(wall, np.c_[np.floor(th / (math.pi / 8)), rows(h, top.min(), top.max(), 2)], None, owner, i, "seat")
+            elif isinstance(f, Dot):
+                add((np.linalg.norm(d, axis=1) < f.r) & (face < -.6) & ~used, np.zeros(len(c)), o, owner, i, "dot")
             elif isinstance(f, Spot):
                 add((np.linalg.norm(d, axis=1) < f.r) & (face > .2) & ~used, np.zeros(len(c)), None, owner, i, "spot", True)
             else:
@@ -210,6 +217,7 @@ def fine_spots(holds, fine):
             if isinstance(f, (Screw, Thread)): yield np.asarray(f.at, float) + unit(f.out) * 2, 4.5, fine
             elif isinstance(f, Seat): yield np.asarray(f.at, float) + unit(f.out) * f.depth / 2, f.r + 2, 2 * fine
             elif isinstance(f, Spot): yield np.asarray(f.at, float), f.r + 1, 1.5 * fine
+            elif isinstance(f, Dot): yield np.asarray(f.at, float), f.r, fine
 
 def mesh_solid(path, size, spots, drill=()):
     """An exact solid (brep or step) with gmsh."""
@@ -504,9 +512,9 @@ def judge(name, shape=None, material="ASA", temp=None, size=None, fine=None, pic
     lasting = lambda m: m.tired * m.left(hot - 10) / m.left(hot)   # a part is about 10 degrees cooler on an ordinary walk than at its worst
     for n in names[::-1]:
         m = MATERIALS[n]; body.material = m.at(hot); often = lasting(m)
-        if part.second:   # every point with the strength of its own plastic
-            other = MATERIALS[part.second[0]]; there = inside(body.P, part.second[1]); each = lambda one, two: np.where(there, two, one)
-            body.material = replace(body.material, **{k: each(getattr(body.material, k), getattr(other.at(hot), k)) for k in ("along", "across", "shear", "squash")}); often = each(often, lasting(other))
+        if part.second:   # that part is judged by itself. Here it only helps to carry, and where the two are grown together, 2 mm are left out too: its edge isn't real
+            there = inside(body.P, [(np.array(low) - 2, np.array(high) + 2) for low, high in part.second[1]])
+            body.material = replace(body.material, **{k: np.where(there, 1e9, getattr(body.material, k)) for k in ("along", "across", "shear")})
         out[n] = r = body.check({c: dict(loads=rows[c], left=often if k.often else 1.0) for c, k in CASES.items()})
         for c, k in CASES.items(): r[c]["needs"] = k.needs; r[c]["margin"] = r[c]["margin_elsewhere"]; r[c]["ok"] = r[c]["margin"] >= k.needs
         r["worst"] = min((c for c, k in CASES.items() if k.normal), key=lambda c: r[c]["margin"] / r[c]["needs"]); r["score"] = r[r["worst"]]["margin"] / r[r["worst"]]["needs"]
@@ -546,7 +554,7 @@ def count(name, body, processes=THREADS):
 def report(name, out):
     from frame_parts import ALL
     from loads import CASES
-    if ALL[name].second: print(f"\n{name} is two plastics. Its second one is {ALL[name].second[0]} in every column, and only the first changes.")
+    if ALL[name].second: print(f"\n{name} has a second part in it, of {ALL[name].second[0]}. That one is judged by itself, not here.")
     others = out["others"]; print(f"\n{name}: {out['grams']:.0f} g\n{'case':8}{'margin':>8}{'needs':>7}  {'':9}{'along':>6}{'across':>7}{'bends':>9}" + "".join(f"{'in ' + n:>10}" for n in others) + "   weakest spot")
     for c in CASES:
         r = out[c]; print(f"{c:8}{r['margin']:8.2f}{r['needs']:7.1f}  {'OK' if r['ok'] else 'TOO WEAK' if CASES[c].normal else 'SHORT *':9}{r['margin_along']:6.2f}{r['margin_across']:7.2f}{r['bend']:6.2f} mm" + "".join(f"{o[c]['margin']:10.2f}" for o in others.values())

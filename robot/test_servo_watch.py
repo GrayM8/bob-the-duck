@@ -7,7 +7,7 @@ import pytest
 
 from servo_watch import (
     EASY, NECK, PLUGS, RAISE_OVER, REST, SILENT_FOR, STANDS_WITHOUT, START_FORCE, SWITCH_ON_WITHIN,
-    Do, Heard, ServoWatch, explain,
+    WALKS_WITHOUT, Do, Heard, ServoWatch, explain,
 )  # fmt: skip
 
 TICK = 0.02
@@ -153,8 +153,8 @@ def test_stands_on_without_one_of_these(servos, joint):
         if now >= told:
             assert joint.replace("_", " ") in do.problem
             assert do.apart.joint == joint and do.apart.force == 0
-            assert do.stay == (joint not in NECK) and do.still == (tuple(NECK) if joint in NECK else ())
-    assert ("Carry on" in servos.do.problem) == (joint in NECK)
+            assert do.stay == (joint not in WALKS_WITHOUT) and do.still == (tuple(NECK) if joint in NECK else ())
+    assert ("Carry on" in servos.do.problem) == (joint in WALKS_WITHOUT)
 
 
 @pytest.mark.parametrize("joint", ["right_hip_roll", "neck_pitch"])

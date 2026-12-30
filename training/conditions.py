@@ -1,6 +1,6 @@
 """What a walk copes with: other weights, soles, floors, batteries and delays, one after the other. Shoves, speed and hits on the gears.
 
-    uv run conditions.py                      # walk.onnx on the newest sole
+    uv run conditions.py                      # walk.onnx on the sole in use
     uv run conditions.py new.onnx --every 4   # a quick look with a quarter of the shoves
     uv run conditions.py --sole none          # on MuJoCo's own floor, faster but kinder
     uv run conditions.py --only "10 % heavier" "slippery floor"
@@ -19,7 +19,7 @@ import numpy as np
 
 from judge import SHOVES, Setup, run_all, survives, walk
 from sim import WALK
-from sole import SOLES
+from sole import IN_USE, SOLES
 
 CONDITIONS = {
     "as drawn": {},
@@ -48,7 +48,7 @@ WAYS = ["forward 0.25", "backward 0.10", "turn left 0.5"]
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("policy", nargs="?", default=str(WALK))
-    parser.add_argument("--sole", default=list(SOLES)[-1], choices=[*SOLES, "none"], help="a version from sole.py, or none")
+    parser.add_argument("--sole", default=IN_USE, choices=[*SOLES, "none"], help="a version from sole.py, or none")
     parser.add_argument("--only", nargs="+", choices=list(CONDITIONS), metavar="CONDITION", default=list(CONDITIONS))
     parser.add_argument("--every", type=int, default=1, help="take only every such shove")
     parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 4))

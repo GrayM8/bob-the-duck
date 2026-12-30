@@ -10,6 +10,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `wiring.py` | The power wiring: what joins what and why, where its loose parts could sit, and how long to cut each wire (`uv run wiring.py`). `robot.py` adds it to the robot |
 | `wiring.png` | The whole robot's wiring on one page. `wiring_picture.py` draws it, stops if a wire of the model is missing, and a test fails when the picture is out of date |
 | `screws.py` | Every screw in the frame, and how deep it sits. [How to get by with fewer kinds](FEWER_SCREWS.md), not done yet |
+| [`bending_wire.md`](bending_wire.md) | Which wire the shops have for the cables that bend at every step, with prices and how far to trust them |
 | `simulation.py` | The weights, sizes and places the simulation needs. `--write` puts them into `training/our_robot.toml` |
 | `made_of.py` | What he is made of: the weight of every section, plastic and part, and every kind of screw with how many there are |
 | `joints.py` | The joints: where they turn and how far, from `training/sim.py` |
@@ -24,6 +25,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `plain_shapes.py` | How much a plain panel, a ribbed one or a bent corner holds, to choose sizes before drawing a part |
 | `aluminum.py` | The hip bracket and the inner shin plate in aluminum, checked like the printed ones. We chose against both |
 | `judge_frame.py` | Is every frame part strong enough for the robot as it is now? One command |
+| `head_falls.py`, `head_parts.py` | How often a fall cracks the head, and which cover goes first |
 | `wire_check.py` | Finds wires that go through a part, in many poses. The wires that still do are listed in `test_wire_check.py`, and that list may only get shorter |
 | `hip_cables.py` | Finds the ways of the cables through the hips again, after a change to the body cover, the hip bracket or the thigh |
 | `neck_cables.py` | The same for the wires through the neck and into the head, after a change to the neck, the front deck or the head's floor |

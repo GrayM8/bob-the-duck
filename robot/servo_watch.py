@@ -7,8 +7,9 @@ Two rules, both from power_board.toml:
   - Without a hip's swing, a knee, an ankle or more than one servo Bob falls within a second or
     two. So all servos let go while he is still upright, and he sinks down.
   - Without one servo of the neck, or a hip's turn or lean, he can stand. So he stops and stands,
-    and that servo stays limp. With the neck's he may walk on once somebody pressed Carry on, but
-    his head stays as it is. With a hip's he may not. If he tips over, all of them let go.
+    and that servo stays limp. Without one that moves his head he may walk on once somebody pressed
+    Carry on, but his head stays as it is. Without a hip's, or the neck's lowest one, he may not: with
+    the neck hanging down he falls when he walks. If he tips over, all of them let go.
 - Servos forget their settings when their power goes, and one that hears a goal may switch its
   motor on by itself, with full force. So after every switch-on they are first told to stay
   limp, then get their settings, then are asked where they are, and only then hold that place, with
@@ -47,6 +48,7 @@ PLUGS = {
 
 SERVOS = [joint.replace("_", " ") for joints in PLUGS.values() for joint in joints]
 NECK = PLUGS["neck"]
+WALKS_WITHOUT = [joint for joint in NECK if joint != "neck_pitch"]
 STANDS_WITHOUT = [*NECK, *(f"{side}_{joint}" for side in ("left", "right") for joint in ("hip_yaw", "hip_roll"))]
 
 
@@ -154,12 +156,12 @@ class ServoWatch:
     def stand(self, now: float, heard: Heard, gone: bool) -> Do:
         """On without one servo. When it answers again it is woken alone, while he stands on the others."""
         joint, angle = self.lame, heard.angles[self.lame]
-        hip = joint not in NECK
+        hip, stay = joint not in NECK, joint not in WALKS_WITHOUT
         group = (joint,) if hip else tuple(NECK)
-        do = Do(send=("goals", "read"), force=1.0, ready=True, stay=hip, still=() if hip else group)
+        do = Do(send=("goals", "read"), force=1.0, ready=True, stay=stay, still=() if hip else group)
         if gone:
             self.part, self.settled, self.lay = "gone", False, None
-            then = "He can't walk like this." if hip else "Carry on to drive without moving his head."
+            then = "He can't walk like this." if stay else "Carry on to drive without moving his head."
             return replace(do, apart=Apart(joint), problem=f"{explain([joint])} {then}")
 
         if self.part == "gone":

@@ -34,6 +34,7 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
+import head_springs
 import sim
 import sole
 from sim import JOINTS, LIMITS, TICK
@@ -54,8 +55,8 @@ class Setup:
     dt: float = sim.SIM_DT  # s
     softness: float | None = None  # s, MuJoCo's contact time constant. None: as in sim.py
     # Our own contact instead of MuJoCo's: a plain spring of this many N/m at every point that
-    # touches the floor. Real shells and soles are springs, MuJoCo's contacts are not. The soles stand
-    # on the springs of sole.py instead, and their number here is how many times as stiff as those.
+    # touches the floor. Real shells and soles are springs, MuJoCo's contacts are not. The soles stand on the
+    # springs of sole.py and the head lands on those of head_springs.py. Their numbers here say how many times as stiff.
     spring: dict | None = None
     bounce_loss: float = 0.4  # s/m, damping of the shell's springs (Hunt-Crossley)
     friction: float = 0.6
@@ -68,7 +69,7 @@ REPO = Setup("repo")
 # guess. The joints' give is from strength.py too: a leg plate holds its horn with 210 to 340 N·m/rad about the
 # joint and a pair of plates with 400 to 980 sideways, there is a pair on both sides of every joint, and the gears
 # give as well. LOADS.md has the study of what these numbers do to the loads.
-SPRINGS = {"sole": 1.0, "toe": 1.0e5, "shell": 3.0e5}
+SPRINGS = {"sole": 1.0, "toe": 1.0e5, "head": 1.0, "shell": 3.0e5}
 PHYSICAL = Setup("physical", dt=2e-4, spring=SPRINGS, flex=100.0, tilt=300.0)
 
 
@@ -166,9 +167,16 @@ class Recorder:
             if self.link[b] != b and m.body_mass[b] > 0 and "servo" not in m.body(b).name
         ]
         self.part_names = [m.body(b).name for b in self.parts]
-        # how stiff every shape is, except the soles
-        spring = setup.spring or {"shell": 0.0, "toe": 0.0}
-        self.kn = np.array([spring["toe" if "toe_cap" in m.body(b).name else "shell"] for b in m.geom_bodyid])
+        # how stiff every shape is, except the soles and the head
+        spring = setup.spring or {"shell": 0.0, "toe": 0.0, "head": 1.0}
+        names = [m.body(b).name for b in m.geom_bodyid]
+        self.kn = np.array([spring["toe" if "toe_cap" in name else "shell"] for name in names])
+        self.head = self.link[m.body("head_hood").id]
+        self.shell = np.array([head_springs.SHELLS.get(name, "") for name in names])  # the head's outside
+        assert set(head_springs.SHELLS) <= set(names), "the head has other parts now: see head_springs.py"
+        inside = (self.link[m.geom_bodyid] == self.head) & (self.shell == "")
+        self.kn[inside] = 0  # the floor never gets to what is in the head
+        self.head_springs = head_springs.Springs(spring["head"])
         self.feet = np.array([m.body(name).id for name in FEET])
         self.forward = the_robot()["feet_forward"] / 1000
         self.clear()
@@ -215,10 +223,22 @@ class Recorder:
         vel = d.cvel[b]
         v = vel[:, 3:] + cross(vel[:, :3], at - d.subtree_com[2])
         f = np.empty((len(hit), 3))
-        f[:, 2] = np.maximum(self.kn[g] * -dist[hit] * (1 - s.bounce_loss * v[:, 2]), 0)
+        f[:, 2] = np.maximum(self.stiffness(g, at) * -dist[hit] * (1 - s.bounce_loss * v[:, 2]), 0)
         slide = np.hypot(v[:, 0], v[:, 1])
         f[:, :2] = -v[:, :2] * np.minimum(s.friction * f[:, 2] / np.maximum(slide, 1e-9), 60)[:, None]
         return b, f, at, np.zeros_like(f)
+
+    def stiffness(self, geom, at) -> np.ndarray:
+        """N/m at every point that touches. at[:, 2] is how deep it is in the floor, less than 0."""
+        k, head = self.kn[geom], self.shell[geom] != ""
+        if head.any():
+            k[head] = 1000 * self.head_springs.stiffness(self.shell[geom][head], self.in_head(at[head]), -1000 * at[head, 2])
+        return k
+
+    def in_head(self, points) -> np.ndarray:
+        """mm in the head as it is drawn, from places in the world."""
+        turn = self.R0[self.head] @ self.d.xmat[self.head].reshape(3, 3).T
+        return (points - self.d.xpos[self.head]) @ turn.T * 1000 + self.p0[self.head]
 
     def contacts(self) -> np.ndarray:
         """Force and place of the floor on every part: 6 numbers each, in the zero pose."""
@@ -554,18 +574,22 @@ def stall(r: Recorder, poses=60) -> list[dict]:
 MANY = dict(falls=400, shoves=200, drops=50)  # the runs behind loads.json
 
 
-def fingerprint() -> str:
-    """Changes with everything the loads depend on: the robot, its walk and get-up, the sole, this simulation.
-    It is the same on every computer."""
-    bob = make(PHYSICAL)
+FROM_SHAPES = "mesh_", "bvh_", "geom_", "oct_"  # numbers of the model that come from the parts' shapes
+FROM_WEIGHTS = "body_mass", "body_subtreemass", "body_inertia", "body_ipos", "body_iquat", "body_invweight0", "dof_M0", "dof_invweight0", "actuator_acc0"
+
+
+def fingerprint() -> tuple[str, dict]:
+    """What the loads depend on. First a mark that changes with everything but the parts' shapes and weights: the joints,
+    servos, walk, get-up, sole, how the head gives, and this simulation. It is the same on every computer. Then the body: every
+    section's mass and middle, and how far every part reaches. See close() for how much those may change."""
+    m = make(PHYSICAL).model
     found = hashlib.sha256(repr((PHYSICAL, MANY)).encode())
-    for name in sorted(dir(bob.model)):
-        value = getattr(bob.model, name)
-        worked_out = name.startswith(("_", "mesh_")) and name != "mesh_vert"  # from the shapes, and not the same everywhere
-        if isinstance(value, np.ndarray) and name != "paths" and not worked_out:
+    for name in sorted(dir(m)):
+        value = getattr(m, name)
+        if isinstance(value, np.ndarray) and name != "paths" and not name.startswith(("_", *FROM_SHAPES)) and name not in FROM_WEIGHTS:
             value = np.round(value, 9) + 0.0 if value.dtype.kind == "f" else value
             found.update(name.encode() + value.tobytes())
-    for path in (sim.WALK, sim.GETUP, sim.measured_servo.SETTINGS):
+    for path in (sim.WALK, sim.GETUP, sim.measured_servo.SETTINGS, head_springs.FILE):
         found.update(path.read_bytes().replace(b"\r\n", b"\n"))
     # our own programs without their comments, and of this one the part above that does the recording
     here = Path(__file__).resolve()
@@ -574,7 +598,53 @@ def fingerprint() -> str:
     for text in [f.read_text(encoding="utf-8") for f in ours] + [here.read_text(encoding="utf-8").split("\nMANY = ")[0]]:
         words = tokenize.generate_tokens(io.StringIO(text).readline)
         found.update(" ".join(" ".join(w.string for w in words if w.type != tokenize.COMMENT).split()).encode())
-    return found.hexdigest()[:12]
+
+    sections = {}
+    root = np.array([b if m.body_jntnum[b] else 0 for b in range(m.nbody)])
+    for b in range(1, m.nbody):
+        root[b] = root[b] or root[m.body_parentid[b]]
+    d = mujoco.MjData(m)
+    mujoco.mj_kinematics(m, d)
+    mujoco.mj_comPos(m, d)
+    place = lambda b, x: 1000 * (x - d.xpos[b]) @ d.xmat[b].reshape(3, 3)  # mm in the section
+    for r in sorted(set(root[1:])):
+        mine = np.flatnonzero(root == r)
+        mass = m.body_mass[mine]
+        middle = place(r, mass @ d.xipos[mine] / max(mass.sum(), 1e-9))
+        sections[m.body(r).name] = [round(float(x), 1) for x in (1000 * mass.sum(), *middle)]
+    parts = {}
+    for g in range(m.ngeom):
+        b, mesh = m.geom_bodyid[g], m.geom_dataid[g]
+        if mesh < 0 or not b:
+            continue
+        v = m.mesh_vert[m.mesh_vertadr[mesh] :][: m.mesh_vertnum[mesh]] @ d.geom_xmat[g].reshape(3, 3).T + d.geom_xpos[g]
+        v = place(root[b], v)
+        parts.setdefault(m.body(b).name, []).append([round(float(x), 1) for x in (*v.min(0), *v.max(0))])
+    return found.hexdigest()[:12], dict(sections=sections, parts=parts)
+
+
+def close(one: dict, two: dict) -> bool:
+    """Are these two bodies so alike that the loads of one hold for the other? 3 mm and 5 g are far below what one recording
+    differs from the next."""
+    if not one or any({k: np.shape(v) for k, v in one[x].items()} != {k: np.shape(v) for k, v in two[x].items()} for x in ("sections", "parts")):
+        return False
+    off = lambda x: np.concatenate([np.ravel(np.subtract(one[x][k], two[x][k])) for k in one[x]])
+    grams = np.reshape(off("sections"), (-1, 4))[:, 0]
+    return abs(grams).max() < 5 and abs(np.reshape(off("sections"), (-1, 4))[:, 1:]).max() < 3 and abs(off("parts")).max() < 3
+
+
+def folder_of(robot: str, body: dict) -> Path:
+    """Where the runs of this robot are, or of one so alike that they hold for it."""
+    n = 0
+    while True:
+        out = RUNS / (robot + f"-{n}" * (n > 0))
+        kept = out / "body.json"
+        if not kept.exists():
+            out.mkdir(parents=True, exist_ok=True)
+            kept.write_text(json.dumps(body), encoding="utf-8")
+        if close(json.loads(kept.read_text(encoding="utf-8")), body):
+            return out
+        n += 1
 
 
 def numbers(folder: Path) -> set[int]:
@@ -753,8 +823,9 @@ def write(out: Path):
     def short(row, ends):
         return [float(f"{x:.4g}") for x in row / np.tile(loads.SIX, len(ends))]
 
-    result = {"robot": out.name, "sections": {}, "shell": {}}
-    single = {"robot": out.name, "sections": {}}
+    robot, body = out.name.split("-")[0], json.loads((out / "body.json").read_text(encoding="utf-8"))
+    result = {"robot": robot, "body": body, "sections": {}, "shell": {}}
+    single = {"robot": robot, "sections": {}}
     for name, ends in loads.SECTIONS.items():
         for case, found in events.items():
             rows, event_of = [], []
@@ -790,7 +861,7 @@ def write(out: Path):
     study = out / "settings.json"
     result["study"] = json.loads(study.read_text(encoding="utf-8")) if study.exists() else before.get("study", {})
     text = json.dumps(result, separators=(",", ":"))
-    for key in ("sections", "shell", "summary", "study", *loads.SECTIONS):
+    for key in ("body", "sections", "shell", "summary", "study", *loads.SECTIONS):
         text = text.replace(f'"{key}":', f'\n"{key}":')
     (MODEL / "loads.json").write_text(text + "\n", encoding="utf-8", newline="\n")
     (MODEL / "_out").mkdir(exist_ok=True)
@@ -804,12 +875,13 @@ def main():
     parser.add_argument("--workers", type=int, default=9, help="how many processors it may use")
     parser.add_argument("--minutes", type=float, help="record: stop after this long, and go on next time")
     args = parser.parse_args()
-    robot = fingerprint()
-    out = RUNS / robot
+    robot, body = fingerprint()
     if args.what == "fresh":
-        made_for = json.loads((MODEL / "loads.json").read_text(encoding="utf-8")).get("robot", "unknown")
-        print(f"loads.json is for robot {made_for}, and the robot is now {robot}")
-        sys.exit(made_for != robot)
+        kept = json.loads((MODEL / "loads.json").read_text(encoding="utf-8"))
+        same, alike = kept.get("robot") == robot, close(kept.get("body", {}), body)
+        print("loads.json " + ("still holds" if same and alike else "is for another robot: " + ("its parts or weights changed" if same else "its joints, servos, walk, sole or the simulation changed")))
+        sys.exit(not (same and alike))
+    out = folder_of(robot, body)
     done = simulate(PHYSICAL, out / "runs", args.workers, args.minutes, **MANY) if args.what == "record" else True
     if args.what == "settings":
         settings(out, args.workers)
