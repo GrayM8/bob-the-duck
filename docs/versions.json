@@ -421,8 +421,14 @@
       {
         "version": "v1.3",
         "date": "2026-12-30 05:14",
-        "state": "in use",
+        "state": "replaced",
         "what": "A tie joins the two feet of the back cage. With its screws tight the cage holds 1.6 times the hardest of 227 newly simulated falls, 1.4 without the tie. 1 g heavier."
+      },
+      {
+        "version": "v1.4",
+        "date": "2026-12-30 04:04",
+        "state": "in use",
+        "what": "The hip carrier's bearing rings are slimmer outside, so that the hip bracket passes with 1.1 mm of air instead of 0.4 when the leg leans in."
       }
     ]
   },
@@ -491,8 +497,14 @@
         "version": "v3",
         "date": "2026-12-29 22:21",
         "commit": "e8761c3",
-        "state": "in use",
+        "state": "replaced",
         "what": "Hip blocks v2, with hip bracket v1.1."
+      },
+      {
+        "version": "v3.1",
+        "date": "2026-12-30 04:04",
+        "state": "in use",
+        "what": "Hip bracket v1.2 and hip blocks v2.1."
       }
     ]
   },
@@ -521,8 +533,14 @@
         "version": "v1.1",
         "date": "2026-12-29 21:35",
         "commit": "6e13b1b",
-        "state": "in use",
+        "state": "replaced",
         "what": "A fuller middle in its arms, and one dot on the right one, two on the left one, to tell them apart."
+      },
+      {
+        "version": "v1.2",
+        "date": "2026-12-30 04:04",
+        "state": "in use",
+        "what": "Stronger for getting up: the rear arm is 0.9 mm thicker where it meets the wall, and there is more plastic under and beside the three small screws that hold the swing servo. The slot for that servo's cable is 2 mm wider with round edges, because the cable moves there with every step."
       }
     ]
   },
@@ -552,8 +570,14 @@
         "version": "v2",
         "date": "2026-12-29 22:21",
         "commit": "e8761c3",
-        "state": "in use",
+        "state": "replaced",
         "what": "A lower block of our own that holds the servo in front and behind. The published one hung on two small tabs, and every step pried at two thin screws. The upper block is still the one from v1."
+      },
+      {
+        "version": "v2.1",
+        "date": "2026-12-30 04:04",
+        "state": "in use",
+        "what": "The lower block's rear wall is 0.2 mm thinner and two corners are cut further, so that the turning bracket has at least 0.5 mm of air."
       }
     ]
   },
@@ -620,8 +644,14 @@
         "version": "v3.1",
         "date": "2026-12-29 21:45",
         "commit": "4255069",
-        "state": "in use",
+        "state": "replaced",
         "what": "The shin plate's edge is tilted, so that it lands flat on the soft pads in a fall. In the simulator since 22:36 that day."
+      },
+      {
+        "version": "v3.2",
+        "date": "2026-12-30 04:04",
+        "state": "in use",
+        "what": "Inner thigh plate with more plastic under the spacer's two screws, outer one with more air in the bracket's opening. Thigh cover v4.2."
       }
     ]
   },
@@ -673,8 +703,14 @@
         "version": "v4.1",
         "date": "2026-12-29 20:34",
         "commit": "5766d78",
-        "state": "in use",
+        "state": "replaced",
         "what": "The caps are screwed on from inside (`b14c757`), and the rear edge is 0.8 mm higher, so that the stretched leg never lands on it."
+      },
+      {
+        "version": "v4.2",
+        "date": "2026-12-30 04:04",
+        "state": "in use",
+        "what": "Thinner inside by 0.4 mm at one spot under its roof, where the hip bracket swings past."
       }
     ]
   },

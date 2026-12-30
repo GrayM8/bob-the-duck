@@ -63,7 +63,7 @@ def outer():
     step = -OUTER + SERVO - FACE
     wide = [(-9, 13, 0), (9, 13, 0), (13.5, 8.5, 0), (13.5, 1, 4), (18, -9, 5), (20, -15.5, 3), (20, -28, 4), (15.2, -33, 5), (15.2, BOTTOM + 3, 0), (12.2, BOTTOM, 0),
             (-12.2, BOTTOM, 0), (-15.2, BOTTOM + 3, 0), (-15.2, -40, 5), (-20, -28, 0), (-22, -14, 0), (-22, -8, 0), (-13.5, 2, 4), (-13.5, 8.5, 0)]  # fmt: skip
-    shape = plate(wide, 1.5, THICK) + (plate(wide, 0, 1.6) & (rod(0, 0, 20.2, -1, 3) + box(-40, 40, -1, 3, -80, -8.5)))
+    shape = plate(wide, 1.5, THICK) + (plate(wide, 0, 1.6) & (rod(0, 0, 19.6, -1, 3) + box(-40, 40, -1, 3, -80, -8.5)))
     shape += cup(step)
     # arms out to the cover's screws, and a post on each
     (rear, w), (front, _) = COVER
@@ -107,7 +107,7 @@ def inner():
     shape -= behind()
     for pad in KNEE_PADS:
         shape -= peg_holes(*pad, 2.55, down=True)
-    return shape - screw_holes(HORN, GRIP_THIN, thick=THIN) - screw_holes(TIES, THIN - 1.75, thick=THIN) - case_screws(step, 29.0, THIN) - rod(0, 0, 7.6, -1, 2.7)
+    return shape - screw_holes(HORN, GRIP_THIN, thick=THIN) - screw_holes(TIES, THIN - 1.4, thick=THIN) - case_screws(step, 29.0, THIN) - rod(0, 0, 7.6, -1, 2.7)
 
 
 def spacer():

@@ -323,6 +323,7 @@ def leg(side):
     for c in THIGH_SCREWS: th = fuse(th, disc("side", c, 5, 119.8, 122.5)) - disc("side", c, 1.7, 115, 130) - disc("side", c, 3.15, 122.4, 130)
     th = fuse(th, *[disc("side", c, 2.5, 114.7, 122.5) for c in ((-46, 6), (-24, 6), (-45, -52.5))])
     for c, r0 in CAP_SCREWS: th = th - prism_holes(c, r0, 2.5, 118, 124) - sinks(c, r0, 122.5)   # three small screws from inside hold each cap
+    th = th - (disc("side", (-35.065, -.07), 44.25, 60, 114.4) & box(-60, -10, 0, 200, 43, 60))   # the hip bracket's front edge swings past inside, under the roof
     inner = 83   # the panel's inner edge, clear of the slope on the front upper edge
     FP = Region("front", cut45(inner, 110, -38, 14, 6), -20, 60); th = th - loop(TH, FP); th = screws(TH, th, "front", [(inner / 2 + 55, 7), (inner / 2 + 55, -31)], -20, 60)
     add("thigh_shell", "thigh", th, WHITE)
