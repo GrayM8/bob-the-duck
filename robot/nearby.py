@@ -51,6 +51,10 @@ class Nearby:
     BEFORE = 0.55  # floor seen this close reaches back to the robot's own feet
     FEET = 0.16  # and this far around its middle it stands on it
 
+    # Spots all over that circle, close enough together to hit every square in it
+    UNDER = np.mgrid[-FEET : FEET + 0.01 : 0.03, -FEET : FEET + 0.01 : 0.03].reshape(2, -1)
+    UNDER = UNDER[:, np.hypot(*UNDER) <= FEET]
+
     def __init__(self):
         self.there = np.zeros((self.MANY, self.MANY))  # 0 nothing to 1 certainly something
         self.floor = np.zeros((self.MANY, self.MANY), bool)  # seen, and it was free
@@ -141,8 +145,8 @@ class Nearby:
     def up_to_the_feet(self, sight: Sight) -> np.ndarray:
         """The camera can't see the floor right in front of the feet. But where the closest
         thing it does see is floor, and close enough, there is floor up to there too."""
-        got = np.isfinite(sight.reach)
-        spots = sight.ways[got] * sight.reach[got, None] + sight.start
+        near = sight.reach < self.BEFORE + sight.start[2]  # nan isn't
+        spots = sight.ways[near] * sight.reach[near, None] + sight.start
         high = spots[:, 2] - self.tilt[0] - spots[:, :2] @ self.tilt[1:]
         away = np.hypot(spots[:, 0], spots[:, 1])
         way = (np.degrees(np.arctan2(spots[:, 1], spots[:, 0])) // 4).astype(int) + 45
@@ -159,11 +163,8 @@ class Nearby:
 
     def stand(self, x: float, y: float):
         """Where the robot stands there is floor, whether it has seen it or not."""
-        i = np.arange(self.MANY)
-        cell = (i - self.middle[:, None] + self.MANY // 2) % self.MANY
-        spot = (cell + self.middle[:, None] - self.MANY // 2 + 0.5) * self.CELL
-        under = np.hypot(spot[0][:, None] - x, spot[1] - y) < self.FEET
-        self.floor |= under & (self.drop <= self.SURE)
+        cell = tuple(self.cells(self.UNDER + [[x], [y]]) % self.MANY)
+        self.floor[cell] |= self.drop[cell] <= self.SURE
 
     def squares(self, spots: np.ndarray, at: np.ndarray) -> np.ndarray:
         """The squares these spots, seen from the robot, are in. Spots off the map are left out
