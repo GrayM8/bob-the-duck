@@ -106,8 +106,9 @@ class Seat:
 @dataclass
 class Contact:
     """A flat face another part pushes on. out: away from the other part. r: radius, or half the size along each axis.
-    maybe: it doesn't matter if the part has no such face."""
-    at: tuple; out: tuple; r: float | tuple = 10.0; maybe: bool = False
+    maybe: it doesn't matter if the part has no such face. air: mm between the two at rest. It only pushes once the part has moved that far.
+    Where another part takes a share like that, put it in the same connection as the part it is fixed to."""
+    at: tuple; out: tuple; r: float | tuple = 10.0; maybe: bool = False; air: float = 0.0
 
 @dataclass
 class Dot:
@@ -420,10 +421,11 @@ class Part:
                 for i, f in enumerate(features):
                     if isinstance(f, Screw): j = np.array([p.owner == o and p.feature == i and p.kind == "head" for p in self.patches]); self.H = self.H + np.outer(j, j) / f.stretch
             self.B = np.vstack([self.A[o] for o in self.owners]); self.pull = np.array([p.free for p in self.patches]); scale = np.tile([1, 1, 1, 30, 30, 30], len(self.owners)); self.give = 1e-2 * scale ** 2
+        if not hasattr(self, "air"): self.air = np.array([getattr(self.holds[p.owner][p.feature], "air", 0.0) for p in self.patches])
         H, B, n = self.H, self.B, len(self.H); b = np.concatenate([W[o] for o in self.owners]); on = np.ones(n, bool) if start is None else start.copy(); seen = set()
         for turn in range(200):
-            j = np.flatnonzero(on); K = np.block([[H[np.ix_(j, j)], B[:, j].T], [B[:, j], -np.diag(self.give)]]); x = np.linalg.solve(K, np.r_[np.zeros(len(j)), b])
-            f = np.zeros(n); f[j] = x[:len(j)]; lam = x[len(j):]; gap = H @ f + B.T @ lam; tol = 1e-7 * (abs(f).max() + 1e-9)
+            j = np.flatnonzero(on); K = np.block([[H[np.ix_(j, j)], B[:, j].T], [B[:, j], -np.diag(self.give)]]); x = np.linalg.solve(K, np.r_[-self.air[j], b])
+            f = np.zeros(n); f[j] = x[:len(j)]; lam = x[len(j):]; gap = H @ f + B.T @ lam + self.air; tol = 1e-7 * (abs(f).max() + 1e-9)
             new = (on & (f > -tol)) | (~on & (gap < -1e-9 * max(abs(gap).max(), 1e-12))) | self.pull
             if (new == on).all(): break
             if new.tobytes() in seen:   # going in circles: change only the worst one
