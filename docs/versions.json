@@ -337,8 +337,15 @@
       {
         "version": "v3.5",
         "date": "2026-12-30 06:11",
+        "state": "replaced",
+        "what": "Battery cradle v3.1.",
+        "commit": "529c660"
+      },
+      {
+        "version": "v3.6",
+        "date": "2026-12-30 06:21",
         "state": "in use",
-        "what": "Battery cradle v3.1."
+        "what": "Battery cradle v3.2."
       }
     ]
   },
@@ -473,8 +480,15 @@
       {
         "version": "v3.1",
         "date": "2026-12-30 06:11",
+        "state": "replaced",
+        "what": "Thicker side walls behind, outside round the upper end of the bar's slot, so that it holds a hard fall on the tail.",
+        "commit": "529c660"
+      },
+      {
+        "version": "v3.2",
+        "date": "2026-12-30 06:21",
         "state": "in use",
-        "what": "Thicker side walls behind, outside round the upper end of the bar's slot, so that it holds a hard fall on the tail."
+        "what": "The bar's grip is round behind like the bar itself, because the thicker wall of v3.1 cut into its corner."
       }
     ]
   },

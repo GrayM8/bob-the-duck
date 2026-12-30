@@ -5,6 +5,7 @@ and screwdrivers that can't get in, and wires that bend too sharply or are too s
 
 A part may touch the ones in its `may_touch`, and whatever holds it. Even those may only overlap by
 PRESS, as a screw does in its hole. Gaps below NEAR that are fine stand in close_parts.py, each with its reason.
+It ends with an error if two parts overlap, so that no such change gets into main. All else is only reported.
 """
 
 import json
@@ -596,7 +597,12 @@ def report(found: list[Clash], names: dict[str, str], asked: list[dict] = ()) ->
     return text
 
 
-def main():
+def inside(found: list[Clash]) -> list[Clash]:
+    """The parts that overlap and may not."""
+    return [clash for clash in found if clash.gap < -TOUCH and not (clash.ok or clash.about or clash.wire)]
+
+
+def main() -> int:
     import export
     from robot import robot
 
@@ -611,7 +617,10 @@ def main():
     (shapes.OUT / "clashes.txt").write_text(text, encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
     print(text)
+    if inside(found):
+        print(f"\n{len(inside(found))} overlaps. They have to go before this can get into main.")
+    return 1 if inside(found) else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -218,3 +218,10 @@ def test_the_legs_are_only_tried_where_the_software_lets_them():
     assert max(bent) == pytest.approx(KNEE_AND_ANKLE, abs=0.05)  # it does go to the very end
     turned = [pose for pose in check.poses(check.chain("trunk", "right_bracket")) if pose["right_hip_roll"] > 20]
     assert max(pose["right_hip_yaw"] for pose in turned) < 5
+
+
+def test_only_a_real_overlap_is_an_error():
+    clash = lambda gap, **more: check.Clash("a", "b", gap, (0, 0, 0), **more)
+    fine = [clash(0.3), clash(0), clash(-0.04), clash(-2, ok=True), clash(-2, about="a question"), clash(-2, wire="a wire")]
+    assert check.inside(fine) == []
+    assert check.inside([*fine, clash(-0.1)]) == [clash(-0.1)]
