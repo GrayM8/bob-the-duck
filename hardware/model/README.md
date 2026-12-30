@@ -22,6 +22,8 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `judge_frame.py` | Is every frame part strong enough for the robot as it is now? One command |
 | `wire_check.py` | Finds wires that go through a part, in many poses. The wires that still do are listed in `test_wire_check.py`, and that list may only get shorter |
 | `hip_cables.py` | Finds the ways of the cables through the hips again, after a change to the body cover, the hip bracket or the thigh |
+| `neck_cables.py` | The same for the wires through the neck and into the head, after a change to the neck, the front deck or the head's floor |
+| `bundle.py` | Where each wire lies in the flat bundle that goes up the neck, and its way in the tray that lets the head turn |
 | `cut.py` | Draws a true-to-scale cut through the robot, or around one part, with overlaps in pink |
 | `find_room.py` | Finds the roomiest place for a part or a box of any size, with the parts you name taken out |
 | `swept_room.py` | Maps the room inside the body that legs and neck never reach, for designing new frame parts |

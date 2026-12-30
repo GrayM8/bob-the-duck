@@ -11,6 +11,7 @@
     uv run test_strength.py -k weak      only the tests with "weak" in their name
 """
 import sys
+from dataclasses import replace
 import strength as S   # first: it limits how many threads the others use
 import numpy as np
 import pytest
@@ -35,6 +36,16 @@ def test_beam(tmp_path):
     assert bend == pytest.approx(F * L ** 3 / 3 / SAME.E / I + 1.2 * F * L / (SAME.E / 2.7) / b / h, rel=.04)
     x = p.P; mid = (abs(x[:, 0] - 30) < 2) & (x[:, 2] > h - 1e-6); stress = p.use(r["f"])[0][0] * 50
     assert (stress[mid] / (L - x[mid, 0])).mean() * 30 == pytest.approx(F * 30 * h / 2 / I, rel=.04)
+
+
+def test_two_plastics(tmp_path):
+    """The same beam with an outer half that is a third as stiff: how far it bends."""
+    L, b, h, F = 60, 10, 5, 10; soft = replace(SAME, E=SAME.E / 3, Ez=SAME.E / 3)
+    path = solid(lambda o: o.addBox(0, 0, 0, L, b, h), tmp_path / "beam.brep")
+    p = S.Part(path, {"wall": [S.Glue((0, 5, 2.5), (1, 0, 0), 50)], "tip": [S.Glue((L, 5, 2.5), (-1, 0, 0), 50)]}, SAME, S.Print(infill=1), size=2, blur=.15, depth=0, second=(soft, [((30, -9, -9), (99, 99, 99))]))
+    U, I, c = p.hold({"tip": [0, 0, F, b / 2 * F, -L * F, 0]})["move"], b * h ** 3 / 12, np.array([L, 5, 2.5])
+    bend = (U[1][:3] + np.cross(U[1][3:], c) - U[0][:3] - np.cross(U[0][3:], c))[2]
+    assert bend == pytest.approx(F / 3 / I * ((L ** 3 - 30 ** 3) / SAME.E + 30 ** 3 / soft.E) + 1.2 * F * 30 * 2.7 / b / h * (1 / SAME.E + 1 / soft.E), rel=.05)
 
 
 def test_push_on_a_corner(tmp_path):

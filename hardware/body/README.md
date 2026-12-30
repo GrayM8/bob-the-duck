@@ -1,7 +1,7 @@
 # The robot's body
 
 - `shell/`: the 37 shell parts of the simulated robot, our own design. To try a change in the simulator before it goes in here: `uv run export.py --try`, then start the simulator with `BOB_BODY` set to `design/_out/body`.
-- `frame/`: 6 frame parts from two community mods, mostly hidden by the shell. See [IMPORTS.md](../../IMPORTS.md). The rest of the frame is stock Open Duck Mini v2. The `.py` files there draw the parts that will replace them: see [below](#our-own-frame-parts)
+- `frame/`: our own frame, drawn by the `.py` files there: see [below](#our-own-frame-parts). The 6 `.obj` files are from two community mods. Only the simulated robot still wears them, and they are not for printing. See [IMPORTS.md](../../IMPORTS.md)
 - `body.toml`: which part goes where, its color and its estimated weight. The simulator reads this. What a whole section weighs comes from the [3D model](../model/), though.
 - `design/`: the design itself, as code. `uv run design.py` rebuilds and checks the parts, then `uv run export.py` updates everything above.
 - `design/walls.py`: how thick the walls of each printed part are, thinnest first
@@ -14,8 +14,8 @@
 
 `battery_cradle` holds all three, so the tail comes off without any wires on it.
 
-- The cradle hangs under `trunk_top_back` on four M3x16 screws, into heat-set inserts in its feet. Put it in before `pan_rear`.
-- The battery slides in from the back, with 1.5 mm of foam on every side. `battery_bar` goes across behind it, from the robot's left, with one M3x8 screw. The plug sits behind the bar.
+- The cradle hangs under the back cage on four M3x16 screws from above, into heat-set inserts in its feet. Put it in before `pan_rear`.
+- The battery slides in from the back, with 1.5 mm of foam on every side. `battery_bar` goes across behind it, from the robot's left, with one M3x10 screw. The plug sits behind the bar: pull it out on its wires, then unplug it.
 - The charging jack (Same Sky PJ-005A) goes through the back plate from the inside, with its washer and nut on the outside. The switch board slides into the grooves at the top, and the tail keeps it there.
 
 Print the cradle standing on its back plate, without supports.
@@ -49,10 +49,11 @@ Boxes that match its outside, in the form `training/learn/getup.py` uses: middle
 
 ## Our own frame parts
 
-Legs, feet and the head's bearing holder, drawn in `frame/`. The [3D model](../model/) has them. The simulated robot keeps its older, simpler legs until its next walk is ready.
+Trunk, neck, legs, feet and the head's bearing holder, drawn in `frame/`. The [3D model](../model/) has them. The simulated robot keeps its older, simpler legs until its next walk is ready.
 
 | File | What it draws |
 |---|---|
+| `frame/trunk_bottom.py`, `frame/trunk_top_front.py`, `frame/trunk_top_back.py`, `frame/battery_cradle.py`, `frame/neck_links.py` | The body's frame, the battery's cradle and the links in the neck. How to print them, put them together and change something: [frame/README.md](frame/README.md) |
 | `frame/hips.py` | The hip bracket, between the servo that leans the leg and the one that swings it. The black frame round the hip is part of it |
 | `frame/thighs.py` | Two thigh plates and the spacer between them. The outer one carries the white thigh cover on two posts |
 | `frame/legs.py` | Two shin plates and the spacer between them. Also the aluminum version of the inner plate, as STEP and as a DXF for a laser cutter, and a shim for the horns |

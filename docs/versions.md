@@ -18,12 +18,12 @@ There is none yet. The first will be v0.1.0.
 |---|---|---|---|
 | [Head](#head) | **v4.4** | Dec 30, 2026, 00:17 | Looks the same as v4.3. The 5 V regulator is screwed to a mount of its own with air round it, the wires get places to be tied down, and the deck arches over the neck's upper link. |
 | [Face](#face) | **v6** | Dec 29, 2026, 18:24 | The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out. |
-| [Neck](#neck) | **v3** | Dec 29, 2026, 23:02 | The cover is open behind, in the middle, up to 125 mm above the hips' axis, so that the head's wires get in without a pinch. Its edges are round there, and the two rear vents sit higher. |
-| [Neck links](#neck-links) | **stock** | Dec 28, 2026, 19:09 | The published parts, unchanged. |
+| [Neck](#neck) | **v3.1** | Dec 30, 2026, 02:15 | A groove inside the right half of the cover for the nod servo's two cables. |
+| [Neck links](#neck-links) | **v1** | Dec 30, 2026, 01:37 | Our own, drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray in which the head's wires roll along as he turns. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, and 1.3 times at one small screw. |
 | [Body](#body) | **v3.2** | Dec 29, 2026, 22:21 | Tail cover v3, the rest as in v3.1. In the simulator since 22:36 that day. |
 | [Tail cover](#tail-cover) | **v3** | Dec 29, 2026, 22:21 | A dish around the power switch, so that a fingertip reaches it instead of a fingernail. |
-| [Inner frame](#inner-frame) | **stock** | Dec 28, 2026, 23:16 | Three parts from Jaime Machuca's mods for Open Duck Mini v2, with four screw holes of ours for the battery cradle since `801340e`. |
-| [Battery cradle](#battery-cradle) | **v1** | Dec 29, 2026, 11:36 | One printed cradle for all three, so that the tail comes off without wires. It hangs from the inner frame on four long screws. |
+| [Inner frame](#inner-frame) | **v1** | Dec 29, 2026, 19:15 | The first one of our own: hip carrier, front deck, neck plate and back cage, drawn from scratch. Every screw can be reached, no part needs supports, and the power board and the legs' cables have their places. It holds more than 1.5 times the hardest of 400 falls, except at the back cage's lower front corners, where we calculate 1.3. |
+| [Battery cradle](#battery-cradle) | **v2** | Dec 29, 2026, 17:09 | Feet on its side walls, and a fork behind the battery that can't pinch its wires, in a slot with round corners. One screw lets the battery out. Fits only inner frame v1. |
 | [Hips](#hips) | **v3** | Dec 29, 2026, 22:21 | Hip blocks v2, with hip bracket v1.1. |
 | [Hip bracket](#hip-bracket) | **v1.1** | Dec 29, 2026, 21:35 | A fuller middle in its arms, and one dot on the right one, two on the left one, to tell them apart. |
 | [Hip blocks](#hip-blocks) | **v2** | Dec 29, 2026, 22:21 | A lower block of our own that holds the servo in front and behind. The published one hung on two small tabs, and every step pried at two thin screws. The upper block is still the one from v1. |
@@ -32,13 +32,13 @@ There is none yet. The first will be v0.1.0.
 | [Shin plates](#shin-plates) | **v3.1** | Dec 29, 2026, 21:45 | More air at the outer plate's corner, and the inner plate's edges land flat on the soft pads at the end of the knee's travel. |
 | [Feet](#feet) | **v3.4** | Dec 30, 2026, 02:06 | The toe caps are of the soles' softer plastic, so one spool does for both. The shape stays. |
 | [Sole](#sole) | **v2.1** | Dec 30, 2026, 01:55 | Thicker outer ribs, 0.8 instead of 0.5 mm, because v2 gave way too easily: 89 N at 3 mm instead of 62. They are also easier to print. Outside it looks the same. Calculated, none printed yet. |
-| [Wiring](#wiring) | **v3.2** | Dec 29, 2026, 22:41 | Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug. |
+| [Wiring](#wiring) | **v4** | Dec 30, 2026, 02:15 | The neck's wires have real ways: clear of every part however neck and head move, with one flat loop in the tray for turning. The cables to the nod, turn and tilt servos are made to length. |
 | [Power board](#power-board) | none yet |  |  |
 | [Walk](#walk) | **v2** | Dec 29, 2026, 22:36 | Trained again with the measured servo and with our own head, legs and feet, though still for a robot 370 g lighter than drawn. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
 | [Get-up](#get-up) | **v3** | Dec 29, 2026, 23:05 | The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1. |
 | [Head steadying](#head-steadying) | **v4** | Dec 29, 2026, 22:19 | Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone. |
 
-Being worked on: inner frame v1, battery cradle v2, power board v3.1.
+Being worked on: power board v3.1.
 
 ## Head
 
@@ -87,7 +87,8 @@ The black cover around the neck, and the two plates under it that carry the head
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3 | Dec 29, 2026, 23:02, [`c3acdaa`](https://github.com/GrayM8/bob-the-duck/commit/c3acdaa) | **in use** | The cover is open behind, in the middle, up to 125 mm above the hips' axis, so that the head's wires get in without a pinch. Its edges are round there, and the two rear vents sit higher. |
+| v3.1 | Dec 30, 2026, 02:15 | **in use** | A groove inside the right half of the cover for the nod servo's two cables. |
+| v3 | Dec 29, 2026, 23:02, [`c3acdaa`](https://github.com/GrayM8/bob-the-duck/commit/c3acdaa) | replaced | The cover is open behind, in the middle, up to 125 mm above the hips' axis, so that the head's wires get in without a pinch. Its edges are round there, and the two rear vents sit higher. |
 | v2 | Dec 29, 2026, 16:52, [`c19902e`](https://github.com/GrayM8/bob-the-duck/commit/c19902e) | replaced | The cover is in two halves that go on last, over the plugs and screws, with one screw each. The plates under it are the published ones, with one hole more for that screw. **Approved** Dec 29, 2026, 18:30, [`bb0b5c3`](https://github.com/GrayM8/bob-the-duck/commit/bb0b5c3). |
 | v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | A black cover of our own, in one piece. |
 | stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published neck, open, without a cover. |
@@ -98,7 +99,8 @@ The three parts between the neck plates and the head: they join the servos that 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | **in use** | The published parts, unchanged. |
+| v1 | Dec 30, 2026, 01:37 | **in use** | Our own, drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray in which the head's wires roll along as he turns. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, and 1.3 times at one small screw. |
+| stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published parts, unchanged. |
 
 ## Body
 
@@ -133,8 +135,8 @@ The black frame inside the body that holds the servos of hips and neck and carri
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1 | Dec 29, 2026, 19:15, [`41e8b7d`](https://github.com/GrayM8/bob-the-duck/commit/41e8b7d) | being worked on | The first one of our own: hip carrier, front deck, neck plate and back cage. Screws can be reached, and the power board has its place. In the 3D model behind `--frame new`. |
-| stock | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | **in use** | Three parts from Jaime Machuca's mods for Open Duck Mini v2, with four screw holes of ours for the battery cradle since `801340e`. |
+| v1 | Dec 29, 2026, 19:15, [`41e8b7d`](https://github.com/GrayM8/bob-the-duck/commit/41e8b7d) | **in use** | The first one of our own: hip carrier, front deck, neck plate and back cage, drawn from scratch. Every screw can be reached, no part needs supports, and the power board and the legs' cables have their places. It holds more than 1.5 times the hardest of 400 falls, except at the back cage's lower front corners, where we calculate 1.3. |
+| stock | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | Three parts from Jaime Machuca's mods for Open Duck Mini v2, with four screw holes of ours for the battery cradle since `801340e`. |
 
 ## Battery cradle
 
@@ -142,8 +144,8 @@ Holds the battery, the charging jack and the power switch in the body.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v2 | Dec 29, 2026, 17:09, [`238fd54`](https://github.com/GrayM8/bob-the-duck/commit/238fd54) | being worked on | Feet on its side walls, and a fork behind the battery that can't pinch its wires. Fits only inner frame v1. |
-| v1 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | **in use** | One printed cradle for all three, so that the tail comes off without wires. It hangs from the inner frame on four long screws. |
+| v2 | Dec 29, 2026, 17:09, [`238fd54`](https://github.com/GrayM8/bob-the-duck/commit/238fd54) | **in use** | Feet on its side walls, and a fork behind the battery that can't pinch its wires, in a slot with round corners. One screw lets the battery out. Fits only inner frame v1. |
+| v1 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | replaced | One printed cradle for all three, so that the tail comes off without wires. It hangs from the inner frame on four long screws. |
 
 ## Hips
 
@@ -231,7 +233,7 @@ Foot plate, two arms, sole and covers.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.4 | Dec 30, 2026, 02:06 | **in use** | The toe caps are of the soles' softer plastic, so one spool does for both. The shape stays. |
+| v3.4 | Dec 30, 2026, 02:06, [`d9822c0`](https://github.com/GrayM8/bob-the-duck/commit/d9822c0) | **in use** | The toe caps are of the soles' softer plastic, so one spool does for both. The shape stays. |
 | v3.3 | Dec 30, 2026, 01:55, [`d65348a`](https://github.com/GrayM8/bob-the-duck/commit/d65348a) | replaced | With sole v2.1, the rest as in v3.2. |
 | v3.2 | Dec 29, 2026, 23:05, [`bb28118`](https://github.com/GrayM8/bob-the-duck/commit/bb28118) | replaced | With sole v2, the rest as in v3.1. |
 | v3.1 | Dec 29, 2026, 21:16, [`9c79125`](https://github.com/GrayM8/bob-the-duck/commit/9c79125) | replaced | Sole v1.1, and one length of screw for both arms. |
@@ -259,7 +261,8 @@ What is joined to what, and the way of every cable. The picture of it is on the 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.2 | Dec 29, 2026, 22:41, [`1e6fe0b`](https://github.com/GrayM8/bob-the-duck/commit/1e6fe0b) | **in use** | Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug. |
+| v4 | Dec 30, 2026, 02:15 | **in use** | The neck's wires have real ways: clear of every part however neck and head move, with one flat loop in the tray for turning. The cables to the nod, turn and tilt servos are made to length. |
+| v3.2 | Dec 29, 2026, 22:41, [`1e6fe0b`](https://github.com/GrayM8/bob-the-duck/commit/1e6fe0b) | replaced | Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug. |
 | v3.1 | Dec 29, 2026, 21:31, [`555aea8`](https://github.com/GrayM8/bob-the-duck/commit/555aea8) | replaced | The cables to hips and knees run past everything solid, with a loose loop at every joint of the hip. |
 | v3 | Dec 29, 2026, 20:55, [`03cc25c`](https://github.com/GrayM8/bob-the-duck/commit/03cc25c) | replaced | Two cables for each leg, one for the three hip servos and one for knee and ankle, with nothing fed from both ends. A loose end would go unnoticed there, and one cable fewer has to bend at hip and knee. |
 | v2 | Dec 29, 2026, 17:57, [`4601290`](https://github.com/GrayM8/bob-the-duck/commit/4601290) | replaced | Everything runs to our own power board. Still one chain for each leg, fed from both ends. |

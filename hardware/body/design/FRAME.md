@@ -44,8 +44,8 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 | YL/YR-front-a, b | trunk_top_front | x -27.3, y ±(24.75, 45.25), z 48.99 | +z | PA2 x 6 | 2.2 to 2.35 | Yaw servo, drive side |
 | YL/YR-front-c, d | trunk_top_front | x -48.0, same y, z 48.99 | +z | PA2 x 6 | 2.2 to 3.0 | Yaw servo, drive side |
 | YL/YR-back-c, d | trunk_top_front | x -51.75, same y, z 80.99 | -z | PA2 x 6 | 2.0 to 3.0 | Yaw servo, rear side |
-| N-front-c | trunk_top_front | x 11.25, y 16.1, z 61.0 | -y | PA2 x 6 | 2.2 to 3.0 | Neck servo, drive side |
-| N-back-c | trunk_top_front | x 11.25, y -15.9, z 57.25 | +y | PA2 x 6 | 2.0 to 3.0 | Neck servo, rear side |
+| N-front-c, d | trunk_top_front | x 11.25 and -9.25, y 16.1, z 61.0 | -y | PA2 x 6 | 2.2 to 3.0 | Neck servo, drive side |
+| N-back-c, d | trunk_top_front | x 11.25 and -9.25, y -15.9, z 57.25 | +y | PA2 x 6 | 2.0 to 3.0 | Neck servo, rear side |
 | C1-4 | trunk_top_back | x -73 and -101, y ±29.5, z 47.77 | -z | M3 x 16 | 7 to 11 | Inserts in the battery cradle |
 | P1-4 | trunk_top_back | x -69 and -102, y ±21.5, z 79.5 | -z | M3 x 10 | the board, 1.6 | Inserts in trunk_top_back. For the power board, or a plate with ready-made modules |
 | sensor | trunk_top_back | x -76.94 and -97.26, y ±10.16, z 44.79 | +z | M2.5 x 6 | | Pilot holes in our part, or slots with nuts |
@@ -82,7 +82,7 @@ The three trunk parts are drawn: [`../frame/`](../frame/README.md). What they ha
 - Two plates on the servo stand proud and slide through on the way in: label (14 wide, down to z 47.89) and rear cover (18.5 wide, up to z 82.89). The cover and the end of the shaft slide in **under** the roof, in channels. The roof stays closed to the front.
 - The hip part below has a cone round the horn: 21.6 wide at z 44.79, 20.6 at 45.5. Open the floor to 22.6 at the bottom.
 - The heads of the front screws (x -27.3) pass 0.5 from that cone, so they must sit at z 46.64 or higher.
-- Neck servo: case x -11.36 to 13.36, y ±16, bottom at z 54.89. It comes in from above, and `neck_plate` closes the pocket in front. Label and rear cover are proud here too. Only the front two of its lower screws can be reached with the hips in place, so only those are used.
+- Neck servo: case x -11.36 to 13.36, y ±16, bottom at z 54.89. It comes in from above, and `neck_plate` closes the pocket in front. Label and rear cover are proud here too. All four of its lower screws are used. The two at the back can only be reached before the hip servos are in. With the front two alone the pocket held only half as much: 0.4 of a hard fall instead of 0.9, in ASA.
 - Plugs: yaw servos on top, x -36 to -30, y ±(25 to 45). Neck servo on the robot's right side, z 73 to 78.6. Keep both open so a plug (9.9 x 5 x 9) goes in by hand.
 
 **trunk_top_back** carries the battery cradle (four screws), the power board (four posts) and the motion sensor.
@@ -147,7 +147,7 @@ Where sources disagree:
 - Holes on their side: add a 45 degree roof (the checker allows it). Overhangs up to 45 degrees. Bridges under 5 are clean, up to 20 pass.
 - Heads need a flat seat. Bridge it with one 0.2 layer to drill through, not a ring in the air.
 - First layer spreads 0.1 to 0.2: chamfer the bottom edge 0.4, and never put a bearing bore there without it.
-- Plastic: carbon fiber nylon (PA612-CF) for trunk_bottom and the shin plates, ASA for the rest. 5 walls: then every wall up to 4.5 is solid, and that is how the strength was worked out. Don't use threadlocker on plastic.
+- Plastic: carbon fiber nylon (PA612-CF) for trunk_bottom, trunk_top_front, neck_plate and the shin plates, ASA for the rest. 5 walls and 100 % infill: that is how the strength was worked out. Don't use threadlocker on plastic.
 - STEP, not STL, into the slicer, so round holes stay round.
 
 **One small test print**, in the real material and direction:
@@ -162,8 +162,8 @@ Where sources disagree:
 
 ## Building order
 1. Inserts and bearings in. Back part onto front part (J2).
-2. Yaw servos in from the front with their driven horn on, six screws each, plugs in.
-3. Neck servo in from above, two screws from the sides, then neck_plate with six. This also works later, with the hips on.
+2. Neck servo in from above, two screws from each side through the empty hip bays, then neck_plate with six.
+3. Yaw servos in from the front with their driven horn on, five screws each, plugs in. The sixth hole, at the front and toward the middle, stays empty: the plastic beside it would be too thin.
 4. Hip parts onto the yaw horns from below.
 5. trunk_bottom up from below, hip shafts into the bearings, four J1 screws.
 6. Sensor, then the cradle with its four long screws, then the power board. Shells last.

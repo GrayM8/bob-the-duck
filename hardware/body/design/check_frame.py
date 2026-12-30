@@ -81,6 +81,9 @@ class Robot:
     def __init__(s):
         file = HERE / "_out" / "design.pkl"
         if not file.exists(): sys.exit("Run `uv run design.py --no-pictures --no-check` first: it places the rest of the robot.")
+        model = HERE.parents[1] / "model"; drawn_by = HERE / "design.py", HERE / "kit.py", model / "robot.py", model / "parts" / "head.py", model / "parts" / "head_shell.py"
+        newer = [f.name for f in drawn_by if f.exists() and f.stat().st_mtime > file.stat().st_mtime]
+        if newer: print(f"WATCH OUT: the robot around the parts is older than {', '.join(newer)}. Run `uv run design.py --no-pictures --no-check` to place it anew.")
         d = pickle.load(open(file, "rb")); s.limits = constant("LIMITS"); s.zero = {b: frame(*f) for b, f in d["base"]["zero"].items()}
         s.pieces = {n: (p["body"], np.asarray(p["v"], float), np.asarray(p["f"], int), p["kind"]) for n, p in d["pieces"].items()}
         s.mirror_left_leg()

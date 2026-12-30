@@ -24,7 +24,8 @@ The fuse and the battery are enough only because the software limits the servos'
 
 Places are in robot coordinates at rest. Only ideas so far: nothing here has a mount yet.
 The cables through the hips have a loose loop at every joint and are tied down between them: hip_cables.py. Up the neck
-the wires still kink when it moves. Some of the tail's wires bend a little too sharply behind their plug.
+the wires lie side by side in one flat bundle, with a loose loop at the neck, one in a tray at the turn joint and one at
+the tilt joint: neck_cables.py and bundle.py. Some of the tail's wires bend a little too sharply behind their plug.
 """
 
 from itertools import product
@@ -34,6 +35,7 @@ import numpy as np
 
 import hip_cables
 import joints
+import neck_cables
 from core import Item, Vec, Wire, turn_for, turned
 from parts import motion, power
 from parts.power_board import POWER_BOARD, THICK
@@ -50,11 +52,11 @@ def items() -> list[Item]:
     """The parts the wires need, on top of the battery, jack, switch and regulator in robot.py."""
     plug = turn_for((0, 1, 0), (0, 0, 1))
     return [
-        # Behind the battery bar, reached through the back once the rear belly is off
-        Item("battery_plug_female", power.xt30_female(), "trunk", "body", (-140.6, -11, 20.5), plug, (0, -1, 0), 7, may_touch=("battery_plug_male",), decided=False),
-        Item("battery_plug_male", power.xt30_male(), "trunk", "body", (-140.6, -11, 20.5), plug, (0, 1, 0), 7, may_touch=("battery_plug_female",), decided=False),
+        # Behind the battery bar, reached through the back once the rear belly is off. Pull the pair out on its wires, then unplug it
+        Item("battery_plug_female", power.xt30_female(), "trunk", "body", (-140.6, -8.9, 20.5), plug, (0, -1, 0), 7, may_touch=("battery_plug_male",), decided=False, rides="battery_plug_male"),
+        Item("battery_plug_male", power.xt30_male(), "trunk", "body", (-140.6, -8.9, 20.5), plug, (-1, 0, 0), 7, may_touch=("battery_plug_female",), decided=False),
         # Over the rear deck. Its fuse and servo sockets are on top, the head's and the tail's sockets at the back
-        Item("power_board", POWER_BOARD, "trunk", "body", BOARD_AT, (0, 0, 0), (0, 0, 1), 5, decided=False),
+        Item("power_board", POWER_BOARD, "trunk", "body", BOARD_AT, (0, 0, 0), (0, 0, 1), 5, may_touch=("trunk_top_back",)),
     ]  # fmt: skip
 
 
@@ -78,9 +80,16 @@ def fit_into(others: list[Item]) -> list[Item]:
 OWN = "The battery's own wire. About 80 mm and 22 AWG in our notes: measure it."
 LEAD = "Soldered to the board, with the robot's half of the plug on its end. Keep it this short: nothing before the fuse protects it."
 CABLE = "A servo's own 15 cm cable, not cut."
-SHORT = "Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is about twice as long as the way, and the rest would hang about where parts move."
+SHORT = "Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move."
 KNEE = "Feeds the knee and, through it, the ankle. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. If it breaks or comes loose, both go limp and he falls, so tie it down close to both plugs."
-NECK = "Up through the neck in a braided sleeve, all four on one locking plug. The regulator sits beside the computer, so its 5 volts don't sag on a long wire."
+LONGER = "Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is too short for the way."
+MADE = {  # servo cables made to length, by the servo they lead to, and why
+    "hip_pitch_servo": SHORT,
+    "head_pitch_servo": SHORT,
+    "head_roll_servo": SHORT,
+    "head_yaw_servo": LONGER + " It goes down to the front deck and from there up again with the head's other wires. Straight up from the nod servo, it would get pinched when he nods.",
+}
+NECK = "Lies in the flat bundle up the neck. Both pairs share one locking plug at the board. The regulator sits beside the computer, so its 5 volts don't sag on a long wire."
 TAIL = "One of six on the tail's locking plug."
 
 
@@ -108,11 +117,11 @@ def wires() -> list[Wire]:
         # Servo cables
         servo("left_cable", "Cable to the left leg", "left hip", "left_hip_yaw_servo.a", SHORT, way=hip_cables.get("board to turn", "left", 1, 1)),
         servo("right_cable", "Cable to the right leg", "right hip", "right_hip_yaw_servo.b", SHORT, way=hip_cables.get("board to turn", "right", 1, 1)),
-        servo("neck_cable", "Cable to the neck", "neck", "neck_pitch_servo.b", CABLE, motion.SERVO_CABLE, 150),
+        servo("neck_cable", "Cable to the neck", "neck", "neck_pitch_servo.b", CABLE, motion.SERVO_CABLE, 150, neck_cables.way("neck_cable")),
         servo("left_knee_cable", "Cable to the left knee", "left knee", "left_knee_servo.b", KNEE, way=hip_cables.to_the_knee("left")),
         servo("right_knee_cable", "Cable to the right knee", "right knee", "right_knee_servo.a", KNEE, way=hip_cables.to_the_knee("right")),
         # The head's cable: four wires, one plug
-        *[Wire(f"regulator_{sign}", f"Regulator, {sign} (two wires)", f"power_board.head {sign}", f"regulator.{port}", WAYS[f"regulator_{sign}"], flat=(3.6, 1.8), color=color, carries=carries, gauge="2 x 20 AWG", decided=False, note=NECK)
+        *[Wire(f"regulator_{sign}", f"Regulator, {sign} (two wires)", f"power_board.head {sign}", f"regulator.{port}", neck_cables.way(f"regulator_{sign}"), flat=(3.4, 1.7), color=color, carries=carries, gauge="2 x 22 AWG", decided=False, note=NECK)
           for sign, port, carries, color in (("plus", "in", plus, RED), ("minus", "ground_in", minus, BLACK))],
         # Battery monitor
         Wire("sensor_cable", "Cable to the motion sensor", "power_board.sensor", "motion_sensor.qwiic a", WAYS["sensor_cable"], 2.6, color=GRAY, carries="3.3 V, ground and sensor data", gauge="28 AWG",

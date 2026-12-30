@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: ["test_shell.py", "test_new_head.py", "test_check_frame.py --new"]
+        test: ["test_shell.py", "test_new_head.py", "test_check_frame.py"]
     defaults:
       run:
         working-directory: hardware/body/design

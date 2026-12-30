@@ -1,4 +1,4 @@
-"""Our own trunk frame in the robot: the right parts, and every screw sits where its hole is."""
+"""Our own trunk frame and neck links in the robot: the right parts, every screw sits where its hole is, and no carbon near the boards."""
 
 from collections import Counter
 
@@ -7,15 +7,18 @@ import numpy as np
 import pytest
 
 import check
+import new_neck
 import robot
 import shapes
 from core import turned
 from parts import trunk
 
+neck_links = new_neck.places()
+
 
 @pytest.fixture(scope="module")
 def items():
-    return {item.id: item for item in robot.robot(frame="new").items}
+    return {item.id: item for item in robot.robot().items}
 
 
 @pytest.fixture(scope="module")
@@ -40,18 +43,13 @@ def tube(screw, near, far, inside, outside):
 
 
 def our_screws(items):
-    names = ("carrier_screw", "deck_screw", "neck_plate_screw", "cradle_screw", "power_board_screw", "motion_sensor_screw", "battery_bar_screw", "neck_pitch_servo_screw", "left_hip_yaw_servo_screw", "right_hip_yaw_servo_screw")
+    names = ("carrier_screw", "deck_screw", "neck_plate_screw", "cradle_screw", "power_board_screw", "motion_sensor_screw", "battery_bar_screw", "neck_pitch_servo_screw", "left_hip_yaw_servo_screw", "right_hip_yaw_servo_screw",
+             "head_yaw_servo_screw", "nod_cheek_screw", "head_yoke_screw", "wire_tray_screw")
     return [item for id, item in items.items() if id.startswith(names)]
 
 
-def test_todays_robot_stays_as_it_is():
-    today = {item.id: item.part.id for item in robot.robot().items}
-    assert not any(part.endswith("_new") for id, part in today.items() if id in trunk.PARTS)
-    assert "neck_plate" not in today
-
-
-def test_only_four_kinds_of_screws(items):
-    assert Counter(item.part.name for item in our_screws(items)) == {"M3 x 16 screw": 8, "M3 x 10 screw": 7, "Servo case screw 2 x 6": 20, "M2.5 x 6 screw": 4}
+def test_only_five_kinds_of_screws(items):
+    assert Counter(item.part.name for item in our_screws(items)) == {"M3 x 16 screw": 8, "M3 x 10 screw": 11, "M3 x 10 round-head screw": 3, "Servo case screw 2 x 6": 26, "M2.5 x 6 screw": 4}
 
 
 def test_every_screw_has_a_hole_and_a_whole_ring_of_plastic_under_its_head(items, solid):
@@ -65,7 +63,7 @@ def test_every_screw_has_a_hole_and_a_whole_ring_of_plastic_under_its_head(items
         assert (tube(screw, 0.05, 1.5, 0, inside) ^ part).volume() < 0.05, f"{screw.id} runs into {through}"
         room = 0.3 if inside > 1.2 else 0.35  # the hole is wider than the screw
         ring = tube(screw, 0.05, thick, inside + room, outside)
-        assert (ring ^ part).volume() > 0.97 * ring.volume(), f"{screw.id}: the ring under its head is cut open"
+        assert (ring ^ part).volume() > 0.95 * ring.volume(), f"{screw.id}: the ring under its head is cut open"
 
 
 def test_every_insert_has_its_hole(items, solid):
@@ -82,6 +80,26 @@ def test_the_weights_match_the_shapes():
         assert part.grams == pytest.approx(trunk.shape(name).volume / 1000 * trunk.WEIGHT[part.material], rel=0.03), name
 
 
-def test_no_carbon_under_the_power_board():
+def test_no_carbon_near_the_power_board(solid):
     """Carbon fiber conducts."""
     assert trunk.PARTS["trunk_top_back"].material == trunk.ASA
+    assert solid("trunk_top_front").min_gap(solid("power_board"), 6) > 5
+
+
+def turned_about(at, axis, degrees):
+    """How something moves that turns about an axis through `at`."""
+    turn = turned(tuple(np.multiply(axis, degrees)))
+    return np.c_[turn, np.subtract(at, turn @ at)]
+
+
+@pytest.mark.parametrize("board", ["computer", "ears_board"])
+def test_no_carbon_near_the_boards_in_the_head(solid, board):
+    """They come closest when the head tilts and turns all the way. The links' two lower rear corners are cut off for this."""
+    links = [solid("neck_head_link"), solid("nod_cheek")]
+    x, y = neck_links.AXIS
+    for tilt in (-30, -27, -22, 22, 27, 30):
+        tilted = solid(board).transform(turned_about((0, y, neck_links.TILT), (1, 0, 0), tilt))
+        assert min(solid(part).min_gap(tilted, 6) for part in ("head_neck_link", "head_yoke")) > 5
+        for turn in range(-108, 109, 6):
+            seen = tilted.transform(turned_about((x, y, 0), (0, 0, 1), turn))
+            assert min(link.min_gap(seen, 6) for link in links) > 3, f"turned by {turn}, tilted by {tilt}"

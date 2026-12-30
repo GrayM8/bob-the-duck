@@ -5,8 +5,7 @@ stays inside the layers. Seen from behind it is three tubes side by side: two ba
 open in front, and a hollow middle for wires. The neck servo stands in a pocket at the front end of the middle tube.
 The neck shakes it hard sideways, so a stout post stands in front of each side wall, right on the front screws of trunk_bottom,
 and neck_plate ties the two posts together: a ridge on each post sits in a groove of the plate, so the screws only hold it on.
-Two screws keep the servo down. All of that can be reached with the hips in place,
-and the neck servo comes out upward without touching them.
+Two screws on each side keep the servo down. The rear ones can only be reached while the bays of the hip servos are empty.
 """
 from trunk_shapes import *
 
@@ -18,12 +17,14 @@ IN, OUTSIDE = 22.44, 47.6            # sides of a bay; the servo is 22.64 to 47.
 WALL, SHELL = 2.8, 2.2               # wall between bay and middle, and the outer one
 YAW, SHAFT = 35, -19
 NECK_BACK, NECK_SIDE, NECK_FRONT, NECK_FLOOR, NECK_TOP = -11.56, 16.0, 13.56, 54.69, 72.5   # the pocket: 16.2 on the left, 16.0 on the right
-ARM, POST = 75.5, 80                 # top of the pocket's side walls, under the turning neck, and of the posts
+ARM, POST, PAD = 75.5, 76.5, 75.5    # top of the pocket's side walls, under the turning neck, of the posts, and of where neck_plate holds the servo
+SCREWS = 2                            # neck servo's screws on each side
 PLATE, UNDER = 4.2, 2.0              # neck_plate's thickness, and what is left of it under its screws' heads
 RIDGE = 13.0, 15.4, 1.6              # on the front of each post: from y to y, and how tall
-PLATE_SCREWS = [(k * y, z) for k in (1, -1) for y, z in ((19.2, 65.5), (19.2, 76.5), (8, 51.8))]     # y, z: PA2 x 6
+PLATE_SCREWS = [(k * y, z) for k in (1, -1) for y, z in ((19.2, 66), (19.2, 73), (8, 51.8))]     # y, z: PA2 x 6
 J1_FRONT, J1_REAR = [(13, 17.5), (13, -17.5)], [(-49, 15.5), (-49, -15.5)]
 J2 = [(12.5, 76.5), (-12.5, 76.5)]   # y, z on the back face
+TIE = -46, 8.5                       # x, y of two slots in the roof: a cable tie holds the head's wires flat on it
 
 
 def middle():
@@ -60,7 +61,7 @@ def neck_plate():
     x = NOSE, NOSE + PLATE
     s = prism("front", [(IN - 3.2, 47.5), (IN - .2, 50.5), (IN - .2, POST - 3), (IN - 3.2, POST), (-IN + 3.2, POST), (-IN + .2, POST - 3), (-IN + .2, 50.5), (-IN + 3.2, 47.5)], *x)
     wide = NECK_SIDE - NOSE + NECK_FRONT - .25
-    s += box(13.46, x[0] + 1, -wide, wide, NECK_FLOOR + .3, POST) - box(0, 16, -wide + 3, wide - 3, NECK_FLOOR + 4, POST - 4)
+    s += box(13.46, x[0] + 1, -wide, wide, NECK_FLOOR + .3, PAD) - box(0, 16, -wide + 3, wide - 3, NECK_FLOOR + 4, PAD - 4)
     a, b, tall = RIDGE   # .1 of room on each side
     s -= both(prism("top", [(x[0] - 1, a - .1), (x[0], a - .1), (x[0] + tall + .2, a + .2), (x[0] + tall + .2, b - .2), (x[0], b + .1), (x[0] - 1, b + .1)], 40, 99) & box(x[0], 99, 0, 99, 40, 99))
     for y, z in PLATE_SCREWS:
@@ -78,6 +79,7 @@ def openings(k):
          box(-36.3, -30, y - 10.1, y + 10.1, BAY_ROOF - 1, BAY_TOP + 1)]                                                                      # plugs
     for d in (10.25, -10.25):
         for x, seat in ((-27.3, 46.76), (-48, 46.3)):
+            if x > -30 and d * k < 0: continue   # the inner front screw stays out: only a thin web would be left between it and the horn, and that broke first in a fall
             s += [rod(2.5, (x, y + d, FLOOR - 1), (x, y + d, BAY_FLOOR + 1)), rod(4.8, (x, y + d, FLOOR - 1), (x, y + d, seat))]
         s += [rod(2.5, (-51.75, y + d, BAY_ROOF - 1), (-51.75, y + d, BAY_TOP + 1)), rod(4.8, (-51.75, y + d, 83.75), (-51.75, y + d, BAY_TOP + 1))]
     return s
@@ -90,8 +92,9 @@ def build():
     cuts.append(prism("side", [(-9.1, NECK_TOP), (10.3, NECK_TOP), (10.3 + 99 - NECK_TOP, 99), (-9.1, 99)], -30, -14))                      # the neck servo's plugs
     # neck servo: its raised label (left) and cover (right) slide past, and two screws
     cuts += [prism("top", [(-6.2, 10), (-6.2, 17.45), (8.2, 17.45), (9.5, 16.15), (9.5, 10)], NECK_FLOOR, 99), prism("top", [(-8.45, -10), (-8.45, -18.1), (10.45, -18.1), (12.6, -15.95), (12.6, -10)], 60, 99)]
-    for k, z, seat in ((1, 61, 18.7), (-1, 57.25, 18.45)):
-        cuts += [lying(2.5, (11.25, k * 10, z), (11.25, k * 30, z), UP), lying(4.8, (11.25, k * seat, z), (11.25, k * 30, z), UP)]
+    for k, z, seat in ((1, 61, 19.1), (-1, 57.25, 18.9)):
+        for x in (11.25, -9.25)[:SCREWS]:
+            cuts += [lying(2.5, (x, k * 10, z), (x, k * 30, z), UP), lying(4.8, (x, k * seat, z), (x, k * 30, z), UP)]
     for y, z in PLATE_SCREWS:
         cuts.append(rod(rules.PILOT_TAPPING["M2"], (NOSE - 5, y, z), (30, y, z)))
     for x, y in J1_FRONT:
@@ -100,6 +103,8 @@ def build():
         cuts.append(lying(3.4, (x, y, FLOOR - 1), (x, y, BAY_FLOOR + 1), UP))
     for y, z in J2:
         cuts.append(rod(4.2, (BACK - 1, y, z), (BACK + 7.2, y, z)))
+    for k in (1, -1):
+        cuts.append(box(TIE[0] - 1.8, TIE[0] + 1.8, k * TIE[1] - .9, k * TIE[1] + .9, BAY_ROOF - 1, ROOF + 1))
     # the roots of trunk_top_back's feet are rounded: make room for that at the back edge of the middle tube
     y, r = IN - WALL, 1.8
     cuts.append(both(prism("top", [(BACK - 1, y - 1), (BACK - 1, y + r + 1), (BACK + r + 1, y - 1)], BAY_FLOOR, BAY_ROOF - 1)))
@@ -107,8 +112,8 @@ def build():
     for c in cuts:
         s -= c
     # Rounded where the load turns. The corners of the servo bays and of the neck pocket stay sharp: the servos fill them
-    s = round_inside(s, 3, [(-12, -1.5, 0, 20, 72.4, 84.3), (8.5, 10.6, -23, 23, 72.4, 75.6)])
-    s = round_inside(s, 1, [(-12, -1.5, -23, 0, 72.4, 84.3)])   # on the right the neck servo's plugs need the room
+    s = round_inside(s, 3, [(-12, -1.5, 0, 20, 72.4, 84.3), (8.5, 10.6, -23, 23, 72.4, 75.6)], always=True)
+    s = round_inside(s, 1, [(-12, -1.5, -23, 0, 72.4, 84.3)], always=True)   # on the right the neck servo's plugs need the room
     return round_inside(s, 1.5, [(BACK, -11.7, -20, 20, 48.8, 81.2), (BACK, -11, -20.3, 20.3, 84.1, 84.3), (-20.1, 15.5, -19.5, 19.5, 48.8, 49)])
 
 

@@ -149,7 +149,7 @@ def test_differences_with_the_simulation_are_noticed():
 
 
 def test_the_simulation_has_the_same_parts_and_weights():
-    model = robot(simulation.FRAME)
+    model = robot()
     said = tomllib.loads(simulation.TOML.read_text(encoding="utf-8"))
     lines = simulation.differences(simulation.parts(model), said["part"])
     lines += simulation.heavier(simulation.sections(model), said["section"])

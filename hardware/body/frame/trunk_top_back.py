@@ -22,7 +22,7 @@ CRADLE_SEAT = 55.79
 SENSOR = [(x, y) for x in (-76.94, -97.26) for y in (10.16, -10.16)]   # motion sensor, top at 44.79
 POWER = [(x, y) for x in (-69, -102) for y in (21.5, -21.5)]      # power board
 NOTCH = -8.4, 4.8, -97              # for the battery's wires, open to the back: from y to y, and how far forward
-SLOTS = [(x, z) for x in (-104, -84) for z in (58, 63)]   # for air, in each wall: back end and underside. 3 high, so no screw falls in
+FIN = -66.6, 41.6, 55.1              # front face, outer edge and top of the fin on each side, where the two cables of a leg are tied
 J1_REAR, J2 = [(-49, 15.5), (-49, -15.5)], [(12.5, 76.5), (-12.5, 76.5)]
 EAR = 3.2                           # plastic under J2's heads. They must stay in front of the power board, which starts at -65.5
 
@@ -38,6 +38,9 @@ def half():
     (lo, hi), (under, over) = SHELF, SHIELD
     s = prism("top", [(END, 0), (END, 34), (-68, 34), (GAP, 25.2), (GAP, 0)], lo, hi)                              # shelf
     s += prism("side", [(END, lo), (END, CRADLE_SEAT), (-68.5, CRADLE_SEAT), (-64, hi), (-64, lo)], 25, 34)       # rail for the cradle's screws
+    # a fin beside each rail. One of the leg's cables runs down its front face, tied through both slots, the other down its outer edge
+    x, y, z = FIN
+    s += prism("top", [(x - 9.5, 33), (x - 9.5, 34), (x - 2, y), (x, y), (x, 33)], lo, z) - box(x - 20, x + 1, 34.7, 36.3, 50.4, 53.4) - box(x - 20, x + 1, 38.3, 39.9, 49.4, 53.4)
     # side wall, in one line from the back end to its foot
     s += prism("side", [(END, lo), (END, BEAM), (-62, BEAM), (-62 + POST - BEAM, POST), (-51, POST), (TIP, 71), (TIP, FLOOR), (GAP, FLOOR), (GAP, lo)], INSIDE, TUBE)
     s += prism("side", [(-68, hi - 1), (-63, 56.3), (TIP, 56.3), (TIP, FLOOR), (GAP, FLOOR), (GAP, lo), (-68, lo)], 11.4, TUBE)
@@ -62,14 +65,13 @@ def build():
     # the motion sensor's cable: up through the shelf, then past the front edge of the shield
     s -= prism("top", [(-72, -2), (-72, 2), (-69, 5), (-65, 5), (-65, -5), (-69, -5)], SHELF[0] - 1, SHELF[1] + 2)
     s -= prism("top", [(-65.2, -6.5, 2), (-65.2, 6.5, 2), (-50, 6.5), (-50, -6.5)], SHIELD[0] - 1, SHIELD[1] + 1)
-    for x, z in SLOTS:
-        s -= prism("side", [(x, z + 1.5), (x + 1.5, z), (x + 15.5, z), (x + 17, z + 1.5), (x + 15.5, z + 3), (x + 1.5, z + 3)], -40, 40)
     for x, y in POWER:
         s += post(x, y)
     for x, y in CRADLE:
         s -= lying(3.4, (x, y, 40), (x, y, 60), UP) + lying(6.5, (x, y, CRADLE_SEAT), (x, y, 71), UP)
     for x, y in SENSOR:
-        s -= lying(2.15, (x, y, 44), (x, y, 50.3), UP)
+        s += rod(6.4, (x, y, SHELF[1] - 1), (x, y, SHELF[1] + .3))   # so that 1.6 mm stay above the hole
+        s -= lying(2.15, (x, y, 44), (x, y, 49.85), UP)
     for x, y in POWER:
         s -= rod(4.2, (x, y, POST - 8.7), (x, y, POST + 1))   # M3 x 10 through the board, 8.4 deep
     for x, y in J1_REAR:

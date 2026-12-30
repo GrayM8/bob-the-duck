@@ -27,13 +27,25 @@ class FramePart:
     note: str = ""
     mesh: tuple = (2.5, .7)  # mm, in general and at holes. Coarser for big parts, or it takes an hour
     drill: list = field(default_factory=list)  # holes design.py adds to the exact solid: (x, y, z0, z1, r)
+    second: tuple = ()  # for two plastics screwed together in one shape: the other plastic, and the boxes it fills, each as its two far corners
 
 
-def horn(c, out, head=3.25, hole=1.6):
-    """Four M3 screws on a 14 mm circle into a servo's metal horn. c: middle of the horn's face."""
-    i, j = [k for k in range(3) if abs(out[k]) < .5]; r = []
+def horn(c, out, head=3.25, hole=1.6, cross=False):
+    """Four M3 screws on a 14 mm circle into a servo's metal horn. c: middle of the horn's face. cross: they sit like an X, 45 degrees turned."""
+    i, j = [k for k in range(3) if abs(out[k]) < .5]; r = []; d = 7 * .5 ** .5
+    for a, b in ((d, d), (d, -d), (-d, d), (-d, -d)) if cross else ((-7, 0), (7, 0), (0, -7), (0, 7)):
+        p = list(c); p[i] += a; p[j] += b; r.append(Screw(tuple(p), out, hole, head))
+    return r
+def free_horn(c, out, seat, hole=4.5, head=2.85):
+    """The horn on the servo's other side. It turns freely, so it carries everything but the torque: its face pushes, its four screws
+    pull, and its middle, which reaches into the part's middle hole, stands for the screws' push sideways. hole=None: the part has no
+    such hole, and the screws push in their own."""
+    i, j = [k for k in range(3) if abs(out[k]) < .5]; r = [Contact(tuple(c), out, 9.9)] + ([Seat(tuple(c), out, hole, 3)] if hole else [])
     for k in (i, j):
-        for s in (-7, 7): p = list(c); p[k] += s; r.append(Screw(tuple(p), out, hole, head))
+        for s in (-7, 7):
+            p = [a + seat * o for a, o in zip(c, out)]; p[k] += s
+            r.append(Contact(tuple(p), tuple(-o for o in out), head))
+            if not hole: q = list(c); q[k] += s; r.append(Seat(tuple(q), out, 1.7, 3))
     return r
 def case(points, out): return [Screw(p, out, 1.25, 2.0, 4.0, 6e4) for p in points]   # M2 self-tapping screws into the servo's case
 
@@ -139,12 +151,14 @@ def foot_side(edge, out):
     """One side of the foot plate, where an arm is screwed on."""
     return [*(insert((-35.06 + a, edge, b), out) for a, b in FOOT_SCREWS), Contact((-35.06, edge, -181.3), out, (24, 1, 6))]
 def hip_servo(k):
-    """A hip-turn servo in the deck, left (1) or right (-1): six screws, the walls beside it, and the roof it pushes up against in front."""
-    return [*pa2([(x, k * y, 48) for x in (-27.3, -48) for y in (24.75, 45.25)], neg(Z)), *pa2([(-51.75, k * y, 82) for y in (24.75, 45.25)], Z),
+    """A hip-turn servo in the deck, left (1) or right (-1): five screws, the walls beside it, and the roof it pushes up against in front."""
+    return [*pa2([(x, k * y, 48) for x, y in ((-27.3, 45.25), (-48, 24.75), (-48, 45.25))], neg(Z)), *pa2([(-51.75, k * y, 82) for y in (24.75, 45.25)], Z),
             Contact((-31, k * 22.63, 65), (0, -k, 0), (22, 1, 14), maybe=True), Contact((-31, k * 47.36, 65), (0, k, 0), (22, 1, 14), maybe=True), *(Contact((-18.5, k * (35 + d), 81.09), Z, (6.5, 1.3, 1)) for d in (11, -11))]
-# The neck servo: two screws, its pocket, and neck_plate with its six screws
-NECK = [*pa2([(11.25, 17.5, 61)], Y), *pa2([(11.25, -17.3, 57.25)], neg(Y)), Contact((1, 0, 54.69), neg(Z), (12.4, 14.3, 1)), Contact((-11.56, 0, 65), neg(X), (1, 16, 10.5)),
-        Contact((1, 16.2, 63), Y, (12.3, 1, 12.5)), Contact((1, -16, 63), neg(Y), (12.3, 1, 12.5)), *(Thread((17.6, k * y, z), neg(X), .875, 3.8, 2.4) for k in (1, -1) for y, z in ((19.2, 65.5), (19.2, 76.5), (8, 51.8)))]
+# What of trunk_top is the back cage: all behind the front deck, and the two feet that stand on the deck's floor
+BACK_CAGE = ("ASA", (((-200, -60, 40), (-59.05, 60, 90)), ((-60, -19.7, 48.95), (-49, 19.7, 90))))
+# The neck servo: four screws, its pocket, and the pad of neck_plate in front of it
+NECK = [*pa2([(x, 17.5, 61) for x in (11.25, -9.25)], Y), *pa2([(x, -17.3, 57.25) for x in (11.25, -9.25)], neg(Y)), Contact((1, 0, 54.69), neg(Z), (12.4, 14.3, 1)), Contact((-11.56, 0, 65), neg(X), (1, 16, 10.5)),
+        Contact((1, 16.2, 63), Y, (12.3, 1, 12.5)), Contact((1, -16, 63), neg(Y), (12.3, 1, 12.5)), Contact((13.46, 0, 67), X, (1, 12, 14))]
 
 NEW = {
     # The trunk, from hardware/body/frame/. Its deck and cage only make sense together: bolted.py there joins them into one file
@@ -156,12 +170,21 @@ NEW = {
         {"left_hip_yaw": hip_servo(1), "right_hip_yaw": hip_servo(-1), "neck_pitch": NECK,
          "trunk_bottom": [*(insert((13, y, 44.79), Z) for y in (17.5, -17.5)), *(insert((-49, y, 48.89), Z) for y in (15.5, -15.5)), Contact((13, 0, 44.79), Z, (4.6, 22, 1)), Contact((-48, 0, 44.79), Z, (6, 20, 1)), Contact((-18, 0, 44.79), Z, (22, 13.6, 1))],
          "battery_cradle": [m3((x, y, 50), Z) for x in (-101, -73) for y in (29.5, -29.5)]},
-        {**HIPS, "neck_pitch": On("neck_pitch", "parent", "both"), "battery_cradle": On("payload", "parent"), "trunk_bottom": BEARINGS}, Print(up=X, walls=5), mesh=(5, 1.3)),
+        {**HIPS, "neck_pitch": On("neck_pitch", "parent", "both"), "battery_cradle": On("payload", "parent"), "trunk_bottom": BEARINGS}, Print(up=X, walls=5, infill=1), mesh=(5, 1.3), second=BACK_CAGE),
     "battery_cradle": FramePart("battery_cradle",
         {"trunk_top_back": [t for x in (-101, -73) for y in (29.5, -29.5) for t in (insert((x, y, 47.77), neg(Z)), Contact((x, y, 47.77), neg(Z), (4.7, 4.5, 1)))],
          "battery": [Contact((-91, 0, 8.5), neg(Z), (36, 29, 1)), Contact((-91, 0, 32.5), Z, (36, 29, 1)), Contact((-91, 30.5, 20.5), Y, (36, 1, 10)), Contact((-91, -30.5, 20.5), neg(Y), (36, 1, 10)),
                      Contact((-53.2, 0, 20.5), X, (1, 28, 9)), *(Contact((-136.85, y, 21), neg(X), (1, 1.2, 8)) for y in (31.7, -31.7))]},
         {"battery": On("payload", "parent"), "trunk_top_back": REST}, Print(up=X, walls=5), temp=50, mesh=(3.5, 1)),
+    # The two links in the neck, from hardware/body/frame/neck_links.py. Each is two parts that bolted.py joins into one
+    "nod_link": FramePart("nod_link",
+        {"head_pitch": [*horn((1, 18.9, 156), Y, 3.0), *free_horn((1, -17.6, 156), neg(Y), 3.6)], "head_yaw": [*horn((1, .1, 219.25), Z, 3.0), *free_horn((1, .1, 182.75), neg(Z), 3.6, hole=None)]},
+        {"head_pitch": On("head_pitch", "child", "both"), "head_yaw": On("head_yaw", "parent", "both")}, Print(up=neg(Y), walls=5, infill=1), mesh=(3, .8)),
+    "turn_link": FramePart("turn_link",
+        {"head_roll": [*horn((42.2, .1, 193.85), neg(X), 3.0, cross=True), Seat((-39.9, .1, 193.85), neg(X), 9.97, 7)],
+         "head_yaw": [*pa2([(30, y, 216.6) for y in (-10.15, 10.35)], Z), *pa2([(33.75, y, 184.3) for y in (-10.15, 10.35)], neg(Z)), Contact((36.4, .1, 200.45), X, (1, 12.4, 14)), Contact((31, 12.66, 200.45), Y, (5, 1, 14)), Contact((31, -12.46, 200.45), neg(Y), (5, 1, 14)),
+                      Contact((31, .1, 216.45), Z, (5.5, 12.4, 1)), Contact((31, .1, 184.45), neg(Z), (5.5, 12.4, 1))]},
+        {"head_roll": On("head_roll", "parent", "both"), "head_yaw": REST}, Print(up=neg(Z), walls=5, infill=1), mesh=(3, .8)),
     # Of the hip brackets only the left one: the right is its mirror image. hardware/body/frame/hips.py draws it
     "left_hip_bracket": FramePart("left_hip_bracket",
         {"left_hip_roll": horn((.05, 35, -.075), X), "left_hip_roll_idler": horn((-36.8, 35, -.075), neg(X)),
