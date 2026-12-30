@@ -19,7 +19,7 @@ Newest first. Parts and layouts are not final.
     | Ours, ASA | 13 g | 0.72 | Ordinary steps, thousands an hour |
     | The same outline in 1.6 mm aluminum, without the printed cup it needs for the servo | 10 g | 1.63 | A 10 cm drop |
 
-    So aluminum gains next to nothing here and needs one more part. It stays drawn as a fallback. The other printed parts reach 1.55 (outer shin plate), 1.53 (foot plate), 1.84 and 1.99 (foot arms). The loads themselves are only right to within x 0.65 to x 1.4.
+    So aluminum gains next to nothing here and needs one more part. It stays drawn as a fallback. The other printed parts reach 1.51 (outer shin plate), 1.53 (foot plate), 1.84 and 1.99 (foot arms). The loads themselves are only right to within x 0.65 to x 1.4.
   - **The feet sit 6 mm further forward** under the ankles (`FOOT_FORWARD` in [`frame_spec.py`](../hardware/body/design/frame_spec.py), `feet_forward` in the simulation). With 300 g more in the head he then gets up in 40 of 40 simulated tries, against 31 of 40 with the feet where they were (`uv run judge.py getup --head 300 --foot 6 --tries 40` in [`training/`](../training/)). With the feet there, knee and ankle together may bend up to 128 degrees, or the toes come closer than 3 mm to the thigh cover. That is `KNEE_AND_ANKLE` in `training/sim.py`.
 - **The battery, charging jack and power switch stay in the body** on one printed cradle, instead of on the tail. The tail comes off without any wires on it.
 - **No bigger knee servos.** The STS3250 costs several times more, and at 12 V the ankles are the hottest joint, not the knees.
