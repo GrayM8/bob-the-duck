@@ -20,13 +20,13 @@ const LOW_BATTERY = 15; // percent
 /** The one thing the driver most needs to know right now. */
 export function notice(now: Situation): string {
   const { state } = now;
-  if (now.outdated) return "The robot has different software now. Reload this page.";
-  if (!state) return "Looking for the robot …";
-  if (now.lost) return "No connection. The robot stops by itself. Trying again …";
+  if (now.outdated) return "Bob has different software now. Reload this page.";
+  if (!state) return "Looking for Bob …";
+  if (now.lost) return "No connection. Bob stops by himself. Trying again …";
   if (state.problem && (state.stopped || state.doing === "fallen")) return state.problem;
-  if (state.doing === "fallen" && state.stopped) return "It fell. Carry on to let it get up.";
-  if (state.doing === "fallen") return "It fell. It gets up by itself in a moment.";
-  if (state.doing === "getting up") return "It is getting up. You can drive again after that.";
+  if (state.doing === "fallen" && state.stopped) return "He fell. Carry on to let him get up.";
+  if (state.doing === "fallen") return "He fell. He gets up by himself in a moment.";
+  if (state.doing === "getting up") return "He is getting up. You can drive again after that.";
   if (state.driver === "controller") return "The controller is driving.";
   if (state.stopped && state.driver === "you") return "Stopped. Press Carry on to drive again.";
   if (state.stopped) return "Stopped.";
@@ -34,10 +34,10 @@ export function notice(now: Situation): string {
     return `Somebody else ${now.takenOver ? "took over" : "is driving"}. You are watching.`;
   }
   if (state.let_go_first) return "Let go of the controls first, then drive.";
-  if (now.held === "edge") return "The floor ends there, so it stopped.";
-  if (now.held === "unseen") return "It can't see the floor there, so it stopped.";
-  if (now.held === "looking") return "It looks at the floor around it first.";
-  if (now.held === "blocked") return "Something is in its way. Let go to try again, or go another way.";
+  if (now.held === "edge") return "The floor ends there, so he stopped.";
+  if (now.held === "unseen") return "He can't see the floor there, so he stopped.";
+  if (now.held === "looking") return "He looks at the floor around him first.";
+  if (now.held === "blocked") return "Something is in his way. Let go to try again, or go another way.";
   if (state.problem) return state.problem;
   if ((now.missing ?? 0) > MISSING) return "No picture yet. Trying again …";
   if ((now.picture ?? 0) > FROZEN) return "The picture is frozen.";
