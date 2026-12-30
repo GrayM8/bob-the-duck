@@ -16,14 +16,14 @@ from walk import training_robot
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from servo import Servos
-from sim import JOINTS, STAND, next_robot
+from sim import JOINTS, STAND, our_robot
 
 STEP = 0.005
 
 
 @pytest.fixture(scope="module")
 def robot():
-    robot = next_robot()
+    robot = our_robot()
     robot["servo"]["model"] = "measured"
     return robot
 

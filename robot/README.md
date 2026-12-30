@@ -62,7 +62,7 @@ The page only says where the controls are. Everything that keeps the robot safe 
   A single servo that comes back is woken up alone, while the robot stands. If it tips over meanwhile, it lets go like in any fall.
 - When all servos get their power back, they stay limp until all 14 have their settings and lie still. Then they hold their place with a force that grows over 2 s, and it gets up slowly. `uv run main.py --pull "left knee"`, `--pull "head yaw"` or `--pull power` shows all this: after 15 s the plug comes off for 10 s. Without power for longer than 2 s it gives up until somebody presses Stop and Carry on. **Not connected to real servos yet either.**
 - After a fall it gets up by itself and ignores the driver until it stands and the controls have been let go.
-- Speeds, and how fast they change, stay within what the walk was trained for. It goes slower in sharp turns, over the edge of a rug and while wandering, because today's walk can trip there. Those numbers are together at the top of the file, to be raised once a new walk has been judged.
+- Speeds, and how fast they change, stay below what the walk can do, to [spare its gears](../training/#how-the-walk-was-judged). It goes slower still over the edge of a rug and while wandering. Those numbers are together at the top of the file.
 - When several things want to drive, the order is controller, app, voice, wandering. Only the app exists so far.
 
 The camera is on only while somebody watches, and the page says so.

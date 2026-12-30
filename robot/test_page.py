@@ -87,7 +87,7 @@ def test_keys_walk_turn_and_look(running, visit):
     start_driving(page)
     page.keyboard.down("w")
     page.keyboard.down("ArrowLeft")
-    wait_for(lambda: robot.walk[0] > 0.35 and robot.walk[2] > 1)
+    wait_for(lambda: robot.walk[0] > 0.25 and robot.walk[2] > 0.7)
     page.keyboard.up("w")
     page.keyboard.up("ArrowLeft")
     assert wait_for(stands(robot)) < 0.6
@@ -233,9 +233,9 @@ def test_thumbs_on_a_phone(running, visit):
     (x, y), (look_x, look_y) = middle("#walk"), middle("#look")
     fingers("touchStart", (x, y), (look_x, look_y))
     fingers("touchMove", (x, y - 90), (look_x - 80, look_y))
-    wait_for(lambda: robot.walk[0] > 0.45 and robot.head[1] > 0.5)
+    wait_for(lambda: robot.walk[0] > 0.27 and robot.head[1] > 0.5)
     fingers("touchMove", (x, y - 25), (look_x, look_y))
-    wait_for(lambda: 0.02 < robot.walk[0] < 0.4)
+    wait_for(lambda: 0.02 < robot.walk[0] < 0.24)
     fingers("touchEnd")
     assert wait_for(stands(robot)) < 0.6
 
@@ -258,7 +258,7 @@ def test_a_game_controller(running, visit):
     press(0)  # A
     expect(page.locator("#main")).to_be_hidden()
     page.evaluate("pad.axes = [0, -1, 1, 0]")
-    wait_for(lambda: robot.walk[0] > 0.4 and robot.head[1] < -0.5)
+    wait_for(lambda: robot.walk[0] > 0.27 and robot.head[1] < -0.5)
     press(1)  # B
     wait_for(lambda: robot.held)
     page.evaluate("pad.axes = [0, 0, 0, 0]")

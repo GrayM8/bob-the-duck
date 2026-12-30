@@ -3,11 +3,28 @@
 Newest first. Parts and layouts are not final.
 
 ## 2026-12-29
+- **A new walk and a new get-up, trained for the robot as it is drawn now:** new head, body and legs, the 3D model's weights (3.1 kg in all) and the measured 12 V servos. He walks much calmer, steps softer, and walking ahead no longer hits the gears hard. The price: his top speed drops from 0.42 to 0.27 m/s, and he trips over thick rugs more often. Both walks in simulation on that same robot:
+
+  | | Before | Now |
+  |---|---|---|
+  | Shoves survived, of 288 | 266 | 282 |
+  | Speed when asked for 0.10, 0.25 and 0.50 m/s | 0.08, 0.22, 0.42 | 0.11, 0.26, 0.26 |
+  | Body leans left and right at 0.25 m/s, end to end | 18° | 3° |
+  | Hardest step at 0.25 m/s, times his weight | 4.4 | 2.6 |
+  | Hits on the gears above 3 N·m, a minute: ahead at 0.25 m/s | 198 | 0 |
+  | Turning on the spot at 0.8 rad/s | 282 to 366 | 132 to 216 |
+  | Backward at 0.10 m/s | 396 | 438 |
+  | Hottest joint at 0.25 m/s, against its long-term limit | 0.43 | 0.51 |
+  | Gets over a rug's edge at 0.25 m/s, of 24: 8 mm / 12 mm | 24 / 17 | 24 / 12 |
+
+  The full tables and what else was tried: [`training/`](../training/#how-the-walk-was-judged).
+- **Slower limits for driving, to spare the gears:** 0.30 m/s ahead, 0.10 backward, 0.15 sideways, 0.8 rad/s turning, and 0.25 m/s at rugs and while wandering. Walking in a curve is much easier on the gears than turning on the spot or walking backward. Nobody knows how long the gears last with that. The test on a spare servo decides.
+- **The simulator takes its weights from the 3D model,** and a test fails when the two differ. Before, the walk was trained for a robot 370 g lighter than the drawn one.
 - **A power board of our own** in place of loose wiring, drawn but not ordered. First come two cheap tests and a look by an engineer. What it does, its price and how to walk without it: [`hardware/power-board/`](../hardware/power-board/).
 - **Two cables for each leg:** one for the three hip servos, one for knee and ankle, instead of one chain fed from both ends. One cable fewer has to bend at the hip and at the knee. The price: a broken cable now makes him fall, where he could have walked on before.
 - **Antenna servos Feetech SCS0009** with a $5 adapter, instead of ROBOTIS XL330: a third of the price, in stock, and they give way when someone bends an antenna. In the head the computer gets 5 V over its own wires, so nothing else can pull it down. [Why, and what to buy](../hardware/power-board/review/head-5v.md).
 - **Softer servos: position gain 20 instead of the factory's 32, and no D.** Tried in simulation from 8 to 32: 20 follows the walk nearly as closely, and the joints shake about 45 % less. The whole start-up routine is in [`robot/servo_settings.toml`](../robot/servo_settings.toml).
-- **A servo model from real recordings,** behind a switch until the final walk is trained with it. It moves within 0.2 to 0.4 degrees of nine real 12 V servos, the old one was 1 to 5 off. Walking takes about half the current we thought, and the knees get warmest, not the ankles. See [`training/`](../training/#the-servo).
+- **A servo model from real recordings,** which the walk and the get-up are now trained with. It moves within 0.2 to 0.4 degrees of nine real 12 V servos, the old one was 1 to 5 off. Walking takes about half the current we thought, and today's walk warms the ankles most, to half of what they can take for long. See [`training/`](../training/#the-servo).
 - **Getting up stays at 60 % force.** In simulation it works as often as at 80 % and takes at most 8 A over 0.1 s instead of 12.
 - **The robot lets go of its joints in a fall** and never aims its walk at their end stops, to spare the gears. In simulation that takes the hardest hits from about 7 per fall to 1.5, and it survives the same shoves. Not tried on real servos yet.
 - **12 V servos in every joint** (Feetech STS3215-C018) instead of the 7.4 V ones. They cost the same. In simulation they walk faster and stay within what they can hold for long at 0.25 m/s, and the 7.4 V ones don't.
@@ -23,7 +40,7 @@ Newest first. Parts and layouts are not final.
     | The same outline in 1.6 mm aluminum, without the printed cup it needs for the servo | 10 g | 1.63 | A 10 cm drop |
 
     So aluminum gains next to nothing here and needs one more part. It stays drawn as a fallback. The other printed parts reach 1.51 (outer shin plate), 1.80 (foot plate), 1.84 and 1.99 (foot arms). The loads themselves are only right to within x 0.65 to x 1.4.
-  - **The feet sit 6 mm further forward** under the ankles (`FOOT_FORWARD` in [`frame_spec.py`](../hardware/body/design/frame_spec.py), `feet_forward` in the simulation). With 300 g more in the head he then gets up in 40 of 40 simulated tries, against 31 of 40 with the feet where they were (`uv run judge.py getup --head 300 --foot 6 --tries 40` in [`training/`](../training/)). With the feet there, knee and ankle together may bend up to 128 degrees, or the toes come closer than 3 mm to the thigh cover. That is `KNEE_AND_ANKLE` in `training/sim.py`.
+  - **The feet sit 6 mm further forward** under the ankles (`FOOT_FORWARD` in [`frame_spec.py`](../hardware/body/design/frame_spec.py), `feet_forward` in the simulation). With 300 g more in the head, the get-up we had then worked in 40 of 40 simulated tries, against 31 of 40 with the feet where they were. Knee and ankle together may bend up to 104 degrees, or the toes press into the belly. That is `KNEE_AND_ANKLE` in `training/sim.py`.
 - **The battery, charging jack and power switch stay in the body** on one printed cradle, instead of on the tail. The tail comes off without any wires on it.
 - **No bigger knee servos.** The STS3250 costs several times more, and at 12 V the ankles are the hottest joint, not the knees.
 - **Our own walk** replaces the borrowed one. It leaves the head free to move, so the head can look around on its own.

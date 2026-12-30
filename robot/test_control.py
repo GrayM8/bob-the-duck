@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from control import FASTEST, FASTEST_BACK, GIVE_UP, LATE, LOOK_LIMIT, PAUSE, SILENCE
-from control import WANDERING, WITH_TURN, Control
+from control import WANDERING, Control
 from robot import State
 
 TICK = 0.02
@@ -107,10 +107,9 @@ def test_a_problem_that_puts_him_down_needs_no_button(me):
     assert me.run(1, forward=1).walk[0] > 0
 
 
-def test_slower_with_a_sharp_turn_and_while_wandering(me):
-    assert me.run(3, forward=1, turn_left=0.3).walk[0] == pytest.approx(FASTEST[0])
+def test_never_faster_at_an_angle_and_slower_while_wandering(me):
     ahead, left, turn = me.run(3, forward=1, left=1, turn_left=1).walk
-    assert np.hypot(ahead, left) == pytest.approx(WITH_TURN[1][-1]) and turn == FASTEST[2]
+    assert np.hypot(ahead, left) == pytest.approx(FASTEST[0]) and turn == FASTEST[2]
     me.run(PAUSE + 0.1, silent=True)
     for push in (0, 1):
         for _ in range(100):
@@ -250,7 +249,7 @@ def test_the_head_moves_stays_and_comes_back(me):
 
 
 def test_the_controller_beats_the_app_and_the_app_beats_the_rest(me):
-    push = {"controller": 0.2, "app": 0.4, "voice": 0.6, "wandering": 0.8}
+    push = {"controller": 0.2, "app": 0.4, "voice": 0.6, "wandering": 1}
 
     def hold(*sources):
         for forward in (0, 1):  # let go first

@@ -24,18 +24,17 @@ LATE = 0.5  # s, commands based on older news than this are dropped
 GIVE_UP = 5.0  # s without a command until somebody else can drive without taking over
 CENTRED = 0.05  # controls closer to the middle than this count as let go
 
-# Forward, left and turning left, in m/s and rad/s: what the walk was trained for, and how
-# fast that may change. Slowing down may be quicker than speeding up.
-FASTEST = np.array([0.5, 0.15, 1.2])
-FASTEST_BACK = 0.25
+# Forward, left and turning left, in m/s and rad/s, and how fast that may change. Slowing down
+# may be quicker than speeding up. The walk can go a little faster, but its gears take harder
+# hits then, above all backward: see "How the walk was judged" in training/README.md.
+FASTEST = np.array([0.3, 0.15, 0.8])
+FASTEST_BACK = 0.1
 SPEED_UP = np.array([1.0, 0.6, 4.0])  # per second
 SLOW_DOWN = np.array([2.5, 1.0, 8.0])
 
-# Where today's walk falls or comes close to it when it goes faster. Raise these when a new
-# walk has been judged. In m/s.
-WITH_TURN = (0.4, 0.8), (0.5, 0.4)  # while it turns this fast, in rad/s: at most this
-OVER_RUGS = 0.35  # when the camera sees the edge of a rug ahead
-WANDERING = 0.35
+# m/s, and the same numbers for what the walk was judged to do safely.
+OVER_RUGS = 0.25  # when the camera sees the edge of a rug ahead
+WANDERING = 0.25
 
 LOOK_LIMIT = np.radians([35, 80])  # up or down, and to either side
 LOOK_SPEED = np.radians([50, 100])  # per second
@@ -209,7 +208,7 @@ class Control:
                 walk = self.edges.limit(walk, state.where, passed)
                 if self.edges.look:
                     look = np.clip(self.edges.look, -LOOK_LIMIT, LOOK_LIMIT)
-            most = np.interp(abs(walk[2]), *WITH_TURN)
+            most = FASTEST[0]
             if self.edges and self.edges.rug:
                 most = min(most, OVER_RUGS)
             if source == "wandering":

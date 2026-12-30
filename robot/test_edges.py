@@ -146,7 +146,7 @@ def test_looks_around_before_the_first_step_and_after_it_was_carried():
 
     drive(0.1, ahead=0)
     assert drive(1).walk[0] == 0 and control.report(None, now)["held_back"] == "looking"
-    assert drive(4).walk[0] > 0.4
+    assert drive(4).walk[0] > 0.25
     down, side = np.degrees(looks).T
     assert down.min() < -30 and side.max() > 45 and side.min() < -45
     assert abs(np.degrees(looks[-1])).max() < 1  # and then it looks ahead again

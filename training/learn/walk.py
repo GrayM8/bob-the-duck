@@ -44,12 +44,12 @@ from servo import Servo, measured
 from servo_actuator import ServoActuatorCfg, own_friction
 from steady import Settings, Steady
 from sim import HEAD, JOINTS, LEGS, LIMITS, STAND, STAND_HEIGHT, STEP_PERIOD, Bob
-from sim import keep_head, next_robot, robot_spec
+from sim import keep_head, our_robot, robot_spec
 
 FEET = {"left": "foot_assembly", "right": "foot_assembly_2"}
 STANCE = 0.55  # share of a step cycle that each foot is on the ground
 FOOT_LIFT = 0.034  # m
-MORE_IN_HEAD = (100, 200, 350)  # g, at least, most likely and at most: see next_robot()
+MORE_IN_HEAD = (-100, 150)  # g the head may weigh less or more than in our_robot.toml
 GRIP = (0.3, 1.0)  # of the floor, from slippery to rubbery
 # s, how fast the floor stops a foot: from about twice to half as stiff as our soft sole.
 HARD = (0.010, 0.022)
@@ -104,7 +104,7 @@ def bare_robot(robot: dict) -> mujoco.MjSpec:
         body.mass, body.ipos, body.inertia, body.iquat = weights.get(
             body.name, (0.0, np.zeros(3), np.zeros(3), [1.0, 0.0, 0.0, 0.0])
         )
-    forward = robot.get("feet_forward", 0) / 1000
+    forward = robot["feet_forward"] / 1000
     for side, name in FEET.items():
         foot = spec.body(name)
         # In the foot's own axes: x forward, y up, z across. The sole, then the shell over it.
@@ -592,7 +592,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
     )
     rest = tuple(name for name in heavy_parts if name != "head_assembly")
     head_weight = model.body("head_assembly").mass[0] * 1000
-    lightest, likely, heaviest = MORE_IN_HEAD
+    lighter, heavier = MORE_IN_HEAD
     legs = SceneEntityCfg("robot", joint_names=tuple(LEGS), preserve_order=True)
     head = SceneEntityCfg("robot", joint_names=tuple(HEAD), preserve_order=True)
     soles = SceneEntityCfg(
@@ -787,8 +787,8 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
             params={
                 "asset_cfg": SceneEntityCfg("robot", body_names=("head_assembly",)),
                 "alpha_range": (  # the weight goes with e^(2 alpha)
-                    math.log(1 + (lightest - likely) / head_weight) / 2,
-                    math.log(1 + (heaviest - likely) / head_weight) / 2,
+                    math.log(1 + lighter / head_weight) / 2,
+                    math.log(1 + heavier / head_weight) / 2,
                 ),
             },
         ),
@@ -1016,7 +1016,7 @@ if __name__ == "__main__":
 
     os.environ["WANDB_MODE"] = "disabled"
     name = "walk"
-    robot = next_robot(MORE_IN_HEAD[1])
+    robot = our_robot()
     register_mjlab_task(
         task_id=name,
         env_cfg=task(robot),

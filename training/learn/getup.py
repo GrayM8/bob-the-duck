@@ -31,7 +31,7 @@ from mjlab.tasks.velocity.rl import VelocityOnPolicyRunner
 from mjlab.utils.lab_api.math import quat_from_euler_xyz, quat_mul
 from mjlab.utils.noise import UniformNoiseCfg as Noise
 from mujoco import rollout
-from walk import LATE, MORE_IN_HEAD, STEPS_PER_ITERATION, ServoHeat
+from walk import LATE, STEPS_PER_ITERATION, ServoHeat
 from walk import bare_robot, learner, off_the_end_stops, strained_gears
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -47,7 +47,7 @@ from sim import (
     TURN_AND_SWING,
     Bob,
     keep_head,
-    next_robot,
+    our_robot,
     robot_spec,
 )
 
@@ -119,6 +119,8 @@ def solid_robot(robot: dict) -> str:
 
 # --- What it may do
 
+FREE_HEAD = 600  # iterations
+
 
 def rein_in(targets: torch.Tensor, angles: torch.Tensor) -> torch.Tensor:
     """keep_head() and rein_in() from sim.py, for all robots at once: rows of JOINTS, in rad."""
@@ -141,10 +143,19 @@ def rein_in(targets: torch.Tensor, angles: torch.Tensor) -> torch.Tensor:
 
 
 class CarefulAction(JointPositionAction):
+    """Keeps to the rules for the joints. The one for the head comes in slowly over the first
+    FREE_HEAD iterations: it takes away the easiest way up, propped far forward on a tilted
+    forehead, and with it from the start hardly any robot found another one."""
+
     def process_actions(self, actions):
         super().process_actions(actions)
         angles = self._entity.data.joint_pos[:, self._target_ids]
-        self._processed_actions = rein_in(self._processed_actions, angles)
+        nod = JOINTS.index("head_pitch")
+        wished = self._processed_actions[:, nod]
+        kept = rein_in(self._processed_actions, angles)
+        free = max(0.0, 1 - self._env.common_step_counter / (FREE_HEAD * STEPS_PER_ITERATION))
+        kept[:, nod] += free * (wished - kept[:, nod])
+        self._processed_actions = kept
 
 
 @dataclass(kw_only=True)
@@ -373,6 +384,19 @@ class HowMany:
 # --- The whole task
 
 
+# What costs points: how much at first and in the end.
+GENTLER = {
+    "servo_heat": (-0.015, -0.12),
+    "jerky": (-0.01, -0.05),
+    "buzzing": (0.0, -0.02),
+    "joint_speed": (-0.001, -0.02),
+    "tumbling": (-0.005, -0.15),
+    "slam": (-0.05, -3.0),
+    "strained_gears": (-0.02, -0.5),
+    "self_touch": (-0.1, -0.5),
+}
+
+
 def task(robot: dict, play=False):
     cfg = walk.task(robot, play)
     xml = solid_robot(robot)
@@ -516,16 +540,6 @@ def task(robot: dict, play=False):
         "broken": TerminationTermCfg(func=mdp.nan_detection),
     }
     # Learn to get up first, then to do it gently.
-    gentler = {
-        "servo_heat": (-0.015, -0.12),
-        "jerky": (-0.01, -0.05),
-        "buzzing": (0.0, -0.02),
-        "joint_speed": (-0.001, -0.02),
-        "tumbling": (-0.005, -0.15),
-        "slam": (-0.05, -3.0),
-        "strained_gears": (-0.02, -0.5),
-        "self_touch": (-0.1, -0.5),
-    }
     cfg.curriculum = {
         name: CurriculumTermCfg(
             func=mdp.reward_curriculum,
@@ -540,7 +554,7 @@ def task(robot: dict, play=False):
                 ],
             },
         )
-        for name, (first, last) in gentler.items()
+        for name, (first, last) in GENTLER.items()
     }
     cfg.curriculum["standing"] = CurriculumTermCfg(func=HowMany)
     cfg.scene.num_envs = 4096
@@ -557,7 +571,7 @@ if __name__ == "__main__":
 
     os.environ["WANDB_MODE"] = "disabled"
     name = "getup"
-    robot = next_robot(MORE_IN_HEAD[1])
+    robot = our_robot()
     robot["servo"]["force_limit"] *= Bob.GETUP_FORCE
     settings = learner(name)
     settings.max_iterations = 2000

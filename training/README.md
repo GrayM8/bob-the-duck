@@ -24,7 +24,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `our_robot.toml`: the servos and electronics, where they go and what they weigh
 - [`../hardware/body/`](../hardware/body/): the printed body
 - `sim.py`: the simulated robot
-- `servo.py`: how the servo in every joint behaves. `model = "measured"` in `our_robot.toml` switches it on, see [below](#the-servo)
+- `servo.py`: how the servo in every joint behaves, see [below](#the-servo)
 - `drive.py`: the window you drive it in
 - `full_model.py`: puts the whole [3D model](../hardware/model/) into the simulator, see [below](#looking-inside-while-it-walks). `film.py` films it.
 - `judge.py`: measures a trained policy. It can also try other servos, less servo force (`--limit 80`), more weight, late sensors or a slippery floor: `uv run judge.py --help`
@@ -39,7 +39,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `learn/`: how the walk and the get-up are trained
 - `open_duck/`: files from the Open Duck Mini project, unchanged. See [IMPORTS.md](../IMPORTS.md).
 
-**The simulated robot still has our first head.** The [3D model](../hardware/model/) has the new one, which holds other parts and is about 200 g heavier. The simulation gets it together with a walk trained for that weight, which `next_robot()` in `sim.py` already has.
+**The simulated robot weighs what the [3D model](../hardware/model/) says,** section by section, with every screw, wire and servo. After a change there, `uv run simulation.py --write` in `hardware/model/` puts the new weights and places into `our_robot.toml`, and a test fails until that is done. The policies were trained with every section 10 % lighter to 22 % heavier, so a few grams don't matter. After more than that, judge them again.
 
 ## Looking inside while it walks
 
@@ -48,7 +48,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - **Home** makes the covers see-through, then takes them off, then puts them back on. `--covers see-through` starts that way.
 - **1 to 5** show or hide covers, frame, servos, electronics and screws, and **V** the wires.
 
-It is only for looking. The parts weigh and touch nothing, so the robot moves exactly as without them (a test checks that to the last digit). The one difference is that the head gets the weight it has in the 3D model. The wires follow the joints, but they don't hang, bend or pull, so this doesn't show whether a wire is long enough.
+It is only for looking. The parts weigh and touch nothing, so the robot moves exactly as without them (a test checks that to the last digit). The wires follow the joints, but they don't hang, bend or pull, so this doesn't show whether a wire is long enough.
 
 **A film or a picture of it:** `uv run film.py walk.mp4` takes under a minute. `--covers see-through` keeps the covers see-through, and `--moves "1 0 0 0, 4 0.3 0 0.5"` makes it stand for 1 s, then walk forward at 0.3 m/s for 4 s while it turns at 0.5 rad/s. `uv run drive.py --full --film mine.mp4` films what you drive yourself, from where you look at it. The file's name says which version of the robot it shows. For a picture, pause the film and save the frame, or take a studio photo with [`photo.py`](../hardware/body/pictures/).
 
@@ -56,12 +56,50 @@ It is only for looking. The parts weigh and touch nothing, so the robot moves ex
 
 So far: the sensors are perfect, nothing is delayed, the floor is flat and hard, and the antennas don't touch anything. On the stock robot, parts also pass through each other. The real robot will have a harder time.
 
+## How the walk was judged
+
+December 29, 2026, with `judge.py` on the robot as drawn that day (3.1 kg), the measured servo and a battery at 11.1 V. "Before" is the walk we had until then.
+
+**Hits on the gears above 3 N·m, a minute,** with a sole that gives way as much as the drawn one (`--hard-floor 0.016`):
+
+| Asked for | Before | Now | Really does |
+|---|---|---|---|
+| Ahead, 0.25 or 0.30 m/s | 198 to 234 | **0** | 0.26 to 0.27 m/s |
+| Ahead at 0.2 m/s and turning at 0.7 rad/s | 360 to 390 | 24 to 60 | as asked |
+| Turning on the spot, 0.5 / 0.8 rad/s | 342 / 282 to 366 | 120 / 132 to 216 | 0.6 / 0.9 rad/s |
+| Sideways, 0.05 / 0.10 / 0.15 m/s | 240 / 240 / 282 to 378 | 0 / 72 / 210 to 234 | 0.06 / 0.13 / 0.19 m/s |
+| Backward, 0.05 / 0.10 m/s | 390 / 396 | 324 / 438 | 0.08 / 0.12 m/s |
+
+Our goal was less than 50 in every direction. Only walking ahead and in curves reaches it. **Nobody knows how long the gears last with the rest.** The test on a spare servo decides (`bench.py --sacrifice`). Until then: walk backward only briefly, and turn while walking where there is room. The limits in `robot/control.py` come from this table.
+
+**The sole matters as much as the walk.** One that is twice as stiff as drawn brings 370 to 480 hits a minute even straight ahead. One that is half as stiff brings none there, and less than 50 while turning.
+
+**What it copes with:**
+
+| | Shoves survived, of 288 | Speed when asked for 0.25 m/s |
+|---|---|---|
+| The robot as drawn | 281 | 0.26 |
+| Sole twice or half as stiff | 279, 281 | 0.26 |
+| Head 150 g heavier or 100 g lighter | 280, 281 | 0.26 |
+| Feet 2 mm further back or forward | 281, 280 | 0.26 |
+| 10 % heavier all over | 282 | 0.26 |
+| Servo motors 40 % heavier or lighter to turn | 282, 280 | 0.25 to 0.26 |
+| Slippery (0.3) or grippy (1.0) floor | 284, 279 | 0.26 |
+| Sensors 20 ms late | 283 | 0.27 |
+| Battery nearly empty (9.6 V) or full (12.6 V) | 279, 281 | 0.24, 0.28 |
+| 40 % more friction in the servos | 282 | 0.26 |
+| Head 150 g heavier, 10 % heavier all over, 20 ms late and slippery, all at once | 285 | 0.26 |
+
+With 10 % more weight the hits above 3 N·m come back while walking ahead, about 200 a minute, just above the limit. On the slippery floor there are about 550.
+
+**Rugs and uneven floors:** at 0.25 m/s it gets over the edge of an 8 mm rug in 24 of 24 tries, and over 12 mm in only 12 of 24 (the walk before: 17). At 0.35 m/s it is 20 of 24 with 10 mm. So 8 mm is safe, and the robot slows down to 0.25 m/s when the camera sees an edge.
+
 ## The servo
 
 There are two models of it, and `model` in `our_robot.toml` picks one:
 
-- `"datasheet"`: a straight line between the force and the speed the maker promises, with the friction and stiffness of the 7.4 V version. Today's walk and get-up were trained with it.
-- `"measured"`: from recordings other people made of nine real 12 V servos. Replaying them, it is 0.2 to 0.4 degrees off on average, the other one 1 to 5. On servos and weights the first fit had not seen it was 0.3 degrees off. `servo_data.py` repeats the comparison and lists the sources.
+- `"datasheet"`: a straight line between the force and the speed the maker promises, with the friction and stiffness of the 7.4 V version. Only for comparison.
+- `"measured"`: the one we use, and the walk and the get-up were trained with. It comes from recordings other people made of nine real 12 V servos. Replaying them, it is 0.2 to 0.4 degrees off on average, the other one 1 to 5. On servos and weights the first fit had not seen it was 0.3 degrees off. `servo_data.py` repeats the comparison and lists the sources.
 
 What the measured one adds: the servo pushes with a share of the battery's voltage, so an empty battery makes it weaker and slower. Turning brakes its motor twice as much as we thought. Its gears rub more the more they carry, which helps to hold a leg up and hinders lifting it. And it heats up with the current in its motor, not with the force at its shaft.
 
@@ -73,7 +111,7 @@ The robot has to set its servos up after every power-up. What to write, why, and
 
 ### What breaks the gears
 
-Nobody has published the torque. A robot arm that bounced a ball for a day with about 3.3 N·m three times a second [had damaged teeth afterward](https://github.com/heyskylark/so-101-ping-pong/blob/ccccdcb6fada77e020f5d410fc9a33aa69aceb96/TODO.md#L581-L587), and Robonine [broke several](https://robonine.com/so-arm101-vs-so-arm102-bench-test/). In simulation today's walk has no hits above 3 N·m straight ahead at 0.25 m/s, but hundreds a minute backward, sideways and while turning, and a fall with stiff legs brings about 25, a few of them above 6. On a floor or sole that gives way less than the simulated one (3 mm in a step), everything hits up to twice as hard. So the robot now lets go of its joints in a fall (`robot/falling.py`), and the walk no longer aims at the ends of its joints, which together takes the hits above 6 from about 7 per fall to 1.5. `bench.py --sacrifice` finds out what the gears of a spare servo take. A sole that really gives and training the walk to land softly would help more. A lower gain or force limit in the moment of landing doesn't: the motor's own inertia hits, not its force.
+Nobody has published the torque. A robot arm that bounced a ball for a day with about 3.3 N·m three times a second [had damaged teeth afterward](https://github.com/heyskylark/so-101-ping-pong/blob/ccccdcb6fada77e020f5d410fc9a33aa69aceb96/TODO.md#L581-L587), and Robonine [broke several](https://robonine.com/so-arm101-vs-so-arm102-bench-test/). In simulation our walk has no hits above 3 N·m straight ahead, but [hundreds a minute](#how-the-walk-was-judged) backward, sideways and while turning on the spot, and a fall with stiff legs brings about 25, a few of them above 6. On a floor or sole that gives way less than the simulated one (3 mm in a step), everything hits up to twice as hard. So the robot now lets go of its joints in a fall (`robot/falling.py`), and the walk no longer aims at the ends of its joints, which together takes the hits above 6 from about 7 per fall to 1.5. `bench.py --sacrifice` finds out what the gears of a spare servo take. A sole that really gives helps most, and the walk is trained to land softly. A lower gain or force limit in the moment of landing doesn't: the motor's own inertia hits, not its force.
 
 ## To measure on a real servo
 

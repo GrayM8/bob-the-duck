@@ -8,7 +8,7 @@ import aiohttp
 import pytest
 from aiortc import RTCConfiguration, RTCPeerConnection, RTCSessionDescription
 
-from control import SILENCE
+from control import FASTEST, SILENCE
 from messages import FROM_ROBOT, VERSION, check
 
 STILL = {"forward": 0, "left": 0, "turn_left": 0, "look_up": 0, "look_left": 0}
@@ -85,7 +85,7 @@ def test_drives_and_stops_when_the_page_goes_quiet(running):
             await page.take_control()
             assert (await page.hear("state"))["driver"] == "you"
             await page.drive(1, forward=1)
-            assert server.robot.walk[0] == pytest.approx(0.5)
+            assert server.robot.walk[0] == pytest.approx(FASTEST[0])
             await asyncio.sleep(SILENCE + 0.3)  # still connected, but nothing more is sent
             assert server.robot.walk == (0, 0, 0)
 
