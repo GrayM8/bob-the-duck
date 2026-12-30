@@ -49,6 +49,16 @@ def test_two_plastics(tmp_path):
     assert bend == pytest.approx(F / 3 / I * ((L ** 3 - 30 ** 3) / SAME.E + 30 ** 3 / soft.E) + 1.2 * F * 30 * 2.7 / b / h * (1 / SAME.E + 1 / soft.E), rel=.05)
 
 
+def test_a_stop_with_air(tmp_path):
+    """The same beam under a stop at 50 mm that it touches at once, halfway or never: how much the stop takes, against the textbook."""
+    L, a, b, h, F = 60, 50, 10, 5, 10; I = b * h ** 3 / 12; path = solid(lambda o: o.addBox(0, 0, 0, L, b, h), tmp_path / "beam.brep"); stop = S.Contact((a, 5, h), (0, 0, -1), (1.5, 5, 1))
+    p = S.Part(path, {"wall": [S.Glue((0, 5, 2.5), (1, 0, 0), 50), stop], "tip": [S.Glue((L, 5, 2.5), (-1, 0, 0), 50)]}, SAME, S.Print(infill=1), size=2, blur=.15, depth=0)
+    shear = 1.2 * 2.7 / SAME.E / b / h; alone = F * a ** 2 * (3 * L - a) / 6 / SAME.E / I + F * a * shear; soft = a ** 3 / 3 / SAME.E / I + a * shear
+    for stop.air in alone / 4, alone / 2, 0, 9:
+        p.__dict__.pop("air", None); f = p.hold({"tip": [0, 0, F, b / 2 * F, -L * F, 0]})["f"]
+        assert sum(f[i] for i, q in enumerate(p.patches) if (q.owner, q.feature) == ("wall", 1)) == pytest.approx(max(alone - stop.air, 0) / soft, rel=.05, abs=.01), stop.air
+
+
 def test_push_on_a_corner(tmp_path):
     """The same beam, pushed down on the end of its top, as when a shell hits the floor: the stress halfway, against the textbook."""
     path = solid(lambda o: o.addBox(0, 0, 0, 60, 10, 5), tmp_path / "beam.brep")
