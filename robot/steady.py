@@ -1,0 +1,96 @@
+"""Keeps the head level while the body sways under it.
+
+The neck turns against the body's lean, around whatever direction somebody wants to look in. It
+is a plain formula, once every 20 ms: from which way is down, how fast the body turns and the
+wanted neck angles to the neck angles for the servos. Servos and sensors are late, so it aims
+for where the body will be a moment later.
+
+The same formula runs on the robot, in the simulator and, for thousands of robots at once, in
+the training. It takes numpy arrays, or torch tensors with xp=torch. The last axis is the
+sensor's x, y, z or the four neck joints. Angles in rad, left, back and up are positive, tilting
+to the left too.
+"""
+
+from dataclasses import dataclass
+
+import numpy as np
+
+# How far the head may lean and tilt before its shell meets the neck: hardware/body/README.md
+TILT, NOD = 0.524, 0.785  # as far as these joints turn
+TURN = 1.9
+TICK = 0.02  # s between two calls of Steady.step()
+BACK, FRONT, BOTH = np.radians([30, 55, 60]).tolist()
+
+
+@dataclass(frozen=True)
+class Settings:
+    """How much to counter, from 0 to 1 for each way the head can move, and how early."""
+
+    tilt: float = 0.55  # left and right
+    nod: float = 0.55  # up and down
+    turn: float = 0.55  # the way the body swings around its course with every step
+    ahead: float = 0.12  # s
+
+
+def steady(look, down, turning, swung, want=Settings(), xp=np):
+    """The neck angles for the servos: neck, nod, turn and tilt.
+
+    look: the wanted ones, in the same order. down: which way is down, seen from the body, 1 long.
+    turning: how fast the body turns, in rad/s, from the gyro. swung: how far it will have swung
+    to the left of its course."""
+    neck, nod, turn, tilt = (look[..., i] for i in range(4))
+    # How far the body leans to the right and forward, a moment from now.
+    right = want.ahead * turning[..., 0] - down[..., 1]
+    forward = want.ahead * turning[..., 1] + down[..., 0]
+    # When it falls, the head should not flail: full up to 20 degrees of lean, nothing from 35.
+    standing = xp.clip((-down[..., 2] - 0.82) / 0.12, 0, 1)
+
+    # What each joint has to do about it. The more the head looks to the side, the less the tilt
+    # can do against a lean to the side. Past 60 degrees it stops trying harder.
+    lean, ahead, aside = neck + nod, xp.cos(turn), xp.sin(turn)
+    against = right * xp.cos(lean) * ahead / xp.clip(ahead, 0.5, None) ** 2
+    more_tilt = want.tilt * standing * against
+    more_nod = want.nod * standing * (forward - against * aside)
+    more_turn = want.turn * standing * (right * xp.sin(lean) - swung)
+
+    # Never further than the shells allow. The wanted look comes first, then the tilt, then the nod.
+    most = xp.minimum(xp.minimum((lean + FRONT) / 2, 2 * (BACK - lean)), BOTH - xp.abs(nod))
+    most = xp.clip(most, 0, TILT)
+    tilt = tilt + ease(more_tilt, -most - tilt, most - tilt, xp)
+    tip = xp.abs(tilt)
+    low = xp.maximum(2 * tip - FRONT - neck, xp.clip(tip - BOTH, -NOD, None))
+    high = xp.minimum(BACK - tip / 2 - neck, xp.clip(BOTH - tip, None, NOD))
+    nod = nod + ease(more_nod, low - nod, high - nod, xp)
+    turn = turn + ease(more_turn, -TURN - turn, TURN - turn, xp)
+    return xp.stack([neck, nod, turn, tilt], -1)
+
+
+def ease(change, low, high, xp):
+    """The same change while there is plenty of room, and less and less towards the limits."""
+    room = xp.clip(xp.where(change > 0, high, -low), 1e-4, None)
+    return change / (1 + (change / room) ** 4) ** 0.25
+
+
+class Steady:
+    """Remembers what the formula can't see: which way the body has swung, since the motion
+    sensor only feels turning. Call reset() whenever something else moves the neck."""
+
+    COURSE = 0.5  # s, slower swings than this count as a change of course
+    START = 0.5  # s until it counters fully
+
+    def __init__(self, want=Settings(), xp=np):
+        self.want, self.xp = want, xp
+        self.reset()
+
+    def reset(self):
+        self.swung = 0.0
+        self.on = 0.0
+
+    def step(self, look, down, turning, asked):
+        """asked: how fast the body is meant to turn left, in rad/s."""
+        extra = turning[..., 2] - asked
+        self.swung = (self.swung + extra * TICK) * (1 - TICK / self.COURSE)
+        self.on = min(self.on + TICK / self.START, 1.0)
+        soon = self.swung + self.want.ahead * extra
+        neck = steady(look, down, turning, soon, self.want, self.xp)
+        return look + self.on * (neck - look)
