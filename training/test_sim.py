@@ -301,3 +301,11 @@ def test_the_judge_starts():
     """A test, because the other ones import judge.py without its options."""
     done = subprocess.run([sys.executable, "judge.py", "--help"], cwd=sim.HERE, capture_output=True)
     assert done.returncode == 0, done.stderr.decode()
+
+
+def test_antennas_bend_out_of_the_way():
+    """The floor must not push on the thin rods, or he falls onto two stiff struts. Their hubs and the hood do land."""
+    model = sim.build_model(sim.our_robot())
+    lands = {model.body(b).name for b, on in zip(model.geom_bodyid, model.geom_conaffinity, strict=True) if on}
+    assert not {"left_antenna", "right_antenna"} & lands
+    assert {"left_antenna_hub", "right_antenna_hub", "head_hood"} <= lands
