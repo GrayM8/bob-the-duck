@@ -5,6 +5,21 @@ import type { Wire } from "./format.ts";
 
 const PER_SPAN = 9;
 
+/** Which of a loop's shapes to mix for these angles of its joints, and how much of each. The last joint's angles run fastest. */
+export function blend(known: number[][], now: number[]): { shape: number; share: number }[] {
+  let mix = [{ shape: 0, share: 1 }];
+  known.forEach((angles, joint) => {
+    const angle = Math.min(angles.at(-1)!, Math.max(angles[0]!, now[joint]!));
+    const next = Math.max(1, angles.findIndex((one) => one >= angle));
+    const part = (angle - angles[next - 1]!) / (angles[next]! - angles[next - 1]!);
+    mix = mix.flatMap(({ shape, share }) => [
+      { shape: shape * angles.length + next - 1, share: share * (1 - part) },
+      { shape: shape * angles.length + next, share: share * part },
+    ]);
+  });
+  return mix.filter(({ share }) => share > 0);
+}
+
 /** Takes the way up along the wire without twisting it. */
 function carry(up: Vector3, along: Vector3, first: boolean) {
   if (first) up.set(0, 0, 1).addScaledVector(along, -along.z);

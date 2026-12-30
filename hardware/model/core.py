@@ -140,11 +140,12 @@ def left_behind(item: Item, items: list[Item]) -> set[str]:
 
 @dataclass(frozen=True)
 class Loop:
-    """A loose bit of a wire at a joint: it has another shape at each angle. Both of its ends are held."""
+    """A loose bit of a wire at one joint, or across two: it has another shape at each angle. Both of its ends are held."""
 
-    joint: str  # such as "left_knee"
+    joints: tuple[str, ...]  # such as ("left_knee",)
     on: str  # the moving body its points are fixed to, in the robot frame like those of a wire
-    shapes: tuple[tuple[float, tuple[Vec, ...]], ...]  # the joint's angle in degrees, rising, and the points there
+    angles: tuple[tuple[float, ...], ...]  # for each joint, in degrees and rising
+    shapes: tuple[tuple[Vec, ...], ...]  # the points at each angle. With two joints: all angles of the second for the first one's first angle, and so on
     thin: Vec | None = None  # the way a flat cable's thin side faces all along it
 
 

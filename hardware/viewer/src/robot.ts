@@ -12,7 +12,7 @@ import type { Angles } from "./pose.ts";
 import { CASTS, PICKED, POINTED, SEEN } from "./stage.ts";
 import type { Cut, Showing, State } from "./state.ts";
 import { corners } from "./view.ts";
-import { Tube } from "./wire.ts";
+import { Tube, blend } from "./wire.ts";
 
 type Common = {
   id: string;
@@ -271,11 +271,11 @@ export class Robot {
       const [, x, y, z] = wire.path[k]!;
       point.set(x, y, z);
     });
-    for (const { joint, first, angles, points } of wire.loops ?? []) {
-      const angle = Math.min(angles.at(-1)!, Math.max(angles[0]!, this.angles[joint] ?? 0));
-      const next = Math.max(1, angles.findIndex((known) => known >= angle));
-      const share = (angle - angles[next - 1]!) / (angles[next]! - angles[next - 1]!);
-      points[next]!.forEach((there, k) => tube.points[first + k]!.set(...points[next - 1]![k]!).lerp(way.set(...there), share));
+    for (const { joints, first, angles, points } of wire.loops ?? []) {
+      points[0]!.forEach((_, k) => tube.points[first + k]!.set(0, 0, 0));
+      for (const { shape, share } of blend(angles, joints.map((joint) => this.angles[joint] ?? 0))) {
+        points[shape]!.forEach((there, k) => tube.points[first + k]!.addScaledVector(way.set(...there), share));
+      }
     }
     tube.points.forEach((point, k) => point.applyMatrix4(this.places.get(wire.path[k]![0])!));
     tube.thin.forEach(({ at, side }, k) => {

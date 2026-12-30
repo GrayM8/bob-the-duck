@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Vector3 } from "three";
 import type { Wire } from "../src/format.ts";
-import { Tube } from "../src/wire.ts";
+import { Tube, blend } from "../src/wire.ts";
 
 const flat = (thin: Wire["thin"]) => ({
   id: "w", name: "", from: "a.a", to: "b.b", path: [["trunk", 0, 0, 0], ["trunk", 10, 0, 0], ["trunk", 20, 0, 0]], thin,
@@ -32,4 +32,10 @@ test("a flat cable twists to where its thin side should face", () => {
   const wire = flat([[0, 0, 0, 1], [2, 0, 1, 0]]);
   assert.deepEqual(end(wire, false), [true, false]);
   assert.deepEqual(end(wire, true), [false, true]);
+});
+
+test("a loop is a mix of the shapes nearest to its joints' angles", () => {
+  assert.deepEqual(blend([[-10, 0, 10]], [5]), [{ shape: 1, share: 0.5 }, { shape: 2, share: 0.5 }]);
+  assert.deepEqual(blend([[-10, 0, 10]], [99]), [{ shape: 2, share: 1 }]);
+  assert.deepEqual(blend([[0, 10], [0, 10, 20]], [10, 15]), [{ shape: 4, share: 0.5 }, { shape: 5, share: 0.5 }]);
 });

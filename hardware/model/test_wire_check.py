@@ -125,3 +125,12 @@ def test_a_flat_cable_twists_to_where_its_thin_side_should_face():
     wall, way = Box(3, 60, 60) - Box(9, 2.2, 5.4), ((-6, 0, 0), (0, 0, 0), (6, 0, 0))
     assert met(wall, FLAT, way=way)["wall"].sure
     assert not met(wall, FLAT, way=way, thin=(0, 1, 0))
+
+
+def test_a_loop_is_a_mix_of_the_shapes_nearest_to_its_joints_angles():
+    """The same numbers as in hardware/viewer/test/wire.test.ts."""
+    one = [[(number, 0, 0)] for number in range(3)]
+    assert wire_shape.between([(-10, 0, 10)], one, [5]) == pytest.approx(np.array([(1.5, 0, 0)]))
+    assert wire_shape.between([(-10, 0, 10)], one, [99]) == pytest.approx(np.array([(2, 0, 0)]))
+    two = [[(number, 0, 0)] for number in range(6)]
+    assert wire_shape.between([(0, 10), (0, 10, 20)], two, [10, 15]) == pytest.approx(np.array([(4.5, 0, 0)]))

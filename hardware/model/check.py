@@ -445,7 +445,7 @@ def way_points(wire: Wire, items: dict[str, Item], pose: dict | None = None) -> 
     middle = []
     for point in wire.via:
         if isinstance(point, Loop):
-            middle += [(point.on, place) for place in loop_at(point.shapes, (pose or {}).get(point.joint, 0.0))]
+            middle += [(point.on, place) for place in loop_at(point.angles, point.shapes, [(pose or {}).get(joint, 0.0) for joint in point.joints])]
         else:
             middle.append((point[0], np.array(point[1], float)))
     return [*end(wire.start), *middle, *reversed(end(wire.end))]
@@ -465,7 +465,7 @@ def thin_sides(wire: Wire, items: dict[str, Item], moved: dict) -> list[tuple[in
     found, number = end(wire.start, 0) + end(wire.start, 1), 2
     for point in wire.via:
         if isinstance(point, Loop):
-            count = len(point.shapes[0][1])
+            count = len(point.shapes[0])
             found += [(number + k, moved[point.on][0] @ point.thin) for k in range(count)] if point.thin else []
             number += count
         else:

@@ -179,7 +179,7 @@ class Wires:
             self.wires.append({
                 "body": np.array([model.body(BODIES[link]).id for link in on]),
                 "at": np.array([local(link, at) for link, *at in wire["path"]]),
-                "loops": [(model.joint(loop["joint"]).qposadr[0], loop["first"], loop["angles"], [local(on[loop["first"]], shape) for shape in loop["points"]]) for loop in wire["loops"]],
+                "loops": [([model.joint(joint).qposadr[0] for joint in loop["joints"]], loop["first"], loop["angles"], [local(on[loop["first"]], shape) for shape in loop["points"]]) for loop in wire["loops"]],
                 "thin": [(k, local(on[k], side, turn=True)) for k, *side in wire["thin"]],
                 "size": np.array(wire["flat"] or [wire["d"]] * 2) / 1000,
                 "color": np.array([int(wire["color"][i : i + 2], 16) / 255 for i in (1, 3, 5)] + [1], np.float32),
@@ -189,8 +189,8 @@ class Wires:
         """Adds them to a scene, after everything else. steps: pieces between two points, so 1 is quick and has corners."""
         for wire in self.wires:
             at = wire["at"].copy()
-            for joint, first, angles, shapes in wire["loops"]:
-                at[first : first + len(shapes[0])] = wire_shape.between(list(zip(angles, shapes)), np.degrees(data.qpos[joint]))
+            for turning, first, angles, shapes in wire["loops"]:
+                at[first : first + len(shapes[0])] = wire_shape.between(angles, shapes, np.degrees(data.qpos[turning]))
             turned = data.xmat[wire["body"]].reshape(-1, 3, 3)
             points = np.einsum("nij,nj->ni", turned, at) + data.xpos[wire["body"]]
             thin = [(k * steps, turned[k] @ side) for k, side in wire["thin"]]

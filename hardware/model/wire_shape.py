@@ -5,12 +5,14 @@ import numpy as np
 STEPS = 6  # pieces between two points
 
 
-def between(shapes, angle: float) -> np.ndarray:
-    """The points of a loop at this angle of its joint. shapes: (angle, points) in rising order."""
-    angles, points = [angle for angle, _ in shapes], np.array([points for _, points in shapes], float)
-    k = int(np.clip(np.searchsorted(angles, angle) - 1, 0, len(angles) - 2))
-    share = np.clip((angle - angles[k]) / (angles[k + 1] - angles[k]), 0, 1)
-    return points[k] + share * (points[k + 1] - points[k])
+def between(known, shapes, now) -> np.ndarray:
+    """The points of a loop at these angles of its joints. known, shapes: the angles and shapes of a Loop in core.py."""
+    points = np.array(shapes, float).reshape(*map(len, known), -1, 3)
+    for angles, angle in zip(known, now):
+        k = int(np.clip(np.searchsorted(angles, angle) - 1, 0, len(angles) - 2))
+        share = np.clip((angle - angles[k]) / (angles[k + 1] - angles[k]), 0, 1)
+        points = points[k] + share * (points[k + 1] - points[k])
+    return points
 
 
 def curve(points: np.ndarray, steps: int = STEPS) -> np.ndarray:

@@ -194,8 +194,8 @@ def wire_entry(wire: Wire, items: dict[str, Item]) -> dict:
     loops, number = [], 2
     for point in wire.via:
         if isinstance(point, Loop):
-            loops.append({"joint": point.joint, "first": number, "angles": [angle for angle, _ in point.shapes], "points": [[rounded(at, 1) for at in shape] for _, shape in point.shapes]})
-        number += len(point.shapes[0][1]) if isinstance(point, Loop) else 1
+            loops.append({"joints": point.joints, "first": number, "angles": point.angles, "points": [[rounded(at, 1) for at in shape] for shape in point.shapes]})
+        number += len(point.shapes[0]) if isinstance(point, Loop) else 1
     still = {body: (np.eye(3), np.zeros(3)) for body, _ in points}
     return {
         "id": wire.id,

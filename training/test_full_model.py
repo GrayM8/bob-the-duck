@@ -76,10 +76,10 @@ def test_the_loop_at_the_knee_bends_with_it(tmp_path):
     """Its first point stays on the thigh, and its last one follows the shin."""
     duck = full_model.bob()
     wire = next(wire for wire in duck.wires.wires if wire["loops"])
-    ((joint, first, angles, shapes),) = wire["loops"]
+    ((turning, first, angles, shapes),) = wire["loops"]
     drawn = []
     for angle in (0, 60):
-        duck.data.qpos[joint] = np.radians(angle)
+        duck.data.qpos[turning] = np.radians(angle)
         mujoco.mj_forward(duck.model, duck.data)
         scene = mujoco.MjvScene(duck.model, 20_000)
         duck.wires.wires = [wire]

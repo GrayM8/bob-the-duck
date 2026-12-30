@@ -151,11 +151,11 @@ def wires(today: list[Wire], items: dict[str, Item]) -> list[Wire]:
     def at_knee(side, name, first):
         """The loose loop at the knee, as the thigh sees it, from its point number `first`."""
         whole = np.array([point for _, point in path.cable(name)])[: path.PIECES + 1]
-        shapes = []
-        for angle in range(-42, 91, 6):
+        shapes, angles = [], tuple(range(-42, 91, 6))
+        for angle in angles:
             whole[:, :2] = path.loop(angle)
-            shapes.append((float(angle), tuple(tidy((X + u, (-1 if side == "right" else 1) * h, KNEE + w)) for u, w, h in whole[first::2])))
-        return Loop(f"{side}_knee", f"{side}_thigh", tuple(shapes), thin=(0, 1, 0))
+            shapes.append(tuple(tidy((X + u, (-1 if side == "right" else 1) * h, KNEE + w)) for u, w, h in whole[first::2]))
+        return Loop((f"{side}_knee",), f"{side}_thigh", (angles,), tuple(shapes), thin=(0, 1, 0))
 
     changed = []
     for wire in today:
