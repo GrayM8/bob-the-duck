@@ -9,7 +9,7 @@
 
     uv run quick_strength.py left_hip_bracket thicker.step rounder.step      compares them, a minute or two for each
 
-First solve one shape in full: `strength.py PART --shape mine.step --keep` or judge_frame.py leaves it in _out/solved.
+First solve one shape in full: `strength.py PART --shape mine.step --keep` or `judge_frame.py --keep PART` leaves it in _out/solved.
 --like takes another file. Here every screw and face pushes as hard as it did there, so the shapes should differ only a
 little: small changes come out within a few percent of the full answer. It can miss a new weak place that another moment
 finds first, so let strength.py judge the one you choose. Each shape stays in _out/quick for stress_pictures.py.

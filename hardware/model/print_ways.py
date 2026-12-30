@@ -11,7 +11,7 @@
     uv run print_ways.py turn_link --up 0,0,1                   only this one, beside the way it is calculated for now
     uv run print_ways.py turn_link --only -60,-40,-30,30,180,210     only what lies in this box: x from, to, y from, to, z from, to
 
-The part has to be solved already: `strength.py PART --shape mine.step --keep` or judge_frame.py leaves it in _out/solved.
+The part has to be solved already: `strength.py PART --shape mine.step --keep` or `judge_frame.py --keep PART` leaves it in _out/solved.
 --solved takes another file. It takes a minute or two, because nothing is solved again: carbon nylon gives a little less along
 its layers than across them, and that is left out. So let strength.py judge the way you choose. overhangs.py says how well it prints.
 """
