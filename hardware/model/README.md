@@ -52,7 +52,7 @@ The head is drawn in [`../body/design/new_head.py`](../body/README.md), around t
 
 `uv run export.py --step` also writes `robot.step`, with every part named and colored, for FreeCAD, Fusion and others.
 
-`uv run check.py` looks for parts that don't fit, prints them worst first and adds them to `robot.json`. It takes about a minute. It moves every joint through its whole range, tries every plug, tries a screwdriver on every screw when its building step comes, and measures how sharply wires bend. Parts that are meant to touch are listed in `robot.py`, and so are the questions only a real part can answer.
+`uv run check.py` looks for parts that don't fit, prints them worst first and adds them to `robot.json`. It takes about a minute. It moves every joint through its whole range, tries every plug, tries a screwdriver on every screw when its building step comes, and measures how sharply wires bend. If two parts overlap, it ends with an error, and GitHub doesn't let the change into main. Parts that are meant to touch are listed in `robot.py`, and so are the questions only a real part can answer.
 
 ## Rules for parts
 - **Say where the shape comes from:** `maker file`, `maker drawing`, `measured`, `estimated` or `placeholder`. Never pass off a guess as fact. The viewer stripes estimates and placeholders.
