@@ -164,8 +164,9 @@ def spread(points: np.ndarray, count: int) -> np.ndarray:
 def rod(guess: np.ndarray, first, last, long: float | None, room, views, soft: float = 0.0, others=(), rounds=((50, 20), (500, 100), (3000, 300))) -> np.ndarray:
     """The least bent strand near the guess. first, last: its headings at both ends. long: its length in mm, or None for as short as it likes.
 
-    soft: the smallest bending radius it should have, in mm. room: how far its middle stays off everything solid, for all of it or for each point. views: (field, turn, shift) for
-    each body whose solids count: a point p of the strand is at turn @ p + shift there. others: wires it lies beside, as
+    soft: the smallest bending radius it should have, in mm. room: how far its middle stays off everything solid, for all of it or for each point. views: (field, turn, shift,
+    more) for each body whose solids count: a point p of the strand is at turn @ p + shift there, and keeps so much more
+    room. others: wires it lies beside, as
     (points close together, how far apart the two middles stay)."""
     p, n = guess.copy(), len(guess)
     piece = (long or check.length(guess)) / (n - 1)
@@ -204,9 +205,9 @@ def rod(guess: np.ndarray, first, last, long: float | None, room, views, soft: f
         pull = (2 * hold * off / size)[:, None] * step
         slope[1:] += pull
         slope[:-1] -= pull
-        for field, turn, shift in views:
+        for field, turn, shift, more in views:
             there = p @ turn.T + shift
-            lack = np.maximum(room - field.at(there), 0)
+            lack = np.maximum(room + more - field.at(there), 0)
             total += push * (lack**2).sum()
             slope -= (2 * push * lack)[:, None] * (field.slope(there) @ turn)
         for line, gap in others:
@@ -245,7 +246,7 @@ def lead(field: Field, start, out, end, into, d: float, others=(), rooms=(3.0, 2
         line = spread(line, max(8, round(check.length(line) / every) + 1))
         far = np.arange(len(line)) * every
         near_a_plug = 0.6 * d + 0.4 * np.minimum(far, far[::-1])  # between the pins of a plug there is less room
-        line = rod(line, out, -np.array(into, float), None, np.minimum(room, near_a_plug), [(field, np.eye(3), np.zeros(3))], soft=4.3 * d, others=others)
+        line = rod(line, out, -np.array(into, float), None, np.minimum(room, near_a_plug), [(field, np.eye(3), np.zeros(3), 0.0)], soft=4.3 * d, others=others)
         bends, free = tightest(line), float(field.at(line[4:-4]).min()) if len(line) > 10 else room
         good = min(bends / (4 * d), 1) + min(free / (0.5 * d + 0.3), 1)
         if good > best[2]:
@@ -253,3 +254,35 @@ def lead(field: Field, start, out, end, into, d: float, others=(), rooms=(3.0, 2
         if good == 2:
             break
     return best[:2]
+
+
+# ---------------------------------------------------------------- a loose bit across one or two joints
+def loop(names, angles, on: str, start, end, long: float, room: float, fields: list[tuple[str, Field, float]], guess: np.ndarray, soft: float, others=()) -> tuple[dict, list]:
+    """The strand's shape at every combination of the joints' angles, as the body `on` sees it. It keeps its length.
+
+    start, end: (body it is held on, place, heading of the strand there). fields: what counts, as (body, field, mm more
+    room than `room`): parts that move against the wire need more than those it is tied to. angles: small steps keep the
+    strand from jumping through a thin wall.
+    guess: a first shape at rest. Each other shape grows out of its neighbor's. Gives {angles: points} and, for each,
+    (angles, tightest bend, least room, length)."""
+    grid = [tuple(at) for at in np.stack(np.meshgrid(*angles, indexing="ij"), -1).reshape(-1, len(names))]
+    grid.sort(key=lambda at: sum(abs(angle) for angle in at))
+    shapes, told = {}, []
+    for at in grid:
+        moved = joints.pose(dict(zip(names, at)))
+        views = [(field, *check.between(moved[body], moved[on]), more) for body, field, more in fields]
+
+        def held(body, place, heading):
+            turn, shift = check.between(moved[on], moved[body])
+            return turn @ np.array(place, float) + shift, turn @ np.array(heading, float)
+
+        (a, first), (b, last) = held(*start), held(*end)
+        near = min(shapes, key=lambda other: np.linalg.norm(np.subtract(other, at)), default=None)
+        line = spread(guess, len(guess)) if near is None else shapes[near].copy()
+        share = np.linspace(0, 1, len(line))[:, None]
+        line = line + (1 - share) * (a - line[0]) + share * (b - line[-1])
+        far = np.minimum(np.arange(len(line)), np.arange(len(line))[::-1]) * long / (len(line) - 1)
+        line = rod(line, first, last, long, np.minimum(room, 0.5 + 0.5 * far), views, soft=soft, others=others)
+        shapes[at] = line
+        told.append((at, tightest(line), min(float(field.at(line[3:-3] @ turn.T + shift).min()) for field, turn, shift, _ in views), check.length(line)))
+    return shapes, told
