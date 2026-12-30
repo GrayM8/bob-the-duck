@@ -10,6 +10,8 @@ A small walking robot, based on the look of [Open Duck Mini v2](https://github.c
 
 Drawn from the robot's own model by `hardware/model/wiring_picture.py`, so it stays up to date. Nothing in it is built yet.
 
+**Look at the hip cables after every 2 hours of walking.** Every step bends them right behind a plug or a tie, and copper tires from that. By our calculation the first cables there break after 2 to 26 hours of walking. That is not measured yet, and the 2 is the careful end. A break takes the force out of a leg, so he falls. Switch him off, take the battery out, and look and feel for kinks, soft spots and worn covers at both hips. Put in a new cable if you find one. Strands can break inside a cover that still looks good, so also change these cables after 10 hours, until longer-lasting ways for them are in.
+
 ## What to buy
 
 Nothing yet. Three small tests come before the big orders. The [build sheet](hardware/build-page/) says which, lists every part with its price, shop and the day of the price, and has the build steps. It is made from the 3D model, so it fits the robot as he is drawn now.
