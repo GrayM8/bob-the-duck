@@ -1012,7 +1012,8 @@
      "measured": false,
      "passed": false,
      "note": "Both after a shove, which nothing here can stop. 158 without the guard.",
-     "from": "robot/README.md#not-falling-off-things"
+     "from": "robot/README.md#not-falling-off-things",
+     "commit": "67f2330"
     }
    ]
   },
@@ -1196,7 +1197,8 @@
      "got": "20 times in 6 hours, in 72 homes",
      "measured": false,
      "note": "14 times the person's shoe or leg, 6 times a black bed frame as high as his head, which the camera hardly sees. He turns in curves now.",
-     "from": "robot/README.md#wandering"
+     "from": "robot/README.md#wandering",
+     "commit": "67f2330"
     }
    ]
   },
@@ -1233,7 +1235,8 @@
      ],
      "got": "44 times in 6 hours, in 32 of 72 homes",
      "measured": false,
-     "from": "robot/README.md#wandering"
+     "from": "robot/README.md#wandering",
+     "commit": "67f2330"
     }
    ]
   },
@@ -1301,7 +1304,8 @@
      ],
      "got": "twice in 6 hours, in 72 homes",
      "measured": false,
-     "from": "robot/README.md#wandering"
+     "from": "robot/README.md#wandering",
+     "commit": "67f2330"
     }
    ]
   },
@@ -1343,7 +1347,8 @@
      "got": "never, in 6 hours in 72 homes",
      "measured": false,
      "passed": true,
-     "from": "robot/README.md#wandering"
+     "from": "robot/README.md#wandering",
+     "commit": "67f2330"
     }
    ]
   },
@@ -1380,7 +1385,8 @@
      ],
      "got": "72 %",
      "measured": false,
-     "from": "robot/README.md#wandering"
+     "from": "robot/README.md#wandering",
+     "commit": "67f2330"
     }
    ]
   },
@@ -1437,6 +1443,19 @@
      "from": "hardware/body/frame/README.md#how-strong",
      "commit": "b853552",
      "void": "In the simulated falls the antennas held him up like steel rods."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "inner frame v1.4",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "2.82",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1462,6 +1481,19 @@
      "from": "hardware/body/frame/README.md#how-strong",
      "commit": "b853552",
      "void": "In the simulated falls the antennas held him up like steel rods."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "inner frame v1.4",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.65",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1487,6 +1519,20 @@
      "from": "hardware/body/frame/README.md#how-strong",
      "commit": "b853552",
      "void": "In the simulated falls the antennas held him up like steel rods."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "inner frame v1.4",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.11",
+     "measured": false,
+     "passed": false,
+     "note": "The battery pulls at its two feet. The screws there move in v1.5.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1512,6 +1558,20 @@
      "from": "hardware/body/frame/README.md#how-strong",
      "commit": "b853552",
      "void": "In the simulated falls the antennas held him up like steel rods."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "battery cradle v3",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.37",
+     "measured": false,
+     "passed": false,
+     "note": "Counted one by one, 1 of 439 falls is below 1.5.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1537,6 +1597,19 @@
      "from": "hardware/body/frame/README.md#how-strong",
      "commit": "b853552",
      "void": "In the simulated falls the antennas held him up like steel rods."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v1.2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.55",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1562,6 +1635,20 @@
      "from": "hardware/body/frame/README.md#how-strong",
      "commit": "b853552",
      "void": "In the simulated falls the antennas held him up like steel rods."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v1.2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.51",
+     "measured": false,
+     "passed": true,
+     "note": "Printed tilted by 45 degrees. Counted one by one, 1 of 439 falls is just below 1.5.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1605,6 +1692,19 @@
      "passed": true,
      "from": "hardware/body/README.md#how-a-hip-and-a-thigh-work",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.96",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1648,6 +1748,19 @@
      "passed": false,
      "from": "hardware/body/README.md#how-a-hip-and-a-thigh-work",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "2.16",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1680,6 +1793,20 @@
      "note": "Not calculated again for v1.1 and walk v2.",
      "from": "hardware/body/README.md#how-a-hip-and-a-thigh-work",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.56",
+     "measured": false,
+     "passed": true,
+     "note": "It has nothing to spare: 2.02 of 2 when he gets up.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1719,6 +1846,18 @@
      "measured": false,
      "from": "hardware/body/README.md#how-a-hip-and-a-thigh-work",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.04",
+     "measured": false,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1750,6 +1889,19 @@
      "passed": true,
      "from": "hardware/body/README.md#how-a-hip-and-a-thigh-work",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip blocks v2.1",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.97",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1781,6 +1933,42 @@
      "passed": true,
      "from": "hardware/body/README.md#how-a-hip-and-a-thigh-work",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip blocks v2.1",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "4.89",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+    }
+   ]
+  },
+  "thigh-plates": {
+   "group": "strength",
+   "name": "Thigh plates",
+   "what": "The two plates that carry the knee.",
+   "goal": "1.5 or more in the hardest of 400 falls",
+   "run": "cd hardware/model && uv run judge_frame.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "legs v3.2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.69",
+     "measured": false,
+     "passed": true,
+     "note": "The inner plate. The outer one holds 2.65.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1813,6 +2001,20 @@
      "note": "In ASA only 0.72, which is why it is carbon nylon. A 10 cm drop decides it.",
      "from": "docs/decisions.md",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "shin plates v3.1",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "3.03",
+     "measured": false,
+     "passed": true,
+     "note": "In a fall. Getting up decides: 3.52 of 2.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1844,6 +2046,20 @@
      "passed": true,
      "from": "docs/decisions.md",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "shin plates v3.1",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.79",
+     "measured": false,
+     "passed": true,
+     "note": "In a fall.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1875,6 +2091,20 @@
      "passed": true,
      "from": "docs/decisions.md",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "feet v3.4",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "2.99",
+     "measured": false,
+     "passed": true,
+     "note": "The foot plate in a fall. The arms hold 4.2 and more.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2425,7 +2655,8 @@
      "got": "25 bumps with the nod, 37 without",
      "measured": false,
      "note": "Now in 96 homes, 8 hours each. That can still be chance, but the nod costs nothing, so it stays.",
-     "from": "robot/README.md#wandering"
+     "from": "robot/README.md#wandering",
+     "commit": "67f2330"
     }
    ]
   },
@@ -3004,7 +3235,8 @@
      "measured": false,
      "passed": false,
      "note": "291 when he only turns on the spot. Straight ahead it is already about 270.",
-     "from": "robot/README.md#wandering"
+     "from": "robot/README.md#wandering",
+     "commit": "67f2330"
     }
    ]
   },

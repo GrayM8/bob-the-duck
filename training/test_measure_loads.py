@@ -40,3 +40,12 @@ def test_loads_hold_for_small_changes_only():
     assert not measure_loads.close(body, new)
     assert not measure_loads.close(body, dict(sections=body["sections"], parts=dict(tail=body["parts"]["tail"], nose=body["parts"]["tail"])))
     assert not measure_loads.close({}, body)
+
+
+def test_loads_can_count_for_a_second_robot():
+    """compare() writes the robot down that turned out to be loaded alike."""
+    body = dict(sections=dict(trunk=[971.0, -50.0, 0.0, 45.0]), parts=dict(tail=[[-150.0, -60.0, 6.0, -62.0, 60.0, 110.0]]))
+    kept = dict(robot="first", body=body)
+    assert measure_loads.holds(kept, "first", body) and not measure_loads.holds(kept, "second", body)
+    kept["also"] = [dict(robot="second", body=body)]
+    assert measure_loads.holds(kept, "first", body) and measure_loads.holds(kept, "second", body)
