@@ -24,11 +24,11 @@ BACK, FRONT, BOTH = np.radians([30, 55, 60]).tolist()
 
 @dataclass(frozen=True)
 class Settings:
-    """How much to counter, from 0 to 1 for each way the head can move, and how early."""
+    """How much to counter, from 0 to 1 for each way the body moves, and how early."""
 
-    tilt: float = 0.5  # left and right
-    nod: float = 0.5  # up and down
-    turn: float = 0.5  # the way the body swings around its course with every step
+    tilt: float = 0.5  # leaning left and right
+    nod: float = 0.5  # leaning forward and back
+    turn: float = 0.0  # swinging around its course with every step. Ours hardly does
     ahead: float = 0.14  # s
 
 
@@ -48,10 +48,10 @@ def steady(look, down, turning, swung, want=Settings(), xp=np):
     # What each joint has to do about it. The more the head looks to the side, the less the tilt
     # can do against a lean to the side. Past 60 degrees it stops trying harder.
     lean, ahead, aside = neck + nod, xp.cos(turn), xp.sin(turn)
-    against = right * xp.cos(lean) * ahead / xp.clip(ahead, 0.5, None) ** 2
-    more_tilt = want.tilt * standing * against
-    more_nod = want.nod * standing * (forward - against * aside)
-    more_turn = want.turn * standing * (right * xp.sin(lean) - swung)
+    right = want.tilt * standing * right
+    more_tilt = right * xp.cos(lean) * ahead / xp.clip(ahead, 0.5, None) ** 2
+    more_nod = want.nod * standing * forward - more_tilt * aside
+    more_turn = right * xp.sin(lean) - want.turn * standing * swung
 
     # Never further than the shells allow. The wanted look comes first, then the tilt, then the nod.
     most = xp.minimum(xp.minimum((lean + FRONT) / 2, 2 * (BACK - lean)), BOTH - xp.abs(nod))

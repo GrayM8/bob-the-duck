@@ -52,7 +52,7 @@ class Try:
     period: float | None = None  # s, of the walk's step
     share: float = 0.0  # of the sway to counter, 0 keeps the neck still
     ahead: float = Settings.ahead  # s
-    ways: tuple = ("tilt", "nod", "turn")  # which of them
+    ways: tuple = ("tilt", "nod")  # what to counter: leaning to the sides, forward, or "turn"
     command: tuple = (0.25, 0, 0)
     look: tuple = (0, 0)  # degrees up and left
     head: float = 200  # g more in the head than in our_robot.toml
@@ -210,6 +210,7 @@ def main():
     parser.add_argument("--look", type=float, default=0, help="degrees to the left")
     parser.add_argument("--share", type=float, help="only this share of the sway, 0 to 1")
     parser.add_argument("--ahead", type=float, help="only this many s ahead")
+    parser.add_argument("--turn", action="store_true", help="counter the body's swinging too")
     parser.add_argument("--delay", type=float, default=Try.delay, help="ms until it feels something")
     parser.add_argument("--noise", type=float, default=Try.noise, help="times the sensor's noise")
     parser.add_argument("--head", type=float, default=Try.head, help="grams to add in the head")
@@ -220,7 +221,8 @@ def main():
 
     still = Try(args.policy, args.period, command=(args.speed, 0, 0), look=(0, args.look),
                 head=args.head, foot=args.foot, servo=args.servo, delay=args.delay,
-                noise=args.noise)  # fmt: skip
+                noise=args.noise,
+                ways=("tilt", "nod") + ("turn",) * args.turn)  # fmt: skip
     names, tries = [], []
     if args.all:
         share = Settings.tilt if args.share is None else args.share
