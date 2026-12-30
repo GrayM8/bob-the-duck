@@ -5,6 +5,8 @@
     uv run judge_frame.py --same-loads           don't record, judge with loads.json as it is
     uv run judge_frame.py --same-loads trunk_top only this part
     uv run judge_frame.py --table                only show what has been found so far
+    uv run judge_frame.py --keep turn_link       keep the solved part in _out/solved, for quick_strength.py, stress_pictures.py
+                                                 and print_ways.py. Up to 0.6 GB each, so otherwise it goes once its row is there
     uv run judge_frame.py --threads 40           on a bigger computer: records with 40 processors, and
                                                  solves several parts at once, with 6 for each
     uv run judge_frame.py --count                also how many of the single falls and get-ups are too hard for
@@ -97,7 +99,11 @@ def saved(part: str) -> dict:
     return json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
 
 
-def judge(part: str, threads: int, count: bool):
+def solved(part: str) -> Path:
+    return HERE / "_out" / "solved" / f"{part}.pkl"
+
+
+def judge(part: str, threads: int, count: bool, keep: bool):
     """Solve and judge one part in a process of its own, so that a crash of the mesh program costs one part only."""
     now, answer = stamp(part), OUT / f"{part}.part"
     answer.unlink(missing_ok=True)
@@ -107,6 +113,8 @@ def judge(part: str, threads: int, count: bool):
     found = json.loads(answer.read_text(encoding="utf-8"))[part] if answer.exists() else {}
     answer.unlink(missing_ok=True)
     (OUT / f"{part}.json").write_text(json.dumps({"stamp": now, **found}, indent=1), encoding="utf-8")
+    if found and not keep:
+        solved(part).unlink(missing_ok=True)
 
 
 def number(x: float) -> str:
@@ -143,6 +151,7 @@ def main() -> int:
     parser.add_argument("--threads", type=int, default=4, help="how many processors it may use, 4 if not given")
     parser.add_argument("--same-loads", action="store_true", help="judge with loads.json as it is")
     parser.add_argument("--count", action="store_true", help="also count the single falls and get-ups that are too hard for a part")
+    parser.add_argument("--keep", action="store_true", help="keep the solved parts in _out/solved")
     parser.add_argument("--table", action="store_true", help="only show what has been found so far")
     args = parser.parse_args()
     unknown = set(args.parts) - set(PARTS)
@@ -158,11 +167,11 @@ def main() -> int:
         for program in dict.fromkeys(PARTS[p][1] for p in parts):
             print(f"Drawing with {program}", flush=True)
             subprocess.run(["uv", "run", str(FRAME / program)], cwd=HERE, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        done = lambda r, p: r.get("stamp") == stamp(p) and "worst" in r and ("count" in r or not args.count)
+        done = lambda r, p: r.get("stamp") == stamp(p) and "worst" in r and ("count" in r or not args.count) and (solved(p).exists() or not args.keep)
         todo = [p for p in parts if not done(saved(p), p)]
         at_once = max(1, args.threads // 6)
         with ThreadPoolExecutor(at_once) as pool:
-            list(pool.map(lambda part: judge(part, args.threads // at_once, args.count) if left() > 0 else None, todo))
+            list(pool.map(lambda part: judge(part, args.threads // at_once, args.count, args.keep) if left() > 0 else None, todo))
     print("\n" + table(parts))
     done = [saved(p) for p in parts]
     if not all("worst" in r and r["stamp"] == stamp(p) for p, r in zip(parts, done)):
