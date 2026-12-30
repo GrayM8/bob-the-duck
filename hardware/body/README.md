@@ -73,7 +73,7 @@ Trunk, neck, legs, feet and the head's bearing holder, drawn in `frame/`. The [3
 - **Where the swing ends:** nothing touches until 3 degrees past the joint's limits. Forward, a soft pad on the outer thigh plate then lands on the bracket. Backward there is nothing to hit. Two more pads under the inner plate end the knee's travel. All six pads of the robot are the same small TPU part, `knee_pad()` in `legs.py`, held by two pegs.
 - **Cables:** the one to the hip swing servo comes over the bracket's wall into the servo's upper socket. The one to the knee crosses the bracket's roof under two cable ties, hangs in a loose loop behind the hip's axis, and is tied once more to the outer thigh plate.
 - The inner thigh plate slopes at its rear edge, because the body comes near there when the leg is swung back with the foot turned out.
-- **How strong the bracket is,** calculated, not measured ([LOADS.md](../model/LOADS.md#our-parts-weakest-first)). The numbers say how many times the load it holds; each case needs the second column. The hip blocks' numbers further below are still being judged again, with a finer mesh:
+- **How strong the bracket is,** calculated, not measured ([LOADS.md](../model/LOADS.md#our-parts-weakest-first)). The numbers say how many times the load it holds; each case needs the second column:
 
 | | needs | published bracket | ours, v1 | ours, v1.3 | **ours, v1.4** |
 |---|---|---|---|---|---|
@@ -92,13 +92,13 @@ Trunk, neck, legs, feet and the head's bearing holder, drawn in `frame/`. The [3
 
   | | needs | **our upper block, v3.1** | published lower block, older loads | **our lower block, v2.1** |
   |---|---|---|---|---|
-  | Ordinary steps, a million of them | 1.3 | **10.4** | 0.57 | **4.89** |
-  | Hardest moment of walking | 2 | **9.41** | 0.64 | **7.69** |
-  | Getting up | 2 | **4.61** | 0.61 | **3.28** |
-  | Blocked servo | 1.5 | **3.91** | 0.34 | **3.84** |
-  | Fall | 1.5 | **3.19** | 0.31 | **1.97** |
-  | 10 cm drop, a wish | 1.5 | **4.60** | 0.50 | **2.54** |
-  | 20 cm drop, a wish | 1 | **2.99** | 0.25 | **1.88** |
+  | Ordinary steps, a million of them | 1.3 | **10.1** | 0.57 | **4.86** |
+  | Hardest moment of walking | 2 | **9.33** | 0.64 | **7.70** |
+  | Getting up | 2 | **4.56** | 0.61 | **3.30** |
+  | Blocked servo | 1.5 | **3.86** | 0.34 | **3.82** |
+  | Fall | 1.5 | **3.08** | 0.31 | **1.98** |
+  | 10 cm drop, a wish | 1.5 | **4.47** | 0.50 | **2.55** |
+  | 20 cm drop, a wish | 1 | **2.94** | 0.25 | **1.89** |
 
 - **Check both hip brackets for cracks after every 50 hours of walking,** first in the hollow corner on top of the rear arm, beside the hip side servo's plugs, then at the screws of the hip swing servo, above all the upper rear one. Take the thigh covers off for that.
 
