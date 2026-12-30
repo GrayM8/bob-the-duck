@@ -84,7 +84,7 @@ Worked out with [`strength.py`](../../model/strength.py) against the loads in [L
 |---|---|---|
 | Hip carrier | 2.7 | passes |
 | Front deck and neck plate | 1.5 | passes |
-| Back cage | 1.6 | passes. In a fall on his tail the battery hangs far below the two upper screws and pulls the cage backward, away from the deck. So two more screws from below hold its feet, and four share the pull. Weakest behind their brass inserts and beside the slot for the motion sensor's cable. Tight screws don't change much: pressed together, cage and deck hold only about a quarter of that pull by friction |
+| Back cage | 1.5 | passes, right at the limit. In a fall on his tail the battery hangs far below the two upper screws and pulls the cage backward, away from the deck. So two more screws from below hold its feet, and four share the pull. Weakest behind their brass inserts and beside the slot for the motion sensor's cable. Tight screws don't change much: pressed together, cage and deck hold only about a quarter of that pull by friction |
 | Battery cradle | 1.7 | passes |
 | Battery bar, by hand | 2 | passes |
 | Nod and turn link with its cheek | 1.5 | passes |
