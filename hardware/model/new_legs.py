@@ -138,7 +138,7 @@ def horn_screws(items: dict[str, Item], horn: str, holes: list[tuple[np.ndarray,
 
 
 def wires(today: list[Wire], items: dict[str, Item]) -> list[Wire]:
-    """Today's wires with the ankles' ones on their way through our lower legs (hardware/body/frame/wires.py), with the
+    """The wires, with those from knee to ankle on their way through our lower legs (hardware/body/frame/wires.py), with the
     loose loop at the knee for every 6 degrees it bends."""
     sys.path.append(str(new_legs.FRAME))
     import wires as path
@@ -160,19 +160,12 @@ def wires(today: list[Wire], items: dict[str, Item]) -> list[Wire]:
     changed = []
     for wire in today:
         side, _, rest = wire.id.partition("_")
-        if rest not in ("ankle_servo_cable", "ankle_cable"):  # from the knee servo, and from the power board
+        if rest != "ankle_servo_cable":
             changed.append(wire)
             continue
-        s, servo = -1 if side == "right" else 1, f"{side}_ankle_servo"
-        short = rest == "ankle_servo_cable"
-        name = "servo cable" if short else "second cable"
+        s, name = -1 if side == "right" else 1, "servo cable"
         shin = [(f"{side}_{on}", tidy((X + u, s * h, KNEE + w)), *([(0, 1, 0)] if w > -59 else [])) for on, (u, w, h) in path.cable(name)][path.PIECES + 1 : -3]
-        if short:
-            changed.append(replace(wire, start=front(f"{side}_knee_servo"), end=front(servo, False), via=(at_knee(side, name, 4), *shin)))
-        else:  # down to the hip as before, then under the thigh cover from behind and above
-            before = tuple(point for point in wire.via if point[0] == "trunk" or point[0].endswith("bracket"))
-            over = tuple((f"{side}_thigh", tidy((x, s * y, z))) for x, y, z in ((-60, 70, -24), (-62, 90, -31), (-57, 108, -37), (-48, 116, -45), (-38, 117.4, -52), (-31, 117.5, -58)))
-            changed.append(replace(wire, end=front(servo), via=(*before, *over, at_knee(side, name, 6), *shin)))
+        changed.append(replace(wire, start=front(f"{side}_knee_servo"), end=front(f"{side}_ankle_servo", False), via=(at_knee(side, name, 4), *shin)))
     return changed
 
 

@@ -5,8 +5,9 @@
 Battery -> plug -> power board -> servos, head, slide switch and charging jack. wiring.png shows all of it. The board
 (hardware/power-board/) holds the fuses, the electronic switches, the capacitors, the servos' data circuit and the
 battery monitor. Rules that shape it:
-- Each leg gets power at both ends. Otherwise the ankle's ground rises up to 0.8 V while walking, and its answers
-  could be misread.
+- Each leg has two cables from the board: one feeds the three hip servos, the other the knee and the ankle. A chain
+  through all five would lift the ankle's ground up to 0.8 V while walking, and its answers could be misread. Feeding
+  one chain from both ends would survive a broken cable, but needs one more cable that bends at the hip and the knee.
 - All five servo sockets are the same, so a cable in the wrong one does no harm. Every data wire has a 330 ohm resistor
   on the board: if a ground wire comes loose, 12 V can reach the data line, and the resistor keeps that to 23 mA.
 - Each servo socket has its own slow 4 A fuse, for a crushed cable that leaks too little for the board's main switch.
@@ -21,7 +22,7 @@ The fuse and the battery are enough only because the software limits the servos'
 80 percent always. If it ever doesn't, the board cuts the servos' power: above 12 A after 0.1 s, before the fuse melts.
 
 Places are in robot coordinates at rest. Only ideas so far: nothing here has a mount yet.
-The ways of the wires were found with the robot standing still. The ones that cross joints, to the ankles and up
+The ways of the wires were found with the robot standing still. The ones that cross joints, to the knees and up
 the neck, kink when it moves: they still need a loop of slack at each joint, and the foot covers an opening. Some of
 the tail's wires bend a little too sharply behind their plug.
 """
@@ -76,8 +77,7 @@ def fit_into(others: list[Item]) -> list[Item]:
 OWN = "The battery's own wire. About 80 mm and 22 AWG in our notes: measure it."
 LEAD = "Soldered to the board, with the robot's half of the plug on its end. Keep it this short: nothing before the fuse protects it."
 CABLE = "A servo's own 15 cm cable, not cut."
-ANKLE = ("Feeds the leg from its far end too, with power, ground and data. Make it from 22 AWG wire and two servo plugs. The ankle's ground stays put, "
-         "the first plug carries less than half, and one loose ground can't send 12 V into the data line.")
+KNEE = "Feeds the knee and, through it, the ankle. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. If it breaks or comes loose, both go limp and he falls, so tie it down close to both plugs."
 NECK = "Up through the neck in a braided sleeve, all four on one locking plug. The regulator sits beside the computer, so its 5 volts don't sag on a long wire."
 TAIL = "One of six on the tail's locking plug."
 
@@ -107,8 +107,8 @@ def wires() -> list[Wire]:
         servo("left_cable", "Cable to the left leg", "left hip", "left_hip_yaw_servo.a", CABLE, motion.SERVO_CABLE, 150),
         servo("right_cable", "Cable to the right leg", "right hip", "right_hip_yaw_servo.b", CABLE, motion.SERVO_CABLE, 150),
         servo("neck_cable", "Cable to the neck", "neck", "neck_pitch_servo.b", CABLE, motion.SERVO_CABLE, 150),
-        servo("left_ankle_cable", "Cable to the left ankle", "left knee", "left_ankle_servo.b", ANKLE),
-        servo("right_ankle_cable", "Cable to the right ankle", "right knee", "right_ankle_servo.a", ANKLE),
+        servo("left_knee_cable", "Cable to the left knee", "left knee", "left_knee_servo.b", KNEE),
+        servo("right_knee_cable", "Cable to the right knee", "right knee", "right_knee_servo.a", KNEE),
         # The head's cable: four wires, one plug
         *[Wire(f"regulator_{sign}", f"Regulator, {sign} (two wires)", f"power_board.head {sign}", f"regulator.{port}", WAYS[f"regulator_{sign}"], flat=(3.6, 1.8), color=color, carries=carries, gauge="2 x 20 AWG", decided=False, note=NECK)
           for sign, port, carries, color in (("plus", "in", plus, RED), ("minus", "ground_in", minus, BLACK))],

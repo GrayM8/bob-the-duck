@@ -291,11 +291,13 @@ def leg(side: str) -> list[Item]:
 
 # ---------------------------------------------------------------- wires
 # The servos in a row, each plugged into the one before. The first servo of each row gets its power and data
-# from wiring.py, and so does each ankle's second socket. A letter names the socket a cable goes into, where that isn't
-# free to choose: the ankle's loop needs the knee servo's front socket, so the cable from the hip gets the rear one.
+# from wiring.py: each leg has two short rows. A letter names the socket a cable goes into, or leaves from, where that
+# isn't free to choose: the ankle's loop needs the knee servo's front socket, so the cable from the board gets the rear one.
 ROWS = {
-    "right leg": ["right_hip_yaw_servo.a", "right_hip_roll_servo", "right_hip_pitch_servo", "right_knee_servo.a", "right_ankle_servo.a"],
-    "left leg": ["left_hip_yaw_servo.b", "left_hip_roll_servo", "left_hip_pitch_servo", "left_knee_servo.b", "left_ankle_servo.b"],
+    "right leg": ["right_hip_yaw_servo.a", "right_hip_roll_servo", "right_hip_pitch_servo"],
+    "right lower leg": ["right_knee_servo.b", "right_ankle_servo.a"],
+    "left leg": ["left_hip_yaw_servo.b", "left_hip_roll_servo", "left_hip_pitch_servo"],
+    "left lower leg": ["left_knee_servo.a", "left_ankle_servo.b"],
     "neck": ["neck_pitch_servo.a", "head_pitch_servo", "head_yaw_servo", "head_roll_servo"],
 }
 
@@ -334,13 +336,8 @@ def wires(items: list[Item]) -> list[Wire]:
             return min(ways, key=lambda way: way[0])
 
         for one, start, two, end in shortest(first, start, names[1:])[1]:
-            way = sweep(known[one], start, known[two], end)
-            if two.endswith("knee_servo"):  # past the hip servo's corner, then between the heads of the thigh spacer's inner screws, 16 apart
-                (_, y1, z1), (_, y2, z2), (_, y3, z3), (_, y4, z4) = (at for _, at in way[1:5])
-                new = (-24.0, 1.14 * y1, z1), (-31.0, 1.14 * y2, z2), (-35.0, y3, z3 - 3), (-35.0, y4, z4 - 3)
-                way = (way[0], *((on, tidy(at)) for (on, _), at in zip(way[1:5], new)), *way[5:])
             found.append(
-                Wire(f"{two}_cable", f"Cable to the {known[two].part.name.lower()}", f"{one}.{start}", f"{two}.{end}", way,
+                Wire(f"{two}_cable", f"Cable to the {known[two].part.name.lower()}", f"{one}.{start}", f"{two}.{end}", sweep(known[one], start, known[two], end),
                      flat=(4.6, 1.5), color="#c5202a", carries="11.1 V, ground and servo data", gauge="22 AWG", part=motion.SERVO_CABLE, long=150, decided=False)
             )  # fmt: skip
     return found

@@ -195,16 +195,15 @@ zone(46, -4, 144, 50, "Body", "#e8f1ea")
 zone(4, -4, 40, 75, "Left leg", "#f5ebe6")
 zone(150, -4, 186, 75, "Right leg", "#f5ebe6")
 
-# ---- legs: each servo plugs into the one before, and the board feeds both ends
+# ---- legs: two short rows each, the hip's three servos and the knee with the ankle
 JOINTS = ["Hip, turns", "Hip, to the side", "Hip, swings", "Knee", "Ankle"]
-assert [n.partition(".")[0].removeprefix("left_") for n in robot.ROWS["left leg"]] == ["hip_yaw_servo", "hip_roll_servo", "hip_pitch_servo", "knee_servo", "ankle_servo"]
+assert [n.partition(".")[0].removeprefix("left_") for row in ("left leg", "left lower leg") for n in robot.ROWS[row]] == ["hip_yaw_servo", "hip_roll_servo", "hip_pitch_servo", "knee_servo", "ankle_servo"]
 LEG_Y = [59.5 - 14 * i for i in range(5)]
 for side, x0 in (("left", 10), ("right", 154)):
     for name, y in zip(JOINTS, LEG_Y):
         card(x0, y - 4, x0 + 26, y + 4, name, "Servo", servo_icon)
-    ids = [f"{side}_{j}_servo_cable" for j in ("hip_roll", "hip_pitch", "knee", "ankle")]
-    for a, b, id in zip(LEG_Y, LEG_Y[1:], ids):
-        cable("servo", (x0 + 13, a - 4), (x0 + 13, b + 4), ids=[id])
+    for number, joint in ((0, "hip_roll"), (1, "hip_pitch"), (3, "ankle")):
+        cable("servo", (x0 + 13, LEG_Y[number] - 4), (x0 + 13, LEG_Y[number + 1] + 4), ids=[f"{side}_{joint}_servo_cable"])
 
 # ---- the power board
 board = (72, 13, 118, 39)
@@ -225,8 +224,8 @@ def socket(x, y, w=5, h=2.2, color="#efe9d9"):
 for side, edge, lane, x_near, s in (("left", 72, 43, 36, -1), ("right", 118, 147, 154, 1)):
     socket(edge, 34, 2.2, 4.4), socket(edge, 20, 2.2, 4.4)
     cable("servo", (edge + s * 1.1, 34), (lane, 34), (lane, LEG_Y[0]), (x_near, LEG_Y[0]), ids=[f"{side}_cable"])
-    cable("servo", (edge + s * 1.1, 20), (lane, 20), (lane, LEG_Y[4]), (x_near, LEG_Y[4]), ids=[f"{side}_ankle_cable"])
-    tag(edge + s * 13, 34, f"To the hip\nservo plug, {gauge(f'{side}_cable')}"), tag(edge + s * 13, 20, f"To the ankle\nservo plug, {gauge(f'{side}_ankle_cable')}")
+    cable("servo", (edge + s * 1.1, 20), (lane, 20), (lane, LEG_Y[3]), (x_near, LEG_Y[3]), ids=[f"{side}_knee_cable"])
+    tag(edge + s * 13, 34, f"To the hip\nservo plug, {gauge(f'{side}_cable')}"), tag(edge + s * 13, 20, f"To the knee\nservo plug, {gauge(f'{side}_knee_cable')}")
 
 # ---- battery, jack and switch
 card(50, -1, 76, 8, "Battery", "3 lithium cells, 11.1 V\n(12.6 V when full), 10 A", battery_icon)
@@ -335,7 +334,7 @@ for i, (colors, wide, text) in enumerate(CABLES.values()):
         dy = (k - (len(colors) - 1) / 2) * wide / 72 * 10
         ax.plot([x, x + 6], [y + dy, y + dy], color=color, lw=wide, solid_capstyle="round", zorder=5)
     ax.text(x + 8, y, text, fontsize=10.3, color=INK, va="center")
-ax.text(128, -15.2, "Each leg gets power at both ends, so little is lost on the way to the ankle.\nThe antenna adapter and the 5 V split still need their places in the head.", fontsize=10.3, color=SOFT, va="top", linespacing=1.25)
+ax.text(128, -15.2, "Each leg has two cables from the board: one for the hip, one for knee and ankle.\nThe antenna adapter and the 5 V split still need their places in the head.", fontsize=10.3, color=SOFT, va="top", linespacing=1.25)
 
 
 def mark() -> str:

@@ -53,11 +53,14 @@ def test_wires_carry_what_their_sockets_do():
                 assert wire.carries == "11.1 V", wire.id
 
 
-def test_each_leg_is_fed_at_both_ends():
+def test_each_leg_has_two_cables_from_the_board():
+    """One for the three hip servos, one for knee and ankle, and nothing between the two."""
     for side in ("left", "right"):
-        near, far = WIRES[f"{side}_cable"], WIRES[f"{side}_ankle_cable"]
+        near, far = WIRES[f"{side}_cable"], WIRES[f"{side}_knee_cable"]
         assert (near.start, item(near.end)) == (f"power_board.{side} hip", f"{side}_hip_yaw_servo")
-        assert (far.start, item(far.end)) == (f"power_board.{side} knee", f"{side}_ankle_servo")
+        assert (far.start, item(far.end)) == (f"power_board.{side} knee", f"{side}_knee_servo")
+        between = {(item(wire.start), item(wire.end)) for wire in robot("new").wires if item(wire.start).startswith(side)}
+        assert between == {(f"{side}_{a}_servo", f"{side}_{b}_servo") for a, b in (("hip_yaw", "hip_roll"), ("hip_roll", "hip_pitch"), ("knee", "ankle"))}
 
 
 def test_only_the_boards_own_wires_come_before_the_fuse():
