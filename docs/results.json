@@ -1568,7 +1568,8 @@
      "got": "1.66",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "ca42f4e"
     }
    ]
   },
@@ -1762,7 +1763,8 @@
      "measured": false,
      "passed": false,
      "note": "All that twists the head goes through the four screws of the driving horn.",
-     "from": "hardware/body/frame/README.md"
+     "from": "hardware/body/frame/README.md",
+     "commit": "ca42f4e"
     },
     {
      "day": "2026-12-30",
@@ -1775,7 +1777,8 @@
      "got": "1.59",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "ca42f4e"
     }
    ]
   },
@@ -1844,7 +1847,8 @@
      "measured": false,
      "passed": true,
      "note": "Both plates.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "ca42f4e"
     }
    ]
   },
@@ -1913,7 +1917,8 @@
      "got": "1.65",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "ca42f4e"
     }
    ]
   },
@@ -2880,6 +2885,25 @@
      "measured": false,
      "passed": true,
      "note": "No two parts come closer than allowed either: 81 pairs did on the morning of Dec 30. Some got more air, the others are fine as they are, each with its reason in close_parts.py."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.10",
+      "neck v4.3",
+      "neck links v2.3",
+      "body v3.9",
+      "inner frame v1.6",
+      "battery cradle v3.3",
+      "hips v4.2",
+      "legs v3.2",
+      "feet v3.4"
+     ],
+     "got": "none",
+     "measured": false,
+     "passed": true,
+     "note": "With the wider wire tray on its four arms. No two parts come closer than allowed either.",
+     "from": "hardware/model/README.md"
     }
    ]
   },
@@ -3080,6 +3104,25 @@
      "measured": false,
      "passed": true,
      "note": "For the first time all of them. The parts on the head's back, floor and face carrier leave together with it and come apart on the table, as in the building steps."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.10",
+      "neck v4.3",
+      "neck links v2.3",
+      "body v3.9",
+      "inner frame v1.6",
+      "battery cradle v3.3",
+      "hips v4.2",
+      "legs v3.2",
+      "feet v3.4"
+     ],
+     "got": "657 of 657",
+     "measured": false,
+     "passed": true,
+     "note": "All of them, with the wider wire tray.",
+     "from": "hardware/model/README.md"
     }
    ]
   },

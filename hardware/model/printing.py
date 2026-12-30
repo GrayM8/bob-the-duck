@@ -11,6 +11,7 @@ Times and grams come from a real slicer: slicing.py runs it, and writes this pag
 
 import argparse
 import hashlib
+import inspect
 import json
 import os
 import re
@@ -100,12 +101,12 @@ WAY = {
     "neck_yoke_right": Way(Y, "its outer face"),
     "neck_collar": Way(down(Z), "its top"),
     # ---- body
-    "trunk_bottom": Way(Z, "its foot, bearing rings down", "The seats of the two front screws hang as rings round their holes. Scrape them flat", brim=True),
+    "trunk_bottom": Way(Z, "its foot, bearing rings down", "In its file a skin of one layer closes the four screw holes, so that the seats for the heads come out flat. Each screw breaks its own", brim=True),
     "trunk_top_front": Way(X, "its back face", "Tall on narrow walls", brim=True),
     "neck_plate": Way(down(X), "its front face"),
     "adapter_holder": Way(X, "its back"),
     "trunk_top_back": Way(X, "its back end", brim=True),
-    "battery_cradle": Way(X, "its back plate", "Beside each of the two openings at its sides, a strip 1.4 mm wide ends in the air. Cut it straight if it droops", brim=True),
+    "battery_cradle": Way(X, "its back plate", "The slicer warns of a floating cantilever. It means the bridges over the two openings at its sides, 17 mm long and held at both ends: go on", brim=True),
     "battery_bar": Way(down(X), "its big flat face, the one toward the battery"),
     "button_key": Way((0.7071, 0, -0.7071), "its face"),
     "button_housing": Way((-0.7071, 0, 0.7071), "its open back"),
@@ -175,14 +176,17 @@ def settings(item: Item) -> tuple[int, float]:
 def special(item: Item):
     """The solid as it goes to the printer, if that isn't the part as it sits on the robot."""
     name = item.part.id.removeprefix("new_")
-    if name not in ("head_neck_link", "left_shin_plate", "right_shin_plate", "soft_pad"):
+    if name not in ("head_neck_link", "left_shin_plate", "right_shin_plate", "soft_pad", "trunk_bottom"):
         return None
     from parts.trunk import FRAME
 
     sys.path += [str(FRAME)] * (str(FRAME) not in sys.path)
     import legs
     import neck_links
+    import trunk_bottom
 
+    if name == "trunk_bottom":
+        return trunk_bottom.build(for_printing=True)
     if name == "head_neck_link":
         return neck_links.head_neck_link_to_print()
     return legs.knee_pad() if name == "soft_pad" else legs.spare()[f"{name}_for_printing"]
@@ -225,8 +229,9 @@ def look(item: Item) -> dict:
     part = lying(item)
     points = part.solid.to_mesh()
     mark = hashlib.md5(np.round(points.vert_properties, 3).tobytes() + points.tri_verts.tobytes() + item.part.material.encode())
-    for name in ("layers.py", "thin_walls.py", "overhangs.py", "printing.py"):
+    for name in ("layers.py", "thin_walls.py", "overhangs.py"):
         mark.update((HERE / name).read_bytes())
+    mark.update(inspect.getsource(look).encode())
     file = LOOKED / f"{item.part.id}.json"
     if file.exists() and (saved := json.loads(file.read_text(encoding="utf-8")))["mark"] == mark.hexdigest():
         return saved

@@ -16,10 +16,10 @@ Our own frame for the robot's body, and what joins the servos in his neck and at
 | Nod cheek, `nod_cheek` | `neck_links.py` | Its right side. Comes off for the nod servo | Carbon nylon | 4 g |
 | Turn and tilt link, `head_neck_link` | `neck_links.py` | Holds the turn servo in front and the tilt servo's horn | Carbon nylon | 16 g |
 | Left and right neck plate, `neck_left_plate`, `neck_right_plate` | `neck_plates.py` | Stand on the neck servo's horns and hold the nod servo between them | Carbon nylon | 12 and 8 g |
-| Head yoke, `head_yoke` | `neck_links.py` | A ring round the post to the bearing at the back of the head | Carbon nylon | 23 g |
+| Head yoke, `head_yoke` | `neck_links.py` | A ring round the post to the bearing at the back of the head, with four arms that the wire tray hangs on | Carbon nylon | 25 g |
 | Head servo holder, `head_servo_mount` | `head_holder.py` | A cap on the tilt servo that carries the head's deck | Carbon nylon | 19 g |
 | Upper hip blocks, `left_hip_upper`, `right_hip_upper` | `hip_upper.py` | A cap on the servo that leans the leg, under the horn of the servo that turns it. A finger behind holds two of the hip's cables above their plugs, tied with flat waxed cord, the knot between the two pads | Carbon nylon | 9 g each |
-| Wire tray, `wire_tray` | `neck_links.py` | The head's wires lie in it in a flat loop | **ASA only** | 7 g |
+| Wire tray, `wire_tray` | `neck_links.py` | The head's wires lie in it in a flat loop that rolls along as the head turns. It's wider on the left, where they roll, so that they bend less and last | **ASA only** | 9 g |
 
 Carbon nylon is PA612-CF. **Never print the back cage, the cradle, the servo board's holder or the wire tray in it.** Carbon fiber conducts: the first three carry circuit boards, and the head's wires lie in the fourth. The battery's two wires pass through the bar: pull a braided sleeve over them there, so nothing can rub through. The carbon parts stay at least 5 mm from the power board and 3 mm from the two boards in the head, in every pose. A test checks that.
 
@@ -52,7 +52,7 @@ Carbon nylon is PA612-CF. **Never print the back cage, the cradle, the servo boa
 | M3 x 6, round head | 16 | The neck servo's free horn on the right 4, the nod servo's free horn, through the cheek, 4, upper hip blocks 4 each |
 | M3 x 5, round head | 4 | The nod servo's driving horn, on the left |
 | 2 x 8 self-tapping, round head | 6 | In front at the neck servo 2, left neck plate to the nod servo 2, from below into the turn servo 2 |
-| 2 x 6 self-tapping, from the servos' boxes | 39 | Each hip turn servo 5, behind at the neck servo 2, neck plate 6, servo board's holder 3, right neck plate to the nod servo 2, from above into the turn servo 2, wire tray 2, tilt servo 4, upper hip blocks 4 each |
+| 2 x 6 self-tapping, from the servos' boxes | 41 | Each hip turn servo 5, behind at the neck servo 2, neck plate 6, servo board's holder 3, right neck plate to the nod servo 2, from above into the turn servo 2, wire tray 4, tilt servo 4, upper hip blocks 4 each |
 | M2.5 x 6, socket head | 8 | Motion sensor 4, servo board 4 |
 
 The M3 x 10 and x 16 go into 26 brass inserts (M3 x 5.7): 4 in the front deck, 8 in the back cage, 5 in the battery cradle, 3 in the nod and turn link, 4 in the head yoke. Each neck plate has one more, for the neck cover's screw. All are pressed in from an outside face.
@@ -68,7 +68,7 @@ Worked out with [`strength.py`](../../model/strength.py) against the loads in [L
 | Part | Hard fall, needs 1.5 | |
 |---|---|---|
 | Hip carrier | 2.5 | passes |
-| Front deck and neck plate | 1.8 | passes. The neck servo's two front screws take the hardest pull, so they are longer, with more plastic under their heads |
+| Front deck and neck plate | 1.7 | passes. Weakest beside the neck servo's case screws. The two in front take the hardest pull, so they are longer, with more plastic under their heads |
 | Back cage | 1.5 | passes, right at the limit. In a fall on his tail the battery hangs far below the two upper screws and pulls the cage backward, away from the deck. So two more screws from below hold its feet, and four share the pull. Weakest behind their brass inserts and beside the slot for the motion sensor's cable. Tight screws don't change much: pressed together, cage and deck hold only about a quarter of that pull by friction |
 | Battery cradle | 1.7 | passes |
 | Battery bar, by hand | 2 | passes |
@@ -78,7 +78,7 @@ Worked out with [`strength.py`](../../model/strength.py) against the loads in [L
 | Upper hip blocks | 3.3 | passes |
 | Turn and tilt link with the head yoke | 1.6 | passes, but only if the link is printed tilted, as above. Flat on its face it holds much less, because then the horn's screws pull its layers apart. For the same reason the tilt servo's horn sits turned, so that no screw pulls straight across the layers. In a harder fall the plastic breaks first at the tilt servo's lower horn screws. The head then hangs loose on this link and has to be taken apart: a new link is 16 g of carbon nylon |
 
-The wire tray carries nothing but wires.
+The wire tray carries nothing but wires. In a knock of 100 times gravity from any side it holds 1.6 times what comes, and moves by 0.7 mm at most, so it can't reach the boards beside it.
 
 ## What could go wrong, and what we did about it
 
@@ -87,12 +87,12 @@ The wire tray carries nothing but wires.
 | A part breaks in a fall | See the table above | `strength.py` |
 | Layers split | Every part stands on the printer so that the big pulls run along its layers | `strength.py` counts both directions |
 | An insert pulls out | The hardest pull on one is 330 N, in a fall. LOADS.md plans with 300 N for a hole that stands on the printer and 500 N for one that lies. Nobody has tested our plastics yet, so try one of each | `strength.py` lists every screw |
-| A screw reaches into a servo and shorts it | Each length is chosen for the plastic under it. Only the round-head M3 x 5, x 6, x 8 and x 10 can be mixed up | `check_frame.py`, `test_new_frame.py` |
+| A screw reaches into a servo and shorts it | Each length is chosen for the plastic under it. Only the round-head M3 x 5, x 6, x 8 and x 10 can be mixed up, and the 2 x 6 with the 2 x 8 | `check_frame.py`, `test_new_frame.py` |
 | Carbon touches a circuit board | 5 mm to the power board, 3 mm to the boards in the head, in every pose | `test_new_frame.py` |
 | Wires get cut, or rubbed through | Every wire has a way of its own | `test_wire_check.py` |
 | Something can't be put on or taken off | Each part is slid out in the order of the steps, and a screwdriver is put on each screw | `pull_out.py`, `check.py` |
-| Something starts printing in thin air | Each part stands on enough, and every layer has something below it. Only the nod and turn link needs supports | `test_new_frame.py`, `check_frame.py` |
-| A moving part rubs | 0.5 mm or more, over the full turn of all joints | `check.py` |
+| Something starts printing in thin air | Each part stands on enough, and every layer has something below it. Only the nod and turn link and the wire tray's window need supports | `test_new_frame.py`, `check_frame.py` |
+| A moving part rubs | 0.5 mm or more, over the full turn of all joints. Only the end of the turn servo's shaft has 0.35 mm, in a round hole that turns with its own horn | `check.py` |
 | The bearing doesn't fit | Print the lowest 12 mm of the hip carrier as a test | On the printer |
 | A servo is a little different from the maker's drawing | 0.15 mm of room on each side. Measure one real servo before you print the deck | Not checked: we have no servo yet |
 | Screws work loose | A dry coat of Vibra-Tite VC-3 on the screws that go into brass inserts, see below. **No other threadlocker:** the usual liquid ones can crack plastic. Look at the cage's and the hip carrier's screws after the first two hours of walking, then every 50 hours | On the robot |

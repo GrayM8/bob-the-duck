@@ -41,11 +41,15 @@ SIDE, WALL = 12.56, 3.4                     # inside of the box's side walls, an
 YOKE = 28.2, 36.2, 191.0, 202.9             # from radius to radius, and heights. The wires pass under it
 ARMS = 27.0                                 # how far out the yoke's arms reach to each side
 YOKE_SCREWS = [(k * 21, x) for k in (1, -1) for x in (25.6, 32.3)]   # y, x: M3 x 10 from above
-FINS = 50, -50                              # degrees from straight back, where the tray hangs
+FINS = 57, -50, 131, -111                   # degrees from straight back, where the tray hangs. With only the first two its long arms would swing into the boards in a knock
+EARS = 6, 6, 5, 5                           # half the width of the tray's ears there, in degrees
+EAR, HANG, EAR_TOP = 2.0, 195.5, 199.9      # how thick the ears are, the height of their screws, and their top. Above it the head's deck and cowl come close
 ARM = [(10, 58), (11.9, 51), (13, 39.5), (14, 32.5), (15.3, 28), (17, 31), (19.3, 36), (22.5, 36), (26, 34)]   # the lower arm's edge: distances and degrees. The turn servo's plugs sweep past it 1 mm away
-TRAY = 28.6, 44.0, 171.2, 189.0             # inner edge of its floor, inside of its lip, bottom, top of the lip
+TRAY = 29.6, 44.0, 171.2, 189.0             # inner edge of its floor, inside of its lip on the right and behind, bottom, top of the lip
+WIDE = 52.1, 29, 48                         # on the left the lip is this far out. It gets there between these two angles
+CORNER = 5.4, 2.0                           # how much of the tray's lower outer corner is cut off, on the right and on the left: the head's boards come close there when it tilts
+END = -133, 152                             # where the tray begins and ends, in degrees from straight back. The wires' turn rolls from 45 to 150
 LIP = 1.2                                   # how thick the tray is
-SQUARE = 125                                # degrees from straight back: from here on to the front left the tray's lower outer corner isn't cut off
 TIES = -38, -119, -129                      # degrees from straight back: here the wires are tied to the lip
 WINDOW = -100, -43, 173.5, 186.3              # degrees and heights: most of the wires leave the tray here, for the boards at the head's right rear
 
@@ -267,35 +271,86 @@ def head_yoke():
     s -= rod(2 * r0, (x, y, lo - 1), (x, y, hi + 1))
     # pin of the head's bearing, with a shoulder for its inner ring. Flat on top, where it lies on the printer. The topmost wire in the tray passes under the shoulder
     s += (rod(19.95, (-30, y, TILT), (-46.9, y, TILT)) & box(-46.9, -39.3, -20, 20, 100, hi)) + (rod(23.5, (-30, y, TILT), (-39.9, y, TILT)) & (box(-60, -38.6, -20, 20, 188, hi) + box(-60, 0, -20, 20, 190.3, hi))) - rod(2 * r0, (x, y, lo - 1), (x, y, hi + 1))
-    for a in FINS:
-        s += prism("top", [around(r1 - 1, a - 5.5), around(r1 - 1, a + 5.5), around(TRAY[1] - .1, a + 4), around(TRAY[1] - .1, a - 4)], lo + 1, hi)
-        p, q = Vector(*around(TRAY[1] - 5, a), hi - 5), Vector(*around(60, a), hi - 5)
-        s -= rod(1.75, tuple(p), tuple(q))
     s &= nose()
+    for a in FINS:
+        arm = prism("top", [around(r1 - 1, a - 5.5), around(r1 - 1, a + 5.5), around(lip(a) - .1, a + 4), around(lip(a) - .1, a - 4)], lo + 1, hi)
+        s += chamfer(max(arm.edges().group_by(Axis.Z)[-1], key=lambda e: math.hypot(e.center().X - x, e.center().Y - y)), 2)   # two USB cables pass close by when the head tilts
+        p, q = Vector(*around(lip(a) - 5, a), HANG), Vector(*around(60, a), HANG)
+        s -= rod(1.75, tuple(p), tuple(q))
     for q, a in YOKE_SCREWS:
         s -= rod(4.2, (a, y + q, hi + 1), (a, y + q, hi - 7.2))
     return s
 
 
+def left(angle):
+    """0 on the right and behind, 1 on the left, where the tray is wide, with a soft change between them."""
+    share = min(1, max(0, (angle - WIDE[1]) / (WIDE[2] - WIDE[1])))
+    return share * share * (3 - 2 * share)
+
+
+def lip(angle):
+    """How far from the turn axis the inside of the tray's lip is there."""
+    return TRAY[1] + (WIDE[0] - TRAY[1]) * left(angle)
+
+
+def layer(z, far):
+    """The tray's outline at one height, as a wire. far: tells how far out it goes at an angle."""
+    count = round((END[1] - END[0]) / 2.5)
+    angles = [END[0] + (END[1] - END[0]) * i / count for i in range(count + 1)]
+    return Pos(0, 0, z) * make_face(Polyline(AXIS, *(around(far(a), a) for a in angles), close=True)).wire()
+
+
+def round_end(b, lo, hi, c, brace, r=0.95):
+    """What rounds the outer edge of the lip where the wires leave through the window: the regulator's bend round it when the head tilts."""
+    angle, r1 = b - 4, TRAY[1]
+    edge, top = r1 * math.sin(math.radians(4)), hi - brace      # along the lip from here to its end, and where the slope under the fin begins
+    foot = -r1 * math.sin(math.radians(4) + math.asin(brace / r1)) + edge
+
+    def opening(deep):
+        """The window's outline, this far into the lip from outside. At the outside it is r wider."""
+        e = r - math.sqrt(r * r - (r - deep) ** 2)
+        way = math.hypot(edge - foot, brace)
+        up, aside = (edge - foot) / way, brace / way      # the slope's direction outward
+        points = [(-9, lo), (edge - c + math.sqrt(2) * e, lo), (edge + e, lo + c - (math.sqrt(2) - 1) * e), (edge + e, top + e * (1 - aside) / up), (foot + e / aside, hi), (-9, hi)]
+        return [(-w, z) for w, z in points]
+
+    def wire(far, deep):
+        return Wire.make_polygon([Vector(far, *q) for q in opening(deep)], close=True)
+
+    layers = [wire(48, 0)] + [wire(r1 + LIP - deep, deep) for deep in (0, 0.1, 0.3, 0.6, r)] + [wire(40, r)]
+    return Pos(*AXIS) * Rot(0, 0, 180 - angle) * sum((Part() + Solid.loft([one, two], ruled=True) for one, two in zip(layers, layers[1:])), Part())
+
+
 def wire_tray():
+    """The wires come from the post and roll over into this tray as the head turns. The wider the way from the post to the lip,
+    the softer they bend and the longer they last, so on the left, where they roll, the lip is as far out as the head allows."""
     x, y = AXIS
     r0, r1, lo, top = TRAY
-    a, b, t = -133, 145, LIP        # degrees from straight back, and how thick it is. The wires' turn rolls out to 139 on the left
+    t = LIP
+    cut = lambda a: CORNER[0] + (CORNER[1] - CORNER[0]) * left(a)
+    slope = lambda a: t * math.hypot(cut(a), 5.4) / 5.4      # the wall's thickness, measured level
 
-    def part(section, a, b, n=40):
-        return Pos(x, y) * revolve(Plane.XZ * outline(section), Axis.Z) & prism("top", [AXIS] + [around(60, a + (b - a) * i / n) for i in range(n + 1)], 0, 300)
+    def part(section):
+        return Pos(x, y) * revolve(Plane.XZ * outline(section), Axis.Z)
 
-    # its lower outer corner is cut off: the boards beside it come close when the head tilts. Only at its front left end it's square, for there the wires must stay low to pass under the yoke's rail
-    s = part([(r0, lo), (r1 + t - 5.4, lo), (r1 + t, lo + 5.4), (r1 + t, top), (r1, top), (r1, lo + 5.9), (r1 - 4.7, lo + t), (r0, lo + t)], a, SQUARE) & box(-38.6, 99, -99, 99, 0, 300)
-    s += part([(r0, lo), (r1 + t, lo), (r1 + t, top), (r1, top), (r1, lo + t), (r0, lo + t)], SQUARE, b)
-    s += part([(r1 - 6, lo), (r1 + t, lo), (r1 + t, lo + 5.9), (r1, lo + 5.9), (r1 - 4.7, lo + t), (r1 - 6, lo + t)], SQUARE - 1.6, SQUARE)
+    def body(*layers):
+        return sum((Part() + Solid.loft([below, above], ruled=True) for below, above in zip(layers, layers[1:])), Part())
+
+    s = body(layer(lo, lambda a: lip(a) + t - cut(a)), layer(lo + 5.4, lambda a: lip(a) + t), layer(top, lambda a: lip(a) + t))
+    s -= body(layer(lo + t, lambda a: lip(a) + t - cut(a) * (1 - t / 5.4) - slope(a)), layer(lo + 5.9, lip), layer(top + 1, lip))
+    s = (s - rod(2 * r0, (x, y, lo - 1), (x, y, top + 1))) & box(-38.6, 99, -99, 99, 0, 300)
+    s -= prism("top", [around(26, 141.5), around(42, 153), around(42, 165), around(26, 165)], lo - 1, top)     # the nod cheek slides out past this corner
     s += box(-38.6, -38.6 + t, y - 25, y + 25, lo, 187.4) & rod(2 * r1 + 1, (x, y, lo), (x, y, top))
-    for f in FINS:
-        s += ring(r1, r1 + t, top - 1, YOKE[3], f - 6, f + 6)
-        s -= rod(2.5, (*around(r1 - 3, f), YOKE[3] - 5), (*around(60, f), YOKE[3] - 5))
+    for f, wide in zip(FINS, EARS):
+        half, foot = lip(f) * math.sin(math.radians(wide)), 6      # each ear gets wider toward the lip, so that it doesn't break off there
+        ear = prism("front", [(-half - foot, top - 3), (half + foot, top - 3), (half + foot, top), (half, top + foot), (half, EAR_TOP), (-half, EAR_TOP), (-half, top + foot), (-half - foot, top)], 34, 60)
+        far = lip(f) + EAR
+        s += part([(lip(f), top - 3), (lip(f) + t, top - 3), (lip(f) + t, top - 2), (far, top - 2 + EAR - t), (far, EAR_TOP), (lip(f), EAR_TOP)]) & Pos(x, y) * Rot(0, 0, 180 - f) * ear
+        s -= rod(2.5, (*around(lip(f) - 3, f), HANG), (*around(60, f), HANG))
     a, b, lo, hi = WINDOW
     half, c, brace = r1 * math.sin(math.radians(b - a) / 2), 2, 8      # brace: the slope under the foot of the rear right fin, which carries the tray
     s -= Pos(x, y) * Rot(0, 0, 180 - (a + b) / 2) * prism("front", [(-half + c, lo), (half - c, lo), (half, lo + c), (half, hi - c), (half - c, hi), (-half + brace, hi), (-half, hi - brace), (-half, lo + c)], 34, 52)
+    s -= round_end(b, lo, hi, c, brace)
     for f in TIES:   # each tie goes through a slot under the wires and over a notch in the lip's edge
         slot = box(36, 50, -1.6, 1.6, 174.9, 176.6) + box(36, 50, -1.6, 1.6, top - 1.5, top + 9)
         s -= Pos(x, y) * Rot(0, 0, 180 - f) * slot

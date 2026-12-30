@@ -170,14 +170,14 @@ color = "#2a2c30"
 [[printed]]
 name = "head_yoke"
 on = "neck_yaw_assembly"
-grams = 21.8
+grams = 24.1
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "wire_tray"
 on = "neck_yaw_assembly"
-grams = 6.6
+grams = 8.7
 layer = "frame"
 color = "#17181a"
 
@@ -542,8 +542,8 @@ at = [-3.1, -0.4, 181.3]
 
 [section.neck_yaw_assembly]
 name = "neck yaw"
-grams = 119.4
-at = [14.2, 0.0, 196.6]
+grams = 124.3
+at = [14.1, 0.6, 196.3]
 
 [section.head_assembly]
 name = "head"

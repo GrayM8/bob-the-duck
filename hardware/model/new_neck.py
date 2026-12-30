@@ -57,9 +57,9 @@ def screws(items: dict[str, Item]) -> list[Item]:
         pocket = insert(bolt, "head_yoke", "head_neck_link", (a, y + q, links.YOKE[3]), UP)
         found.append(replace(screw(bolt, short, items["head_neck_link"], (a, y + q, links.YOKE[3] + 4), UP, ("head_yoke", pocket)), order=items["head_yoke"].order - 1))
     for n, f in enumerate(links.FINS, 1):
-        px, py = links.around(links.TRAY[1] + links.LIP, f)
+        px, py = links.around(links.lip(f) + links.EAR, f)
         out = (px - x, py - y, 0)
         far = (out[0] ** 2 + out[1] ** 2) ** 0.5
-        bolt = screw(f"wire_tray_screw_{n}", CASE, items["wire_tray"], (px, py, links.YOKE[3] - 5), (out[0] / far, out[1] / far, 0), ("head_yoke",), 9)
+        bolt = screw(f"wire_tray_screw_{n}", CASE, items["wire_tray"], (px, py, links.HANG), (out[0] / far, out[1] / far, 0), ("head_yoke",), 9)
         found.append(replace(bolt, rides="neck_head_link"))
     return found
