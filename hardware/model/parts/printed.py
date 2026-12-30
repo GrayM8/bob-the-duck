@@ -1,22 +1,17 @@
-"""The printed parts of our own shell, from hardware/body/design, and those of the published Open Duck Mini v2 that
-are left. All of them are already in robot coordinates or in the coordinates of their published file. parts/trunk.py has
-our own frame."""
+"""The printed parts of our own shell, from hardware/body/design, already in robot coordinates. parts/trunk.py has our
+own frame."""
 
 import sys
 import tomllib
 from functools import lru_cache, partial
 from pathlib import Path
 
-import numpy as np
-
 from core import Body, Part, Shape
 from parts.plastics import ASA, PLA, WEIGHT
 
 BODY = Path(__file__).parents[2] / "body"
 DESIGN = BODY / "design"
-STOCK = Path(__file__).parents[3] / "training" / "open_duck"
 SOURCES = (DESIGN / "design.py", DESIGN / "kit.py", *sorted((DESIGN / "frame").glob("*.brep")))
-OPEN_DUCK = "https://github.com/apirrone/Open_Duck_Mini"
 
 WHITE, BLACK = "#e6e5e0", "#17181a"  # the design's two filaments
 
@@ -70,13 +65,6 @@ def _ours(name: str) -> list[Body]:
     return [Body(name, solid, color, finish)]
 
 
-def _stock(file: str, color: str, finish: str) -> list[Body]:
-    import trimesh
-
-    mesh = trimesh.load(STOCK / f"{file}.stl")
-    return [Body(file, (np.array(mesh.vertices) * 1000, np.array(mesh.faces)), color, finish)]
-
-
 # What body.toml doesn't have, because the simulated robot still wears our first body. In grams of PLA, worked out as export.py does it
 GRAMS = {"neck_yoke_left": 15.0, "neck_yoke_right": 15.0}
 
@@ -98,19 +86,4 @@ def ours(id: str, name: str, purpose: str) -> Part:
         shape=Shape("maker file", tolerance=0.2, note="Our own design, so this is the exact shape. Prints come out about 0.2 mm off."),
         grams=round((GRAMS.get(id) or _weights()[id]["grams"]) * WEIGHT[ASA] / PLA, 1),
         material=ASA,
-    )
-
-
-def stock(id: str, file: str, name: str, purpose: str, grams: float, material: str, color=BLACK, finish="plastic") -> Part:
-    """A printed part of the published robot, in the coordinates of its own file."""
-    return Part(
-        id=id,
-        name=name,
-        kind="printed",
-        layer="frame",
-        purpose=purpose,
-        bodies=partial(_stock, file, color, finish),
-        shape=Shape("maker file", OPEN_DUCK, 0.2, "The published Open Duck Mini v2 part. Weight estimated from its volume."),
-        grams=grams,
-        material=material,
     )

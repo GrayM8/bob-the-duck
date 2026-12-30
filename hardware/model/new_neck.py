@@ -1,6 +1,6 @@
-"""Our own links between the head's servos: their items, and what holds them together.
+"""Our own neck plates, and the links between the head's servos: their items, and what holds them together.
 
-hardware/body/frame/neck_links.py draws them and says why they look like this.
+neck_plates.py and neck_links.py in hardware/body/frame/ draw them and say why they look like this.
 """
 
 from dataclasses import replace
@@ -23,6 +23,8 @@ def links() -> list[Item]:
         return Item(name, trunk.PARTS[name], on, "neck", pull=pull, order=order, may_touch=touch, rides=rides)
 
     return [
+        ours("neck_left_plate", "neck_lower", LEFT, 10, "head_pitch_servo"),
+        ours("neck_right_plate", "neck_lower", RIGHT, 10, "head_pitch_servo"),
         # The yoke and the tray come off together with the post, then up and over it on the table
         ours("head_yoke", "neck_yaw", UP, 9, "head_neck_link", "head_bearing", "wire_tray", rides="neck_head_link"),
         ours("wire_tray", "neck_yaw", UP, 10, "head_yoke", rides="neck_head_link"),

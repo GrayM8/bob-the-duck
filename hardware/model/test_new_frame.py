@@ -1,6 +1,8 @@
 """Our own trunk frame and neck links in the robot: the right parts, every screw sits where its hole is, and no carbon near the boards."""
 
+import sys
 from collections import Counter
+from types import SimpleNamespace
 
 import manifold3d
 import numpy as np
@@ -12,6 +14,10 @@ import robot
 import shapes
 from core import turned
 from parts import trunk
+
+sys.path += [str(trunk.FRAME), str(trunk.FRAME.parent / "design")]
+import check_frame  # noqa: E402
+import neck_links as drawn  # noqa: E402
 
 neck_links = new_neck.places()
 
@@ -103,3 +109,28 @@ def test_no_carbon_near_the_boards_in_the_head(solid, board):
         for turn in range(-108, 109, 6):
             seen = tilted.transform(turned_about((x, y, 0), (0, 0, 1), turn))
             assert min(link.min_gap(seen, 6) for link in links) > 3, f"turned by {turn}, tilted by {tilt}"
+
+
+STANDS = {  # which way is up on the printer. hardware/body/frame/README.md says the same in words
+    "trunk_bottom": (0, 0, 1), "trunk_top_front": (1, 0, 0), "neck_plate": (-1, 0, 0), "trunk_top_back": (1, 0, 0), "battery_cradle": (1, 0, 0), "battery_bar": (-1, 0, 0),
+    "adapter_holder": (1, 0, 0), "nod_cheek": (0, 1, 0), "head_yoke": (0, 0, -1), "wire_tray": (0, 0, 1), "neck_left_plate": (0, -1, 0), "neck_right_plate": (0, 1, 0),
+    "head_servo_mount": (0, 0, 1), "left_hip_upper": (0, 0, -1), "right_hip_upper": (0, 0, -1),
+}
+
+
+@pytest.mark.parametrize("id", STANDS)
+def test_nothing_starts_printing_in_the_air(solid, id):
+    mesh = solid(id).to_mesh()
+    stands_well((mesh.vert_properties[:, :3], mesh.tri_verts), STANDS[id])
+
+
+def test_the_turn_link_stands_on_its_foot():
+    """It prints tilted. The file for the printer has it turned already, with something below everything that hangs."""
+    v, f = drawn.head_neck_link_to_print().tessellate(0.01, 0.1)
+    stands_well((np.array([tuple(p) for p in v]), np.array(f)), (0, 0, 1))
+
+
+def stands_well(mesh, up):
+    part = SimpleNamespace(mesh=(np.array(mesh[0], float), np.array(mesh[1], int)))
+    assert check_frame.layers(part, np.array(up))[0].sum() * 0.25**2 > 200, "it would stand on too little"
+    assert not check_frame.in_the_air(part, np.array(up))

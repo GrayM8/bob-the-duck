@@ -211,9 +211,15 @@
       {
         "version": "v3.1",
         "date": "2026-12-30 02:15",
-        "state": "in use",
+        "state": "replaced",
         "what": "A groove inside the right half of the cover for the nod servo's two cables.",
         "commit": "5b82d75"
+      },
+      {
+        "version": "v4",
+        "date": "2026-12-30 06:07",
+        "state": "in use",
+        "what": "Neck links v2, and a dent inside the left half of the cover for a screw head."
       }
     ]
   },
@@ -253,9 +259,15 @@
       {
         "version": "v1.2",
         "date": "2026-12-30 05:06",
-        "state": "in use",
+        "state": "replaced",
         "what": "The turn and tilt link prints tilted by 45 degrees now, on two narrow strips, so that the horn's screws no longer pull its layers apart. It holds 1.5 times the hardest of 227 falls. Flat on its face it held 1.2.",
         "commit": "5ce4b13"
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-30 06:07",
+        "state": "in use",
+        "what": "Our own neck plates and head servo holder join the links, so no published part is left in the neck. The turn and tilt link now has a print file of its own: it stands on a foot that is cut off afterward."
       }
     ]
   },
@@ -532,9 +544,15 @@
       {
         "version": "v3.1",
         "date": "2026-12-30 04:04",
-        "state": "in use",
+        "state": "replaced",
         "what": "Hip bracket v1.2 and hip blocks v2.1.",
         "commit": "ee44322"
+      },
+      {
+        "version": "v4",
+        "date": "2026-12-30 06:07",
+        "state": "in use",
+        "what": "Hip blocks v3. No published part is left in the hips."
       }
     ]
   },
@@ -607,9 +625,15 @@
       {
         "version": "v2.1",
         "date": "2026-12-30 04:04",
-        "state": "in use",
+        "state": "replaced",
         "what": "The lower block's rear wall is 0.2 mm thinner and two corners are cut further, so that the turning bracket has at least 0.5 mm of air.",
         "commit": "ee44322"
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-30 06:07",
+        "state": "in use",
+        "what": "An upper block of our own, a cap on the servo that leans the leg. It holds 3.3 times the hardest of 439 falls."
       }
     ]
   },

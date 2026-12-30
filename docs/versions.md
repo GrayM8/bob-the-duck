@@ -18,15 +18,15 @@ There is none yet. The first will be v0.1.0.
 |---|---|---|---|
 | [Head](#head) | **v4.4** | Dec 30, 2026, 00:17 | Looks the same as v4.3. The 5 V regulator is screwed to a mount of its own with air round it, the wires get places to be tied down, and the deck arches over the neck's upper link. |
 | [Face](#face) | **v6** | Dec 29, 2026, 18:24 | The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out. |
-| [Neck](#neck) | **v3.1** | Dec 30, 2026, 02:15 | A groove inside the right half of the cover for the nod servo's two cables. |
-| [Neck links](#neck-links) | **v1.2** | Dec 30, 2026, 05:06 | The turn and tilt link prints tilted by 45 degrees now, on two narrow strips, so that the horn's screws no longer pull its layers apart. It holds 1.5 times the hardest of 227 falls. Flat on its face it held 1.2. |
+| [Neck](#neck) | **v4** | Dec 30, 2026, 06:07 | Neck links v2, and a dent inside the left half of the cover for a screw head. |
+| [Neck links](#neck-links) | **v2** | Dec 30, 2026, 06:07 | Our own neck plates and head servo holder join the links, so no published part is left in the neck. The turn and tilt link now has a print file of its own: it stands on a foot that is cut off afterward. |
 | [Body](#body) | **v3.6** | Dec 30, 2026, 06:21 | Battery cradle v3.2. |
 | [Tail cover](#tail-cover) | **v4.1** | Dec 30, 2026, 04:28 | 0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before. |
 | [Inner frame](#inner-frame) | **v1.4** | Dec 30, 2026, 04:04 | The hip carrier's bearing rings are slimmer outside, so that the hip bracket passes with 1.1 mm of air instead of 0.4 when the leg leans in. |
 | [Battery cradle](#battery-cradle) | **v3.2** | Dec 30, 2026, 06:21 | The bar's grip is round behind like the bar itself, because the thicker wall of v3.1 cut into its corner. |
-| [Hips](#hips) | **v3.1** | Dec 30, 2026, 04:04 | Hip bracket v1.2 and hip blocks v2.1. |
+| [Hips](#hips) | **v4** | Dec 30, 2026, 06:07 | Hip blocks v3. No published part is left in the hips. |
 | [Hip bracket](#hip-bracket) | **v1.2** | Dec 30, 2026, 04:04 | Stronger for getting up: the rear arm is 0.9 mm thicker where it meets the wall, and there is more plastic under and beside the three small screws that hold the swing servo. The slot for that servo's cable is 2 mm wider with round edges, because the cable moves there with every step. |
-| [Hip blocks](#hip-blocks) | **v2.1** | Dec 30, 2026, 04:04 | The lower block's rear wall is 0.2 mm thinner and two corners are cut further, so that the turning bracket has at least 0.5 mm of air. |
+| [Hip blocks](#hip-blocks) | **v3** | Dec 30, 2026, 06:07 | An upper block of our own, a cap on the servo that leans the leg. It holds 3.3 times the hardest of 439 falls. |
 | [Legs](#legs) | **v3.2** | Dec 30, 2026, 04:04 | Inner thigh plate with more plastic under the spacer's two screws, outer one with more air in the bracket's opening. Thigh cover v4.2. |
 | [Thigh cover](#thigh-cover) | **v4.2** | Dec 30, 2026, 04:04 | Thinner inside by 0.4 mm at one spot under its roof, where the hip bracket swings past. |
 | [Shin plates](#shin-plates) | **v3.1** | Dec 29, 2026, 21:45 | More air at the outer plate's corner, and the inner plate's edges land flat on the soft pads at the end of the knee's travel. |
@@ -86,7 +86,8 @@ The black cover around the neck, and the two plates under it that carry the head
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.1 | Dec 30, 2026, 02:15, [`5b82d75`](https://github.com/GrayM8/bob-the-duck/commit/5b82d75) | **in use** | A groove inside the right half of the cover for the nod servo's two cables. |
+| v4 | Dec 30, 2026, 06:07 | **in use** | Neck links v2, and a dent inside the left half of the cover for a screw head. |
+| v3.1 | Dec 30, 2026, 02:15, [`5b82d75`](https://github.com/GrayM8/bob-the-duck/commit/5b82d75) | replaced | A groove inside the right half of the cover for the nod servo's two cables. |
 | v3 | Dec 29, 2026, 23:02, [`c3acdaa`](https://github.com/GrayM8/bob-the-duck/commit/c3acdaa) | replaced | The cover is open behind, in the middle, up to 125 mm above the hips' axis, so that the head's wires get in without a pinch. Its edges are round there, and the two rear vents sit higher. |
 | v2 | Dec 29, 2026, 16:52, [`c19902e`](https://github.com/GrayM8/bob-the-duck/commit/c19902e) | replaced | The cover is in two halves that go on last, over the plugs and screws, with one screw each. The plates under it are the published ones, with one hole more for that screw. **Approved** Dec 29, 2026, 18:30, [`bb0b5c3`](https://github.com/GrayM8/bob-the-duck/commit/bb0b5c3). |
 | v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | A black cover of our own, in one piece. |
@@ -98,7 +99,8 @@ The three parts between the neck plates and the head: they join the servos that 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.2 | Dec 30, 2026, 05:06, [`5ce4b13`](https://github.com/GrayM8/bob-the-duck/commit/5ce4b13) | **in use** | The turn and tilt link prints tilted by 45 degrees now, on two narrow strips, so that the horn's screws no longer pull its layers apart. It holds 1.5 times the hardest of 227 falls. Flat on its face it held 1.2. |
+| v2 | Dec 30, 2026, 06:07 | **in use** | Our own neck plates and head servo holder join the links, so no published part is left in the neck. The turn and tilt link now has a print file of its own: it stands on a foot that is cut off afterward. |
+| v1.2 | Dec 30, 2026, 05:06, [`5ce4b13`](https://github.com/GrayM8/bob-the-duck/commit/5ce4b13) | replaced | The turn and tilt link prints tilted by 45 degrees now, on two narrow strips, so that the horn's screws no longer pull its layers apart. It holds 1.5 times the hardest of 227 falls. Flat on its face it held 1.2. |
 | v1.1 | Dec 30, 2026, 04:47, [`a70ea7b`](https://github.com/GrayM8/bob-the-duck/commit/a70ea7b) | replaced | The roof over the nod servo is up to 1 mm thicker, where the nod link would have broken first. It holds 1.6 times the hardest of 400 falls, before it was 1.4. |
 | v1 | Dec 30, 2026, 01:37, [`5962c77`](https://github.com/GrayM8/bob-the-duck/commit/5962c77) | replaced | Drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray for the head's wires. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, 1.3 times at one small screw. The holder of the tilt servo is still the published one. |
 | stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published parts, unchanged. |
@@ -167,7 +169,8 @@ Everything between the body and the thigh: bracket and hip blocks. Both have the
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.1 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | **in use** | Hip bracket v1.2 and hip blocks v2.1. |
+| v4 | Dec 30, 2026, 06:07 | **in use** | Hip blocks v3. No published part is left in the hips. |
+| v3.1 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | replaced | Hip bracket v1.2 and hip blocks v2.1. |
 | v3 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | replaced | Hip blocks v2, with hip bracket v1.1. |
 | v2 | Dec 29, 2026, 21:06, [`5d2ce97`](https://github.com/GrayM8/bob-the-duck/commit/5d2ce97) | replaced | Hip bracket v1. The black frame is now part of the bracket. With hip blocks v1. |
 | v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | The published parts, with a black frame of our own around them. |
@@ -190,7 +193,8 @@ The upper and the lower block around the servo that leans the leg.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v2.1 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | **in use** | The lower block's rear wall is 0.2 mm thinner and two corners are cut further, so that the turning bracket has at least 0.5 mm of air. |
+| v3 | Dec 30, 2026, 06:07 | **in use** | An upper block of our own, a cap on the servo that leans the leg. It holds 3.3 times the hardest of 439 falls. |
+| v2.1 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | replaced | The lower block's rear wall is 0.2 mm thinner and two corners are cut further, so that the turning bracket has at least 0.5 mm of air. |
 | v2 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | replaced | A lower block of our own that holds the servo in front and behind. The published one hung on two small tabs, and every step pried at two thin screws. The upper block is still the one from v1. |
 | v1 | Dec 29, 2026, 20:15, [`cf6b2b9`](https://github.com/GrayM8/bob-the-duck/commit/cf6b2b9) | replaced | The published blocks with slanted corners, so they stay 1.2 mm away from the body, and with two screws sunk in that rubbed on the bracket. |
 | stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published blocks. They came as close as 0.1 mm to the body when the leg turned. |

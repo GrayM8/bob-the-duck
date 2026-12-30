@@ -34,3 +34,5 @@ The numbers on the print are sizes as drawn. The printed holes are a little smal
 Change the numbers in `design_rules.py` to the best ones and run `uv run pytest`. Every part takes its sizes from there. One test compares them with the frame's own table in `hardware/body/design/frame_spec.py`, so it will tell you if that needs the same change.
 
 This print shows what fits. It doesn't show how much load a part can take.
+
+Print the turn and tilt link next, from `head_neck_link_to_print.step` (see `hardware/body/frame/README.md`). It's the one part that stands tilted on a foot of its own, and that is best tried while a failed print costs little.

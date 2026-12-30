@@ -24,8 +24,8 @@ def horns() -> dict[str, tuple[str, float, int]]:
     """Which part is screwed to a horn, how far from the horn the screw heads rest, and how long the screws are. new_legs.py has
     those with washers. A screw that is too long goes through the free horn and scrapes the servo."""
     seats = {
-        "neck_pitch_horn": ("neck_left_plate", 2.25, 5),
-        "neck_pitch_free_horn": ("neck_right_plate", 2.15, 5),
+        "neck_pitch_horn": ("neck_left_plate", 3.6, 6),
+        "neck_pitch_free_horn": ("neck_right_plate", 3.6, 6),
         "head_pitch_horn": ("neck_head_link", 2.4, 5),
         "head_pitch_free_horn": ("nod_cheek", 3.6, 6),
         "head_yaw_horn": ("neck_head_link", 3.6, 6),
@@ -34,7 +34,7 @@ def horns() -> dict[str, tuple[str, float, int]]:
     }
     for side in ("left", "right"):
         seats |= {
-            f"{side}_hip_yaw_horn": (f"{side}_hip_upper", 2.99, 6),
+            f"{side}_hip_yaw_horn": (f"{side}_hip_upper", 3.0, 6),
             f"{side}_hip_roll_horn": (f"{side}_hip_bracket", 5.2, 8),
             f"{side}_hip_roll_free_horn": (f"{side}_hip_bracket", 5.2, 8),
             f"{side}_hip_pitch_free_horn": (f"{side}_thigh_inner_plate", 2.35, 5),
@@ -47,9 +47,9 @@ def cases() -> dict[str, list[tuple[str, tuple[int, ...], float]]]:
     4 to 7 on the back) and how far out the heads rest."""
     seats = {
         "neck_pitch_servo": [("trunk_top_front", (2, 3, 6, 7), 3.0)],
-        "head_pitch_servo": [("neck_left_plate", (2, 3), 3.05), ("neck_right_plate", (6, 7), 1.85)],
+        "head_pitch_servo": [("neck_left_plate", (2, 3), 3.4), ("neck_right_plate", (6, 7), 3.3)],
         "head_yaw_servo": [("head_neck_link", (2, 3), 3.2), ("head_neck_link", (6, 7), 3.3)],
-        "head_roll_servo": [("head_servo_mount", (2, 3, 6, 7), 1.0)],
+        "head_roll_servo": [("head_servo_mount", (2, 3), 2.3), ("head_servo_mount", (6, 7), 2.7)],
     }
     for side, near in (("left", 1), ("right", 0)):  # near: which of the two front holes is the one toward the robot's middle
         seats |= {

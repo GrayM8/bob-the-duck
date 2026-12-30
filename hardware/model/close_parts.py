@@ -40,6 +40,23 @@ CLOSE: tuple[Close, ...] = (
     Close("*_hip_pitch_servo_screw_1", "*_thigh_outer_plate", 0.5, "The head has to be tight before the plate goes on, and a tight head can't come closer."),
     Close("*_hip_bracket", "*_thigh_shell", 0.8, "Only at the very end of the swing backward, where the cover's roof passes the bracket's front edge."),
     Close("*_hip_bracket", "*_hip_pad", 0.55, "The soft pad is the stop: it is there to land on the bracket when the leg swings too far forward."),
+    Close("trunk_top_front", "*_hip_yaw_horn", 0.55, "The horn turns in a round opening of the deck that its own servo is screwed into."),
+    Close("*_hip_yaw_servo", "*_hip_upper", 0.9, "The block is screwed to this servo's horn, which keeps it at this distance."),
+    # ---- neck: every part here is screwed to the case or to a horn of the servo beside it, so only the printer's error can close
+    # a gap. Two printed parts that are both 0.2 mm too big take 0.4 mm of it, a servo and one printed part 0.2 mm
+    Close("neck_pitch_servo", "neck_*_plate", 0.45, "The plates are screwed to this servo's own two horns, which set the gap."),
+    Close("trunk_top_front", "neck_*_plate", 0.65, "Only when he leans all the way forward. The plates sit on the horns of the servo in the deck, and at worst 0.25 mm are left."),
+    Close("neck_left_plate", "neck_head_link", 0.85, "The link turns on the horns of the servo that both plates hold."),
+    Close("head_pitch_servo", "neck_head_link", 0.55, "The link is screwed to this servo's horn, which keeps it at this distance."),
+    Close("head_yaw_servo", "neck_head_link", 0.35, "The end of the servo's shaft turns in a round hole of the arm that is screwed to its horn, so it stays in the middle."),
+    Close("neck_head_link", "head_deck", 0.85, "Only with the head tilted by 18 and turned by 87 degrees. If both are 0.2 mm too big, they still miss each other by 0.4 mm."),
+    Close("head_neck_link", "head_roll_servo", 0.85, "The link is screwed to this servo's horn, which keeps it at this distance."),
+    Close("head_neck_link", "head_servo_mount", 0.75, "The link's round end turns in the holder's arch, both centered on the tilt servo."),
+    Close("head_servo_mount", "neck_blank_plug", 0.75, "The plug sits in the servo that the holder is screwed to. Neither moves."),
+    Close("wire_tray", "neck_head_link", 0.95, "The tray turns round the link's post with the head's yoke, whose bearing and servo keep it in the middle."),
+    Close("wire_tray", "nod_cheek", 0.95, "The same: the cheek is screwed to the link."),
+    Close("wire_tray", "ears_board", 0.75, "Only with the head tilted by 21 degrees. The tray's lower corner is cut off for this, and if the tray is 0.2 mm too big, 0.55 mm are left."),
+    Close("wire_tray", "neck_yoke_*", 0.75, "Only with the head nodded all the way. If both are 0.2 mm too big, they still miss each other by 0.35 mm."),
     # ---- battery cradle and power button: nothing moves here but the key
     Close("battery_cradle", "trunk_bottom", 0.55, "Neither moves: the carrier is screwed to the front deck, and the cradle hangs on the rear one."),
     Close("battery_cradle", "jack_nut", 0.5, "The nut sits inside the tail cover. Nothing moves there once the tail is on, and a cradle that is 0.2 mm too long leaves 0.3 mm."),
