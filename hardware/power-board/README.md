@@ -1,6 +1,6 @@
 # Power board v2.1: shelved
 
-> **Shelved on December 29, 2026.** Two of these, assembled, would cost about $455, and as much again for a second round, while the rest of the robot costs about $700. [Board v3](../power-board-v3/) takes its place: simpler, soldered at home, about $55 to $63. This one stays here because v3 uses its drawing tools, and in case its extras are ever needed: measuring the battery's current, cutting shorts within microseconds, a data driver for each leg.
+> **Shelved on December 29, 2026.** Two of these, assembled, would cost about $455, and as much again for a second round, while the rest of the robot costs about $1,120. [Board v3](../power-board-v3/) takes its place: simpler, soldered at home, about $55 to $63. This one stays here because v3 uses its drawing tools, and in case its extras are ever needed: measuring the battery's current, cutting shorts within microseconds, a data driver for each leg.
 
 One small board, 50 x 40 mm, in place of most of Bob's loose wiring. **Nothing is built or ordered yet, and it may not drive the robot before the bench plan below is done.**
 
