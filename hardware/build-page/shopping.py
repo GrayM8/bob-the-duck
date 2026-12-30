@@ -4,6 +4,7 @@
 """
 
 import importlib.util
+import re
 import sys
 import tomllib
 from collections import Counter
@@ -95,13 +96,13 @@ class Robot:
         self.count = Counter(item.part.id for item in self.model.items)
         self.items = {item.id: item for item in self.model.items}
         self.color = lambda part: shapes.build(part).bodies[0].color
-        self.meters = Counter()  # by thickness and what the wire carries
+        self.meters = Counter()  # by thickness, every wire of a cable by itself
         self.made = [wire for wire in self.model.wires if "servo data" in wire.carries and not wire.part]  # servo cables we make
         places = {item.id: item for item in wiring.fit_into(self.model.items)}
         for wire in self.model.wires:
             if not wire.part and wire.gauge[-3:] == "AWG" and not wire.start.startswith("battery."):  # the battery brings its own
-                both = 2 if wire.gauge.startswith("2 x ") else 1
-                self.meters[wire.gauge.removeprefix("2 x "), wire.carries] += both * wiring.cut_length(wire, places) / 1000
+                many = (2 if wire.gauge.startswith("2 x ") else 1) * len(re.split(", | and ", wire.carries))
+                self.meters[wire.gauge.removeprefix("2 x ")] += many * wiring.cut_length(wire, places) / 1000
 
     def matching(self, names: list[str]) -> list[str]:
         return [id for id in self.count if any(fnmatchcase(id, name) for name in names)]
@@ -149,7 +150,7 @@ def rows(robot: Robot) -> list[Row]:
             found.append(row)
             continue
         if "wire" in part:
-            row.need, row.unit = sum(robot.meters[thick, what] for thick in part["wire"]["thick"] for what in part["wire"]["carries"]) + part["wire"]["more"], "m"
+            row.need, row.unit = robot.meters[part["wire"]["thick"]] + part["wire"]["more"], "m"
         if "plastic" in part:
             row.need, row.unit = robot.grams(part["plastic"], part.get("color"), spare_prints), "g"
         if "work" in part:
@@ -197,6 +198,9 @@ def missing(robot: Robot) -> list[Row]:
     for plastic in sorted({part.material for part in robot.parts.values() if part.kind == "printed"}):
         if not any(fnmatchcase(plastic, kind) for part in load()["part"] for kind in part.get("plastic", [])):
             found.append(Row(NEW, f"Plastic: {plastic}", "Some printed parts are made of it.", robot.grams([plastic], None), "g", flag="No price yet"))
+    bought = {part["wire"]["thick"] for part in load()["part"] if "wire" in part} | {thick for part in load()["part"] for thick in part.get("ready", [])}
+    for thick in sorted(robot.meters.keys() - bought):
+        found.append(Row(NEW, f"Wire, {thick}", "The 3D model has wires this thick.", robot.meters[thick], "m", flag="No price yet"))
     return found
 
 

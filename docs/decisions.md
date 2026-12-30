@@ -15,6 +15,7 @@ Newest first. Parts and layouts are not final.
   | TPU 95A | The six soft stops in hip and knee. 85A would let the knee's solid parts meet |
 
   Trunk frame and neck links get 5 walls and 100 % infill.
+- **The colors of the real wires are not decided yet.** We choose them later. In the 3D model and in the wiring picture a wire may have any color that is easy to see, which says nothing about the real one. Until then we count wire by thickness and length only.
 - **Few shops.** Each one ships its own parcel, which costs more than most price differences. So we buy a part where we buy others already, if it's the same part.
 
 ## 2026-12-29
