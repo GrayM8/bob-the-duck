@@ -2,6 +2,7 @@
 
     uv run swept_room.py                  writes _out/swept_room.npz
     uv run swept_room.py --step 2         coarser and quicker
+    uv run swept_room.py --links          the same for the two links inside the head: _out/swept_links.npz
 
 For designing new frame parts without looking at the old ones: the file says how far each point is from the nearest
 moving thing, and nothing about what that thing looks like. In it, `legs` and `neck` are grids of distances in mm (0 is
@@ -11,6 +12,9 @@ never use. Moving things grow by up to about 0.9 of a step for each joint above 
 
 What turns on a bearing or a horn touches the body there, so the distance is 0 at those places. The head is left out:
 its limits come from the shell and the software, because at both ends of all its joints it would reach into the body.
+
+The links between the head's servos sit in the middle of a chain, so for each of them the file says what everything else
+does, seen from that link: `nod_link` and `turn_link`. The two links themselves are left out, and so is the body.
 """
 
 import argparse
@@ -28,6 +32,13 @@ from shapes import build, put
 
 LOW, HIGH = np.array([-125, -65, -35]), np.array([45, 65, 120])  # the part of the body that is asked about
 GROUPS = {"legs": ("left_hip", "right_hip"), "neck": ("neck_lower",)}  # the topmost bodies of each
+LINKS_LOW, LINKS_HIGH = np.array([-65, -48, 135]), np.array([90, 48, 245])
+# link: its body, and what moves round it: body, then the joints between the two, nearest to that body first
+LINKS = {
+    "nod_link": ("neck_upper", {"neck_lower": ("head_pitch",), "neck_yaw": ("head_yaw",), "head": ("head_roll", "head_yaw")}),
+    "turn_link": ("neck_yaw", {"neck_lower": ("head_pitch", "head_yaw"), "neck_upper": ("head_yaw",), "head": ("head_roll",)}),
+}
+REDRAWN = ("neck_head_link", "head_neck_link")
 
 
 def turns(joint: dict, away: np.ndarray, step: float) -> list[np.ndarray]:
@@ -90,10 +101,45 @@ def free_room(step: float = 1.0) -> dict[str, np.ndarray]:
     return answer
 
 
+def surface(grid: np.ndarray, first: np.ndarray) -> np.ndarray:
+    return (np.argwhere(grid & ~ndimage.binary_erosion(grid)) + first).astype(np.int32)
+
+
+def round_link(link: str, step: float) -> np.ndarray:
+    """Which cells round one of the head's links anything else can reach, seen from that link."""
+    body, others = LINKS[link]
+    known = {entry["id"]: entry for entry in joints.bodies()}
+    turning = {entry["joint"]["name"]: entry for entry in known.values() if entry["joint"]}
+    box = np.round(LINKS_LOW / step).astype(int), np.round(LINKS_HIGH / step).astype(int)
+    full = np.zeros(box[1] - box[0] + 1, bool)
+    for other, chain in others.items():
+        items = [i for i in robot().items if i.on == other and i.id not in REDRAWN and not any(f"{name}_screw" in i.id for name in REDRAWN)]
+        cells = np.concatenate([1.0 * dots(put(item, piece.corners), piece.sides) for item in items for piece in build(item.part).bodies])
+        cells = np.unique(np.round(cells / step).astype(np.int32), axis=0)
+        for i, name in enumerate(chain):
+            grid, first = swept(cells, turning[name]["joint"], step, box if i == len(chain) - 1 else None)  # every range here is the same both ways
+            cells = surface(grid, first) if i < len(chain) - 1 else cells
+        full |= ndimage.binary_fill_holes(grid)
+    return full
+
+
+def links_room(step: float = 1.0) -> dict[str, np.ndarray]:
+    answer = {"corner": np.round(LINKS_LOW / step) * step, "step": np.array(step)}
+    for link in LINKS:
+        answer[link] = (ndimage.distance_transform_edt(~round_link(link, step)) * step).astype(np.float32)
+    return answer
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--step", type=float, default=1.0, help="mm between points")
-    room = free_room(parser.parse_args().step)
+    parser.add_argument("--links", action="store_true", help="the links between the head's servos")
+    args = parser.parse_args()
+    if args.links:
+        np.savez_compressed(out := Path(__file__).parent / "_out" / "swept_links.npz", **links_room(args.step))
+        print("wrote", out)
+        return
+    room = free_room(args.step)
     out = Path(__file__).parent / "_out" / "swept_room.npz"
     np.savez_compressed(out, **room)
     for name in GROUPS:

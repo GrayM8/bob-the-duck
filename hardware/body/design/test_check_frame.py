@@ -58,7 +58,7 @@ def trunk_top_front(roof=81.09, floor=48.89, neck=(16.2, -16.0), grip={"servo fr
 
 def trunk_top_back(post=79.5, hole=4.2, sensor=10.16, shelf=8.0):
     part = block((-62.3, -17, 47.77), (-59.11, 17, 82)) + block((-109, -34, 55.79 - shelf), (-59.2, 34, 55.79))
-    posts = [s.at for s in c.SCREWS if s.id[0] == "P"]
+    posts = [s.at for s in c.SCREWS if s.id in ("P1", "P2", "P3", "P4")]
     for x, y, z in posts: part += rod((x, y, 52), (x, y, post), 7.4)
     for y in (15.5, -15.5): part += block((-62, y - 4, 48.89), (-43, y + 4, 57))
     for x in (-76.94, -97.26):
