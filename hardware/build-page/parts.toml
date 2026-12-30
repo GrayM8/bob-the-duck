@@ -6,7 +6,8 @@
 # count              how many, for what the model doesn't hold. With `model` too: used as long as the model doesn't have it
 # paid               how many of those in the model are in another row's price already
 # work               how many, worked out by shopping.py: servo_plugs, servo_contacts, board, board_spares
-# wire               meters of it, from the model's list of wires: thickness, what they carry, and `more` meters for the rest
+# wire               meters of all wires this thick in the model, each wire of a cable by itself, and `more` meters for the rest
+# ready              how thick the wires in the model are that come ready-made with this
 # plastic, color     grams of it, from the model's printed parts. The name of the plastic, * stands for anything
 # prints             ids of printed parts we want a second time
 # reserve            how much more than needed, 0.1 = a tenth. For screws, wire and plastic
@@ -559,77 +560,32 @@ link = "https://www.digikey.com/en/products/detail/harwin-inc/M20-1160042/372812
 read = 2026-12-30
 how = "search"
 
+# Wire goes by thickness and length, for all colors together: which colors the real wires get is not decided yet.
 [[part]]
 group = "Wires and plugs"
-name = "Silicone wire 22 AWG, red, 1 m"
-for = "12 V in the servo cables and up the neck, and 5 V to the computer."
-wire = { thick = ["22 AWG", "20 AWG"], carries = ["11.1 V", "11.1 V, ground and servo data"], more = 0.3 }
-reserve = 0.1
+name = "Silicone wire 22 AWG, by the meter"
+for = "The servo cables we make, 12 V and ground up the neck and in the tail, the key, and 5 V inside the head."
+# more: 0.6 for bits and mistakes, and what the model doesn't hold yet: 1 for the neck's second ground wire, 2 for inside the head
+wire = { thick = "22 AWG", more = 3.6 }
+reserve = 0.3
 packs = [[1, 1.99]]
 shop = "GetFPV"
 link = "https://www.getfpv.com/silicone-wire-22awg-1mtr.html"
 read = 2026-12-30
 how = "page"
-note = "It has to be silicone: other covers don't take the heat of a short."
+note = "Color: not decided yet. Red, black, white and green cost the same there. Each color comes in whole meters, so a few are to spare. It has to be silicone: other covers don't take the heat of a short."
 
 [[part]]
 group = "Wires and plugs"
-name = "Silicone wire 22 AWG, black, 1 m"
-for = "Ground in the servo cables, up the neck and to the computer."
-wire = { thick = ["22 AWG", "20 AWG"], carries = ["ground", "11.1 V, ground and servo data"], more = 0.3 }
-reserve = 0.1
-packs = [[1, 1.99]]
-shop = "GetFPV"
-link = "https://www.getfpv.com/silicone-wire-22awg-1mtr.html"
-read = 2026-12-30
-how = "page"
-note = "It has to be silicone: other covers don't take the heat of a short."
-
-[[part]]
-group = "Wires and plugs"
-name = "Silicone wire 22 AWG, white, 1 m"
-for = "Data in the servo cables, and the key's wires."
-wire = { thick = ["22 AWG"], carries = ["signal", "11.1 V, ground and servo data"], more = 0 }
-reserve = 0.1
-packs = [[1, 1.99]]
-shop = "GetFPV"
-link = "https://www.getfpv.com/silicone-wire-22awg-1mtr.html"
-read = 2026-12-30
-how = "page"
-
-[[part]]
-group = "Wires and plugs"
-name = "Silicone wire 22 AWG, green, 1 m"
-for = "The neck's second ground wire. Its own color, so that nobody takes it for another."
-count = 1
-packs = [[1, 1.99]]
-shop = "GetFPV"
-link = "https://www.getfpv.com/silicone-wire-22awg-1mtr.html"
-read = 2026-12-30
-how = "page"
-
-[[part]]
-group = "Wires and plugs"
-name = "Silicone wire 18 AWG, 1 m, one red and one black"
-for = "From the battery's plug to the power board."
-count = 2
-packs = [[1, 1.99]]
+name = "Silicone wire 18 AWG, by the meter"
+for = "From the battery's plug to the power board, plus and ground."
+wire = { thick = "18 AWG", more = 0 }
+packs = [[2, 3.98]]
 shop = "GetFPV"
 link = "https://www.getfpv.com/silicone-wire-18awg-1mtr.html"
 read = 2026-12-30
 how = "page"
-
-[[part]]
-group = "Wires and plugs"
-name = "Silicone wire 22 AWG for inside the head, 1 m, one red and one black"
-for = "5 V to the ears' board, the eyes and the headlamp."
-count = 2
-packs = [[1, 1.99]]
-shop = "GetFPV"
-link = "https://www.getfpv.com/silicone-wire-22awg-1mtr.html"
-read = 2026-12-30
-how = "page"
-note = "24 AWG would do."
+note = "Color: not decided yet. The shop sells whole meters, and two of them leave room for two colors."
 
 [[part]]
 group = "Wires and plugs"
@@ -651,6 +607,19 @@ count = 1
 packs = [[1, 12.00]]
 how = "guess"
 note = "We found no short one with a price we could read. Without USB 3 the camera sends fewer pictures."
+
+[[part]]
+group = "Wires and plugs"
+name = "SparkFun Qwiic cable, 200 mm, PRT-17258"
+for = "From the power board to the motion sensor. The battery's voltage and current go through it."
+ready = ["28 AWG"]
+count = 1
+packs = [[1, 1.95]]
+shop = "DigiKey"
+link = "https://www.sparkfun.com/flexible-qwiic-cable-200mm.html"
+read = 2026-12-30
+how = "page"
+note = "The link shows the maker's page. DigiKey sells it for the same."
 
 [[part]]
 group = "Wires and plugs"

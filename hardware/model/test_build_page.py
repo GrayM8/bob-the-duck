@@ -53,6 +53,22 @@ def test_both_servo_boards_are_paid_once(robot, listed):
     assert (ours.need, theirs) == (1, 1) and robot.count["servo_adapter"] == 2
 
 
+def test_all_wires_are_counted_whatever_their_color(robot, listed):
+    import wiring
+
+    ours = [wire for wire in robot.model.wires if wire.gauge.endswith("22 AWG") and not wire.part and not wire.start.startswith("battery.")]
+    places = {item.id: item for item in wiring.fit_into(robot.model.items)}
+    each = {wire.id: 3 if "servo data" in wire.carries else 2 if wire.gauge.startswith("2 x ") else 1 for wire in ours}
+    assert len({wire.color for wire in ours}) > 1 and set(each.values()) == {1, 2, 3}
+    assert robot.meters["22 AWG"] == pytest.approx(sum(each[wire.id] * wiring.cut_length(wire, places) for wire in ours) / 1000)
+    assert next(row.need for row in listed if "22 AWG, by the meter" in row.name) >= robot.meters["22 AWG"]
+    robot.meters["30 AWG"] = 2.0
+    try:
+        assert [row.need for row in shopping.missing(robot) if row.name == "Wire, 30 AWG"] == [2.0]
+    finally:
+        del robot.meters["30 AWG"]
+
+
 def test_a_part_nobody_listed_shows_up(robot):
     part = next(part for part in robot.parts.values() if part.id == "sts3215")
     robot.count["surprise"], robot.parts["surprise"] = 3, replace(part, id="surprise", name="Surprise", price=2.5)
