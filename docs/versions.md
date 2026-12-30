@@ -25,7 +25,7 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 | [Thigh cover](#thigh-cover) | **v4.1** | Dec 29, 2026, 20:34 | The caps are screwed on from inside (`b14c757`), and the rear edge is 0.8 mm higher, so that the stretched leg never lands on it. |
 | [Shin plates](#shin-plates) | **v3.1** | Dec 29, 2026, 21:45 | More air at the outer plate's corner, and the inner plate's edges land flat on the soft pads at the end of the knee's travel. |
 | [Feet](#feet) | **v3.1** | Dec 29, 2026, 21:16 | Sole v1.1, and one length of screw for both arms. |
-| [Sole](#sole) | **v1.1** | Dec 29, 2026, 21:16 | Its screws sit deeper, so that their heads never meet the floor. |
+| [Sole](#sole) | **v2** | Dec 29, 2026, 23:05 | Softer when the foot lands: 95 N at 3 mm instead of 162, and it tilts no more easily. Two nearly straight ribs hold him while he stands and buckle in a landing. All calculated, none printed yet. |
 | [Wiring](#wiring) | **v3.2** | Dec 29, 2026, 22:41 | Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug. |
 | [Power board](#power-board) | none yet |  |  |
 | [Walk](#walk) | **v2** | Dec 29, 2026, 22:36 | Trained again with the measured servo and with our own head, legs and feet, though still for a robot 370 g lighter than drawn. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
@@ -206,7 +206,8 @@ The soft bottom of the foot.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.1 | Dec 29, 2026, 21:16, [`9c79125`](https://github.com/GrayM8/bob-the-duck/commit/9c79125) | **in use** | Its screws sit deeper, so that their heads never meet the floor. |
+| v2 | Dec 29, 2026, 23:05, [`bb28118`](https://github.com/GrayM8/bob-the-duck/commit/bb28118) | **in use** | Softer when the foot lands: 95 N at 3 mm instead of 162, and it tilts no more easily. Two nearly straight ribs hold him while he stands and buckle in a landing. All calculated, none printed yet. |
+| v1.1 | Dec 29, 2026, 21:16, [`9c79125`](https://github.com/GrayM8/bob-the-duck/commit/9c79125) | replaced | Its screws sit deeper, so that their heads never meet the floor. |
 | v1 | Dec 29, 2026, 20:02, [`b6128d5`](https://github.com/GrayM8/bob-the-duck/commit/b6128d5) | replaced | Our own, hollow, with three thin bent ribs of soft plastic. It gives way by 3 mm in a hard step, so that the servos' gears get softer hits. Same size and outline as the published one. |
 | stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published sole. |
 

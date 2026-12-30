@@ -672,8 +672,15 @@
         "version": "v1.1",
         "date": "2026-12-29 21:16",
         "commit": "9c79125",
-        "state": "in use",
+        "state": "replaced",
         "what": "Its screws sit deeper, so that their heads never meet the floor."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 23:05",
+        "commit": "bb28118",
+        "state": "in use",
+        "what": "Softer when the foot lands: 95 N at 3 mm instead of 162, and it tilts no more easily. Two nearly straight ribs hold him while he stands and buckle in a landing. All calculated, none printed yet."
       }
     ]
   },
