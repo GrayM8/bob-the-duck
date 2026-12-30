@@ -193,7 +193,7 @@ TAPER = [((-1 / 16, s, z), (XT, s * 60, 90)) for s in (1, -1) for z in (-10 / 12
 TRUNK = Hull(**BODY, extra=TAPER)
 def cable_notch(s):
     """In the saddle's lower edge beside the hip: the knee's cable rises in here when the leg leans out and turns. Its edges are round, 1 mm on both faces."""
-    x0, x1, top, c = -58, -44, 34, 3; way = [(x0, -90), (x0, top - c), (x0 + c, top), (x1 - c, top), (x1, top - c), (x1, -90)]
+    x0, x1, top, c = -58, -40, 34, 3; way = [(x0, -90), (x0, top - c), (x0 + c, top), (x1 - c, top), (x1, top - c), (x1, -90)]
     lean = math.atan(10 / 124); out = Vector(0, s * math.cos(lean), -math.sin(lean)); on = lambda d: Plane(Vector(0, s * 50.87, 34) + out * d, x_dir=(1, 0, 0), z_dir=out)   # d from the inner face
     def flare(pts, d, to):   # wider toward one face of the wall, in two steps
         def one(start, wide, far):
@@ -202,7 +202,7 @@ def cable_notch(s):
         return fuse(one(-1, 22.5, 1.3), one(-.41, 67.5, .5))
     cut = fuse(prism("side", way, *sorted((s * 30, s * 75))), flare(way, 0, -1))
     # outside, the wall has three levels: the plain one, the lip along its lower edge, and the raised cover of the hip block
-    return fuse(cut, flare([(x0, 24), *way[1:3], (-47.2, top), (-47.2, 24)], 2.41, 1), flare([(x0, -40), (x0, 27), (-50, 27), (-50, -40)], 3.6, 1), flare([(-50, -40), (-50, top), *way[3:5], (x1, -40)], 5.9, 1))
+    return fuse(cut, flare([(x0, 24), *way[1:3], (-48.4, top), (-48.4, 24)], 2.41, 1), flare([(x0, -40), (x0, 27), (-50, 27), (-50, -40)], 3.6, 1), flare([(-50, -40), (-50, top), *way[3:5], (x1, -40)], 5.9, 1))
 def trunk():
     """Leaves 3 mm of room for the legs at every hip angle that the rules in training/sim.py allow."""
     front_x, arch_x, lean, flat = 25.5, 7, 24, 35.5   # front edge of the hip opening, front end of its flat top, how far the rear belly leans in, half the width of its flat floor
