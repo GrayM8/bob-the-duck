@@ -50,7 +50,8 @@ def test_the_hip_ring_and_the_screws_stay_on_their_flat_face():
 
 def test_nothing_runs_over_an_edge_of_the_thigh_cover():
     hull = DESIGN["thigh_hull"]()
-    outside = lambda p: (p[:, 1] > 118) | (p[:, 1] > 110) & (p[:, 2] > -46)  # the outer face, and its bevel above the opening for the shin
+    # The outer face with its bevel down to the lip round the knee (y 118.4), and the whole bevel above the opening for the shin
+    outside = lambda p: (p[:, 1] > 118.5) | (p[:, 1] > 110) & (p[:, 2] > -46)
     faces = {"left_thigh_shell": (0, outside)}
     assert c.folded(solids("new"), hull, faces) == []
     assert c.folded(solids("today"), hull, faces) != []
