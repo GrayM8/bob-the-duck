@@ -4,6 +4,7 @@
 # group, name, for   what the page says
 # model              ids of parts in the 3D model that this pays for. A * stands for anything
 # count              how many, for what the model doesn't hold. With `model` too: used as long as the model doesn't have it
+# paid               how many of those in the model are in another row's price already
 # work               how many, worked out by shopping.py: servo_plugs, servo_contacts, board, board_spares
 # wire               meters of it, from the model's list of wires: thickness, what they carry, and `more` meters for the rest
 # plastic, color     grams of it, from the model's printed parts. The name of the plastic, * stands for anything
@@ -164,6 +165,7 @@ group = "Servos"
 name = "Waveshare Bus Servo Adapter (A)"
 for = "Lets the computer talk to the two antenna servos."
 model = ["servo_adapter"]
+paid = 1
 first = { count = 1, test = "servo" }
 packs = [[1, 4.99]]
 shop = "Waveshare"
@@ -675,10 +677,10 @@ how = "page"
 
 [[part]]
 group = "Wires and plugs"
-name = "Cable ties 2.5 mm, and woven sleeve 6 mm for the neck"
-for = "Hold the wires where nothing pinches them."
+name = "Cable ties 2.5 mm, woven sleeve 6 mm and cloth tape"
+for = "Hold the wires where nothing pinches them. Sleeve and tape keep them off the carbon nylon, which conducts."
 count = 1
-packs = [[1, 10.00]]
+packs = [[1, 15.00]]
 shop = "Any hardware store"
 how = "guess"
 
@@ -964,7 +966,7 @@ how = "guess"
 group = "Plastic for printing"
 name = "Polymaker PolyLite ASA, white, 1 kg"
 for = "The white covers."
-plastic = ["ASA*", "PLA"]
+plastic = ["ASA"]
 color = "#e6e5e0"
 reserve = 0.3
 packs = [[1000, 26.99]]
@@ -976,8 +978,8 @@ how = "page"
 [[part]]
 group = "Plastic for printing"
 name = "Prusament ASA, black, 800 g"
-for = "The black covers and the inner frame."
-plastic = ["ASA*", "PLA"]
+for = "The black covers, the parts inside the head, and the parts of the frame that lie next to electronics."
+plastic = ["ASA"]
 color = "#17181a"
 reserve = 0.3
 packs = [[800, 23.99]]
@@ -990,7 +992,7 @@ how = "page"
 [[part]]
 group = "Plastic for printing"
 name = "Polymaker Fiberon PA612-CF15, black, 1 kg"
-for = "Hips, legs and feet: nylon with carbon fiber, which stays stiff when it's warm."
+for = "The frame, the neck's links, hips, legs and feet: nylon with carbon fiber, which stays stiff when it's warm."
 plastic = ["*PA612*"]
 reserve = 0.3
 packs = [[1000, 49.99]]
@@ -1019,7 +1021,7 @@ note = "How hard a print of 85A gets differs a lot, so the first sole is a test.
 group = "Plastic for printing"
 name = "Prusament TPU 95A, black, 25 g sample"
 for = "The soft stops in hip and knee. 85A would be too soft for the knee."
-plastic = ["TPU", "*95A*"]
+plastic = ["*95A*"]
 reserve = 0.5
 packs = [[25, 3.49]]
 shop = "Prusa"

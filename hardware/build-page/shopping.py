@@ -135,7 +135,7 @@ def rows(robot: Robot) -> list[Row]:
     for part in load()["part"]:
         row = Row(part["group"], part["name"], part["for"], shop=part.get("shop", ""), code=part.get("code", ""), link=part.get("link", ""), also=part.get("also", {}), read=part.get("read"), how=part.get("how", ""), note=part.get("note", ""), optional=part.get("optional", part["group"] == "Spares"))
         ids = robot.matching(part.get("model", []))
-        row.need = sum(robot.count[id] for id in ids)
+        row.need = sum(robot.count[id] for id in ids) - part.get("paid", 0)
         if part.get("once"):
             row.need = min(row.need, 1)
         if "model" in part and not ids:

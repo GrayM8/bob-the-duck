@@ -32,7 +32,7 @@ Print the cradle standing on its back plate, without supports.
 | screws and nuts | 31 |
 | threaded inserts and wires, estimated | 32 |
 
-**It gives a little in a fall.** Ten rubber washers, 9.2 mm wide and 2 mm thick, printed in TPU 95A, sit under the hood's eight screws and under the two long ones in the back. Tighten those only until the washers begin to give, with a drop of thread locker. The hood has solid blocks behind the face's lower corners, and the wall round each antenna ends 0.3 mm behind the antenna's hub, so the shell takes a blow there and not the servo's shaft. [LOADS.md](../model/LOADS.md) says how strong it is.
+**It gives a little in a fall.** Ten rubber washers, 9.2 mm wide and 2 mm thick, printed in TPU 85A, sit under the hood's eight screws and under the two long ones in the back. Tighten those only until the washers begin to give, with a drop of thread locker. The hood has solid blocks behind the face's lower corners, and the wall round each antenna ends 0.3 mm behind the antenna's hub, so the shell takes a blow there and not the servo's shaft. [LOADS.md](../model/LOADS.md) says how strong it is.
 
 **The wires in the head** are held with 2.5 mm cable ties: two slots at the rear and two at the front of each of the deck's rails, a small bridge in front of each lever connector, a shelf right in front of the regulator's inputs that takes the pull of the neck's wires, and a mast beside the regulator for its 5 V wires.
 

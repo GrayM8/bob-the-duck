@@ -46,6 +46,13 @@ def test_the_list_counts_what_the_model_holds(robot, listed):
     assert sum(row.need for row in listed if row.unit == "g") == pytest.approx(printed + 2 * again, abs=1), "some plastic is counted twice or not at all"
 
 
+def test_both_servo_boards_are_paid_once(robot, listed):
+    """One is on the power board's own list, the other on ours."""
+    ours = next(row for row in listed if "Bus Servo Adapter" in row.name)
+    theirs = sum(n - bought.spare for n, bought in shopping.board().price_list() if "Bus Servo Adapter" in bought.number)
+    assert (ours.need, theirs) == (1, 1) and robot.count["servo_adapter"] == 2
+
+
 def test_a_part_nobody_listed_shows_up(robot):
     part = next(part for part in robot.parts.values() if part.id == "sts3215")
     robot.count["surprise"], robot.parts["surprise"] = 3, replace(part, id="surprise", name="Surprise", price=2.5)
