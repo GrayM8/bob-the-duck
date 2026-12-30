@@ -1,0 +1,29 @@
+name: Body
+
+on:
+  push:
+    branches: [main]
+    paths: ["hardware/body/**", "hardware/model/**", ".github/workflows/body.yml"]
+  pull_request:
+    paths: ["hardware/body/**", "hardware/model/**", ".github/workflows/body.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        test: ["test_shell.py", "test_new_head.py", "test_check_frame.py --new"]
+    defaults:
+      run:
+        working-directory: hardware/body/design
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run ${{ matrix.test }}
+        env:
+          JOBS: 4
