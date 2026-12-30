@@ -93,7 +93,7 @@ def leg(**given):
 def other_side(parts): return {n.replace("right_", "left_"): mirror(p, about=Plane.XZ) for n, p in parts.items()}
 
 
-def bearing_mount(bore=32.15, shoulder=-46.8, opening=26):
+def bearing_mount(bore=27.15, shoulder=-43.8, opening=25):
     part = rod((-49.4, .1, 193.85), (-40.4, .1, 193.85), 37) + block((-50.3, -28.4, 202), (-40.4, 28.6, 214.6)) - rod((shoulder, .1, 193.85), (-30, .1, 193.85), bore) - rod((-60, .1, 193.85), (-30, .1, 193.85), opening)
     return screw_holes(part, "bearing_mount", 0, insert=(4.2, 7.2))
 
@@ -133,7 +133,7 @@ TESTS = {
     "a surface with a hole in it": (lambda: dict(right_shin_inner_plate=torn(I())), {}, None, ("SOLID", "NOT")),
     "printed the wrong way up": (lambda: dict(trunk_bottom=B()), {}, "-z", ("PRINT", "needs supports")),
     "bearing bore too tight": (lambda: dict(trunk_bottom=B(bore=31.7)), {}, None, ("bearing left", "only 31.70"), ("bearing right", "only 31.70")),
-    "bearing bore too wide": (lambda: dict(bearing_mount=M(bore=32.6)), {}, None, ("bearing", "32.60 mm wide")),
+    "bearing bore too wide": (lambda: dict(bearing_mount=M(bore=27.6)), {}, None, ("bearing", "27.60 mm wide")),
     "bearing shoulder 0.5 mm low": (lambda: dict(trunk_bottom=B(depth=.5)), {}, None, ("bearing left", "shoulder is -0.5")),
     "shoulder touches the inner ring": (lambda: dict(bearing_mount=M(opening=22)), {}, None, ("bearing", "outer ring only")),
     "round bearing seat, no notch": (lambda: dict(trunk_bottom=B(notch=False)), {}, None, ("MOVING", "left_bracket_left_roll_to_pitch hits"), ("MOVING", "right_bracket_right_roll_to_pitch hits")),

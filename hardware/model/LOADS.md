@@ -185,7 +185,7 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 - **No thick pad on the brow.** This page used to ask for 5 to 6 mm of TPU there. That was wrong, see [The new head](#the-new-head).
 
 ## The new head
-**When he falls over onto a hard floor, one of the head's covers gets a crack in 13 to 56 of 100 falls, usually about 1 cm long.** That's head v4.10 at its true weight. With head v4.6 it was 7 to 39. The first number is with the filament maker's strengths, the second with our careful ones. On a rug it hardly ever happens. It starts in a front corner of the white hood or beside the antenna on the white back. Expect a hairline. A piece that breaks off is unlikely, but the calculation can't rule it out in the hardest falls: there the place over its strength is up to 4 cm long. The parts inside hold: by the careful numbers the black deck and the black floor each get a crack in 3 of 100 falls, by the maker's the deck in 1. We accept that: a cover costs $2 to $3, and a new one is printed when one breaks.
+**When he falls over onto a hard floor, one of the head's covers gets a crack in 8 to 43 of 100 falls, usually about 1 cm long.** That's head v4.11. Head v4.10, 25 g heavier, had 13 to 56, and v4.6 had 7 to 39. The first number is with the filament maker's strengths, the second with our careful ones. On a rug it hardly ever happens. It starts in a front corner of the white hood or beside the antenna on the white back. Expect a hairline. A piece that breaks off is unlikely, but the calculation can't rule it out in the hardest falls: there the place over its strength is up to 4 cm long. The parts inside hold: by the careful numbers the black deck and the black floor each get a crack in 3 of 100 falls, by the maker's the deck in 1. We accept that: a cover costs $2 to $3, and a new one is printed when one breaks.
 
 How it was judged, on 30 December: `uv run head_falls.py`. Five separate parts with real screws, faces that only push, every part with its layers as it is printed. 100 knocks with a shove of 0.6 to 1.6 m/s, of which 88 ended in a fall, and 89 with the heavier v4.10. Every place of the head that touches the floor gives as much as the calculated head does there. Careful = the strengths this page uses. Maker = the filament maker's own test bars, which are about 1.3 times stronger along and 1.8 times across the layers.
 
@@ -193,10 +193,10 @@ How it was judged, on 30 December: `uv run head_falls.py`. Five separate parts w
 
 | | Hard floor, careful | Hard floor, maker | Rug, careful | Rug, maker |
 |---|---|---|---|---|
-| **Head v4.10 at its true weight, get-up v4** | **56%** (31%) | **13%** (0%) | | |
+| **Head v4.11, with a lighter deck, face carrier and floor, 25 g less** | **43%** (21%) | **8%** (3%) | | |
+| Head v4.10 at its true weight, get-up v4 | 56% (31%) | 13% (0%) | | |
 | v4.10 with hood and back in PolyMax PC | 21% (9%) | 4% (0%) | | |
 | v4.10 with 33 g less inside | 46% (28%) | 11% (1%) | | |
-| The next head, with a lighter deck, face carrier and floor, 25 g less | 43% (21%) | 8% (3%) | | |
 | Head v4.6, white covers in ASA | 39% (25%) | 7% (2%) | | |
 | v4.6 with hood and back in PolyMax PC | 14% (7%) | 2% (0%) | | |
 | Head v4.4, before its covers got thicker inside | 58% (40%) | 40% (0%) | 9% (6%) | 0% |
@@ -230,6 +230,8 @@ How it was judged, on 30 December: `uv run head_falls.py`. Five separate parts w
 | Deck, black, inside | 3 | 12 and 19 mm | 1 | 19 g, about $0.60 |
 | Floor, black | 3 | 7 and 11 mm | 0 | 61 g, about $1.80 |
 | Face with its carrier | 0 | | 0 | |
+
+**No spares are printed ahead.** Expect a crack now and then, and print a new hood (4.6 h) or back (4 h) when one breaks: [how to change them](../body/README.md#changing-the-hood-or-the-back).
 
 **The displays in the eyes** are what we know least about. In a typical fall on a hard floor they feel about 46 g for a hundredth of a second, in a bad one 61 g, in the hardest of 88 falls 102 g, and 12 g getting up. Small displays are usually tested with [30 g for 11 ms](https://www.elecrow.com/download/product/DLP33050B/5.0inch_Specification.pdf) or 60 g for 6 ms; ours has no published test. A test only says that they survive at least that much. **Foam under them doesn't help:** to feel less than 40 g, an eye would have to move about 14 mm on its foam in a typical fall and 30 mm in a hard one. Foam with less room makes it worse, up to 1.5 times, because the eye bounces on it. So screwed on firmly is right, and the thin foam ring in front only keeps the glass off hard edges. A [bench test](../../docs/results.md) with a spare one comes before the first real fall.
 
@@ -301,16 +303,16 @@ Judged on 30 December with the loads above, printed solid. The number is how man
 | Battery cradle v3.1, `battery_cradle` | ASA | 20.4 | 33.3 | 4.71 | - | **1.73** | 9.25 |
 | Left neck plate v2.2, `neck_left_plate` | PA612-CF15 | 6.45 | 6.95 | 2.44 | 2.18 | **1.75** | 2.32 |
 | Right neck plate v2.2, `neck_right_plate` | PA612-CF15 | 10.5 | 6.22 | 3.21 | 1.90 | **1.75** | 2.52 |
+| Head servo holder v2.4, `head_servo_mount` | PA612-CF15 | 13.3 | 17.8 | 4.00 | 2.99 | **1.87** | 2.30 |
 | Lower hip block v2.1, `left_hip_lower` | PA612-CF15 | 4.86 | 7.70 | 3.30 | 3.82 | **1.98** | 2.55 |
-| Head servo holder, `head_servo_mount` | PA612-CF15 | 14.6 | 19.6 | 3.84 | 3.18 | **2.17** | 2.16 |
 | Outer thigh plate, `right_thigh_outer_plate` | PA612-CF15 | 2.84 | 5.26 | 3.45 | 4.62 | **2.46** | 2.22 |
 | Hip carrier v1.5, `trunk_bottom` | PA612-CF15 | 4.32 | 9.85 | 4.77 | 4.52 | **2.53** | 3.22 |
 | Inner shin plate, `right_shin_inner_plate` | PA612-CF15 | 2.91 | 3.61 | **3.47** | 6.26 | 2.89 | 1.40 |
 | Foot plate, `right_foot_plate` | PA612-CF15 | 4.11 | 5.48 | 4.54 | 3.32 | **2.91** | 1.41 |
+| Bearing holder in the head, `bearing_mount`, head v4.11 | ASA | 24.5 | 22.4 | 4.74 | 5.64 | **2.95** | 4.71 |
 | Upper hip block v3.1, `left_hip_upper` | PA612-CF15 | 10.1 | 9.33 | 4.56 | 3.86 | **3.08** | 4.47 |
 | Inner foot arm, `right_foot_inner_arm` | PA612-CF15 | 4.51 | 6.04 | 5.32 | 5.47 | **3.46** | 1.85 |
 | Outer foot arm, `right_foot_outer_arm` | PA612-CF15 | 13.8 | 15.9 | **6.00** | 7.25 | 5.48 | 5.75 |
-| Bearing holder in the head, `bearing_mount` | ASA | 50.6 | 50.8 | 11.2 | 13.4 | **7.28** | 10.6 |
 
 - **The back cage has the least reserve.** It breaks first right behind the inserts in its two feet, where the battery pulls it off the deck. In v1.4 it held 1.11 there.
 - **The hip bracket carries the most in everyday life too,** and not just in rare falls. In v1.3 the pull went round the hollow corner on top of its rear arm, beside the servo's plugs, and tore at the layers there: 1.88 when he gets up, too little. With a rounder corner v1.4 holds 2.15.

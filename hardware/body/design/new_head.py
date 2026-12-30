@@ -507,6 +507,8 @@ def tray(parts):
         (BACK_RIM(0) - BACK_RIM(-2)) & low(-46, ROOF - 1, SPLIT + 4) & up & HELM(-STEP - 1), HELM.layer(-STEP - 6, -STEP - 2) & low(-46, ROOF - 1, 181) & up - BACK_RIM(-2),
         (HELM(0) - Pos(-6, 0, 0) * HELM(-1)) & low(94, 300, SPLIT - 0.8),
     )  # fmt: skip
+    # 2 mm are enough in the middle of the chin and behind the neck, where no fall asks much of it (LOADS.md)
+    floor = floor - [HELM.layer(-2.5, -2.0) & box(50, 112, -62, 62, 100, 177), FLAT.layer(-STEP - 2.5, -STEP - 2.0) & box(-92, -54, -58, 58, 100, 177)]
     for s in (1, -1):
         out = side_out(s)
         for x, z, deep in [(x, z, 2.6 + SOFT) for x, z in SIDE_SCREWS] + [(*BACK_SCREW, STEP + 2.7)]:
@@ -593,8 +595,9 @@ def tray(parts):
 def deck(parts):
     """Black. Four screws into the tilt servo's holder. Carries the roof, the microphone ring and the upper edge of both boards."""
     low, z0, z1 = EAR_TOP, 226.4, 230.0  # two flat side rails, and a bridge above the neck, which reaches 224 at the very end of its travel
-    rails = [fuse(box(10.5, 81.5, *sorted((s * 21.5, s * 46)), low, low + 3.4), box(10.5, 39.7, *sorted((s * 21.5, s * 27)), low, z1)) for s in (1, -1)]
-    shape = fuse(box(10.5, 39.7, -23, 23, z0, z1), *rails) - box(17, 35, -16, 16, 200, 240)
+    rails = [fuse(box(10.5, 81.5, *sorted((s * 21.5, s * 46)), low, low + 3.4), box(10.5, 39.7, *sorted((s * 21.5, s * 25)), low, z1)) for s in (1, -1)]
+    shape = fuse(box(10.5, 17, -23, 23, z0, z1), box(17, 20, 12, 23, z0, z1), *rails)  # it reaches forward under one of the microphones' pads
+    shape = shape - [prism("top", [(51.5, s * 20), (55, s * 25.5), (67, s * 25.5), (70.5, s * 20)], low - 1, low + 4) for s in (1, -1)]  # the holder's shelves end here
     # the rear of the bridge arches up by 2.5 mm: when the head is tilted and turned all the way, the neck's upper link passes under it
     arch = [prism("front", [(-a, z), (a, z), (a - 3, z + 2.5), (-a + 3, z + 2.5)], 10.5, 17) for a, z in ((17, z1), (16, z0))]
     shape = fuse(shape, arch[0]) - arch[1]
@@ -659,7 +662,8 @@ RIB_ROOM = box(REFLECTOR, REFLECTOR + 10.3, LAMP[1] - 10.6, LAMP[1], LAMP[2] - 1
 def carrier(parts):
     """Black. Holds both eyes, both cameras and the lamp, and hides the boards.
     It prints face down, because its whole front is flat."""
-    add = [prism("front", [(-85, 183.3), (85, 183.3), (85, 212.5), (67, 230.5), (-67, 230.5), (-85, 212.5)], CARRIER - 2.4, CARRIER)]
+    add = [prism("front", [(-85, 183.3), (85, 183.3), (85, 212.5), (67, 230.5), (-67, 230.5), (-85, 212.5)], CARRIER - 1.8, CARRIER)]
+    add.append(box(CARRIER - 2.4, CARRIER, CAMERA[1] - 14.5, CAMERA[1] + 14.5, 183.3, 212))  # thicker behind the camera, whose board rests on it
     cut = []
     for side, s in SIDES:
         c = s * EYE[1], EYE[2]

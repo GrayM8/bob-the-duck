@@ -281,22 +281,24 @@ def neck():
     """The neck cover in a left and a right half that meet on a fine line down the middle. They go on last, over the plugs and
     the horns' screws. Each prints lying on its cheek, without supports."""
     at, seam, c = (1, 0, 90), .15, 2   # neck pivot, half the gap between the halves, the bevel round the cheeks
-    fan = lambda x, z, a0, a1: prism("side", [(x, z)] + [(x + 90 * math.sin(a), 90 + 90 * math.cos(a)) for a in np.linspace(math.radians(a0), math.radians(a1), 7)], -40, 40)
+    fan = lambda x, z, a0, a1, t=0: prism("side", [(x, z)] + [(x + 90 * math.sin(a), 90 + 90 * math.cos(a)) for a in np.linspace(math.radians(a0), math.radians(a1), 7)], -40, 40, t)
     drum = lambda r0, r1, y0, y1: ring("side", at, [(r0, y0), (r1, y0), (r1, y1), (r0, y1)])
     shutter = drum(37.3, 39.5, -26, 26) & fan(1, 90, -58, 73)
     cheek = ring("side", at, [(0, 24), (39.5, 24), (39.5, 28.4 - c), (39.5 - c, 28.4), (0, 28.4)]) & fan(1, 92, -58, 73)
     P = [(-20, 109), (22, 109), (15, 141), (15, 156), (-13, 156), (-13, 141)]
     blade = fuse(slab("side", P, 24, 28.4, 1), slab("side", around((1, 156), 15.13, 48), 24, 28.4, 1))
+    # inside, 2 mm of wall are enough between the edges and what rests on the neck plates
+    floor = 26.4; hollow = fuse(drum(0, 37.3, 20, floor) & fan(1, 92, -58, 73, -2), prism("side", P, 20, floor, -2), disc("side", (1, 156), 13.1, 20, floor)) - disc("side", NECK_SCREW, 5.5, 20, floor)
     band = prism("side", [(-20, 122), (22, 122), (19.5, 137), (-17.5, 137)], -25, 25) - prism("side", [(-18, 100), (20, 100), (17.2, 140), (-15.2, 140)], -23.8, 23.8)
     ramp = prism("side", [(1 - math.sqrt(39.5 ** 2 - 31 ** 2), 121), (-19, 128), (-17, 128), (-20.5, 120)], -23.9, 23.9)   # behind, so the notch's edge runs smoothly from the round part into the band
     walls = wire_gap(fuse(shutter - box(-15, 17, -23.8, 23.8, 100, 140), fuse(band, ramp) - drum(0, 37.3, -30, 30)))
     for s, side in ((1, "left"), (-1, "right")):
         m = (lambda q: q) if s > 0 else mirror_y; plate = 24.4 if s > 0 else 21.75   # how far out this side's neck plate reaches
         half = walls & box(-60, 60, seam, 60, 0, 200)
-        half = fuse(half, cheek, blade)
+        half = fuse(half, cheek, blade) - hollow
         if s > 0: half = half - box(-15.8, 17.8, 20, plate + .35, 92, 139)   # a shallow pocket inside, for the left plate is thicker
-        x, z = NECK_SCREW; half = fuse(half, disc("side", (x, z), 4.5, plate + .1, 25), prism("side", rectp(-11, 13, 129, 135), plate + .1, 25),   # rests on the plate at the screw and at the top
-                    *[prism("side", [(x0, 105), (x0 + 2 * k, 105), (x0 + 3.7 * k, 117), (x0 + 1.7 * k, 117)], plate - 2, 25) for x0, k in ((14.8, 1), (-12.8, -1))])   # and grips its two edges, so one screw is enough
+        x, z = NECK_SCREW; half = fuse(half, disc("side", (x, z), 4.5, plate + .1, floor + .1), prism("side", rectp(-11, 13, 129, 135), plate + .1, floor + .1),   # rests on the plate at the screw and at the top
+                    *[prism("side", [(x0, 105), (x0 + 2 * k, 105), (x0 + 3.7 * k, 117), (x0 + 1.7 * k, 117)], plate - 2, floor + .1) for x0, k in ((14.8, 1), (-12.8, -1))])   # and grips its two edges, so one screw is enough
         half = half - disc("side", (x, z), 1.7, 20, 30) - disc("side", (x, z), 3.05, 26.6, 30)
         for x0, x1, x2, z0 in ((20, 40, 20, 126), (20, 40, 20, 132), (-30, -18.2, -17.83, 128.6), (-30, -17.5, -17.13, 132.8)):   # the vents leave a rib beside the seam. Behind, they sit higher, above the notch
             half = half - prism("side", [(x0, z0), (x1, z0), (x1 if x0 > 0 else x2, z0 + 2.2), (x0, z0 + 2.2)], 3.5, 21)
@@ -304,7 +306,7 @@ def neck():
             half = half - (fuse(drum(38.9, 41, -1, .75) & fan(1, 90, -58, 73), prism("side", [(-21, 122), (23, 122), (20.5, 138), (-18.5, 138)], -1, .75) - prism("side", [(-19.35, 118), (21.35, 118), (18.75, 140), (-16.75, 140)], -2, 2)) & box(x0, x1, -5, 5, 0, 200))
         half = half - (ring("side", (1, 0, 156), [(11.4, 27.8), (12.6, 27.8), (12.6, 30), (11.4, 30)]))   # the hub, drawn with a line
         for p in around((1, 156), 8.2, 6): half = half - disc("side", p, 1.3, 27.6, 30)
-        if s < 0: half = half - box(-9.6, 11.6, 23, 26.8, 139.3, 144.6) - prism("front", [(20, 112), (24, 112), (26.3, 114.3), (26.3, 140), (20, 140)], -5.2, 7.2)   # the nod servo's two plugs, and a groove for their cables, which go straight down from there
+        if s < 0: half = half - box(-9.6, 11.6, 23, 26.8, 139.3, 144.6) - prism("front", [(20, 112), (24, 112), (26.4, 114.4), (26.4, 140), (20, 140)], -7.4, 8.4)   # the nod servo's two plugs, and a groove for their cables, which go straight down from there
         else: half = fuse(half - disc("side", (1, 97), 3.7, 23, 26.4), (drum(35.3, 37.4, -4, 5) & fan(1, 90, 30, 44)) - drum(36, 38, -5, seam),
                          *[fuse(prism("side", [(x - k * 1.1, 126.5), (x, 126.5), (x - k * .28, 130.5), (x - k * 1.38, 130.5)], -4, 5), prism("side", [(x - k, 126.5), (x + k * .6, 126.5), (x + k * .32, 130.5), (x - k * 1.28, 130.5)], seam, 5)) for x, k in ((17.93, 1), (-15.93, -1))])   # tongues that slide under the other half. And a dent inside for the head of the horn's top screw
         put(f"neck_yoke_{side}", "neck_lower", m(half), DARK)

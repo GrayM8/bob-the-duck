@@ -179,6 +179,17 @@ def test_the_simulation_has_the_same_parts_and_weights():
     assert not lines, "\n".join(lines + ["Put it right with `uv run simulation.py --write`."])
 
 
+NECK_AND_HEAD = 1061  # g, with servos, screws and wires. When something up there gets lighter, take this down with it
+
+
+def test_neck_and_head_do_not_creep_up():
+    """Every gram up there makes getting up harder for the hip brackets, which have the least to spare: LOADS.md. Who needs more
+    has to save it somewhere else up there. `uv run made_of.py head` lists what is in the head, heaviest first."""
+    weigh = {one["name"]: one["grams"] for one in simulation.sections(robot()).values()}
+    here = {name: weigh[name] for name in ("neck lower", "neck upper", "neck yaw", "head", "left antenna", "right antenna")}
+    assert sum(here.values()) < NECK_AND_HEAD + 0.5, here
+
+
 def test_the_plugs_and_boards_in_the_head_come_out_again():
     """Each in the order and the way that robot.py says. `uv run pull_out.py` tries all parts of the robot."""
     import pull_out

@@ -2060,6 +2060,19 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "38f989e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v2.4",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.87",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -4434,6 +4447,19 @@
      "note": "The first number with the filament maker's strengths, the second with careful ones. With every part at its true weight. Most cracks are about 1 cm long.",
      "from": "hardware/model/LOADS.md#the-new-head",
      "commit": "8549ebc"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.11",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "8 to 43 of 100 falls",
+     "measured": false,
+     "note": "The first number with the filament maker's strengths, the second with careful ones.",
+     "from": "hardware/model/LOADS.md#the-new-head"
     }
    ]
   },

@@ -189,7 +189,7 @@ NEW = {
         {"head_pitch": [*horn((1, 18.9, 156), Y, 3.0), *free_horn((1, -17.6, 156), neg(Y), 3.6)], "head_yaw": [*horn((1, .1, 219.25), Z, 3.0, turned=45), *free_horn((1, .1, 182.75), neg(Z), 5.5, hole=None)]},
         {"head_pitch": On("head_pitch", "child", "both"), "head_yaw": On("head_yaw", "parent", "both")}, Print(up=neg(Y), walls=5, infill=1), mesh=(3, .8)),
     "turn_link": FramePart("turn_link",
-        {"head_roll": [*horn((42.2, .1, 193.85), neg(X), 3.0, turned=62), Seat((-39.9, .1, 193.85), neg(X), 9.97, 7)],
+        {"head_roll": [*horn((42.2, .1, 193.85), neg(X), 3.0, turned=62), Seat((-40.1, .1, 193.85), neg(X), 9.97, 4)],
          "head_yaw": [*pa2([(30, y, 216.6) for y in (-10.15, 10.35)], Z), *(Screw((33.75, y, 184.3), neg(Z), 1.15, 1.9, 4.0, 6e4) for y in (-10.15, 10.35)), Contact((36.4, .1, 200.45), X, (1, 12.4, 14)), Contact((31, 12.66, 200.45), Y, (5, 1, 14)), Contact((31, -12.46, 200.45), neg(Y), (5, 1, 14)),
                       Contact((31, .1, 216.45), Z, (5.5, 12.4, 1)), Contact((31, .1, 184.45), neg(Z), (5.5, 12.4, 1))]},
         {"head_roll": On("head_roll", "parent", "both"), "head_yaw": REST}, Print(up=(0, -.7071, -.7071), walls=5, infill=1), mesh=(3, .8)),   # upside down and tilted by 45 degrees
@@ -231,7 +231,7 @@ NEW = {
     "right_foot_outer_arm": foot_arm("right_foot_outer_arm", -109.35, neg(Y), -107.4, "second"), "right_foot_inner_arm": foot_arm("right_foot_inner_arm", -72.15, Y, -75.2, "drive"),
     "right_foot_plate": FramePart("right_foot_plate", {"right_ankle": foot_side(-75.2, neg(Y)), "right_ankle_idler": foot_side(-107.4, Y), "sole": [Contact((FOOT_FORWARD - 22.5, -90.25, -188.2), Z, (50, 19, 1)), *(insert((FOOT_FORWARD + x, -90.25, -188.2), Z) for x in (-45.26, -5.26))]},
         {"right_ankle": On("right_ankle", "child", "drive"), "right_ankle_idler": On("right_ankle", "child", "second"), "sole": REST}, Print(up=Z, infill=1), temp=50),
-    "bearing_mount": FramePart("bearing_mount", {"head_roll": [Seat((-47.1, .1, 193.85), X, 16.07, 7.0)], "head": [insert((-45.3, y, 214.6), neg(Z)) for y in (-23.5, 23.5)]},
+    "bearing_mount": FramePart("bearing_mount", {"head_roll": [Seat((-44.1, .1, 193.85), X, 13.57, 4.0)], "head": [insert((-45.3, y, 214.6), neg(Z)) for y in (-23.5, 23.5)]},
         {"head_roll": On("head_roll", "child", "second"), "head": REST}, Print(up=X, infill=1), temp=40),
 }
 

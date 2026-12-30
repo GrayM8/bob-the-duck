@@ -34,7 +34,7 @@ from nanocct.gp import gp_Dir, gp_Lin, gp_Pnt
 from nanocct.IntCurvesFace import IntCurvesFace_ShapeIntersector
 from nanocct.TopAbs import TopAbs_State
 import frame_spec as spec
-from frame_spec import BEARING, BENCH, FIT, FREE, GOES_IN, INSERT, INTO, KEEP_OUT, ORDER, PARTS, SCREW, SCREWS, SEATS, SENSOR, SERVOS, TURN, WALL, WASHER, replace
+from frame_spec import BENCH, FIT, FREE, GOES_IN, INSERT, INTO, KEEP_OUT, ORDER, PARTS, SCREW, SCREWS, SEATS, SENSOR, SERVOS, TURN, WALL, WASHER, replace
 
 HERE = Path(__file__).parent
 X, Y, Z = (np.eye(3)[i] for i in range(3))
@@ -233,21 +233,22 @@ def turned(z): z = np.array(z, float); u = ring(z, 4, 0)[0]; return np.c_[u, np.
 
 
 def check_seat(part, b):
+    k = b.bearing; round_ = k["opening"][2] / 2 + .2   # radius of a circle that the shoulder always has to have
     at, out = np.array(b.at, float), np.array(b.out, float); around = ring(out, 48); bad = []
-    lands = [[q for q in part.runs(at + u * 15.2, out, -15, 6) if -2 < q[1] < 3] for u in around]; tops = np.array([q[-1][1] for q in lands if q])
-    if len(tops) < .8 * len(around): yield BAD, b.id, f"no shoulder behind the bearing: only {len(tops)} of {len(around)} spots on a 30.4 mm circle have one"; return
+    lands = [[q for q in part.runs(at + u * round_, out, -15, 6) if -2 < q[1] < 3] for u in around]; tops = np.array([q[-1][1] for q in lands if q])
+    if len(tops) < .8 * len(around): yield BAD, b.id, f"no shoulder behind the bearing: only {len(tops)} of {len(around)} spots on a {2 * round_:.1f} mm circle have one"; return
     sh = float(np.median(tops))
     if not b.slack[0] - .001 <= sh <= b.slack[1] + .001 or np.ptp(tops) > .05: bad.append(f"the shoulder is {sh:+.2f} mm from its place, wants {b.slack[0]:+.2f} to {b.slack[1]:+.2f}, and flat")
     sizes, walls = [], []
-    for d in np.linspace(.3, BEARING["deep"] - .1, 6):
+    for d in np.linspace(.3, k["deep"] - .1, 6):
         hits = [part.runs(at + out * (sh + d), u, 0, 45) for u in around]; sizes.append([h[0][0] if h else np.inf for h in hits]); walls += [h[0][1] - h[0][0] if h else 0 for h in hits]
-    r = np.array(sizes); lo, _, hi = BEARING["bore"]; small, big = 2 * r.min(), 2 * np.quantile(r, .75, axis=1).max(); wall = np.quantile(np.reshape(walls, r.shape), .25, axis=1).min()
+    r = np.array(sizes); lo, _, hi = k["bore"]; small, big = 2 * r.min(), 2 * np.quantile(r, .75, axis=1).max(); wall = np.quantile(np.reshape(walls, r.shape), .25, axis=1).min()
     if small < lo - .01: bad.append(f"the bore is only {small:.2f} mm round the bearing's axis, wants {lo} to {hi}")
-    if big > hi + .01: bad.append(f"the bore is {big:.2f} mm wide, or not {BEARING["deep"]} mm deep: wants {lo} to {hi}")
-    if wall < BEARING["wall"] - .01: bad.append(f"only {wall:.2f} mm of wall round the bearing, wants {BEARING["wall"]} for three quarters of the way round")
-    hole = [part.runs(at + out * (sh - .3), u, 0, 25) for u in around]; hole = 2 * np.array([h[0][0] if h else np.inf for h in hole]); lo, _, hi = BEARING["opening"]
+    if big > hi + .01: bad.append(f"the bore is {big:.2f} mm wide, or not {k["deep"]} mm deep: wants {lo} to {hi}")
+    if wall < k["wall"] - .01: bad.append(f"only {wall:.2f} mm of wall round the bearing, wants {k["wall"]} for three quarters of the way round")
+    hole = [part.runs(at + out * (sh - .3), u, 0, 25) for u in around]; hole = 2 * np.array([h[0][0] if h else np.inf for h in hole]); lo, _, hi = k["opening"]
     if hole.min() < lo - .01 or np.quantile(hole, .8) > hi + .01: bad.append(f"the opening behind it is {hole.min():.1f} to {np.quantile(hole, .8):.1f} mm, wants {lo} to {hi}: it must press on the outer ring only")
-    v, c = common(part.solid, [rod(at + out * (sh + .02), at + out * 60, BEARING["outside"] - .1)])
+    v, c = common(part.solid, [rod(at + out * (sh + .02), at + out * 60, k["outside"] - .1)])
     if v > .5: bad.append(f"the bearing can't get in: {v:.0f} mm3 in its way round {spot(c)}")
     yield judge(not bad, b.id, "; ".join(bad) or f"bore {small:.2f} to {big:.2f}, shoulder {sh:+.2f}, wall {wall:.1f}, opening {hole.min():.1f}")
 

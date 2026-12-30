@@ -25,14 +25,14 @@ Print the cradle standing on its back plate, without supports.
 
 ## The head in numbers
 
-227 mm long, 196 wide and 70 tall without the antennas: x from -103.8 to 123 and z from 170 to 240, in mm from the base point with the robot standing straight-legged. About 765 g without the antennas, which add 7 g each, and its middle is at (30, -2, 206). Added up from the [3D model](../model/) on December 30, 2026, with `uv run made_of.py head` there. What the simulator counts with is in [`training/our_robot.toml`](../../training/our_robot.toml):
+227 mm long, 196 wide and 70 tall without the antennas: x from -103.8 to 123 and z from 170 to 240, in mm from the base point with the robot standing straight-legged. About 750 g without the antennas, which add 7 g each, and its middle is at (31, -3, 206). Added up from the [3D model](../model/) on December 30, 2026, with `uv run made_of.py head` there. What the simulator counts with is in [`training/our_robot.toml`](../../training/our_robot.toml):
 
 | | g |
 |---|---|
-| printed parts, in ASA, and the ten soft washers. [As the slicer counts them](../model/slicing.py) | 314 |
+| printed parts, in ASA, and the ten soft washers. [As the slicer counts them](../model/slicing.py) | 305 |
 | electronics, with the antennas' adapter, foam and a 1 mm heat plate | 281 |
 | antenna servos | 26 |
-| tilt servo, its holder and the bearing | 90 |
+| tilt servo, its holder and the bearing | 74 |
 | screws and nuts | 33 |
 | wires, estimated | 20 |
 
@@ -138,6 +138,13 @@ Trunk, neck, legs, feet and the head's bearing holder, drawn in `frame/`. The [3
 
 The depth camera is tilted 15 degrees down behind the flat face (`LOOK_DOWN` in `../model/parts/head_shell.py`). Standing with the head level, it sees the floor from about 0.47 m on and up to 10 degrees above level. More doesn't fit without making the head bigger: the plugs on the eyes' backs are in the way. The color camera stays level: it sees the floor from about 0.56 m on, and a standing person's face from about 1.9 m away.
 
+## Changing the hood or the back
+A fall onto a hard floor can leave a crack in the white hood or the white back of the head, on carpet hardly any does ([how often](../model/LOADS.md#the-new-head)). He works on with a hairline crack, so print a new cover when it bothers you, none ahead: 4.6 h for the hood, 4 h for the back, up to $2.50 of ASA each. One 2 mm hex key does all of it, but for the antennas' and the speaker's small screws.
+
+- **Hood:** eight screws: four in the roof, one on each side, two from below. Then it lifts straight up, with its black corner caps on, and no wire hangs on it. The caps move over to the new one, with two screws each. The new hood needs six M3 inserts pressed in first: four under the caps and two at the bottom in front. The rubber washers stay on their posts.
+- **Back:** the hood first, for it laps over the back. Then four screws, two in the roof and one on each side, and three plugs: both antenna servos and the speaker. It slides straight back. Speaker, antenna servos and antennas move over into the new one: twelve small screws, and the middle screw in each servo's horn.
+- **No thread wears out by it.** Every screw that holds hood and back goes into a brass insert, in the deck, the floor, the bearing holder or the hood itself. The small screws of speaker and servos cut their thread into the back, which is new each time. Only the antennas' hubs sit on plastic horns: after a few changes a screw may turn through there, and then a new horn is the cure.
+
 ## How far the head may move
 
 In degrees, leaning back above 0, with the head turned as far as you like:
@@ -149,8 +156,6 @@ In degrees, leaning back above 0, with the head turned as far as you like:
 In 8,000 random poses inside this rule nothing touched. `head_may()` in [`model/joints.py`](../model/joints.py) is the same rule as code, and `keep_head()` in `training/sim.py` keeps the simulated robot to it. The antennas have no software yet: their limit goes into the servos themselves, before the hubs are screwed on.
 
 ## Status
-
-**Covers may crack in a hard fall,** mostly the hood or the back of the head. He works on with a hairline crack: print a new cover when it bothers you, none ahead. [LOADS.md](../model/LOADS.md#the-new-head) has the numbers.
 
 The legs stay 3 mm away from the body's covers at every hip angle that the joint rules in [`training/sim.py`](../../training/sim.py) allow. Two parts of the frame inside come closer: about 1.1 mm between the hip bracket and the hip carrier's bearing ring, only with the leg leaned all the way in, and 1.9 mm at the battery cradle. `uv run leg_room.py` in [`hardware/model/`](../model/) tries some 100,000 poses. `design.py` also checks it in our own walk. The simulated robot still wears the first body, which was tighter: in 200 runs of random commands and shoves, a thigh touched the tail in 2 of them (`uv run clearance.py drive --runs 200` in [`training/`](../../training/)).
 

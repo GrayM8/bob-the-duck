@@ -36,7 +36,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `aluminum.py` | The hip bracket and the inner shin plate in aluminum, checked like the printed ones. We chose against both |
 | `how_stiff.py` | How much a frame part gives when it is pushed and twisted where a servo is screwed to it |
 | `judge_frame.py` | Is every frame part strong enough for the robot as it is now? One command |
-| `head_falls.py`, `head_parts.py` | How often a fall cracks the head, and which cover goes first |
+| `head_falls.py`, `head_parts.py` | How often a fall cracks the head, and which cover goes first. With `--map` also where its plastic is never used, so where it could be lighter |
 | `wire_check.py` | Finds wires that go through a part, in many poses. The wires that still do are listed in `test_wire_check.py`, and that list may only get shorter |
 | `hip_cables.py` | Finds the ways of the cables through the hips again, after a change to the body cover, the hip blocks, the hip bracket or the thigh. With `--worst` it says how long they last if one is cut 3 mm too short or too long |
 | `wire_life.py` | How many hours of walking, or looks to the side, until the copper in each cable breaks. `test_wire_life.py` fails when one stays under the goal. `steps.npz` holds how the joints move: `uv run record_joints.py` in `training/` writes it, after every new walk |

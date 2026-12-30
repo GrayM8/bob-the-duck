@@ -29,7 +29,7 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 | PA2 clearance hole | 2.3 | **2.5** | 2.8 | |
 | PA2 head pocket | 4.4 | **4.8** | | Head about 3.0 to 3.7 (C) |
 | M2.5 pilot hole | 2.0 | **2.15** | 2.3 | 5 deep |
-| Bearing bore | 32.0 | **32.15** | 32.3 | The test print decides |
+| Bearing bore, hips. In the head 5 less | 32.0 | **32.15** | 32.3 | The test print decides |
 | Room beside a servo case | 0.15 | **0.2** | | Each side and the end |
 | Between a servo's two mounting faces | 32.0 | **32.2** | 32.5 | The screws pull it closed |
 
@@ -59,10 +59,10 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 | PR1-3, PRi1-3 | both arms | x -52.56 and -17.56 at z -183.4, x -35.06 at z -178.6, y -107.4 and -75.2 | into the plate | M3 x 12 | 4 to 7 | Inserts in right_foot_plate |
 | B1-2 | the posts of the new head's back | x -45.3, y ±23.5, z 214.6 | -z | M3 x 12 | | Inserts in bearing_mount, holes 8 or more deep |
 
-| Bearing 6804ZZ | Part | Shoulder, center | Comes out | Seat |
+| Bearing | Part | Shoulder, center | Comes out | Seat |
 |---|---|---|---|---|
-| Hip, left and right | trunk_bottom | x -19, y ±35, z -20.38 (-0.15, +0.05) | +z | Bore 5 deep or more, opening behind it 25 to 30 so only the outer ring is held, wall 2 |
-| Head roll | bearing_mount | x -48.0 to -46.2, y 0.1, z 193.85 | +x | Same |
+| Hip, left and right, 6804ZZ | trunk_bottom | x -19, y ±35, z -20.38 (-0.15, +0.05) | +z | Bore 5 deep or more, opening behind it 25 to 30 so only the outer ring is held, wall 2 |
+| Head roll, 6704ZZ | bearing_mount | x -45.0 to -43.2, y 0.1, z 193.85 | +x | Bore 3.3 deep or more, opening behind it 24 to 25.6, wall 2 |
 
 **Whole holes only:** the ring under every screw head has to be closed all the way round, 1.6 thick or more. On top of the yaw servos the raised rear cover slides through where holes a and b would be, so those two screws are left out: solved with six and with eight screws, the leg moves the same.
 
@@ -105,7 +105,7 @@ The three trunk parts are drawn: [`../frame/`](../frame/README.md). What they ha
 
 **Horn height** is the one size nobody has measured. The free horn slides 0.9 on its shaft, so parts that are 37.2 apart fit horns that stand 36.3 to 37.2 apart when pushed in. The sources below give 36.3 to 37.25, so only the two largest sizes together would be 0.05 too tight, which the plates give. If yours don't fit, print the spacer in another length, or put `horn_shim` under the free horn's plate and arm.
 
-**bearing_mount** holds the back of the head on its roll bearing. In a fall it takes about 380 N, 450 in the worst one ([LOADS.md](../../model/LOADS.md), newer than the table below). That is the head's highest load. Two long screws come down through the back of the head into its inserts. The speaker is 2 behind it and the head's link 1 in front.
+**bearing_mount** holds the back of the head on its roll bearing. In a fall it takes about 380 N, 450 in the worst one ([LOADS.md](../../model/LOADS.md), newer than the table below). That is the head's highest load. Two long screws come down through the back of the head into its inserts. The speaker is 2.5 behind it and the head's link 1 in front.
 
 ## Loads
 Largest single moment in our simulation (`LOADS`). The simulated floor is hard, so the fall numbers are rough: design for twice the walking number and at least the fall number.
@@ -131,6 +131,7 @@ Largest single moment in our simulation (`LOADS`). The simulated floor is hard, 
 | Supplied screws | 8 PA2 x 6, 9 M3 x 6, 1 PA3 x 5 with a washer head about 7 wide | B |
 | 7.4 V and 12 V versions | Same case drawing | B |
 | 6804ZZ | 20 x 32 x 7, corner 0.3 | A |
+| 6704ZZ | 20 x 27 x 4, corner 0.2. Takes 720 N standing still | A |
 | Insert | 5.7 long, 4.6 wide, hole 4.0, wall 1.6 | A |
 | SparkFun LSM6DSV16X | 25.4 x 25.4, holes 20.32 x 20.32, about 3.3 wide (C) | A |
 

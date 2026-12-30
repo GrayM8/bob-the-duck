@@ -270,7 +270,7 @@ def head_yoke():
         s -= box(24, 60, y, y + k * (SIDE + WALL + .15), lo - 1, hi + 1)
     s -= rod(2 * r0, (x, y, lo - 1), (x, y, hi + 1))
     # pin of the head's bearing, with a shoulder for its inner ring. Flat on top, where it lies on the printer. The topmost wire in the tray passes under the shoulder
-    s += (rod(19.95, (-30, y, TILT), (-46.9, y, TILT)) & box(-46.9, -39.3, -20, 20, 100, hi)) + (rod(23.5, (-30, y, TILT), (-39.9, y, TILT)) & (box(-60, -38.6, -20, 20, 188, hi) + box(-60, 0, -20, 20, 190.3, hi))) - rod(2 * r0, (x, y, lo - 1), (x, y, hi + 1))
+    s += (rod(19.95, (-30, y, TILT), (-46.9, y, TILT)) & box(-46.9, -39.3, -20, 20, 100, hi)) + (rod(21.8, (-30, y, TILT), (-39.9, y, TILT)) & (box(-60, -38.6, -20, 20, 188, hi) + box(-60, 0, -20, 20, 190.3, hi))) - rod(2 * r0, (x, y, lo - 1), (x, y, hi + 1))
     s &= nose()
     for a in FINS:
         arm = prism("top", [around(r1 - 1, a - 5.5), around(r1 - 1, a + 5.5), around(lip(a) - .1, a + 4), around(lip(a) - .1, a - 4)], lo + 1, hi)

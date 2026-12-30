@@ -880,12 +880,24 @@ how = "guess"
 [[part]]
 group = "Screws and small metal parts"
 name = "Bearing 6804ZZ, 20 x 32 x 7 mm"
-for = "Two carry the hips, one the head."
+for = "Two carry the hips."
 model = ["bearing_6804zz"]
 packs = [[1, 1.50]]
 shop = "Avid RC"
 link = "https://www.avidrc.com/product/1/bearings/754/20x32x7-Metal-6804ZZ-bearings.html"
 also = { shop = "RCBearings", price = 5.95, link = "https://rcbearings.com/product/446/" }
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "Bearing 6704ZZ, 20 x 27 x 4 mm"
+for = "Carries the back of the head. A third as heavy as the hips' bearings."
+model = ["bearing_6704zz"]
+packs = [[1, 2.00]]
+shop = "Avid RC"
+link = "https://avidrc.com/product/1/bearings/753/20x27x4-Metal-6704ZZ-bearings.html"
+also = { shop = "RCBearings", price = 6.95, link = "https://rcbearings.com/product/439/" }
 read = 2026-12-30
 how = "page"
 
