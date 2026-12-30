@@ -50,7 +50,7 @@ The page only says where the controls are. Everything that keeps the robot safe 
 - Commands that come out of order, or that answer news older than 0.5 s, don't count.
 - **Stop** beats everything, and anybody watching may press it. It lasts until the driver presses Carry on. While the robot is down, it also keeps it from getting up.
 - One page drives and the others watch. Taking over takes one press, and stops the robot first.
-- In a fall it takes the force out of its servos, about 0.13 s before it would count as fallen, so that its legs give way instead of passing the hit on to their gears (`falling.py`). In simulation that halves the hardest hits (above 6 N·m), and it survives exactly the same shoves as before. **Not connected to real servos yet: try it on the bench before the robot first walks.**
+- In a fall it takes the force out of its servos, about 0.12 s before it would count as fallen, so that its legs give way instead of passing the hit on to their gears (`falling.py`). In simulation with walk v2 that takes a quarter off the hardest hits (above 6 N·m). Staying 3 degrees away from the joints' end stops helps far more: with both it is 1.5 a fall instead of 7.6. Neither costs a shove: he survives 282 of 288 with and without. **Not connected to real servos yet: try it on the bench before the robot first walks.**
 - When it wants to walk and gets nowhere, because something is in its way or holds it, it stands and says so, see [below](#when-something-is-in-the-way).
 - When a servo hasn't answered for 0.2 s, the page says which one is missing and which plug to check (`servo_watch.py`). What the robot does depends on which one:
 
@@ -76,25 +76,25 @@ Simulated with **walk v2** and the measured servo (`uv run judge_blocked.py`), 2
 
 | In its way | Stayed up | Really got nowhere | Noticed |
 |---|---|---|---|
-| Held somewhere between hips and neck | 60 of 60 | 20 / 20 / 20 | 18 / 20 / 20 |
-| One foot caught | 60 of 60 | 0 / 13 / 20 | 0 / 12 / 20 |
-| Wall ahead | 60 of 60 | 15 / 20 / 20 | 15 / 20 / 20 |
-| Wall at an angle | 60 of 60 | 2 / 11 / 14 | 1 / 11 / 13 |
-| Wall at its side | 60 of 60 | 20 / 20 / 20 | 17 / 18 / 19 |
-| Door frame that catches one side | 60 of 60 | 2 / 5 / 6 | 2 / 5 / 5 |
-| Chair leg between its feet | 60 of 60 | 18 / 19 / 20 | 16 / 17 / 20 |
+| Held somewhere between hips and neck | 60 of 60 | 20 / 20 / 20 | 19 / 20 / 20 |
+| One foot caught | 60 of 60 | 0 / 13 / 20 | 0 / 6 / 19 |
+| Wall ahead | 60 of 60 | 16 / 20 / 20 | 14 / 19 / 20 |
+| Wall at an angle | 60 of 60 | 3 / 10 / 14 | 3 / 9 / 12 |
+| Wall at its side | 60 of 60 | 20 / 20 / 20 | 20 / 20 / 20 |
+| Door frame that catches one side | 60 of 60 | 1 / 3 / 6 | 1 / 3 / 6 |
+| Chair leg between its feet | 60 of 60 | 16 / 18 / 20 | 15 / 17 / 20 |
 | Hand that pushes from the side | 60 of 60 | 0 / 0 / 0 | 0 / 0 / 0 |
 
 - Where it didn't get stuck, it slid along the wall, or walked around the caught foot.
-- It mostly notices 1.4 s after touching. Sooner isn't possible without many stops for nothing: the edge of a rug holds it up for up to a second as well.
+- It mostly notices 1.3 to 1.7 s after touching. Sooner isn't possible without many stops for nothing: the edge of a rug holds it up for up to a second as well.
 
 | Nothing in its way, 30 minutes each | Stops for nothing |
 |---|---|
 | Flat floor | 0 |
 | Turning | 0 |
-| A shove every 3 to 5 s | 1 |
-| Rugs of 8 mm, 485 edges | 6 |
-| Hard door sills of 10 mm, 246 of them | 30 |
+| A shove every 3 to 5 s | 0 |
+| Rugs of 8 mm, 472 edges | 9 |
+| Hard door sills of 10 mm, 243 of them | 20 |
 
 A stop counts as "for nothing" if it would have got going again by itself within 2 s. The limits depend on how the robot steps, so run the judge again for every new walk.
 

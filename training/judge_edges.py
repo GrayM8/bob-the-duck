@@ -2,7 +2,7 @@
 its speeds, gears and shoves look fine.
 
     uv run judge_edges.py                              # the walk in use, on MuJoCo's soft floor, about 4 minutes
-    uv run judge_edges.py a.onnx b.onnx --sole v2      # others, on springs like the drawn sole: 9 times slower
+    uv run judge_edges.py a.onnx b.onnx --sole v2.1      # others, on springs like the drawn sole: 9 times slower
 
 Every try is one call with one task, so that another program can use its own pool: gets_over() and sets_off_from().
 """

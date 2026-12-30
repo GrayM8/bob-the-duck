@@ -30,7 +30,7 @@ not_measured = "Nobody has shown it for register 21 itself. Bench test: write p 
 order = 2
 register = 21
 value = { legs = 20, head = 20 }
-why = "Share of the voltage for each step of 0.088 degrees it is off: p / 4000. Factory 32. With 20, about 19 N m for each rad, legs follow as fast as the walk needs and shake 45 % less than with 32. Below 16 the walk gets slow."
+why = "Share of the voltage for each step of 0.088 degrees it is off: p / 4000. Factory 32. With 20, about 19 N m for each rad, legs follow as fast as the walk needs and shake 38 % less than with 32. With walk v2 at 0.25 m/s the gears take no hits above 3 N m, with 32 about 240 a minute. Below 16 the walk gets slow. training/judge_safety.py gain compares them."
 sure = "measured (OURS)"
 
 [d]
