@@ -1,4 +1,4 @@
-"""The hip bracket: joins the servo that leans the leg to the one that swings it. In millimeters, robot coordinates.
+"""The hip bracket, which joins the servo that leans the leg to the one that swings it, and the lower hip block. In millimeters, robot coordinates.
 
     uv run --project ../../model hips.py       writes STEP files into _out/
 
@@ -169,11 +169,37 @@ def bracket():
     return shape - horn_holes(FRONT, 1) - horn_holes(REAR, -1) - plug_way() - bevel(REAR, -1, 10.6, 1.8, 1.55) - bevel(FRONT, 1, 11.8, 0.8, 2.0)
 
 
+# ---------------------------------------------------------------- the lower hip block
+SERVO = -35.0, -3.0, 24.94, -10.18  # the hip side servo's back and front face, its width with some room, and z of its lower end
+BLOCK_SIDE, BLOCK_BELOW = 2.9, -13.3  # thickness of the side walls, and z of the floor's lower face
+TABS = -36.5, -0.75  # x of the outer faces behind and in front. The bracket's arms swing past 0.3 and 0.8 mm away
+AXLE = 9.97, -20.18  # radius and lower end of the stub in the hip bearing, whose middle is at x -19
+BLOCK_SCREWS = [(x, side * 10.25, 8.22) for x in TABS for side in (-1, 1)]  # x of the head's face, y from the lean axis, z
+
+
+def lower_block():
+    """The left one; the right one is the same, 70 mm further right. A cup round the lower end of the hip side servo, with a stub that turns in the hip
+    bearing. It holds the servo in front and behind, so that a push from the ground goes straight into the servo's case and not into two small screws."""
+    y, z = LEAN
+    back, front, width, end = SERVO
+    side = width / 2 + BLOCK_SIDE
+    c = 2.6
+    cup = across([(y - side, 11.2), (y - side, BLOCK_BELOW + c), (y - side + c, BLOCK_BELOW), (y + side - c, BLOCK_BELOW), (y + side, BLOCK_BELOW + c), (y + side, 11.2)], *TABS)
+    cup -= box(back, front, y - width / 2, y + width / 2, end, 20)
+    for x0, x1 in ((TABS[0] - 1, back + 0.1), (front - 0.1, TABS[1] + 1)):  # both horns turn in here, and the servo's shaft goes past on its way in
+        cup -= bar(y, z, 21.2, x0, x1) + box(x0, x1, y - 7.4, y + 7.4, 0, 20)
+    for x, dy, up in BLOCK_SCREWS:
+        way = 1 if x < -19 else -1
+        cup -= bar(y + dy, up, 2.5, *sorted((x - way, x + way * 5)))
+        cup -= Pos(x + way * 0.5, y + dy, up) * Rot(0, way * 90, 0) * Cone(3.0, 0.0, 3.0)
+    return cup + Pos(-19, y, (AXLE[1] + BLOCK_BELOW) / 2) * Cylinder(AXLE[0], BLOCK_BELOW - AXLE[1])
+
+
 def parts():
-    """Both brackets, in robot coordinates. The wall behind the thigh has two shallow dots on the left one and one on the right one."""
-    left = bracket()
+    """Both brackets and lower blocks, in robot coordinates. A bracket's wall behind the thigh has two shallow dots on the left one and one on the right one."""
+    left, block = bracket(), lower_block()
     dot = lambda x: rod(x, -11, 2, WALL[1] - 0.4, WALL[1] + 1)
-    return {"left_hip_bracket": left - dot(-34.7) - dot(-31.3), "right_hip_bracket": flipped(left - dot(-33))}
+    return {"left_hip_bracket": left - dot(-34.7) - dot(-31.3), "right_hip_bracket": flipped(left - dot(-33)), "left_hip_lower": block, "right_hip_lower": flipped(block)}
 
 
 def main():

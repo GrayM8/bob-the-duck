@@ -75,3 +75,13 @@ def test_left_and_right_can_be_told_apart():
     made = {item.id: sum(body.volume for body in shapes.build(item.part).bodies) for item in robot().items if item.id.endswith(("hip_bracket", "thigh_outer_plate", "thigh_inner_plate"))}
     for name in ("hip_bracket", "thigh_outer_plate", "thigh_inner_plate"):
         assert made[f"right_{name}"] - made[f"left_{name}"] == pytest.approx(np.pi * 0.4, abs=0.3), name
+
+
+def test_the_lower_hip_block_holds_the_servo_in_front_and_behind():
+    """So a push from the ground doesn't pry at its small screws. The published block did, with up to 760 N."""
+    parts = {item.id: item for item in robot().items}
+    for side in ("left", "right"):
+        block, servo = (check.Solid(id, shapes.build(parts[id].part).bodies, parts[id]) for id in (f"{side}_hip_lower", f"{side}_hip_roll_servo"))
+        assert len([id for id in parts[block.id].held_by if "servo_screw" in id]) == 4
+        for way in (0.3, -0.3):  # mm forward or back until it bites
+            assert check.overlap(servo.whole, block.whole, (np.eye(3), np.array([way, 0, 0])))[0] > 0.2, (side, way)

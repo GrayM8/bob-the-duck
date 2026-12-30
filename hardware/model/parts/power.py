@@ -191,7 +191,7 @@ def power_switch():
         2.7, maker="Pololu 2815", price=8.49, link="https://www.pololu.com/product/2815",
         ports=tuple(ports),
         holes=tuple(Hole((x, big_y, 0), top, 2.18, "wire up to 14 AWG, or M2") for x in big.values()),
-        rooms=lambda: [Room("finger", bar(-6, 6, -12, -1, -5, 7)), Room("solder and wires", bar(-9.5, 9.5, 17, depth, -8, -thick))],
+        rooms=lambda: [Room("finger", bar(-6, 6, -12, -1.35, -5, 7)), Room("solder and wires", bar(-9.5, 9.5, 17, depth, -8, -thick))],
     )
 
 

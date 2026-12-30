@@ -23,6 +23,7 @@ import joints
 import shapes
 from core import Item, Loop, Robot, Wire, left_behind, turned
 from new_legs import EMPTY_SOCKETS
+from parts import printed
 from parts.head_shell import FINE_IN, NOT_USED
 from wire_shape import between as loop_at
 
@@ -317,7 +318,7 @@ def rooms(solids: list[Solid]) -> list[Clash]:
             skip = gone(item, solids) if "screwdriver" in room.name or "levers" in room.name else set()  # needed only while it is open
             if room.name.startswith(("other half", "wires")):  # what belongs in there
                 skip |= set(item.may_touch)
-            skip |= set(FINE_IN.get((item.id, room.name), ()))
+            skip |= set({**FINE_IN, **printed.FINE_IN}.get((item.id, room.name), ()))
             for other, depth, where in in_the_way(space.whole, solids, {item.id} | skip):
                 found.append(Clash(item.id, other.id, -depth, tuple(where), f"In the room kept for: {room.name}."))
     return found

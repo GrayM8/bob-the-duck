@@ -242,8 +242,9 @@ def trunk():
     POD = Region("side", [(-104, 92), (-112.5, 101.2), (-126.2, 101.2), (-147, 80.4), (-135, 68.4), (-104, 80)], -9.5, 9.5)
     pod = POD(); pod = chamfer(pod.faces().sort_by(Axis.Y)[0].edges() + pod.faces().sort_by(Axis.Y)[-1].edges(), 1.4)
     tail = fuse(tail, pod - TRUNK(-1.5)) - (POD(-2.4) & box(-200, 0, -7, 7, 0, 200))   # pod: hollow, over the top of the switch board
-    slot = lambda q, d: Plane((SWITCH.origin.X, 0, SWITCH.origin.Z), x_dir=(1, 0, 1), z_dir=(-1, 0, 1)).offset(d) * prof(cut45(-q - 2, q + 2, -q, q, 1.5))
-    tail = tail - loft([slot(2.2, .5), slot(4.7, 3)])   # a fingernail reaches the slider in its 45 degree face
+    # a dish for a fingertip in its 45 degree face. In the middle of the dish's floor the slider looks out of a slot, 0.4 mm below the finger
+    rim = lambda a, b, c, d: Plane((SWITCH.origin.X, 0, SWITCH.origin.Z), x_dir=(1, 0, 1), z_dir=(-1, 0, 1)).offset(d) * prof(cut45(-a, a, -b, b, c))   # d: mm out from the switch board's edge
+    tail = fuse(tail, extrude(rim(9.4, 7.6, 2.5, .3), 1.3)) - loft([rim(6.9, 6.9, 1.3, 1.3), rim(8.6, 7.6, 1.8, 3.1)]) - loft([rim(4.2, 1.9, 1.2, .2), rim(4.8, 2.5, 1.4, 1.35)])
     tail = fuse(tail, slab("front", cut45(JACK[0] - 11.5, JACK[0] + 11.5, JACK[1] - 10.5, JACK[1] + 12.5, 6), -149, -151.4, 1.2)) - disc("front", (JACK[0], JACK[1] + 1), 8.7, -160, -140)   # raised rim round the charging port, open wide enough for a 14 mm plug
     mark = extrude(Plane((-170, 30, 47), x_dir=(0, -1, 0), z_dir=(-1, 0, 0)) * Text("02", font_size=15, font_path="C:/Windows/Fonts/bahnschrift.ttf"), amount=40, dir=(1, 0, 0))   # unit marking, engraved
     tail = tail - (TRUNK.layer(-1, 5) & mark)

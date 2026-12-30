@@ -36,6 +36,9 @@ MODS = {
     "right_shin_plate": "Jaime Machuca's mods",
 }
 
+# What may stand in the room a part needs: the tail is off whenever somebody changes the fuse or one of these two plugs.
+FINE_IN = {("power_board", room): ("trunk_tail",) for room in ("tail plug and its latch", "head plug and its latch", "fingers on the fuse")}
+
 
 @lru_cache
 def _design() -> dict:

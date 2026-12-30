@@ -168,6 +168,13 @@ NEW = {
          "left_hip_pitch": [*case([(-26.8, 106.1, 10.2), (-6.1, 106.1, 10.2), (-6.1, 106.1, -10.3)], Y), Contact((-15, 73.9, 0), neg(Y), (15, 1, 12.6)), Contact((.05, 90, 0), X, (1, 14, 12.3)),
                             Contact((-22, 90, 12.49), Z, (22, 14, 1)), Contact((-4, 90, -12.36), neg(Z), (4, 14, 1)), Contact((-37, 104.7, 11.5), Y, (6.5, 1, .8), maybe=True)]},
         {"left_hip_roll": On("left_hip_roll", "child", "drive"), "left_hip_roll_idler": On("left_hip_roll", "child", "second"), "left_hip_pitch": REST}, Print(up=neg(Z), infill=1), mesh=(3.4, 1)),
+    # The same for the lower hip blocks. Their screws are countersunk: here each head presses on a flat ring halfway down its cone, so draw that instead of the cones
+    "left_hip_lower": FramePart("left_hip_lower",
+        {"left_hip_yaw": [Seat((-19, 35, -13.4), neg(Z), 9.97, 6.8)],
+         "left_hip_roll": [*(Screw((-35, y, 8.22), neg(X), 1.25, 1.65, 4.0, 6e4) for y in (24.75, 45.25)), *(Screw((-3, y, 8.22), X, 1.25, 1.65, 4.0, 6e4) for y in (24.75, 45.25)),
+                           *(Contact((-35, y, 0), neg(X), (1, 1.6, 9)) for y in (24.1, 45.9)), *(Contact((-3, y, 0), X, (1, 1.6, 9)) for y in (24.1, 45.9)),
+                           Contact((-19.4, 35, -10.18), neg(Z), (14, 12.4, 1)), Contact((-19.4, 47.47, 0), Y, (14, 1, 10)), Contact((-19.4, 22.53, 0), neg(Y), (14, 1, 10))]},
+        {"left_hip_yaw": On("left_hip_yaw", "child", "second"), "left_hip_roll": REST}, Print(up=Z, infill=1)),
     # Of the legs only the right one, and the left is its mirror image. thighs.py and legs.py there draw them
     "right_thigh_outer_plate": thigh(-109.2, neg(Y), -107.2, -45.97, "drive"), "right_thigh_inner_plate": thigh(-72.0, Y, -75.2, -49.72, "second"),
     "right_shin_plate": shin(-109.35, neg(Y), -107.3, -124.62, "second"), "right_shin_inner_plate": shin(-72.15, Y, -75.3, -128.37, "drive"),

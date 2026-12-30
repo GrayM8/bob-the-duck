@@ -51,7 +51,7 @@ def cases() -> dict[str, list[tuple[str, tuple[int, ...], float]]]:
     for side, near in (("left", 1), ("right", 0)):
         seats |= {
             f"{side}_hip_yaw_servo": [("trunk_top_front", (0, 1, 2, 3), 2.2), ("trunk_top_front", (4, 5, 6, 7), 2.8)],
-            f"{side}_hip_roll_servo": [(f"{side}_hip_upper", (2, 3, 6, 7), 3.0), (f"{side}_hip_lower", (4, 5), 1.5)],
+            f"{side}_hip_roll_servo": [(f"{side}_hip_upper", (2, 3, 6, 7), 3.0), (f"{side}_hip_lower", (4, 5), 1.5), (f"{side}_hip_lower", (0, 1), 2.25)],
             f"{side}_hip_pitch_servo": [(f"{side}_hip_bracket", (near, 2, 3), 1.9)],  # the fourth is behind the thigh
             f"{side}_knee_servo": [(f"{side}_thigh_inner_plate", (2, 3), 2.65), (f"{side}_thigh_outer_plate", (6, 7), 2.65)],
             f"{side}_ankle_servo": [(f"{side}_shin_inner_plate", (2, 3), 2.65), (f"{side}_shin_plate", (6, 7), 2.65)],

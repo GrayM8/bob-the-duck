@@ -18,6 +18,7 @@ from core import Item, Question, Robot, Step, Wire, turn_for, turned
 from parts import adapted, hardware, motion, power
 from parts import head as head_parts
 from parts import head_shell
+from parts import new_legs as leg_parts
 from parts.printed import ours, stock
 from parts.stand_ins import box
 from screws import in_color, tidy, with_screws
@@ -281,7 +282,7 @@ def leg(side: str) -> list[Item]:
         *new_legs.leg(side),
         *thigh_cover(side),
         Item(p("hip_upper"), adapted.hip_upper(side), p("hip"), "body", pull=DOWN, order=45),
-        Item(p("hip_lower"), adapted.hip_lower(side), p("hip"), "body", pull=BACK, order=24, may_touch=(p("hip_bearing"),)),
+        Item(p("hip_lower"), leg_parts.part(side, "hip_lower"), p("hip"), "body", pull=DOWN, order=39, may_touch=(p("hip_bearing"),)),
     ]
 
 
@@ -349,7 +350,7 @@ STEPS = [
     Step("Neck servo", "It goes into the front deck from above. Its screws go in through the two empty bays beside it, so do this before the hip servos. Then put on its horns.", ("neck_pitch_servo", "neck_pitch_horn", "neck_pitch_free_horn", "neck_pitch_*center_screw", "neck_pitch_servo_screw_*"), "Small Phillips screwdriver", "body"),
     Step("Hip turn servos", "Put on their horns first, then slide them in from the front. Plug in their cables now, while you can still reach the sockets.", ("*_hip_yaw_servo", "*_hip_yaw_horn", "*_hip_yaw_free_horn", "*_hip_yaw_*center_screw", "*_hip_yaw_servo_screw_*"), "Small Phillips screwdriver", "body"),
     Step("Upper hip blocks", "Screw them to the horns of the hip turn servos, from below.", ("*_hip_upper", "*_hip_yaw_horn_screw_*"), "2.5 mm hex key", "body"),
-    Step("Hip side servos", "Slide each servo up into its upper hip block and screw it in, then screw the lower hip block to it.", ("*_hip_lower", "*_hip_roll_servo", "*_hip_roll_servo_cable", "*_hip_roll_servo_screw_*", "*_hip_roll_horn", "*_hip_roll_free_horn", "*_hip_roll_*center_screw"), "Small Phillips screwdriver", "body"),
+    Step("Hip side servos", "Slide each servo up into its upper hip block and screw it in. Push the lower hip block onto it from below and put in its four countersunk screws, two in front and two behind. The horns go on after that: they are in the way of the block.", ("*_hip_lower", "*_hip_roll_servo", "*_hip_roll_servo_cable", "*_hip_roll_servo_screw_*", "*_hip_roll_horn", "*_hip_roll_free_horn", "*_hip_roll_*center_screw"), "Small Phillips screwdriver", "body"),
     Step("Hip carrier", "Press the two bearings into it. They should go in by thumb and stay in. Bring it up from below, so the lower hip blocks go into the bearings, and screw it to the front deck. In this frame the neck servo covers its two screws, and the hip servos cover the neck servo's: the new frame has to fix that.", ("trunk_bottom", "*_hip_bearing", "carrier_screw_*"), "2.5 mm hex key", "body"),
     *(
         step
@@ -381,7 +382,7 @@ STEPS = [
     Step("Face onto the head", "Stand it on the head's floor and put in two screws from below.", ("head_screw_foot_*",), "2.5 mm hex key"),
     Step("Hood", "Put it on from above: four screws in the roof, one on each side and two from below. Plug in the eyes, then screw on the black corner caps.", ("head_hood", "head_pad_*", "head_screw_roof_*", "head_screw_side_*", "head_screw_low_*", "head_screw_cap_*"), "2 mm hex key"),
     Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the switch is off before you plug it in, and put the fuse in last.", ("battery", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
-    Step("Body covers", "The middle first, then both halves of the belly, the chest, the neck collar and the tail.", ("trunk_mid", "pan_front", "pan_rear", "trunk_front", "neck_collar", "trunk_tail", "battery_latch")),
+    Step("Body covers", "The middle first, then both halves of the belly, the chest, the neck collar and the tail. With the tail on, nobody reaches the fuse or the power board's plugs for the head and the tail: switch the robot off and take the tail off for them. The switch works from outside.", ("trunk_mid", "pan_front", "pan_rear", "trunk_front", "neck_collar", "trunk_tail", "battery_latch")),
     Step("Thigh covers", "Screw the two caps to each thigh cover from inside.", ("*_thigh_shell", "*_hip_cap", "*_knee_cap", "*_cap_screw_?"), "1.3 mm hex key", "covers"),
     Step("Leg covers", "Put on the thigh covers, with two screws each into the black posts, then the shin guards.", ("*_shin_guard", "*_shin_guard_screw_*", "*_thigh_cover_screw_*")),
 ]  # fmt: skip

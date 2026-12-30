@@ -12,7 +12,7 @@ from parts.printed import BLACK, OPEN_DUCK, STOCK
 from parts.printed import _design as design
 from parts.printed import SOURCES as DESIGNED
 
-SOURCES = (*DESIGNED, *(STOCK / f"{name}.stl" for name in ("neck_left_sheet", "neck_right_sheet", "roll_motor_top", "roll_motor_bottom")))
+SOURCES = (*DESIGNED, *(STOCK / f"{name}.stl" for name in ("neck_left_sheet", "neck_right_sheet", "roll_motor_top")))
 
 
 def published(file: str, at):
@@ -43,8 +43,8 @@ def _bodies(change, file, at, *more) -> list[Body]:
     return [Body(file, (solid.vert_properties[:, :3].astype(float), solid.tri_verts.astype(int)), BLACK)]
 
 
-def _part(id: str, name: str, purpose: str, grams: float, note: str, change, file: str, at, *more) -> Part:
-    return Part(id=id, name=name, kind="printed", layer="frame", purpose=purpose, bodies=partial(_bodies, change, file, at, *more), grams=grams, material="PLA",
+def _part(id: str, name: str, purpose: str, grams: float, note: str, change, file: str, at, *more, material="PLA") -> Part:
+    return Part(id=id, name=name, kind="printed", layer="frame", purpose=purpose, bodies=partial(_bodies, change, file, at, *more), grams=grams, material=material,
                 shape=Shape("maker file", OPEN_DUCK, 0.2, f"The published Open Duck Mini v2 part, changed: {note} Weight estimated from its volume."))  # fmt: skip
 
 
@@ -60,9 +60,8 @@ def neck_plate(side: str) -> Part:
                  "a hole for the insert that holds the neck cover.", _with_cover_hole, f"neck_{side}_sheet", (-19, 0.1, 64.89), side)  # fmt: skip
 
 
-# ---------------------------------------------------------------- hip blocks
-# Both are the same on the left and on the right, only moved over. Seen from the axis the leg turns about: x -19, y 35 on the left.
-HIP_SCREWS = [(-36.5, y, 8.22) for y in (24.75, 45.25)]  # where the lower block is screwed to the back of the hip side servo
+# ---------------------------------------------------------------- upper hip block
+# It is the same on the left and on the right, only moved over. Seen from the axis the leg turns about: x -19, y 35 on the left.
 
 
 def _with_cut_corners(solid, side: str):
@@ -81,20 +80,5 @@ def _with_cut_corners(solid, side: str):
 
 def hip_upper(side: str) -> Part:
     """Changed: its corners are cut off at a slant, so it stays 1.2 mm away from the body when the leg turns. It was 0.1 mm."""
-    return _part(f"{side}_hip_upper_cut", f"{side.capitalize()} upper hip block", "Hangs the leg from the servo that turns it.", 7.3,
-                 "slanted corners, so it doesn't touch the body when the leg turns.", _with_cut_corners, "roll_motor_top", (-19, 0 if side == "left" else -70, 64.99), side)  # fmt: skip
-
-
-def _with_sunk_screws(solid, side: str):
-    import manifold3d
-
-    for x, y, z in HIP_SCREWS:
-        cone = manifold3d.Manifold.cylinder(3, 2.0 + 1, 2.0 - 2, 48).rotate((0, 90, 0)).translate((x - 1, y + (0 if side == "left" else -70), z))
-        solid -= cone
-    return solid
-
-
-def hip_lower(side: str) -> Part:
-    """Changed: countersunk holes for the two screws behind, so their heads don't rub on the hip bracket."""
-    return _part(f"{side}_hip_lower_sunk", f"{side.capitalize()} lower hip block", "Holds the leg in the hip bearing.", 7.3,
-                 "countersunk holes, so that the screws' heads don't rub on the hip bracket.", _with_sunk_screws, "roll_motor_bottom", (-19, 0 if side == "left" else -70, 64.99), side)  # fmt: skip
+    return _part(f"{side}_hip_upper_cut", f"{side.capitalize()} upper hip block", "Hangs the leg from the servo that turns it.", 9.3,
+                 "slanted corners, so it doesn't touch the body when the leg turns.", _with_cut_corners, "roll_motor_top", (-19, 0 if side == "left" else -70, 64.99), side, material="carbon nylon (PA612-CF15)")  # fmt: skip

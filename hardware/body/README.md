@@ -76,6 +76,18 @@ Legs, feet and the head's bearing holder, drawn in `frame/`. The [3D model](../m
 | Walking until it wears out, **very rough** | | 5 hours | half an hour | **300 hours** | not worked out |
 
   It falls a little short in three cases, by less than the loads are uncertain. Aluminum would stay bent after a fall.
+- **The hip blocks** are carbon nylon too, solid. The upper one is the published part with slanted corners. The lower one is ours: the published one hangs on two small tabs behind the servo, so every push from the ground pries at two 2 mm screws, with up to 760 N in a drop. Ours holds the servo in front and behind, and its four screws carry 50 N at most. For the calculation, each countersunk head presses on a flat ring halfway down its cone. Needed, as above:
+
+| | needs | upper block | published lower block | **our lower block** |
+|---|---|---|---|---|
+| Ordinary steps, a million of them | 1.3 | 3.52 | 0.57 | **4.28** |
+| Hardest moment of walking | 2 | 6.57 | 0.64 | **7.28** |
+| Getting up | 2 | 5.85 | 0.61 | **6.13** |
+| Blocked servo | 1.5 | 3.54 | 0.34 | **4.29** |
+| Fall | 1.5 | 2.61 | 0.31 | **1.89** |
+| 10 cm drop | 1.5 | 3.17 | 0.50 | **4.59** |
+| 20 cm drop | 1 | 3.20 | 0.25 | **3.30** |
+
 - **Check both hip brackets for cracks after every 50 hours of walking,** first at the rear arm, where it meets the wall, and at the screws of the hip swing servo. Take the thigh covers off for that.
 
 ### How a lower leg works
