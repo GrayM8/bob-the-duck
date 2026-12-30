@@ -66,7 +66,8 @@ uv run main.py --table
 ```
 
 - **A place is safe when the depth camera saw floor there,** at about the height the robot stands on. Floor it hasn't seen isn't safe. It slows down 0.8 s before the end of what is safe, and stands with its toes about 5 to 10 cm from the edge.
-- **It remembers what it saw.** That matters because it can't see closer than half a meter with its head level, nor beside or behind itself. So it steps back and sideways only onto floor it remembers.
+- **It remembers what it saw.** That matters because it can't see closer than half a meter with its head level, nor beside itself.
+- **Nothing looks behind it.** Walking backward it only goes onto floor it saw earlier or walked over. Right after it was put down, or after a fall, it doesn't step back at all until it has walked or turned a bit. And it can't notice anything that changed behind it since: a door that opened to the stairs, or a chair somebody pushed there.
 - **At a new place it looks at the floor first,** left, right and ahead, for about 4 s. That is after it was switched on, after a fall, and after somebody carried it. It notices being carried by the load on its knees, but only while it isn't trying to walk.
 - **When it doesn't see the floor ahead, it looks down there.** Black or shiny floor and bright sunlight can stay empty in the picture. When there is floor at the same height behind that, it goes on, slowly. When there isn't, it stays, because a real edge looks the same. On a glossy black table it doesn't walk at all.
 - **The page says why it stopped,** and the driver can press **Walk on anyway** (Enter, or A on the controller). Then the guard is off for 5 s, at 0.15 m/s at most.

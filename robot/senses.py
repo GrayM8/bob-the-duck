@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from nearby import Sight, feet_of_gaps
+from nearby import Sight, feet_of_gaps, wide_gaps
 
 sys.path.append(str(Path(__file__).parent.parent / "training"))
 from sensors import DepthCamera, ToF, World
@@ -112,8 +112,10 @@ class Senses:
         wrong = np.array([[1, 0, nod], [0, 1, -tilt], [-nod, tilt, 1]])
         start = wrong @ level @ (place - [*middle[:2], floor])
         dense = name == "depth camera"
-        gaps = None
+        gaps = blank = None
         if dense:
-            gaps = feet_of_gaps(np.isnan(reach).reshape(sensor.shape)).ravel() & sensor.sure
+            empty = np.isnan(reach).reshape(sensor.shape)
+            blank = wide_gaps(empty).ravel() & sensor.sure
+            gaps = feet_of_gaps(empty).ravel() & sensor.sure
         return Sight(start, sensor.beams @ (wrong @ level @ turn).T, reach, where,
-                     points=2 if dense else 1, dense=dense, gaps=gaps)
+                     points=2 if dense else 1, dense=dense, gaps=gaps, blank=blank)

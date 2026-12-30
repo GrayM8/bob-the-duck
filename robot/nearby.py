@@ -23,6 +23,7 @@ class Sight:
     points: int = 2  # how many readings in one spot it takes to believe something is there
     dense: bool = True  # enough readings to find the floor in them
     gaps: np.ndarray | None = None  # which readings are the foot of a gap, see below
+    blank: np.ndarray | None = None  # which are in a wide gap, see below
 
 
 def feet_of_gaps(empty: np.ndarray) -> np.ndarray:
@@ -37,12 +38,21 @@ def feet_of_gaps(empty: np.ndarray) -> np.ndarray:
     return empty & (above >= 5) & (below <= 1)
 
 
+def wide_gaps(empty: np.ndarray, wide: int = 15) -> np.ndarray:
+    """Which spots are in the middle of a gap of at least so many empty ones side by side.
+    Beside a chair leg there is a narrow gap too, but nothing is missing behind that."""
+    half = wide // 2
+    count = np.pad(empty, ((0, 0), (half + 1, half))).cumsum(axis=1)
+    return count[:, wide:] - count[:, :-wide] == wide
+
+
 class Nearby:
     """The map: squares of 4 cm, up to 2 m from the robot. It stays put while the robot
     walks over it. What falls off one edge makes room for what comes in at the other."""
 
     CELL, MANY = 0.04, 104
     HEAD = 0.46  # what is higher than this, the robot walks under
+    TALL = 0.06  # what is higher than this stops it, and can hide the floor behind it
     SURE = 0.5  # from here on something counts as being there
     HIT, FLOOR = 0.35, 0.03  # quick to believe in trouble, slow to believe it is gone
     GAP = 0.15  # a hint only, so it takes a few pictures
@@ -51,18 +61,20 @@ class Nearby:
     LOWER = 0.03  # what is lower than this by more than the slack is no floor to walk onto
     RUG = 0.004  # m that the floor goes up or down within 8 cm at the edge of a rug
     BEFORE = 0.55  # floor seen this close reaches back to the robot's own feet
-    FEET = 0.16  # and this far around its middle it stands on it
+    FEET = 0.16  # and this far around its middle it stands on it when somebody puts it down
+    SOLES = 0.10  # but later only this far, or it could shuffle on over an edge
 
     # Spots all over that circle, close enough together to hit every square in it
     UNDER = np.mgrid[-FEET : FEET + 0.01 : 0.03, -FEET : FEET + 0.01 : 0.03].reshape(2, -1)
-    UNDER = UNDER[:, np.hypot(*UNDER) <= FEET]
 
     def __init__(self):
         self.there = np.zeros((self.MANY, self.MANY))  # 0 nothing to 1 certainly something
         self.floor = np.zeros((self.MANY, self.MANY), bool)  # seen, and it was free
         self.drop = np.zeros((self.MANY, self.MANY))  # like there, but where it goes down
         self.solid = np.zeros((self.MANY, self.MANY), bool)  # it measured something there
+        self.tall = np.zeros((self.MANY, self.MANY), bool)  # and it was higher than TALL
         self.rug = np.zeros((self.MANY, self.MANY))  # like there, but the edge of a rug
+        self.blank = np.zeros((self.MANY, self.MANY))  # like there, but it sees nothing
         self.came = np.full((self.MANY, self.MANY), -1e9)  # when something moved in there
         self.now = 0.0
         self.middle = None
@@ -87,7 +99,7 @@ class Nearby:
                 new = (edge + np.arange(many)) % self.MANY
                 for layer, empty in (
                     (self.there, 0), (self.drop, 0), (self.floor, False), (self.solid, False),
-                    (self.came, -1e9), (self.rug, 0),
+                    (self.came, -1e9), (self.tall, False), (self.rug, 0), (self.blank, 0),
                 ):
                     if axis == 0:
                         layer[new] = empty
@@ -141,10 +153,22 @@ class Nearby:
         self.came[hit & was_free] = self.now
         self.floor |= flat & ~hit
         self.solid = (self.solid & ~flat) | hit
+        tall = self.count(square[(high > self.TALL) & (high < self.HEAD)]) >= sight.points
+        self.tall = (self.tall & ~flat) | tall
         if sight.dense:
             some = (away[near] < self.CLOSE) & (np.abs(high) < 0.03)
             self.find_rugs(square[some], high[some])
             self.floor |= self.up_to_the_feet(sight)
+        if sight.blank is not None:
+            # It may be a few cm off with where it saw floor before. So when nothing comes
+            # back from there now, that doesn't count any more.
+            ways = sight.ways[sight.blank & (sight.ways[:, 2] < -0.1)]
+            spots = sight.start + ways * (sight.start[2] / -ways[:, 2])[:, None]
+            spots = spots[np.hypot(spots[:, 0], spots[:, 1]) < self.CLOSE]
+            self.blank[(self.count(self.squares(spots, sight.at)) >= 3) & ~flat] += self.GAP
+            self.blank[flat] -= self.HIT
+            np.clip(self.blank, 0, 1, out=self.blank)
+            self.floor &= self.blank <= self.SURE
         self.floor &= self.drop <= self.SURE
 
     def find_rugs(self, square: np.ndarray, high: np.ndarray):
@@ -180,9 +204,12 @@ class Nearby:
         spots = np.stack([np.cos(turn)[:, None] * far, np.sin(turn)[:, None] * far], axis=-1)
         return self.count(self.squares(spots[short], sight.at)) > 0
 
-    def stand(self, x: float, y: float):
-        """Where the robot stands there is floor, whether it has seen it or not."""
-        cell = tuple(self.cells(self.UNDER + [[x], [y]]) % self.MANY)
+    def stand(self, x: float, y: float, new: bool = False):
+        """Where the robot stands there is floor, whether it has seen it or not. new is while
+        it still stands where it was put down."""
+        far = self.FEET if new else self.SOLES
+        under = self.UNDER[:, np.hypot(*self.UNDER) <= far]
+        cell = tuple(self.cells(under + [[x], [y]]) % self.MANY)
         self.floor[cell] |= self.drop[cell] <= self.SURE
 
     def squares(self, spots: np.ndarray, at: np.ndarray) -> np.ndarray:
@@ -249,8 +276,8 @@ class Nearby:
         return self.rug[tuple(self.cells(np.stack([x, y])) % self.MANY)] > self.SURE
 
     def footing(self, x: np.ndarray, y: np.ndarray) -> tuple:
-        """Whether the floor is missing at these places, whether something stands there, and
-        whether it doesn't know. A gap in the picture is no proof that something stands."""
+        """Whether the floor is missing at these places, whether something tall stands there,
+        and whether it doesn't know. A gap in the picture is no proof that something stands."""
         cell = tuple(self.cells(np.stack([x, y])) % self.MANY)
-        drop, solid = self.drop[cell] > self.SURE, self.solid[cell]
-        return drop, solid, ~(drop | solid | self.floor[cell])
+        drop = self.drop[cell] > self.SURE
+        return drop, self.tall[cell], ~(drop | self.solid[cell] | self.floor[cell])

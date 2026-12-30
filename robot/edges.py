@@ -23,6 +23,7 @@ class Edges:
     BODY = BODY[:, np.hypot(*BODY) < Nearby.FEET]
     ROOM = 1.25  # and so much larger where it knows of a drop, because it shuffles as it turns
     FEW = 2  # so many of those may be over floor it missed, or it would never get anywhere
+    SHUFFLED = 0.2  # share of them it may not know when it turns, about 5 cm of shuffling
     SLOWEST = 0.04  # m/s, below this it stands
 
     # What to do about floor it doesn't see. First look there.
@@ -69,7 +70,7 @@ class Edges:
         """As much of this walk (ahead and left in m/s, turning left in rad/s) as is safe."""
         self.held = self.held + passed if self.why in ("edge", "unseen") else 0.0
         self.nearby.move_to(*where[:2])
-        self.nearby.stand(*where[:2])
+        self.nearby.stand(*where[:2], new=self.first is not None)
         self.rug = self.nearby.rugs(*self.path(walk, where)[1:]).sum() >= 3
         self.anyway = max(self.anyway - passed, 0.0)
         if self.anyway:
@@ -84,9 +85,13 @@ class Edges:
 
         safe = walk.copy()
         turn = np.array([0.0, 0.0, walk[2]])
-        stuck = bool(walk[2]) and self.time_left(turn, where)[1] == "edge"
+        stuck = ""
+        if walk[2] and self.time_left(turn, where)[1] == "edge":
+            stuck = "edge"  # its feet would swing out over it
+        elif walk[2] and self.unknown_under(where):
+            stuck = "unseen"  # it has shuffled away from the floor it knows
         if stuck:
-            safe[2] = 0.0  # its feet would swing out over the edge
+            safe[2] = 0.0
         left, why, spot = self.time_left(np.array([*walk[:2], safe[2]]), where)
         if why == "unseen":
             self.looked += passed
@@ -101,7 +106,7 @@ class Edges:
         if np.hypot(*safe[:2]) < self.SLOWEST and np.hypot(*walk[:2]) >= self.SLOWEST:
             safe[:2] = 0.0
         held = left < self.AHEAD / 2
-        self.why = why if held else "edge" if stuck else ""
+        self.why = why if held else stuck
         # Look there, also at an edge: it may have been wrong. Then the driver may look on.
         again = held and self.held < self.LOOK_AGAIN
         self.look = self.towards(spot, where) if again else None
@@ -119,14 +124,14 @@ class Edges:
         """How long it can walk like this until its feet leave the safe floor, why not
         longer, and where that is."""
         times, at_x, at_y = self.path(walk, where)
-        _, solid, unseen = self.nearby.footing(at_x, at_y)
+        _, tall, unseen = self.nearby.footing(at_x, at_y)
         _, wide_x, wide_y = self.path(walk, where, self.ROOM)
         drop, _, _ = self.nearby.footing(wide_x, wide_y)
         # Only what gets worse counts, or it couldn't step back from an edge.
         drops, gaps = drop.sum(axis=1), unseen.sum(axis=1)
         over = drops > drops[0]
         # It never sees the floor behind a wall, but it can't get there either.
-        lost = (gaps > max(gaps[0], self.FEW)) & (solid.sum(axis=1) < 2)
+        lost = (gaps > max(gaps[0], self.FEW)) & (tall.sum(axis=1) < 2)
         if not (over | lost).any():
             return self.AHEAD, "", None
         first = int((over | lost).argmax())
@@ -135,6 +140,11 @@ class Edges:
             why, bad, places = "edge", drop[first], (wide_x, wide_y)
         spot = np.array([place[first][bad].mean() for place in places])
         return max(times[first] - self.STEP, 0.0), why, spot
+
+    def unknown_under(self, where: np.ndarray) -> bool:
+        """Whether it doesn't know a good part of the floor around its feet."""
+        x, y = self.BODY + np.reshape(where[:2], (2, 1))
+        return self.nearby.footing(x, y)[2].mean() > self.SHUFFLED
 
     def path(self, walk: np.ndarray, where: np.ndarray, room: float = 1.0) -> tuple:
         """Where its feet can be in the next moments if it walks like this: the times, and
@@ -162,7 +172,7 @@ class Edges:
         beside = np.array([-0.1, 0.0, 0.1])[:, None]
         x = where[0] + np.cos(way) * out - np.sin(way) * beside
         y = where[1] + np.sin(way) * out + np.cos(way) * beside
-        drop, _, unseen = self.nearby.footing(x, y)
-        known = (~unseen).all(axis=0)
+        drop, tall, unseen = self.nearby.footing(x, y)
+        known = (~unseen & ~tall).all(axis=0)
         gap = int((~known).argmax())
         return not drop.any() and known[gap:].sum() >= 5

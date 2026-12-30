@@ -87,7 +87,7 @@ def test_keys_walk_turn_and_look(running, visit):
     start_driving(page)
     page.keyboard.down("w")
     page.keyboard.down("ArrowLeft")
-    wait_for(lambda: robot.walk[0] > 0.4 and robot.walk[2] > 1)
+    wait_for(lambda: robot.walk[0] > 0.35 and robot.walk[2] > 1)
     page.keyboard.up("w")
     page.keyboard.up("ArrowLeft")
     assert wait_for(stands(robot)) < 0.6

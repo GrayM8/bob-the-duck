@@ -162,3 +162,21 @@ def test_finds_the_floor_again_after_it_got_it_wrong():
         edges.see(flat_floor())
     assert np.abs(edges.nearby.tilt).max() < 0.005
     assert len(edges.nearby.drops(0, 0)) == 0
+
+
+def test_forgets_floor_that_it_sees_nothing_of_any_more():
+    edges = known(flat_floor())
+    there = np.array([0.7]), np.array([0.0])
+    assert not edges.nearby.footing(*there)[2].any()
+    sight = edge_ahead(0.6, nothing=True)
+    sight.blank = np.isnan(sight.reach)
+    for _ in range(6):
+        edges.see(sight)
+    assert edges.nearby.footing(*there)[2].all()
+
+
+def test_does_not_shuffle_away_while_it_turns_on_unknown_floor():
+    edges = Edges()
+    edges.first = None
+    turned = [limited(edges, 0, 0, 1.0, at=np.array([x, 0, 0]))[2] for x in (0, 0.02, 0.1)]
+    assert turned == [1.0, 1.0, 0.0]
