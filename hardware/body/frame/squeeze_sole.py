@@ -13,6 +13,9 @@
 Rubber-like plastic (neo-Hooke, 12 MPa, a TPU of 85A), held by the foot plate, on a hard floor without friction.
 Only "ribs" knows that parts of the sole can touch each other: its hollows are filled with something 10,000 times
 softer that can't be squeezed to nothing. Compare its shape past 3.5 mm, not its newtons: it is 66 mm of a flat strip.
+
+Thin ribs can only buckle in a fine mesh. A coarse one made sole v2 look almost twice as hard as it is. So after a
+change, run it again with a smaller --size and see whether the numbers stay.
 """
 
 import argparse
@@ -32,6 +35,7 @@ OUTSIDE, HEIGHT, BOTTOM = [(0, 20.3), (5.0, 14.0), (7.3, 10.6), (8.0, 8.0)], 8.0
 SECTIONS = {
     "v1.1": ([(0, 2.8, 0.8), (-6, -2.8, 0.8), (6, 2.8, 0.8)], 1.35),
     "v2": ([(0, 2.8, 0.45), (-7, -0.56, 0.5), (7, 0.56, 0.5)], 1.0),
+    "v2.1": ([(0, 2.8, 0.45), (-7, -1.3, 0.8), (7, 1.3, 0.8)], 1.0),
 }
 
 
@@ -82,8 +86,8 @@ def squeeze(a, gf, free, depth, push, solver, close, most, least):
             step /= 2
 
 
-def load(size=1.3):
-    """The sole from its STEP file, cut into tetrahedra. Its top and its floor side have names.
+def load(step, size):
+    """The sole from its STEP file, cut into tetrahedra this many mm long at most. Its top and its floor side have names.
 
     With a size of 2.3 the thin ribs can't buckle, and the sole comes out up to 1.6 times as hard."""
     import gmsh
@@ -93,7 +97,7 @@ def load(size=1.3):
     gmsh.initialize()
     for name, value in {"General.Terminal": 0, "Mesh.MeshSizeMax": size, "Mesh.MeshSizeMin": 0.35, "Mesh.MeshSizeFromCurvature": 10}.items():
         gmsh.option.setNumber(name, value)
-    gmsh.model.occ.importShapes(str(STEP))
+    gmsh.model.occ.importShapes(str(step))
     gmsh.model.occ.synchronize()
     gmsh.model.mesh.generate(3)
     tags, points, _ = gmsh.model.mesh.getNodes()
@@ -122,8 +126,8 @@ def load(size=1.3):
     return Mesh(mesh), points[used]
 
 
-def whole(tilt):
-    mesh, points = load()
+def whole(tilt, step, size):
+    mesh, points = load(step, size)
     top = points[:, 2].max()
     lean = math.radians(tilt)
     up = np.array([0, math.sin(lean), math.cos(lean)])
@@ -141,8 +145,8 @@ def whole(tilt):
         squeeze(a, gf, space.FreeDofs(), depth, push, "sparsecholesky", 2e-3, 5.0, 0.03)
 
 
-def push():
-    mesh, _ = load()
+def push(step, size):
+    mesh, _ = load(step, size)
     space = VectorH1(mesh, order=2, dirichlet="top|floor")
     u, v = space.TnT()
     bent = lambda w: Sym(Grad(w))  # noqa: E731
@@ -221,12 +225,14 @@ if __name__ == "__main__":
     parser.add_argument("what", choices=["whole", "push", "ribs"])
     parser.add_argument("--tilt", type=float, default=0, help="degrees")
     parser.add_argument("--threads", type=int, default=2)
-    parser.add_argument("--sole", choices=list(SECTIONS), default="v2", help="only for ribs, whole and push take the STEP file")
+    parser.add_argument("--size", type=float, help="mm, how fine: 1.3 for the whole sole, 0.5 for its cross-section. Halve it to see whether the numbers hold")
+    parser.add_argument("--step", type=Path, default=STEP, help="the whole sole's file")
+    parser.add_argument("--sole", choices=list(SECTIONS), default="v2.1", help="only for ribs, whole and push take the STEP file")
     args = parser.parse_args()
     SetNumThreads(args.threads)
     if args.what == "whole":
-        whole(args.tilt)
+        whole(args.tilt, args.step, args.size or 1.3)
     elif args.what == "push":
-        push()
+        push(args.step, args.size or 1.3)
     else:
-        ribs(args.sole, args.tilt)
+        ribs(args.sole, args.tilt, args.size or 0.5)
