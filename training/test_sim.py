@@ -99,17 +99,15 @@ def test_the_neck_keeps_quiet_while_standing():
 def test_the_neck_leaves_getting_up_alone():
     bob = Bob()
     knock_over(bob, sideways=2.0)
-    while bob.doing != "getting up":
-        assert bob.doing == "lying"
-        held = bob.targets[bob.head].copy()
-        bob.tick()
-        if bob.doing == "lying":
-            assert (bob.targets[bob.head] == held).all()
     bob.tick()
-    neck = bob.head
-    asked = np.clip(bob.stand + sim.GETUP_SCALE * bob.action, bob.low, bob.high)[neck]
-    asked[1] = bob.targets[neck[1]]  # that one also follows keep_head
-    assert bob.targets[neck] == pytest.approx(asked)
+    held = bob.targets[bob.head].copy()
+    while bob.doing == "lying":
+        assert (bob.targets[bob.head] == held).all()
+        bob.tick()
+    assert bob.doing == "getting up"
+    asked = np.clip(bob.stand + sim.GETUP_SCALE * bob.action, bob.low, bob.high)
+    turn_and_tilt = bob.head[2:]  # the nod also keeps the shells apart
+    assert bob.targets[turn_and_tilt] == pytest.approx(asked[turn_and_tilt])
 
 
 def test_survives_a_small_shove(duck):
