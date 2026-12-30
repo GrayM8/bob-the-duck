@@ -26,6 +26,8 @@ export type Part = {
   kind: "printed" | "bought" | "wire" | "screw";
   purpose: string;
   material: string;
+  /** Which versions it belongs to, from docs/versions.json: "Head v4.1, face v6". */
+  version?: string;
   maker: string;
   grams: number;
   price: number | null;
@@ -56,6 +58,7 @@ export type Wire = {
   color: string;
   carries: string;
   gauge: string;
+  version?: string;
   length: number;
   price: number | null;
   link: string;

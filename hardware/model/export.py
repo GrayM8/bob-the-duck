@@ -22,6 +22,9 @@ import shapes
 from core import Item, Loop, Part, Robot, Wire, turned
 from robot import FRAMES, robot
 
+sys.path.append(str(shapes.HERE.parents[1] / "docs"))
+import versions  # noqa: E402
+
 CLASHES = shapes.OUT / "clashes.json"  # what check.py found, and for which robot
 
 # How each finish looks: metallic, roughness, see-through.
@@ -166,6 +169,7 @@ def part_entry(item: Item) -> dict:
         "kind": part.kind,
         "purpose": part.purpose,
         "material": part.material,
+        "version": versions.of(item.id, trial=part.id.endswith("_new")),  # such as "Head v4.1, face v6", or nothing
         "maker": part.maker,
         "grams": part.grams,
         "price": part.price,
@@ -210,6 +214,7 @@ def wire_entry(wire: Wire, items: dict[str, Item]) -> dict:
         "color": wire.color,
         "carries": wire.carries,
         "gauge": wire.gauge,
+        "version": versions.of("wire"),
         "length": round(wire.long or needed),
         "price": wire.part.price if wire.part else None,
         "link": wire.part.link if wire.part else "",

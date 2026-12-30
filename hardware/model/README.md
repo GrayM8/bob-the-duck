@@ -52,7 +52,7 @@ The head is drawn in [`../body/design/new_head.py`](../body/README.md), around t
   "bodies": [{"id": "head", "parent": "neck_yaw", "joint": {"name": "head_roll", "at": [0, 0, 0], "axis": [1, 0, 0], "min": -30, "max": 30, "stand": 0}}],  // joint is null for the trunk
   "parts": [{
     "id": "left_eye", "name": "Eye screen", "area": "head", "body": "head", "layer": "electronics", "kind": "bought",
-    "purpose": "...", "material": "", "maker": "...", "grams": 8, "price": 18.99, "link": "...",
+    "purpose": "...", "material": "", "version": "Head v4.1", "maker": "...", "grams": 8, "price": 18.99, "link": "...",
     "shape": {"truth": "maker file", "link": "...", "tolerance": 0.2, "note": "..."},
     "box": [[0, 0, 0], [1, 1, 1]], "pull": [1, 0, 0], "order": 3, "held_by": ["..."], "decided": true,
     "ports": [{"name": "power", "at": [0, 0, 0], "out": [1, 0, 0], "plug": "SH1.0 12-pin", "pins": ["GND", "5 V"]}]

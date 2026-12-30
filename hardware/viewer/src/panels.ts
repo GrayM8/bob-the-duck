@@ -292,6 +292,7 @@ export class Panels {
     const { now } = viewer.history;
     const guess = isGuess(part);
     const facts: [string, Node | string | null][] = [
+      ["Version", part.version || null],
       ["Made", [words.KIND_NAMES[part.kind], part.material].filter(Boolean).join(", ")],
       ["Maker", part.maker || null],
       ["Weight", weight(part.grams)],
@@ -350,7 +351,7 @@ export class Panels {
         part ? h("button", { type: "button", class: "link", onclick: () => viewer.pick(part.id) }, part.name) : h("span", {}, spec),
         h("small", {}, `at ${port}${this.plugOf(part?.part, port)}`));
     };
-    const facts: [string, string][] = [["Carries", wire.carries], ["Length", mm(wire.length)], ["Size", words.wireKind(wire)]];
+    const facts: [string, string][] = [["Version", wire.version ?? ""], ["Carries", wire.carries], ["Length", mm(wire.length)], ["Size", words.wireKind(wire)]];
     if (wire.price !== null) facts.push(["Price", price(wire.price)]);
     return [
       h("h2", {}, h("i", { class: "wire-color", style: `--color:${wire.color}` }), wire.name),

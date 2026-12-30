@@ -27,12 +27,12 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 | [Feet](#feet) | **v3.1** | Dec 29, 2026, 21:16 | Sole v1.1, and one length of screw for both arms. |
 | [Sole](#sole) | **v1.1** | Dec 29, 2026, 21:16 | Its screws sit deeper, so that their heads never meet the floor. |
 | [Wiring](#wiring) | **v3.2** | Dec 29, 2026, 22:41 | Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug. |
-| [Power board](#power-board) | **v2.1** | Dec 29, 2026, 20:57 | After the second review: one capacitor back to 47 nF, a ground wire for the neck and other parts to buy if some are sold out. |
-| [Walk](#walk) | **v2** | Dec 29, 2026, 22:36 | Trained for the robot as it was drawn that evening (3.1 kg) and with the measured servo. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
-| [Get-up](#get-up) | **v2** | Dec 29, 2026, 22:36 | Trained for the robot as it was drawn that evening, with the measured servo, and gentler: hard knocks, jerks and loads on the gears cost more. It keeps to the rules for how far head and legs may bend. |
+| [Power board](#power-board) | none yet |  |  |
+| [Walk](#walk) | **v2** | Dec 29, 2026, 22:36 | Trained again with the measured servo and with our own head, legs and feet, though still for a robot 370 g lighter than drawn. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
+| [Get-up](#get-up) | **v3** | Dec 29, 2026, 23:05 | The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1. |
 | [Head steadying](#head-steadying) | **v4** | Dec 29, 2026, 22:19 | Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone. |
 
-Being worked on: inner frame v1, battery cradle v2.
+Being worked on: inner frame v1, battery cradle v2, wiring v3.3, power board v3.
 
 ## Head
 
@@ -216,6 +216,7 @@ What is joined to what, and the way of every cable. The picture of it is on the 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
+| v3.3 | Dec 29, 2026, 22:59, [`19a8a5e`](https://github.com/GrayM8/bob-the-duck/commit/19a8a5e) | being worked on | An extra ground wire for each leg, from the board to the third hip servo, so that the ground rises less when furniture holds him. Decided, but not in the 3D model yet. |
 | v3.2 | Dec 29, 2026, 22:41, [`1e6fe0b`](https://github.com/GrayM8/bob-the-duck/commit/1e6fe0b) | **in use** | Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug. |
 | v3.1 | Dec 29, 2026, 21:31, [`555aea8`](https://github.com/GrayM8/bob-the-duck/commit/555aea8) | replaced | The cables to hips and knees run past everything solid, with a loose loop at every joint of the hip. |
 | v3 | Dec 29, 2026, 20:55, [`03cc25c`](https://github.com/GrayM8/bob-the-duck/commit/03cc25c) | replaced | Two cables for each leg, one for the three hip servos and one for knee and ankle, with nothing fed from both ends. A loose end would go unnoticed there, and one cable fewer has to bend at hip and knee. |
@@ -224,11 +225,12 @@ What is joined to what, and the way of every cable. The picture of it is on the 
 
 ## Power board
 
-One small board in place of most loose wiring. Drawn, but not ordered. Its own drawing still says revision 1.
+One small board in place of most loose wiring. Nothing is ordered.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v2.1 | Dec 29, 2026, 20:57, [`10668ce`](https://github.com/GrayM8/bob-the-duck/commit/10668ce) | **in use** | After the second review: one capacitor back to 47 nF, a ground wire for the neck and other parts to buy if some are sold out. |
+| v3 | Dec 29, 2026, 23:04, [`2fc7d15`](https://github.com/GrayM8/bob-the-duck/commit/2fc7d15) | being worked on | A simple one with ready-made parts that can be soldered at home, for $60 or less. Decided, not drawn yet. |
+| v2.1 | Dec 29, 2026, 20:57, [`10668ce`](https://github.com/GrayM8/bob-the-duck/commit/10668ce) | tried, not used | After the second review: one capacitor back to 47 nF, a ground wire for the neck and other parts to buy if some are sold out. Shelved on December 29 because two boards would cost about $455 (`2fc7d15`). The 3D model still shows it. |
 | v2 | Dec 29, 2026, 20:01, [`5c9f524`](https://github.com/GrayM8/bob-the-duck/commit/5c9f524) | replaced | After the first review: a slower start for the servos, a fuse for each servo cable, a timer that notices a frozen program, and the first full layout. |
 | v1 | Dec 29, 2026, 16:20, [`84daf6b`](https://github.com/GrayM8/bob-the-duck/commit/84daf6b) | replaced | The circuit. Its shape and the places of its parts followed 48 minutes later (`1b385a1`). |
 
@@ -238,7 +240,7 @@ The trained program that moves the legs, `training/walk.onnx`.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v2 | Dec 29, 2026, 22:36, [`45a3916`](https://github.com/GrayM8/bob-the-duck/commit/45a3916) | **in use** | Trained for the robot as it was drawn that evening (3.1 kg) and with the measured servo. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
+| v2 | Dec 29, 2026, 22:36, [`45a3916`](https://github.com/GrayM8/bob-the-duck/commit/45a3916) | **in use** | Trained again with the measured servo and with our own head, legs and feet, though still for a robot 370 g lighter than drawn. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
 | v1.1 | Dec 29, 2026, 18:57, [`3717438`](https://github.com/GrayM8/bob-the-duck/commit/3717438) | replaced | The same training, but it never aims at a joint's end stop, to spare the gears. The servos were held to 80 % of their force since `0a62a98`. |
 | v1 | Dec 29, 2026, 02:19, [`80cd6d5`](https://github.com/GrayM8/bob-the-duck/commit/80cd6d5) | replaced | Our own, trained on our own body and for 12 V servos. It leaves the head free to look around. Up to 0.5 m/s in simulation, but he swayed 18 degrees from side to side and stepped hard. |
 | stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The walk published with Open Duck Mini v2. On our body it reached 0.10 m/s. |
@@ -249,7 +251,8 @@ The trained program that puts him back on his feet after a fall, `training/getup
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v2 | Dec 29, 2026, 22:36, [`45a3916`](https://github.com/GrayM8/bob-the-duck/commit/45a3916) | **in use** | Trained for the robot as it was drawn that evening, with the measured servo, and gentler: hard knocks, jerks and loads on the gears cost more. It keeps to the rules for how far head and legs may bend. |
+| v3 | Dec 29, 2026, 23:05, [`3e58122`](https://github.com/GrayM8/bob-the-duck/commit/3e58122) | **in use** | The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1. |
+| v2 | Dec 29, 2026, 22:36, [`45a3916`](https://github.com/GrayM8/bob-the-duck/commit/45a3916) | replaced | Trained again with the measured servo and the weight of our own head and legs, and gentler: hard knocks, jerks and loads on the gears cost more. It keeps to the rules for how far head and legs may bend. An unfinished state. |
 | v1.1 | Dec 29, 2026, 17:08, [`0a62a98`](https://github.com/GrayM8/bob-the-duck/commit/0a62a98) | replaced | The same training with 60 % of the servos' force. It works as often as with 80 % and takes at most 8 A instead of 12. |
 | v1 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | replaced | The first one. In simulation it got up from all 500 test falls, in about 2 seconds. He props himself on his forehead and swings up. |
 

@@ -589,7 +589,10 @@
     "name": "Feet",
     "about": "Foot plate, two arms, sole and covers.",
     "parts": [
-      "*_foot_*",
+      "*_foot_plate",
+      "*_foot_inner_arm",
+      "*_foot_outer_arm",
+      "*_foot_shell",
       "*_toe_cap",
       "*_ankle_cap",
       "*_sole"
@@ -715,12 +718,19 @@
         "commit": "1e6fe0b",
         "state": "in use",
         "what": "Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug."
+      },
+      {
+        "version": "v3.3",
+        "date": "2026-12-29 22:59",
+        "commit": "19a8a5e",
+        "state": "being worked on",
+        "what": "An extra ground wire for each leg, from the board to the third hip servo, so that the ground rises less when furniture holds him. Decided, but not in the 3D model yet."
       }
     ]
   },
   "power board": {
     "name": "Power board",
-    "about": "One small board in place of most loose wiring. Drawn, but not ordered. Its own drawing still says revision 1.",
+    "about": "One small board in place of most loose wiring. Nothing is ordered.",
     "parts": [
       "power_board"
     ],
@@ -743,8 +753,15 @@
         "version": "v2.1",
         "date": "2026-12-29 20:57",
         "commit": "10668ce",
-        "state": "in use",
-        "what": "After the second review: one capacitor back to 47 nF, a ground wire for the neck and other parts to buy if some are sold out."
+        "state": "tried, not used",
+        "what": "After the second review: one capacitor back to 47 nF, a ground wire for the neck and other parts to buy if some are sold out. Shelved on December 29 because two boards would cost about $455 (`2fc7d15`). The 3D model still shows it."
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-29 23:04",
+        "commit": "2fc7d15",
+        "state": "being worked on",
+        "what": "A simple one with ready-made parts that can be soldered at home, for $60 or less. Decided, not drawn yet."
       }
     ]
   },
@@ -779,7 +796,7 @@
         "date": "2026-12-29 22:36",
         "commit": "45a3916",
         "state": "in use",
-        "what": "Trained for the robot as it was drawn that evening (3.1 kg) and with the measured servo. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often."
+        "what": "Trained again with the measured servo and with our own head, legs and feet, though still for a robot 370 g lighter than drawn. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often."
       }
     ]
   },
@@ -806,8 +823,15 @@
         "version": "v2",
         "date": "2026-12-29 22:36",
         "commit": "45a3916",
+        "state": "replaced",
+        "what": "Trained again with the measured servo and the weight of our own head and legs, and gentler: hard knocks, jerks and loads on the gears cost more. It keeps to the rules for how far head and legs may bend. An unfinished state."
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-29 23:05",
+        "commit": "3e58122",
         "state": "in use",
-        "what": "Trained for the robot as it was drawn that evening, with the measured servo, and gentler: hard knocks, jerks and loads on the gears cost more. It keeps to the rules for how far head and legs may bend."
+        "what": "The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1."
       }
     ]
   },

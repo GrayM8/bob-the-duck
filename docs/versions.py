@@ -53,9 +53,9 @@ def of(part: str, trial: bool = False) -> str:
     for thing in load().values():
         if any(fnmatchcase(part, name) for name in thing["parts"]):
             working = [one for one in thing["versions"] if one["state"] == "being worked on"]
-            one = working[-1] if trial and working else in_use(thing)
-            if one:
-                found.append(f"{thing['name']} {one['version']}")
+            shown = [one for one in thing["versions"] if one not in working]  # with none in use, the model still shows the last one
+            one = working[-1] if trial and working else in_use(thing) or (shown or working)[-1]
+            found.append(f"{thing['name']} {one['version']}")
     text = ", ".join(name[0].lower() + name[1:] for name in found)
     return text[:1].upper() + text[1:]
 
