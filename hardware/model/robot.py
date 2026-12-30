@@ -257,9 +257,9 @@ def body() -> list[Item]:
         Item("neck_plate", trunk.PARTS["neck_plate"], "trunk", "body", pull=FRONT, order=19, may_touch=("trunk_top_front", "neck_pitch_servo")),
         Item("adapter_holder", trunk.PARTS["adapter_holder"], "trunk", "body", pull=FRONT, order=17, may_touch=("neck_plate",)),
         Item("servo_adapter", motion.SERVO_ADAPTER, "trunk", "body", (31, 0, 60), turn_for(LEFT, UP), FRONT, 15, may_touch=("adapter_holder",)),
-        Item("adapter_blank_plug", motion.ADAPTER_BLANK, "trunk", "body", (31, 0, 60), turn_for(LEFT, UP), UP, 1, held_by=("servo_adapter",), may_touch=("servo_adapter",), rides="servo_adapter"),
+        Item("adapter_blank_plug", motion.ADAPTER_BLANK, "trunk", "body", (31, 0, 60), turn_for(LEFT, UP), FRONT, 1, held_by=("servo_adapter",), may_touch=("servo_adapter",), rides="servo_adapter"),
         Item("trunk_top_front", trunk.PARTS["trunk_top_front"], "trunk", "body", pull=(-0.707, 0, 0.707), order=21, may_touch=("trunk_top_back", "trunk_bottom")),
-        Item("trunk_bottom", trunk.PARTS["trunk_bottom"], "trunk", "body", pull=(0.707, 0, -0.707), order=22, may_touch=("trunk_top_front", "left_hip_bearing", "right_hip_bearing")),
+        Item("trunk_bottom", trunk.PARTS["trunk_bottom"], "trunk", "body", pull=DOWN, order=22, may_touch=("trunk_top_front", "left_hip_bearing", "right_hip_bearing")),
         Item("left_hip_bearing", replace(hardware.bearing(), name="Left hip bearing"), "trunk", "body", (-19, 35, -20.39), pull=DOWN, order=23, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "left_hip_lower")),
         Item("right_hip_bearing", replace(hardware.bearing(), name="Right hip bearing"), "trunk", "body", (-19, -35, -20.39), pull=DOWN, order=23, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "right_hip_lower")),
     ]

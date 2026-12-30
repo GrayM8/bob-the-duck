@@ -40,8 +40,8 @@ On real parts: **0 of 23** tests done. [The list](#to-do-on-the-real-parts) says
 | [Strength of the parts](#strength-of-the-parts) | **Battery cradle** | 1.5 or more in the hardest of 400 falls | 1.37 | Battery cradle v3, walk v2, get-up v3, sole v2.1 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Wires that go through a part** | none | 4 go through a part, 6 more graze one | Wiring v4 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Wires that bend too sharply** | none | 11 of 24 are a little too sharp | Wiring v4 |
-| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Gap between leg and body** | 3 mm or more | 0.4 mm | Body v3.3, inner frame v1.1, battery cradle v3, hips v3 |
-| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Every part comes off** | all of them | 632 of 640 | Head v4.4, neck v3.1, neck links v1, body v3.3, inner frame v1.1, battery cradle v3, hips v3, legs v3.1, feet v3.4 |
+| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Gap between leg and body** | 3 mm or more | 1.1 mm | Body v3.6, inner frame v1.4, battery cradle v3.2, hips v4 |
+| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Every part comes off** | all of them | 635 of 641 | Head v4.4, neck v4, neck links v2, body v3.6, inner frame v1.4, battery cradle v3.2, hips v4, legs v3.2, feet v3.4 |
 | [Wandering](#wandering) | **Hits on the gears while wandering** | under 50 a minute | 286 a minute | Walk v2, sole v2.1 |
 
 ## Walking
@@ -736,21 +736,36 @@ Checked on the 3D model, with all joints moving.
 
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
-| **Parts that go into each other.** Every part against its neighbors, at rest and with every joint through its whole range. | none | **none**<br>passes<br>The closest are 0.1 mm apart: the face and the headlamp's reflector. Run on main at b853552. | Head v4.4, neck v3.1, neck links v1, body v3.3, inner frame v1.1, battery cradle v3, hips v3, legs v3.1, feet v3.4<br>Calculated Dec 30, 2026 |
+| **Parts that go into each other.** Every part against its neighbors, at rest and with every joint through its whole range. | none | **none**<br>passes<br>GitHub checks this with every change now, and stops it if two parts overlap. | Head v4.4, neck v4, neck links v2, body v3.6, inner frame v1.4, battery cradle v3.2, hips v4, legs v3.2, feet v3.4<br>Calculated Dec 30, 2026 |
 | **Wires that go through a part.** All 24 wires that are drawn, in 98 poses. | none | **4 go through a part, 6 more graze one**<br>**short**<br>The battery's two through the battery bar, the jack's signal wire and the motion sensor's cable near the power board. Run on main at b853552. | Wiring v4<br>Calculated Dec 30, 2026 |
 | **Wires that bend too sharply.** Each has a smallest radius that doesn't hurt it. | none | **11 of 24 are a little too sharp**<br>**short**<br>The worst are the regulator's wires, with 4 mm where 7 are needed. Run on main at b853552. | Wiring v4<br>Calculated Dec 30, 2026 |
-| **Gap between leg and body.** Every hip, knee and ankle angle the rules allow, combined. | 3 mm or more | **0.4 mm**<br>**short**<br>Between hip carrier and hip bracket, in 59 of 102,564 poses, worst with the hip turned and leaned by 20 degrees. 1.9 mm at the battery cradle. Run on main at b853552. | Body v3.3, inner frame v1.1, battery cradle v3, hips v3<br>Calculated Dec 30, 2026 |
+| **Gap between leg and body.** Every hip, knee and ankle angle the rules allow, combined. | 3 mm or more | **1.1 mm**<br>**short**<br>Between hip carrier and hip bracket, in 56 of 102,564 poses, worst with the hip leaned in by 20 degrees. 1.9 mm at the battery cradle. All else keeps 3 mm. Run on main at ec3c47b. | Body v3.6, inner frame v1.4, battery cradle v3.2, hips v4<br>Calculated Dec 30, 2026 |
 | **Head against neck and body.** 8,000 random poses inside the rule for how far the head may move. | nothing touches | **nothing touched**<br>passes | Head v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/1ab609a/hardware/body/README.md) |
-| **Every part comes off.** Slides each part out the way the building steps say. | all of them | **632 of 640**<br>**short**<br>Both hip swing servos, the back of the head, the antennas' board and four screws in the head rub by 0.4 to 1.2 mm. Run on main at b853552. | Head v4.4, neck v3.1, neck links v1, body v3.3, inner frame v1.1, battery cradle v3, hips v3, legs v3.1, feet v3.4<br>Calculated Dec 30, 2026 |
+| **Every part comes off.** Slides each part out the way the building steps say. | all of them | **635 of 641**<br>**short**<br>The back of the head, the antennas' board and four screws in the head rub by 0.4 to 1.2 mm. The hip swing servos come out on the tilted way that the building step describes. | Head v4.4, neck v4, neck links v2, body v3.6, inner frame v1.4, battery cradle v3.2, hips v4, legs v3.2, feet v3.4<br>Calculated Dec 30, 2026 |
 
 <details><summary>Older results, and how to run these tests again</summary>
+
+**Parts that go into each other** (goal: none)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Head v4.4, neck v4, neck links v2, body v3.6, inner frame v1.4, battery cradle v3.2, hips v4, legs v3.2, feet v3.4 | none | passes<br>GitHub checks this with every change now, and stops it if two parts overlap. | Calculated Dec 30, 2026 |
+| Head v4.4, neck v3.1, neck links v1, body v3.3, inner frame v1.1, battery cradle v3, hips v3, legs v3.1, feet v3.4 | none | passes<br>The closest are 0.1 mm apart: the face and the headlamp's reflector. Run on main at b853552. | Calculated Dec 30, 2026 |
 
 **Gap between leg and body** (goal: 3 mm or more)
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Body v3.6, inner frame v1.4, battery cradle v3.2, hips v4 | 1.1 mm | **short**<br>Between hip carrier and hip bracket, in 56 of 102,564 poses, worst with the hip leaned in by 20 degrees. 1.9 mm at the battery cradle. All else keeps 3 mm. Run on main at ec3c47b. | Calculated Dec 30, 2026 |
 | Body v3.3, inner frame v1.1, battery cradle v3, hips v3 | 0.4 mm | **short**<br>Between hip carrier and hip bracket, in 59 of 102,564 poses, worst with the hip turned and leaned by 20 degrees. 1.9 mm at the battery cradle. Run on main at b853552. | Calculated Dec 30, 2026 |
 | Body v3 | 3 mm | passes<br>Some 20,000 poses. | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b14c757/hardware/body/README.md) |
+
+**Every part comes off** (goal: all of them)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Head v4.4, neck v4, neck links v2, body v3.6, inner frame v1.4, battery cradle v3.2, hips v4, legs v3.2, feet v3.4 | 635 of 641 | **short**<br>The back of the head, the antennas' board and four screws in the head rub by 0.4 to 1.2 mm. The hip swing servos come out on the tilted way that the building step describes. | Calculated Dec 30, 2026 |
+| Head v4.4, neck v3.1, neck links v1, body v3.3, inner frame v1.1, battery cradle v3, hips v3, legs v3.1, feet v3.4 | 632 of 640 | **short**<br>Both hip swing servos, the back of the head, the antennas' board and four screws in the head rub by 0.4 to 1.2 mm. Run on main at b853552. | Calculated Dec 30, 2026 |
 
 **To run them again,** from the top folder:
 
@@ -789,7 +804,7 @@ Currents, fuses, heat, and how long the battery lasts.
 | **The long wire from the head.** How much of the time from a bit's edge to its middle is left at the servo adapter, at 1 Mbit/s. | at least half of the 0.5 microseconds (suggested) | **0.45 of 0.5 microseconds**<br>passes | Power board v3.3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1cf0d59/hardware/power-board-v3/README.md#numbers) |
 | **The servo adapter breaks.** It puts the battery's 12.6 V on both wires that lead to the computer. This is what arrives at the computer's pins. | 3.8 V at most, what they stand | **3.75 V, for as long as it lasts**<br>passes | Power board v3.3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1cf0d59/hardware/power-board-v3/README.md#12-v-must-never-reach-the-heads-computer) |
 | **His program hangs for a moment.** 300 pauses of 0.1 to 3 s at any moment, also between two messages and while the servos wake up, with every kind of power board. | no servo ever pushes before it has its settings | **none did**<br>passes<br>With pretend servos. Pauses up to 0.2 s change nothing, after longer ones all servos start anew. Test 6 of the power board shows it on real ones. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/9732f37/robot/README.md) |
-| **Narrow places in the board's copper.** How much warmer than the copper around it the worst one gets, for good at 7 A and for a moment in a short. | under 20 °C for good and 300 °C for a moment, where the board would char | **2 °C for good, 91 °C for a moment. The tightest is 0.2 mm wide and carries 1.3 A**<br>passes<br>Without that place the ground would lose 46 mV instead of 24, and still hold. | Power board v3.3<br>Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md#numbers) |
+| **Narrow places in the board's copper.** How much warmer than the copper around it the worst one gets, for good at 7 A and for a moment in a short. | under 20 °C for good and 300 °C for a moment, where the board would char | **2 °C for good, 91 °C for a moment. The tightest is 0.2 mm wide and carries 1.3 A**<br>passes<br>Without that place the ground would lose 46 mV instead of 24, and still hold. | Power board v3.3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/91a5ce5/hardware/power-board-v3/README.md#numbers) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
