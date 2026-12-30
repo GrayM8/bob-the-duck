@@ -69,7 +69,8 @@ def build():
     for x, y in BOARD:   # and a way for the screwdriver through the shield, in front together with the pocket for the upper screw's head
         s -= lying(2.15, (x, y, 60), (x, y, 53), UP) + lying(5.2, (x, y, 63), (x, y, SHIELD[1] + 1), UP)
         if x > -70:
-            s -= box(x - 2.6, FACE - 4.2, *sorted((math.copysign(11.4, y), math.copysign(INSIDE, y))), SHIELD[1], 90)
+            k = math.copysign(1, y)
+            s -= prism("top", [(x - 2.6, k * 11.4), (x - 2.6, k * INSIDE), (FACE - 5.5, k * INSIDE), (FACE - 4.2, k * 15.75), (FACE - 4.2, k * 11.4)], SHIELD[1], 90)
     for x, y in SENSOR:
         s -= lying(2.15, (x, y, 44), (x, y, 50.3), UP)
     for x, y in POWER:
@@ -78,7 +79,12 @@ def build():
         s -= lying(4.2, (x, y, FLOOR - 1), (x, y, 60), UP)
     for y, z in J2:   # the pocket for the head is open at the top
         s -= rod(3.4, (-64, y, z), (-50, y, z)) + rod(6.5, (-90, y, z), (FACE - 4.2, y, z)) + box(-90, FACE - 4.2, y - 3.25, y + 3.25, z, z + 9)
-    return s
+    # the feet clear the rounded corners of trunk_top_front's floor
+    s -= both(prism("front", [(TUBE + 1, FLOOR - .1), (TUBE - 1.65, FLOOR - .1), (TUBE + 1, FLOOR + 2.55)], FACE - .1, TIP + 1))
+    # rounded where the load turns, most of all at the roots of the feet
+    s = round_inside(s, 1.5, [(FACE - .3, TIP, -26, 26, FLOOR - .1, 70)])
+    s = round_inside(s, 3, [(-68, FACE, -13, 13, FLOOR, 53.1), (-78, -61, 17, 26, 51, 72), (-78, -61, -26, -17, 51, 72), (END, END + 5, -26, 26, 51, 72)])
+    return round_inside(s, 1.5, [(END, -61, -26, 26, 51.1, 51.3), (END, -76, -26, 26, SHIELD[1] - .1, BEAM + .1)])
 
 
 if __name__ == "__main__":
