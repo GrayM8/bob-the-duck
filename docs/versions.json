@@ -130,8 +130,15 @@
       {
         "version": "v4.9",
         "date": "2026-12-30 13:18",
+        "state": "replaced",
+        "what": "Looks the same as v4.8. The computer's cooler was drawn turned round and covered the camera's socket; now it sits as in the maker's drawing, and the fan is right behind the hood's vent. The pin guard has three rows of holes instead of four, because the fan begins beside it.",
+        "commit": "341ea62"
+      },
+      {
+        "version": "v4.10",
+        "date": "2026-12-30 14:12",
         "state": "in use",
-        "what": "Looks the same as v4.8. The computer's cooler was drawn turned round and covered the camera's socket; now it sits as in the maker's drawing, and the fan is right behind the hood's vent. The pin guard has three rows of holes instead of four, because the fan begins beside it."
+        "what": "Looks the same as v4.9. The antennas' servo board stands 8 mm farther back, so that the plugs of both antenna servos stay clear of the neck's coming wider wire tray at every tilt. Its rear screw is 4 mm long instead of 6, one block for the USB cables moved with it, and the bearing holder's edges slope longer where those cables turn."
       }
     ]
   },
@@ -1178,8 +1185,15 @@
       {
         "version": "v5.5",
         "date": "2026-12-30 13:18",
+        "state": "replaced",
+        "what": "The color camera's flat cable has a way that a real one can take: 300 mm long, folded once, its spare length in loops in front of the computer. The tilt servo's loop runs farther right to stay clear of it, and three thin wires in the head make room for it.",
+        "commit": "341ea62"
+      },
+      {
+        "version": "v5.6",
+        "date": "2026-12-30 14:12",
         "state": "in use",
-        "what": "The color camera's flat cable has a way that a real one can take: 300 mm long, folded once, its spare length in loops in front of the computer. The tilt servo's loop runs farther right to stay clear of it, and three thin wires in the head make room for it."
+        "what": "The three USB cables in the head go round the antennas' servo board at its new place, 8 mm farther back."
       }
     ]
   },
