@@ -313,13 +313,19 @@ def hood(parts):
     # ribs behind the brow, where the robot pushes itself up from the floor (see hardware/model/LOADS.md)
     outline = [(95, 239), (99, 232.4), (SKIN - 0.5, 232.4), (SKIN - 0.5, 234), (110, 234), (110, 239)]
     shape = fuse(shape, *[Region("side", outline, y - 1.2, y + 1.2)(0) & HELM(-1) for y in (-64, -52, -34, -23, -11.5, 0, 11.5, 23, 34, 52, 64)])
-    shape = shape - [box(SKIN - 0.4, SKIN + 2.0, *sorted((s * 80, s * 90.4)), SPLIT - 1, 194) for _, s in SIDES]  # so the rim passes the edge of the face when the hood lifts off
+    # a web round the opening, up to the edge of the face plate: in a fall the side walls lean on it (LOADS.md)
+    shape = fuse(shape, (HELM(-1.5) & box(SKIN + 0.1, SKIN + 2.1, -200, 200, SPLIT + 0.5, 300)) - opening(1.3))
+    shape = shape - [box(SKIN - 0.4, SKIN + 2.1, *sorted((s * 80, s * 90.4)), SPLIT - 1, 194) for _, s in SIDES]  # so the rim passes the edge of the face when the hood lifts off
     shape = shape - TILTED * (box(-4.6, 0.6, -48.1, 48.1, 0, 16.6) + box(0, 2.4, -40.4, 40.4, 0, 15.6))  # the ribs end above the depth camera
     # roof: one panel, seven small holes over each microphone and a screw in each corner
     shape = shape - loop(HELM, Region("top", cut45(15, 90, -47, 47, 13), 200, 300))
     for x, y in MIC_SPOTS:
         spots = [(0, 0)] + [(3.2 * math.cos(k * math.pi / 3), 3.2 * math.sin(k * math.pi / 3)) for k in range(6)]
         shape = shape - [disc("top", (x + i, y + j), 0.9, 230, 260) for i, j in spots]
+    for x, y in ROOF_SCREWS:  # pads that spread the push of the deck's posts
+        for r, deep in ((11.6, 4.4), (8.5, 6.2)):
+            pad = Pos(x, y, 235) * Cylinder(r, 30) & HELM.layer(-deep, -1.6) & box(ROOF + 8.6, 86.8, -300, 300, 100, 300)
+            shape = fuse(shape, pad - Pos(RING[0], 0, 230) * Cylinder(37.5, 40) - Pos(x, y, 230) * Cylinder(4.9, 60))
     for k, (x, y) in enumerate(ROOF_SCREWS):
         shape = shape - at((x, y, roof(x)), Z) * rules.screw_hole("M3", 6, "button", 1.0)
         parts.screw(f"roof_{k}", (x, y, roof(x)), Z, 8)
@@ -387,7 +393,8 @@ def back(parts):
     # two long posts down to the bearing holder
     for k, (x, y) in enumerate(BEARING_SCREWS):
         z = roof(x) - STEP / math.cos(math.radians(15))
-        shape = fuse(shape, Pos(x, y, BEARING_TOP + 10.1) * Cylinder(4.2, 20) & inner) - at((x, y, z), Z) * rules.screw_hole("M3", 30, "socket", 5.0)
+        pad = Pos(x, y, 225) * Cylinder(11, 40) & HELM.layer(-STEP - 4.4, -STEP - 1) & box(-53, ROOF - 3, -300, 300, 190, 300)
+        shape = fuse(shape, pad, Pos(x, y, BEARING_TOP + 10.1) * Cylinder(4.2, 20) & inner) - at((x, y, z), Z) * rules.screw_hole("M3", 30, "socket", 5.0)
         parts.screw(f"bearing_{k}", (x, y, z), Z, 12, 5.0, head="socket")
     for side, s in SIDES:
         lo, hi = sorted((s * 40, s * 125))
@@ -488,9 +495,11 @@ def tray(parts):
         floor = fuse(floor, Pos(x, y, 176.4) * Cylinder(5, 12) & HELM(0)) - at((x, y, 170), -Z) * rules.screw_hole("M3", 20, "socket", 9)
         parts.screw(f"foot_{'left' if y > 0 else 'right'}", (x, y, 170), -Z, 10, 9, head="socket")
     floor = floor - (box(ROOF + 0.2, 300, -300, 300, SPLIT - 0.75, 300) - HOOD_RIM(0))
+    for x, y in FEET:  # up to the carrier's feet, past the seam
+        floor = fuse(floor, Pos(x, y, 181.7) * (Cylinder(4.5, 3.1) - Cylinder(rules.CLEARANCE["M3"] / 2, 9)))
     for x, y in LOW_SCREWS:
         floor = floor - box(x - 5, x + 5, *sorted((math.copysign(74.4, y), math.copysign(99, y))), SPLIT - 0.75, 210)  # the hood's own post
-        floor = fuse(floor, Pos(x, y, 176.1) * Cylinder(5.4, 12.2) & HELM(0)) - at((x, y, 172), -Z) * rules.screw_hole("M3", 20, "button", LOW_SEAT - 172)
+        floor = fuse(floor, Pos(x, y, 176.1) * Cylinder(5.4, 12.2) & HELM(0), Pos(x, y, 181.5) * Cylinder(4.5, 3)) - at((x, y, 172), -Z) * rules.screw_hole("M3", 20, "button", LOW_SEAT - 172)
     # the lower front corners of the computer and the hearing board; screws in the deck hold their upper edges
     for y0, y1, edge, x0, x1 in ((-52, -50.6, 176.0, 73.2, 77.2), (48.3, 49.8, 178.7, 75, 80)):
         floor = fuse(floor, box(x0, x1, y0 - (2.2 if y0 < 0 else 1.8), y1 + (1.8 if y0 < 0 else 2.2), 171, edge + 2.2)) - box(x0 - 1, x1 + 1, y0 - 0.15, y1 + 0.15, edge - 0.2, edge + 5)
@@ -511,7 +520,7 @@ def deck(parts):
     rails = [fuse(box(10.5, 81.5, *sorted((s * 21.5, s * 46)), low, low + 3.4), box(10.5, 39.7, *sorted((s * 21.5, s * 27)), low, z1)) for s in (1, -1)]
     shape = fuse(box(10.5, 39.7, -23, 23, z0, z1), *rails) - box(17, 35, -16, 16, 200, 240)
     for x, y in MOUNT_EARS:
-        shape = fuse(shape, Pos(x, y, (low + z1 + 1.3) / 2) * Cylinder(4.2, z1 + 1.3 - low))
+        shape = fuse(shape, Pos(x, y, (low + z1 + 1.3) / 2) * Cylinder(4.2, z1 + 1.3 - low), Pos(x, y, low + 5.2) * Cone(7.6, 4.2, 3.6))
     for x, y in ROOF_SCREWS:
         shape = fuse(shape, Pos(x, y, (low + 250) / 2) * Cylinder(4.6, 250 - low) & HELM(-2.7))
     # the ring lies on four soft pads, and two pins keep it in place
