@@ -4,6 +4,8 @@ Written by `uv run wiring.py` from the 3D model, so don't change it by hand. Not
 
 Color of the real wires: not decided yet. The lengths have room for the bends and 12 mm to strip at each end.
 
+**22 AWG fine** is the wire with 168 thin strands, for everything that bends as he moves: [which one and why](bending_wire.md). By our calculation ordinary wire of the same thickness breaks there several times sooner. All the others can be ordinary silicone wire.
+
 ## To cut and crimp
 
 | Cable | From | To | Wires | Cut to | First end | Second end |
@@ -21,23 +23,23 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 | Power button, ground | Button's little board | Power board | 1 x 24 AWG | 100 mm | solder hole 1.0 mm | Micro-Fit 3.0, 6 pins |
 | Servo board, data | Servo board | Power board | 3 x 22 AWG | 190 mm | Molex 5264 3-pin | JST PH, 4 pins |
 | Servo board, what the computer sends | Servo board | Power board | 2 x 26 AWG | 210 mm | 2.54 mm pins | JST PH, 2 pins |
-| Cable to the left leg | Power board | Left hip turn servo | 3 x 22 AWG | 90 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the left knee | Power board | Left knee servo | 3 x 22 AWG | 370 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the left hip side servo | Left hip turn servo | Left hip side servo | 3 x 22 AWG | 190 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the left hip swing servo | Left hip side servo | Left hip swing servo | 3 x 22 AWG | 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the left leg | Power board | Left hip turn servo | 3 x 22 AWG fine | 90 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the left knee | Power board | Left knee servo | 3 x 22 AWG fine | 370 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the left hip side servo | Left hip turn servo | Left hip side servo | 3 x 22 AWG fine | 190 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the left hip swing servo | Left hip side servo | Left hip swing servo | 3 x 22 AWG fine | 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the left ankle servo | Left knee servo | Left ankle servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the right leg | Power board | Right hip turn servo | 3 x 22 AWG | 90 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the right knee | Power board | Right knee servo | 3 x 22 AWG | 370 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the right hip side servo | Right hip turn servo | Right hip side servo | 3 x 22 AWG | 190 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the right hip swing servo | Right hip side servo | Right hip swing servo | 3 x 22 AWG | 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the right leg | Power board | Right hip turn servo | 3 x 22 AWG fine | 90 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the right knee | Power board | Right knee servo | 3 x 22 AWG fine | 370 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the right hip side servo | Right hip turn servo | Right hip side servo | 3 x 22 AWG fine | 190 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the right hip swing servo | Right hip side servo | Right hip swing servo | 3 x 22 AWG fine | 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the right ankle servo | Right knee servo | Right ankle servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the neck | Power board | Neck servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the head nod servo | Neck servo | Head nod servo | 3 x 22 AWG | 130 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the head turn servo | Head nod servo | Head turn servo | 3 x 22 AWG | 630 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the head tilt servo | Head turn servo | Head tilt servo | 3 x 22 AWG | 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Neck, second ground wire | Power board | Blank plug | 1 x 22 AWG | 590 mm | 22 AWG wire, soldered | 22 AWG wire |
-| Regulator, plus (two wires) | Power board | 5 volt regulator | 2 x 22 AWG | 520 mm | Micro-Fit 3.0, 4 pins | two solder holes 1.02 mm, 2.54 apart |
-| Regulator, minus (two wires) | Power board | 5 volt regulator | 2 x 22 AWG | 510 mm | Micro-Fit 3.0, 4 pins | two solder holes 1.02 mm, 2.54 apart |
+| Cable to the head nod servo | Neck servo | Head nod servo | 3 x 22 AWG fine | 130 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the head turn servo | Head nod servo | Head turn servo | 3 x 22 AWG fine | 630 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the head tilt servo | Head turn servo | Head tilt servo | 3 x 22 AWG fine | 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Neck, second ground wire | Power board | Blank plug | 1 x 22 AWG fine | 590 mm | 22 AWG wire, soldered | 22 AWG wire |
+| Regulator, plus (two wires) | Power board | 5 volt regulator | 2 x 22 AWG fine | 520 mm | Micro-Fit 3.0, 4 pins | two solder holes 1.02 mm, 2.54 apart |
+| Regulator, minus (two wires) | Power board | 5 volt regulator | 2 x 22 AWG fine | 510 mm | Micro-Fit 3.0, 4 pins | two solder holes 1.02 mm, 2.54 apart |
 | Regulator to computer, 5 V | 5 volt regulator | Raspberry Pi 5 with fan | 1 x 22 AWG | 270 mm | solder hole 1.02 mm | 2 crimped contacts in the 2 x 7 housing over pins 1 to 14 |
 | Regulator to computer, ground | 5 volt regulator | Raspberry Pi 5 with fan | 1 x 22 AWG | 280 mm | solder hole 1.02 mm | 2 crimped contacts in the 2 x 7 housing over pins 1 to 14 |
 | Regulator to lever connector, 5 V | 5 volt regulator | Head's 5 V connector | 1 x 22 AWG | 300 mm | solder hole 1.02 mm | bare wire, 11 mm, 24 to 12 AWG |
@@ -52,7 +54,7 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 | Right eye | Head's little board | Right eye screen | 3 x 28 AWG | 180 mm | 3 solder holes 1.0 mm | SH1.0 12-pin |
 | Headlamp | Head's little board | Headlamp | 2 x 26 AWG | 130 mm | the lamp's plug, JST PH | 2 wires, soldered flat onto the star |
 
-Wire in all, without anything spare: 0.2 m of 18 AWG, 12.6 m of 22 AWG, 0.7 m of 24 AWG, 0.7 m of 26 AWG, 0.8 m of 28 AWG.
+Wire in all, without anything spare: 0.2 m of 18 AWG, 2.4 m of 22 AWG, 10.2 m of 22 AWG fine, 0.7 m of 24 AWG, 0.7 m of 26 AWG, 0.8 m of 28 AWG.
 
 ## What to watch for
 

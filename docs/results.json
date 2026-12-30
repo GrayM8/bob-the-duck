@@ -2845,7 +2845,7 @@
    "name": "The depth camera over USB 2, on any computer",
    "what": "Whether a RealSense D421 works over USB 2 at all. Its data sheet doesn't say. If it can't, the thin cable we planned for the head is out.",
    "goal": "480 x 270 at 15 pictures a second for an hour, over USB 2, and the camera never signs off",
-   "how": "Any ordinary computer does, with a USB 2 cable or a USB 2 port. Install RealSense's own viewer, plug in the camera, and look what the viewer says beside its name: it has to be USB 2, not 3. Choose the depth picture with 480 x 270 and 15 a second, and let it run for an hour. If the viewer doesn't offer that size, write down which ones it does. The same test with the robot's own computer and the soldered cable is the second step, before the head is printed.",
+   "how": "Any ordinary computer does, with a USB 2 cable or a USB 2 port. Try the cable with a phone first: if no files show up on the computer, it can only charge, and the camera would look broken. Install RealSense's own viewer, plug in the camera, and look what the viewer says beside its name: it has to be USB 2, not 3. Choose the depth picture with 480 x 270 and 15 a second, and let it run for an hour. If the viewer doesn't offer that size, write down which ones it does. The same test with the robot's own computer and the soldered cable is the second step, before the head is printed.",
    "from": "docs/decisions.md",
    "results": []
   },
