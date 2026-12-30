@@ -16,13 +16,13 @@
 | [Something in the way](#something-in-the-way) | 3 | 1 | 0 | 2 |
 | [Wandering](#wandering) | 9 | 3 | **1** | 5 |
 | [Strength of the parts](#strength-of-the-parts) | 20 | 16 | **2** | 2 |
-| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 6 | 3 | **3** | 0 |
+| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 8 | 5 | **3** | 0 |
 | [Power and battery](#power-and-battery) | 15 | 11 | 0 | 4 |
 | [Sole](#sole) | 1 | 1 | 0 | 0 |
 | [The servo in the simulation](#the-servo-in-the-simulation) | 1 | 0 | 0 | 1 |
 | [Seeing and hearing](#seeing-and-hearing) | 2 | 0 | 0 | 2 |
 
-On real parts: **0 of 25** tests done. [The list](#to-do-on-the-real-parts) says in which order.
+On real parts: **0 of 26** tests done. [The list](#to-do-on-the-real-parts) says in which order.
 
 ## What falls short now
 
@@ -38,10 +38,10 @@ On real parts: **0 of 25** tests done. [The list](#to-do-on-the-real-parts) says
 | [Edges and rugs](#edges-and-rugs) | **Falls off where the camera can't see the floor below** | never | 12 of 200 | Walk v2 |
 | [Strength of the parts](#strength-of-the-parts) | **Back cage** | 1.5 or more in the hardest of 400 falls | 1.11 | Inner frame v1.4, walk v2, get-up v3, sole v2.1 |
 | [Strength of the parts](#strength-of-the-parts) | **Neck plates** | 1.5 or more in the hardest of 400 falls | 1.47 | Neck links v2, walk v2, get-up v3, sole v2.1 |
-| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Wires that go through a part** | none | 4 go through a part, 6 more graze one | Wiring v4 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Wires that bend too sharply** | none | 11 of 24 are a little too sharp | Wiring v4 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Gap between leg and body** | 3 mm or more | 1.1 mm | Body v3.6, inner frame v1.4, battery cradle v3.2, hips v4 |
 | [Wandering](#wandering) | **Hits on the gears while wandering** | under 50 a minute | 286 a minute | Walk v2, sole v2.1 |
+| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **How long the wires in the head's tray last** | 100,000 looks or more | 27,587 looks | Wiring v5.2 |
 
 ## Walking
 
@@ -746,11 +746,13 @@ Checked on the 3D model, with all joints moving.
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
 | **Parts that go into each other.** Every part against its neighbors, at rest and with every joint through its whole range. | none | **none**<br>passes<br>No two parts come closer than allowed either: 81 pairs did on the morning of Dec 30. Some got more air, the others are fine as they are, each with its reason in close_parts.py. | Head v4.6, neck v4, neck links v2, body v3.6, inner frame v1.4, battery cradle v3.2, hips v4, legs v3.2, feet v3.4<br>Calculated Dec 30, 2026 |
-| **Wires that go through a part.** All 24 wires that are drawn, in 98 poses. | none | **4 go through a part, 6 more graze one**<br>**short**<br>The battery's two through the battery bar, the jack's signal wire and the motion sensor's cable near the power board. Run on main at b853552. | Wiring v4<br>Calculated Dec 30, 2026 |
+| **Wires that go through a part.** All 24 wires that are drawn, in 98 poses. | none | **none, and 13 of 43 touch one**<br>passes<br>They touch by less than 0.1 mm, mostly where they lie on a part or are tied to it. | Wiring v5.2, hip bracket v1.3, hip blocks v3.1<br>Calculated Dec 30, 2026 |
 | **Wires that bend too sharply.** Each has a smallest radius that doesn't hurt it. | none | **11 of 24 are a little too sharp**<br>**short**<br>The worst are the regulator's wires, with 4 mm where 7 are needed. Run on main at b853552. | Wiring v4<br>Calculated Dec 30, 2026 |
 | **Gap between leg and body.** Every hip, knee and ankle angle the rules allow, combined. | 3 mm or more | **1.1 mm**<br>**short**<br>Between hip carrier and hip bracket, in 56 of 102,564 poses, worst with the hip leaned in by 20 degrees. 1.9 mm at the battery cradle. All else keeps 3 mm. Run on main at ec3c47b. | Body v3.6, inner frame v1.4, battery cradle v3.2, hips v4<br>Calculated Dec 30, 2026 |
 | **Head against neck and body.** 8,000 random poses inside the rule for how far the head may move. | nothing touches | **nothing touched**<br>passes | Head v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/1ab609a/hardware/body/README.md) |
 | **Every part comes off.** Slides each part out the way the building steps say. | all of them | **646 of 646**<br>passes<br>For the first time all of them. The parts on the head's back, floor and face carrier leave together with it and come apart on the table, as in the building steps. | Head v4.6, neck v4, neck links v2, body v3.6, inner frame v1.4, battery cradle v3.2, hips v4, legs v3.2, feet v3.4<br>Calculated Dec 30, 2026 |
+| **How long the hips' cables last.** Hours of walking until the first strand breaks in a cable at the hips or to the knees, by the stricter of two curves for copper. The worst of nine cases for each loop: three lengths, and springy, half soft or fully soft. | 300 hours or more | **1,501 hours**<br>passes<br>The knee's cable at the thigh, with thin strands of 0.05 mm. With ordinary wire 125 hours. The first strand broke after about 2 with the loops of wiring v5 and ordinary wire. | Wiring v5.2, hip bracket v1.3, hip blocks v3.1, walk v2<br>Calculated [Dec 30, 2026](../hardware/model/bending_wire.md) |
+| **How long the wires in the head's tray last.** Looks to both sides, 60 degrees each, until the first strand breaks in a wire of the tray that lets the head turn. | 100,000 looks or more | **27,587 looks**<br>**short**<br>The cable to the turn servo, with thin strands of 0.05 mm. The seven thin wires that still come in there would last shorter. A flat cable is being looked at. | Wiring v5.2<br>Calculated [Dec 30, 2026](../hardware/model/bending_wire.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -761,6 +763,13 @@ Checked on the 3D model, with all joints moving.
 | Head v4.6, neck v4, neck links v2, body v3.6, inner frame v1.4, battery cradle v3.2, hips v4, legs v3.2, feet v3.4 | none | passes<br>No two parts come closer than allowed either: 81 pairs did on the morning of Dec 30. Some got more air, the others are fine as they are, each with its reason in close_parts.py. | Calculated Dec 30, 2026 |
 | Head v4.4, neck v4, neck links v2, body v3.6, inner frame v1.4, battery cradle v3.2, hips v4, legs v3.2, feet v3.4 | none | passes<br>GitHub checks this with every change now, and stops it if two parts overlap. | Calculated Dec 30, 2026 |
 | Head v4.4, neck v3.1, neck links v1, body v3.3, inner frame v1.1, battery cradle v3, hips v3, legs v3.1, feet v3.4 | none | passes<br>The closest are 0.1 mm apart: the face and the headlamp's reflector. Run on main at b853552. | Calculated Dec 30, 2026 |
+
+**Wires that go through a part** (goal: none)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Wiring v5.2, hip bracket v1.3, hip blocks v3.1 | none, and 13 of 43 touch one | passes<br>They touch by less than 0.1 mm, mostly where they lie on a part or are tied to it. | Calculated Dec 30, 2026 |
+| Wiring v4 | 4 go through a part, 6 more graze one | **short**<br>The battery's two through the battery bar, the jack's signal wire and the motion sensor's cable near the power board. Run on main at b853552. | Calculated Dec 30, 2026 |
 
 **Gap between leg and body** (goal: 3 mm or more)
 
@@ -791,6 +800,10 @@ cd hardware/model && uv run leg_room.py
 cd hardware/body/design && uv run check_new_head.py
 # Every part comes off
 cd hardware/model && uv run pull_out.py
+# How long the hips' cables last
+cd hardware/model && uv run hip_cables.py --worst
+# How long the wires in the head's tray last
+cd hardware/model && uv run wire_life.py
 ```
 
 </details>
@@ -961,26 +974,27 @@ Whoever does one adds what came out: `python docs/results.py add its-short-name 
 | 3 | **The depth camera over USB 2, on any computer.** Whether a RealSense D421 works over USB 2 at all. Its data sheet doesn't say. If it can't, the thin cable we planned for the head is out.<br>`camera-usb2` | 480 x 270 at 15 pictures a second for an hour, over USB 2, and the camera never signs off |  |
 | 4 | **The board's timer on the breadboard.** Whether the timer that cuts the servos' power works as drawn, before any board is ordered.<br>`timer` | the light stays on with the messages, goes out 0.3 to 0.7 s after the last one, and goes out when the 9 V are gone although messages go on |  |
 | 5 | **Strands of the wire that bends.** Whether they are 0.05 mm thin. The shop doesn't say so, and by a first calculation the cables at the hips break after 2 to 26 hours of walking with ordinary 0.08 mm.<br>`wire-strands` | 20 turns side by side are at most 1.1 mm wide. Strands of 0.08 mm make 1.6 mm |  |
-| 6 | **What the gears take.** A spare servo swings its arm against a steel block, harder and harder, until its teeth give.<br>`servo-gears` | the gears survive the speeds of our hardest hits, which the program prints first (suggested) |  |
-| 7 | **Holes and gaps on the printer.** Which holes, inserts and gaps really fit, in each plastic.<br>`fit-print` | the sizes in design_rules.py fit, or get changed to the ones that do (suggested) |  |
-| 8 | **How strong the layers are.** Five bars, 10 x 4 mm and printed standing up, in each plastic. The biggest unknown in all strength numbers.<br>`layers` | at least 18 MPa in ASA and 35 MPa in carbon nylon, what we calculate with |  |
-| 9 | **An eye's display survives a fall.** A spare display gets the shock of the hardest fall, 75 times its own weight. Nobody publishes what ours takes.<br>`eye-shock` | no dead pixel, no crack and no loose plug after 5 drops |  |
-| 10 | **Pull out an insert.** A brass insert M3 in ASA and in carbon nylon, once lying and once standing on the printer.<br>`insert` | 500 N lying and 300 N standing |  |
-| 11 | **One shin plate on a real knee servo.** Whether it tires.<br>`shin-plate` | no white lines at the screws and edges after a night |  |
-| 12 | **The finished board without servos.** A car bulb, 12 V and 21 W, sits in the battery's plus wire.<br>`board-shorts` | the bulb stays dark, the head has 12 V with the key in, and the servos' light comes and goes with the messages |  |
-| 13 | **The charging side.** Whether wrong chargers are blocked. The bulb goes where the battery goes.<br>`charger-side` | the bulb lights up only with the 12.6 V charger alone, and stays fully dark otherwise |  |
-| 14 | **The guard for the computer's pins.** The small board alone, before it goes onto the computer. A 9 V block between both of its wires and ground.<br>`guard-board` | under 3 V at its contacts for pins 32 and 33 |  |
-| 15 | **Switch on with all servos.** All 14 servos, limp, on the real battery.<br>`switch-on` | 20 of 20 starts, and the main fuse stays whole |  |
-| 16 | **10,000 messages to the servos.** Over the three thin wires through the neck, to all 14 servos at 1 Mbit/s. Once at rest, and once while the neck moves and he walks on a stand.<br>`messages` | fewer than 1 wrong answer in 10,000 |  |
-| 17 | **100,000 readings of the motion sensor.** Over its long cable at 400 kHz, while the neck moves and the servos work.<br>`motion-sensor` | not one error |  |
-| 18 | **How far the ground rises.** At the last servo of a hip's, a knee's and the neck's cable. Before his first steps.<br>`ground` | under 0.3 V with 2 A on the table, and never over 0.4 V while he walks, or 0.6 V with a foot held |  |
-| 19 | **The program freezes.** He hangs on a strap and holds a pose. The program stops for 2 s while somebody bends a knee.<br>`freeze` | the servos' light goes out, and nothing jerks when it comes back |  |
-| 20 | **Currents on the real battery.** While he walks and gets up on a stand.<br>`real-current` | never above 7.5 A for a second, nor above 9 A for 0.1 s |  |
-| 21 | **Heat with the shell closed.** The fuse F1, the switch Q1, the main switch U1 and the diode D2.<br>`board-heat` | under 70 °C after walking and under 100 °C while charging |  |
-| 22 | **Letting go in a fall.** The servos lose their force about 0.13 s before he would count as fallen.<br>`letting-go` | all joints are limp before he hits the floor, and he gets up again afterward (suggested) |  |
-| 23 | **Stops at a table's edge.** With the real depth camera, and with a hand under him.<br>`table-edge` | he stops 10 to 20 cm before the edge, every time |  |
-| 24 | **How busy the computer is.** Sending the camera's video while it finds the floor and controls the walk.<br>`computer-load` | the walk's control never comes late (suggested) |  |
-| 25 | **Hearing while he speaks.** The hearing board was tuned for a bigger speaker than ours.<br>`echo` | he understands somebody 2 m away while he speaks (suggested) |  |
+| 6 | **How many bends the cables take.** A cable from the wire chosen for the hips gets bent over a 6 mm rod to the left and to the right until one of its wires breaks. All our hours for the cables rest on two curves that are far apart, and this says which one is right for our wire.<br>`wire-bends-bench` | no break in the first 2,800 bends, what the strict curve says. By the mild one it lasts 21,000 |  |
+| 7 | **What the gears take.** A spare servo swings its arm against a steel block, harder and harder, until its teeth give.<br>`servo-gears` | the gears survive the speeds of our hardest hits, which the program prints first (suggested) |  |
+| 8 | **Holes and gaps on the printer.** Which holes, inserts and gaps really fit, in each plastic.<br>`fit-print` | the sizes in design_rules.py fit, or get changed to the ones that do (suggested) |  |
+| 9 | **How strong the layers are.** Five bars, 10 x 4 mm and printed standing up, in each plastic. The biggest unknown in all strength numbers.<br>`layers` | at least 18 MPa in ASA and 35 MPa in carbon nylon, what we calculate with |  |
+| 10 | **An eye's display survives a fall.** A spare display gets the shock of the hardest fall, 75 times its own weight. Nobody publishes what ours takes.<br>`eye-shock` | no dead pixel, no crack and no loose plug after 5 drops |  |
+| 11 | **Pull out an insert.** A brass insert M3 in ASA and in carbon nylon, once lying and once standing on the printer.<br>`insert` | 500 N lying and 300 N standing |  |
+| 12 | **One shin plate on a real knee servo.** Whether it tires.<br>`shin-plate` | no white lines at the screws and edges after a night |  |
+| 13 | **The finished board without servos.** A car bulb, 12 V and 21 W, sits in the battery's plus wire.<br>`board-shorts` | the bulb stays dark, the head has 12 V with the key in, and the servos' light comes and goes with the messages |  |
+| 14 | **The charging side.** Whether wrong chargers are blocked. The bulb goes where the battery goes.<br>`charger-side` | the bulb lights up only with the 12.6 V charger alone, and stays fully dark otherwise |  |
+| 15 | **The guard for the computer's pins.** The small board alone, before it goes onto the computer. A 9 V block between both of its wires and ground.<br>`guard-board` | under 3 V at its contacts for pins 32 and 33 |  |
+| 16 | **Switch on with all servos.** All 14 servos, limp, on the real battery.<br>`switch-on` | 20 of 20 starts, and the main fuse stays whole |  |
+| 17 | **10,000 messages to the servos.** Over the three thin wires through the neck, to all 14 servos at 1 Mbit/s. Once at rest, and once while the neck moves and he walks on a stand.<br>`messages` | fewer than 1 wrong answer in 10,000 |  |
+| 18 | **100,000 readings of the motion sensor.** Over its long cable at 400 kHz, while the neck moves and the servos work.<br>`motion-sensor` | not one error |  |
+| 19 | **How far the ground rises.** At the last servo of a hip's, a knee's and the neck's cable. Before his first steps.<br>`ground` | under 0.3 V with 2 A on the table, and never over 0.4 V while he walks, or 0.6 V with a foot held |  |
+| 20 | **The program freezes.** He hangs on a strap and holds a pose. The program stops for 2 s while somebody bends a knee.<br>`freeze` | the servos' light goes out, and nothing jerks when it comes back |  |
+| 21 | **Currents on the real battery.** While he walks and gets up on a stand.<br>`real-current` | never above 7.5 A for a second, nor above 9 A for 0.1 s |  |
+| 22 | **Heat with the shell closed.** The fuse F1, the switch Q1, the main switch U1 and the diode D2.<br>`board-heat` | under 70 °C after walking and under 100 °C while charging |  |
+| 23 | **Letting go in a fall.** The servos lose their force about 0.13 s before he would count as fallen.<br>`letting-go` | all joints are limp before he hits the floor, and he gets up again afterward (suggested) |  |
+| 24 | **Stops at a table's edge.** With the real depth camera, and with a hand under him.<br>`table-edge` | he stops 10 to 20 cm before the edge, every time |  |
+| 25 | **How busy the computer is.** Sending the camera's video while it finds the floor and controls the walk.<br>`computer-load` | the walk's control never comes late (suggested) |  |
+| 26 | **Hearing while he speaks.** The hearing board was tuned for a bigger speaker than ours.<br>`echo` | he understands somebody 2 m away while he speaks (suggested) |  |
 
 <details><summary>How to do each of them</summary>
 
@@ -989,25 +1003,26 @@ Whoever does one adds what came out: `python docs/results.py add its-short-name 
 3. **The depth camera over USB 2, on any computer.** Any ordinary computer does, with a USB 2 cable or a USB 2 port. Install RealSense's own viewer, plug in the camera, and look what the viewer says beside its name: it has to be USB 2, not 3. Choose the depth picture with 480 x 270 and 15 a second, and let it run for an hour. If the viewer doesn't offer that size, write down which ones it does. The same test with the robot's own computer and the soldered cable is the second step, before the head is printed. [More about it](../docs/decisions.md).
 4. **The board's timer on the breadboard.** Build U2 with U3 and their small parts on the breadboard, with a light on U2's pin 13. The 9 V block feeds U3. The messages come from the computer's pin 32, or from a USB serial cable with 3.3 V. Send them, stop, send them again, then take the 9 V off. Start the computer once too: the light may blink once then. [More about it](../hardware/power-board-v3/README.md#tests).
 5. **Strands of the wire that bends.** As soon as the wire arrives, before any cable is made from it. Strip 10 cm, take one strand and wind it 20 times round a needle, each turn touching the last. Measure the width of the 20 turns with calipers. Gaps between the turns only make it look too thick, so try again before you send the wire back. Do it for each color. [More about it](../hardware/model/bending_wire.md).
-6. **What the gears take.** Bolt down a steel block that stops the arm, and wear glasses. Half an hour, and the servo is worn out after it. It decides how much he may walk backward and turn on the spot. Program: `cd training && uv run --with pyserial bench.py COM5 --sacrifice`. [More about it](../training/README.md#what-breaks-the-gears).
-7. **Holes and gaps on the printer.** Print the fit test, 18 g, and try screws, inserts, a bearing and a servo in it. Program: `cd hardware/model && uv run python fit_test.py`. [More about it](../hardware/model/FIT_TEST.md).
-8. **How strong the layers are.** Hang weight on each bar until it breaks, and note the weight and the length it hung on. [More about it](../hardware/model/LOADS.md#what-only-a-test-can-settle).
-9. **An eye's display survives a fall.** Screw a spare display to a small printed plate, as in the head, and let it fall 45 cm, screen up, onto a sponge or foam about 3 cm thick. Film it from the side beside a ruler: if the foam gives 12 mm, it was 75 g (2 x height / dent). If it gives more, take firmer foam. Do this before he falls for real. [More about it](../hardware/model/LOADS.md#the-new-head).
-10. **Pull out an insert.** Pull on a screw in it, with a scale or with weights. [More about it](../hardware/model/LOADS.md#what-only-a-test-can-settle).
-11. **One shin plate on a real knee servo.** Clamp it below, hang 4.5 N·m on it, then let the servo run back and forth against a spring overnight. [More about it](../hardware/model/LOADS.md#what-only-a-test-can-settle).
-12. **The finished board without servos.** Key in, then messages, then stop them. Then take one of the key's two wires off, and the other: each has to turn the servos' light off. [More about it](../hardware/power-board-v3/README.md#tests).
-13. **The charging side.** First the 12.6 V charger, then a 9 V block in series with it, then the charger backward. [More about it](../hardware/power-board-v3/README.md#tests).
-14. **The guard for the computer's pins.** Measure each contact against ground. 9 V there: a diode or the 100 ohm is missing or the wrong way round. Then it must not go onto the computer. [More about it](../hardware/power-board-v3/README.md#tests).
-15. **Switch on with all servos.** Switch on 20 times. [More about it](../hardware/power-board-v3/README.md#tests).
-16. **10,000 messages to the servos.** Let the program send and count. If only the moving neck makes errors, the wires there have to change. If not, each leg gets an adapter of its own. [More about it](../hardware/power-board-v3/README.md#tests).
-17. **100,000 readings of the motion sensor.** Let the program read and count. Otherwise the sensor changes to its other way of talking, SPI, with two more wires. [More about it](../hardware/power-board-v3/README.md#tests).
-18. **How far the ground rises.** On the table with a 5.6 ohm, 50 W resistor in the last servo's free socket, 5 seconds at a time. Then with a scope while he walks. [More about it](../hardware/power-board/README.md#order-of-tests).
-19. **The program freezes.** Use `kill -STOP`, then `-CONT`. [More about it](../hardware/power-board-v3/README.md#tests).
-20. **Currents on the real battery.** The meter on 10 A in the battery's wire, next to the servos' own readings. More than that: a 10 A fuse, and a lower limit in the program. [More about it](../hardware/power-board-v3/README.md#tests).
-21. **Heat with the shell closed.** 10 minutes of walking, then an hour of charging, and measure right after with the thermometer without contact. [More about it](../hardware/power-board-v3/README.md#tests).
-22. **Letting go in a fall.** First on the bench, then on a strap over something soft. [More about it](../robot/README.md#who-decides).
-23. **Stops at a table's edge.** Turn on the setting "On a table" on the page and drive at the edge, on a dull table first, then on a dark and shiny floor below. [More about it](../robot/README.md#not-falling-off-things).
-24. **How busy the computer is.** Let him walk about with somebody watching the video, and log how long each round of the control takes. [More about it](../docs/decisions.md).
-25. **Hearing while he speaks.** Compare our 2 W speaker with the 5 W one that the board's maker sells. [More about it](../docs/decisions.md).
+6. **How many bends the cables take.** Only the first servo and its adapter. Make the servo's own cable from the new wire, 40 cm long, and lead it between two smooth 6 mm rods in front of the shaft to the end of the arm. The arm bends it once in two seconds, by itself, overnight: 2,800 bends take 1.6 hours, 21,000 take 12. When a wire breaks, the servo stops answering, and the program says after how many bends. Then once more with ordinary wire, to compare. Program: `cd training && uv run --with pyserial bench.py COM5 --bend`. [More about it](../hardware/model/bending_wire.md).
+7. **What the gears take.** Bolt down a steel block that stops the arm, and wear glasses. Half an hour, and the servo is worn out after it. It decides how much he may walk backward and turn on the spot. Program: `cd training && uv run --with pyserial bench.py COM5 --sacrifice`. [More about it](../training/README.md#what-breaks-the-gears).
+8. **Holes and gaps on the printer.** Print the fit test, 18 g, and try screws, inserts, a bearing and a servo in it. Program: `cd hardware/model && uv run python fit_test.py`. [More about it](../hardware/model/FIT_TEST.md).
+9. **How strong the layers are.** Hang weight on each bar until it breaks, and note the weight and the length it hung on. [More about it](../hardware/model/LOADS.md#what-only-a-test-can-settle).
+10. **An eye's display survives a fall.** Screw a spare display to a small printed plate, as in the head, and let it fall 45 cm, screen up, onto a sponge or foam about 3 cm thick. Film it from the side beside a ruler: if the foam gives 12 mm, it was 75 g (2 x height / dent). If it gives more, take firmer foam. Do this before he falls for real. [More about it](../hardware/model/LOADS.md#the-new-head).
+11. **Pull out an insert.** Pull on a screw in it, with a scale or with weights. [More about it](../hardware/model/LOADS.md#what-only-a-test-can-settle).
+12. **One shin plate on a real knee servo.** Clamp it below, hang 4.5 N·m on it, then let the servo run back and forth against a spring overnight. [More about it](../hardware/model/LOADS.md#what-only-a-test-can-settle).
+13. **The finished board without servos.** Key in, then messages, then stop them. Then take one of the key's two wires off, and the other: each has to turn the servos' light off. [More about it](../hardware/power-board-v3/README.md#tests).
+14. **The charging side.** First the 12.6 V charger, then a 9 V block in series with it, then the charger backward. [More about it](../hardware/power-board-v3/README.md#tests).
+15. **The guard for the computer's pins.** Measure each contact against ground. 9 V there: a diode or the 100 ohm is missing or the wrong way round. Then it must not go onto the computer. [More about it](../hardware/power-board-v3/README.md#tests).
+16. **Switch on with all servos.** Switch on 20 times. [More about it](../hardware/power-board-v3/README.md#tests).
+17. **10,000 messages to the servos.** Let the program send and count. If only the moving neck makes errors, the wires there have to change. If not, each leg gets an adapter of its own. [More about it](../hardware/power-board-v3/README.md#tests).
+18. **100,000 readings of the motion sensor.** Let the program read and count. Otherwise the sensor changes to its other way of talking, SPI, with two more wires. [More about it](../hardware/power-board-v3/README.md#tests).
+19. **How far the ground rises.** On the table with a 5.6 ohm, 50 W resistor in the last servo's free socket, 5 seconds at a time. Then with a scope while he walks. [More about it](../hardware/power-board/README.md#order-of-tests).
+20. **The program freezes.** Use `kill -STOP`, then `-CONT`. [More about it](../hardware/power-board-v3/README.md#tests).
+21. **Currents on the real battery.** The meter on 10 A in the battery's wire, next to the servos' own readings. More than that: a 10 A fuse, and a lower limit in the program. [More about it](../hardware/power-board-v3/README.md#tests).
+22. **Heat with the shell closed.** 10 minutes of walking, then an hour of charging, and measure right after with the thermometer without contact. [More about it](../hardware/power-board-v3/README.md#tests).
+23. **Letting go in a fall.** First on the bench, then on a strap over something soft. [More about it](../robot/README.md#who-decides).
+24. **Stops at a table's edge.** Turn on the setting "On a table" on the page and drive at the edge, on a dull table first, then on a dark and shiny floor below. [More about it](../robot/README.md#not-falling-off-things).
+25. **How busy the computer is.** Let him walk about with somebody watching the video, and log how long each round of the control takes. [More about it](../docs/decisions.md).
+26. **Hearing while he speaks.** Compare our 2 W speaker with the 5 W one that the board's maker sells. [More about it](../docs/decisions.md).
 
 </details>

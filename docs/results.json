@@ -2304,6 +2304,18 @@
      "measured": false,
      "passed": false,
      "note": "The battery's two through the battery bar, the jack's signal wire and the motion sensor's cable near the power board. Run on main at b853552."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v5.2",
+      "hip bracket v1.3",
+      "hip blocks v3.1"
+     ],
+     "got": "none, and 13 of 43 touch one",
+     "measured": false,
+     "passed": true,
+     "note": "They touch by less than 0.1 mm, mostly where they lie on a part or are tied to it."
     }
    ]
   },
@@ -2888,6 +2900,16 @@
    "what": "Whether they are 0.05 mm thin. The shop doesn't say so, and by a first calculation the cables at the hips break after 2 to 26 hours of walking with ordinary 0.08 mm.",
    "goal": "20 turns side by side are at most 1.1 mm wide. Strands of 0.08 mm make 1.6 mm",
    "how": "As soon as the wire arrives, before any cable is made from it. Strip 10 cm, take one strand and wind it 20 times round a needle, each turn touching the last. Measure the width of the 20 turns with calipers. Gaps between the turns only make it look too thick, so try again before you send the wire back. Do it for each color.",
+   "from": "hardware/model/bending_wire.md",
+   "results": []
+  },
+  "wire-bends-bench": {
+   "group": "bench",
+   "name": "How many bends the cables take",
+   "what": "A cable from the wire chosen for the hips gets bent over a 6 mm rod to the left and to the right until one of its wires breaks. All our hours for the cables rest on two curves that are far apart, and this says which one is right for our wire.",
+   "goal": "no break in the first 2,800 bends, what the strict curve says. By the mild one it lasts 21,000",
+   "run": "cd training && uv run --with pyserial bench.py COM5 --bend",
+   "how": "Only the first servo and its adapter. Make the servo's own cable from the new wire, 40 cm long, and lead it between two smooth 6 mm rods in front of the shaft to the end of the arm. The arm bends it once in two seconds, by itself, overnight: 2,800 bends take 1.6 hours, 21,000 take 12. When a wire breaks, the servo stops answering, and the program says after how many bends. Then once more with ordinary wire, to compare.",
    "from": "hardware/model/bending_wire.md",
    "results": []
   },
@@ -3540,6 +3562,51 @@
      "measured": false,
      "from": "hardware/model/LOADS.md#the-new-head",
      "commit": "c18799d"
+    }
+   ]
+  },
+  "hip-cables": {
+   "group": "wires and clashes",
+   "name": "How long the hips' cables last",
+   "what": "Hours of walking until the first strand breaks in a cable at the hips or to the knees, by the stricter of two curves for copper. The worst of nine cases for each loop: three lengths, and springy, half soft or fully soft.",
+   "goal": "300 hours or more",
+   "run": "cd hardware/model && uv run hip_cables.py --worst",
+   "from": "hardware/model/bending_wire.md",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v5.2",
+      "hip bracket v1.3",
+      "hip blocks v3.1",
+      "walk v2"
+     ],
+     "got": "1,501 hours",
+     "measured": false,
+     "passed": true,
+     "note": "The knee's cable at the thigh, with thin strands of 0.05 mm. With ordinary wire 125 hours. The first strand broke after about 2 with the loops of wiring v5 and ordinary wire.",
+     "from": "hardware/model/bending_wire.md"
+    }
+   ]
+  },
+  "head-looks": {
+   "group": "wires and clashes",
+   "name": "How long the wires in the head's tray last",
+   "what": "Looks to both sides, 60 degrees each, until the first strand breaks in a wire of the tray that lets the head turn.",
+   "goal": "100,000 looks or more",
+   "run": "cd hardware/model && uv run wire_life.py",
+   "from": "hardware/model/bending_wire.md",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v5.2"
+     ],
+     "got": "27,587 looks",
+     "measured": false,
+     "passed": false,
+     "note": "The cable to the turn servo, with thin strands of 0.05 mm. The seven thin wires that still come in there would last shorter. A flat cable is being looked at.",
+     "from": "hardware/model/bending_wire.md"
     }
    ]
   }

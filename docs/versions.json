@@ -574,9 +574,15 @@
       {
         "version": "v4",
         "date": "2026-12-30 06:07",
-        "state": "in use",
+        "state": "replaced",
         "what": "Hip blocks v3. No published part is left in the hips.",
         "commit": "ec3c47b"
+      },
+      {
+        "version": "v4.1",
+        "date": "2026-12-30 07:30",
+        "state": "in use",
+        "what": "Hip blocks v3.1 and hip bracket v1.3."
       }
     ]
   },
@@ -611,9 +617,15 @@
       {
         "version": "v1.2",
         "date": "2026-12-30 04:04",
-        "state": "in use",
+        "state": "replaced",
         "what": "Stronger for getting up: the rear arm is 0.9 mm thicker where it meets the wall, and there is more plastic under and beside the three small screws that hold the swing servo. The slot for that servo's cable is 2 mm wider with round edges, because the cable moves there with every step.",
         "commit": "ee44322"
+      },
+      {
+        "version": "v1.3",
+        "date": "2026-12-30 07:30",
+        "state": "in use",
+        "what": "A clip behind the wall holds the swing servo's cable where it bends the least, and the second cable tie on the roof is turned by 50 degrees. Both let the cables last much longer. The cable's slot in the wall is closed again, and the rear arm is 0.5 mm thicker."
       }
     ]
   },
@@ -656,9 +668,15 @@
       {
         "version": "v3",
         "date": "2026-12-30 06:07",
-        "state": "in use",
+        "state": "replaced",
         "what": "An upper block of our own, a cap on the servo that leans the leg. It holds 3.3 times the hardest of 439 falls.",
         "commit": "ec3c47b"
+      },
+      {
+        "version": "v3.1",
+        "date": "2026-12-30 07:30",
+        "state": "in use",
+        "what": "A finger behind each upper block holds two of the hip's cables right above their plugs, so that they twist when the leg turns and don't bend at the plug."
       }
     ]
   },
@@ -1030,9 +1048,15 @@
       {
         "version": "v5.1",
         "date": "2026-12-30 06:58",
-        "state": "in use",
+        "state": "replaced",
         "what": "All power wires in the head have real ways too, 13 of them, from the regulator to everything that needs 5 V. USB cables, ribbons and signals in the head come next.",
         "commit": "eb9d4d4"
+      },
+      {
+        "version": "v5.2",
+        "date": "2026-12-30 07:30",
+        "state": "in use",
+        "what": "The cables through the hips and to the knees have loops that bend as little as possible at every step, made of wire with thin strands. By calculation they last at least 1,500 hours of walking. Before, the first broke after 2."
       }
     ]
   },
