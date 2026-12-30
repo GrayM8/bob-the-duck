@@ -514,6 +514,9 @@ def amoled_eye():
 
 
 # ---------------------------------------------------------------- headlamp, USB hub
+LEGS = 1.8  # how high the LED's legs reach above the star, at most
+
+
 def _headlamp_bodies():
     star = extrude(RegularPolygon(20 / 3**0.5, 6), -1.5) - [post(11.547 * cos(radians(60 * i)), 11.547 * sin(radians(60 * i)), -2, 1, 3.2) for i in range(6)]
     dome = Pos(0, 0, 2.6) * Cylinder(3, 2.5, align=(Align.CENTER, Align.CENTER, Align.MIN))
@@ -521,6 +524,7 @@ def _headlamp_bodies():
         Body("metal star", star, "#d3d6d9", "metal"),
         Body("LED", post(0, 0, 0, 2.6, 8), WHITE),
         Body("LED lens", fillet(dome.edges().group_by(Axis.Z)[-1], 2.2), "#f4e9a8", "glass"),
+        Body("LED's legs", many(box(-1.9, -0.7, 3.9, 7.5, 0, LEGS), box(0.7, 1.9, -7.5, -3.9, 0, LEGS)), BRASS, "metal"),
         Body("solder pads", many(*[Pos(7 * cos(radians(a)), 7 * sin(radians(a)), 0.05) * Rot(0, 0, a) * Box(1.8, 2.6, 0.1) for a in (30, 150, 210, 330)]), BRASS, "metal"),
     ]
 
@@ -539,7 +543,7 @@ def headlamp():
             "estimated",
             "https://cdn-shop.adafruit.com/datasheets/BL-HP20AxxxL.pdf",
             0.5,
-            "From the maker's drawing, except the LED's two legs, which are left out: they reach about 6.4 mm from the middle and 1.8 mm up.",
+            "From the maker's drawing. It gives no size for the LED's two legs, so they are drawn as big as they could be.",
         ),
         grams=2,  # guess: 1.3 g of aluminum and the LED
         maker="Adafruit 518",

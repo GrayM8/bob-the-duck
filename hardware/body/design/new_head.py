@@ -536,8 +536,8 @@ EDGE_SCREWS = [(s * 81.5, 189.5) for s in (1, -1)]
 CLIPS = {1: (56, 195, 315), -1: (56, 205, 315)}  # where a screw and washer hold an eye's edge: degrees from its own x axis
 
 
-REFLECTOR_ROOM = ring("front", (0, *LAMP[1:]), [(0, REFLECTOR - 1), (6.95 - 0.26, REFLECTOR - 1), (9.3, REFLECTOR + 9.05), (0, REFLECTOR + 9.05)])
-RIB_ROOM = box(90, REFLECTOR + 10, LAMP[1] - 10.6, LAMP[1], LAMP[2] - 1.5, LAMP[2] + 1.5)
+REFLECTOR_ROOM = ring("front", (0, *LAMP[1:]), [(0, REFLECTOR), (6.95, REFLECTOR), (9.3, REFLECTOR + 9.05), (0, REFLECTOR + 9.05)])
+RIB_ROOM = box(REFLECTOR, REFLECTOR + 10, LAMP[1] - 10.6, LAMP[1], LAMP[2] - 1.5, LAMP[2] + 1.5)
 
 
 def carrier(parts):
@@ -574,8 +574,9 @@ def carrier(parts):
     for side, s in SIDES:
         cut.append(at((CARRIER, cy + s * 10.5, cz - 0.1), X) * rules.screw_hole("M2", 6, "flat"))
         parts.screw(f"camera_{side}", (CARRIER, cy + s * 10.5, cz - 0.1), X, 6, 0.3, "M2", "flat")
-    # lamp: a sleeve that no light gets through, with a seat for its reflector's cone and a groove for the rib on it
-    add.append(round_(LAMP[1:], 11.9, 97.5, CARRIER))
+    # lamp: a seat for its reflector, with a groove for the rib on it. The floor of the seat keeps the reflector's metal coat
+    # off the LED's legs, and only the LED looks through it, so no light gets into the head
+    add.append(round_(LAMP[1:], 11.9, REFLECTOR - 0.8, CARRIER))
     # screws from the front, the depth camera's two posts, and the feet
     for y, z in FACE_SCREWS + EDGE_SCREWS:
         add.append(round_((y, z), 4.3, 98.5, CARRIER))
@@ -590,7 +591,7 @@ def carrier(parts):
     for x, y in FEET:
         add.append(Pos(x, y, 187.1) * Cylinder(4.0, 7.6) + box(x, CARRIER, y - 4, y + 4, 183.3, 190.9))
         cut.append(at((x, y, 183.3), -Z) * rules.insert_pocket("M3"))
-    cut += [round_(LAMP[1:], 10.25, 80, REFLECTOR + 2), REFLECTOR_ROOM, RIB_ROOM]
+    cut += [round_(LAMP[1:], 4.8, 80, 120), REFLECTOR_ROOM, RIB_ROOM]
     solid = fuse(*add) - cut
     solid = fuse(solid, *[round_((cy + y, cz + 12.4), 0.95, CAMERA[0] - 1.3, 104.5) for y in (10.5, -10.5)])
     parts.put("face_carrier", solid & HELM(-3) & box(80, 120, -200, 200, 183.3, 300), BLACK, "matte")

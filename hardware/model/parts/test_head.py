@@ -3,7 +3,7 @@
 import pytest
 
 from core import Part
-from parts import head
+from parts import head, head_shell
 
 # outside size in the part's own frame: smallest and largest x, y and z. None where nobody publishes it.
 SIZES = {
@@ -69,3 +69,8 @@ def test_light_enough_to_draw(name):
 def test_header_pins():
     assert len(head.PI_PINS) == 40
     assert head.PI_PINS[0] == "3.3 V" and head.PI_PINS[1] == head.PI_PINS[3] == "5 V" and head.PI_PINS[7] == "GPIO14 TX"
+
+
+def test_the_reflector_stays_off_the_led():
+    """Its metal coat would short the LED's legs."""
+    assert head_shell.REFLECTOR - (head_shell.LAMP[0] + head.LEGS) >= 1
