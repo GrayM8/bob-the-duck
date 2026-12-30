@@ -263,7 +263,12 @@ cable("servo", (118.6, 59), (120, 59), ids=["head_pitch_servo_cable"])
 cable("servo", (127.3, 62), (127.3, 65), ids=["head_yaw_servo_cable"])
 cable("servo", (120, 68), (118.6, 68), ids=["head_roll_servo_cable"])
 shape(FancyBboxPatch, (102.4, 66.6), 2.2, 2.8, boxstyle="round,pad=0,rounding_size=0.3", fc="#e8b84a", ec=INK, lw=1.2)
-tag(101.8, 73, "Yellow: a blank plug, glued in.\nAn antenna plugged in there would get 12 V", ha="left", size=8.4)
+tag(101.8, 73, "Yellow: closes this 12 V socket, glued in.\nOnly a ground wire goes in", ha="left", size=8.4)
+line = np.array([(103.4, 39), (103.4, 66.6)])
+for color, wide, over in ((PAPER, 6, 3), (INK, 2.6, 3.1)):
+    ax.plot(*line.T, color=color, lw=wide, solid_capstyle="butt", zorder=over)
+shape(Circle, line[0], 0.55, fc="#c9cdd4", ec="#123c29", lw=1)
+tag(103.4, 52.4, "Extra ground wire,\nsoldered, 22 AWG", size=8.4)
 drawn.add(wiring.BLANK)
 
 # ---- head

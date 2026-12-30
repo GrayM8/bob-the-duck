@@ -333,8 +333,8 @@ def blank_plug_bodies():
 
 BLANK_PLUG = Part(
     id="blank_plug", name="Blank plug", kind="bought", layer="wire",
-    purpose="Closes a servo's free socket, so nobody can join its 12 volts to the antennas' 5 volts. Same origin as the servo, in its socket a.",
-    bodies=blank_plug_bodies, grams=.3, maker="Molex 50-37-5033, without contacts, held by a drop of hot glue", price=.13,
+    purpose="Closes a servo's free socket, so nobody can join its 12 volts to the antennas' 5 volts. One contact in it brings the neck a second ground wire. Same origin as the servo, in its socket a.",
+    bodies=blank_plug_bodies, grams=.3, maker="Molex 50-37-5033, with a contact for the ground wire only, held by a drop of hot glue", price=.13,
     link="https://www.digikey.com/en/products/detail/molex/0050375033/280419", material="nylon", shape=Shape("maker drawing", MOLEX, .1, "Molex's own drawing. Its color is only for the pictures: it comes in white."),
 )
 
