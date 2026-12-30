@@ -30,8 +30,8 @@ def test_every_picture_is_used_and_small():
 
 
 def test_a_part_knows_its_versions():
-    use = {name: one["version"] for name, thing in versions.load().items() if (one := versions.in_use(thing))}  # some have none, such as a board nobody orders
-    assert versions.of("left_sole") == f"Feet {use['feet']}, sole {use['sole']}"
+    feet, sole = (versions.in_use(versions.load()[name])["version"] for name in ("feet", "sole"))
+    assert versions.of("left_sole") == f"Feet {feet}, sole {sole}"
     assert versions.of("computer") == ""
 
 
@@ -80,6 +80,16 @@ def test_a_new_version_in_one_line(repo):
     assert code == 0 and data["head"]["versions"][-1]["version"] == f"v{big + 1}.1", said
     code, said, data = run(repo, "approve", "head", f"v{big + 1}.1", "--commit", "HEAD")
     assert code == 0 and "approved" in data["head"]["versions"][-1]
+
+
+def test_somebody_else_was_quicker(repo):
+    git(repo.parent, "clone", "-q", "origin", "other")
+    other = repo.parent / "other"
+    assert run(other, "add", "sole", "Softer by one half.", "--state", "in use")[0] == 0
+    git(other, "commit", "-q", "-a", "-m", "Enter the softer sole")
+    git(other, "push", "-q", "origin", "main")
+    code, said, _ = run(repo, "add", "head", "Something is different.", "--state", "in use")
+    assert code and "git pull --rebase" in said
 
 
 @pytest.mark.parametrize(

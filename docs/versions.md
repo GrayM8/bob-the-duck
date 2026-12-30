@@ -24,7 +24,7 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 | [Legs](#legs) | **v3.1** | Dec 29, 2026, 21:45 | The shin plate's edge is tilted, so that it lands flat on the soft pads in a fall. In the simulator since 22:36 that day. |
 | [Thigh cover](#thigh-cover) | **v4.1** | Dec 29, 2026, 20:34 | The caps are screwed on from inside (`b14c757`), and the rear edge is 0.8 mm higher, so that the stretched leg never lands on it. |
 | [Shin plates](#shin-plates) | **v3.1** | Dec 29, 2026, 21:45 | More air at the outer plate's corner, and the inner plate's edges land flat on the soft pads at the end of the knee's travel. |
-| [Feet](#feet) | **v3.1** | Dec 29, 2026, 21:16 | Sole v1.1, and one length of screw for both arms. |
+| [Feet](#feet) | **v3.2** | Dec 29, 2026, 23:05 | With sole v2, the rest as in v3.1. |
 | [Sole](#sole) | **v2** | Dec 29, 2026, 23:05 | Softer when the foot lands: 95 N at 3 mm instead of 162. Small tilts meet as much resistance as before, at 8 degrees it gives more. Two nearly straight ribs hold him while he stands and buckle in a landing. All calculated, none printed yet. |
 | [Wiring](#wiring) | **v3.2** | Dec 29, 2026, 22:41 | Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug. |
 | [Power board](#power-board) | none yet |  |  |
@@ -32,7 +32,7 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 | [Get-up](#get-up) | **v3** | Dec 29, 2026, 23:05 | The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1. |
 | [Head steadying](#head-steadying) | **v4** | Dec 29, 2026, 22:19 | Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone. |
 
-Being worked on: inner frame v1, battery cradle v2, wiring v3.3, power board v3.
+Being worked on: inner frame v1, battery cradle v2, power board v3.
 
 ## Head
 
@@ -193,7 +193,8 @@ Foot plate, two arms, sole and covers.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.1 | Dec 29, 2026, 21:16, [`9c79125`](https://github.com/GrayM8/bob-the-duck/commit/9c79125) | **in use** | Sole v1.1, and one length of screw for both arms. |
+| v3.2 | Dec 29, 2026, 23:05, [`bb28118`](https://github.com/GrayM8/bob-the-duck/commit/bb28118) | **in use** | With sole v2, the rest as in v3.1. |
+| v3.1 | Dec 29, 2026, 21:16, [`9c79125`](https://github.com/GrayM8/bob-the-duck/commit/9c79125) | replaced | Sole v1.1, and one length of screw for both arms. |
 | v3 | Dec 29, 2026, 20:02, [`b6128d5`](https://github.com/GrayM8/bob-the-duck/commit/b6128d5) | replaced | Sole v1, and lighter covers. |
 | v2.1 | Dec 29, 2026, 17:25, [`6d9ca5c`](https://github.com/GrayM8/bob-the-duck/commit/6d9ca5c) | replaced | The foot sits 6 mm further forward (`b1b2f25`), which helps him get up with the heavier head. The heel is closed. **Approved** Dec 29, 2026, 19:31 ([`ec3a6fd`](https://github.com/GrayM8/bob-the-duck/commit/ec3a6fd)): The look: black arms carry the feet, round black caps on the ankles, and the left leg mirrors the right one. |
 | v2 | Dec 29, 2026, 16:08, [`3b86aa7`](https://github.com/GrayM8/bob-the-duck/commit/3b86aa7) | replaced | Feet of our own: a stiff plate, two black arms on the ankle servo, white covers and a round cap on the ankle. |
@@ -217,7 +218,6 @@ What is joined to what, and the way of every cable. The picture of it is on the 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.3 | Dec 29, 2026, 22:59, [`19a8a5e`](https://github.com/GrayM8/bob-the-duck/commit/19a8a5e) | being worked on | An extra ground wire for each leg, from the board to the third hip servo, so that the ground rises less when furniture holds him. Decided, but not in the 3D model yet. |
 | v3.2 | Dec 29, 2026, 22:41, [`1e6fe0b`](https://github.com/GrayM8/bob-the-duck/commit/1e6fe0b) | **in use** | Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug. |
 | v3.1 | Dec 29, 2026, 21:31, [`555aea8`](https://github.com/GrayM8/bob-the-duck/commit/555aea8) | replaced | The cables to hips and knees run past everything solid, with a loose loop at every joint of the hip. |
 | v3 | Dec 29, 2026, 20:55, [`03cc25c`](https://github.com/GrayM8/bob-the-duck/commit/03cc25c) | replaced | Two cables for each leg, one for the three hip servos and one for knee and ankle, with nothing fed from both ends. A loose end would go unnoticed there, and one cable fewer has to bend at hip and knee. |

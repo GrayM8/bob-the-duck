@@ -642,8 +642,15 @@
         "version": "v3.1",
         "date": "2026-12-29 21:16",
         "commit": "9c79125",
-        "state": "in use",
+        "state": "replaced",
         "what": "Sole v1.1, and one length of screw for both arms."
+      },
+      {
+        "version": "v3.2",
+        "date": "2026-12-29 23:05",
+        "commit": "bb28118",
+        "state": "in use",
+        "what": "With sole v2, the rest as in v3.1."
       }
     ]
   },
@@ -725,13 +732,6 @@
         "commit": "1e6fe0b",
         "state": "in use",
         "what": "Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug."
-      },
-      {
-        "version": "v3.3",
-        "date": "2026-12-29 22:59",
-        "commit": "19a8a5e",
-        "state": "being worked on",
-        "what": "An extra ground wire for each leg, from the board to the third hip servo, so that the ground rises less when furniture holds him. Decided, but not in the 3D model yet."
       }
     ]
   },

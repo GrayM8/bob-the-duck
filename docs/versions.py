@@ -12,6 +12,10 @@ the date and the commit are filled in for you: the commit is your last one, or t
     python docs/versions.py approve head v5 --commit 1a2b3c4    # the owner said yes, and this commit says so
     python docs/versions.py add "wheel" "First one." --state tried --new --parts "*_wheel"   # something without a history so far
     python docs/versions.py                                     # only writes the page again
+
+Did somebody else add a version at the same time, and git finds a conflict while rebasing? If it is only in versions.md, run
+`python docs/versions.py`. If it is in versions.json, take theirs with `git checkout --ours docs/versions.json` and run your
+line again. Then `git add docs` and `git rebase --continue`.
 """
 
 import argparse
@@ -175,6 +179,8 @@ def git(*words: str) -> str:
 def commit_on_main(commit: str) -> tuple[str, str]:
     """A commit's 7 letters and its date. Only once it is on main, because a rebase gives it another number."""
     git("fetch", "--quiet", "origin", "main")
+    if git("log", "--format=%h", "HEAD..origin/main", "--", DATA.name):
+        sys.exit("Somebody else added a version meanwhile. Run `git pull --rebase` first, then this again.")
     full = git("rev-parse", "--verify", f"{commit}^{{commit}}")
     if subprocess.run(["git", "merge-base", "--is-ancestor", full, "origin/main"], cwd=HERE).returncode:
         sys.exit(f"{full[:7]} is not on main yet. Push your change first, then add its version: a rebase would give it another number.")
@@ -235,6 +241,9 @@ def add(data: dict, args) -> str:
         one["picture"] = args.picture
     thing["versions"].append(one)
     set_state(thing, one, args.state)
+    groups = [other for other in data if other != name and thing["parts"] and set(thing["parts"]) < set(data[other]["parts"])]
+    if groups:
+        print(f'It is a part of the {groups[0]}, so say that there too: add "{groups[0]}" "With {name} {version}." --state "{args.state}" --small --commit {commit}')
     return f"{name} {version}, {args.state}"
 
 
