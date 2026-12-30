@@ -187,21 +187,21 @@ Training this walk on, with the full weight, rugs up to 18 mm that are soft and 
 
 December 30, 2026, with `judge.py getup --hard --servo measured --sole v2.1`: 200 falls, each with other weights, servos, battery, floor grip and delays, and with noise in the sensors. What the versions are: [`docs/versions.md`](../docs/versions.md#get-up).
 
-| On sole v2.1, of 200 falls | Get-up v3, head 745 g | Get-up v4, head 745 g | Get-up v4, head 764 g |
-|---|---|---|---|
-| Up within 12 s | 187 | **200** | 196 |
-| Needed a second go | 52 | **11** | 17 |
-| How long it takes, middle / at worst | 3.5 / 10.8 s | 2.8 / 9.6 s | 3.0 / 10.9 s |
-| Hardest hit on the floor, all parts together | 473 N | 511 N | 466 N |
-| Hardest hit on the head | 202 N | 188 N | 172 N |
+| On sole v2.1, of 200 falls | Get-up v3, head 745 g | Get-up v4, head 745 g | Get-up v3, head 764 g | Get-up v4, head 764 g |
+|---|---|---|---|---|
+| Up within 12 s | 187 | **200** | 169 | **196** |
+| Needed a second go | 52 | **11** | 71 | **17** |
+| How long it takes, middle / at worst | 3.5 / 10.8 s | 2.8 / 9.6 s | 4.0 / 10.2 s | 3.0 / 10.9 s |
+| Hardest hit on the floor, all parts together | 473 N | 511 N | 684 N | 466 N |
+| Hardest hit on the head | 202 N | 188 N | 261 N | 172 N |
 
-With 764 g, what a slicer counted, on MuJoCo's plain floor v4 is up after all 200 falls and v3 after 198. Pushed over while he walks on the sole, v3 got him up and walking off after 260 of 300 pushes.
+764 g is what a slicer counted. With that, on MuJoCo's plain floor, v4 is up after all 200 falls and v3 after 198. Pushed over while he walks on the sole, he is up and walking off after 297 of 300 pushes with v4 and after 260 with v3.
 
 **V3 got worse with every gram in the head.** It learned with a head that was lighter than today's and on MuJoCo's plain floor. V4 went on from there on springs that push back like sole v2.1, with the robot as it was that day, for 1,350 steps. It lost points for moving differently than v3 (`getup.py --like`), so it looks the same: `side_by_side.py --getup` films both beside each other.
 
 **It is easier on the printed parts too.** In the same 100 falls with each, every part of the frame is loaded less while he gets up. The hip bracket, which has the least reserve, holds 2.23 times the hardest load instead of 2.11, and it needs 2.0.
 
-**What got worse with v4:** the hardest hit on the floor in the direct comparison, by 8 %. And getting up with goals slower than 2 rad/s, which he isn't told to do.
+**What got worse with v4:** with the lighter head the hardest hit on the floor was 8 % harder, with the heavier one it is softer. And getting up with goals slower than 2 rad/s, which he isn't told to do.
 
 ## The servo
 
@@ -259,6 +259,17 @@ What the walk is rewarded for is in `learn/walk.py`: following the speed it was 
 - **One kind of floor isn't enough.** Trained on the springs alone, it walked in circles on MuJoCo's plain floor.
 
 Walk v3 was trained in steps: on from walk v2 at step 1,600 to step 3,950, with the costs changing along the way. `walk.py` has them as they are for the next one, v3.1. The same recipe from nothing has not been tried yet.
+
+### If you change a shape in the training
+
+MuJoCo Warp, the simulator on the graphics card, keeps two things about every shape that don't follow by themselves. Until December 30, 2026 the training got both wrong, and every number it gave looked fine:
+
+- **How far around a shape it looks for contacts:** `geom_rbound` and `geom_aabb`. Whoever changes `geom_size` must change both. Otherwise a foot sinks through most of a sill. `resize()` in `learn/walk.py` does it, and so does mjlab's own `dr.geom_size`.
+- **Where a shape that never moves stands:** `geom_xpos` in the data, worked out only once. Whoever changes `geom_pos` of a rug must write it there too, as `bring_them_there()` does. mjlab's `dr.geom_pos` doesn't. Without it, all rugs lay in one row, 1 to 12 m ahead, and most robots on the plain floor never met one.
+
+The springs of `sole.py` read size and place themselves, so on the soft sole everything was right. That's how it came out: a walk that was good at sills on the soft sole fell 21 times in 30 minutes over the same sills on the plain floor. Neither grip, noise, battery nor servos made a difference. Then the training's simulator was started in the very moments before 25 of these falls, with the same goals for the servos, and the body was off by the height of a sill within 3 ticks.
+
+`learn/test_same_world.py` compares both simulators: the feet, the floor, these hidden numbers, and a step onto a sill. It needs mjlab but no graphics card. Run it after every change to a shape: `uv run --with pytest pytest` in `learn/`.
 
 ## Training the get-up
 
