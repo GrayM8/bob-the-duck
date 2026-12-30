@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from control import FASTEST, FASTEST_BACK
-from judge_wander import Trial, Wandering, reachable
+from judge_wander import Trial, Wandering, distance_to, reachable
 from wander import Settings
 
 import rooms
@@ -119,10 +119,9 @@ def run_edge(trial: Edge) -> dict:
 
 
 class Driver(Wandering):
-    """Somebody who knows the home drives from place to place, with the head up. Not as fast
-    as it can, because then it trips over the rugs."""
+    """Somebody who knows the home drives from place to place, with the head up."""
 
-    SPEED, TURN = 0.3, 0.8  # m/s and rad/s
+    SPEED, TURN = RUN, TURN  # full speed: control.py slows it down where that is too fast
 
     def __init__(self, trial: Trial):
         super().__init__(trial)
@@ -130,6 +129,7 @@ class Driver(Wandering):
         self.floor = {tuple(np.round(spot * 10 - 0.5).astype(int)): spot
                       for spot in reachable(self.home)}
         self.way, self.stops, self.why, self.waited = [], [], "", 0.0
+        self.rugs = 0.0  # s that it went slower because of one
 
     def drive(self, where):
         x, y = self.bob.position[:2]
@@ -169,12 +169,24 @@ class Driver(Wandering):
 
     def tick(self):
         super().tick()
-        why = self.edges.why if self.edges.held > 0.3 else ""
+        self.rugs += TICK * bool(self.edges.rug)
+        # How much slower it goes than the driver wants, because of the guard alone.
+        why = self.edges.why if self.edges.why in ("edge", "unseen") else ""
         if why and not self.why:
-            self.stops.append([why, self.now, 0.0])
+            self.stops.append({"why": why, "when": self.now, "long": 0.0, "stood": 0.0,
+                               "near": self.around()})
         if why:
-            self.stops[-1][2] += TICK
+            self.stops[-1]["long"] += TICK
+            self.stops[-1]["stood"] += TICK * (np.hypot(*self.control.walk[:2]) < 0.04)
         self.why = why
+
+    def around(self) -> str:
+        """What is in front of its feet, the likely reason."""
+        x, y = self.bob.position[:2]
+        x, y = x + 0.25 * math.cos(self.bob.heading), y + 0.25 * math.sin(self.bob.heading)
+        close = min((t for t in self.home.things if t.kind != "cable"),
+                    key=lambda t: distance_to(t, x, y))
+        return close.kind if distance_to(close, x, y) < 0.15 else "open floor"
 
 
 def run_home(trial: Trial) -> dict:
@@ -183,7 +195,7 @@ def run_home(trial: Trial) -> dict:
         one.tick()
     path = np.array(one.path)[::25, :2]
     return {"home": trial.home, "minutes": trial.minutes, "stops": one.stops,
-            "guard": trial.guard, "falls": one.falls,
+            "guard": trial.guard, "falls": one.falls, "rugs": one.rugs,
             "walked": float(np.hypot(*np.diff(path, axis=0).T).sum())}
 
 
@@ -228,9 +240,14 @@ def main():
             stops = [stop for one in some for stop in one["stops"]]
             print(f"  {minutes:.0f} minutes, {sum(one['walked'] for one in some):.0f} m, "
                   f"{sum(len(one['falls']) for one in some)} falls")
-            print(f"  held back {len(stops) / minutes * 10:.1f} times in 10 minutes, "
-                  f"for {sum(s[2] for s in stops) / minutes / 60:.1%} of the time",
-                  dict(Counter(stop[0] for stop in stops)))
+            stood = [stop for stop in stops if stop["stood"] > 0.3]
+            print(f"  slowed down for nothing {len(stops) / minutes * 10:.1f} times in 10 "
+                  f"minutes, {sum(s['long'] for s in stops) / minutes / 60:.1%} of the time")
+            print(f"  stood still for nothing {len(stood) / minutes * 10:.1f} times, "
+                  f"{np.median([s['stood'] for s in stood] or [0]):.1f} s each:",
+                  dict(Counter((stop["why"], stop["near"]) for stop in stood)))
+            print(f"  slower for a rug {sum(o['rugs'] for o in some) / minutes / 60:.0%} "
+                  "of the time")
             continue
         print(f"  {'fell off, of ' + str(args.tries):14}", *(f"{how:>9}" for how in args.how))
         for place in args.places:

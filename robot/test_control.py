@@ -3,7 +3,8 @@
 import numpy as np
 import pytest
 
-from control import FASTEST, FASTEST_BACK, GIVE_UP, LATE, LOOK_LIMIT, PAUSE, SILENCE, Control
+from control import FASTEST, FASTEST_BACK, GIVE_UP, LATE, LOOK_LIMIT, PAUSE, SILENCE
+from control import WANDERING, WITH_TURN, Control
 from robot import State
 
 TICK = 0.02
@@ -58,10 +59,25 @@ def test_walks_when_told(me):
 
 
 def test_never_faster_than_the_walk_can(me):
-    assert me.run(3, forward=1, left=1, turn_left=1).walk == pytest.approx(FASTEST)
+    assert me.run(3, forward=1).walk == pytest.approx([FASTEST[0], 0, 0])
+    assert me.run(3, left=1).walk == pytest.approx([0, FASTEST[1], 0])
+    assert me.run(3, turn_left=1).walk == pytest.approx([0, 0, FASTEST[2]])
     assert me.run(3, forward=-1).walk == pytest.approx([-FASTEST_BACK, 0, 0])
     me.control.wish("app", [9, 9, 9], [9, 9], me.now)
     assert (np.abs(me.run(1, silent=True).walk) <= FASTEST).all()
+
+
+def test_slower_with_a_sharp_turn_and_while_wandering(me):
+    assert me.run(3, forward=1, turn_left=0.3).walk[0] == pytest.approx(FASTEST[0])
+    ahead, left, turn = me.run(3, forward=1, left=1, turn_left=1).walk
+    assert np.hypot(ahead, left) == pytest.approx(WITH_TURN[1][-1]) and turn == FASTEST[2]
+    me.run(PAUSE + 0.1, silent=True)
+    for push in (0, 1):
+        for _ in range(100):
+            me.now += TICK
+            me.control.wish("wandering", [push, 0, 0], [0, 0], me.now)
+            orders = me.control.step(State("walking", 0, 0, 90, "", 0), me.now)
+    assert orders.walk[0] == pytest.approx(WANDERING)
 
 
 def test_changes_speed_smoothly(me):
@@ -209,4 +225,4 @@ def test_the_controller_beats_the_app_and_the_app_beats_the_rest(me):
     assert me.control.report("me", me.now)["driver"] == "controller"
     assert hold("app", "voice", "wandering") == pytest.approx(0.4)
     assert hold("wandering", "voice") == pytest.approx(0.6)
-    assert hold("wandering") == pytest.approx(0.8)
+    assert hold("wandering") == pytest.approx(WANDERING / FASTEST[0])  # less than it wants

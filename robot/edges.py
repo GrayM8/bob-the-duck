@@ -27,6 +27,7 @@ class Edges:
     # What to do about floor it doesn't see. First look there.
     DOWN, SIDE = math.radians(-35), math.radians(80)  # how far the head can go
     LOOK = 0.8  # s for one look
+    LOOK_AGAIN = 2.5  # s, long enough to correct what it remembers
     # At a new place it first finds its balance, and then looks down to the left, to the right
     # and ahead: until when, in s, and where to.
     AROUND = (
@@ -48,6 +49,7 @@ class Edges:
         """After a fall, or when it was carried, nothing it remembers is where it was."""
         self.nearby.forget_all()
         self.first = 0.0  # s it has looked around at the new place, None when it is done
+        self.rug = False  # whether it is about to walk over the edge of a rug
         self.why = ""  # what holds it back: "edge", "unseen", "looking" or nothing
         self.look = None  # where the head should point for a moment: up and left
         self.looked = 0.0  # s it has looked at the same unseen floor
@@ -67,6 +69,7 @@ class Edges:
         self.held = self.held + passed if self.why in ("edge", "unseen") else 0.0
         self.nearby.move_to(*where[:2])
         self.nearby.stand(*where[:2])
+        self.rug = self.nearby.rugs(*self.path(walk, where)[1:]).sum() >= 3
         self.anyway = max(self.anyway - passed, 0.0)
         if self.anyway:
             self.why, self.look = "", None
@@ -98,7 +101,9 @@ class Edges:
             safe[:2] = 0.0
         held = left < self.AHEAD / 2
         self.why = why if held else "edge" if stuck else ""
-        self.look = self.towards(spot, where) if held and why == "unseen" else None
+        # Look there, also at an edge: it may have been wrong. Then the driver may look on.
+        again = held and self.held < self.LOOK_AGAIN
+        self.look = self.towards(spot, where) if again else None
         return safe
 
     def look_around(self, passed: float) -> np.ndarray:
@@ -112,15 +117,7 @@ class Edges:
     def time_left(self, walk: np.ndarray, where: np.ndarray) -> tuple:
         """How long it can walk like this until its feet leave the safe floor, why not
         longer, and where that is."""
-        times = np.arange(0, self.AHEAD + self.STEP, self.STEP)
-        x, y, facing = where
-        turned = facing + walk[2] * times
-        c, s = np.cos(turned), np.sin(turned)
-        middle = np.cumsum(np.stack([c * walk[0] - s * walk[1], s * walk[0] + c * walk[1]]), axis=1)
-        middle = (middle - middle[:, :1]) * self.STEP
-        ahead, left = self.BODY[:, None]
-        at_x = x + middle[0, :, None] + c[:, None] * ahead - s[:, None] * left
-        at_y = y + middle[1, :, None] + s[:, None] * ahead + c[:, None] * left
+        times, at_x, at_y = self.path(walk, where)
         drop, solid, unseen = self.nearby.footing(at_x, at_y)
         # Only what gets worse counts, or it couldn't step back from an edge.
         drops, gaps = drop.sum(axis=1), unseen.sum(axis=1)
@@ -133,6 +130,20 @@ class Edges:
         bad = drop[first] if over[first] else unseen[first]
         spot = np.array([at_x[first][bad].mean(), at_y[first][bad].mean()])
         return max(times[first] - self.STEP, 0.0), "edge" if over[first] else "unseen", spot
+
+    def path(self, walk: np.ndarray, where: np.ndarray) -> tuple:
+        """Where its feet can be in the next moments if it walks like this: the times, and
+        x and y with a row for each time."""
+        times = np.arange(0, self.AHEAD + self.STEP, self.STEP)
+        x, y, facing = where
+        turned = facing + walk[2] * times
+        c, s = np.cos(turned), np.sin(turned)
+        middle = np.cumsum(np.stack([c * walk[0] - s * walk[1], s * walk[0] + c * walk[1]]), axis=1)
+        middle = (middle - middle[:, :1]) * self.STEP
+        ahead, left = self.BODY[:, None]
+        at_x = x + middle[0, :, None] + c[:, None] * ahead - s[:, None] * left
+        at_y = y + middle[1, :, None] + s[:, None] * ahead + c[:, None] * left
+        return times, at_x, at_y
 
     def towards(self, spot: np.ndarray, where: np.ndarray) -> tuple:
         left = math.atan2(spot[1] - where[1], spot[0] - where[0]) - where[2]

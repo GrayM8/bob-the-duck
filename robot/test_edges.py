@@ -79,8 +79,11 @@ def test_slows_down_and_stops_before_an_edge():
 
 def test_an_edge_it_gets_no_picture_of_stops_it_too():
     edges = known(edge_ahead(0.4, nothing=True))
-    assert limited(edges, 0.25, 0, 0, seconds=5, at=np.array([0.24, 0, 0]))[0] == 0
+    close = np.array([0.24, 0, 0])
+    assert limited(edges, 0.25, 0, 0, seconds=1, at=close)[0] == 0
     assert edges.why == "unseen" and edges.look[0] < -0.5
+    assert limited(edges, 0.25, 0, 0, seconds=5, at=close)[0] == 0
+    assert edges.why == "unseen" and edges.look is None  # now the driver may look on
 
 
 def test_creeps_over_a_dark_patch_when_there_is_floor_behind_it():
@@ -88,6 +91,19 @@ def test_creeps_over_a_dark_patch_when_there_is_floor_behind_it():
     close = np.array([0.3, 0, 0])
     assert limited(edges, 0.25, 0, 0, at=close)[0] < 0.05
     assert limited(edges, 0.25, 0, 0, seconds=2, at=close)[0] == pytest.approx(Edges.CREEP)
+
+
+def test_notices_the_edge_of_a_rug_ahead():
+    def rug(at, high):
+        sight = flat_floor()
+        on_it = sight.start[0] + sight.ways[:, 0] * sight.reach > at
+        sight.reach[on_it] *= (sight.start[2] - high) / sight.start[2]
+        return sight
+
+    for at, high, sees in ((0.5, 0.008, True), (0.5, 0.002, False), (0.8, 0.008, False)):
+        edges = known(rug(at, high))
+        assert limited(edges, 0.5, 0, 0)[0] == pytest.approx(0.5)
+        assert edges.rug == sees, (at, high)
 
 
 def test_walks_backward_and_sideways_only_onto_floor_it_has_seen():
@@ -137,3 +153,12 @@ def test_does_not_walk_off(place):
     assert run_edge(Edge(3, "depth", place=place, how="fast", guard=False))["off"]
     result = run_edge(Edge(3, "depth", place=place, how="fast"))
     assert result["off"] is None and result["closest"] < 0.35
+
+
+def test_finds_the_floor_again_after_it_got_it_wrong():
+    edges = known(flat_floor())
+    edges.nearby.tilt = np.array([0.0, 0.06, -0.06])  # as after a stumble
+    for _ in range(12):
+        edges.see(flat_floor())
+    assert np.abs(edges.nearby.tilt).max() < 0.005
+    assert len(edges.nearby.drops(0, 0)) == 0

@@ -52,7 +52,7 @@ The page only says where the controls are. Everything that keeps the robot safe 
 - In a fall it takes the force out of its servos, about 0.13 s before it would count as fallen, so that its legs give way instead of passing the hit on to their gears (`falling.py`). In simulation that halves the hardest hits (above 6 N·m), and it survives exactly the same shoves as before. **Not connected to real servos yet: try it on the bench before the robot first walks.**
 - When a servo stops answering for 0.2 s, it takes the force out of all of them and says which one is missing. **Only a rule so far** (`silent_servos` in `power_board.toml`): the driver for the real servos doesn't exist yet.
 - After a fall it gets up by itself and ignores the driver until it stands and the controls have been let go.
-- Speeds, and how fast they change, stay within what the walk was trained for.
+- Speeds, and how fast they change, stay within what the walk was trained for. It goes slower in sharp turns, over the edge of a rug and while wandering, because today's walk can trip there. Those numbers are together at the top of the file, to be raised once a new walk has been judged.
 - When several things want to drive, the order is controller, app, voice, wandering. Only the app exists so far.
 
 The camera is on only while somebody watches, and the page says so.
@@ -95,7 +95,7 @@ How it works:
 
 In 48 homes it had never seen, with a person walking about, it bumped into something once in about 20 minutes, nearly always brushing the person's shoes with its foot, and never fell. That held with all furniture black or shiny. Blind it bumps more than 50 times in 10 minutes. Two things turned out to matter:
 
-- **The camera has to look about 28 degrees down.** At 12 degrees it can't see the floor near its feet, and it got stuck nine times as often.
+- **It has to see the floor near its feet.** The camera sits in the head 15 degrees down, and while wandering the head nods 13 more. Early on, before the robot looked down by itself where it was unsure, 12 degrees in all got it stuck nine times as often as 20. Now the exact angle matters little: 0 to 18 degrees of nod, and short looks down, all came out within chance of each other in 64 minutes each.
 - **Glass is invisible to the camera.** A door with a frame at the bottom is no problem. Into glass that goes down to the floor it walks at walking speed, feels it, steps back and turns away, about twice in 10 minutes in homes with such a door. A strip of tape or stickers 12 to 30 cm above the floor stops that.
 
 A small distance sensor (VL53L8CX) next to the camera made no difference that could be measured, not even at the glass door: it only sees glass it faces squarely. The simulated floor is flat and dry, there is no sunlight, and how badly the camera sees black things is a guess, so check all of this on the real robot.

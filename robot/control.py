@@ -31,6 +31,12 @@ FASTEST_BACK = 0.25
 SPEED_UP = np.array([1.0, 0.6, 4.0])  # per second
 SLOW_DOWN = np.array([2.5, 1.0, 8.0])
 
+# Where today's walk falls or comes close to it when it goes faster. Raise these when a new
+# walk has been judged. In m/s.
+WITH_TURN = (0.4, 0.8), (0.5, 0.4)  # while it turns this fast, in rad/s: at most this
+OVER_RUGS = 0.35  # when the camera sees the edge of a rug ahead
+WANDERING = 0.35
+
 LOOK_LIMIT = np.radians([35, 80])  # up or down, and to either side
 LOOK_SPEED = np.radians([50, 100])  # per second
 
@@ -174,7 +180,8 @@ class Control:
             for wish in self.wishes.values():
                 if now - wish.heard > PAUSE:
                     wish.ready = False
-            wish = self.wishes.get(self.in_charge(now))
+            source = self.in_charge(now)
+            wish = self.wishes.get(source)
             walk = np.zeros(3)
             if wish:
                 if wish.ready:
@@ -190,6 +197,12 @@ class Control:
                 walk = self.edges.limit(walk, state.where, passed)
                 if self.edges.look:
                     look = np.clip(self.edges.look, -LOOK_LIMIT, LOOK_LIMIT)
+            most = np.interp(abs(walk[2]), *WITH_TURN)
+            if self.edges and self.edges.rug:
+                most = min(most, OVER_RUGS)
+            if source == "wandering":
+                most = min(most, WANDERING)
+            walk[:2] *= most / max(np.hypot(*walk[:2]), most)
 
             braking = (np.abs(walk) < np.abs(self.walk)) | (walk * self.walk < 0)
             self.walk = towards(self.walk, walk, np.where(braking, SLOW_DOWN, SPEED_UP) * passed)

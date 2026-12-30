@@ -46,8 +46,10 @@ class Nearby:
     SURE = 0.5  # from here on something counts as being there
     HIT, FLOOR = 0.35, 0.03  # quick to believe in trouble, slow to believe it is gone
     GAP = 0.15  # a hint only, so it takes a few pictures
-    GAPS_TO = 1.2  # up to this far, further away the floor has holes of its own
+    CLOSE = 1.2  # Further away the picture has gaps of its own, and a small error in how the
+    # robot leans looks like a step, so gaps, drops and rugs only count up to there.
     LOWER = 0.03  # what is lower than this by more than the slack is no floor to walk onto
+    RUG = 0.004  # m that the floor goes up or down within 8 cm at the edge of a rug
     BEFORE = 0.55  # floor seen this close reaches back to the robot's own feet
     FEET = 0.16  # and this far around its middle it stands on it
 
@@ -60,6 +62,7 @@ class Nearby:
         self.floor = np.zeros((self.MANY, self.MANY), bool)  # seen, and it was free
         self.drop = np.zeros((self.MANY, self.MANY))  # like there, but where it goes down
         self.solid = np.zeros((self.MANY, self.MANY), bool)  # it measured something there
+        self.rug = np.zeros((self.MANY, self.MANY))  # like there, but the edge of a rug
         self.came = np.full((self.MANY, self.MANY), -1e9)  # when something moved in there
         self.now = 0.0
         self.middle = None
@@ -84,7 +87,7 @@ class Nearby:
                 new = (edge + np.arange(many)) % self.MANY
                 for layer, empty in (
                     (self.there, 0), (self.drop, 0), (self.floor, False), (self.solid, False),
-                    (self.came, -1e9),
+                    (self.came, -1e9), (self.rug, 0),
                 ):
                     if axis == 0:
                         layer[new] = empty
@@ -110,14 +113,14 @@ class Nearby:
         lower = high < -self.LOWER - slack
         through = sight.start[2] / (sight.start[2] - high[lower])
         ends = sight.start[:2] + (spots[lower, :2] - sight.start[:2]) * through[:, None]
-        ends = ends[np.hypot(ends[:, 0], ends[:, 1]) < 1.9]
+        ends = ends[np.hypot(ends[:, 0], ends[:, 1]) < self.CLOSE]
         near = away < 1.9
         square = self.squares(spots[near], sight.at)
         high, slack = high[near], slack[near]
         flat = self.count(square[(np.abs(high) <= slack) | ((high < 0) & ~lower[near])]) > 0
         drop = self.count(self.squares(ends, sight.at)) >= sight.points
         self.drop[drop] += self.HIT
-        self.drop[flat & ~drop] -= self.FLOOR
+        self.drop[flat & ~drop] -= self.GAP
         np.clip(self.drop, 0, 1, out=self.drop)
 
         # What was free until now, and isn't just the edge of something it knows already.
@@ -132,15 +135,31 @@ class Nearby:
         if sight.gaps is not None:
             ways = sight.ways[sight.gaps & (sight.ways[:, 2] < -0.1)]
             spots = sight.start + ways * (sight.start[2] / -ways[:, 2])[:, None]
-            spots = spots[np.hypot(spots[:, 0], spots[:, 1]) < self.GAPS_TO]
+            spots = spots[np.hypot(spots[:, 0], spots[:, 1]) < self.CLOSE]
             self.there[self.count(self.squares(spots, sight.at)) >= 2] += self.GAP + self.FLOOR
         np.clip(self.there, 0, 1, out=self.there)
         self.came[hit & was_free] = self.now
         self.floor |= flat & ~hit
         self.solid = (self.solid & ~flat) | hit
         if sight.dense:
+            some = (away[near] < self.CLOSE) & (np.abs(high) < 0.03)
+            self.find_rugs(square[some], high[some])
             self.floor |= self.up_to_the_feet(sight)
         self.floor &= self.drop <= self.SURE
+
+    def find_rugs(self, square: np.ndarray, high: np.ndarray):
+        """Small steps in the floor, by comparing the squares on both sides of each square.
+        Only within one picture, because the next one is a few mm higher or lower."""
+        many = self.count(square)
+        total = np.bincount(square, high, self.MANY**2 + 1)[:-1].reshape(many.shape)
+        sure = (many >= 3) & ~self.solid
+        mean = np.where(sure, total / np.maximum(many, 1), np.nan)
+        apart = [np.abs(np.roll(mean, 1, axis) - np.roll(mean, -1, axis)) for axis in (0, 1)]
+        known = np.isfinite(apart).any(axis=0)
+        step = np.fmax(*apart) > self.RUG
+        self.rug[step] += self.HIT
+        self.rug[known & ~step] -= self.GAP
+        np.clip(self.rug, 0, 1, out=self.rug)
 
     def up_to_the_feet(self, sight: Sight) -> np.ndarray:
         """The camera can't see the floor right in front of the feet. But where the closest
@@ -184,14 +203,24 @@ class Nearby:
         """Lays a plane through what is nearly floor, a little better with every picture."""
         some = np.flatnonzero(away < 1.5)[::8]
         near, high = np.column_stack([np.ones(len(some)), spots[some, :2]]), spots[some, 2]
-        off = high - near @ self.tilt
-        floor = np.abs(off) < 0.015 + 0.03 * away[some]
-        if floor.sum() < 60:
+
+        def floor_at(tilt, wide):
+            off = high - near @ tilt
+            return tilt, off, np.abs(off) < wide * (0.015 + 0.03 * away[some])
+
+        # After a stumble the last one can be far off. So start from level when that fits
+        # better, and look further up and down when neither does.
+        for wide in (1, 1.8):
+            tries = floor_at(self.tilt, wide), floor_at(np.zeros(3), wide)
+            tilt, off, floor = max(tries, key=lambda one: one[2].sum())
+            if floor.sum() > max(60, 0.4 * len(some)):
+                break
+        else:
             return
         near, off = near[floor], off[floor]
         steady = np.diag([2.0, 1.0, 1.0])  # don't tip over when it sees only a small patch
         change = np.linalg.solve(near.T @ near + steady, near.T @ off)
-        self.tilt = np.clip(self.tilt + 0.5 * change, -0.06, 0.06)
+        self.tilt = np.clip(tilt + 0.5 * change, -0.06, 0.06)
 
     def fade(self, share: float):
         self.there *= share
@@ -214,6 +243,10 @@ class Nearby:
         """Whether it knows what is at these places."""
         cell = tuple(self.cells(np.stack([x, y])) % self.MANY)
         return self.floor[cell] | (self.there[cell] > self.SURE) | (self.drop[cell] > self.SURE)
+
+    def rugs(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        """Whether the edge of a rug is at these places."""
+        return self.rug[tuple(self.cells(np.stack([x, y])) % self.MANY)] > self.SURE
 
     def footing(self, x: np.ndarray, y: np.ndarray) -> tuple:
         """Whether the floor is missing at these places, whether something stands there, and
