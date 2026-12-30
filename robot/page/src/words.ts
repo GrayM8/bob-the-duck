@@ -23,7 +23,7 @@ export function notice(now: Situation): string {
   if (now.outdated) return "The robot has different software now. Reload this page.";
   if (!state) return "Looking for the robot …";
   if (now.lost) return "No connection. The robot stops by itself. Trying again …";
-  if (state.problem) return state.problem;
+  if (state.problem && (state.stopped || state.doing === "fallen")) return state.problem;
   if (state.doing === "fallen" && state.stopped) return "It fell. Carry on to let it get up.";
   if (state.doing === "fallen") return "It fell. It gets up by itself in a moment.";
   if (state.doing === "getting up") return "It is getting up. You can drive again after that.";
@@ -37,6 +37,7 @@ export function notice(now: Situation): string {
   if (now.held === "edge") return "The floor ends there, so it stopped.";
   if (now.held === "unseen") return "It can't see the floor there, so it stopped.";
   if (now.held === "looking") return "It looks at the floor around it first.";
+  if (state.problem) return state.problem;
   if ((now.missing ?? 0) > MISSING) return "No picture yet. Trying again …";
   if ((now.picture ?? 0) > FROZEN) return "The picture is frozen.";
   if ((now.delay ?? 0) > SLOW) return "The connection is too slow to drive.";

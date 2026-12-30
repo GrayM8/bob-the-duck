@@ -6,7 +6,8 @@ import math
 import pytest
 
 from servo_watch import (
-    PLUGS, RAISE_OVER, REST, SILENT_FOR, START_FORCE, SWITCH_ON_WITHIN, Do, Heard, ServoWatch, explain,
+    EASY, NECK, PLUGS, RAISE_OVER, REST, SILENT_FOR, STANDS_WITHOUT, START_FORCE, SWITCH_ON_WITHIN,
+    Do, Heard, ServoWatch, explain,
 )  # fmt: skip
 
 TICK = 0.02
@@ -23,7 +24,7 @@ class Servos:
         self.angle = dict.fromkeys(JOINTS, angle)
         self.battery, self.on_for = True, 0.0
         self.unplugged = set()
-        self.now, self.did = 0.0, []
+        self.now, self.did, self.on_feet = 0.0, [], True
         self.forget(JOINTS)
         self.watch = ServoWatch(LIMITS)
         self.do = Do()
@@ -48,6 +49,8 @@ class Servos:
         there = [j for j in JOINTS if j not in self.unplugged] if self.powered else []
         for order in do.send:
             for joint in there:
+                if do.apart and joint == do.apart.joint:
+                    continue
                 if order == "limp":
                     self.force[joint] = 0.0
                 elif order == "settings":
@@ -58,10 +61,16 @@ class Servos:
                     if order == "hold":
                         assert abs(do.hold[joint] - self.angle[joint]) < math.radians(1.1)
             settled |= order == "settings" and len(there) == len(JOINTS)
+        if (one := do.apart) and one.joint in there:
+            self.settings[one.joint] |= one.settings
+            settled |= one.settings
+            self.force[one.joint] = one.force if self.settings[one.joint] or not one.force else 99.0
+            if one.hold is not None:
+                assert abs(one.hold - self.angle[one.joint]) < math.radians(1.1)
         self.just_lost = self.powered
         heard = {j: self.angle[j] if j in there and "read" in do.send else None for j in JOINTS}
         self.now += TICK
-        self.do = self.watch.step(self.now, Heard(self.powered, heard, settled))
+        self.do = self.watch.step(self.now, Heard(self.powered, heard, settled, self.on_feet))
         self.did.append((self.now, self.do, max(self.force.values()), len({*self.force.values()})))
         return self.do
 
@@ -113,16 +122,83 @@ def test_a_few_lost_answers_are_no_reason(servos):
     assert servos.run(1)[-1][1].ready
 
 
-@pytest.mark.parametrize("missing", ["left_knee", "right_hip_pitch", "left_ankle"])
-def test_lets_go_of_everything_when_one_is_missing(servos, missing):
-    servos.unplugged = {missing}
-    pulled = servos.now
+LETS_GO = [
+    {"left_knee"}, {"right_hip_pitch"}, {"left_ankle"},  # he can't stand without one of these
+    {"left_hip_yaw", "right_hip_yaw"}, {"head_yaw", "left_hip_roll"}, {"head_yaw", "head_roll"},  # two
+    set(PLUGS["neck"]), set(PLUGS["left hip"]), set(PLUGS["right knee"]),  # a whole cable
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("gone", LETS_GO, ids=lambda gone: "+".join(sorted(gone)))
+def test_lets_go_of_everything(servos, gone):
+    servos.unplugged = gone
+    missing, pulled = min(gone), servos.now
     did = servos.run(3)
     let_go = next(now for now, do, *_ in did if not do.force)
     assert let_go - pulled <= SILENT_FOR + 2 * TICK
     after = [(do, force) for now, do, force, _ in did if now > let_go]
     assert all(do.force == 0 and not do.ready and force == 0 for do, force in after)
     assert all(missing.replace("_", " ") in do.problem for do, _ in after)
+
+
+@pytest.mark.parametrize("joint", STANDS_WITHOUT)
+def test_stands_on_without_one_of_these(servos, joint):
+    servos.unplugged = {joint}
+    pulled = servos.now
+    did = servos.run(3)
+    told = next(now for now, do, *_ in did if do.problem)
+    assert told - pulled <= SILENT_FOR + 2 * TICK
+    for now, do, *_ in did:
+        assert do.force == 1 and do.ready  # the others hold him up all the time
+        if now >= told:
+            assert joint.replace("_", " ") in do.problem
+            assert do.apart.joint == joint and do.apart.force == 0
+            assert do.stay == (joint not in NECK) and do.still == (tuple(NECK) if joint in NECK else ())
+    assert ("Carry on" in servos.do.problem) == (joint in NECK)
+
+
+@pytest.mark.parametrize("joint", ["right_hip_roll", "neck_pitch"])
+def test_wakes_that_one_up_alone(servos, joint):
+    servos.unplugged = {joint}
+    servos.run(2)
+    servos.angle[joint] = -0.6
+    servos.unplugged = set()
+    back = servos.now
+    did = servos.run(8)
+    assert max(force for *_, force, _ in did) <= 1  # it never pushes before it has its settings
+    assert all(do.force == 1 for _, do, *_ in did)
+    own = [do.apart.force for _, do, *_ in did if do.apart]
+    assert own[0] == 0 and max(b - a for a, b in zip(own, own[1:])) <= START_FORCE
+    easy = [now for now, do, *_ in did if do.easy]
+    assert joint in did[-1][1].easy or easy[-1] - easy[0] == pytest.approx(EASY[1], abs=0.05)
+    assert servos.do == Do(send=("goals", "read"), force=1.0, ready=True)
+    whole = next(now for now, do, *_ in did if not do.problem)
+    assert whole - back > RAISE_OVER + EASY[1]
+
+
+def test_lets_go_after_all_if_he_tips_or_loses_another(servos):
+    servos.unplugged = {"head_yaw"}
+    assert servos.run(1)[-1][1].force == 1
+    servos.on_feet = False
+    did = servos.run(1)
+    assert did[1][1].force == 0 and "head yaw" in servos.do.problem
+    servos.unplugged = set()
+    servos.run(4)
+    servos.on_feet = True
+    assert servos.run(1)[-1][1].ready
+
+    servos.unplugged = {"left_hip_yaw"}
+    assert servos.run(1)[-1][1].force == 1
+    servos.unplugged = {"left_hip_yaw", "left_hip_roll"}
+    servos.run(0.3)
+    assert servos.do.force == 0 and "left hip yaw and left hip roll" in servos.do.problem
+
+
+def test_lying_down_he_lets_go_of_all_even_for_the_neck(servos):
+    servos.on_feet = False
+    servos.unplugged = {"head_pitch"}
+    servos.run(0.5)
+    assert servos.do.force == 0
 
 
 def test_wakes_up_gently_once_it_is_plugged_in_again(servos):

@@ -3,7 +3,7 @@ import threading
 import numpy as np
 import pytest
 
-from simulated import PICTURE, SimulatedRobot
+from simulated import JOINTS, PICTURE, SimulatedRobot
 
 
 @pytest.fixture(scope="module")
@@ -107,6 +107,69 @@ def test_power_that_goes_and_comes_back(robot):
     robot.drive(0, 0, 0)  # what Stop and Carry on do
     run(robot, 14)
     assert robot.read().doing == "standing" and not robot.read().problem
+
+
+def test_stands_without_a_hip_servo_and_walks_again_once_it_is_back(robot):
+    robot.drive(0.25, 0, 0)
+    run(robot, 1.5)
+    robot.board.pulled.add("right_hip_yaw")
+    for _ in range(100):
+        robot.drive(0.25, 0, 0)  # nobody stops driving
+        run(robot, 0.1)
+    state, at = robot.read(), robot.duck.position
+    assert state.doing == "standing" and state.stay and "right hip yaw" in state.problem
+    run(robot, 2)
+    assert np.linalg.norm(robot.duck.position - at) < 0.05
+
+    robot.board.pulled.clear()
+    fastest, yaw = 0.0, JOINTS.index("right_hip_yaw")
+    for _ in range(400):
+        run(robot, 0.02)
+        fastest = max(fastest, abs(robot.duck.data.qvel[robot.duck.qvel[yaw]]))
+    assert fastest < 1.0 and robot.read().doing == "standing" and not robot.read().problem
+    robot.drive(0.25, 0, 0)
+    run(robot, 3)
+    assert robot.read().doing == "walking" and robot.read().speed > 0.1
+
+
+def test_lets_go_when_he_tips_over_without_a_hip_servo_and_waits_for_it(robot):
+    run(robot, 1)
+    robot.board.pulled.add("left_hip_roll")
+    run(robot, 1)
+    assert robot.read().doing == "standing" and not robot.duck.limp
+    robot.duck.shove(0, 1.5)
+    run(robot, 2)
+    assert robot.read().doing == "fallen" and robot.duck.limp
+    run(robot, 5)
+    assert robot.read().doing == "fallen" and "left hip roll" in robot.read().problem
+    robot.board.pulled.clear()
+    run(robot, 12)
+    assert robot.read().doing == "standing" and not robot.read().problem
+
+
+def test_leaves_its_head_alone_without_one_of_its_servos(robot):
+    robot.look(0.3, 0.8)
+    run(robot, 1.5)
+    robot.board.pulled.add("head_roll")
+    run(robot, 0.5)
+    assert not robot.read().stay and "head roll" in robot.read().problem
+    turned = robot.duck.targets[robot.duck.head].copy()
+    robot.look(-0.3, -0.8)
+    robot.drive(0.25, 0, 0)  # what Carry on allows
+    run(robot, 4)
+    assert robot.read().doing == "walking" and robot.read().speed > 0.1
+    held = [0, 1, 2]  # neck, nod and turn. The fourth is limp
+    assert robot.duck.targets[robot.duck.head][held] == pytest.approx(turned[held])
+    robot.board.pulled.clear()
+    last = robot.duck.targets[robot.duck.head][held]
+    for _ in range(400):
+        run(robot, 0.02)
+        now = robot.duck.targets[robot.duck.head][held]
+        assert robot.read().doing == "walking"
+        if robot.read().problem:
+            assert np.abs(now - last).max() < 0.5 * 0.02 + 1e-6  # it comes back slowly
+        last = now
+    assert not robot.read().problem and robot.duck.targets[robot.duck.head[2]] < -0.5
 
 
 @pytest.mark.parametrize("plug, says", [("neck", "neck plug"), ("power", "power")])

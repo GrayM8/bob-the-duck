@@ -2,9 +2,13 @@
 
 Two rules, both from power_board.toml:
 
-- A servo that hasn't answered for 0.2 s counts as missing. Without a knee or a whole plug Bob
-  falls within a second or two. So all servos let go while he is still upright, he sinks down,
-  and he says which one is missing and which plug feeds it.
+- A servo that hasn't answered for 0.2 s counts as missing. He says which one it is and where to
+  look first.
+  - Without a hip's swing, a knee, an ankle or more than one servo Bob falls within a second or
+    two. So all servos let go while he is still upright, and he sinks down.
+  - Without one servo of the neck, or a hip's turn or lean, he can stand. So he stops and stands,
+    and that servo stays limp. With the neck's he may walk on once somebody pressed Carry on, but
+    his head stays as it is. With a hip's he may not. If he tips over, all of them let go.
 - Servos forget their settings when their power goes, and one that hears a goal may switch its
   motor on by itself, with full force. So after every switch-on they are first told to stay
   limp, then get their settings, then are asked where they are, and only then hold that place, with
@@ -16,7 +20,7 @@ back. There is no driver for real servos yet, only the simulated robot in simula
 
 import math
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 RULES = tomllib.loads((Path(__file__).parent / "power_board.toml").read_text(encoding="utf-8"))
@@ -28,6 +32,7 @@ SLOWLY = RULES["power_came_back"]["slowly"]  # rad/s, how fast goals may move un
 REST = 1.0  # s without a word, so that the board's switch cools down
 STILL = math.radians(1), 0.3  # moving less than this for so many s is lying still
 SLOW = 1.5  # s until it says why it is still limp
+EASY = 0.5, 3.0  # rad/s, and for how many s: how a single servo goes back to work while he stands
 BEYOND = math.radians(5)  # a joint may seem this far past its end, from how its horn sits. A guess
 
 NO_POWER = "The servos get no power. Check the battery's plug and the fuse, then press Stop and Carry on."
@@ -40,13 +45,29 @@ PLUGS = {
 } | {"neck": ["neck_pitch", "head_pitch", "head_yaw", "head_roll"]}
 
 
+SERVOS = [joint.replace("_", " ") for joints in PLUGS.values() for joint in joints]
+NECK = PLUGS["neck"]
+STANDS_WITHOUT = [*NECK, *(f"{side}_{joint}" for side in ("left", "right") for joint in ("hip_yaw", "hip_roll"))]
+
+
 @dataclass(frozen=True)
 class Heard:
     """What the driver found out in the last round."""
 
     powered: bool  # the board says that the servos have power
     angles: dict[str, float | None]  # rad, of each joint. None: no answer, or a garbled one
-    settled: bool = False  # every servo took its settings from this round and read back the same
+    settled: bool = False  # every servo it wrote settings to in this round read back the same
+    on_feet: bool = True  # it stands or walks
+
+
+@dataclass(frozen=True)
+class Apart:
+    """What one servo gets instead of what all the others get."""
+
+    joint: str
+    settings: bool = False  # write them first
+    force: float = 0.0  # 0 is limp
+    hold: float | None = None  # rad
 
 
 @dataclass(frozen=True)
@@ -59,6 +80,10 @@ class Do:
     hold: dict = field(default_factory=dict)  # rad, for "hold"
     ready: bool = False  # it may stand, walk and get up
     problem: str = ""  # for whoever drives
+    apart: Apart | None = None
+    stay: bool = False  # it may stand, but not walk
+    still: tuple = ()  # joints that keep the goal they have
+    easy: tuple = ()  # joints whose goals may only move as slowly as EASY says
 
 
 class ServoWatch:
@@ -66,7 +91,7 @@ class ServoWatch:
         """limits: how far each joint can turn, in rad."""
         self.limits = limits
         self.angles: dict[str, float] = {}
-        self.missing: list[str] = []
+        self.lame, self.part = "", ""  # the servo he stands without, and how far it is with waking up
         self.go("switching on", 0.0)
 
     def go(self, doing: str, now: float):
@@ -109,11 +134,13 @@ class ServoWatch:
             return Do(switch=False, problem="The servos lost their power.")
 
         silent = [joint for joint in self.limits if now - self.heard[joint] >= SILENT_FOR]
-        if silent:
-            if self.doing != "waking up":
-                self.go("waking up", now)
-                self.heard |= dict.fromkeys(silent, now - SILENT_FOR)
-            self.missing = silent
+        if self.doing == "ready" and heard.on_feet and len(silent) == 1 and silent[0] in STANDS_WITHOUT:
+            self.doing, self.lame, self.part = "standing", silent[0], "gone"
+        if self.doing == "standing" and heard.on_feet and set(silent) <= {self.lame}:
+            return self.stand(now, heard, bool(silent))
+        if (silent or self.doing == "standing") and self.doing != "waking up":
+            self.go("waking up", now)
+            self.heard |= dict.fromkeys(silent, now - SILENT_FOR)
         if self.doing == "waking up":
             return self.wake(now, heard, silent)
 
@@ -122,6 +149,42 @@ class ServoWatch:
         if self.doing == "holding" and force < 1:
             return Do(send=("hold", "read"), force=force, hold=self.place)
         self.doing = "ready"
+        return Do(send=("goals", "read"), force=1.0, ready=True)
+
+    def stand(self, now: float, heard: Heard, gone: bool) -> Do:
+        """On without one servo. When it answers again it is woken alone, while he stands on the others."""
+        joint, angle = self.lame, heard.angles[self.lame]
+        hip = joint not in NECK
+        group = (joint,) if hip else tuple(NECK)
+        do = Do(send=("goals", "read"), force=1.0, ready=True, stay=hip, still=() if hip else group)
+        if gone:
+            self.part, self.settled, self.lay = "gone", False, None
+            then = "It can't walk like this." if hip else "Carry on to drive without moving its head."
+            return replace(do, apart=Apart(joint), problem=f"{explain([joint])} {then}")
+
+        if self.part == "gone":
+            self.part = "waking"
+        back = replace(do, problem=f"The {joint.replace('_', ' ')} servo answers again and goes back to work.")
+        passed = now - self.lain
+        if self.part == "waking":
+            self.settled |= heard.settled
+            low, high = self.limits[joint]
+            if angle is None or not self.settled:
+                return replace(back, apart=Apart(joint, settings=True))
+            if self.lay is None or abs(angle - self.lay) > STILL[0]:
+                self.lay, self.lain = angle, now
+            elif passed >= STILL[1] and low - BEYOND < angle < high + BEYOND:
+                self.part, self.place, self.lain = "holding", min(max(angle, low), high), now
+                return replace(back, apart=Apart(joint, force=START_FORCE, hold=self.place))
+            return replace(back, apart=Apart(joint))
+        if self.part == "holding":
+            force = START_FORCE + (1 - START_FORCE) * passed / RAISE_OVER
+            if force < 1:
+                return replace(back, apart=Apart(joint, force=force, hold=self.place))
+            self.part, self.lain, passed = "easing", now, 0.0
+        if passed < EASY[1]:
+            return replace(back, still=(), easy=group)
+        self.go("ready", now)
         return Do(send=("goals", "read"), force=1.0, ready=True)
 
     def wake(self, now: float, heard: Heard, silent: list[str]) -> Do:

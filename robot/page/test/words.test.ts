@@ -20,6 +20,9 @@ test("says what matters most", () => {
   assert.match(notice({ ...fine, state: { ...state, let_go_first: true } }), /Let go/);
   const missing = { ...bad, problem: "No answer from left knee. Check the left knee plug." };
   assert.match(notice({ ...fine, state: missing }), /left knee plug/);
+  const walking = { ...state, problem: "No answer from head yaw." };
+  assert.match(notice({ ...fine, state: walking }), /head yaw/);
+  assert.match(notice({ ...fine, state: walking, held: "edge" }), /floor ends/);
   assert.match(notice({ ...fine, held: "edge" }), /floor ends/);
   assert.match(notice({ ...fine, held: "unseen" }), /can't see the floor/);
   assert.match(notice({ ...fine, picture: 2000 }), /frozen/);

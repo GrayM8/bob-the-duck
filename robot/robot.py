@@ -22,7 +22,8 @@ class State:
     celsius: float
     where: tuple = (0.0, 0.0, 0.0)  # m, m and rad: where it thinks it is, by its own steps
     lifted: bool = False  # nothing presses on its feet, so somebody carries it
-    problem: str = ""  # with its servos, in words for whoever drives. It stays down until it is gone
+    problem: str = ""  # with its servos, in words for whoever drives
+    stay: bool = False  # because of that it may stand, but not walk
 
     @property
     def down(self) -> bool:

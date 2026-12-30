@@ -16,7 +16,7 @@ from sim import JOINTS, LIMITS, TICK, Bob, build_model, our_robot, place_on
 import room
 from robot import State
 from senses import Senses
-from servo_watch import PLUGS, SLOWLY, Do, Heard, ServoWatch
+from servo_watch import EASY, PLUGS, SLOWLY, Do, Heard, ServoWatch
 
 PICTURE = (960, 720)
 PICTURES_PER_SECOND = 30
@@ -32,8 +32,53 @@ WATTS_PER_TORQUE = 2.0  # W for each (N·m)², in every servo
 WARMER = 8.0  # °C for each W of heat, only for the measured servo. Between 6 and 11 on other people's
 
 
+class PretendBoard:
+    """The servos' plugs and power, and that they forget their settings without it. How the real
+    board behaves is in power_board.toml."""
+
+    RISES = 0.2  # s from switching on until the servos have power
+
+    def __init__(self):
+        self.pulled: set[str] = set()  # plugs from PLUGS, or single joints
+        self.battery = True
+        self.on_for = self.RISES
+        self.settled = np.ones(len(JOINTS), bool)
+
+    @property
+    def live(self) -> np.ndarray:
+        """Which servos have power."""
+        without = {joint for name in self.pulled for joint in PLUGS.get(name, [name])}
+        there = np.array([joint not in without for joint in JOINTS])
+        return there & (self.battery and self.on_for >= self.RISES)
+
+    def round(self, do: Do, angles: np.ndarray, on_feet: bool) -> Heard:
+        """Does what it is told, and answers."""
+        self.on_for = self.on_for + TICK if do.switch and self.battery else 0.0
+        live = self.live
+        self.settled &= live
+        asked = np.full(len(JOINTS), "settings" in do.send)
+        if do.apart and do.apart.settings:
+            asked[JOINTS.index(do.apart.joint)] = True
+        self.settled |= asked & live
+        heard = zip(JOINTS, angles, live, strict=True)
+        return Heard(
+            powered=self.battery and self.on_for >= self.RISES,
+            angles={j: float(angle) if on and "read" in do.send else None for j, angle, on in heard},
+            settled=bool(asked.any() and self.settled[asked].all()),
+            on_feet=on_feet,
+        )
+
+
 class Wired(Bob):
-    """Bob, knowing only what his servos answer."""
+    """Bob with plugs that can come off. He only knows what his servos answer."""
+
+    def __init__(self, *args, **more):
+        self.board = PretendBoard()
+        self.watch = ServoWatch({joint: LIMITS[joint] for joint in JOINTS})
+        self.watch.already_awake(0.0)
+        self.do = Do(send=("goals", "read"), force=1.0, ready=True)
+        self.clock = 0.0
+        super().__init__(*args, **more)
 
     def reset(self):
         self.silent = np.zeros(len(JOINTS), bool)
@@ -48,38 +93,36 @@ class Wired(Bob):
         self.last = np.array(angles)
         return [turning, down, angles, speeds]
 
+    def tick(self):
+        self.mind_servos()
+        super().tick()
 
-class PretendBoard:
-    """The servos' plugs and power, and that they forget their settings without it. How the real
-    board behaves is in power_board.toml."""
+    def mind_servos(self):
+        """One round with the servos, before thinking about where to go."""
+        self.clock += TICK
+        heard = self.board.round(self.do, self.data.qpos[self.qpos], self.doing == "walking")
+        self.do = do = self.watch.step(self.clock, heard)
+        self.silent[:] = [heard.angles[joint] is None for joint in JOINTS]
+        if self.limp and "hold" in do.send:
+            self.limp = False
+            self.start("lying")  # it stays the way it lies, and gets up once it has all its force
+            self.targets = np.array([do.hold[joint] for joint in JOINTS])
+            self.slowly = SLOWLY
+        elif not do.force:
+            self.limp = True
 
-    RISES = 0.2  # s from switching on until the servos have power
-
-    def __init__(self):
-        self.pulled: set[str] = set()  # names from PLUGS
-        self.battery = True
-        self.on_for = self.RISES
-        self.settled = np.ones(len(JOINTS), bool)
-
-    @property
-    def live(self) -> np.ndarray:
-        """Which servos have power."""
-        there = [not any(joint in PLUGS[plug] for plug in self.pulled) for joint in JOINTS]
-        return np.array(there) & (self.battery and self.on_for >= self.RISES)
-
-    def round(self, do: Do, angles: np.ndarray) -> Heard:
-        """Does what it is told, and answers."""
-        self.on_for = self.on_for + TICK if do.switch and self.battery else 0.0
-        live = self.live
-        self.settled &= live
-        if "settings" in do.send:
-            self.settled |= live
-        heard = zip(JOINTS, angles, live, strict=True)
-        return Heard(
-            powered=self.battery and self.on_for >= self.RISES,
-            angles={j: float(angle) if on and "read" in do.send else None for j, angle, on in heard},
-            settled="settings" in do.send and bool(self.settled.all()),
-        )
+        self.strength = np.full(len(JOINTS), do.force)
+        self.instead = {i: self.instead.get(i, self.targets[i]) for i in map(JOINTS.index, do.still)}
+        self.easy = {JOINTS.index(joint): EASY[0] for joint in do.easy}
+        if do.apart:
+            joint = JOINTS.index(do.apart.joint)
+            self.strength[joint] = do.apart.force
+            if do.apart.hold is not None:
+                self.instead[joint] = do.apart.hold
+        if do.stay:
+            self.drive()
+        self.live[:] = self.board.live
+        self.push()
 
 
 class SimulatedRobot:
@@ -99,11 +142,8 @@ class SimulatedRobot:
         robot = our_robot()
         self.on_table = on_table
         self.duck = Wired(build_model(robot, lambda spec: furnish(spec, robot, on_table)))
-        self.board = PretendBoard()  # pull its plugs to see what he does
-        self.watch = ServoWatch({joint: LIMITS[joint] for joint in JOINTS})
-        self.watch.already_awake(0.0)
-        self.do = Do(send=("goals", "read"), force=1.0, ready=True)
-        self.clock, self.pull = 0.0, pull
+        self.board = self.duck.board  # pull its plugs to see what he does
+        self.pull = pull
         self.put_back()
         self.senses = Senses(self.duck, World(room.home(on_table)), ["depth camera"], 0, {})
         self.new = []
@@ -127,36 +167,19 @@ class SimulatedRobot:
         else:
             self.duck.reset()
 
-    def mind_servos(self):
-        """One round with the servos, before thinking about where to go."""
-        duck, angles = self.duck, self.duck.data.qpos[self.duck.qpos]
-        self.clock += TICK
-        if self.pull:
-            off = self.PULLED[0] < self.clock < self.PULLED[1]
-            self.board.battery = not (off and self.pull == "power")
-            self.board.pulled = {self.pull} if off and self.pull != "power" else set()
-        heard = self.board.round(self.do, angles)
-        self.do = do = self.watch.step(self.clock, heard)
-        duck.silent[:] = [heard.angles[joint] is None for joint in JOINTS]
-        if duck.limp and "hold" in do.send:
-            duck.limp = False
-            duck.start("lying")  # it stays the way it lies, and gets up once it has all its force
-            duck.targets = np.array([do.hold[joint] for joint in JOINTS])
-            duck.slowly = SLOWLY
-        elif not do.force:
-            duck.limp = True
-        duck.strength, duck.live[:] = do.force, self.board.live
-        duck.push()
-
     def tick(self):
         duck = self.duck
-        self.mind_servos()
+        if self.pull:
+            off = self.PULLED[0] < duck.clock < self.PULLED[1]
+            what = self.pull if self.pull in PLUGS else self.pull.replace(" ", "_")
+            self.board.battery = not (off and what == "power")
+            self.board.pulled = {what} if off else set()
         duck.tick()
         self.new += self.senses.tick()
         self.pose = duck.data.qpos.copy()
 
         # If it can't get up, somebody walks over and puts it back where it started.
-        waiting = duck.hold or not self.do.ready
+        waiting = duck.hold or not duck.do.ready
         self.down_for = self.down_for + TICK if duck.down and not waiting else 0.0
         if self.down_for > duck.PATIENCE:
             self.put_back()
@@ -200,7 +223,8 @@ class SimulatedRobot:
             celsius=float(self.heat[hottest]),
             where=tuple(self.senses.where),
             lifted=self.senses.lifted(),
-            problem=self.do.problem,
+            problem=duck.do.problem,
+            stay=duck.do.stay,
         )
 
     def sights(self):
@@ -209,7 +233,7 @@ class SimulatedRobot:
 
     def drive(self, forward, left, turn_left):
         if self.duck.hold:  # after a stop, so somebody had a look
-            self.watch.try_again(self.clock)
+            self.duck.watch.try_again(self.duck.clock)
         self.duck.hold = False
         self.duck.drive(forward, left, turn_left)
 

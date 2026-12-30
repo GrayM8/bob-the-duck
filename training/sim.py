@@ -593,8 +593,11 @@ class Bob(Duck):
         self.command = np.zeros(3)  # forward, sideways, turn
         self.hold = False  # True keeps it from getting up, even halfway
         self.limp = False  # True takes the force out of all its servos until it is False again
-        self.strength = 1.0  # share of its usual force. It only gets up with all of it
+        self.strength = 1.0  # share of its usual force, or one for each. It only gets up with all
         self.slowly = np.inf  # rad/s, no goal moves faster than this until it stands again
+        self.easy = {}  # the same for single joints, by their place in JOINTS
+        self.instead = {}  # rad, goals for single joints whatever it wants to do with them
+        self.targets = stand.copy()
         self.live = np.ones(len(JOINTS))  # 0 for a servo without power
         self.stand = stand
         self.leveler = Steady(self.LEVEL) if self.LEVEL else None
@@ -616,13 +619,13 @@ class Bob(Duck):
     def push(self):
         """Sets how hard its servos may push, from what it is doing and what they are allowed."""
         share = {"walking": 1.0, "falling": 0.0}.get(self.doing, self.GETUP_FORCE)
-        share *= 0.0 if self.limp else self.strength
-        live = np.ones(self.model.nu)
+        shares, live = np.zeros(self.model.nu), np.ones(self.model.nu)
+        shares[self.ctrl] = 0.0 if self.limp else share * self.strength
         live[self.ctrl] = self.live
         if self.servos:
-            self.servos.share, self.servos.live = share, live
+            self.servos.share, self.servos.live = shares, live
         else:
-            self.model.actuator_forcerange[:] = self.full_force * share * live[:, None]
+            self.model.actuator_forcerange[:] = self.full_force * (shares * live)[:, None]
             joints = self.model.actuator_trnid[:, 0]
             dof = self.model.jnt_dofadr[joints]
             self.model.dof_damping[dof] = np.where(live, self.full_drag[dof], WITHOUT_POWER)
@@ -658,7 +661,7 @@ class Bob(Duck):
         """Run the right policy once and move the servo targets."""
         if self.getup:
             self.choose()
-        before = self.targets if self.doing != "walking" else None
+        before = self.targets
         if self.doing == "walking":
             self.slowly = np.inf
             self.action = self.policy.run(None, {"obs": self.observe()[None]})[0][0]
@@ -680,11 +683,16 @@ class Bob(Duck):
             )
             step = self.slowly * TICK
             self.targets = np.clip(self.targets, before - step, before + step)
+        for joint, slowly in self.easy.items():
+            step = slowly * TICK
+            self.targets[joint] = np.clip(self.targets[joint], before[joint] - step, before[joint] + step)
         if self.REIN_IN:
             self.targets = rein_in(self.targets, self.data.qpos[self.qpos])
         if self.REIN_IN or self.doing == "walking":  # today's get-up can't do without it yet
             neck, nod, _, tilt = self.head
             self.targets[nod] = keep_head(*self.targets[[neck, nod, tilt]])
+        for joint, goal in self.instead.items():
+            self.targets[joint] = goal
         self.data.ctrl[self.ctrl] = self.targets
         self.time += TICK
 
@@ -719,7 +727,7 @@ class Bob(Duck):
         elif self.doing == "lying":
             self.steady = self.steady + TICK if turning < self.CALM else 0.0
             rested = min(self.steady, self.time - 0.3) > 0.2 or self.time > 1.5
-            if rested and self.strength >= 1:
+            if rested and np.min(self.strength) >= 1:
                 self.start("getting up")
         elif self.doing == "getting up":
             standing = self.upright > 0.98 and np.abs(angles - self.stand).max() < self.CLOSE

@@ -77,6 +77,7 @@ class Control:
         self.number = -1  # of its last command
         self.stopped = False
         self.down = False
+        self.problem = ""
         self.walk = np.zeros(3)
         self.look = np.zeros(2)
         self.look_goal = np.zeros(2)
@@ -169,6 +170,10 @@ class Control:
             passed = min(now - self.last_step, 0.1) if self.last_step is not None else 0.0
             self.last_step = now
             self.down = state.down
+            # A servo that he can stand without: he stops until the driver has read it.
+            if state.stay or (state.problem and not self.problem and not state.down):
+                self.stopped = True
+            self.problem = state.problem
             if self.driver is not None and now - self.wishes["app"].heard > GIVE_UP:
                 self.let_go(self.driver)
 

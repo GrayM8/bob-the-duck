@@ -312,6 +312,18 @@ def test_says_which_plug_came_off(running, visit, monkeypatch):
     expect(page.locator("#doing")).to_have_text("Fallen")
 
 
+def test_a_missing_neck_servo_stops_it_until_carry_on(running, visit, monkeypatch):
+    monkeypatch.setattr(SimulatedRobot, "PULLED", (4.0, 1e9))
+    page = visit(running(SimulatedRobot(pull="head yaw")).url)
+    start_driving(page)
+    expect(page.locator("#notice")).to_contain_text("No answer from head yaw", timeout=20_000)
+    expect(page.locator("#doing")).to_have_text("Standing")
+    page.get_by_role("button", name="Carry on").click()
+    page.wait_for_timeout(300)
+    page.keyboard.down("w")
+    expect(page.locator("#doing")).to_have_text("Walking", timeout=10_000)
+
+
 def test_stops_at_the_edge_of_a_table_and_says_why(running, visit):
     server = running(SimulatedRobot(on_table=True))
     page = visit(server.url)

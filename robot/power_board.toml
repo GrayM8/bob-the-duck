@@ -55,10 +55,14 @@ why = "Shows a worn plug or a bad ground before it fails."
 
 [silent_servos]
 silent_for = 0.2  # s
-do = "take the force out of all servos, as robot/falling.py does in a fall, and say which servo is missing and which plug feeds it: a leg's hip plug feeds its first three servos, its knee plug the knee and the ankle"
-stand_again = "only after all 14 answer and servo_settings.toml has been written and read back"
+do = "say which servo is missing and where to look first: a leg's hip plug feeds its first three servos, its knee plug the knee and the ankle. Then, by what is missing:"
+one_of_the_neck = "stop and stand, that servo limp. Walk on only after somebody pressed Carry on, with the head left as it is"
+a_hips_turn_or_lean = "stop and stand, that servo limp. No walking until it is back"
+anything_else = "a hip's swing, a knee, an ankle, two servos or a whole plug: take the force out of all servos, as robot/falling.py does in a fall"
+stand_again = "only after all 14 answer and servo_settings.toml has been written and read back. A single servo that comes back while he stands is woken alone: limp, settings, 0.3 s still, then force over 2 s and slow goals"
 code = "robot/servo_watch.py. The simulated robot shows it: uv run main.py --pull \"left knee\""
 why = "Each cable feeds its servos alone. In simulation he always falls within 2 s without a knee plug, 13 of 20 times without a hip plug or with one dead knee, and never within 4 s with only a hip's turn or lean, or the neck, dead. 0.2 s is ten rounds in a row, so a few bad answers don't drop him. He never leaned past 60 degrees sooner than 0.8 s, so he is still upright when he lets go. That leaves 0.05 hits above 6 N m on the gears per fall with a dead knee, against 2 if he just carries on."
+checked = "robot/judge_servos.py, December 29, 2026, in simulation: each servo and plug 60 times, while he stood, walked and turned. Without a servo of the neck or a hip's turn or lean he never fell, and he walked on 240 of 240 times without one of the neck. Without anything else he always let go at once, and he always stood again once it was back."
 not_covered = "A servo that lost only its data wire still has power, and stays stiff where it was."
 
 [leak]

@@ -19,6 +19,7 @@ class Drive:
         self.now = 100.0
         self.number = 0
         self.doing = "standing"
+        self.trouble = {}  # with the servos
         self.orders = None
         self.control.take("me", False, self.now)
 
@@ -37,7 +38,7 @@ class Drive:
             self.now += TICK
             if sticks.get("silent") is None:
                 self.say(page, **sticks)
-            state = State(self.doing, 0.0, 0.0, 90.0, "left knee", 30.0)
+            state = State(self.doing, 0.0, 0.0, 90.0, "left knee", 30.0, **self.trouble)
             self.orders = self.control.step(state, self.now)
         return self.orders
 
@@ -65,6 +66,45 @@ def test_never_faster_than_the_walk_can(me):
     assert me.run(3, forward=-1).walk == pytest.approx([-FASTEST_BACK, 0, 0])
     me.control.wish("app", [9, 9, 9], [9, 9], me.now)
     assert (np.abs(me.run(1, silent=True).walk) <= FASTEST).all()
+
+
+def test_a_servo_he_can_walk_without_stops_him_until_carry_on(me):
+    assert me.run(1, forward=1).walk[0] > 0
+    me.trouble = {"problem": "No answer from head yaw."}
+    assert me.run(1, forward=1) is None
+    me.control.carry_on("me")
+    assert me.run(0.5, forward=1).walk[0] == 0  # the controls have to be let go first
+    me.run(0.1)
+    assert me.run(1, forward=1).walk[0] > 0  # although it is still missing
+    me.trouble = {"problem": "The head yaw servo answers again."}
+    assert me.run(0.5, forward=1).walk[0] > 0
+    me.trouble = {}
+    assert me.run(0.5, forward=1).walk[0] > 0
+    me.trouble = {"problem": "No answer from head yaw."}  # and the next time again
+    assert me.run(0.1, forward=1) is None
+
+
+def test_no_walking_without_a_hip_servo_whatever_anybody_presses(me):
+    me.trouble = {"problem": "No answer from left hip yaw.", "stay": True}
+    me.run(0.1)
+    for _ in range(3):
+        me.control.carry_on("me")
+        me.run(0.1)
+        assert me.run(1, forward=1) is None
+    me.trouble = {}
+    assert me.run(1, forward=1) is None  # somebody has to look first
+    me.control.carry_on("me")
+    me.run(0.1)
+    assert me.run(1, forward=1).walk[0] > 0
+
+
+def test_a_problem_that_puts_him_down_needs_no_button(me):
+    """He gets up by himself once the servo is back, like after any fall."""
+    me.trouble, me.doing = {"problem": "No answer from left knee."}, "fallen"
+    assert me.run(0.5, forward=1) is not None
+    me.trouble, me.doing = {}, "standing"
+    me.run(0.1)
+    assert me.run(1, forward=1).walk[0] > 0
 
 
 def test_slower_with_a_sharp_turn_and_while_wandering(me):
