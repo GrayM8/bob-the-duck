@@ -44,6 +44,8 @@ def wires() -> list[Wire]:
         cable("right_eye_cable", "Right eye", "head_board.right eye", "right_eye.wires", (2.4, 0.8), "5 V, ground and eye data", "28 AWG", EYE),
         usb("usb_camera_cable", "Depth camera's USB cable", "usb_camera.cable", "usb_camera_end.cable", 3.5, USB + " Drawn as thick as the USB 3 cable that the camera may need one day. Plug it into the computer before the back goes on."),
         usb("usb_antennas_cable", "Antennas' USB cable", "usb_antennas.cable", "usb_antennas_end.cable", 3.5, USB),
+        cable("camera_ribbon", "Color camera's flat cable", "camera.ribbon", "computer.camera 0", (11.5, 0.4), "the camera's picture", "flat cable, 300 mm",
+              "Raspberry Pi's cable for the Pi 5, the 22 narrow contacts at the computer. It has 15 contacts at the camera: look at the camera's socket first, for if that has 22, the cable needs 22 at both ends. The first 3 cm at the camera are 16 mm wide. Fold it over once at 45 degrees, 64 mm from its wide end, and press the fold flat with a finger, not with a tool. The spare length lies in five loose layers in the corner in front of the computer.", long=300),
         cable("microphone_ribbon", "Microphones' flat cable", "microphone_ring.ribbon", "ears_board.microphones", (12.5, 0.4), "the four microphones", "flat cable, 50 mm",
               "24 contacts, 0.5 mm apart. The one in the box is 200 mm long, too much for the 25 mm between the two boards. Look at it first: a short one has to have its contacts on the same sides.", long=50),
         cable("usb_ears_cable", "Hearing board's USB cable", "usb_ears.cable, thin side", "ears_board.usb", (2.4, 0.8), "USB data and ground", "thin USB 2 cable without its jacket",

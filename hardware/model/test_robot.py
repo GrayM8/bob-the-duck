@@ -177,3 +177,10 @@ def test_the_simulation_has_the_same_parts_and_weights():
     lines += simulation.heavier(simulation.sections(model), said["section"])
     lines += simulation.other_shapes(simulation.printed(model), said["printed"])
     assert not lines, "\n".join(lines + ["Put it right with `uv run simulation.py --write`."])
+
+
+def test_the_plugs_and_boards_in_the_head_come_out_again():
+    """Each in the order and the way that robot.py says. `uv run pull_out.py` tries all parts of the robot."""
+    import pull_out
+
+    assert not pull_out.stuck(("usb_camera", "usb_antennas", "usb_ears", "usb_camera_end", "usb_antennas_end", "pin_guard", "pin_plug", "computer", "ears_board", "antenna_adapter"))

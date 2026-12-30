@@ -3,9 +3,11 @@
     uv run head_cables.py                  finds all of them again and writes head_cables.json. Takes about an hour
     uv run head_cables.py lamp_cable       only this one, round all others
 
-Run it after a change to the head or to neck_cables.py. See board_cables.py, which does the same for the body.
+Run it after a change to the head or to neck_cables.py. See board_cables.py, which does the same for the body. The color
+camera's flat cable isn't searched: it is laid by hand, see camera_ribbon().
 """
 
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -14,15 +16,15 @@ import hip_cables
 import neck_cables
 import one_body
 from hip_cables import read
-from one_body import Room, Way, Z
+from one_body import Room, Way, Z, strands
+from tape import FOLD, Laid, Turn, lay
 
 FILE = Path(__file__).with_suffix(".json")
 DOWN = (0, 0, -1)
 LOW, HIGH = (-60, -95, 160), (112, 95, 250)  # the room inside the head
 MOVING = ("neck_yaw", "neck_upper", "neck_lower")
 KEEP_FREE = {  # room for plugs, fingers and air that no wire may take
-    "computer": ("low USB-A plugs", "camera cable, bending away", "air into the fan"),
-    "camera": ("ribbon, bending back",),
+    "computer": ("low USB-A plugs", "air into the fan"),
     "ears_board": ("speaker plug and its wires",),
     "depth_camera": ("angled USB-C plug, toward the left",),
     "antenna_adapter": ("servo plug 1", "servo plug 2", "USB-C plug and cable"),
@@ -88,8 +90,8 @@ WAYS = {
     "usb_camera_cable": Way("usb_camera.cable", "usb_camera_end.cable", 3.5, soft=14.6, by=(behind(-1, 1), behind(1, 1), ((-18, 63.6, 180.6), (0.95, 0.25, -0.17)), wall(0, 1), wall(52, 1))),
     "ears_5v": Way("split_5v.3", "ears_board.usb 5 V", 1.15, soft=4.75, by=(bridge(1, 3), ((85.2, 60.2, 172), (-0.9987, -0.0504, 0)))),
     "ears_ground": Way("split_ground.5", "ears_board.usb GND", 1.15, soft=4.65, by=(bridge(-1, 5), crossing(93.6, 1.15), ((78.3, 61.4, 171.9), (-0.9826, -0.1856, 0)))),
-    "board_in_5v": Way("split_5v.2", "head_board.5 V in", 1.7, by=(bridge(1, 2),)),
-    "board_in_ground": Way("split_ground.4", "head_board.ground in", 1.7, by=(bridge(-1, 4), crossing(97.7, 1.7))),
+    "board_in_5v": Way("split_5v.2", "head_board.5 V in", 1.7, by=(bridge(1, 2), ((95.5, 34.2, 178.6), (-0.13, 0.97, 0.22)))),
+    "board_in_ground": Way("split_ground.4", "head_board.ground in", 1.7, by=(bridge(-1, 4), crossing(97.7, 1.7), ((97.6, 14, 179.2), (0, 1, 0)), ((97, 21, 179.3), (-0.1, 0.995, 0)))),  # under the camera's ribbon
     "antennas_5v": Way("head_board.antennas 5 V", "antenna_adapter.power plus", 1.7),
     "antennas_ground": Way("head_board.antennas ground", "antenna_adapter.power minus", 1.7, long=52),
     "lamp_cable": Way("head_board.lamp", "headlamp.wires", 1.4, half=0.7, soft=5.65, by=(((78.2, 59.4, 189.41), (1, 0, 0)),)),
@@ -103,6 +105,30 @@ LATER = {  # these two come up the neck, and their way there isn't settled yet. 
     "sensor_cable": Way(end="computer.sensor pins", d=0.8, half=1.2, soft=6, **floor("sensor_cable")),
     "servo_link": Way(end="pin_guard.servo link", d=0.8, half=0.8, soft=6, **floor("servo_link")),
 }
+
+
+CAMERA, COMPUTER = (100.5, 14, 186.14), (28.6, -56.1, 223.6)  # the sockets for the color camera's flat cable
+WIDE = 28  # mm at the camera's end are 16 mm wide, the rest is 11.5
+
+
+@cache
+def camera_ribbon() -> Laid:
+    """300 mm long, and 8 of them are in the sockets. Under the depth camera's plug, up behind it, and folded once at 45 degrees
+    to the right. At that height it runs level to the computer, on edge. The next shorter one is 200 mm and doesn't reach, so
+    its spare length lies in loops in the free corner in front of the computer."""
+    forward, back, left, right, up = (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1)
+    turns = [
+        Turn(3.14, back, 2), Turn(10, up, 2),  # under the depth camera's plug, and up behind it
+        Turn(None, right, FOLD),
+        Turn(60.8, forward, 1.7), Turn(2.9, right, 1.7),  # to the front of the free corner
+        Turn(18.4, back, 1.7), Turn(0, left, 1.7), Turn(15.7, back, 1.7), Turn(0, right, 1.7),  # the loops, each 3.4 mm behind the one before
+        Turn(15.7, back, 1.7), Turn(0, left, 1.7), Turn(15.7, back, 1.7), Turn(0, right, 1.7),
+        Turn(12.4, back, 3), Turn(None, left, 3),  # along the computer and into its socket
+    ]  # fmt: skip
+    return lay(CAMERA, DOWN, forward, turns, COMPUTER)
+
+
+TAPES = {"camera_ribbon": camera_ribbon}
 
 
 def room() -> Room:
@@ -121,11 +147,20 @@ def room() -> Room:
             low, high = np.maximum(corners.min(0), LOW), np.minimum(corners.max(0), HIGH)
             rows = np.stack(np.meshgrid(*(np.arange(a, b + 0.5, 1.0) for a, b in zip(low[:2], high[:2])), indexing="ij"), -1).reshape(-1, 2)
             found.add([[(*row, low[2]), (*row, high[2])] for row in rows], 0)
+    for tape in TAPES.values():
+        laid = tape()
+        far = np.r_[0, np.linalg.norm(np.diff(laid.points, axis=0), axis=1).cumsum()]
+        found.add(strands(laid.points, laid.thin, 5.75), 0.2)
+        found.add(strands(laid.points[far < WIDE], laid.thin[far < WIDE], 8), 0.2)
     return found
 
 
 def way(wire: str) -> tuple:
     """A wire's way inside the head."""
+    if wire in TAPES:  # without the 3 mm straight out of each socket, which every wire has by itself
+        laid = TAPES[wire]()
+        far = np.r_[0, np.linalg.norm(np.diff(laid.points, axis=0), axis=1).cumsum()]
+        return tuple(("head", tuple(point.round(3).tolist()), tuple(thin.round(3).tolist())) for point, thin, at in zip(laid.points, laid.thin, far) if 3.1 < at < far[-1] - 3.1)
     return one_body.way(FILE, wire)
 
 

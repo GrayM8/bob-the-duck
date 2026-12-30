@@ -139,18 +139,20 @@ def _pi5_bodies():
 
 
 COOLER = 2.7  # underside of the cooler above the board: the processor is 2.3 tall, plus the soft pad (guessed)
+FAN = (41.8, 33.6)  # the middle of its fan
 
 
 def _cooler_bodies():
-    """The Active Cooler sits on the Pi 5, in the board's frame."""
-    outline = [(58.1, 6.9), (0.95, 6.9), (0.95, 38.0), (18.95, 38.0), (28.5, 46.9), (58.1, 46.9)]
+    """The Active Cooler sits on the Pi 5, in the board's frame. Its two pins would let it sit the other way round as well, but
+    only like this is the corner cut out of its plate over the camera sockets, which stand higher than the plate."""
+    outline = [(6.9, 49.1), (64.05, 49.1), (64.05, 18.0), (46.05, 18.0), (36.5, 9.1), (6.9, 9.1)]
     plate = extrude(Pos(0, 0, COOLER) * make_face(Polyline(*[_pi(x, y) for x, y in outline], close=True)), 1.6)
     spots = [_pi(3.5, 9.5), _pi(61.5, 46.5)]
-    plate += [post(x, y, COOLER, COOLER + 1.6, 6.2) for x, y in spots] + [_pi_box(57, 62, 43.4, 46.9, COOLER, COOLER + 1.6)]
-    fins = [_pi_box(38.4 + 3.39 * i, 40.5 + 3.39 * i, 7.1 + 4.66 * j, 9.9 + 4.66 * j, COOLER + 1.6, COOLER + 9.4) for i in range(6) for j in range(9)]
-    fx, fy = _pi(23.2, 22.4)
-    fan = _pi_box(7.4, 37.5, 8.0, 38.0, COOLER + 2.5, COOLER + 9.4) - post(fx, fy, COOLER + 3.5, 20, 21)
-    screws = [post(*_pi(x, y), COOLER + 9.4, COOLER + 10.5, 3.6) for x, y in ((33.6, 9.7), (10.5, 10.5), (10.5, 35.5))]
+    plate += [post(x, y, COOLER, COOLER + 1.6, 6.2) for x, y in spots] + [_pi_box(3, 8, 9.1, 12.6, COOLER, COOLER + 1.6)]
+    fins = [_pi_box(7.55 + 3.39 * i, 9.65 + 3.39 * i, 8.8 + 4.66 * j, 11.6 + 4.66 * j, COOLER + 1.6, COOLER + 9.4) for i in range(6) for j in range(9)]
+    fx, fy = _pi(*FAN)
+    fan = _pi_box(27.5, 57.6, 18.0, 48.0, COOLER + 2.5, COOLER + 9.4) - post(fx, fy, COOLER + 3.5, 20, 21)
+    screws = [post(*_pi(x, y), COOLER + 9.4, COOLER + 10.5, 3.6) for x, y in ((31.4, 46.3), (54.5, 45.5), (54.5, 20.5))]
     # pressed in, the pins stand lower than in the drawing, where the springs are loose
     clips = [post(x, y, -2.9, 9.4, 2.6) + post(x, y, 9.4, 10.8, 6) for x, y in spots]
     return [
@@ -170,8 +172,8 @@ def _pi5_rooms(cooler=True):
         Room("memory card on its way out", _pi_box(-16, -1, 22.6, 33.6, -3.0, -1.41)),
     ]
     if cooler:
-        rooms.append(Room("air into the fan", post(*_pi(23.2, 22.4), 13.3, 20, 30)))
-        rooms.append(Room("air out of the fins", _pi_box(39, 58, 8, 46, 12.1, 16)))
+        rooms.append(Room("air into the fan", post(*_pi(*FAN), 13.3, 20, 30)))
+        rooms.append(Room("air out of the fins", _pi_box(7, 26, 10, 48, 12.1, 16)))
     return rooms
 
 

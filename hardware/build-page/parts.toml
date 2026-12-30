@@ -274,15 +274,15 @@ note = "The flat cable for the Raspberry Pi 5 in its box is only 15 cm long. Tha
 
 [[part]]
 group = "Eyes and ears"
-name = "Adafruit 5818, flat camera cable for the Raspberry Pi 5, 200 mm"
-for = "From the computer to the color camera."
+name = "Adafruit 5819, flat camera cable for the Raspberry Pi 5, 300 mm"
+for = "From the computer to the color camera. The 200 mm one doesn't reach."
 cable = ["camera"]
 ready = true
 count = 1
-packs = [[1, 2.70]]
+packs = [[1, 3.16]]
 flag = "After a look at the camera"
 shop = "Adafruit"
-link = "https://www.adafruit.com/product/5818"
+link = "https://www.adafruit.com/product/5819"
 read = 2026-12-30
 how = "page"
 note = "Look at the camera's own socket first: this cable fits one with 15 contacts. Arducam's page names cables for 15, but a shop lists the camera with one for 22, and then it needs a cable with 22 contacts at both ends. Take one that is narrow, 11.5 mm, for most of its length: Raspberry Pi has made them that way since August 2025, older ones are 16 mm wide."

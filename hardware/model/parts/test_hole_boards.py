@@ -23,7 +23,7 @@ CIRCUITS = {  # every connection of each board, and all that must hang on it
     },
     "pin_guard": {  # both diodes with their ring at 3.3 V, and on the computer's side of the resistors
         "3.3 V": {"J1 pin 17", "D1 ringed end", "D2 ringed end", "R3 a"},
-        "ground": {"J1 pin 34", "J1 pin 20", "ground from the neck", "R3 b"},
+        "ground": {"J1 pin 34", "J1 pin 30", "ground from the neck", "R3 b"},
         "pin 32": {"J1 pin 32", "R1 b", "D1 plain end"},
         "pin 33": {"J1 pin 33", "R2 b", "D2 plain end"},
         "TX from the neck": {"TX from the neck", "R1 a"},
@@ -48,10 +48,10 @@ def test_the_circuit_is_complete(which):
 
 @pytest.mark.parametrize("which,name", EVERY)
 def test_each_connection_is_in_one_piece(which, name):
-    """Of bare wire, or joined by the computer: its pins 20 and 34 are both ground."""
+    """Of bare wire, or joined by the computer: its pins 30 and 34 are both ground."""
     pieces = [set(passed(line)) for line in BOARDS[which].joined[name]]
     if (which, name) == ("pin_guard", "ground"):
-        pieces.append({pin_guard.pin(20), pin_guard.pin(34)})
+        pieces.append({pin_guard.pin(30), pin_guard.pin(34)})
     whole = pieces.pop(0)
     while touching := [piece for piece in pieces if piece & whole]:
         whole |= touching[0]
@@ -75,12 +75,12 @@ def test_only_one_thing_in_each_hole(which):
 
 
 def test_no_connection_touches_a_pin_it_should_not():
-    """Every pin of the computer comes up through the guard, but only five of them may be connected. 35 and 36 are cut off."""
+    """The computer's pins come up through the guard, but only five of them may be connected. Where another connection needs a pin's hole, the socket's leg is cut off."""
     board = pin_guard.BOARD
-    wanted = {pin_guard.pin(n) for n in (17, 20, 32, 33, 34)}
+    wanted = {pin_guard.pin(n) for n in (17, 30, 32, 33, 34)}
     joined = set().union(*(board.holes(name) for name in board.joined))
-    assert joined & {pin_guard.pin(n) for n in range(17, 35)} == wanted
-    assert {f"J1 pin {n}": pin_guard.pin(n) for n in (17, 20, 32, 33, 34)}.items() <= board.legs().items()
+    assert joined & {pin_guard.pin(n) for n in range(17, 37) if n not in pin_guard.WITHOUT_LEG} == wanted
+    assert {f"J1 pin {n}": pin_guard.pin(n) for n in (17, 30, 32, 33, 34)}.items() <= board.legs().items()
 
 
 @pytest.mark.parametrize("which,make,skip,count", [
