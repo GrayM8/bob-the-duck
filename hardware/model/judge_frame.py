@@ -53,6 +53,9 @@ PARTS = {
 WORDS = {"steps": "ordinary steps", "walk": "hardest walking", "getup": "getting up", "stall": "blocked servo", "fall": "a fall", "drop10": "10 cm drop", "drop20": "20 cm drop"}
 
 
+os.environ.pop("VIRTUAL_ENV", None)  # uv sets it for this program, and would warn all the others about it
+
+
 def shape(part: str) -> Path:
     return FRAME / "_out" / f"{part}.step"
 

@@ -34,6 +34,7 @@ import mujoco
 import numpy as np
 
 import sim
+import sole
 from sim import JOINTS, LIMITS, TICK
 
 RUNS = Path(__file__).parent / "_out" / "loads"  # the runs of every robot, in a folder of its own
@@ -41,6 +42,7 @@ RECORD = 4e-4  # s between the moments that are written down
 MORE_IN_HEAD = 30  # g more than drawn, to be on the safe side
 STALL_12V6 = 2.94 * 12.6 / 12  # N·m, 30 kg·cm at 12 V on the datasheet, on a full battery
 GRAVITY = 9.81
+FEET = "foot_assembly", "foot_assembly_2"
 
 
 @dataclass
@@ -51,24 +53,21 @@ class Setup:
     dt: float = sim.SIM_DT  # s
     softness: float | None = None  # s, MuJoCo's contact time constant. None: as in sim.py
     # Our own contact instead of MuJoCo's: a plain spring of this many N/m at every point that
-    # touches the floor. Real shells and soles are springs, MuJoCo's contacts are not. The sole has a
-    # curve instead: how many N the whole sole takes when it is squeezed by so many mm.
+    # touches the floor. Real shells and soles are springs, MuJoCo's contacts are not. The soles stand
+    # on the springs of sole.py instead, and their number here is how many times as stiff as those.
     spring: dict | None = None
-    bounce_loss: float = 0.4  # s/m, damping of that spring (Hunt-Crossley)
+    bounce_loss: float = 0.4  # s/m, damping of the shell's springs (Hunt-Crossley)
     friction: float = 0.6
     flex: float | None = None  # N·m/rad between servo gears and the part on the horn
     tilt: float | None = None  # N·m/rad when a joint is bent sideways: plates, screws, servo case
 
 
 REPO = Setup("repo")
-# Sole v2, hollow and soft, mm and N: the numbers in hardware/body/README.md. From 5 mm on its ribs lie on each
-# other. How hard it is then is a guess, but only drops and hard landings get that far.
-SOLE = ((0, 0), (0.5, 31), (1, 50), (2, 72), (3, 95), (4, 120), (4.75, 200), (5.25, 500), (15.25, 20500))
-# N/m where a shell meets the floor, from strength.py: 1e5 to 1e6 depending on the spot. The joints' give is
-# from strength.py too: a leg plate holds its horn with 210 to 340 N·m/rad about the joint and a pair of plates
-# with 400 to 980 sideways, there is a pair on both sides of every joint, and the gears give as well. LOADS.md
-# has the study of what these numbers do to the loads.
-SPRINGS = {"sole": SOLE, "shell": 3.0e5}
+# N/m where a shell meets the floor, from strength.py: 1e5 to 1e6 depending on the spot. The soft toe cap is a
+# guess. The joints' give is from strength.py too: a leg plate holds its horn with 210 to 340 N·m/rad about the
+# joint and a pair of plates with 400 to 980 sideways, there is a pair on both sides of every joint, and the gears
+# give as well. LOADS.md has the study of what these numbers do to the loads.
+SPRINGS = {"sole": 1.0, "toe": 1.0e5, "shell": 3.0e5}
 PHYSICAL = Setup("physical", dt=2e-4, spring=SPRINGS, flex=100.0, tilt=300.0)
 
 
@@ -105,8 +104,14 @@ def make(setup: Setup) -> sim.Bob:
         return spec
 
     sim.robot_spec = flexible if setup.flex else plain
+    def on_springs(spec):
+        for name in FEET if setup.spring else ():
+            for shape in spec.body(name).geoms:
+                if shape.meshname == "foot_bottom_tpu":
+                    shape.contype = shape.conaffinity = 0
+
     try:
-        model = sim.build_model(robot)
+        model = sim.build_model(robot, on_springs)
     finally:
         sim.robot_spec = plain
     floor = model.geom("floor").id
@@ -162,38 +167,48 @@ class Recorder:
             if self.link[b] != b and m.body_mass[b] > 0 and "servo" not in m.body(b).name
         ]
         self.part_names = [m.body(b).name for b in self.parts]
-        # which foot every shape belongs to, 0 for the rest, and how stiff the rest is
-        self.foot = np.zeros(m.ngeom, int)
-        for g in range(m.ngeom):
-            name = m.body(m.geom_bodyid[g]).name
-            if name.startswith("foot_assembly") or "toe_cap" in name:
-                self.foot[g] = self.link[m.geom_bodyid[g]]
-        self.kn = np.full(m.ngeom, setup.spring["shell"] if setup.spring else 0.0)
+        # how stiff every shape is, except the soles
+        spring = setup.spring or {"shell": 0.0, "toe": 0.0}
+        self.kn = np.array([spring["toe" if "toe_cap" in m.body(b).name else "shell"] for b in m.geom_bodyid])
+        self.feet = np.array([m.body(name).id for name in FEET])
+        self.forward = the_robot()["feet_forward"] / 1000
         self.clear()
 
     def clear(self):
         self.rows, self.phase = [], []
-
-    def stiffness(self, g, deep):
-        """N/m at every point that touches. The points of one foot share its sole: four corners, a quarter each."""
-        kn, foot = self.kn[g], self.foot[g]
-        for one in set(foot.tolist()) - {0}:
-            q = foot == one
-            kn[q] = np.interp(deep[q] * 1000, *np.transpose(self.setup.spring["sole"])) / max(q.sum(), 4) / deep[q]
-        return kn
+        if self.setup.spring:
+            self.soles = sole.Springs(sole.SOLES[sole.IN_USE], self.forward, 1, self.setup.friction, self.setup.spring["sole"])
 
     def push_back(self, *_):
-        """Spring contact with the floor: normal force k·x·(1 + c·v), and friction."""
-        m, d, s = self.m, self.d, self.setup
+        """The floor's push on every shape that touches it, and on the soles."""
+        d = self.d
         d.xfrc_applied[:] = 0
-        self.touching = None
-        if not d.ncon:
-            return
+        found = [x for x in (self.on_shapes(), self.on_soles()) if x]
+        self.touching = [np.concatenate(x) for x in zip(*found, strict=True)] if found else None
+        if found:
+            b, f, at, twist = self.touching
+            np.add.at(d.xfrc_applied, b, np.concatenate([f, cross(at - d.xipos[b], f) + twist], 1))
+
+    def on_soles(self):
+        """Bodies, forces, the middle of each push and what twist is left there."""
+        d, b = self.d, self.feet
+        push = self.soles.push(d.xpos[b][None], d.xmat[b].reshape(1, 2, 3, 3), d.xipos[b][None], self.setup.dt)[0]
+        on = push[:, 2] > 0
+        b, f, turn = b[on], push[on, :3], push[on, 3:]
+        z = -d.xipos[b, 2]  # the floor, from the body's middle of mass
+        at = d.xipos[b] + np.stack([(z * f[:, 0] - turn[:, 1]) / f[:, 2], (z * f[:, 1] + turn[:, 0]) / f[:, 2], z], 1)
+        return (b, f, at, turn - cross(at - d.xipos[b], f)) if len(b) else None
+
+    def on_shapes(self):
+        """The same for everything but the soles. Spring contact: normal force k·x·(1 + c·v), and friction."""
+        m, d, s = self.m, self.d, self.setup
         con, floor = d.contact, self.robot.floor
+        if not d.ncon:
+            return None
         geom, dist = con.geom, con.dist
         hit = np.flatnonzero((geom == floor).any(1) & (dist < 0))
         if not len(hit):
-            return
+            return None
         g = geom[hit].sum(1) - floor
         b = m.geom_bodyid[g]
         at = con.pos[hit].copy()
@@ -201,11 +216,10 @@ class Recorder:
         vel = d.cvel[b]
         v = vel[:, 3:] + cross(vel[:, :3], at - d.subtree_com[2])
         f = np.empty((len(hit), 3))
-        f[:, 2] = np.maximum(self.stiffness(g, -dist[hit]) * -dist[hit] * (1 - s.bounce_loss * v[:, 2]), 0)
+        f[:, 2] = np.maximum(self.kn[g] * -dist[hit] * (1 - s.bounce_loss * v[:, 2]), 0)
         slide = np.hypot(v[:, 0], v[:, 1])
         f[:, :2] = -v[:, :2] * np.minimum(s.friction * f[:, 2] / np.maximum(slide, 1e-9), 60)[:, None]
-        np.add.at(d.xfrc_applied, b, np.concatenate([f, cross(at - d.xipos[b], f)], 1))
-        self.touching = b, f, at
+        return b, f, at, np.zeros_like(f)
 
     def contacts(self) -> np.ndarray:
         """Force and place of the floor on every part: 6 numbers each, in the zero pose."""
@@ -214,7 +228,7 @@ class Recorder:
         if self.setup.spring:
             if not self.touching:
                 return out
-            b, f, at = self.touching
+            b, f, at, _ = self.touching
         else:
             found = []
             for i in range(d.ncon):
@@ -667,7 +681,7 @@ def settings(out: Path, workers: int):
     """The same falls, drops and walks with other guesses about how stiff things are."""
 
     def stiffer(k):
-        return {"sole": tuple((mm, k * force) for mm, force in SOLE), "shell": k * SPRINGS["shell"]}
+        return {name: k * x for name, x in SPRINGS.items()}
 
     tries = [
         replace(PHYSICAL, name="as designed for"),

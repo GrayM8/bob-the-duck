@@ -17,7 +17,7 @@ uv run judge_frame.py
 
 If the robot, its walk or its sole has changed, this records the loads again. Then it draws every part of ours, checks it and prints a table with "passes" or "short". Stop it whenever you like, it goes on where it was. All of it takes two to three hours on 4 processors. `--minutes 10` stops by itself, `--same-loads trunk_top` checks one part with the loads we have, and `--table` shows what has been found so far.
 
-The sole's softness is one line in [`measure_loads.py`](../../training/measure_loads.py), `SOLE`. Put a new sole's numbers there.
+The feet stand on the springs of [`sole.py`](../../training/sole.py), the same as in `judge.py --sole`. A new sole's numbers go there.
 
 ## Check a part
 Draw it in robot coordinates with the screws of [FRAME.md](../body/design/FRAME.md), then:
