@@ -40,7 +40,7 @@ FINE_IN = {
     ("speaker", "sound goes out"): ("head_cowl",),  # through the slots over its cone
     ("microphone_ring", "sound comes in"): ("head_hood",),  # through seven small holes over each microphone
     ("head_roll_servo", "plug a"): ("neck_blank_plug",),  # that is the plug
-    ("antenna_adapter", "screwdriver on the terminal"): ("head_yaw_servo", "ears_board"),  # it is wired on the bench, before the floor goes onto the head
+    ("antenna_adapter", "screwdriver on the terminal"): ("head_yaw_servo", "head_yoke", "ears_board"),  # it is wired on the bench, before the floor goes onto the head
 }
 
 

@@ -1,7 +1,7 @@
 """What holds the trunk frame together: its screws and brass inserts, and those of the boards on it.
 
 The shapes and the places of the screws come from hardware/body/frame/. Four kinds of screws hold everything:
-M3 x 16, M3 x 10, the PA2 x 6 that come with the servos, and M2.5 x 6 for the motion sensor.
+M3 x 16, M3 x 10, the PA2 x 6 that come with the servos, and M2.5 x 6 for the motion sensor and the servo board.
 """
 
 import sys
@@ -16,20 +16,21 @@ LONG, SHORT, SMALL = hardware.screw("M3", 16), hardware.screw("M3", 10), hardwar
 
 def places():
     """The files that draw the frame, for their numbers."""
+    import adapter_holder
     import battery_cradle
     import power_button
     import trunk_bottom
     import trunk_top_back
     import trunk_top_front
 
-    return trunk_bottom, trunk_top_front, trunk_top_back, battery_cradle, power_button
+    return trunk_bottom, trunk_top_front, trunk_top_back, battery_cradle, adapter_holder, power_button
 
 
 def screws(items: dict[str, Item]) -> list[Item]:
     """Everything that holds the frame's parts to each other, and the boards to the frame."""
     from screws import CASE, facing, screw, tidy
 
-    carrier, deck, cage, cradle, button = places()
+    carrier, deck, cage, cradle, holder, button = places()
     found = []
 
     def join(name, part, through, into, head, out, face=None, only=False):
@@ -48,6 +49,10 @@ def screws(items: dict[str, Item]) -> list[Item]:
         join("deck", SHORT, "trunk_top_back", "trunk_top_front", (cage.FACE - cage.EAR, y, z), BACK, (cage.FACE, y, z))
     for y, z in deck.PLATE_SCREWS:
         join("neck_plate", CASE, "neck_plate", "trunk_top_front", (deck.NOSE + deck.UNDER, y, z), FRONT)
+    for y, z in holder.SCREWS:
+        join("adapter_holder", CASE, "adapter_holder", "neck_plate", (holder.BACK + holder.HEAD, y, z), FRONT)
+    for y, z in holder.HOLES:
+        join("servo_adapter", SMALL, "servo_adapter", "adapter_holder", (holder.SEAT + 1.6, y, z), FRONT)
     for x, y in cage.CRADLE:
         join("cradle", LONG, "trunk_top_back", "battery_cradle", (x, y, cage.CRADLE_SEAT), UP, (x, y, cage.SHELF[0]))
     for x, y in cage.POWER:

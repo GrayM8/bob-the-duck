@@ -19,11 +19,11 @@ There is none yet. The first will be v0.1.0.
 | [Head](#head) | **v4.4** | Dec 30, 2026, 00:17 | Looks the same as v4.3. The 5 V regulator is screwed to a mount of its own with air round it, the wires get places to be tied down, and the deck arches over the neck's upper link. |
 | [Face](#face) | **v6** | Dec 29, 2026, 18:24 | The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out. |
 | [Neck](#neck) | **v3.1** | Dec 30, 2026, 02:15 | A groove inside the right half of the cover for the nod servo's two cables. |
-| [Neck links](#neck-links) | **v1** | Dec 30, 2026, 01:37 | Our own, drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray in which the head's wires roll along as he turns. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, and 1.3 times at one small screw. |
-| [Body](#body) | **v3.3** | Dec 30, 2026, 02:33 | Tail cover v4 with the power button, the rest as in v3.2. |
-| [Tail cover](#tail-cover) | **v4** | Dec 30, 2026, 02:33 | Smooth, without the dish: only the key of the power button and its slit of light look out. |
-| [Inner frame](#inner-frame) | **v1** | Dec 29, 2026, 19:15 | The first one of our own: hip carrier, front deck, neck plate and back cage, drawn from scratch. Every screw can be reached, no part needs supports, and the power board and the legs' cables have their places. It holds more than 1.5 times the hardest of 400 falls, except at the back cage's lower front corners, where we calculate 1.3. |
-| [Battery cradle](#battery-cradle) | **v3** | Dec 30, 2026, 02:33 | A sloped seat for the power button instead of rails for a slide switch, a fin to tie the wires to, and thicker walls over the slot of the battery's bar. |
+| [Neck links](#neck-links) | **v1** | Dec 30, 2026, 01:37 | Drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray for the head's wires. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, 1.3 times at one small screw. The holder of the tilt servo is still the published one. |
+| [Body](#body) | **v3.3** | Dec 30, 2026, 02:55 | Tail cover v4 with the power button, the rest as in v3.2. |
+| [Tail cover](#tail-cover) | **v4** | Dec 30, 2026, 02:55 | Smooth, without the dish: only the key of the power button and its slit of light look out. |
+| [Inner frame](#inner-frame) | **v1.1** | Dec 30, 2026, 02:36 | A holder of its own for the servo board, upright in front of the neck plate, and three small screw holes for it in that plate. |
+| [Battery cradle](#battery-cradle) | **v3** | Dec 30, 2026, 02:55 | A sloped seat for the power button instead of rails for a slide switch, a fin to tie the wires to, and thicker walls over the slot of the battery's bar. |
 | [Hips](#hips) | **v3** | Dec 29, 2026, 22:21 | Hip blocks v2, with hip bracket v1.1. |
 | [Hip bracket](#hip-bracket) | **v1.1** | Dec 29, 2026, 21:35 | A fuller middle in its arms, and one dot on the right one, two on the left one, to tell them apart. |
 | [Hip blocks](#hip-blocks) | **v2** | Dec 29, 2026, 22:21 | A lower block of our own that holds the servo in front and behind. The published one hung on two small tabs, and every step pried at two thin screws. The upper block is still the one from v1. |
@@ -37,7 +37,7 @@ There is none yet. The first will be v0.1.0.
 | [Walk](#walk) | **v2** | Dec 29, 2026, 22:36 | Trained again with the measured servo and with our own head, legs and feet, though still for a robot 370 g lighter than drawn. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
 | [Get-up](#get-up) | **v3** | Dec 29, 2026, 23:05 | The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1. |
 | [Head steadying](#head-steadying) | **v4** | Dec 29, 2026, 22:19 | Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone. |
-| [Power button](#power-button) | **v1** | Dec 30, 2026, 02:33 | A small black key, 11 x 7 mm with cut corners, flush with the back while he is on, and a slit of light over it. It stays in when pressed, sits in its own guide, and can't fall out. |
+| [Power button](#power-button) | **v1** | Dec 30, 2026, 02:55 | A small black key, 11 x 7 mm with cut corners, flush with the back while he is on, and a slit of light over it. It stays in when pressed, sits in its own guide, and can't fall out. |
 
 Being worked on: power board v3.1.
 
@@ -100,7 +100,7 @@ The three parts between the neck plates and the head: they join the servos that 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1 | Dec 30, 2026, 01:37, [`5b82d75`](https://github.com/GrayM8/bob-the-duck/commit/5b82d75) | **in use** | Our own, drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray in which the head's wires roll along as he turns. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, and 1.3 times at one small screw. |
+| v1 | Dec 30, 2026, 01:37, [`5962c77`](https://github.com/GrayM8/bob-the-duck/commit/5962c77) | **in use** | Drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray for the head's wires. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, 1.3 times at one small screw. The holder of the tilt servo is still the published one. |
 | stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published parts, unchanged. |
 
 ## Body
@@ -113,7 +113,7 @@ The covers of the body: chest, middle, belly, tail and neck collar.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.3 | Dec 30, 2026, 02:33 | **in use** | Tail cover v4 with the power button, the rest as in v3.2. |
+| v3.3 | Dec 30, 2026, 02:55 | **in use** | Tail cover v4 with the power button, the rest as in v3.2. |
 | v3.2 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | replaced | Tail cover v3, the rest as in v3.1. In the simulator since 22:36 that day. |
 | v3.1 | Dec 29, 2026, 21:41, [`9200352`](https://github.com/GrayM8/bob-the-duck/commit/9200352) | replaced | A rounded notch beside each hip, where the knee's cable rises when the leg leans out. |
 | v3 | Dec 29, 2026, 18:14, [`faf045f`](https://github.com/GrayM8/bob-the-duck/commit/faf045f) | replaced | 3 mm of room for the legs at every angle the hips may turn to: a wider opening in front, a belly that leans in further, lower humps over the hips. The only body since 19:41 that day. **Approved** Dec 29, 2026, 18:30, [`bb0b5c3`](https://github.com/GrayM8/bob-the-duck/commit/bb0b5c3). |
@@ -127,7 +127,7 @@ The white back of the body, with the openings for the power button and the charg
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4 | Dec 30, 2026, 02:33 | **in use** | Smooth, without the dish: only the key of the power button and its slit of light look out. |
+| v4 | Dec 30, 2026, 02:55 | **in use** | Smooth, without the dish: only the key of the power button and its slit of light look out. |
 | v3 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | replaced | A dish around the power switch, so that a fingertip reaches it instead of a fingernail. |
 | v2 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | replaced | Slides off without any wires, because battery, switch and charging jack stay in the body. A round rim for the charging jack. |
 | v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | With the switch in a small hump on top and a slot for charging. The battery parts sat on it. |
@@ -138,7 +138,8 @@ The black frame inside the body that holds the servos of hips and neck and carri
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1 | Dec 29, 2026, 19:15, [`41e8b7d`](https://github.com/GrayM8/bob-the-duck/commit/41e8b7d) | **in use** | The first one of our own: hip carrier, front deck, neck plate and back cage, drawn from scratch. Every screw can be reached, no part needs supports, and the power board and the legs' cables have their places. It holds more than 1.5 times the hardest of 400 falls, except at the back cage's lower front corners, where we calculate 1.3. |
+| v1.1 | Dec 30, 2026, 02:36, [`5962c77`](https://github.com/GrayM8/bob-the-duck/commit/5962c77) | **in use** | A holder of its own for the servo board, upright in front of the neck plate, and three small screw holes for it in that plate. |
+| v1 | Dec 29, 2026, 19:15, [`41e8b7d`](https://github.com/GrayM8/bob-the-duck/commit/41e8b7d) | replaced | The first one of our own: hip carrier, front deck, neck plate and back cage, drawn from scratch. Every screw can be reached, no part needs supports, and the power board and the legs' cables have their places. It holds more than 1.5 times the hardest of 400 falls, except at the back cage's lower front corners, where we calculate 1.3. |
 | stock | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | Three parts from Jaime Machuca's mods for Open Duck Mini v2, with four screw holes of ours for the battery cradle since `801340e`. |
 
 ## Battery cradle
@@ -147,7 +148,7 @@ Holds the battery, the charging jack and the power button in the body.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3 | Dec 30, 2026, 02:33 | **in use** | A sloped seat for the power button instead of rails for a slide switch, a fin to tie the wires to, and thicker walls over the slot of the battery's bar. |
+| v3 | Dec 30, 2026, 02:55 | **in use** | A sloped seat for the power button instead of rails for a slide switch, a fin to tie the wires to, and thicker walls over the slot of the battery's bar. |
 | v2 | Dec 29, 2026, 17:09, [`238fd54`](https://github.com/GrayM8/bob-the-duck/commit/238fd54) | replaced | Feet on its side walls, and a fork behind the battery that can't pinch its wires, in a slot with round corners. One screw lets the battery out. Fits only inner frame v1. |
 | v1 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | replaced | One printed cradle for all three, so that the tail comes off without wires. It hangs from the inner frame on four long screws. |
 
@@ -328,4 +329,4 @@ The key on his back that turns him on and off, with its switch, its light and wh
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1 | Dec 30, 2026, 02:33 | **in use** | A small black key, 11 x 7 mm with cut corners, flush with the back while he is on, and a slit of light over it. It stays in when pressed, sits in its own guide, and can't fall out. **Approved** Dec 30, 2026, 00:04, [`29e85db`](https://github.com/GrayM8/bob-the-duck/commit/29e85db): The look. |
+| v1 | Dec 30, 2026, 02:55 | **in use** | A small black key, 11 x 7 mm with cut corners, flush with the back while he is on, and a slit of light over it. It stays in when pressed, sits in its own guide, and can't fall out. **Approved** Dec 30, 2026, 00:04, [`29e85db`](https://github.com/GrayM8/bob-the-duck/commit/29e85db): The look. |

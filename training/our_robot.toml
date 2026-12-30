@@ -127,8 +127,8 @@ at = [20.0, 45.0, 195.0]
 
 [section.trunk_assembly]
 name = "trunk"
-grams = 994.5
-at = [-52.0, -0.1, 44.8]
+grams = 1016.6
+at = [-50.1, -0.1, 45.1]
 
 [section.hip_roll_assembly]
 name = "left hip"

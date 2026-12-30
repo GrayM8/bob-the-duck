@@ -16,14 +16,14 @@ import pyvista as pv
 HERE = Path(__file__).parent
 OUT = HERE / "_out"
 sys.path.insert(0, str(HERE.parents[1] / "model"))
-COLORS = {"trunk_bottom": "#d98a4a", "trunk_top_front": "#7ea6c9", "trunk_top_back": "#8dbb7f", "neck_plate": "#c9b14a", "battery_cradle": "#b9a3cc", "battery_bar": "#cf8fa3", "button_key": "#2a2b2e", "button_housing": "#b9a3cc"}
+COLORS = {"trunk_bottom": "#d98a4a", "trunk_top_front": "#7ea6c9", "trunk_top_back": "#8dbb7f", "neck_plate": "#c9b14a", "battery_cradle": "#b9a3cc", "battery_bar": "#cf8fa3", "adapter_holder": "#6fb3a8", "button_key": "#2a2b2e", "button_housing": "#b9a3cc"}
 AWAY = {  # how far each part moves in apart.png
-    "trunk_bottom": (0, 0, -62), "neck_plate": (62, 0, 0), "trunk_top_back": (-78, 0, 0), "battery_cradle": (-78, 0, -68), "battery_bar": (-78, 75, -68),
+    "trunk_bottom": (0, 0, -62), "neck_plate": (62, 0, 0), "adapter_holder": (92, 0, 0), "servo_adapter": (124, 0, 0), "trunk_top_back": (-78, 0, 0), "battery_cradle": (-78, 0, -68), "battery_bar": (-78, 75, -68),
     "left_hip_yaw_servo": (78, 0, 0), "right_hip_yaw_servo": (78, 0, 0), "neck_pitch_servo": (44, 0, 48), "left_hip_bearing": (0, 0, -30), "right_hip_bearing": (0, 0, -30),
     "motion_sensor": (-78, 0, -20), "power_board": (-78, 0, 44), "battery": (-215, 0, -68), "charging_jack": (-100, 0, -68), "jack_washer": (-106, 0, -68), "jack_nut": (-112, 0, -68), **{f"button_{n}": (-115, 0, -44) for n in ("key", "housing", "switch", "light", "board")},
 }  # fmt: skip
 NAMES = {"trunk_bottom": "hip carrier", "trunk_top_front": "front deck", "trunk_top_back": "back cage", "neck_plate": "neck plate", "battery_cradle": "battery cradle", "battery_bar": "battery bar",
-         "left_hip_yaw_servo": "hip servo", "neck_pitch_servo": "neck servo", "left_hip_bearing": "bearing", "power_board": "power board", "battery": "battery", "motion_sensor": "motion sensor"}  # fmt: skip
+         "left_hip_yaw_servo": "hip servo", "neck_pitch_servo": "neck servo", "left_hip_bearing": "bearing", "power_board": "power board", "battery": "battery", "motion_sensor": "motion sensor", "servo_adapter": "servo board"}  # fmt: skip
 VIEWS = [(35, 25), (215, 25), (35, -30), (90, 0)]
 
 
@@ -59,7 +59,7 @@ def moved(name, item):
         return np.array(AWAY.get(name, (0, 0, 0)), float)
     if "_insert" in name:
         return np.array(AWAY.get(item.held_by[0], (0, 0, 0)), float)
-    through = {"carrier": "trunk_bottom", "deck": "trunk_top_back", "neck_plate": "neck_plate", "cradle": "trunk_top_back", "power_board": "power_board", "motion_sensor": "motion_sensor", "battery_bar": "battery_bar"}
+    through = {"carrier": "trunk_bottom", "deck": "trunk_top_back", "neck_plate": "neck_plate", "adapter_holder": "adapter_holder", "servo_adapter": "servo_adapter", "cradle": "trunk_top_back", "power_board": "power_board", "motion_sensor": "motion_sensor", "battery_bar": "battery_bar"}
     owner = next((part for start, part in through.items() if name.startswith(f"{start}_screw")), "trunk_top_front")
     return np.array(AWAY.get(owner, (0, 0, 0)), float) + np.array(item.pull) * 22
 
