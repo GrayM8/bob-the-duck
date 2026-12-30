@@ -1,6 +1,7 @@
 """Our own lower legs: the servo fits both ways round, and the numbers written down match the drawings."""
 
 import json
+import sys
 
 import numpy as np
 import pytest
@@ -13,6 +14,7 @@ from core import turned
 from parts import new_legs as drawn
 
 HERE = shapes.HERE
+sys.path.append(str(drawn.FRAME))  # the drawings: legs.py, feet.py, bearing.py and wires.py
 
 
 @pytest.fixture(scope="module")
@@ -100,6 +102,16 @@ def test_nothing_is_in_the_way_of_the_loop(items):
         solids = [check.Solid(item.id, shapes.build(item.part).bodies, item) for item in items.values() if item.on in (f"{side}_shin", f"{side}_thigh") and item.part.kind != "wire"]
         hits = [(solid.id, round(depth, 2)) for solid, depth, _ in check.in_the_way(disc, solids) if depth > 0.15]
         assert not hits
+
+
+def test_every_part_is_one_piece():
+    """A cover that a small change has cut in two still looks right in a picture."""
+    import bearing
+    import feet
+    import legs
+
+    for name, solid in (legs.parts() | legs.spare() | feet.parts() | {"bearing_mount": bearing.bearing_mount()}).items():
+        assert len(solid.solids()) == 1 and solid.is_valid, name
 
 
 def test_weights_are_the_drawings(items):

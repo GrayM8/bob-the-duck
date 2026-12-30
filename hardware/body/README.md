@@ -66,7 +66,7 @@ Lower legs, feet and the head's bearing holder, drawn in `frame/`. **Not switche
 |---|---|---|---|
 | Both shin plates, both foot arms | Carbon nylon, 100% infill | Lying on their outer face | 11, 15, 9 and 12 g |
 | Spacer, foot plate | Carbon nylon, 100% infill | Lying flat, ribs up | 9 and 25 g |
-| Shin guard, ankle cap | ASA, white and black | On their outer face, the guard with a small support under its lip | 6 and 4 g |
+| Shin guard, ankle cap | ASA, white and black | On their outer face | 6 and 4 g |
 | Foot cover | White ASA | Standing on its heel, with a thin support under the front edge of the opening | 16 g |
 | Toe cap | Black TPU | On its rear face | 6 g |
 | `bearing_mount`, once | Black ASA, 100% infill | On its back, the bearing's hole up | 9 g |
