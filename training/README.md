@@ -30,7 +30,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `judge.py`: measures a trained policy. It can also try other servos, less servo force (`--limit 80`), more weight, late sensors or a slippery floor: `uv run judge.py --help`
 - `bench.py`: measures one real servo, see [below](#to-measure-on-a-real-servo)
 - `servo_data.py`: downloads other people's recordings of real servos and checks `servo.py` against them
-- `currents.py`: what the servos take from the battery while standing, walking, falling, getting up and pushing at a wall, for each leg's cable too
+- `currents.py`: what the servos take from the battery while standing, walking, falling, getting up and pushing at a wall, and how close each of the power board's servo cables comes to its fuse and to a ground that rises too far
 - `measure_loads.py`: records what every joint and shell part has to carry in walks, shoves, falls and drops, and writes `hardware/model/loads.json`
 - `level_head.py`: how the head leans compared with the body, and how much the camera's picture sways, with a still neck and with the steadying from [`robot/steady.py`](../robot/steady.py), which the simulated robot has switched on. `uv run judge.py walk --still-neck` judges the walk without it.
 - `clearance.py`: gaps between moving parts, exact to the real shapes. `sim_shapes.py` takes those shapes out of the simulator, for this and the tools in `hardware/body/`.
