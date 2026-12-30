@@ -65,6 +65,7 @@ class Steps:
     def reset(self):
         """After a fall, or when somebody carried it."""
         self.last = None
+        self.before = None  # how much the left foot counted a tick ago
 
     def step(self, angles, goals, down, turning) -> np.ndarray:
         """How fast it goes: ahead and left, in m/s.
@@ -79,6 +80,10 @@ class Steps:
         harder = [angles[knee] - goals[knee] for knee in KNEES]
         left = (lower - self.lower) / LOWER + (harder[0] - harder[1]) / HARDER
         left = 1 / (1 + math.exp(-max(-50.0, min(50.0, left))))
+        # A foot that has just landed still slides ahead a little, while the other one still stands. So what counts is
+        # how they stood a tick ago. Without that he counts 15 % too little with walk v3, which lands on its heels.
+        before, self.before = self.before, left
+        left = left if before is None else before
         share = np.exp((deep - deep.max(1, keepdims=True)) / CORNER)
         share *= np.array([[left], [1 - left]]) / share.sum(1, keepdims=True)
 
