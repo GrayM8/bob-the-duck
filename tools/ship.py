@@ -9,6 +9,9 @@
 
 Commit first, in as many commits as you like: main gets them as one, with the title and the text. Your own branch isn't
 touched until it is in. If main has changed the same files meanwhile, --wait takes that in and lets the tests run again.
+
+It refuses commits that would undo what others brought to main. `git reset --soft origin/main` makes such commits when main
+has moved since your last rebase, so rebase first. --undo sends them anyway, for when you do want to take something back.
 """
 
 import argparse
@@ -31,6 +34,7 @@ LONGEST = 40 * 60  # seconds that --wait waits
 CHECK = "All tests"  # the last job of .github/workflows/tests.yml
 MAIN = "origin/main"
 CREDIT = re.compile(r"co-?authored-by|generated (with|by) |claude-session|noreply@anthropic|\U0001f916", re.IGNORECASE)
+BACK = 40  # how many of main's last changes it looks at, for one that my commits undo
 LISTS = ("versions", "results")  # docs/versions.py and docs/results.py: each writes a page from a list that nearly everybody adds to
 VERSIONS = {f"docs/{name}.{end}" for name in LISTS for end in ("json", "md")}
 
@@ -80,7 +84,29 @@ def remember(sent: dict):
 # ---------------------------------------------------------------- what can be wrong before anything is sent
 
 
-def check(title: str, text: str, pictures: list[str]):
+def without(commit: str, change: str) -> tuple[set[str], set[str]]:
+    """Takes one change of main out of a commit. Gives the files that this alters, and those where it doesn't fit any more."""
+    words = ["merge-tree", "--write-tree", "--name-only", "--no-messages", "-X", "no-renames", f"--merge-base={change}", commit, f"{change}^"]
+    tree, *clash = run(["git", *words], fine=(0, 1)).stdout.strip().splitlines()
+    return set(git("diff", "--name-only", "--no-renames", commit, tree).splitlines()), {file for file in clash if file}
+
+
+def undone() -> dict[str, list[str]]:
+    """The changes to main that aren't in my files any more, though main still has them, each with its files."""
+    before = git("merge-base", MAIN, "HEAD")
+    mine = set(git("diff", "--name-only", "--find-renames", before, "HEAD").splitlines())
+    found = {}
+    lately = git("log", f"-{BACK}", "--min-parents=1", "--first-parent", "--no-renames", "--name-only", "--format=%x00%h", before)
+    for one in lately.split("\0")[1:]:
+        change, *files = one.split("\n")
+        gone = mine & set(files)
+        gone = gone and gone - set.union(*without("HEAD", change))
+        if gone and (gone := gone & set.union(*without(before, change))):
+            found[git("log", "-1", "--format=%h %s", change)] = sorted(gone)
+    return found
+
+
+def check(title: str, text: str, pictures: list[str], undo: bool = False):
     if "\n" in title or not 10 <= len(title) <= 100 or title.endswith("."):
         sys.exit("The title is one line of 10 to 100 letters that says what changes, without a period.")
     if len(text) < 20:
@@ -102,6 +128,14 @@ def check(title: str, text: str, pictures: list[str]):
     added = git("diff", f"{MAIN}...HEAD")
     if marks := re.search(r"^\+(<{7}|>{7}) .*", added, re.MULTILINE):
         sys.exit(f"There are leftover merge marks in it: {marks.group()}")
+    if not undo and (lost := undone()):
+        sys.exit(
+            "Your commits would undo what others brought to main:\n"
+            + "".join(f"  {change}: {', '.join(files)}\n" for change, files in lost.items())
+            + "That happens after `git reset --soft origin/main` when main has moved since your last rebase.\n"
+            "Get a file back with `git checkout origin/main -- FILE`, or put both changes together in it if it is yours too, and commit.\n"
+            "If you do want to take it back, add --undo."
+        )
     known = set(git("ls-files", "--full-name", ":/").splitlines())
     if wrong := [name for name in pictures if name.replace("\\", "/") not in known]:
         sys.exit(f"No such picture in the repo: {', '.join(wrong)}. Give its path from the top folder, and commit it.")
@@ -354,6 +388,7 @@ def main():
     parser.add_argument("--picture", action="append", default=[], metavar="PATH", help="a picture in the repo to show, as often as you like")
     parser.add_argument("--wait", action="store_true", help="until it is in main")
     parser.add_argument("--again", action="store_true", help="after a fix, for the pull request that is open")
+    parser.add_argument("--undo", action="store_true", help="your commits take back something that is in main, and that is what you want")
     args = parser.parse_args()
     if args.title and not args.text:
         parser.error('it takes a title and a text: python tools/ship.py "Title" "What changed and why."')
@@ -367,7 +402,7 @@ def main():
         follow(sent, wait=True)
         sent = None
     if args.title:
-        check(args.title, args.text, args.picture)
+        check(args.title, args.text, args.picture, args.undo)
         sent = send(args.title, args.text, args.picture)
         if not args.wait and sent["alone"]:
             say("It goes in by itself once its tests pass. `python tools/ship.py` says how it is doing.")
@@ -379,7 +414,7 @@ def main():
     if not sent:
         sys.exit("Nothing of yours is on its way." + ("" if args.again or args.wait else " " + __doc__.split("\n\n")[1].strip()))
     if args.again:
-        check(sent["title"], sent["text"], [])
+        check(sent["title"], sent["text"], [], args.undo)
         again(sent)
     follow(sent, args.wait or args.again and not sent["alone"])
 
