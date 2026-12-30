@@ -2165,6 +2165,24 @@
      "measured": false,
      "passed": true,
      "note": "The closest are 0.1 mm apart: the face and the headlamp's reflector. Run on main at b853552."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.4",
+      "neck v4",
+      "neck links v2",
+      "body v3.6",
+      "inner frame v1.4",
+      "battery cradle v3.2",
+      "hips v4",
+      "legs v3.2",
+      "feet v3.4"
+     ],
+     "got": "none",
+     "measured": false,
+     "passed": true,
+     "note": "GitHub checks this with every change now, and stops it if two parts overlap."
     }
    ]
   },
@@ -2237,6 +2255,19 @@
      "measured": false,
      "passed": false,
      "note": "Between hip carrier and hip bracket, in 59 of 102,564 poses, worst with the hip turned and leaned by 20 degrees. 1.9 mm at the battery cradle. Run on main at b853552."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "body v3.6",
+      "inner frame v1.4",
+      "battery cradle v3.2",
+      "hips v4"
+     ],
+     "got": "1.1 mm",
+     "measured": false,
+     "passed": false,
+     "note": "Between hip carrier and hip bracket, in 56 of 102,564 poses, worst with the hip leaned in by 20 degrees. 1.9 mm at the battery cradle. All else keeps 3 mm. Run on main at ec3c47b."
     }
    ]
   },
@@ -2284,6 +2315,24 @@
      "measured": false,
      "passed": false,
      "note": "Both hip swing servos, the back of the head, the antennas' board and four screws in the head rub by 0.4 to 1.2 mm. Run on main at b853552."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.4",
+      "neck v4",
+      "neck links v2",
+      "body v3.6",
+      "inner frame v1.4",
+      "battery cradle v3.2",
+      "hips v4",
+      "legs v3.2",
+      "feet v3.4"
+     ],
+     "got": "635 of 641",
+     "measured": false,
+     "passed": false,
+     "note": "The back of the head, the antennas' board and four screws in the head rub by 0.4 to 1.2 mm. The hip swing servos come out on the tilted way that the building step describes."
     }
    ]
   },
@@ -3310,7 +3359,8 @@
      "measured": false,
      "passed": true,
      "note": "Without that place the ground would lose 46 mV instead of 24, and still hold.",
-     "from": "hardware/power-board-v3/README.md#numbers"
+     "from": "hardware/power-board-v3/README.md#numbers",
+     "commit": "91a5ce5"
     }
    ]
   }
