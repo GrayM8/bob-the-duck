@@ -101,7 +101,7 @@ def dress(robot: Robot, name: str):
             smooth(thing)
             robot.parts.append((thing, piece["body"], Matrix()))
     for side in (1, -1):
-        blank = eye((94.85, side * 51, 207.5), 16.9) if name == "today" else eye((104.73, side * 58, 208.5), 18.15)
+        blank = eye((94.85, side * 51, 207.5), 16.9) if name == "today" else eye((107.83, side * 58, 208.5), 18.15)
         robot.parts.append((blank, "head", Matrix()))
 
 
