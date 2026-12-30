@@ -4,10 +4,12 @@ notices, and how often it would stop although nothing is there.
     uv run judge_blocked.py                       # both, about half an hour
     uv run judge_blocked.py --tries 8 --minutes 5
     uv run judge_blocked.py --walk new.onnx
+    uv run judge_blocked.py --compare             # would other limits do better?
 
 The rule is in blocked.py. For the second part the robot walks on when the rule says stop. If it
 gets going again by itself within 2 s, that would have been a stop for nothing. "Got nowhere"
 is what really happened: against a wall at an angle it often just slides along.
+With --compare he never stops, and the rule with each of the limits only watches the same walks.
 """
 
 import argparse
@@ -16,6 +18,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from functools import cache
+from itertools import product
 from pathlib import Path
 
 import mujoco
@@ -41,6 +44,8 @@ RUGS, SILLS = 30.0, 60.0  # m, where in the simulated world those are
 RUG, SILL = (1.3, 0.4, 0.004), (1.0, 0.03, 0.005)  # m: from one to the next, half as wide, half as high
 AWAY = 5.0  # m under the floor, for what isn't needed
 STUCK = 2.0  # s
+IN_USE = Blocked.SHARE, Blocked.FOR
+OTHERS = tuple(product((0.2, 0.3, 0.4), (0.6, 1.0, 1.5)))
 
 
 @dataclass(frozen=True)
@@ -49,6 +54,7 @@ class Try:
     speed: float  # m/s
     seed: int
     seconds: float = 0.0  # only for FREE
+    limits: tuple = (IN_USE,)  # SHARE and FOR of each rule that watches
     walk: str = str(WALK)
     getup: str = str(GETUP)
 
@@ -103,6 +109,12 @@ class Spring:
         if self.way is not None:
             pull = max(float(pull @ self.way), 0.0) * self.way
         bob.push_at(self.body, now, np.clip(pull, -self.most, self.most))
+
+
+def rule_with(share: float, lasting: float) -> Blocked:
+    rule = Blocked()
+    rule.SHARE, rule.FOR = share, lasting
+    return rule
 
 
 class Driven:
@@ -181,9 +193,9 @@ class Driven:
 
     # --- Something is in the way
 
-    def get_held(self) -> dict:
-        """The driver pushes on for 6 s, then lets go and walks the other way."""
-        one, rng, bob = self.one, self.rng, self.bob
+    def walk_into_it(self) -> np.ndarray:
+        """Starts to walk, and then something gets in the way. Returns the walk."""
+        one, rng = self.one, self.rng
         side = rng.choice([-1, 1])
         walk = np.array([one.speed, 0.0, 0.0])
         if one.scene == "wall at the side":
@@ -191,6 +203,11 @@ class Driven:
         for i in range(round(rng.uniform(1.8, 3.0) / TICK)):
             self.tick(walk * (i > 20))
         self.get_in_the_way(side)
+        return walk
+
+    def get_held(self) -> dict:
+        """The driver pushes on for 6 s, then lets go and walks the other way."""
+        bob, walk = self.bob, self.walk_into_it()
         met = noticed = None
         up, real = True, []
         for _ in range(round(6.0 / TICK)):
@@ -218,6 +235,27 @@ class Driven:
             up &= not bob.down
         away = float(np.hypot(*(bob.position - where)[:2])) > 0.1
         return {"up": up, "met": met is not None, "noticed": noticed, "nowhere": bool(nowhere), "away": away}
+
+    def watch_it_held(self) -> list[float | None]:
+        """The same, but he never stops. When each of the rules notices it, in s after touching."""
+        self.control.blocked.limit = lambda wanted, *_: wanted
+        walk, rules = self.walk_into_it(), [rule_with(*limits) for limits in self.one.limits]
+        met, noticed = None, [None] * len(rules)
+        for _ in range(round(6.0 / TICK)):
+            before = self.told
+            self.tick(walk)
+            if met is None and self.touched():
+                met = self.now
+            for i, rule in enumerate(rules):
+                if self.bob.down:
+                    rule.forget()
+                else:
+                    rule.limit(before, before, self.going, self.bob.heading)
+                if met is not None and noticed[i] is None and rule.way is not None:
+                    noticed[i] = self.now - met
+        self.spring = None
+        self.bob.data.xfrc_applied[:] = 0
+        return noticed
 
     def get_in_the_way(self, side: int):
         """What the scene is named after."""
@@ -247,9 +285,11 @@ class Driven:
 
     def walk_about(self) -> dict:
         one, rng, bob = self.one, self.rng, self.bob
-        rule, self.control.blocked.limit = Blocked(), lambda wanted, *_: wanted
+        self.control.blocked.limit = lambda wanted, *_: wanted
+        rules = [rule_with(*limits) for limits in one.limits]
         walk, until, shove = np.zeros(3), 0.6, 3.0
-        falls, crossed, x, stops, told, real = 0, 0, bob.position[0], [], [], []
+        falls, crossed, x, told, real = 0, 0, bob.position[0], [], []
+        stops = [[] for _ in rules]
         while self.now < one.seconds:
             if bob.fallen or abs(bob.position[0] - self.home) > 4 or abs(bob.position[1]) > 3:
                 falls += bob.fallen
@@ -264,20 +304,22 @@ class Driven:
                 bob.shove(fast * math.cos(way), fast * math.sin(way))
             before = self.told if told else np.zeros(3)
             self.tick(walk)
-            if bob.down:
-                rule.forget()
-            else:
-                rule.limit(before, before, self.going, bob.heading)
-            if rule.way is not None:
-                stops.append(len(told))
-                rule.forget()
+            for rule, found in zip(rules, stops, strict=True):
+                if bob.down:
+                    rule.forget()
+                else:
+                    rule.limit(before, before, self.going, bob.heading)
+                if rule.way is not None:
+                    found.append(len(told))
+                    rule.forget()
             told.append(self.told.copy())
             real.append(self.really())
             crossed += self.edges_between(x, bob.position[0])
             x = bob.position[0]
         told, real = np.array(told)[:, :2], np.array(real)
-        nothing = sum(self.gets_going(told[i:], real[i:]) for i in stops)
-        return {"stops": len(stops), "for nothing": nothing, "falls": falls, "crossed": crossed}
+        nothing = np.array([sum(self.gets_going(told[i:], real[i:]) for i in found) for found in stops])
+        hung = np.array([len(found) for found in stops]) - nothing
+        return {"for nothing": nothing, "hung": hung, "falls": falls, "crossed": crossed}
 
     @staticmethod
     def gets_going(told: np.ndarray, real: np.ndarray) -> bool:
@@ -316,17 +358,42 @@ def one_try(one: Try) -> dict:
     return driven.walk_about() if one.scene in FREE else driven.get_held()
 
 
+def watch(one: Try) -> list[float | None]:
+    return Driven(one).watch_it_held()
+
+
+def compare(tries: int, minutes: int, policies: dict, pool):
+    """The same walks, watched by the rule with other limits."""
+    held = [Try(scene, v, seed, limits=OTHERS, **policies) for scene in HOLDS for v in SPEEDS for seed in range(tries)]
+    noticed = list(zip(*pool.map(watch, held, chunksize=2), strict=True))
+    nothing = {}
+    for scene in FREE:
+        free = [Try(scene, 0.0, seed, 60.0, OTHERS, **policies) for seed in range(minutes)]
+        nothing[scene] = sum(found["for nothing"] for found in pool.map(one_try, free))
+    print(f"{len(held)} times something was in the way. Then {minutes} minutes without, on each floor")
+    print(f"{'less than':>11}{'for':>7}{'noticed':>10}{'s after touching, middle':>27}   stops for nothing: {', '.join(FREE)}")
+    for i, (share, lasting) in enumerate(OTHERS):
+        late = [s for s in noticed[i] if s is not None]
+        print(
+            f"{'>' if (share, lasting) == IN_USE else ' '}{share:>9.0%}{lasting:>6.1f} s{len(late):>10}"
+            f"{np.median(late) if late else math.nan:>27.1f}   {', '.join(str(nothing[scene][i]) for scene in FREE)}", flush=True,
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--walk", default=str(WALK))
     parser.add_argument("--getup", default=str(GETUP))
     parser.add_argument("--tries", type=int, default=20, help="for each thing in its way and each speed")
     parser.add_argument("--minutes", type=int, default=30, help="with nothing in its way, on each floor")
+    parser.add_argument("--compare", action="store_true", help="try other limits for the rule on the same walks")
     parser.add_argument("--jobs", type=int, default=4)
     args = parser.parse_args()
     policies = {"walk": args.walk, "getup": args.getup}
 
     with ProcessPoolExecutor(args.jobs) as pool:
+        if args.compare:
+            return compare(args.tries, args.minutes, policies, pool)
         print(f"{args.tries} tries each, at {' / '.join(f'{v:.2f}' for v in SPEEDS)} m/s")
         print(f"{'':22}{'stayed up':>12}{'got nowhere':>14}{'noticed':>12}{'s after touching: middle, 9 of 10':>36}{'walked away after':>20}")
         for scene in HOLDS if args.tries else ():
@@ -348,7 +415,7 @@ def main():
             found = list(pool.map(one_try, tries))
             total = {key: sum(f[key] for f in found) for key in found[0]}
             print(
-                f"{scene:22}{total['for nothing']:>18}{total['stops'] - total['for nothing']:>21}"
+                f"{scene:22}{total['for nothing'][0]:>18}{total['hung'][0]:>21}"
                 f"{total['crossed'] or '':>9}{total['falls']:>7}", flush=True,
             )
 

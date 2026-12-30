@@ -14,6 +14,7 @@ uv run judge.py walk      # speed, drift, servo heat, battery current and shoves
 uv run judge.py walk --sole v2   # the same on springs like the drawn sole: stricter, and shows sliding and landings
 uv run judge.py getup     # how well it gets up, and how hard its head hits the floor
 uv run judge.py stand     # what each leg servo holds while standing still
+uv run judge_safety.py    # whether the limits for falls, lost power and the servos' gain still fit this walk
 uv run level_head.py      # how the head leans with the body while it walks, and what that costs
 uv run clearance.py drive   # how close the legs get to the body and each other in random driving
 uv run clearance.py limits  # what each joint bumps into first, and at what angle
@@ -29,6 +30,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `drive.py`: the window you drive it in
 - `full_model.py`: puts the whole [3D model](../hardware/model/) into the simulator, see [below](#looking-inside-while-it-walks). `film.py` films it.
 - `judge.py`: measures a trained policy. It can also try other servos, less servo force (`--limit 80`), more weight, late sensors or a slippery floor: `uv run judge.py --help`
+- `judge_safety.py`: the limits that keep him and his gears safe were found in simulation: when a fall can't be caught any more, how soon to let go without a servo, how slowly he may get up, and the servos' gain. This tries each of them against others with a new walk, and marks one that doesn't hold any more.
 - `sole.py`: how the soft sole pushes back, up and sideways, for `judge.py --sole` and for the training. The numbers come from [`squeeze_sole.py`](../hardware/body/frame/squeeze_sole.py).
 - `bench.py`: measures one real servo, see [below](#to-measure-on-a-real-servo)
 - `servo_data.py`: downloads other people's recordings of real servos and checks `servo.py` against them

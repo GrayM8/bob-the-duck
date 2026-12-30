@@ -178,8 +178,8 @@ A two-legged robot sways left and right with every step, and a head that sways w
 
 - `servo_watch.py`: what to do when a servo is missing, and how to wake the servos up without a jerk. `power_board.toml` has the numbers and the reasons.
 - `judge_servos.py`: pulls every servo and plug in turn, 20 times each while the simulated robot stands, walks and turns, and counts what happens.
-- `steps.py`: counts how fast the robot really walks, from the angles of its legs and the motion sensor. `blocked.py` uses that to notice that something is in the way, and `judge_blocked.py` tests it with walls, a door frame, a chair leg, a caught foot and a hand, and on rugs, door sills and after shoves.
-- `falling.py`: notices a fall from the motion sensor, early enough to let go. The simulator runs the same code.
+- `steps.py`: counts how fast the robot really walks, from the angles of its legs and the motion sensor. `blocked.py` uses that to notice that something is in the way, and `judge_blocked.py` tests it with walls, a door frame, a chair leg, a caught foot and a hand, and on rugs, door sills and after shoves. With `--compare` it tries other limits for the rule on the same walks.
+- `falling.py`: notices a fall from the motion sensor, early enough to let go. The simulator runs the same code, and [`judge_safety.py`](../training/) tests its limits.
 - `servo_settings.toml`: what the robot has to write into its servos after every power-up, with the reason and the source for each value. The driver for the real servos will read it, and the simulator already does.
 - `robot.py`: what the rest may ask of a robot. `simulated.py` answers it with the simulator, in the room from `room.py`.
 - `control.py`: the rules above. It runs in the robot's own thread, together with the walking.
