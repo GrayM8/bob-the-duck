@@ -239,9 +239,15 @@
       {
         "version": "v1",
         "date": "2026-12-30 01:37",
-        "state": "in use",
+        "state": "replaced",
         "what": "Drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray for the head's wires. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, 1.3 times at one small screw. The holder of the tilt servo is still the published one.",
         "commit": "5962c77"
+      },
+      {
+        "version": "v1.1",
+        "date": "2026-12-30 04:47",
+        "state": "in use",
+        "what": "The roof over the nod servo is up to 1 mm thicker, where the nod link would have broken first. It holds 1.6 times the hardest of 400 falls, before it was 1.4."
       }
     ]
   },
@@ -394,9 +400,15 @@
       {
         "version": "v1.1",
         "date": "2026-12-30 02:36",
-        "state": "in use",
+        "state": "replaced",
         "what": "A holder of its own for the servo board, upright in front of the neck plate, and three small screw holes for it in that plate.",
         "commit": "5962c77"
+      },
+      {
+        "version": "v1.2",
+        "date": "2026-12-30 04:47",
+        "state": "in use",
+        "what": "The back cage has higher feet that run into its shelf without a step, and wedges beside them. In a fall on the tail the battery pulls at them: they hold 1.4 to 1.7 times the hardest of 400 falls, before it was 1.0 to 1.2. 8 g heavier."
       }
     ]
   },

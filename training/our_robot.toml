@@ -127,8 +127,8 @@ at = [20.0, 45.0, 195.0]
 
 [section.trunk_assembly]
 name = "trunk"
-grams = 977.2
-at = [-50.7, -0.2, 45.3]
+grams = 985.3
+at = [-50.9, -0.1, 45.4]
 
 [section.hip_roll_assembly]
 name = "left hip"
@@ -187,8 +187,8 @@ at = [1.5, -0.2, 131.6]
 
 [section.head_pitch_to_yaw]
 name = "neck upper"
-grams = 61.8
-at = [-3.1, -0.6, 179.7]
+grams = 62.9
+at = [-3.1, -0.5, 179.8]
 
 [section.neck_yaw_assembly]
 name = "neck yaw"
