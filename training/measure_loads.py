@@ -706,7 +706,7 @@ def settings(out: Path, workers: int):
 
 
 MODEL = Path(__file__).parents[1] / "hardware" / "model"
-PAYLOAD = ("battery", "battery_cradle", "battery_bar", "charging jack", "power switch")
+PAYLOAD = ("battery", "battery_cradle", "battery_bar", "charging jack", "power button")
 KEEP = 8  # rows kept besides the largest of every number
 
 

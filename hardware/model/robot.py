@@ -18,7 +18,7 @@ import new_neck
 import wiring
 from check import bend
 from core import Item, Question, Robot, Step, Wire, turn_for, turned
-from parts import adapted, hardware, motion, power, trunk
+from parts import adapted, button_parts, hardware, motion, power, trunk
 from parts import head as head_parts
 from parts import head_shell
 from parts import new_legs as leg_parts
@@ -218,6 +218,23 @@ def neck() -> list[Item]:
 
 
 # ---------------------------------------------------------------- body
+def button() -> list[Item]:
+    """The power button on the battery cradle, shown switched on: its key flush with the tail. hardware/body/frame/power_button.py."""
+    out, inward, up = (-0.707, 0, 0.707), (0.707, 0, -0.707), 0.5**0.5
+    d, slope = -18.0, 1.0  # the board's front: BOARD and BOARD_UP there
+    at = tuple(round(v, 3) for v in (-143 + up * (slope - d), 0, 83.09 + up * (slope + d)))
+    turn = turn_for((0, -1, 0), (1, 0, 1))
+    inside = dict(on="trunk", area="body", pull=inward, rides="button_housing")
+    return [
+        Item("button_housing", trunk.PARTS["button_housing"], "trunk", "body", pull=out, order=7, may_touch=("battery_cradle", "button_board", "button_key")),
+        Item("button_board", button_parts.board(), at=at, turn=turn, order=8, held_by=("battery_cradle",), may_touch=("battery_cradle", "button_housing", "button_switch", "button_light"), **inside),
+        Item("button_switch", button_parts.switch(), at=at, turn=turn, order=9, held_by=("button_board",), may_touch=("button_board", "button_key"), **inside),
+        Item("button_light", button_parts.light(), at=at, turn=turn, order=9, held_by=("button_board",), may_touch=("button_board",), **inside),
+        Item("button_key", trunk.PARTS["button_key"], order=10, held_by=("button_housing", "button_switch"), may_touch=("button_housing", "button_switch"), **inside),
+        Item("light_bar", trunk.PARTS["light_bar"], "trunk", "body", pull=inward, order=3, held_by=("trunk_tail",), may_touch=("trunk_tail",), rides="trunk_tail"),
+    ]
+
+
 def body() -> list[Item]:
     return [
         Item("trunk_tail", ours("trunk_tail", "Tail cover", "The white back of the body. It slides back, then lifts off, with no wires on it."), "trunk", "body", pull=(-0.707, 0, 0.707), order=2),
@@ -229,11 +246,11 @@ def body() -> list[Item]:
         Item("pan_rear", ours("pan_rear", "Rear belly", "Closes the body below the battery."), "trunk", "body", pull=DOWN, order=4),
         Item("battery_bar", trunk.PARTS["battery_bar"], "trunk", "body", pull=LEFT, order=8, may_touch=("battery_cradle",)),
         Item("battery", power.battery(), "trunk", "body", (-92, 0, 20.5), pull=BACK, order=9, held_by=("battery_bar",), after=("battery_plug_male", "battery_plug_female")),
-        Item("battery_cradle", trunk.PARTS["battery_cradle"], "trunk", "body", pull=DOWN, order=11, may_touch=("trunk_top_back", "battery_bar", "charging_jack", "power_switch", "jack_washer")),
+        Item("battery_cradle", trunk.PARTS["battery_cradle"], "trunk", "body", pull=DOWN, order=11, may_touch=("trunk_top_back", "battery_bar", "charging_jack", "button_housing", "button_board", "jack_washer")),
         Item("charging_jack", power.jack(), "trunk", "body", (-142.7, -30, 46), pull=(0.989, 0.15, 0), order=10, held_by=("jack_nut",), may_touch=("battery_cradle", "jack_washer", "jack_nut")),
         Item("jack_washer", power.jack_washer(), "trunk", "body", (-145.1, -30, 46), pull=BACK, order=6, held_by=("jack_nut",), may_touch=("battery_cradle", "charging_jack", "jack_nut")),
         Item("jack_nut", power.jack_nut(), "trunk", "body", (-145.6, -30, 46), pull=BACK, order=5, may_touch=("jack_washer", "charging_jack")),
-        Item("power_switch", power.power_switch(), "trunk", "body", (-134.92, -0.65, 88.25), turn_for((1, 0, 1), (1, 0, -1)), (-0.707, 0, 0.707), 7, held_by=("trunk_tail",), may_touch=("battery_cradle",)),
+        *button(),
         Item("body_wiring", box("body_wiring", "Room for the body's wires", "Stands for the weight and room of the wires in the body until they are drawn one by one.", (14, 40, 24), 30, "#5b5e63", layer="wire", kind="wire", note="Not a part. A guess at how much room and weight the wires need."), "trunk", "body", (-120, 5, 50), pull=BACK, order=7, decided=False),
         Item("motion_sensor", motion.IMU, "trunk", "body", (-87.1, 0, 44.79), (180, 0, 0), DOWN, 12, may_touch=("trunk_top_back",)),
         Item("trunk_top_back", trunk.PARTS["trunk_top_back"], "trunk", "body", pull=BACK, order=20, may_touch=("trunk_top_front", "battery_cradle", "power_board", "motion_sensor")),
@@ -380,7 +397,11 @@ STEPS = [
     Step("Legs onto the hips", "Screw the hip brackets to the horns of the hip side servos, front and back. Plug the swing servo's cable into the side servo. Lead the knee's cable over the bracket's roof and tie it down twice there: 9.5 cm stay loose between the roof and the thigh plate, and 10 cm between the roof and the tie inside the body. Then a drop of hot glue on every plug in hips and knees, so that none shakes loose. After every 50 hours of walking, check both brackets for cracks.", ("*_hip_roll_*horn_screw_*", "*_hip_pitch_servo_cable"), "2.5 mm hex key"),
     Step("Feet onto the ankles", "Slide each foot up over the ankle's horns and screw it to them from both sides, with a washer under each screw. Then put on the ankle caps. To change an ankle servo, undo the same screws.", ("*_ankle_*horn_screw_*", "*_ankle_*horn_washer_*", "*_ankle_cap", "*_ankle_cap_screw_*"), "2 mm hex key, small Phillips screwdriver"),
     Step("Motion sensor", "Screw it under the back cage and push its cable up through the slot in front of it. It must not wobble, or the robot has a wrong idea of which way is up.", ("motion_sensor", "motion_sensor_screw_*"), "2 mm hex key"),
-    Step("Charging jack and power switch", "Solder the jack's wires first. Push it through the cradle's back plate from the inside and tighten its nut outside. Slide the switch board into its groove.", ("battery_cradle", "charging_jack", "jack_washer", "jack_nut", "power_switch"), "Soldering iron, small wrench", "cradle"),
+    Step("Power button", "Solder the switch and the LED to the little board, both flat on it. The LED's long leg goes to the wire for the light. Solder on the five wires, on the back. "
+         "Print the housing and the key first and try them: the key has to fall through the housing by its own weight until its rim stops it. Sand it if it doesn't. Push the key in from behind, then the board, until the key snaps onto the switch. "
+         "Lead the wires through the window in the cradle's sloped seat and screw the housing on. Press the key ten times: it must stay in, come out again, and never stick.",
+         ("battery_cradle", "button_*"), "Soldering iron, fine sandpaper, 2.5 mm hex key", "cradle"),
+    Step("Charging jack", "Solder the jack's wires first. Push it through the cradle's back plate from the inside and tighten its nut outside. Tie its wires and the button's to the fin under the seat, through its window. All of them end in one plug.", ("charging_jack", "jack_washer", "jack_nut"), "Soldering iron, small wrench", "cradle"),
     Step("Battery cradle", "Hang it under the rear deck with four long screws from above.", ("cradle_screw_*", "body_wiring"), "2.5 mm hex key"),
     Step("Power board and its wires", "Make the cables in the list of `uv run wiring.py`, which also says how long to cut each wire. Test the board on the bench first, as its README says, and take its fuse out until everything else is checked. "
          "Lay the battery's two wires into the notch at the back of the shield, set the board on its four posts and screw it down. Count the screws: none may stay behind under the board.",
@@ -393,8 +414,8 @@ STEPS = [
     Step("Face", "Screw the eyes, the cameras with their foam, and the heat plate into the carrier, with the lamp stuck onto it with heat-conducting tape. Set the lamp's reflector into its seat from the front and fix it with two drops of glue. It must lie flat on the black floor of that seat: this floor keeps its metal coat 1 mm away from the LED's legs, which it would short. So no solder or wire on the LED may stand up more than 2 mm. Then screw the camera's cone onto the front. Lay soft foam tape, 0.5 mm thick and cut into strips of 1 mm, round the edge of each eye's glass, outside the lit circle, and put on the face: it presses the foam a little and keeps the glass off its hard rim. Tighten the eyes' screws by hand only.", ("face_carrier", "*_eye_foam", "*_eye", "camera", "depth_camera", "depth_foam", "heat_plate", "headlamp", "reflector", "camera_ring", "head_face", "head_screw_eye_*", "head_screw_camera_*", "head_screw_depth_*", "head_screw_face_*"), "1.3 and 2 mm hex keys", "face"),
     Step("Face onto the head", "Stand it on the head's floor and put in two screws from below.", ("head_screw_foot_*",), "2.5 mm hex key"),
     Step("Hood", "Put a rubber washer on each of the eight posts with a dot of glue, and the hood over them from above: four screws in the roof, one on each side and two from below, each with a drop of thread locker. Tighten them only until the washers begin to give, about 0.2 mm, so that the seam stays even. Plug in the eyes, then screw on the black corner caps.", ("head_hood", "washer_roof_*", "washer_side_*", "washer_low_*", "head_pad_*", "head_screw_roof_*", "head_screw_side_*", "head_screw_low_*", "head_screw_cap_*"), "2 mm hex key"),
-    Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the switch is off before you plug it in, and put the fuse in last.", ("battery", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
-    Step("Body covers", "The middle first, then both halves of the belly, the chest, the neck collar and the tail. With the tail on, nobody reaches the fuse or the power board's plugs for the head and the tail: switch the robot off and take the tail off for them. The switch works from outside.", ("trunk_mid", "pan_front", "pan_rear", "trunk_front", "neck_collar", "trunk_tail", "battery_latch")),
+    Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the power button stands out by 1 mm, which means off, before you plug it in, and put the fuse in last.", ("battery", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
+    Step("Body covers", "The middle first, then both halves of the belly, the chest, the neck collar and the tail. Before the tail goes on, blacken the pocket behind its slit with a permanent marker, so that the light doesn't shine into the white plastic, and glue the clear bead in from inside with two small drops. With the tail on, nobody reaches the fuse or the power board's plugs for the head and the tail: switch the robot off and take the tail off for them. The power button works from outside.", ("trunk_mid", "pan_front", "pan_rear", "trunk_front", "neck_collar", "trunk_tail", "light_bar", "battery_latch")),
     Step("Thigh covers", "Screw the two caps to each thigh cover from inside.", ("*_thigh_shell", "*_hip_cap", "*_knee_cap", "*_cap_screw_?"), "1.3 mm hex key", "covers"),
     Step("Leg covers", "Put on the thigh covers, with two screws each into the black posts, then the shin guards.", ("*_shin_guard", "*_shin_guard_screw_*", "*_thigh_cover_screw_*")),
 ]  # fmt: skip

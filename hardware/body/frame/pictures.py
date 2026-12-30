@@ -16,11 +16,11 @@ import pyvista as pv
 HERE = Path(__file__).parent
 OUT = HERE / "_out"
 sys.path.insert(0, str(HERE.parents[1] / "model"))
-COLORS = {"trunk_bottom": "#d98a4a", "trunk_top_front": "#7ea6c9", "trunk_top_back": "#8dbb7f", "neck_plate": "#c9b14a", "battery_cradle": "#b9a3cc", "battery_bar": "#cf8fa3"}
+COLORS = {"trunk_bottom": "#d98a4a", "trunk_top_front": "#7ea6c9", "trunk_top_back": "#8dbb7f", "neck_plate": "#c9b14a", "battery_cradle": "#b9a3cc", "battery_bar": "#cf8fa3", "button_key": "#2a2b2e", "button_housing": "#b9a3cc"}
 AWAY = {  # how far each part moves in apart.png
     "trunk_bottom": (0, 0, -62), "neck_plate": (62, 0, 0), "trunk_top_back": (-78, 0, 0), "battery_cradle": (-78, 0, -68), "battery_bar": (-78, 75, -68),
     "left_hip_yaw_servo": (78, 0, 0), "right_hip_yaw_servo": (78, 0, 0), "neck_pitch_servo": (44, 0, 48), "left_hip_bearing": (0, 0, -30), "right_hip_bearing": (0, 0, -30),
-    "motion_sensor": (-78, 0, -20), "power_board": (-78, 0, 44), "battery": (-215, 0, -68), "charging_jack": (-100, 0, -68), "jack_washer": (-106, 0, -68), "jack_nut": (-112, 0, -68), "power_switch": (-115, 0, -44),
+    "motion_sensor": (-78, 0, -20), "power_board": (-78, 0, 44), "battery": (-215, 0, -68), "charging_jack": (-100, 0, -68), "jack_washer": (-106, 0, -68), "jack_nut": (-112, 0, -68), **{f"button_{n}": (-115, 0, -44) for n in ("key", "housing", "switch", "light", "board")},
 }  # fmt: skip
 NAMES = {"trunk_bottom": "hip carrier", "trunk_top_front": "front deck", "trunk_top_back": "back cage", "neck_plate": "neck plate", "battery_cradle": "battery cradle", "battery_bar": "battery bar",
          "left_hip_yaw_servo": "hip servo", "neck_pitch_servo": "neck servo", "left_hip_bearing": "bearing", "power_board": "power board", "battery": "battery", "motion_sensor": "motion sensor"}  # fmt: skip

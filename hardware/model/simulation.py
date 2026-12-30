@@ -28,7 +28,7 @@ MARK = "# --- Written by `uv run simulation.py --write` in hardware/model. Chang
 PARTS = {
     "battery": ["battery"],
     "charging jack": ["charging_jack", "jack_washer", "jack_nut"],
-    "power switch": ["power_switch"],
+    "power button": ["button_board", "button_switch", "button_light"],
     "body wiring": ["body_wiring"],
     "computer": ["computer"],
     "regulator": ["regulator"],

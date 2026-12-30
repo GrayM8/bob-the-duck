@@ -8,7 +8,8 @@ Our own frame for the robot's body, and the links between the servos in his neck
 | Front deck, `trunk_top_front` | `trunk_top_front.py` | Holds both hip turn servos and the neck servo | Carbon nylon | 67 g |
 | Neck plate, `neck_plate` | `trunk_top_front.py` | Closes the neck servo's pocket and ties its two posts together | Carbon nylon | 6 g |
 | Back cage, `trunk_top_back` | `trunk_top_back.py` | Carries the battery cradle, the motion sensor and the power board, and shields the board from below | **ASA only** | 40 g |
-| Battery cradle, `battery_cradle` | `battery_cradle.py` | Battery, charging jack and power switch | **ASA only** | 52 g |
+| Battery cradle, `battery_cradle` | `battery_cradle.py` | Battery, charging jack and power button | **ASA only** | 52 g |
+| Power button, `button_key`, `button_housing` and `light_bar` | `power_button.py` | The key, what guides it, and the bead in the slit of light | ASA, the bead in clear PETG | 5 g |
 | Battery bar, `battery_bar` | `battery_cradle.py` | A fork behind the battery that keeps it in | Carbon nylon | 7 g |
 | Nod and turn link, `neck_head_link` | `neck_links.py` | A post that carries the whole head, on a box round the nod servo | Carbon nylon | 36 g |
 | Nod cheek, `nod_cheek` | `neck_links.py` | Its right side. Comes off for the nod servo | Carbon nylon | 4 g |
@@ -16,13 +17,13 @@ Our own frame for the robot's body, and the links between the servos in his neck
 | Head yoke, `head_yoke` | `neck_links.py` | A ring round the post to the bearing at the back of the head | Carbon nylon | 20 g |
 | Wire tray, `wire_tray` | `neck_links.py` | The head's wires lie in it in a flat loop | **ASA only** | 7 g |
 
-Carbon nylon is PA612-CF. **Never print the back cage, the cradle or the wire tray in it.** Carbon fiber conducts: the power board sits on the first, the switch's board in the second, and the head's wires lie in the third. The battery's two wires pass through the bar: pull a braided sleeve over them there, so nothing can rub through. The carbon parts stay at least 5 mm from the power board and 3 mm from the two boards in the head, in every pose. A test checks that.
+Carbon nylon is PA612-CF. **Never print the back cage, the cradle or the wire tray in it.** Carbon fiber conducts: the power board sits on the first, the button's board in the second, and the head's wires lie in the third. The battery's two wires pass through the bar: pull a braided sleeve over them there, so nothing can rub through. The carbon parts stay at least 5 mm from the power board and 3 mm from the two boards in the head, in every pose. A test checks that.
 
 ## Commands
 
     uv run ../frame/trunk_bottom.py     # in hardware/model: draws a part into _out/ here, as STEP, which slicers open directly
     uv run pictures.py                  # the frame put together and taken apart, as pictures in _out/
-    uv run check_cradle.py              # battery, wires, jack, switch and power board fit
+    uv run check_cradle.py              # battery, wires, jack, power button and power board fit
     uv run check_frame.py trunk_bottom=../frame/_out/trunk_bottom.step@+z     # in hardware/body/design
     uv run ../frame/bolted.py           # in hardware/model: joins the parts that are screwed together, for strength.py
 

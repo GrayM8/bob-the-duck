@@ -45,6 +45,7 @@ def test_every_wire_ends_at_a_real_port(places):
 def test_every_socket_of_the_board_is_used_once():
     used = [end.partition(".")[2] for wire in WIRES.values() for end in (wire.start, wire.end) if item(end) == "power_board"]
     ports = {p.name for p in POWER_BOARD.ports} - {"usb", "neck ground"}  # that cable comes with the head, and this wire isn't drawn yet
+    ports -= {"switch in", "switch ground", "switch out"}  # board v2's, for a slide switch on the tail. Free until power board v3 is in the model, with a socket for the power button's five wires
     assert sorted(used) == sorted(ports)
 
 

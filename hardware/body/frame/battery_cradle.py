@@ -1,4 +1,4 @@
-"""battery_cradle and battery_bar: hold the battery, the charging jack and the power switch.
+"""battery_cradle and battery_bar: hold the battery, the charging jack and the power button.
 
 The battery slides in from behind. battery_bar goes across behind it from the robot's left and one screw holds it.
 The bar is a fork: its two prongs pass above and below the battery's wires, so it can't pinch them.
@@ -7,6 +7,7 @@ in carbon nylon, so it is printed in that.
 The feet stand on the side walls, so the battery's weight runs straight up them into trunk_top_back.
 The cradle prints standing on its back plate, the bar lying on the side that faces the battery.
 """
+import power_button
 from trunk_shapes import *
 from trunk_top_back import CRADLE
 
@@ -21,13 +22,6 @@ PRONGS = (13, 17.5), (23.5, 29.5)              # z of the two prongs. The wires 
 EAR = -141.3, 37.3                             # the bar's screw, M3 x 8
 JACK = -30, 46                                 # y, z of the charging jack
 JACK_HOLE, JACK_PLATE = 8.6, 2.4               # from its maker's drawing
-SWITCH = Plane((-134.92, -.65, 88.25), x_dir=(1, 0, 1), z_dir=(0, 1, 0))    # middle of the edge the slider sticks out of; y points into the body
-GROOVE = 21.0, 23.4, 2.0                       # for the switch board: wide, deep, thick
-
-
-def on_switch(a, b):
-    """Side view point (x, z), from the switch board's own x and y."""
-    return SWITCH.origin.X + (a + b) * .5 ** .5, SWITCH.origin.Z + (a - b) * .5 ** .5
 
 
 def corners(x0, x1, z0, z1, cut):
@@ -46,15 +40,17 @@ def cradle():
     out = SIDE + WALL
     s = box(BACK, X1 + WALL, -out, out, Z0 - WALL, Z1 + WALL)                                                    # tube round the battery
     jy, jz = JACK
-    s += prism("front", [(-41, Z1 - 6), (9, Z1 - 6), (9, 71), (5, 75), (-5, 75), (-9, 71), (-9, jz + 7), (-13, jz + 11), (-36, jz + 11), (-41, jz + 6)], BACK, BACK + PLATE)
-    # fin and two rails for the switch board. Tie the wires to the fin through its window
-    s += prism("side", [(BACK, Z1), (BACK, 75), on_switch(-14, 1.5), on_switch(12.8, 1.5), on_switch(12.8, 25.5), on_switch(-8.7, 25.5), (-116, 58.8), (-116, Z1)], -6.1, -3.7) - prism("side", corners(-137.5, -122.5, 42, 58, 5), -9, 0)
-    s += SWITCH * box(8.7, 12.8, 1.5, 25.5, -3.2, 2.55) + SWITCH * box(-12.8, -8.7, 1.5, 25.5, -3.2, 2.55)
+    s += prism("front", [(-41, Z1 - 6), (9, Z1 - 6), (9, 54), (6, 57), (-6, 57), (-9, 54), (-9, jz + 7), (-13, jz + 11), (-36, jz + 11), (-41, jz + 6)], BACK, BACK + PLATE)
+    # the sloped seat for the power button's housing, on a fin. Tie the wires to the fin through its window
+    s += power_button.seat(BACK + PLATE)
+    s += prism("side", [(BACK, Z1), (BACK, 51), (-142, 52), (-121, 73), (-121, Z1)], -8.6, -6.2) - prism("side", corners(-137.5, -125, 43, 55.5, 4.5), -9, 0)
+    s -= power_button.seat_cuts()
     s += prism("top", [(BACK, SIDE), (BACK, SIDE + 8.5), (BACK + 2.7, SIDE + 11.2), (BAR - .7, SIDE + 11.2), (BAR - .7, SIDE)], Z0 - WALL, PRONGS[0][0] - .05)     # the bar's screw
     # behind the bar's slot the side walls are taller: in a fall on the tail the battery pushes the bar back, and pulls hard on what is above the slot
     # the jack leaves less room on the right, but the left side carries more, for the bar's screw is there
-    for tall, y in ((44, SIDE), (39, -out)):
+    for tall, y in ((47, SIDE), (39, -out)):
         s += prism("side", [(BACK, Z1), (BACK, tall), (-129, tall), (tall - 164, 35), (tall - 164, Z1)], y, y + WALL)
+    s += both(prism("side", [(BACK, Z1), (BACK, Z1 + 7), (-126, Z1 + 7), (-120, Z1 + 1), (-120, Z1)], SIDE - 3.4, SIDE + .1))                      # and thicker inside, over the battery
     # feet: the side walls go on up, with a block round each insert
     web = prism("side", [(-126, Z1), (-126 + DECK - Z1, DECK), (-66, DECK), (-66, Z1)], SIDE, out)
     for x in {x for x, _ in CRADLE}:
@@ -66,12 +62,8 @@ def cradle():
     # behind the battery the side walls are thicker inside: the battery just passes, without its foam
     s += both(box(BACK, X0 - .1, SIDE - .9, SIDE + .1, Z0 - .1, Z1 + .1))
     s -= prism("side", slot(.25), -50, 50)                                                                         # the bar
-    s -= box(BACK - 1, BAR - .3, 10, 27, Z1 - 1, Z1 + WALL + 1)                                                   # wires up to the switch
+    s -= box(BACK - 1, BAR - .3, 10, 27, Z1 - 1, Z1 + WALL + 1)                                                   # wires up to the button
     s -= rod(JACK_HOLE, (BACK - 1, jy, jz), (BACK + 4, jy, jz)) + rod(16, (BACK + JACK_PLATE, jy, jz), (BACK + 4, jy, jz))
-    wide, deep, thick = GROOVE
-    middle = -.785                                                                                                # of the board's thickness
-    s -= SWITCH * box(-wide / 2, wide / 2, 0, deep, middle - thick / 2, middle + thick / 2)
-    s -= SWITCH * box(-9.6, 9.6, 17, 26, -8.1, 0) + SWITCH * box(-wide / 2, wide / 2, 18.5, deep, -8.1, 3)            # solder and wires on both sides
     for x in (-122, -89):                                                                                          # lighter, and lets heat out
         s -= prism("side", corners(x, x + 25, 13, 28, 5), -50, 50)
         s -= both(prism("top", corners(x, x + 25, 4, 22, 7), Z0 - WALL - 1, Z1 + WALL + 1))

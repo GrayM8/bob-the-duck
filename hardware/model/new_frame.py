@@ -17,18 +17,19 @@ LONG, SHORT, SMALL = hardware.screw("M3", 16), hardware.screw("M3", 10), hardwar
 def places():
     """The files that draw the frame, for their numbers."""
     import battery_cradle
+    import power_button
     import trunk_bottom
     import trunk_top_back
     import trunk_top_front
 
-    return trunk_bottom, trunk_top_front, trunk_top_back, battery_cradle
+    return trunk_bottom, trunk_top_front, trunk_top_back, battery_cradle, power_button
 
 
 def screws(items: dict[str, Item]) -> list[Item]:
     """Everything that holds the frame's parts to each other, and the boards to the frame."""
     from screws import CASE, facing, screw, tidy
 
-    carrier, deck, cage, cradle = places()
+    carrier, deck, cage, cradle, button = places()
     found = []
 
     def join(name, part, through, into, head, out, face=None, only=False):
@@ -53,6 +54,9 @@ def screws(items: dict[str, Item]) -> list[Item]:
         join("power_board", SHORT, "power_board", "trunk_top_back", (x, y, cage.POST + 1.6), UP, (x, y, cage.POST))
     for x, y in cage.SENSOR:
         join("motion_sensor", SMALL, "motion_sensor", "trunk_top_back", (x, y, 44.79 - 1.6), DOWN)
+    for right in (button.EARS, -button.EARS):
+        seat = button.at(button.BOARD - button.BOARD_SIZE[2], button.SCREW_UP, right).origin
+        join("button", SHORT, "button_housing", "battery_cradle", tuple(seat + button.OUT * button.EAR), tuple(button.OUT), tuple(seat))
     x, y = cradle.EAR
     join("battery_bar", SHORT, "battery_bar", "battery_cradle", (x, y, cradle.PRONGS[0][0] + 3.4), UP, (x, y, cradle.PRONGS[0][0] - 0.05), only=True)
     return found

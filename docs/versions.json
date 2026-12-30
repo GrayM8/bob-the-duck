@@ -212,7 +212,8 @@
         "version": "v3.1",
         "date": "2026-12-30 02:15",
         "state": "in use",
-        "what": "A groove inside the right half of the cover for the nod servo's two cables."
+        "what": "A groove inside the right half of the cover for the nod servo's two cables.",
+        "commit": "5b82d75"
       }
     ]
   },
@@ -239,7 +240,8 @@
         "version": "v1",
         "date": "2026-12-30 01:37",
         "state": "in use",
-        "what": "Our own, drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray in which the head's wires roll along as he turns. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, and 1.3 times at one small screw."
+        "what": "Our own, drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray in which the head's wires roll along as he turns. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, and 1.3 times at one small screw.",
+        "commit": "5b82d75"
       }
     ]
   },
@@ -301,14 +303,20 @@
         "version": "v3.2",
         "date": "2026-12-29 22:21",
         "commit": "e8761c3",
-        "state": "in use",
+        "state": "replaced",
         "what": "Tail cover v3, the rest as in v3.1. In the simulator since 22:36 that day."
+      },
+      {
+        "version": "v3.3",
+        "date": "2026-12-30 02:33",
+        "state": "in use",
+        "what": "Tail cover v4 with the power button, the rest as in v3.2."
       }
     ]
   },
   "tail cover": {
     "name": "Tail cover",
-    "about": "The white back of the body, with the power switch and the hole for the charging plug.",
+    "about": "The white back of the body, with the openings for the power button and the charging plug.",
     "parts": [
       "trunk_tail"
     ],
@@ -331,8 +339,14 @@
         "version": "v3",
         "date": "2026-12-29 22:21",
         "commit": "e8761c3",
-        "state": "in use",
+        "state": "replaced",
         "what": "A dish around the power switch, so that a fingertip reaches it instead of a fingernail."
+      },
+      {
+        "version": "v4",
+        "date": "2026-12-30 02:33",
+        "state": "in use",
+        "what": "Smooth, without the dish: only the key of the power button and its slit of light look out."
       }
     ]
   },
@@ -364,7 +378,7 @@
   },
   "battery cradle": {
     "name": "Battery cradle",
-    "about": "Holds the battery, the charging jack and the power switch in the body.",
+    "about": "Holds the battery, the charging jack and the power button in the body.",
     "parts": [
       "battery_cradle",
       "battery_bar"
@@ -381,8 +395,14 @@
         "version": "v2",
         "date": "2026-12-29 17:09",
         "commit": "238fd54",
-        "state": "in use",
+        "state": "replaced",
         "what": "Feet on its side walls, and a fork behind the battery that can't pinch its wires, in a slot with round corners. One screw lets the battery out. Fits only inner frame v1."
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-30 02:33",
+        "state": "in use",
+        "what": "A sloped seat for the power button instead of rails for a slide switch, a fin to tie the wires to, and thicker walls over the slot of the battery's bar."
       }
     ]
   },
@@ -827,7 +847,8 @@
         "version": "v4",
         "date": "2026-12-30 02:15",
         "state": "in use",
-        "what": "The neck's wires have real ways: clear of every part however neck and head move, with one flat loop in the tray for turning. The cables to the nod, turn and tilt servos are made to length."
+        "what": "The neck's wires have real ways: clear of every part however neck and head move, with one flat loop in the tray for turning. The cables to the nod, turn and tilt servos are made to length.",
+        "commit": "5b82d75"
       }
     ]
   },
@@ -988,6 +1009,28 @@
         "commit": "7a2fb03",
         "state": "in use",
         "what": "Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone."
+      }
+    ]
+  },
+  "power button": {
+    "name": "Power button",
+    "about": "The key on his back that turns him on and off, with its switch, its light and what holds them.",
+    "parts": [
+      "button_*",
+      "light_bar"
+    ],
+    "versions": [
+      {
+        "version": "v1",
+        "date": "2026-12-30 02:33",
+        "state": "in use",
+        "what": "A small black key, 11 x 7 mm with cut corners, flush with the back while he is on, and a slit of light over it. It stays in when pressed, sits in its own guide, and can't fall out.",
+        "picture": "power-button-v1.jpg",
+        "approved": {
+          "date": "2026-12-30 00:04",
+          "commit": "29e85db",
+          "note": "The look."
+        }
       }
     ]
   }

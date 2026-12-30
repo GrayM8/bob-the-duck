@@ -17,9 +17,6 @@ KNOWN = """
 battery_plus: battery_bar
 battery_minus: battery_bar
 jack_sense: power_board trunk_top_back
-switch_in: battery_cradle power_switch
-switch_ground: battery_cradle trunk_tail
-switch_out: battery_cradle power_switch trunk_top_back
 sensor_cable: power_board_screw_3 trunk_top_back
 """
 

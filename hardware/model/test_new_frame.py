@@ -43,13 +43,13 @@ def tube(screw, near, far, inside, outside):
 
 
 def our_screws(items):
-    names = ("carrier_screw", "deck_screw", "neck_plate_screw", "cradle_screw", "power_board_screw", "motion_sensor_screw", "battery_bar_screw", "neck_pitch_servo_screw", "left_hip_yaw_servo_screw", "right_hip_yaw_servo_screw",
+    names = ("carrier_screw", "deck_screw", "neck_plate_screw", "cradle_screw", "power_board_screw", "motion_sensor_screw", "battery_bar_screw", "button_screw", "neck_pitch_servo_screw", "left_hip_yaw_servo_screw", "right_hip_yaw_servo_screw",
              "head_yaw_servo_screw", "nod_cheek_screw", "head_yoke_screw", "wire_tray_screw")
     return [item for id, item in items.items() if id.startswith(names)]
 
 
 def test_only_five_kinds_of_screws(items):
-    assert Counter(item.part.name for item in our_screws(items)) == {"M3 x 16 screw": 8, "M3 x 10 screw": 11, "M3 x 10 round-head screw": 3, "Servo case screw 2 x 6": 26, "M2.5 x 6 screw": 4}
+    assert Counter(item.part.name for item in our_screws(items)) == {"M3 x 16 screw": 8, "M3 x 10 screw": 13, "M3 x 10 round-head screw": 3, "Servo case screw 2 x 6": 26, "M2.5 x 6 screw": 4}
 
 
 def test_every_screw_has_a_hole_and_a_whole_ring_of_plastic_under_its_head(items, solid):
