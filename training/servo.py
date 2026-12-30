@@ -154,7 +154,8 @@ class Servos:
         self.joints = model.actuator_trnid[:, 0]
         self.angle, self.dof = model.jnt_qposadr[self.joints], model.jnt_dofadr[self.joints]
         self.limit = robot["servo"]["force_limit"]
-        self.share = 1.0  # of that limit, for now
+        self.share = 1.0  # of that limit, for now. One number, or one for each servo
+        self.live = np.ones(model.nu)  # 0 for a servo without power. Its motor doesn't even brake
         chosen = settings()
         self.p = np.array([p_of(model.joint(j).name, chosen) for j in self.joints], dtype=float)
         self.stiff = np.ones(model.nu)  # to make every servo a little different
@@ -170,7 +171,7 @@ class Servos:
 
     def motor(self) -> np.ndarray:
         """N·m each motor makes, before the gears."""
-        return self.data.actuator_force - self.servo.braking * self.data.qvel[self.dof]
+        return self.live * (self.data.actuator_force - self.servo.braking * self.data.qvel[self.dof])
 
     def rubbing(self) -> np.ndarray:
         """N·m of friction MuJoCo used in the last step."""
@@ -194,15 +195,17 @@ class Servos:
         # The battery gives less voltage the more current it gives.
         motor = self.motor()
         watts = servo.watts(motor, speed).sum()
-        self.supply_amps = watts / self.volts + servo.idle_amps * len(self.p)
+        self.supply_amps = watts / self.volts + servo.idle_amps * self.live.sum()
         self.volts = max(self.battery.volts - self.battery.ohms * self.supply_amps, 5.0)
         stiffness = servo.stiffness(self.p, self.volts) * self.stiff
         aim, extra = servo.nudge(self.aim, data.qpos[self.angle], self.volts, stiffness)
         model.actuator_gainprm[:, 0] = stiffness
         model.actuator_biasprm[:, 0] = stiffness * (aim - data.ctrl) + extra
         model.actuator_biasprm[:, 1] = -stiffness
-        top = servo.most(self.limit * self.share, self.volts)
-        model.actuator_forcerange[:] = [-top, top]
+        duty = np.minimum(self.limit * self.share, servo.full_duty) * self.live
+        top = servo.most(1.0, self.volts) * duty / servo.full_duty
+        model.actuator_forcerange[:, 0], model.actuator_forcerange[:, 1] = -top, top
+        model.dof_damping[self.dof] = servo.drag + servo.braking * self.live
 
         # What the gears carried in the last step decides how much they rub in the next.
         spinning = servo.inertia * data.qacc[self.dof]

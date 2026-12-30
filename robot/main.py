@@ -13,6 +13,8 @@ from pathlib import Path
 
 from aiohttp import web
 
+from servo_watch import PLUGS
+
 HERE = Path(__file__).parent
 PAGE = HERE / "page"
 BUILT = PAGE / "dist"
@@ -38,7 +40,7 @@ def main():
         video_from += addresses
 
     print("Starting the simulated robot ...", flush=True)
-    server = Server(SimulatedRobot(on_table=options.table), BUILT, names, video_from)
+    server = Server(SimulatedRobot(options.table, options.pull), BUILT, names, video_from)
 
     def tell(_):
         at = "localhost" if listen == THIS_COMPUTER else url_host(listen)
@@ -79,6 +81,11 @@ def arguments():
     parser.add_argument("--port", type=int, default=8460)
     parser.add_argument(
         "--table", action="store_true", help="start on a table, to see it stop at the edge"
+    )
+    parser.add_argument(
+        "--pull", choices=["power", *PLUGS], metavar="PLUG",
+        help="after 15 s this plug comes off for 10 s, to see the robot let go and wake up again: "
+        f"power, {', '.join(PLUGS)}",
     )
     return parser.parse_args()
 

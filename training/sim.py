@@ -61,6 +61,7 @@ SERVO_KP = 13.37
 SERVO_DAMPING = 0.56
 SERVO_FRICTION = 0.068
 SERVO_ARMATURE = 0.027
+WITHOUT_POWER = 0.024  # damping when the motor can't brake either, from servo.py
 SERVO_MAX_TORQUE = 3.23  # N·m
 SERVO_MAX_SPEED = 5.24  # rad/s
 
@@ -573,6 +574,7 @@ class Bob(Duck):
         robot = robot or our_robot()
         model = model or build_model(robot)
         self.full_force = model.actuator_forcerange.copy()
+        self.full_drag = model.dof_damping.copy()
         if measured_servo.measured(robot):
             self.servos = measured_servo.Servos(model, mujoco.MjData(model), robot)
         super().__init__(model, policy)
@@ -590,6 +592,10 @@ class Bob(Duck):
 
         self.command = np.zeros(3)  # forward, sideways, turn
         self.hold = False  # True keeps it from getting up, even halfway
+        self.limp = False  # True takes the force out of all its servos until it is False again
+        self.strength = 1.0  # share of its usual force. It only gets up with all of it
+        self.slowly = np.inf  # rad/s, no goal moves faster than this until it stands again
+        self.live = np.ones(len(JOINTS))  # 0 for a servo without power
         self.stand = stand
         self.leveler = Steady(self.LEVEL) if self.LEVEL else None
         self.start("walking")
@@ -605,11 +611,21 @@ class Bob(Duck):
         self.seen = None
         if self.leveler:
             self.leveler.reset()
-        share = {"walking": 1.0, "falling": 0.0}.get(doing, self.GETUP_FORCE)
+        self.push()
+
+    def push(self):
+        """Sets how hard its servos may push, from what it is doing and what they are allowed."""
+        share = {"walking": 1.0, "falling": 0.0}.get(self.doing, self.GETUP_FORCE)
+        share *= 0.0 if self.limp else self.strength
+        live = np.ones(self.model.nu)
+        live[self.ctrl] = self.live
         if self.servos:
-            self.servos.share = share
+            self.servos.share, self.servos.live = share, live
         else:
-            self.model.actuator_forcerange[:] = self.full_force * share
+            self.model.actuator_forcerange[:] = self.full_force * share * live[:, None]
+            joints = self.model.actuator_trnid[:, 0]
+            dof = self.model.jnt_dofadr[joints]
+            self.model.dof_damping[dof] = np.where(live, self.full_drag[dof], WITHOUT_POWER)
 
     def drive(self, forward=0.0, sideways=0.0, turn=0.0):
         self.command[:] = np.clip([forward, sideways, turn], -self.TOP_SPEED, self.TOP_SPEED)
@@ -642,7 +658,9 @@ class Bob(Duck):
         """Run the right policy once and move the servo targets."""
         if self.getup:
             self.choose()
+        before = self.targets if self.doing != "walking" else None
         if self.doing == "walking":
+            self.slowly = np.inf
             self.action = self.policy.run(None, {"obs": self.observe()[None]})[0][0]
             self.targets = self.stand.copy()
             self.targets[self.legs] += self.ACTION_SCALE * self.action
@@ -660,6 +678,8 @@ class Bob(Duck):
             self.targets = np.clip(
                 self.stand + GETUP_SCALE * self.action, self.low + room, self.high - room
             )
+            step = self.slowly * TICK
+            self.targets = np.clip(self.targets, before - step, before + step)
         if self.REIN_IN:
             self.targets = rein_in(self.targets, self.data.qpos[self.qpos])
         if self.REIN_IN or self.doing == "walking":  # today's get-up can't do without it yet
@@ -676,7 +696,11 @@ class Bob(Duck):
         """In a fall: let go until it has come to rest, hold still, get up, then walk on."""
         turning = np.linalg.norm(self.data.sensor("gyro").data)
         angles = self.data.qpos[self.qpos]
-        if self.doing == "walking" and self.LET_GO:
+        if self.limp:
+            if self.doing != "falling":
+                self.start("falling")
+            self.steady = 0.0
+        elif self.doing == "walking" and self.LET_GO:
             spin, down, *_ = self.sense()
             if self.fall.step(down, spin) or self.fallen:
                 self.start("falling")
@@ -694,7 +718,8 @@ class Bob(Duck):
                 self.targets = np.clip(angles, self.low, self.high)
         elif self.doing == "lying":
             self.steady = self.steady + TICK if turning < self.CALM else 0.0
-            if min(self.steady, self.time - 0.3) > 0.2 or self.time > 1.5:
+            rested = min(self.steady, self.time - 0.3) > 0.2 or self.time > 1.5
+            if rested and self.strength >= 1:
                 self.start("getting up")
         elif self.doing == "getting up":
             standing = self.upright > 0.98 and np.abs(angles - self.stand).max() < self.CLOSE

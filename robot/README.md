@@ -52,6 +52,7 @@ The page only says where the controls are. Everything that keeps the robot safe 
 - One page drives and the others watch. Taking over takes one press, and stops the robot first.
 - In a fall it takes the force out of its servos, about 0.13 s before it would count as fallen, so that its legs give way instead of passing the hit on to their gears (`falling.py`). In simulation that halves the hardest hits (above 6 N·m), and it survives exactly the same shoves as before. **Not connected to real servos yet: try it on the bench before the robot first walks.**
 - When a servo stops answering for 0.2 s, it takes the force out of all of them and says which one is missing. **Only a rule so far** (`silent_servos` in `power_board.toml`): the driver for the real servos doesn't exist yet.
+- When a servo hasn't answered for 0.2 s, all of them let go, and the page says which one is missing and which plug to check. When the servos get their power back, they stay limp until all 14 have their settings and lie still. Then they hold their place with a force that grows over 2 s, and it gets up slowly (`servo_watch.py`). `uv run main.py --pull "left knee"` or `--pull power` shows both: after 15 s the plug comes off for 10 s. Without power for longer than 2 s it gives up until somebody presses Stop and Carry on. **Not connected to real servos yet either.**
 - After a fall it gets up by itself and ignores the driver until it stands and the controls have been let go.
 - Speeds, and how fast they change, stay within what the walk was trained for. It goes slower in sharp turns, over the edge of a rug and while wandering, because today's walk can trip there. Those numbers are together at the top of the file, to be raised once a new walk has been judged.
 - When several things want to drive, the order is controller, app, voice, wandering. Only the app exists so far.
@@ -134,6 +135,7 @@ A two-legged robot sways left and right with every step, and a head that sways w
 
 ## What is where
 
+- `servo_watch.py`: what to do when a servo is missing, and how to wake the servos up without a jerk. `power_board.toml` has the numbers and the reasons.
 - `falling.py`: notices a fall from the motion sensor, early enough to let go. The simulator runs the same code.
 - `servo_settings.toml`: what the robot has to write into its servos after every power-up, with the reason and the source for each value. The driver for the real servos will read it, and the simulator already does.
 - `robot.py`: what the rest may ask of a robot. `simulated.py` answers it with the simulator, in the room from `room.py`.

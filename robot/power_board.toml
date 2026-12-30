@@ -25,13 +25,14 @@ steps = [
   "set RTS at once and send nothing for 1 s: the board's switch cools down and forgets a short",
   "switch_on as at the start. Then the first message to every servo is force off: register 40 = 0",
   "write and read back servo_settings.toml, but with torque_limit = start_force",
-  "read every joint twice. Go on when no reading moved more than 1 degree and all are inside the joints' range",
+  "read every joint until none has moved more than 1 degree for 0.3 s and all are inside the joints' range. Two readings aren't enough: 20 ms apart, a joint that swings at 50 degrees a second would pass",
   "send each servo the angle it has now as its goal, and only then turn its force on",
-  "raise torque_limit evenly to the one for getting up, then move to the next pose slowly",
+  "raise torque_limit evenly to the one for getting up, then get up, but with goals that move slowly",
 ]
 start_force = 100  # torque_limit, thousandths of the full voltage. A guess: enough to feel, too little to hit
 raise_over = 2.0  # s
-slowly = 0.5  # rad/s at most, until he stands
+slowly = 2.0  # rad/s at most, until he stands. In simulation he got up 24 of 24 times with it, but only 11 of 24 with 0.5
+code = "robot/servo_watch.py. The simulated robot shows it: uv run main.py --pull power"
 why = "The very first switch-on goes the same way. A program that wakes up in the middle of a round can't do harm: the supply takes 0.09 s or more to rise, and the program looks at CTS again after 0.02 s."
 
 [keep_talking]
@@ -56,7 +57,9 @@ why = "Shows a worn plug or a bad ground before it fails."
 silent_for = 0.2  # s
 do = "take the force out of all servos, as robot/falling.py does in a fall, and say which servo is missing and which plug feeds it: a leg's hip plug feeds its first three servos, its knee plug the knee and the ankle"
 stand_again = "only after all 14 answer and servo_settings.toml has been written and read back"
-why = "Each cable feeds its servos alone. Without it they are limp, and Bob can't stand on what is left. So he should fall softly and know why."
+code = "robot/servo_watch.py. The simulated robot shows it: uv run main.py --pull \"left knee\""
+why = "Each cable feeds its servos alone. In simulation he always falls within 2 s without a knee plug, 13 of 20 times without a hip plug or with one dead knee, and never within 4 s with only a hip's turn or lean, or the neck, dead. 0.2 s is ten rounds in a row, so a few bad answers don't drop him. He never leaned past 60 degrees sooner than 0.8 s, so he is still upright when he lets go. That leaves 0.05 hits above 6 N m on the gears per fall with a dead knee, against 2 if he just carries on."
+not_covered = "A servo that lost only its data wire still has power, and stays stiff where it was."
 
 [leak]
 compare = "battery current from the INA226 (I2C address 0x40, shunt 2 milliohm) with the servos' sum plus the head's"

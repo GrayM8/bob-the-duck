@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from servo import SETTINGS, Battery, Servo, Servos, settings
-from sim import Bob, build_model, next_robot
+from sim import JOINTS, Bob, build_model, next_robot
 
 SERVO = Servo()
 
@@ -90,6 +90,25 @@ def test_walks_and_keeps_its_energy(bob):
         assert not bob.fallen
     assert (bob.position - start)[0] > 0.8
     assert 0 < given - lost < 0.3 * given
+
+
+def test_a_servo_without_power_coasts(bob):
+    """Switched off, a motor doesn't even brake. The recordings of real ones show that."""
+    servos, knee, swung = bob.servos, JOINTS.index("left_knee"), []
+    for live in (1, 0):
+        bob.reset()
+        bob.live[knee], bob.limp = live, True
+        bob.start("falling")
+        for _ in range(5):
+            bob.data.qvel[servos.dof[bob.ctrl[knee]]] = 3.0
+            servos.step()
+        assert (servos.motor()[bob.ctrl[knee]] == 0) == (not live)
+        assert servos.model.actuator_forcerange[bob.ctrl[knee]].tolist() == [0, 0]
+        for _ in range(20):
+            servos.step()
+        swung.append(bob.data.qpos[servos.angle[bob.ctrl[knee]]] - bob.stand[knee])
+    assert swung[1] > 1.5 * swung[0]
+    bob.reset()
 
 
 def test_a_tired_battery_makes_it_slower_and_sags(bob):

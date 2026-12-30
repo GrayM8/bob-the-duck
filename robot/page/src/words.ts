@@ -23,6 +23,7 @@ export function notice(now: Situation): string {
   if (now.outdated) return "The robot has different software now. Reload this page.";
   if (!state) return "Looking for the robot …";
   if (now.lost) return "No connection. The robot stops by itself. Trying again …";
+  if (state.problem) return state.problem;
   if (state.doing === "fallen" && state.stopped) return "It fell. Carry on to let it get up.";
   if (state.doing === "fallen") return "It fell. It gets up by itself in a moment.";
   if (state.doing === "getting up") return "It is getting up. You can drive again after that.";

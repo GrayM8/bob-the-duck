@@ -305,6 +305,13 @@ def test_drives_the_simulated_robot_through_a_fall(running, visit):
     assert {"state", "video", "pong"} <= visit.said
 
 
+def test_says_which_plug_came_off(running, visit, monkeypatch):
+    monkeypatch.setattr(SimulatedRobot, "PULLED", (1.0, 1e9))
+    page = visit(running(SimulatedRobot(pull="left knee")).url)
+    expect(page.locator("#notice")).to_contain_text("Check the left knee plug", timeout=20_000)
+    expect(page.locator("#doing")).to_have_text("Fallen")
+
+
 def test_stops_at_the_edge_of_a_table_and_says_why(running, visit):
     server = running(SimulatedRobot(on_table=True))
     page = visit(server.url)

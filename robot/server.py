@@ -201,6 +201,7 @@ class Server:
             "hottest": {"joint": state.hottest, "celsius": round(state.celsius, 1)},
             "camera": self.video.on,
             "watching": len(self.video.tracks),
+            "problem": state.problem,
             **self.control.report(page, now),
         }
 
