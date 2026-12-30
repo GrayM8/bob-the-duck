@@ -22,15 +22,19 @@ Print the cradle standing on its back plate, without supports.
 
 ## The head in numbers
 
-227 mm long, 196 wide and 70 tall without the antennas: x from -103.8 to 123 and z from 170 to 240, in mm from the base point with the robot standing straight-legged. About 701 g with everything on the head's joint, and its middle is at (29, -4, 207):
+227 mm long, 196 wide and 70 tall without the antennas: x from -103.8 to 123 and z from 170 to 240, in mm from the base point with the robot standing straight-legged. About 722 g with everything on the head's joint, and its middle is at (30, -3, 206):
 
 | | g |
 |---|---|
-| printed parts, in ASA | 287 |
-| electronics, with the antenna servos and a 1 mm heat plate | 265 |
+| printed parts, in ASA | 294 |
+| electronics, with the antenna servos, their adapter and a 1 mm heat plate | 279 |
 | tilt servo, its holder and the bearing | 86 |
-| screws and nuts | 32 |
+| screws and nuts | 31 |
 | threaded inserts and wires, estimated | 32 |
+
+**It gives a little in a fall.** Ten rubber washers, 9.2 mm wide and 2 mm thick, printed in TPU 95A, sit under the hood's eight screws and under the two long ones in the back. Tighten those only until the washers begin to give, with a drop of thread locker. The hood has solid blocks behind the face's lower corners, and the wall round each antenna ends 0.3 mm behind the antenna's hub, so the shell takes a blow there and not the servo's shaft. [LOADS.md](../model/LOADS.md) says how strong it is.
+
+**The antennas** turn on two small 5 V servos, Feetech SCS0009, which hang on posts inside, so no screw shows. Their adapter stands on the floor of the head at the left, and two lever connectors in front of the neck share out the 5 V. All three are wired up on the bench, before the floor goes on. Their limits are in [`robot/servo_settings.toml`](../../robot/servo_settings.toml).
 
 Boxes that match its outside, in the form `training/learn/getup.py` uses: middle, full size, degrees tipped forward. They are 1 mm off on average, and at most 5 mm too far out and 7 mm too far in.
 
@@ -141,7 +145,7 @@ In degrees, leaning back above 0, with the head turned as far as you like:
 - nod and tilt together at most 60, whichever way they go.
 - antennas at most 60 forward or back.
 
-In 8,000 random poses inside this rule nothing touched. `head_may()` in [`model/joints.py`](../model/joints.py) is the same rule as code, and `keep_head()` in `training/sim.py` keeps the simulated robot to it. The antennas have no software yet: set their limit in the servos themselves when they are first plugged in.
+In 8,000 random poses inside this rule nothing touched. `head_may()` in [`model/joints.py`](../model/joints.py) is the same rule as code, and `keep_head()` in `training/sim.py` keeps the simulated robot to it. The antennas have no software yet: their limit goes into the servos themselves, before the hubs are screwed on.
 
 ## Status
 

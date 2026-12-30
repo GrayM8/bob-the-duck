@@ -426,6 +426,7 @@ h2+.small{margin:-6px 0 16px;max-width:75ch}
       <li><b>First plug-in, with nothing to break.</b><span>Unplug the computer, all servos and the small electronics. Switch off. Plug in the XT30. The charging jack should show the battery's voltage, + on tag 1. Measure on the solder tags, not inside the hole, where the probe can bridge the contacts.</span></li>
       <li><b>Switch on and measure again.</b><span>Adapter screw terminal: battery voltage, + at DC+. A free splitter socket: battery voltage between V and G, + on V. Regulator output: 4.8 to 5.2 V. Anything else: switch off, unplug, find out why.</span></li>
       <li><b>Add parts one at a time.</b><span>Switch off and unplug the battery before each change. First one servo, then the rest, then the computer, then the small electronics. If anything smells, smokes or gets too hot to touch, switch off and unplug the XT30. If the fuse blows, find out why before you replace it.</span></li>
+      <li><b>Limit the antenna servos before their hubs go on.</b><span>Give each one its number, turn it to the middle of its range and store its limits: 60° to each side and half its force. The numbers are in <code>robot/servo_settings.toml</code>. Without them an antenna can turn into the side of the head. These two servos only stand 5 V: their plugs also fit the leg servos' 12 V cables, which would kill them.</span></li>
     </ol>
   </div>
   <div id="charging">

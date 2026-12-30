@@ -339,7 +339,7 @@ for i, (colors, wide, text) in enumerate(CABLES.values()):
         dy = (k - (len(colors) - 1) / 2) * wide / 72 * 10
         ax.plot([x, x + 6], [y + dy, y + dy], color=color, lw=wide, solid_capstyle="round", zorder=5)
     ax.text(x + 8, y, text, fontsize=10.3, color=INK, va="center")
-ax.text(128, -15.2, "Each leg has two cables from the board: one for the hip, one for knee and ankle.\nThe antenna adapter and the 5 V split still need their places in the head.", fontsize=10.3, color=SOFT, va="top", linespacing=1.25)
+ax.text(128, -15.2, "Each leg has two cables from the board: one for the hip, one for knee and ankle.", fontsize=10.3, color=SOFT, va="top", linespacing=1.25)
 
 
 def mark() -> str:
@@ -354,7 +354,7 @@ def check():
     missing = {w.id for w in WIRES} | {wiring.BLANK}
     missing -= drawn
     assert not missing, f"Not in the picture: {sorted(missing)}"
-    known = {"computer", "depth_camera", "heat_plate", "camera", "ears_board", "microphone_ring", "speaker", "headlamp", "reflector", "regulator",
+    known = {"computer", "depth_camera", "heat_plate", "camera", "ears_board", "microphone_ring", "speaker", "headlamp", "reflector", "regulator", "antenna_adapter", "split_5v", "split_ground",
              *(f"{side}_{part}" for side in ("left", "right") for part in ("eye", "antenna_servo", "antenna_horn"))}
     assert HEAD_PARTS <= known, f"New in the head: {sorted(HEAD_PARTS - known)}"
 

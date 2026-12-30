@@ -36,7 +36,7 @@ import design_rules as rules  # noqa: E402
 import shapes  # noqa: E402
 from core import Body, Item, turned  # noqa: E402
 from parts import motion  # noqa: E402
-from parts.head_shell import ANTENNA, BEARING_TOP, CAMERA, COMPUTER, DEPTH, EYE, LAMP, LOOK_DOWN, REFLECTOR, RING, SERVO_FACE, SPEAKER, SPIN  # noqa: E402
+from parts.head_shell import ADAPTER, ANTENNA, BEARING_TOP, CAMERA, COMPUTER, DEPTH, EYE, LAMP, LOOK_DOWN, REFLECTOR, RING, SERVO_FACE, SPEAKER, SPIN, WAGOS  # noqa: E402
 from parts.printed import _design  # noqa: E402
 from robot import head_bought  # noqa: E402
 
@@ -276,7 +276,7 @@ LOW_SEAT, LOW_SOFT = 180.0, 183.0  # height of their heads, and of the floor's p
 MIC_SPOTS = [(RING[0] + a, b) for a in (22, -22) for b in (22, -22)]
 CAP_SCREW = 81.5  # x of the corner cap's front screw: just behind the opening for the USB plug
 FEET = [(99.5, s * 73) for s in (1, -1)]  # the carrier stands on these
-SOFT = 2.0  # thickness of the rubber washers under the hood, at all eight of its screws: in a blow it can tilt and flex there
+SOFT = 2.0  # thickness of the rubber washers under the hood, at all eight of its screws, and under the back's two long ones: in a blow the shell can tilt and flex there
 NECK_OPENING = (54, 59)  # the hole in the floor, front to back and side to side, each way from the middle
 
 
@@ -320,7 +320,7 @@ def hood(parts):
         post = prism("front", [(s * a, b) for a, b in ((74.8, LOW_SOFT + SOFT), (94, LOW_SOFT + SOFT), (94, 205), (89, 205), (74.8, 192.8))], x - 4.2, x + 4.2) & HELM(-1)
         shape = fuse(shape, post) - at((x, y, LOW_SOFT + SOFT), -Z) * rules.insert_pocket("M3")
         parts.screw(f"low_{side}", (x, y, LOW_SEAT), -Z, 10, 0)
-        parts.put(f"washer_low_{side}", Pos(x, y, LOW_SOFT + SOFT / 2) * (Cylinder(4.4, SOFT) - Cylinder(1.7, 9)), BLACK, "rubber")
+        parts.put(f"washer_low_{side}", Pos(x, y, LOW_SOFT + SOFT / 2) * (Cylinder(4.6, SOFT) - Cylinder(1.7, 9)), BLACK, "rubber")
     parts.put("head_hood", shape, WHITE)
 
 
@@ -382,8 +382,9 @@ def back(parts):
     for k, (x, y) in enumerate(BEARING_SCREWS):
         z = roof(x) - STEP / math.cos(math.radians(15))
         pad = Pos(x, y, 225) * Cylinder(11, 40) & HELM.layer(-STEP - 4.4, -STEP - 1) & box(-53, ROOF - 3, -300, 300, 190, 300)
-        shape = fuse(shape, pad, Pos(x, y, BEARING_TOP + 10.1) * Cylinder(4.2, 20) & inner) - at((x, y, z), Z) * rules.screw_hole("M3", 30, "socket", 5.0)
-        parts.screw(f"bearing_{k}", (x, y, z), Z, 12, 5.0, head="socket")
+        shape = fuse(shape, pad, Pos(x, y, BEARING_TOP + SOFT + 10) * Cylinder(4.2, 20) & inner) - at((x, y, z), Z) * rules.screw_hole("M3", 30, "button", 4.0)
+        parts.screw(f"bearing_{k}", (x, y, z), Z, 10, 4.0, head="button")
+        parts.put(f"washer_back_{('left', 'right')[k]}", Pos(x, y, BEARING_TOP + SOFT / 2) * (Cylinder(4.6, SOFT) - Cylinder(1.7, 9)), BLACK, "rubber")
     for side, s in SIDES:
         lo, hi = sorted((s * 40, s * 125))
         out = side_out(s)
@@ -433,8 +434,8 @@ def antenna(parts, shape, side, s, inner):
     (x, z), wall = ANTENNA, half_width(ANTENNA[0]) - STEP
     lo, hi = sorted((s * 40, s * 125))
     out = np.array([0, s, 0])
-    # its inner edge ends 0.3 mm behind the hub's flange: in a fall the shell takes the blow, not the servo's shaft
-    boss = ring("side", (x, wall - 2.4, z), [(9.4, 0), (13.6, 0), (13.6, 4.1), (10.7, 4.1), (10.7, 5.4), (9.4, 5.4)])
+    # its inner edge ends 0.3 mm behind the hub's flange: in a fall the shell takes the blow, not the servo's shaft. Inside, the wall is thicker there
+    boss = ring("side", (x, wall - 4.6, z), [(9.4, 0), (14, 0), (14, 2.2), (13.6, 2.2), (13.6, 6.3), (10.7, 6.3), (10.7, 7.6), (9.4, 7.6)])
     ear = SERVO_FACE + motion.SCS0009_EAR  # the ears' front, where the posts end
     for k, (dx, _) in enumerate(motion.SCS0009_EARS):
         near = x + dx + (2.15 if k == 0 else -2.15)  # the side toward the servo's case, 0.45 off it
@@ -500,6 +501,16 @@ def tray(parts):
     # the lower front corners of the computer and the hearing board; screws in the deck hold their upper edges
     for y0, y1, edge, x0, x1 in ((-52, -50.6, 176.0, 73.2, 77.2), (48.3, 49.8, 178.7, 75, 80)):
         floor = fuse(floor, box(x0, x1, y0 - (2.2 if y0 < 0 else 1.8), y1 + (1.8 if y0 < 0 else 2.2), 171, edge + 2.2)) - box(x0 - 1, x1 + 1, y0 - 0.15, y1 + 0.15, edge - 0.2, edge + 5)
+    for x, y, z in WAGOS:  # each lever connector snaps in between two thin springs with a nose, against a stop behind it
+        floor = fuse(floor, box(x - 10.8, x - 9.5, y - 12, y + 12, 171, z + 5))
+        for s in (1, -1):
+            a = y + s * 15.1
+            spring = [(a, 171), (a + s * 1.2, 171), (a + s * 1.2, z + 9.6), (a, z + 9.6), (a - s * 0.5, z + 8.9), (a, z + 8.4)]
+            floor = fuse(floor, prism("front", spring, x - 7, x + 7))
+    x, y, z = ADAPTER  # two posts behind the antennas' adapter: a screw in each of its lower corners, and nothing behind its solder pins
+    for k, dx in enumerate((-14, 14)):
+        floor = fuse(floor, box(x + dx - 3.5, x + dx + 3.5, y + 0.1, y + 5.5, 171, z - 14.5)) - at((x + dx, y + 0.1, z - 18.5), -Y) * rules.pilot_hole("M2.5", 5, up=(0, 1))
+        parts.screw(f"adapter_{k}", (x + dx, y - 1.6, z - 18.5), -Y, 6, 0, "M2.5", "socket")
     # two air slots in the chin, for the depth camera's heat plate behind it
     ribs = [box(90, 130, y - 1, y + 1, 170, 183) & HELM(-1.2) for y in (-14, 0, 14)]  # behind them, so the printer never has to bridge far
     floor = floor - [box(90, 130, -w, w, z, z + 1.8) - ribs for w, z in ((26, 177.2), (22, 173.6))]
@@ -671,7 +682,7 @@ def face(parts):
 
 
 # ---------------------------------------------------------------- build and save
-WASHERS = *(f"roof_{k}" for k in range(4)), "side_left", "side_right", "low_left", "low_right"
+WASHERS = *(f"roof_{k}" for k in range(4)), "side_left", "side_right", "low_left", "low_right", "back_left", "back_right"
 # Which way is up on the printer, for every printed part.
 PRINT_UP = {"head_hood": -Face(Z + X * 0.01).out, "head_cowl": X, "head_tray": Z, "head_deck": Z, "bearing_mount": X, "face_carrier": -X, "head_face": X, "camera_ring": X, "washer_side_left": Y, "washer_side_right": -Y, **{f"washer_{name}": Z for name in WASHERS if not name.startswith("side")}, "speaker_clamp": (-T15, 0, 1), "head_pad_left": (0, 1, 1), "head_pad_right": (0, -1, 1),
             "antenna_left_base": Y, "antenna_right_base": -Y, "antenna_left_rod": Y, "antenna_right_rod": Y}  # fmt: skip
@@ -681,7 +692,7 @@ PRINT_UP = {"head_hood": -Face(Z + X * 0.01).out, "head_cowl": X, "head_tray": Z
 TAKE_OFF = (
     (("head_pad_left",), (0, 1, 1)),
     (("head_pad_right",), (0, -1, 1)),
-    (("head_hood", "head_pad_left", "head_pad_right", *(f"washer_{name}" for name in WASHERS)), Z),
+    (("head_hood", "head_pad_left", "head_pad_right", *(f"washer_{name}" for name in WASHERS if not name.startswith("back"))), Z),
     (("head_face", "camera_ring"), X),
     (("face_carrier", "left_eye", "right_eye", "camera", "depth_camera", "heat_plate", "headlamp", "reflector", "depth_foam"), X),
     (("head_cowl", "speaker", "speaker_clamp", "speaker_foam", "left_antenna_servo", "right_antenna_servo", "left_antenna_horn", "right_antenna_horn", "antenna_left_base", "antenna_right_base", "antenna_left_rod", "antenna_right_rod"), -X),

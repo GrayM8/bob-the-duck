@@ -1,4 +1,5 @@
 import sys
+import tomllib
 
 import numpy as np
 import pytest
@@ -49,6 +50,13 @@ def test_the_head_keeps_to_the_same_rule_as_in_the_simulator():
     assert kept == [bool(joints.head_may(*angles)) for angles in tried]
     assert joints.may({"head_pitch": 45, "head_roll": 10}) and not joints.may({"head_pitch": 45, "head_roll": 20})
     assert all(ends[name] == (-60, 60) for name in joints.ANTENNA)
+
+
+def test_the_antenna_servos_get_the_same_limit():
+    stored = tomllib.loads((joints.ROOT / "robot" / "servo_settings.toml").read_text(encoding="utf-8"))["stored"]["antennas"]
+    for end in ("least", "most"):
+        turn = abs(stored[end]["value"] - stored["middle"]) * 300 / 1024
+        assert joints.ANTENNA_TURN - 0.5 < turn <= joints.ANTENNA_TURN
 
 
 def test_only_works_out_what_is_asked():

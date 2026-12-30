@@ -15,7 +15,7 @@ SAVED = Path(__file__).parent / "_out" / "joints.json"
 
 # Our antenna hubs turn straight about y. The published robot's antenna joints are tilted.
 ANTENNA = {"left_antenna": ((-74.5, 76, 194.6), (0, -1, 0)), "right_antenna": ((-74.5, -76, 194.6), (0, 1, 0))}
-ANTENNA_TURN = 60  # degrees forward and back. The rods would reach the side of the head at 66 forward: set this limit in the servos too
+ANTENNA_TURN = 60  # degrees forward and back. The rods would reach the side of the head at 66 forward: robot/servo_settings.toml has the same limit for the servos
 
 
 def _measure() -> list[dict]:

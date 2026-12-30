@@ -103,3 +103,16 @@ not_measured = "Whether it really stays silent at 80, and how it recovers. Bench
 [stored]
 most_torque = { register = 16, bytes = 2, value = 800, why = "Copied to register 48 at power-up, so a robot whose program crashed never has more." }
 number = { register = 5, why = "Every servo comes as 1." }
+
+# The two antenna servos are small ones, Feetech SCS0009, with registers of their own: the high byte comes
+# first, and their lock is register 48. Store these once too, before an antenna's hub goes on, because
+# past 66 degrees forward its rod hits the head. One step is 0.293 degrees.
+# Source: https://docs.waveshare.com/Memory_Map_Explanation/SC_Servo_Memory_Map_Explanation
+[stored.antennas]
+middle = 511 # The horn only fits every 18 degrees: read register 56 once the rod stands right, and count both limits from there.
+least = { register = 9, bytes = 2, value = 307, why = "60 degrees to one side of the middle. Factory 20." }
+most = { register = 11, bytes = 2, value = 715, why = "60 degrees to the other side. Factory 1003." }
+most_torque = { register = 16, bytes = 2, value = 500, why = "Half its force moves an antenna easily, and keeps the current under 0.4 A." }
+let_go_above = { register = 39, value = 40, why = "Percent of force that counts as stuck. The factory's 80 would never be reached with half the force." }
+let_go_after = { register = 38, value = 100, why = "1 s, in steps of 10 ms: then it gives way to whoever is bending the antenna. Factory 2 s." }
+let_go_to = { register = 37, value = 20, why = "Percent it keeps pushing with. Factory value." }

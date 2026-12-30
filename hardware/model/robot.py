@@ -122,6 +122,8 @@ def head_bought() -> list[Item]:
         put("microphone_ring", head_parts.microphone_ring(), head_shell.RING, LEFT, FRONT, UP, 11, "head_deck"),
         put("speaker", head_parts.speaker(), head_shell.SPEAKER, RIGHT, (np.cos(slope), 0, np.sin(slope)), (-0.259, 0, 0.966), 11, "speaker_clamp"),
         put("regulator", power.regulator(), head_shell.REGULATOR, RIGHT, UP, UP, 13, "head_tray", decided=False),
+        put("antenna_adapter", replace(motion.SERVO_ADAPTER, name="Antennas' servo board", purpose="Lets the computer talk to both antenna servos over USB."), head_shell.ADAPTER, UP, BACK, RIGHT, 13, "head_tray"),
+        *(put(f"split_{name}", replace(motion.WAGO_5, name=f"Head's {word} connector", purpose="Shares out the 5 V for all in the head but the computer."), at, LEFT, BACK, UP, 13, "head_tray") for name, word, at in zip(("5v", "ground"), ("5 V", "ground"), head_shell.WAGOS)),
         put("camera", head_parts.wide_camera(), head_shell.CAMERA, RIGHT, DOWN, FRONT, 12),
         put("depth_camera", head_parts.depth_camera(), head_shell.DEPTH, LEFT, (np.sin(tilt), 0, np.cos(tilt)), FRONT, 13),
         put("headlamp", head_parts.headlamp(), head_shell.LAMP, LEFT, UP, FRONT, 12, "heat_plate"),
@@ -164,8 +166,12 @@ def head() -> list[Item]:
         Item("head_wiring", box("head_wiring", "Room for the head's wires", "Stands for the weight and room of the wires in the head until they are drawn one by one.", (40, 30, 20), 20, "#5b5e63", layer="wire", kind="wire", note="Not a part. A guess at how much room and weight the wires need."), "head", "head", (20, 45, 195), pull=UP, order=11, decided=False),
         *head_bought(),
     ]
-    for name in (*(f"roof_{k}" for k in range(4)), "side_left", "side_right", "low_left", "low_right"):
-        items.append(part(f"washer_{name}", "Soft washer", "Sits between the hood and its screw's post, so that the hood gives a little in a fall.", UP, 3, "frame", by=(f"head_screw_{name.replace('side_left', 'side_left_0').replace('side_right', 'side_right_0')}",), material="TPU 95A"))
+    soft = {**{f"roof_{k}": (f"roof_{k}", "head_deck") for k in range(4)}, **{f"side_{side}": (f"side_{side}_0", "head_tray") for side in ("left", "right")},
+            **{f"low_{side}": (f"low_{side}", "head_tray") for side in ("left", "right")}, "back_left": ("bearing_0", "head_bearing_mount"), "back_right": ("bearing_1", "head_bearing_mount")}
+    for name, (bolt, post) in soft.items():
+        shell, order = ("head_cowl", 6) if name.startswith("back") else ("head_hood", 3)
+        washer = part(f"washer_{name}", "Soft washer", "Lets the head's shell give a little in a fall.", UP, order, "frame", by=(f"head_screw_{bolt}",), material="TPU 95A")
+        items.append(replace(washer, may_touch=(shell, post)))
     for side, s in (("left", 1), ("right", -1)):
         hub, name = f"{side}_antenna_hub", side.capitalize()
         items += [
@@ -380,12 +386,13 @@ STEPS = [
     Step("Battery cradle", "Hang it under the rear deck with four long screws from above.", ("cradle_screw_*", "body_wiring"), "2.5 mm hex key"),
     Step("Power board and its wires", "Make the cables in the list of `uv run wiring.py`, which also says how long to cut each wire. Test the board on the bench first, as its README says, and take its fuse out until everything else is checked. It has no mount yet.", ("power_board", "battery_plug_*", *(wire.id for wire in wiring.wires() if not wire.id.startswith("regulator_"))), "Soldering iron, wire stripper, crimping pliers"),
     Step("Head deck", "Lay the microphone ring on its two pins and screw the computer and the hearing board to the deck. Then screw the deck to the holder of the tilt servo, from below.", ("head_deck", "microphone_ring", "computer", "ears_board", "head_screw_computer_*", "head_screw_ears_*", "head_screw_deck_*"), "2 and 2.5 mm hex keys"),
-    Step("Head floor", "Push it up over the neck until both big boards stand in its grooves. The regulator goes on it, but has no mount yet.", ("head_tray", "regulator", "regulator_*", "head_wiring")),
+    Step("Head's power", "On the bench: screw the antennas' servo board to its two posts on the head's floor and press the two lever connectors into their springs, one for 5 V and one for ground. Wire them to the regulator, which has no mount yet, and lead 5 V and ground on to the screw terminal of the servo board.", ("head_tray", "regulator", "antenna_adapter", "head_screw_adapter_*", "split_*"), "2 mm hex key, screwdriver", "head's floor"),
+    Step("Head floor", "Push it up over the neck until both big boards stand in its grooves. Plug the servo board's USB cable into the computer, and the wires of the hearing board, the eyes and the lamp into the lever connectors: they can be reached until the face is on.", ("regulator_*", "head_wiring")),
     Step("Back of the head", "Hang each antenna servo on its two posts, with its shaft in the middle of the round hole, and put in both screws from inside with a long hex key. Then lay in the ring of foam and the speaker, and screw the clamp over them. Drill three holes of 1.6 mm into each servo's round horn, with the antenna's hub as a guide. Turn the servos to the middle of their range and store their limits, as robot/servo_settings.toml says: without them an antenna can hit the head. Only then push the horns on from outside, put in their middle screws, screw on the hubs and push in the rods.", ("head_cowl", "speaker", "speaker_foam", "speaker_clamp", "*_antenna_servo", "*_antenna_horn", "*_antenna_hub", "*_antenna", "head_screw_speaker_*", "head_screw_servo_*", "head_screw_horn_*"), "1.3, 1.5 and 2 mm hex keys", "back of the head"),
-    Step("Back onto the head", "Two long screws go down into the brass inserts of the bearing holder, and one on each side into the floor.", ("head_screw_bearing_*", "head_screw_back_*"), "2 and 2.5 mm hex keys"),
+    Step("Back onto the head", "Plug both antenna servos into their board, the right one with the extension cable from its box. These two are the only sockets their plugs may ever go into: 12 V would kill them. Put a rubber washer on each of the two brass inserts of the bearing holder. Two long screws go down through them into the inserts, until the washers begin to give, and one on each side into the floor.", ("washer_back_*", "head_screw_bearing_*", "head_screw_back_*"), "2 and 2.5 mm hex keys"),
     Step("Face", "Screw the eyes, the cameras with their foam, and the heat plate into the carrier, with the lamp stuck onto it with heat-conducting tape. Set the lamp's reflector into its seat from the front and fix it with two drops of glue. It must lie flat on the black floor of that seat: this floor keeps its metal coat 1 mm away from the LED's legs, which it would short. So no solder or wire on the LED may stand up more than 2 mm. Then screw the camera's cone and the face onto the front.", ("face_carrier", "*_eye", "camera", "depth_camera", "depth_foam", "heat_plate", "headlamp", "reflector", "camera_ring", "head_face", "head_screw_eye_*", "head_screw_camera_*", "head_screw_depth_*", "head_screw_face_*"), "1.3 and 2 mm hex keys", "face"),
     Step("Face onto the head", "Stand it on the head's floor and put in two screws from below.", ("head_screw_foot_*",), "2.5 mm hex key"),
-    Step("Hood", "Put a rubber washer on each of the eight posts with a dot of glue, and the hood over them from above: four screws in the roof, one on each side and two from below, each with a drop of thread locker. Tighten them only until the washers begin to give, about 0.2 mm, so that the seam stays even. Plug in the eyes, then screw on the black corner caps.", ("head_hood", "washer_*", "head_pad_*", "head_screw_roof_*", "head_screw_side_*", "head_screw_low_*", "head_screw_cap_*"), "2 mm hex key"),
+    Step("Hood", "Put a rubber washer on each of the eight posts with a dot of glue, and the hood over them from above: four screws in the roof, one on each side and two from below, each with a drop of thread locker. Tighten them only until the washers begin to give, about 0.2 mm, so that the seam stays even. Plug in the eyes, then screw on the black corner caps.", ("head_hood", "washer_roof_*", "washer_side_*", "washer_low_*", "head_pad_*", "head_screw_roof_*", "head_screw_side_*", "head_screw_low_*", "head_screw_cap_*"), "2 mm hex key"),
     Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the switch is off before you plug it in, and put the fuse in last.", ("battery", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
     Step("Body covers", "The middle first, then both halves of the belly, the chest, the neck collar and the tail. With the tail on, nobody reaches the fuse or the power board's plugs for the head and the tail: switch the robot off and take the tail off for them. The switch works from outside.", ("trunk_mid", "pan_front", "pan_rear", "trunk_front", "neck_collar", "trunk_tail", "battery_latch")),
     Step("Thigh covers", "Screw the two caps to each thigh cover from inside.", ("*_thigh_shell", "*_hip_cap", "*_knee_cap", "*_cap_screw_?"), "1.3 mm hex key", "covers"),
@@ -451,13 +458,13 @@ MEET = {
     "neck_head_link": "head_pitch_horn head_pitch_free_horn head_yaw_horn head_yaw_free_horn",
     "head_neck_link": "head_yaw_servo head_roll_horn head_roll_free_horn",
     "head_servo_mount": "head_roll_servo",
-    "head_hood": "head_cowl head_tray head_face head_pad_* head_deck washer_*",
+    "head_hood": "head_cowl head_tray head_face head_pad_* head_deck",
     "head_cowl": "head_tray *_antenna_hub *_antenna_servo speaker speaker_clamp speaker_foam head_bearing_mount",
     "speaker": "speaker_clamp speaker_foam",
     "head_face": "head_tray camera_ring",
     "face_carrier": "head_face head_tray *_eye camera depth_camera reflector depth_foam camera_ring",
-    "head_tray": "computer ears_board washer_side_* washer_low_*",
-    "head_deck": "computer ears_board microphone_ring head_servo_mount washer_roof_*",
+    "head_tray": "computer ears_board antenna_adapter split_5v split_ground",
+    "head_deck": "computer ears_board microphone_ring head_servo_mount",
     "*_antenna_hub": "*_antenna_horn",
     "depth_foam": "depth_camera",
     "heat_plate": "depth_camera headlamp",
