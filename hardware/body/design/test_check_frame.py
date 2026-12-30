@@ -36,7 +36,9 @@ def trunk_bottom(bore=32.15, rim=-15.4, insert=(4.2, 7), notch=True, depth=0.0):
     for y in (35, -35):
         part -= rod((-19, y, -20.4 - depth), (-19, y, 0), bore) + rod((-19, y, -30), (-19, y, 0), 26)
         if notch: part -= Pos(-19, y, 0) * (Rot(0, 0, 165 if y > 0 else 195) * block((14, -11.5, -18.3), (30, 11.5, 0)))   # the hip bracket swings through here
-    part += block((8, -22.5, 38), (18, 22.5, 44.79)) + block((-54, -21, 39.4), (-44, 21, 44.79))   # ears for the four screws
+    wide = Plane.YZ * Polygon((-12.9, 27), (12.9, 27), (22.5, 36.6), (22.5, 44.79), (-22.5, 44.79), (-22.5, 36.6), align=None)   # ears for the four screws
+    long = Plane.XZ * Polygon((-36.5, 20), (0, 20), (18, 38), (18, 44.79), (-54, 44.79), (-54, 37.5), align=None)
+    part += (extrude(wide, 80, both=True) & extrude(long, 40, both=True)) - block((-41, 13, 0), (5, 40, 50)) - block((-41, -40, 0), (5, -13, 50))
     return screw_holes(part, "trunk_bottom", 5.4)
 
 
@@ -50,19 +52,19 @@ def trunk_top_front(roof=81.09, floor=48.89, neck=(16.2, -16.0), grip={"servo fr
         for d in (10.25, -10.25): part -= block((-27.3, y + d - 2.4, 40), (0, y + d + 2.4, 46.74))   # and for the front screws' heads
         if slot: part -= block((-36.1, y - 10.1, 70), (-30.2, y + 10.1, 90))
         part -= block((-60, 10 * np.sign(y), 48.89), (-42, 20.5 * np.sign(y), 58))   # the feet of trunk_top_back go in here
-        part += block((8, 13 * np.sign(y), 44.79), (18, 22 * np.sign(y), 54.6))
+        part += block((-12, 13 * np.sign(y), 44.79), (18, 22 * np.sign(y), 54.6)); part -= rod((-49, 15.5 * np.sign(y), 40), (-49, 15.5 * np.sign(y), 50), 3.4)
     return screw_holes(part, "trunk_top_front", grip, insert=insert)
 
 
 def trunk_top_back(post=79.5, hole=4.2, sensor=10.16, shelf=8.0):
-    part = block((-63.3, -17, 47.77), (-59.11, 17, 82)) + block((-109, -34, 55.79 - shelf), (-59.2, 34, 55.79))
+    part = block((-62.3, -17, 47.77), (-59.11, 17, 82)) + block((-109, -34, 55.79 - shelf), (-59.2, 34, 55.79))
     posts = [s.at for s in c.SCREWS if s.id[0] == "P"]
     for x, y, z in posts: part += rod((x, y, 52), (x, y, post), 7.4)
     for y in (15.5, -15.5): part += block((-62, y - 4, 48.89), (-43, y + 4, 57))
     for x in (-76.94, -97.26):
         for y in (sensor, -sensor): part += rod((x, y, 44.79), (x, y, 50), 5.4)
     for s in c.SCREWS:
-        if s.through == "trunk_top_back": at, way = np.array(s.at), np.array(s.way); g = 4.1 if s.id[0] == "J" else 8.02; part -= rod(at + way, at - way * (g + .01), 3.4); part -= rod(at - way * g, at - way * 75, 6.5)
+        if s.through == "trunk_top_back": at, way = np.array(s.at), np.array(s.way); g = 3.18 if s.id[0] == "J" else 8.02; part -= rod(at + way, at - way * (g + .01), 3.4); part -= rod(at - way * g, at - way * 75, 6.5)
     for x, y, z in posts: part -= rod((x, y, z + 1), (x, y, z - 8), hole)
     for y in (15.5, -15.5): part -= rod((-49, y, 48), (-49, y, 58), 4.2)
     for x in (-76.94, -97.26):
@@ -145,12 +147,13 @@ TESTS = {
     "a lip in the screwdriver's way": (lambda: dict(trunk_top_front=F() + block((9, 47, 44.79), (13, 50, 64)) + block((-13, 47, 44.79), (13, 50, 48))), {}, None, ("N-front-c", "driver runs into")),
     "power board stands too low": (lambda: dict(trunk_top_back=K(post=78)), {}, None, ("P1 insert", "no flat face")),
     "power board's insert holes too wide": (lambda: dict(trunk_top_back=K(hole=4.8)), {}, None, ("P1 insert", "4.80 mm wide")),
-    "a screw hole cut open under its head": (lambda: dict(trunk_top_front=F() - block((-53, 27, 82), (-42, 43.7, 90))), {}, None, ("YL-back-c", "cut open")),
+    "a screw hole cut open under its head": (lambda: dict(trunk_top_front=F() - block((-53, 25.3, 82), (-42, 44.7, 90))), {}, None, ("YL-back-c", "cut open"), ("YL-back-d", "cut open")),
     "sensor holes fit no board": (lambda: dict(trunk_top_back=K(sensor=9)), {}, None, ("SENSOR", "LSM6DSV16X")),
     "shelf 0.4 mm high": (lambda: dict(trunk_top_back=K(shelf=7.6)), {}, None, ("C1", "short of")),
     "joint moved in one part only": (lambda: dict(trunk_bottom=B()), {"J1": [[13, 17.5, 44.79], [13, -17.5, 44.79], [-49, 13, 44.79], [-49, -13, 44.79]]}, None, ("J1.3", "no solid ring")),
     "two new parts overlap": (lambda: dict(trunk_bottom=B() + block((-30, -5, 44), (-10, 5, 46)), trunk_top_front=F()), {}, None, ("NEIGHBOUR", "inside trunk_top_front")),
 }
+SUPPORTED = {"plain trunk, three parts"}   # may print with supports: these blocks are about fit. The real parts print without
 OLD = [("trunk_bottom", "MOVING", "roll_to_pitch hits"), ("trunk_bottom", "NEIGHBOUR", "trunk_top_front"), ("trunk_top_front", "YL-front-a", "can't get a screwdriver in"), ("trunk_top_front", "N-front-c", "reaches 2.47"), ("trunk_top_front", "J2.3", "driver runs into"),
        ("trunk_top_back", "WALLS", "under 1.6")]   # what has to be found in the parts we have now
 
@@ -163,7 +166,7 @@ def run(name):
     elif name == "a STEP file from the command line":
         with tempfile.TemporaryDirectory() as d: export_step(R(), f := str(Path(d) / "r.step")); good = c.main([f"right_shin_plate={f}@+y"]); return name, good == 0, []
     else:
-        make, moved, up, *wants = TESTS[name]; parts = {n: c.Part(p) for n, p in make().items()}; wants = [("", *w) for w in wants]; args = {n: p for m, p in parts.items() for n in m.split("+")}, c.rearrange(c.SCREWS, moved), moved, c.ORDER, None if up is None else c.way_up(up)
+        make, moved, up, *wants = TESTS[name]; parts = {n: c.Part(p) for n, p in make().items()}; wants = [("", *w) for w in wants]; args = {n: p for m, p in parts.items() for n in m.split("+")}, c.rearrange(c.SCREWS, moved), moved, c.ORDER, None if up is None else c.way_up(up), name in SUPPORTED
     lines = [(n, *line) for n, p in parts.items() for line in c.check(n, p, robot, *args)]; fails = [x for x in lines if x[1] == BAD]
     found = [next((x for x in fails if n in x[0] and x[2].startswith(what) and words in x[3]), None) for n, what, words in wants]
     return name, all(found) if wants else not fails, [f"{x[2]}: {x[3]}" for x in found if x] + [f"NOT FOUND: {w[1]} {w[2]!r}, only {[f[3] for f in fails if f[2].startswith(w[1])]}" for w, x in zip(wants, found) if not x] + ([f"should pass, but {x[0]} {x[2]}: {x[3]}" for x in fails] if not wants else [])
