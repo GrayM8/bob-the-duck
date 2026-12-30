@@ -23,6 +23,6 @@ def test_gets_over_what_is_nothing_and_hangs_at_a_wall():
 
 
 def test_sets_off_and_a_wall_stops_him():
-    assert judge_edges.sets_off_from((SETUP, "back 0.10", "walked", 0)) < 1.5
-    assert judge_edges.sets_off_from((SETUP, "ahead 0.10", "walked into a wall", 0)) == judge_edges.NEVER
-    assert judge_edges.sets_off_from((SETUP, "turning left 0.5", "stood", 5)) < 1.5
+    assert judge_edges.sets_off_from((SETUP, "back 0.10", "walked", 0, 15)) < 1.5
+    assert judge_edges.sets_off_from((SETUP, "ahead 0.10", "walked into a wall", 0, 15)) == judge_edges.NEVER
+    assert judge_edges.sets_off_from((SETUP, "turning left 0.5", "stood", 5, 20)) < 1.5

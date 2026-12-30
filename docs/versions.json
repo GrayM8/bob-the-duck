@@ -526,7 +526,7 @@
         "version": "v1.2",
         "date": "2026-12-30 04:04",
         "state": "in use",
-        "what": "More plastic under the heads of the three small screws that hold the swing servo: 2.6 mm instead of 1.9, and 2.2 for the one that the thigh plate swings past."
+        "what": "Stronger for getting up: the rear arm is 0.9 mm thicker where it meets the wall, and there is more plastic under and beside the three small screws that hold the swing servo. The slot for that servo's cable is 2 mm wider with round edges, because the cable moves there with every step."
       }
     ]
   },
@@ -1015,6 +1015,12 @@
         "commit": "45a3916",
         "state": "in use",
         "what": "Trained again with the measured servo and with our own head, legs and feet, though still for a robot 370 g lighter than drawn. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often."
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-30 04:49",
+        "state": "tried, not used",
+        "what": "Trained on springs like sole v2.1: 5 hard gear hits a minute instead of 384, and softer steps. Not taken, because he hangs at rugs and door sills more than twice as often as v2, sometimes steps on the spot when told to go back, and is slow sideways (0.07 for 0.15 m/s). Also 60 hits a minute turning left, a shakier picture (33 for 25 degrees a second) and a drift at 0.30 m/s. In training/tried/."
       }
     ]
   },

@@ -334,12 +334,22 @@ def fill_in(data: dict):
             one["commit"] = commit[:7]  # the last one that has it, going back, is where it came from
 
 
+def put(tests: dict, id: str, test: dict, after: str | None):
+    """Adds a test right behind another one, because those on real parts have an order. At the end if there is no such test."""
+    names = list(tests)
+    tests[id] = test
+    for later in names[names.index(after) + 1 :] if after in names else []:
+        tests[later] = tests.pop(later)
+
+
 def merge(before: dict, main: dict, mine: dict) -> tuple[dict, list[str]]:
     """Main's list with what I changed since `before`."""
-    both, said, none = copy.deepcopy(main), [], {"results": []}
+    both, said, none, last = copy.deepcopy(main), [], {"results": []}, None
     for id, test in mine["tests"].items():
         was = before.get("tests", {}).get(id, none)
-        there = both.setdefault("tests", {}).setdefault(id, {**test, "results": []})
+        if id not in both.setdefault("tests", {}):
+            put(both["tests"], id, {**test, "results": []}, last)
+        there, last = both["tests"][id], id
         there.update({name: value for name, value in test.items() if name != "results" and value != was.get(name)})
         olds, nows = ({key(one): one for one in some["results"]} for some in (was, there))
         for one in test["results"]:
@@ -384,6 +394,8 @@ def main():
     one.add_argument("--goal", help="what counts as passed")
     one.add_argument("--run", help="the command that runs it, from the top folder")
     one.add_argument("--how", help="for tests on real parts: how to do it")
+    one.add_argument("--from", dest="source", help="where more about it stands, a file in the repo")
+    one.add_argument("--after", help="the test it comes right behind. Tests on real parts have an order")
     one = commands.add_parser("void", help="results that turned out to be wrong")
     one.add_argument("test")
     one.add_argument("--on", nargs="+", required=True, help="those tested with all of these versions")
@@ -406,8 +418,10 @@ def main():
     elif args.command == "new":
         if args.test in data["tests"]:
             sys.exit(f'"{args.test}" is there already.')
-        made = {"group": args.group, "name": args.name, "what": args.what, "goal": args.goal, "run": args.run, "how": args.how}
-        data["tests"][args.test] = {name: value for name, value in made.items() if value} | {"results": []}
+        if args.after:
+            find(data, args.after)
+        made = {"group": args.group, "name": args.name, "what": args.what, "goal": args.goal, "run": args.run, "how": args.how, "from": args.source}
+        put(data["tests"], args.test, {name: value for name, value in made.items() if value} | {"results": []}, args.after)
         done = f"{args.test} is a test now"
     elif args.command == "void":
         hit = [one for one in find(data, args.test)["results"] if set(args.on) <= set(one["on"]) and "void" not in one]

@@ -38,6 +38,8 @@ HIGH = 15.3  # z of the arms' upper edge
 ARM = 7.5  # thickness of the arms at the horns
 GRIP = 5.2  # plastic under the heads of the horns' screws, M3 x 8
 WALL = 55.0, 65.0  # y of the wall's two faces
+SLOT = -27.0, -17.0  # x of the sides of the cable's slot in the wall
+EDGE = 3.5  # radius of the edges that the cable bends round there, because it moves with every step
 BLOCK = -16.8  # x where the solid block between the wall and the servo ends
 END = 113.6  # y of the outer end
 RIM = [(-41.6, -19), (4.7, -19), (9.2, -14.5), (9.2, 14.5), (4.7, 19), (-41.6, 19), (-46.1, 14.5), (-46.1, -14.5)]  # the black frame
@@ -101,7 +103,7 @@ def rounding(y, way, x0, x1, r=5.0):
 def arms():
     side = across([(50.5, HIGH), *ring(10.9, 110, 240, 5), (52.6, BASE), (110, BASE), (110, HIGH)], -60, 20)
     front = [(FRONT, 20), (FRONT + ARM, 20), (FRONT + ARM, 65), (FRONT, 65)]
-    rear = [(REAR, 20), (REAR - ARM, 20), (REAR - ARM, 41.0), (-48.0, 44.7), (-48.0, 57.4), (-46.1, 59.3), (-46.1, 65), (REAR, 65)]  # thicker toward the wall
+    rear = [(REAR, 20), (REAR - ARM, 20), (REAR - ARM, 41.0), (-48.0, 44.7), (-48.9, 46.4), (-48.9, 56.5), (-46.1, 59.3), (-46.1, 65), (REAR, 65)]  # thicker toward the wall
     return side & (flat(front, BASE, HIGH) + flat(rear, BASE, HIGH))
 
 
@@ -125,7 +127,7 @@ def housing():
     shape += along([(-46, TOP - 3), (-46, 10.7), (-30.3, 10.7), (-30.3, TOP), (-43, TOP)], LOWER_FACE, 108.6)  # a lip that holds the servo beside its horn
     # the outer plate, in two steps, because the thigh swings past behind it
     shape += along([(-32, TOP), (-32, 10.8), (-20.5, -0.7), (-14.5, -3.8), (-10.8, -9.0), (-8.5, -15.4), (-8.5, BASE), *front], FACE, 110.1)
-    shape += along([(-28.5, TOP), (-28.5, 15.0), (-24.5, 13.3), (-19.5, 8.0), (-16.5, 1.0), (-13.0, -4.0), (-8.5, -10.0), (-8.5, BASE), *front], 110.0, END)
+    shape += along([(-28.5, TOP), (-28.5, 15.0), (-24.5, 13.3), (-19.5, 8.0), (-16.5, 1.0), (-13.0, -4.0), (-9.7, -8.4), (-9.7, -14.0), (-8.5, -15.4), (-8.5, BASE), *front], 110.0, END)  # stop() cuts its lower edge, close by a screw's pocket
     return shape
 
 
@@ -147,7 +149,11 @@ def room():
     # the cable from the hip side servo comes over the wall, round this edge, and down into the servo's upper socket. The lower one stays empty
     deep, r = WALL[1] - 3.4, 5.0
     bend = [(deep - r + r * sin(radians(a)), HIGH - r + r * cos(radians(a))) for a in range(0, 91, 10)]
-    cut += across([(BACK, 40), (40, 40), (40, HIGH), *bend, (deep, -1.0), (BACK, -1.0)], -25.0, BLOCK - 0.2)
+    cut += across([(BACK, 40), (40, 40), (40, HIGH), *bend, (deep, -1.0), (BACK, -1.0)], *SLOT)
+    low, high = SLOT
+    cut += box(low - EDGE, high + EDGE, WALL[0] - 1, WALL[0] + EDGE, HIGH - EDGE, HIGH + 0.1) - bar(WALL[0] + EDGE, HIGH - EDGE, 2 * EDGE, low - EDGE - 1, high + EDGE + 1)
+    for x, way in ((low, -1), (high, 1)):
+        cut += box(*sorted((x - way * 0.1, x + way * EDGE)), WALL[0] - 1, WALL[0] + EDGE, HIGH - 0.1, 40) - Pos(x + way * EDGE, WALL[0] + EDGE, 27) * Cylinder(EDGE, 40)
     cut += box(-40, BLOCK - 6, WALL[1], 73.0, 12, 40)  # the gap in the roof
     return cut
 

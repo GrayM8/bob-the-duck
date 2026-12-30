@@ -1,0 +1,56 @@
+# Wire for the cables that bend at every step
+
+What the shops had on 2026-12-30. Nothing is bought, and none of it is on the [build sheet's list](../build-page/parts.toml) yet: the ways and thicknesses of the cables get settled first. The list of all cables comes from `uv run wiring.py`.
+
+**Why other wire.** Copper breaks after many bends, and thin strands take more of them than thick ones. Ordinary 22 AWG silicone wire has 60 strands of 0.08 mm. A first calculation says it breaks at the hips after 2 to 26 hours of walking, and that strands of 0.05 mm last 3 to 4 times as long. So finer wire alone isn't enough, the bends have to be wider too. Nobody has tested either.
+
+**Chosen for now:** Slot Car Corner SW-10300 for the thick wire, about 10 m, and McMaster 9564T2 for the thin one, about 5 m.
+
+How far to trust a number:
+- **read:** it stood on the maker's or shop's own page or data sheet on that day.
+- **search copy:** the shop didn't let our program in, so the number is from a search engine's copy of its page. Nobody knows how old that copy is. Look at the shop's page before you order.
+
+Not one maker of single wire says how many bends at what radius its wire takes. 0.05 mm is 44 AWG, and 0.04 mm is 46 AWG.
+
+## Thick, 22 AWG
+
+| Wire | Strands | Cover, outside | Price and smallest amount | From |
+|---|---|---|---|---|
+| **[Slot Car Corner SW-10300](https://slotcarcorner.com/products/sw-10300-slot-car-corner)** | 168, bare copper. The shop doesn't say how thick: 0.05 mm is what 22 AWG in 168 strands comes to | Silicone, 1.4 mm | $7.99 for 10 ft, 5 ft black and 5 ft yellow, in stock. Four packs are 12.2 m for $31.96, shipping not included | **All search copy, and there is no data sheet.** [Another seller](https://gtslotcars.com/sw-10300-slot-car-corner-super-flexible-silicone-motor-lead-wire-1-32-slot-car-part/) says tinned and 1.25 mm |
+| [Daburn 2619/22](https://www.daburn.com/2619-Ultra-Flexible-High-Strand-Silicone-Rubber-Wire-300V-150-C.aspx) | 168 x 0.05 mm, tinned | Silicone, 150 °C, 1.575 mm | No price. 1,000 ft at least on the page. The data sheet has rolls of 100 ft: call them | Read, with [data sheet](http://www.daburn.com/specs/2619_Spec_Sheet_12-15-2015.pdf): "designed for continuous flexing applications" |
+| [Cooner AS999-22](https://www.coonerwire.com/silicone-hookup-wire/) | 168 x 0.05 mm in the catalog, 150 on the web page. Bare copper; AS155-22 is the same with silver on it | Silicone, 150 °C (AS155: 200 °C), 1.30 mm | Only on request, and no smallest amount named | Read, with [catalog](https://www.coonerwire.com/wp-content/uploads/2024/04/cooner_catalog_rev9-8.pdf) |
+| [Daburn 2671/22](https://www.daburn.com/2671UltraFlexibleSub-MiniatureWire-U/LSTYLE15681692.aspx) | 168 x 0.05 mm, bare copper | **PVC,** 105 °C, 1.35 mm. Not for the 12 V cables: they need silicone, which takes the heat of a short | [DigiKey](https://www.digikey.com/en/products/filter/single-conductor-cables-hook-up-wire/daburn-electronics/474?s=N4IgjCBcoLQdIDGUBmBDANgZwKYBoQA3AOygBcAnAV3xAHsoBtEAFgE4QBdAgBzKhABlSgEtiAcxABfGUA) cuts it: $2.56 a foot, so 33 ft for $84.48 | Wire: read. Price: search copy |
+
+If it has to be 20 AWG: [Slot Car Corner](https://slotcarcorner.com/products/scc-20-awg-ultra-flexible-silicone-motor-lead-wire-10-feet) has one with 270 strands, silicone, 1.8 mm, $7.99 for 10 ft (all search copy). The servo plugs' contacts only take up to 22 AWG.
+
+All the 22 AWG wires above fit those contacts (Molex 08-70-1040) by their outside: [Molex](https://www.molex.com/en-us/products/part-detail/08701040) says at most 1.90 mm (search copy).
+
+## Thin, for signals
+
+| Wire | Strands | Cover, outside | Price and smallest amount | From |
+|---|---|---|---|---|
+| **[McMaster 9564T2](https://www.mcmaster.com/product/9564T2/)**, 29 AWG | 51 x 0.04 mm | Silicone, 204 °C, 0.76 mm. Up to 0.5 A | 10, 25 or 50 ft, in black, green, red or white. **Price not known yet:** the page doesn't show it to a program | Read |
+| [McMaster 9564T3](https://www.mcmaster.com/product/9564T3/), 26 AWG | 66 x 0.05 mm | Silicone, 204 °C, 1.0 mm. Up to 1 A | The same | Read |
+| [Daburn 2671/28](https://www.daburn.com/2671UltraFlexibleSub-MiniatureWire-U/LSTYLE15681692.aspx), 28 AWG | 42 x 0.05 mm | PVC, 105 °C, 0.89 mm | [DigiKey](https://www.digikey.com/en/products/detail/daburn-electronics/2671-28BK-1000/322167) cuts it: $1.57 a foot, so 17 ft for $26.69 | Wire: read. Price: search copy |
+| [Cooner AS999-28 and AS999-30](https://www.coonerwire.com/silicone-hookup-wire/) | 65 and 41 x 0.04 mm | Silicone, 150 °C, 0.89 and 0.81 mm | Only on request | Read |
+
+## Flat cables
+
+Not ready to buy.
+
+- **[Molex Premo-Flex 15167](https://cdn.hackaday.io/files/1956458370475680/Data%20Sheet%20-%20987650-6631.pdf)** (read): 1.0 mm from conductor to conductor, 0.12 mm thick, up to 1.2 A each and 105 °C, standard lengths up to 305 mm. Enough for signals, not for the servos' power. How many bends it takes isn't clear: that sheet says 2.5 million in its table and 900,000 in its text, and another guide of Molex says 5 million (search copy). We found no bend radius with any of these.
+- **Its sockets are the gap.** We found none that a beginner can solder and that is surely in stock. Molex 52806-0610, with legs through the board, is [marked as discontinued](https://www.onlinecomponents.com/en/molex-waldom/528060610-11872594.html) at one seller. [Adafruit's adapter board](https://www.adafruit.com/product/1436), $4.95, was out of stock (both read).
+- **[Cicoil 969M101-22-3](https://www.cicoil.com/flat-cable/unshielded-cables/hi-flex-unshielded-cable),** flat silicone with three 22 AWG wires: 6.35 x 2.79 mm, thicker than our servo cable with 4.6 x 1.5 mm. Cicoil allows 10 times the height as a radius when it bends all the time, so about 28 mm here. It says 10 million bends about the shielded kind (all search copy).
+
+## Looked at, and out
+
+- igus chainflex CF98, three wires of 0.25 mm²: round and 5 mm thick.
+- Stäubli, 256 x 0.05 mm: 2.7 mm thick, and found only in Germany.
+- Cal Test (0.07 mm), E-Z-Hook 9504 and McMaster 9620T15 (0.08 mm): strands too thick.
+- RS PRO, 128 x 0.05 mm: no longer sold.
+- Mueller WI-M-22: no data sheet found.
+- Cicoil's single wires: 5.8 mm thick.
+
+## When the wire arrives
+
+Measure the strands before any cable is made from it: [`wire-strands`](../../docs/results.md#to-do-on-the-real-parts) in the list of tests on real parts.

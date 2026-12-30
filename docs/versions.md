@@ -25,7 +25,7 @@ There is none yet. The first will be v0.1.0.
 | [Inner frame](#inner-frame) | **v1.3** | Dec 30, 2026, 04:04 | The hip carrier's bearing rings are slimmer outside, so that the hip bracket passes with 1.1 mm of air instead of 0.4 when the leg leans in. |
 | [Battery cradle](#battery-cradle) | **v3** | Dec 30, 2026, 02:55 | A sloped seat for the power button instead of rails for a slide switch, a fin to tie the wires to, and thicker walls over the slot of the battery's bar. |
 | [Hips](#hips) | **v3.1** | Dec 30, 2026, 04:04 | Hip bracket v1.2 and hip blocks v2.1. |
-| [Hip bracket](#hip-bracket) | **v1.2** | Dec 30, 2026, 04:04 | More plastic under the heads of the three small screws that hold the swing servo: 2.6 mm instead of 1.9, and 2.2 for the one that the thigh plate swings past. |
+| [Hip bracket](#hip-bracket) | **v1.2** | Dec 30, 2026, 04:04 | Stronger for getting up: the rear arm is 0.9 mm thicker where it meets the wall, and there is more plastic under and beside the three small screws that hold the swing servo. The slot for that servo's cable is 2 mm wider with round edges, because the cable moves there with every step. |
 | [Hip blocks](#hip-blocks) | **v2.1** | Dec 30, 2026, 04:04 | The lower block's rear wall is 0.2 mm thinner and two corners are cut further, so that the turning bracket has at least 0.5 mm of air. |
 | [Legs](#legs) | **v3.2** | Dec 30, 2026, 04:04 | Inner thigh plate with more plastic under the spacer's two screws, outer one with more air in the bracket's opening. Thigh cover v4.2. |
 | [Thigh cover](#thigh-cover) | **v4.2** | Dec 30, 2026, 04:04 | Thinner inside by 0.4 mm at one spot under its roof, where the hip bracket swings past. |
@@ -175,7 +175,7 @@ The thick black part between the servo that leans the leg and the one that swing
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.2 | Dec 30, 2026, 04:04 | **in use** | More plastic under the heads of the three small screws that hold the swing servo: 2.6 mm instead of 1.9, and 2.2 for the one that the thigh plate swings past. |
+| v1.2 | Dec 30, 2026, 04:04 | **in use** | Stronger for getting up: the rear arm is 0.9 mm thicker where it meets the wall, and there is more plastic under and beside the three small screws that hold the swing servo. The slot for that servo's cable is 2 mm wider with round edges, because the cable moves there with every step. |
 | v1.1 | Dec 29, 2026, 21:35, [`6e13b1b`](https://github.com/GrayM8/bob-the-duck/commit/6e13b1b) | replaced | A fuller middle in its arms, and one dot on the right one, two on the left one, to tell them apart. |
 | v1 | Dec 29, 2026, 21:06, [`5d2ce97`](https://github.com/GrayM8/bob-the-duck/commit/5d2ce97) | replaced | Our own, one thick part of solid carbon nylon. It holds about twice as much, and the cable has a real way through. Two bent aluminum sheets were only calculated: lighter, but a fall would bend them for good. |
 | stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published bracket. Calculated in carbon nylon, it holds about half of what a fall puts on it. |
@@ -303,6 +303,7 @@ The trained program that moves the legs, `training/walk.onnx`.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
+| v3 | Dec 30, 2026, 04:49 | tried, not used | Trained on springs like sole v2.1: 5 hard gear hits a minute instead of 384, and softer steps. Not taken, because he hangs at rugs and door sills more than twice as often as v2, sometimes steps on the spot when told to go back, and is slow sideways (0.07 for 0.15 m/s). Also 60 hits a minute turning left, a shakier picture (33 for 25 degrees a second) and a drift at 0.30 m/s. In training/tried/. |
 | v2 | Dec 29, 2026, 22:36, [`45a3916`](https://github.com/GrayM8/bob-the-duck/commit/45a3916) | **in use** | Trained again with the measured servo and with our own head, legs and feet, though still for a robot 370 g lighter than drawn. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
 | v1.1 | Dec 29, 2026, 18:57, [`3717438`](https://github.com/GrayM8/bob-the-duck/commit/3717438) | replaced | The same training, but it never aims at a joint's end stop, to spare the gears. The servos were held to 80 % of their force since `0a62a98`. |
 | v1 | Dec 29, 2026, 02:19, [`80cd6d5`](https://github.com/GrayM8/bob-the-duck/commit/80cd6d5) | replaced | Our own, trained on our own body and for 12 V servos. It leaves the head free to look around. Up to 0.5 m/s in simulation, but he swayed 18 degrees from side to side and stepped hard. |

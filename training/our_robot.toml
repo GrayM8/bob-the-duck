@@ -143,12 +143,12 @@ at = [-19.5, -35.2, 15.3]
 [section.left_roll_to_pitch_assembly]
 name = "left bracket"
 grams = 125.2
-at = [-20.6, 75.5, 0.1]
+at = [-20.8, 75.5, 0.1]
 
 [section.right_roll_to_pitch_assembly]
 name = "right bracket"
 grams = 125.2
-at = [-20.6, -75.5, 0.1]
+at = [-20.8, -75.5, 0.1]
 
 [section.knee_and_ankle_assembly]
 name = "left thigh"

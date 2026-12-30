@@ -93,11 +93,43 @@ Our goal was less than 50 in every direction. Only walking ahead and in curves r
 | An edge gets squeezed by, in the middle, ahead at 0.10 / 0.25 m/s | 4.2 / 5.4 mm | 2.8 / 5.0 mm |
 | Gets up after a fall, of 200 (get-up v3) | | 195 |
 
-**So the gears take hard hits in every direction,** far more than the floor above shows. A walk that spares them is being trained. The softer sole v2 brings fewer hits in most directions, but its edges get squeezed about 1 mm further, and from about 5 mm on they are hard. That's why v2.1 has thicker ribs.
+**So the gears take hard hits in every direction,** far more than the floor above shows. The softer sole v2 brings fewer hits in most directions, but its edges get squeezed about 1 mm further, and from about 5 mm on they are hard. That's why v2.1 has thicker ribs.
 
 This page used to compare sole v2 with v1.1. Those numbers came from a calculation that was too coarse: it made v2 nearly as stiff as v2.1 really is.
 
-**What it copes with:**
+**Walk v3, tried and not taken.** It learned on these springs and spares the gears, but gets stuck at the edges of rugs and door sills. In a home that weighs more. It's in [`tried/walk-v3.onnx`](tried/). Both on sole v2.1, averages of six conditions (`pick_walk.py`):
+
+| | Walk v2 | Walk v3 |
+|---|---|---|
+| Hits above 3 N·m a minute, all ways to walk / the worst one | 384 / 586 | **5 / 38** |
+| Shoves survived, of 288 | 264 | 265 |
+| Speed when asked for 0.10 / 0.25 m/s | 0.10 / 0.26 | 0.10 / 0.24 |
+| Sideways when asked for 0.15 m/s | 0.16 | **0.07** |
+| Sways ahead at 0.10 / 0.25 m/s | 9.4 / 3.5° | 3.2 / 5.4° |
+| Lifts its feet while turning on the spot | 14 to 16 mm | 16 to 18 mm |
+| Hardest landing | 101 N | 80 N |
+| Hangs for 2 s at a rug of 6 / 8 mm, of 48 tries (`judge_edges.py`) | 4 / 8 | **9 / 19** |
+| At a sill of 6 / 10 mm, of 48 | 4 / 13 | **9 / 31** |
+| Doesn't set off within 2 s, of 192 | 0 | 4, all backward |
+| Gets up after a fall, of 200, with get-up v3 | 195 | 194 |
+
+At an edge it steps onto it with one foot and falls back off, because it holds its body 5 to 8 degrees back. In its own homes test it hung 94 times at 553 edges of 8 mm rugs, walk v2 12 times at 485 (`robot/judge_blocked.py`).
+
+What was tried on the way from walk v2 to v3, each for 50 to 250 steps:
+
+| Changed | What came of it |
+|---|---|
+| A strong cost for hits above 2.7 N·m alone | No hits at all, but he shuffled: feet 3 to 4 mm high, 0.22 m/s, 251 shoves |
+| Also a cost for feet that don't lift by 15 mm | 19 mm and still no hits, but 246 shoves |
+| Harder and more frequent shoves, falls cost more, less noise | No better, 47 of 72 at 0.6 m/s |
+| A cost for feet less than 180 mm apart | 56 of 72, but up to 470 hits a minute walking backward |
+| **165 mm, a slightly lower lift, a higher cost for hits** | Both: over 270 shoves, few hits |
+| **Straight ahead counts more, and a quarter of the robots on the plain floor** | Straight on both floors. Before, up to 14 degrees a second off on the plain one |
+| **A small cost for leaning more than 2 degrees to a side** | 5 degrees of sway instead of 7. With more of it 3.5, but only 0.20 m/s |
+
+The ones in bold are in walk v3.
+
+**What walk v2 copes with,** on the floor of the first table:
 
 | | Shoves survived, of 288 | Speed when asked for 0.25 m/s |
 |---|---|---|

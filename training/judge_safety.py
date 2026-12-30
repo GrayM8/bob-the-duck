@@ -32,7 +32,7 @@ from sole import SOLES
 
 # sim.py puts robot/ on the path
 from falling import AGAIN, LEAN, SOON, TOO_FAR, lean, tipping
-from servo_watch import NECK, PLUGS, SILENT_FOR, SLOWLY, STANDS_WITHOUT
+from servo_watch import NECK, PLUGS, SILENT_FOR, SLOWLY, STANDS_WITHOUT, WALKS_WITHOUT
 from servo import Battery, settings
 
 GEARS = [JOINTS.index(joint) for joint in LEGS]
@@ -264,9 +264,9 @@ def check_power(setup: Setup, tries: float, pool) -> list[dict]:
             "without power": name.replace("_", " "), "all others": "walk on for 4 s", "tries": many, "falls": len(lies),
             "soonest, s": min(lies, default=None), "latest, s": max(lies, default=None),
             f"hits over {VERY_HARD:.0f} N m": float(np.mean([one["hits"][1] for one in walks_on])),
-            # He may walk on without one of the neck's, and only stand without a hip's turn or lean. Without the others
-            # he must have let go before he falls. robot/judge_servos.py tries all of that with the real rule.
-            "wrong": bool(lies) and (joints[0] in NECK if stands else min(lies) < SILENT_FOR + 0.2),
+            # He may walk on without some, and only stand without others. Without the rest he must have let go before he
+            # falls. robot/judge_servos.py tries all of that with the real rule.
+            "wrong": bool(lies) and (joints[0] in WALKS_WITHOUT if stands else min(lies) < SILENT_FOR + 0.2),
         })
         if lies and not stands:
             for wait in (0.1, SILENT_FOR, 0.5):
