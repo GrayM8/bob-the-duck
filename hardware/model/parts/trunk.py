@@ -76,7 +76,7 @@ PARTS = {
     "neck_right_plate": _printed("neck_right_plate", "Right neck plate", "Stands on the neck servo's free horn and holds the nod servo.", NYLON, 7.6),
     "head_servo_mount": _printed("head_servo_mount", "Head servo holder", "A cap on the servo that tilts the head. It carries the head's deck.", NYLON, 17.5),
     **{
-        f"{side}_hip_upper": _printed(f"{side}_hip_upper", f"{side.capitalize()} upper hip block", "Joins the servo that turns the leg to the one that leans it.", NYLON, 8.9)
+        f"{side}_hip_upper": _printed(f"{side}_hip_upper", f"{side.capitalize()} upper hip block", "Joins the servo that turns the leg to the one that leans it.", NYLON, 9.4)
         for side in ("left", "right")
     },
 }

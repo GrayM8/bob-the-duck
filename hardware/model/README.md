@@ -30,7 +30,8 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `judge_frame.py` | Is every frame part strong enough for the robot as it is now? One command |
 | `head_falls.py`, `head_parts.py` | How often a fall cracks the head, and which cover goes first |
 | `wire_check.py` | Finds wires that go through a part, in many poses. The wires that still do are listed in `test_wire_check.py`, and that list may only get shorter |
-| `hip_cables.py` | Finds the ways of the cables through the hips again, after a change to the body cover, the hip bracket or the thigh |
+| `hip_cables.py` | Finds the ways of the cables through the hips again, after a change to the body cover, the hip blocks, the hip bracket or the thigh. With `--worst` it says how long they last if one is cut 3 mm too short or too long |
+| `wire_life.py` | How many hours of walking, or looks to the side, until the copper in each cable breaks. `test_wire_life.py` fails when one stays under the goal. `steps.npz` holds how the joints move: `uv run record_joints.py` in `training/` writes it, after every new walk |
 | `neck_cables.py` | The same for the wires through the neck and into the head, after a change to the neck, the front deck or the head's floor |
 | `head_wires.py`, `head_cables.py` | Every wire that begins and ends in the head, and the ways that `uv run head_cables.py` finds for them. Run it again after a change to the head |
 | `head_board.png`, `pin_guard.png` | How to solder the head's two little boards. `board_drawings.py` draws them from `parts/head_board.py` and `parts/pin_guard.py`, and a test checks both circuits |

@@ -5,7 +5,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from bench import ANGLE, GOAL, LOCK, MIDDLE, P, Bench, PretendServo, RealServo, sacrifice
+from bench import ANGLE, BENDS, GOAL, LOCK, MIDDLE, P, Bench, PretendServo, RealServo, bend, sacrifice
 from servo import Servo
 
 OTHERS = [
@@ -106,6 +106,24 @@ class Wire:
 
     def read(self, count):
         return self.back[:count]
+
+
+def test_counts_the_bends_until_the_cable_breaks():
+    bus = PretendServo(Servo())
+    bus.hang(0.03, 0.0002)
+    bench = Bench(bus)
+    assert bend(bench, times=3) is None
+    read, left = bus.read, [9]
+    bench.set_up = lambda: None  # so that only its own questions count
+
+    def breaks(*registers):
+        left[0] -= 1
+        if left[0] < 0:
+            raise ConnectionError
+        return read(*registers)
+
+    bus.read = breaks
+    assert bend(bench, times=30) == 4  # it asks twice for each bend
 
 
 def test_speaks_the_servos_language():

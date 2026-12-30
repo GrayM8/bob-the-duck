@@ -2,14 +2,19 @@
 
     uv run hip_cables.py                    finds all of them again and writes hip_cables.json. Takes some minutes
     uv run hip_cables.py "tie to knee"      only this one
+    uv run hip_cables.py --worst            how long the loose ones last if a cable is cut 3 mm too short or too long, for
+                                            springy and for soft ones. Takes an hour, or some minutes with --at-once 10
 
 Run it after a change to the body cover, the hip carrier, the hip bracket or the thigh plates. wire_check.py then says
 whether they are clear of everything. The guesses below only say on which side of a part a cable goes by.
 """
 
+import argparse
+import contextlib
+import io
 import json
-import sys
-from dataclasses import dataclass
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -20,37 +25,26 @@ from core import Loop
 FILE = Path(__file__).with_suffix(".json")
 SOFT = 6.3  # mm, the tightest bend asked for. 6 is the least for a servo cable
 ROOM = 2.5  # mm from the middle of the cable to anything solid: half its width and a little more, because loose wires may lie any way round
+HALF = 0.5  # how far a cable is thought to keep the shape it has at rest, see lead_wire.loop(). Nobody has measured it: `--worst` tries all of it, from 0 to 1
 APART = 2.4  # mm between the middles of two cables
 INSIDE = 1.9  # mm: the wires are straight for this long inside a plug's housing
 TURNS = (-20.1, -13.0, -6.0, 0.0, 6.0, 13.0, 20.1)  # degrees, for turning and leaning
 SWINGS = tuple(range(-70, 11, 5)) + (12,)
 TURN, LEAN, SWING = "left_hip_yaw", "left_hip_roll", "left_hip_pitch"
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)  # ways a flat cable's thin side faces
-ROUND, SLOPE = (0, 0.7, 0.7), (-0.7, 0.7, 0)  # flat on the wall it goes over, on top and behind; and flat on the slope at the fin's edge
+SLOPE = (-0.7, 0.7, 0)  # flat on the slope at the fin's edge
+OVER, INTO = (0, 0.4, 0.92), (0.34, 0.94, 0)  # and of the hip swing servo's cable above the bracket's roof and in the opening there
+PAST = (0, 0.7, 0.7)  # and of the knee's cable where it passes the cover's edge
 
 # Where cables are tied down, and which way they run there
 LEAN_TIE = (-65.7, 37.3, 52), (0, 0, -1)  # on the trunk: flat on the front of the back cage's fin
 KNEE_TIE = (-71.7, 39.7, 50.5), (0.25, 0.25, -0.935)  # on the trunk: flat on the slope at the fin's outer edge
-ROOF = ((-39, 83, 20.0), (0.545, 0.839, 0)), ((-28, 101.7, 20.0), (0, 1, 0))  # on the hip bracket
+LEAN_BED = (-46.0, 32.5, 22), (0, 0, -1)  # on the upper hip block's finger, right behind the plug: down, so that turning the hip twists the loop above it
+SWING_BED = (-46.8, 41.5, 22), (0, 0.25, 0.97)  # on the same finger, for the cable that goes on from there
+CLIP = (-23, 62.4, 12.5), (0, 0, -1)  # on the hip bracket, flat on the back of its wall
+LEAN_PLUG, SWING_PLUG, CLIP_PLUG = (-41.5, 30.05, 13.23), (-41.5, 39.95, 13.23), (-21.76, 68.6, 4.88)  # the mouths of the plugs behind these three
+ROOF = ((-39, 83, 20.0), (0.545, 0.839, 0)), ((-28, 101.7, 20.0), (0.766, 0.643, 0))  # on the hip bracket
 THIGH = (-33, 117.4, -42), (0.5, 0, -0.866)  # on the outer thigh plate
-# Just inside the plugs' housings
-LEAN_IN, LEAN_OUT = ((-41 + INSIDE, 30.05, 13.23), (1, 0, 0)), ((-41 + INSIDE, 39.95, 13.23), (-1, 0, 0))
-SWING_IN = (-21.76, 69.1 + INSIDE, 4.88), (0, 1, 0)
-
-
-class Slot:
-    """The slot in the bracket's wall, from side to side. A flat cable lies in it, so its edges need room and not only its middle."""
-
-    LOW, HIGH = -24.5, -16.8  # x of its sides
-    FRONT, TOP = 54.3, 19.8  # it begins behind this y and ends below this z
-
-    def at(self, points: np.ndarray) -> np.ndarray:
-        x, y, z = points.T
-        return np.minimum(x - self.LOW, self.HIGH - x) + 6 * np.maximum(self.FRONT - y, 0) + 6 * np.maximum(z - self.TOP, 0)
-
-    def slope(self, points: np.ndarray) -> np.ndarray:
-        x, y, z = points.T
-        return np.column_stack([np.where(x < (self.LOW + self.HIGH) / 2, 1.0, -1.0), -6.0 * (y < self.FRONT), 6.0 * (z > self.TOP)])
 
 
 @dataclass(frozen=True)
@@ -77,6 +71,7 @@ class Loose:
     soft: float = SOFT
     flat: tuple | None = None  # where a flat cable lies flat: from which share of its length to which, the way its thin side faces, and mm from its middle to its outer wires. With True after that, those count on the rest of the way too
     upright: tuple | None = None  # where it stands on edge: from which share of its length to which, mm from its middle to its outer wires, and how it lies there (see lead_wire.py)
+    limp: float = 0.0  # how far it keeps the shape it has at rest: see lead_wire.loop()
     slot: tuple | None = None  # a slot or a groove it goes through: the body, a Slot, and mm more room than `room` from the cable's middle to its sides
 
 
@@ -102,23 +97,25 @@ class Lead:
 
 LOOPS = {
     "turn to lean": Loose(
-        (TURN,), (TURNS,), "trunk", ("trunk", *LEAN_TIE), ("left_hip", *LEAN_IN), 54 + INSIDE,
+        (TURN,), (TURNS,), "trunk", ("trunk", *LEAN_TIE), ("left_hip", *LEAN_BED), 51,
         (("trunk", (), 0), ("left_hip", (), 0.3), ("trunk", ("left_bracket",), 0.5)),
-        ((-65.7, 37.3, 52), (-65, 37.5, 43), (-57, 37.5, 37), (-52, 36, 30), (-48.5, 32, 22), (-46.5, 30, 14), LEAN_IN[0]), piece=2.2),
+        ((-65.7, 37.3, 52), (-65, 37.6, 44), (-58, 37.5, 39), (-51.5, 35, 37), (-47.1, 33, 30), LEAN_BED[0]), piece=2.2, room=((0, 0.8), (0.25, ROOM), (0.72, ROOM), (1, 0.8)), limp=HALF),  # it lies on what holds it
     "lean to swing": Loose(
-        (LEAN,), (TURNS,), "left_hip", ("left_hip", *LEAN_OUT), ("left_bracket", *SWING_IN), 72 + 2 * INSIDE,
+        (LEAN,), (TURNS,), "left_hip", ("left_hip", *SWING_BED), ("left_bracket", *CLIP), 82,
         (("left_hip", (), 1.0), ("left_bracket", (), 0), ("left_hip", ("trunk",), 1.2), ("left_bracket", ("left_thigh", "left_shin"), 1.0)),
-        (LEAN_OUT[0], (-46, 44, 16), (-43, 48, 20), (-36, 53, 21), (-26, 55, 18), (-21.5, 58, 16.2), (-21, 62.4, 10), SWING_IN[0]),
-        box=((-62, 18, -16), (-8, 88, 42)), step=0.5, piece=INSIDE, room=1.0, slot=("left_bracket", Slot(), 1.75)),
+        (SWING_BED[0], (-48, 44, 26), (-48.5, 48, 28.5), (-49, 54, 29.5), (-48, 60, 33), (-44, 67, 37), (-38, 72, 38), (-32, 73, 37), (-28, 71, 33), (-25, 66, 24), (-23.5, 63, 18), CLIP[0]),
+        box=((-75, 18, -16), (-8, 92, 60)), step=0.5, piece=1.9, limp=HALF, soft=7.2,
+        room=((0, -0.25), (0.15, 1.0), (0.28, 1.0), (0.34, 1.6), (0.45, 1.6), (0.50, 1.0), (0.70, 1.0), (0.77, 1.8), (0.88, 1.8), (0.94, 1.0), (1, 1.0))),  # it lies on the finger first. Above the roof and in its opening the outer wires need room too
     "knee at the hip": Loose(
-        (TURN, LEAN), (TURNS, TURNS), "trunk", ("trunk", *KNEE_TIE), ("left_bracket", *ROOF[0]), 100,
+        (TURN, LEAN), (TURNS, TURNS), "trunk", ("trunk", *KNEE_TIE), ("left_bracket", *ROOF[0]), 96,
         (("trunk", (), 0.4), ("left_hip", (), 0.4), ("left_bracket", (), 0.8), ("left_bracket", ("left_thigh", "left_shin"), 0.6)),
-        ((-71.7, 39.7, 50.5), (-68, 45, 38), (-61, 49, 28), (-57, 55, 21), (-53, 64, 20), (-47, 75, 22), (-39, 83, 20)), beside=("turn to lean", "lean to swing")),
+        ((-71.7, 39.7, 50.5), (-68, 45, 38), (-61, 49, 28), (-57, 55, 21), (-53, 64, 20), (-47, 75, 22), (-39, 83, 20)), beside=("turn to lean", "lean to swing"), limp=HALF,
+        room=((0, 0.4), (0.15, ROOM), (0.86, ROOM), (1, 0.1))),
     "knee at the thigh": Loose(
-        (SWING,), (SWINGS,), "left_thigh", ("left_bracket", *ROOF[1]), ("left_thigh", *THIGH), 95,
+        (SWING,), (SWINGS,), "left_thigh", ("left_bracket", *ROOF[1]), ("left_thigh", *THIGH), 104,
         (("left_bracket", (), 0), ("left_thigh", (), 0), ("left_thigh", ("left_shin",), 0)),
         ((-28, 101.7, 20), (-30, 110, 20), (-37, 116, 18), (-45, 118.5, 15), (-52, 119, 9), (-55, 119, 0), (-55, 118.5, -9), (-51, 118, -17), (-46, 118, -25), (-40, 117.5, -32), (-33, 117.4, -42)),
-        box=((-110, 50, -90), (30, 135, 60))),
+        box=((-110, 50, -90), (30, 135, 60)), limp=HALF),
 }  # fmt: skip
 
 LEADS = {
@@ -182,7 +179,7 @@ def solve(name: str, one: Loose, known: dict) -> dict:
             told = [(n, np.array(thin, float)) for n in range(a, b)]
             flat = np.arange(2, points - 2), lambda line, told=told: places(line, told)[0][np.minimum(np.arange(points), points - 2), :, 1], half
 
-    shapes, told = loop(one.joints, one.angles, one.on, one.start, one.end, one.long, room, near, spread(np.array(one.guess, float), points), soft=one.soft, others=others, ends=one.ends,
+    shapes, told = loop(one.joints, one.angles, one.on, one.start, one.end, one.long, room, near, spread(np.array(one.guess, float), points), soft=one.soft, others=others, ends=one.ends, limp=one.limp,
                         flat=flat,
                         upright=(np.arange(round(one.upright[0] * points), round(one.upright[1] * points)), *one.upright[2:]) if one.upright else None)  # fmt: skip
     (bend, a), (room, b) = min((t[1], t[0]) for t in told), min((t[2], t[0]) for t in told)
@@ -220,8 +217,12 @@ def tidy(values) -> tuple[float, ...]:
 
 
 # ---------------------------------------------------------------- handing them to the robot
+TRIED: dict = {}  # bits to use instead of those in the file, for --worst
+
+
 def read(file: Path = FILE) -> dict:
-    return json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+    known = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+    return known | TRIED if file == FILE else known
 
 
 def write(known: dict, file: Path = FILE):
@@ -254,19 +255,30 @@ def get(name: str, side: str, first=0, last=0, thin=None, on=None) -> tuple:
     return (Loop(names, on, angles, tuple(reversed(shapes) if right else shapes), thin),)
 
 
-def tie(side: str, on: str, at: tuple, thin=None) -> list[tuple]:
-    """The cable is straight for 3 mm on both sides of a tie, and flat on what it is tied to."""
+def tie(side: str, on: str, at: tuple, thin=None, half: float = 3) -> list[tuple]:
+    """The cable is straight for some mm on both sides of a tie, and flat on what it is tied to."""
     found, flip = [], -1 if side == "right" else 1
-    for far in (-3, 0, 3):
+    for far in (-half, 0, half):
         x, y, z = (float(value) for value in np.array(at[0]) + far * np.array(at[1]) / np.linalg.norm(at[1]))
         found.append((f"{side}_{on}" if on != "trunk" else on, (round(x, 2), round(flip * y, 2), round(z, 2)), *([(thin[0], flip * thin[1], thin[2])] if thin else [])))
     return found
 
 
+def corner(side: str, on: str, start, way, end) -> list[tuple]:
+    """A quarter turn that never moves: from a holding point, where the cable runs this way, into a plug's mouth."""
+    start, way, across = np.array(start, float), np.array(way, float) / np.linalg.norm(way), np.array(end, float) - start
+    along, aside = across @ way, across - way * (across @ way)
+    round_ = min(along, np.linalg.norm(aside))  # as wide as it gets
+    ahead, flip = max(along - round_, 0), np.array([1, -1 if side == "right" else 1, 1])
+    line = [start + way * (ahead + round_ * np.sin(t)) + aside * (1 - np.cos(t)) for t in np.radians((0, 30, 60, 90) if ahead > 1 else (30, 60, 90))]
+    return [(f"{side}_{on}", tuple(float(x) for x in np.round(point * flip, 2))) for point in line]
+
+
 def to_the_knee(side: str) -> tuple:
     """From the fin on the back cage over the hip bracket's roof and down the outside of the thigh, under its cover."""
     first, second = ROOF
-    return (*tie(side, "trunk", KNEE_TIE, SLOPE), *get("knee at the hip", side, 2, 2), *tie(side, "bracket", first, Z), *tie(side, "bracket", second, Z),
+    count = len(read()["knee at the hip"]["points"][0])
+    return (*tie(side, "trunk", KNEE_TIE, SLOPE), *get("knee at the hip", side, 2, count - 10), *get("knee at the hip", side, 10, count - 14, PAST), *get("knee at the hip", side, 14, 2), *tie(side, "bracket", first, Z), *tie(side, "bracket", second, Z),
             *get("knee at the thigh", side, 2, 2), *tie(side, "thigh", THIGH, Y), *get("tie to knee", side, 1, 1))  # fmt: skip
 
 
@@ -274,21 +286,67 @@ def short(servo: str) -> tuple | None:
     """The way of the cable that ends in one of the hip's servos, from the servo before it. None for other servos."""
     side, _, name = servo.partition("_")
     if name == "hip_roll_servo":
-        return (*get("turn to tie", side, 1, 1), *tie(side, "trunk", LEAN_TIE, X), *get("turn to lean", side, 2))
-    if name == "hip_pitch_servo":  # it lies flat in the slot of the bracket's wall. Behind it the three wires twist into the plug
-        rest = np.array(read()["lean to swing"]["points"][TURNS.index(0.0)])
-        wall = np.flatnonzero((rest[:, 1] > 55) & (rest[:, 2] > 9) & (rest[:, 0] > -30))
-        a, b, count = wall[0], wall[-1] + 1, len(rest)
-        return (*get("lean to swing", side, 0, count - a), *get("lean to swing", side, a, count - b, ROUND, "left_bracket"), *get("lean to swing", side, b, 0, None, "left_bracket"))
+        return (*get("turn to tie", side, 1, 1), *tie(side, "trunk", LEAN_TIE, X, 2.2), *get("turn to lean", side, 2, 2), *tie(side, "hip", LEAN_BED, X, 2), *corner(side, "hip", (-46, 32.5, 20), LEAN_BED[1], LEAN_PLUG))
+    if name == "hip_pitch_servo":
+        name, count = "lean to swing", len(read()["lean to swing"]["points"][0])
+        return (*reversed(corner(side, "hip", (-46.8, 41, 20), SWING_BED[1], SWING_PLUG)), *tie(side, "hip", SWING_BED, X, 2), *get(name, side, 2, count - 13),
+                *get(name, side, 13, count - 22, OVER, "left_bracket"), *get(name, side, 22, 8), *get(name, side, count - 8, 5, INTO, "left_bracket"), *get(name, side, count - 5, 2),
+                *tie(side, "bracket", CLIP, Y, 1.5), *corner(side, "bracket", (-23, 62.4, 11), CLIP[1], CLIP_PLUG))  # fmt: skip
     return None
 
 
+CABLE = {"turn to lean": "left_hip_roll_servo_cable", "lean to swing": "left_hip_pitch_servo_cable", "knee at the hip": "left_knee_cable", "knee at the thigh": "left_knee_cable"}
+
+
+def tried(task: tuple[str, float, float]) -> tuple:
+    """One loose bit with another length and springiness: the hours its cable lasts, with thin and with ordinary strands.
+
+    Nothing keeps it from bending sharply here, because nothing does so in the real one."""
+    import wire_life
+    from robot import robot
+
+    name, more, limp = task
+    one = LOOPS[name]
+    TRIED.clear()
+    with contextlib.redirect_stdout(io.StringIO()) as said:
+        TRIED[name] = found = solve(name, replace(one, long=one.long + more, limp=limp, soft=0), read())
+    longs = [np.linalg.norm(np.diff(shape, axis=0), axis=1).sum() for shape in np.array(found["points"])]
+    if max(longs) - min(longs) > 1:  # it would have to stretch: too short, or no room for it
+        return (*task, 0, 0, f"Doesn't reach: {min(longs):.1f} to {max(longs):.1f} mm long.")
+    plan = robot()
+    hours = []
+    for strand in (wire_life.FINE, wire_life.ORDINARY):
+        lasts = wire_life.lasts(plan, [wire for wire in plan.wires if wire.id == CABLE[name]], strand, ("straight", "curves"))
+        hours.append(min((one[0] for wires in lasts.values() for one in wires.values()), default=float("inf")))
+    return (*task, *hours, said.getvalue().strip().partition(": ")[2])
+
+
+def worst(names: list[str], at_once: int):
+    tasks = [(name, more, limp) for name in names for more in (-3, 0, 3) for limp in (0, HALF, 1)]
+    with ProcessPoolExecutor(at_once) as pool:
+        found = []
+        for one in pool.map(tried, tasks):
+            found.append(one)
+            print("{}, {:+} mm, keeps {} of its shape: {:,.0f} hours with thin strands, {:,.0f} with ordinary ones. {}".format(*one), flush=True)
+    for name in names:
+        print(f"{name}: at least {min(one[3] for one in found if one[0] == name):,.0f} hours with thin strands, {min(one[4] for one in found if one[0] == name):,.0f} with ordinary ones")
+
+
 def main():
-    wanted = [name for name in [*LOOPS, *LEADS] if name in sys.argv[1:]] or [*LOOPS, *LEADS]
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("names", nargs="*", help="only these")
+    parser.add_argument("--worst", action="store_true")
+    parser.add_argument("--at-once", type=int, default=1)
+    args = parser.parse_args()
+    if args.worst:
+        return worst([name for name in LOOPS if name in args.names] or [*LOOPS], args.at_once)
+    wanted = [name for name in [*LOOPS, *LEADS] if name in args.names] or [*LOOPS, *LEADS]
     for name in wanted:  # one after the other: the knee's cable goes round the short ones
         known = read()
         write(known | {name: solve(name, LOOPS[name], known) if name in LOOPS else solve_lead(name, LEADS[name], known)})
 
 
 if __name__ == "__main__":
-    main()
+    import hip_cables  # the one that robot.py uses too. This file run by itself would be a second one, and --worst would try nothing
+
+    hip_cables.main()

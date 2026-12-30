@@ -30,7 +30,7 @@ EDGE = 0.1  # mm. Less than this could be either way
 # ---------------------------------------------------------------- poses
 @lru_cache
 def poses(count: int = 64) -> tuple[dict, ...]:
-    """Straight, standing, every joint at both of its ends, and a spread of poses with all joints turned at once."""
+    """Straight, standing, every joint at both of its ends, where a wire once was in a part, and a spread of poses with all joints turned at once."""
     from scipy.stats import qmc
 
     sys.path.append(str(joints.TRAINING))
@@ -50,7 +50,8 @@ def poses(count: int = 64) -> tuple[dict, ...]:
     spread = qmc.scale(qmc.Sobol(len(names), scramble=True, seed=1).random(count), low, high)
     ends = [{name: float(end)} for name, two in zip(names, zip(low, high)) for end in two]
     stand = {joint["name"]: joint["stand"] for joint in every}
-    return tuple(keep(pose) for pose in ({}, stand, *ends, *(dict(zip(names, map(float, row))) for row in spread)))
+    once = {"left_hip_yaw": 20.0, "left_hip_roll": -4.0, "right_hip_yaw": -20.0, "right_hip_roll": 4.0}  # the knees' cables at the cover's edge
+    return tuple(keep(pose) for pose in ({}, stand, once, *ends, *(dict(zip(names, map(float, row))) for row in spread)))
 
 
 # ---------------------------------------------------------------- the shape of a wire

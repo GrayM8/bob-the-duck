@@ -33,6 +33,17 @@ weights on the arm. Wear glasses, and open the servo at the end:
 worn teeth show before they break. Nobody has published what they take. Nothing here measures the
 torque of a hit, but the speed at which the shaft is stopped says as much, and the simulation knows
 that speed too: GEAR_HITS below.
+
+Overnight, find out how many bends the cables take that move at every step:
+
+    uv run --with pyserial bench.py COM5 --bend
+
+Make the servo's own cable from the wire chosen for them (hardware/model/bending_wire.md), 40 cm long.
+Fix two smooth round rods of 6 mm side by side, as far apart as the cable is thick, right in front of
+the shaft's middle. The cable goes from the table between the rods to the end of the arm and from there
+loosely back to the servo. The arm bends it 90 degrees to the left and to the right, once in two
+seconds. When the first of its three wires breaks, the servo stops answering, and that's the number.
+What it should be: BENDS below, from hardware/model/wire_life.py.
 """
 
 import argparse
@@ -48,6 +59,8 @@ G = 9.81
 STEP = 2 * np.pi / 4096  # rad
 # How fast a joint of our robot turns when its gears get their hardest hit, in rad/s, simulated
 GEAR_HITS = {"usual": 1.5, "hardest tenth": 3.0}
+# Bends over a rod of 6 mm until strands of 0.05 mm break, by the strict curve and by the mild one of wire_life.py
+BENDS = 2800, 21000
 MIDDLE = 2048  # what the servo calls the angle where the arm hangs down. Here that is 0
 
 # The servo's registers that are used here, with their size in bytes and which bit is the sign.
@@ -494,6 +507,27 @@ def sacrifice(bench: Bench, please, times=500) -> float | None:
     return None
 
 
+def bend(bench: Bench, times: int = 40_000, every: float = 2.0) -> int | None:
+    """Bends its own cable to the left and to the right until it doesn't answer any more. Returns after how many bends."""
+    bus = bench.bus
+    bench.set_up()
+    bus.write(SPEED, 2600)  # steps a second: half a turn in 0.8 s, softer than at full speed
+    for done in range(times):
+        try:
+            for side in (1, -1):
+                bus.write(GOAL, side * 1024)  # a quarter turn
+                bus.wait(every / 2)
+                if abs(bus.read(ANGLE)[0] - side * 1024) > 200:
+                    raise RuntimeError(f"The arm doesn't get to its side after {done} bends. Does something hold it?")
+        except ConnectionError:
+            print(f"The cable broke after {done} bends. We calculate with {BENDS[0]}, and with {BENDS[1]} at best.")
+            return done
+        if done % 500 == 499:
+            print(f"{done + 1} bends, still whole", flush=True)
+    print(f"Still whole after {times} bends.")
+    return None
+
+
 def report(found: Found, moving: tuple[float, float] | None):
     ours = Servo()
     print("\n                  this servo   servo.py")
@@ -514,6 +548,7 @@ def main():
     parser.add_argument("--reach", type=float, default=150, help="mm from the shaft to the weight")
     parser.add_argument("--pretend", action="store_true", help="use a simulated servo")
     parser.add_argument("--sacrifice", action="store_true", help="hit its gears until they give")
+    parser.add_argument("--bend", action="store_true", help="bend its own cable until it breaks")
     args = parser.parse_args()
     if not (args.port or args.pretend):
         parser.error("which port? Or try --pretend")
@@ -543,6 +578,10 @@ def main():
             bus.write(SWITCH, 128)  # "you are in the middle now", kept until the power goes
             bus.wait(0.1)
 
+    if args.bend:
+        please("Arm on, the cable between the rods and straight.", 0.03, 0.0002)
+        bend(bench, 5 if args.pretend else 40_000)
+        return
     if args.sacrifice:
         if args.pretend:
             bus.weakest = 3.5
