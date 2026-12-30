@@ -29,9 +29,8 @@ REGULATOR = (-41.7, -54, 200)  # with its wires in front: behind it is the anten
 RING = (43.8, 0, 234.2)  # middle of the microphone ring, on the side its parts are on
 SPEAKER = (-71.0, 0, 214.6)  # middle of its front, which lies along the sloping roof; its ears end just above the antenna servos
 ANTENNA = (-74.5, 194.6)  # the axis the antennas turn about: x, z
-SERVO_FACE = 62.5  # the antenna servo's front, from the middle
+SERVO_FACE = 63.0  # top of the antenna servo's round shoulder, from the middle
 BEARING_TOP = 214.6  # top of the bearing holder, where the back of the head rests on it
-NOT_USED = {("left_antenna_servo", "plug a"), ("right_antenna_servo", "plug b")}  # the upper plug of each: the speaker is in its way, and the lower one is the same
 # What may stand in the room a part needs.
 FINE_IN = {
     ("left_eye", "USB-C plug"): ("head_pad_left",),  # the corner cap is off when an eye gets new software
@@ -44,6 +43,7 @@ FINE_IN = {
 
 # ---------------------------------------------------------------- what is drawn around them
 OURS = "Our own design, so this is the exact shape."
+PRINTED = "PLA", "TPU 95A"
 
 
 @lru_cache
@@ -82,7 +82,7 @@ def drawn(file: str, name: str, purpose: str, layer: str = "shell", material: st
     return Part(
         id=file,
         name=name,
-        kind="printed" if material == "PLA" else "bought",
+        kind="printed" if material in PRINTED else "bought",
         layer=layer,
         purpose=purpose,
         bodies=partial(_bodies, file),

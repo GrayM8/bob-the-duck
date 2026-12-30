@@ -76,16 +76,11 @@ def test_rooms_start_at_the_part(part):
 
 @pytest.mark.parametrize("part, wanted, spare", [
     (m.SERVO_CABLE, (9.9, 6.2, 168), .01), (m.SERVO_ADAPTER, (42, 34.35, 14.55), .1), (m.IMU, (25.4, 25.4, 4.6), .1), (m.WAGO_5, (29.9, 18.6, 8.3), .01),
-    (m.XL330, (34, 20, 23), .1),
+    (m.SCS0009, (32.5, 12.1, 28.45), .01), (m.SCS0009_HORN_PART, (18, 18, 4.5), .01),
 ], ids=lambda v: getattr(v, "id", ""))
 def test_outside_size(part, wanted, spare):
     low, high = size(part.bodies())
     assert high - low == pytest.approx(wanted, abs=spare)
-
-
-def test_antenna_servo():
-    """ROBOTIS: 26 with the horn."""
-    assert size(m.XL330_HORN.bodies())[1][2] - size(m.XL330.bodies())[0][2] == pytest.approx(26)
 
 
 def test_board_holes():

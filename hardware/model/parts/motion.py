@@ -510,54 +510,43 @@ WAGO_5 = Part(
 
 # ------------------------------------------------------------------ antenna servos
 # Origin on the shaft's axis. z out of the shaft's side, x from the shaft along the case.
-# ROBOTIS XL330-M077-T: z = 0 is the front of its case, behind the horn. It is 20 x 34 x 26 over the horn.
-XL330_PAGE = "https://emanual.robotis.com/docs/en/dxl/x/xl330-m077/"
-XL330_HOLES = [(x, y) for x in (-7.7, 22.3) for y in (-8, 8)]
-XL330_PINS = [6.4, 8.9, 11.4]
+# Feetech SCS0009, which Waveshare sells as SC09: z = 0 is the top of its round shoulder, which the shaft comes out of.
+SCS0009_PAGE = "https://files.seeedstudio.com/products/Feetech/SCS0009-Specifications.pdf"
+SCS0009_EARS = [(-8.55, 0), (19.95, 0)]
+SCS0009_EAR = -6.85  # front of the ears; they are 1.6 thick
+SCS0009_HORN = 4.1  # front of its round horn
+SCS0009_DRILLED = [(6, 0), (-6, 0), (0, 6), (0, -6)]  # the holes we make in the horn
 
 
 @cache
-def xl330_bodies():
-    outline = Polygon((-9.7, -10), (24.3, -10), (24.3, 10), (-9.7, 10), align=None)
-    outline = fillet(outline.vertices(), 1.2)
-    front, middle, back = slab(outline, -4, 0), slab(outline, -18, -4), slab(outline, -23, -18)
-    front -= join([rod(x, y, 1.6, -4, 1) for x, y in XL330_HOLES] + [rod(x, y, 3.4, -1.6, 1) for x, y in ((-4.9, 8.6), (-4.9, -8.6), (18.6, -8.6), (22.4, 4.4))])
-    front -= box(12.2, 19.0, -6.7, 6.7, -.05, 1)
-    back -= join([rod(x, y, 1.6, -24, -19) for x, y in XL330_HOLES]) + rod(0, 0, 11, -24, -21.5)
-    back -= box(-10, -8.6, -2.65, 2.65, -24, -20.7)
-    pins, housings = [], []
-    for s in (-1, 1):
-        well = box(3.7, 14.1, *sorted((s * 5.9, s * 11)), -24, -13.5)
-        middle, back = middle - well, back - well
-        housings.append(box(3.8, 14.0, *sorted((s * 6.0, s * 9.9)), -15, -13.6))
-        pins += [box(x - .32, x + .32, *sorted((s * 7.6, s * 8.24)), -21.5, -15) for x in XL330_PINS]
+def scs0009_bodies():
+    side = Polygon((-5.95, -25.25), (17.35, -25.25), (17.35, -4.7), (10.3, -3.8), (-5.95, -3.8), align=None)
+    case = extrude(Plane.XZ * side, 6.05, both=True)
+    shoulder = rod(0, 0, 11.9, -3.8, 0) + rod(6.3, 0, 5.8, -3.8, 0) + slab(Polygon((1, -5.7), (7.2, -2.7), (7.2, 2.7), (1, 5.7), align=None), -3.8, 0)
+    ears = box(-10.55, 21.95, -5.5, 5.5, SCS0009_EAR - 1.6, SCS0009_EAR) - [rod(x, y, 2.0, -9, -6) for x, y in SCS0009_EARS]
     return [
-        Body("case, front", front, "#2a2b2e"), Body("case, middle", middle, "#323337"), Body("case, back", back, "#2a2b2e"),
-        Body("sockets", join(housings), NYLON), Body("socket pins", join(pins), STEEL, "metal"),
-        Body("light", box(-9.6, -8.6, -2.6, 2.6, -23, -20.7), "#e8e8e4", "glass"),
-        Body("label", box(12.2, 19.0, -6.7, 6.7, -.05, 0), "#e9e9ea"),
-        Body("free side's bearing", (rod(0, 0, 10.9, -23, -21.5) - rod(0, 0, 6.0, -24, -21)), "#8a8c90"),
+        Body("case", case + shoulder + ears, "#1b1c1f"),
+        Body("shaft", rod(0, 0, 3.95, 0, 3.2) - rod(0, 0, 1.6, -1, 4), GOLD, "metal"),
     ]
 
 
 @cache
-def xl330_horn_bodies():
-    horn = rod(0, 0, 16, .1, 3) - [rod(x, y, 1.6, 0, 4) for x, y in ((6, 0), (0, 6), (-6, 0), (0, -6))] - rod(0, 0, 6.2, 1.6, 4)
-    return [Body("horn", horn, "#c5c8cc"), Body("screw", cross_screw(0, 0, 5.0, 1.6, 2.9), STEEL, "metal")]
+def scs0009_horn_bodies():
+    horn = rod(0, 0, 18, 2.6, SCS0009_HORN) + rod(0, 0, 5.9, .6, 2.6) + rod(0, 0, 5.6, SCS0009_HORN, 4.7) - rod(0, 0, 4.0, .5, 3.2) - rod(0, 0, 2.0, 3, 4) - rod(0, 0, 4.2, 3.8, 5)
+    return [Body("horn", horn - [rod(x, y, 1.6, 2, 5) for x, y in SCS0009_DRILLED], "#e6e8ea"), Body("screw", cross_screw(0, 0, 3.6, 3.8, 5.1), STEEL, "metal")]
 
 
-XL330 = Part(
-    id="xl330", name="Small smart servo", kind="bought", layer="servo", purpose="Moves one antenna and reports its angle.", bodies=xl330_bodies, grams=17,
-    maker="ROBOTIS DYNAMIXEL XL330-M077-T", price=27.49, link=XL330_PAGE,
-    shape=Shape("estimated", XL330_PAGE, .5, "ROBOTIS gives 20 x 34 x 26 and 18 g with the horn. The hole places (16 x 30 apart) and the horn's 12 circle are worked out from its assembly picture. Its drawing could not be opened: check it before printing a mount."),
-    ports=tuple(Port(name, (XL330_PINS[1], s * 7.92, -21.5), (0, 0, -1), "JST EH 2.5 mm 3-pin", ("GND", "5 V", "data")) for name, s in (("a", -1), ("b", 1))),
-    holes=tuple(Hole((x, y, 0), (0, 0, 1), 1.6, "2 mm self-tapping screw") for x, y in XL330_HOLES) + tuple(Hole((x, y, -23), (0, 0, -1), 1.6, "2 mm self-tapping screw") for x, y in XL330_HOLES),
-    rooms=lambda: [Room(f"plug {n}", box(3.7, 14.1, *sorted((s * 5.9, s * 10)), -34, -23)) for n, s in (("a", -1), ("b", 1))],
+SCS0009 = Part(
+    id="scs0009", name="Small smart servo", kind="bought", layer="servo", purpose="Moves one antenna, reports its angle and gives way when somebody bends it.", bodies=scs0009_bodies, grams=13.2,
+    maker="Feetech SCS0009, sold by Waveshare as SC09", price=8.99, link="https://www.waveshare.com/sc09-servo.htm",
+    shape=Shape("maker drawing", SCS0009_PAGE, .2, "Feetech's drawing. Its cable comes out of the bottom, on the shaft's side: where exactly is read off a photo."),
+    ports=(Port("cable", (-5.95, 0, -23.8), (-1, 0, 0), "its own 150 mm cable with a Molex 5264 3-pin plug", ("GND", "5 V", "data")),),
+    holes=tuple(Hole((x, y, SCS0009_EAR - 1.6), (0, 0, -1), 2.0, "M2") for x, y in SCS0009_EARS),
 )
-XL330_HORN = Part(
-    id="xl330_horn", name="Small smart servo's horn", kind="bought", layer="servo", purpose="Turns the antenna. Give it the same place as its servo.", bodies=xl330_horn_bodies, grams=1,
-    maker="ROBOTIS, comes with the XL330", link=XL330_PAGE, shape=Shape("estimated", XL330_PAGE, .3, "16 across and 3 thick, from ROBOTIS's screw picture. The 12 circle is worked out from the assembly picture."),
-    holes=tuple(Hole((x, y, 3), (0, 0, 1), 1.6, "M2 x 6 self-tapping screw through a 3 mm part. M2 x 8 breaks the servo") for x, y in ((6, 0), (0, 6), (-6, 0), (0, -6))),
+SCS0009_HORN_PART = Part(
+    id="scs0009_horn", name="Small smart servo's round horn", kind="bought", layer="servo", purpose="Turns the antenna. Give it the same place as its servo.", bodies=scs0009_horn_bodies, grams=.6,
+    maker="Comes with the SCS0009", link=SCS0009_PAGE, shape=Shape("maker file", "https://files.waveshare.com/wiki/SXXX-Servo/sc09.zip", .2, "Waveshare's 3D file. The holes for the antenna's hub are drilled by us: 1.6 wide, 6 from the middle."),
+    holes=tuple(Hole((x, y, SCS0009_HORN), (0, 0, 1), 1.6, "M2 x 6 screw through 3.2 mm of plastic, drilled by us") for x, y in SCS0009_DRILLED),
 )
 
-PARTS = [STS3215, DRIVE_HORN, FREE_HORN, SERVO_CABLE, SERVO_PLUG, BLANK_PLUG, SERVO_ADAPTER, IMU, STS3250, ST3235, WAGO_5, XL330, XL330_HORN]
+PARTS = [STS3215, DRIVE_HORN, FREE_HORN, SERVO_CABLE, SERVO_PLUG, BLANK_PLUG, SERVO_ADAPTER, IMU, STS3250, ST3235, WAGO_5, SCS0009, SCS0009_HORN_PART]

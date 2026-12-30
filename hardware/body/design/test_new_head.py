@@ -43,7 +43,7 @@ def test_the_back_is_solid_behind_the_seam(solids):
 
 OPENINGS = {
     "head_hood": {"face": 4, "eye's USB socket": 2, "fan vent": 12, "microphone hole": 28, "screw": 10},
-    "head_cowl": {"antenna": 2, "speaker slot": 7, "screw": 8},
+    "head_cowl": {"antenna": 2, "speaker slot": 7, "screw": 4},
     "head_tray": {"neck": 2, "air slot": 8, "screw": 4},
 }  # the face counts once for each flat face of the hood it goes through, and the neck once for the hood's floor and once for the back's
 

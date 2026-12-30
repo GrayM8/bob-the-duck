@@ -41,11 +41,11 @@ POSES = dict(head_yaw=np.linspace(-108.9, 108.9, 9), head_pitch=np.linspace(-45,
 JOINED = {
     "face_carrier": "head_face head_tray left_eye right_eye camera depth_camera reflector depth_foam camera_ring",
     "head_face": "head_tray head_hood camera_ring",
-    "head_hood": "head_cowl head_tray head_deck head_pad_left head_pad_right",
+    "head_hood": "head_cowl head_tray head_deck head_pad_left head_pad_right " + " ".join(f"washer_{name}" for name in design.WASHERS),
     "head_cowl": "head_tray antenna_left_base antenna_right_base left_antenna_servo right_antenna_servo speaker speaker_clamp speaker_foam bearing_mount",
     "speaker": "speaker_clamp speaker_foam",
-    "head_tray": "computer ears_board",
-    "head_deck": "computer ears_board microphone_ring head_servo_mount",
+    "head_tray": "computer ears_board washer_side_left washer_side_right washer_low_left washer_low_right",
+    "head_deck": "computer ears_board microphone_ring head_servo_mount washer_roof_0 washer_roof_1 washer_roof_2 washer_roof_3",
     "antenna_left_base": "antenna_left_rod left_antenna_horn",
     "antenna_right_base": "antenna_right_rod right_antenna_horn",
     "left_antenna_horn": "left_antenna_servo",
@@ -269,7 +269,7 @@ def views(new):
     for item in [*design.layout(), tilt]:
         id = item.id
         for room in shapes.build(item.part).rooms if id != "heat_plate" else []:
-            if not any(word in room.name for word in LOOKS) or id == "speaker" or (id, room.name) in head_shell.NOT_USED:
+            if not any(word in room.name for word in LOOKS) or id == "speaker":
                 continue
             space, fine = check.Solid(id, [room], item), (id, *head_shell.FINE_IN.get((id, room.name), ()))
             blocked = []
