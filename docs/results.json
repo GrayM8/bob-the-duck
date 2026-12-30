@@ -1588,7 +1588,8 @@
      "got": "1.73",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "c18799d"
     }
    ]
   },
@@ -1650,7 +1651,8 @@
      "measured": false,
      "passed": false,
      "note": "The right one. The left one holds 1.56.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "c18799d"
     }
    ]
   },
@@ -1712,7 +1714,8 @@
      "got": "2.70",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "c18799d"
     }
    ]
   },
@@ -1947,7 +1950,8 @@
      "got": "3.31",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "c18799d"
     }
    ]
   },
@@ -2824,6 +2828,15 @@
    "from": "hardware/body/README.md#how-a-lower-leg-works",
    "results": []
   },
+  "camera-usb2": {
+   "group": "bench",
+   "name": "The depth camera over USB 2, on any computer",
+   "what": "Whether a RealSense D421 works over USB 2 at all. Its data sheet doesn't say. If it can't, the thin cable we planned for the head is out.",
+   "goal": "480 x 270 at 15 pictures a second for an hour, over USB 2, and the camera never signs off",
+   "how": "Any ordinary computer does, with a USB 2 cable or a USB 2 port. Install RealSense's own viewer, plug in the camera, and look what the viewer says beside its name: it has to be USB 2, not 3. Choose the depth picture with 480 x 270 and 15 a second, and let it run for an hour. If the viewer doesn't offer that size, write down which ones it does. The same test with the robot's own computer and the soldered cable is the second step, before the head is printed.",
+   "from": "docs/decisions.md",
+   "results": []
+  },
   "timer": {
    "group": "bench",
    "name": "The board's timer on the breadboard",
@@ -3469,7 +3482,8 @@
      "got": "40 to 58 of 100 falls",
      "measured": false,
      "note": "The first number with the filament maker's strengths, the second with careful ones. The cracks are about 1 cm long. Older counts of 28 to 54 % took every tiny spot for a crack, and the head for far too stiff.",
-     "from": "hardware/model/LOADS.md#the-new-head"
+     "from": "hardware/model/LOADS.md#the-new-head",
+     "commit": "c18799d"
     }
    ]
   },
@@ -3488,7 +3502,8 @@
      ],
      "got": "0 to 9 of 100 falls",
      "measured": false,
-     "from": "hardware/model/LOADS.md#the-new-head"
+     "from": "hardware/model/LOADS.md#the-new-head",
+     "commit": "c18799d"
     }
    ]
   }

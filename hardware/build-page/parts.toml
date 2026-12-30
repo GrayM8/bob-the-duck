@@ -104,9 +104,9 @@ why = "This timer cuts the servos' power when the computer goes silent. Only the
 link = "https://github.com/GrayM8/bob-the-duck/tree/main/hardware/power-board-v3#tests"
 [[test]]
 id = "camera"
-name = "The depth camera over a thin cable"
-do = "Plug the camera into the computer with the thin USB 2 cable we want in the head, and let it send pictures of 480 x 270, 15 a second, for an hour. None may be missing for longer than 0.2 s, and the camera must never sign off."
-why = "Its maker doesn't say whether it works over USB 2. If it doesn't, the space behind the computer has to change before the head is printed."
+name = "The depth camera over USB 2"
+do = "Plug the camera into any ordinary computer with a USB 2 cable, and let RealSense's own viewer show its pictures, 480 x 270 and 15 a second, for an hour. The viewer has to say that it runs over USB 2, and the camera must never sign off."
+why = "Its maker doesn't say whether it can do that, and we planned a thin USB 2 cable for it. If it can't, he needs another cable. The same test with his own computer and the real cable comes later, before the head is printed."
 link = "https://github.com/GrayM8/bob-the-duck/blob/main/hardware/power-board/review/head-5v.md"
 
 # What needs no row of its own: it comes with something else. `each`: how many come with one `of`
@@ -191,7 +191,6 @@ group = "Computer"
 name = "Raspberry Pi 5, 4 GB"
 for = "The robot's main computer: walking, video, hearing and the page to drive him."
 model = ["raspberry_pi_5"]
-first = { count = 1, test = "camera" }
 packs = [[1, 110.00]]
 shop = "PiShop"
 link = "https://www.pishop.us/product/raspberry-pi-5-4gb/"
@@ -204,7 +203,6 @@ group = "Computer"
 name = "Raspberry Pi Active Cooler"
 for = "Fan and heat sink for the computer."
 model = ["raspberry_pi_5"]
-first = { count = 1, test = "camera" }
 packs = [[1, 12.95]]
 shop = "PiShop"
 link = "https://www.pishop.us/product/raspberry-pi-active-cooler/"
@@ -216,7 +214,6 @@ group = "Computer"
 name = "Raspberry Pi microSD card, 32 GB"
 for = "The computer's disk."
 count = 1
-first = { count = 1, test = "camera" }
 packs = [[1, 19.95]]
 shop = "PiShop"
 link = "https://www.pishop.us/product/raspberry-pi-sd-card-32gb/"
@@ -1270,15 +1267,14 @@ how = "page"
 [[part]]
 group = "Tools"
 name = "Raspberry Pi 27 W USB-C power supply, black, US plug"
-for = "Runs the computer on the table. In the robot the computer gets its 5 V from the regulator."
+for = "Runs the computer on the table, for the camera's second test and for setting it up. In the robot the computer gets its 5 V from the regulator."
 count = 1
-first = { count = 1, test = "camera" }
 packs = [[1, 12.95]]
 shop = "PiShop"
 link = "https://www.pishop.us/product/raspberry-pi-27w-usb-c-power-supply-black-us/"
 read = 2026-12-30
 how = "page"
-note = "With a weaker one the computer gives its USB sockets less current, and the camera's test would say nothing. Never plug it in while the robot's own 5 V is on."
+note = "With a weaker one the computer gives its USB sockets less current, and the camera's second test would say nothing. Never plug it in while the robot's own 5 V is on."
 
 [[part]]
 group = "Tools"
