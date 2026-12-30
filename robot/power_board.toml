@@ -39,8 +39,9 @@ why = "Shows a worn plug or a bad ground before it fails."
 
 [silent_servos]
 silent_for = 0.2  # s
-do = "stop walking, let all servos go slowly limp, and say which plug: a leg's hip plug feeds its first three servos, its knee plug the knee and the ankle"
-why = "Each cable feeds its servos alone. Without it they are limp, and Bob can't stand on what is left."
+do = "take the force out of all servos, as robot/falling.py does in a fall, and say which servo is missing and which plug feeds it: a leg's hip plug feeds its first three servos, its knee plug the knee and the ankle"
+stand_again = "only after all 14 answer and servo_settings.toml has been written and read back"
+why = "Each cable feeds its servos alone. Without it they are limp, and Bob can't stand on what is left. So he should fall softly and know why."
 
 [leak]
 compare = "battery current from the INA226 (I2C address 0x40, shunt 2 milliohm) with the sum the servos report plus the head's"
