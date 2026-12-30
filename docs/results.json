@@ -2067,12 +2067,26 @@
       "get-up v3",
       "sole v2.1"
      ],
+     "got": "1.998",
+     "measured": false,
+     "passed": false,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.3",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
      "got": "2.00",
      "measured": false,
      "passed": true,
      "note": "Exactly at its limit.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "6678865"
+     "commit": "6678865",
+     "void": "Rounded up. It is 1.998, just short."
     },
     {
      "day": "2026-12-30",

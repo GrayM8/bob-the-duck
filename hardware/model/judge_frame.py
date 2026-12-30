@@ -109,27 +109,29 @@ def judge(part: str, threads: int, count: bool):
     (OUT / f"{part}.json").write_text(json.dumps({"stamp": now, **found}, indent=1), encoding="utf-8")
 
 
-def verdict(margin: float, needs: float) -> str:
-    return "passes" if margin >= needs else "**short**"
+def number(x: float) -> str:
+    return "-" if x > 900 else f"{x:.1f}" if x >= 10 else f"{x:.2f}"
 
 
 def table(parts: list[str]) -> str:
-    """One line for each part, the weakest first. Drops stand apart, because normal use doesn't need them."""
-    drops = [c for c, k in CASES.items() if not k.normal]
+    """One line for each part, the weakest first, as in LOADS.md. Bold is the case that decides, and every one that is short. Drops stand
+    last, because normal use doesn't need them."""
     counted = any("count" in saved(p) for p in parts)
-    head = ["Part", "Plastic", "Worst case", "Margin", "Needed", "Verdict"] + ["Too hard for it, one by one"] * counted + [f"{WORDS[c].capitalize()}, wish {CASES[c].needs}, not needed for normal use" for c in drops]
+    head = ["Part", "Plastic"] + [f"{WORDS[c].capitalize()}, {'needs' if k.normal else 'a wish:'} {k.needs}" for c, k in CASES.items()] + ["Too hard for it, one by one"] * counted
     lines, rest = [], []
     for part in parts:
         r = saved(part)
         if "worst" not in r:
             rest.append(f"| `{part}` | {PARTS[part][0]} | {'failed, see above' if r else 'not judged yet'} |" + " |" * (len(head) - 3))
             continue
-        w = r[r["worst"]]
-        old = "" if r["stamp"] == stamp(part) else ", but something has changed since"
-        cells = [f"`{part}`", PARTS[part][0], WORDS[r["worst"]], f"{w['margin']:.2f}", str(w["needs"]), verdict(w["margin"], w["needs"]) + old]
+        old = "" if shape(part).exists() and r["stamp"] == stamp(part) else ", but something has changed since"
+        cells = [f"`{part}`{old}", PARTS[part][0]]
+        for c, k in CASES.items():
+            short = k.normal and r[c]["margin"] < r[c]["needs"]
+            cells.append(f"**{number(r[c]['margin'])}{', short' * short}**" if short or c == r["worst"] else number(r[c]["margin"]))
         if counted:
             cells.append("; ".join(f"{n['short']} of {n['events']} {NAMES[c]}" for c, n in r["count"].items() if n["short"]) or "none" if "count" in r else "not counted")
-        cells += [f"{r[c]['margin']:.2f}, {'reached' if r[c]['margin'] >= r[c]['needs'] else 'not reached'}" for c in drops]
+        w = r[r["worst"]]
         lines.append((w["margin"] / w["needs"], "| " + " | ".join(cells) + " |"))
     return "\n".join(["| " + " | ".join(head) + " |", "|---" * len(head) + "|", *(line for _, line in sorted(lines)), *rest])
 
