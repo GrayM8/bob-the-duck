@@ -3,6 +3,7 @@ import numpy as np
 import pytest
 import loads
 from frame_parts import ALL, NEW
+import judge_frame
 from judge_frame import PARTS, WORDS
 from loads import REST, On
 
@@ -53,3 +54,10 @@ def test_steps_carry_the_robots_weight():
 def test_the_one_command_judges_every_part_of_ours():
     assert set(PARTS) == set(NEW)
     assert set(WORDS) == set(loads.CASES)
+
+
+def test_a_part_with_less_reserve_than_the_loads_grew_is_named(monkeypatch):
+    monkeypatch.setattr(judge_frame, "saved", lambda part: {"getup": {"margin": {"left_hip_bracket": 2.15}.get(part, 2.9), "needs": 2.0}})
+    said = judge_frame.too_little_reserve(["left_hip_bracket", "nod_link"], {"also": [{"harder": {"getting up, middle": 1.1}}]})
+    assert len(said) == 1 and "`left_hip_bracket` holds 2.15 and would then have only 1.95 of 2.0" in said[0]
+    assert not judge_frame.too_little_reserve(["left_hip_bracket"], {"also": [{"harder": {"getting up, middle": 0.97}}]}) and not judge_frame.too_little_reserve(["left_hip_bracket"], {})

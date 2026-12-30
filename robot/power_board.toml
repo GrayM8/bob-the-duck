@@ -31,7 +31,7 @@ steps = [
 ]
 start_force = 100  # torque_limit, thousandths of the full voltage. A guess: enough to feel, too little to hit
 raise_over = 2.0  # s
-slowly = 2.0  # rad/s at most, until he stands. With walk v2 and get-up v3 in simulation he got up 24 of 24 times with it, 23 with 1.5, once with 1 and never with 0.5
+slowly = 2.0  # rad/s at most, until he stands. With get-up v4 in simulation he got up 24 of 24 times with it, 13 with 1.5, once with 1 and never with 0.5
 code = "robot/servo_watch.py. The simulated robot shows it: uv run main.py --pull power, or --pull program, which hangs for a second then"
 why = "The very first switch-on goes the same way. A program that froze for a second and carries on would otherwise send goals to servos that have just got their power back."
 

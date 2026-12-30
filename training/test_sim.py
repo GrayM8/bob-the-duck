@@ -188,10 +188,9 @@ def test_notices_a_fall(duck):
     "push", [{"forward": 2.0}, {"forward": -2.0}, {"sideways": 2.0}, {"sideways": -2.0}]
 )
 def test_gets_up_and_walks_on(push):
-    """Now and then get-up v3 leaves him on the floor for longer than this: 5 of 200 times in the hard test of
-    judge.py. Which times depends on tiny differences, so he may miss one of three slightly different falls.
-    From his back he needs a second go in a third of the falls, and is up after 10 to 12 seconds then. Of 320 such
-    falls, three took longer than 14."""
+    """With get-up v4 he was up within 10 s after all of 96 pushes like these, and after 6 s in 90 of them. Only from
+    his back he sometimes needs a second go. Which times depends on tiny differences, so he may miss one of three
+    slightly different falls."""
     told = []
     for off in (0.0, 0.04, -0.04):
         told.append(gets_up_and_walks_on({"forward": off, "sideways": off} | push))
@@ -203,7 +202,7 @@ def test_gets_up_and_walks_on(push):
 def gets_up_and_walks_on(push) -> tuple[bool, str]:
     bob = Bob()
     knock_over(bob, **push)
-    for k in range(int(3 * bob.STUCK / TICK)):  # after STUCK he drops and tries again, so this is time for two goes
+    for k in range(int(2 * bob.STUCK / TICK)):  # after STUCK he drops and tries again, so this is time for two goes
         bob.tick()
         if not bob.down:
             break

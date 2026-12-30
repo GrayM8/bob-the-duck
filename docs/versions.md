@@ -20,12 +20,12 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 |---|---|---|---|
 | [Head](#head) | **v4.10** | Dec 30, 2026, 14:12 | Looks the same as v4.9. The antennas' servo board stands 8 mm farther back, so that the plugs of both antenna servos stay clear of the neck's coming wider wire tray at every tilt. Its rear screw is 4 mm long instead of 6, one block for the USB cables moved with it, and the bearing holder's edges slope longer where those cables turn. |
 | [Face](#face) | **v6.2** | Dec 30, 2026, 12:51 | The two upper screws sit a little lower and further in, because the recess of each head left a wall of only 0.1 mm at the upper edge, too thin to print. |
-| [Neck](#neck) | **v4.3** | Dec 30, 2026, 15:41 | Neck links v2.3. |
-| [Neck links](#neck-links) | **v2.3** | Dec 30, 2026, 15:41 | The tray for the head's wires is wider on the left, where they roll as the head turns, so that they can bend less and last longer. Their new ways through it come in a change of their own. The tray hangs on four arms of the head yoke instead of two. With them the turn link still holds the hardest fall 1.6 times over. |
-| [Body](#body) | **v3.9** | Dec 30, 2026, 15:41 | Battery cradle v3.3. |
+| [Neck](#neck) | **v4.3** | Dec 30, 2026, 16:04 | Neck links v2.3. |
+| [Neck links](#neck-links) | **v2.3** | Dec 30, 2026, 16:04 | The tray for the head's wires is wider on the left, where they roll as the head turns, so that they can bend less and last longer. Their new ways through it come in a change of their own. The tray hangs on four arms of the head yoke instead of two. With them the turn link still holds the hardest fall 1.6 times over. |
+| [Body](#body) | **v3.9** | Dec 30, 2026, 16:04 | Battery cradle v3.3. |
 | [Tail cover](#tail-cover) | **v4.1** | Dec 30, 2026, 04:28 | 0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before. |
 | [Inner frame](#inner-frame) | **v1.6** | Dec 30, 2026, 12:16 | The front deck holds the hardest fall 1.7 times over instead of 1.5, with two longer screws at the neck servo. The neck plate has no walls left that are too thin to print. |
-| [Battery cradle](#battery-cradle) | **v3.3** | Dec 30, 2026, 14:40 | A strip beside the bar's slot grows out of the wall at 45 degrees now, because it would have started in the air while printing. It holds as much as before. |
+| [Battery cradle](#battery-cradle) | **v3.3** | Dec 30, 2026, 16:04 | A strip beside the bar's slot grows out of the wall at 45 degrees now, because it would have started in the air while printing. It holds as much as before. |
 | [Hips](#hips) | **v4.2** | Dec 30, 2026, 10:34 | Hip bracket v1.4. |
 | [Hip bracket](#hip-bracket) | **v1.4** | Dec 30, 2026, 10:34 | About a tenth stronger, for 0.5 g more. The weakest place was the cutout for the hip side servo's plugs, where the arm's pull goes round a hollow corner and tears at the layers. That corner is much rounder now, with more plastic beside it. The thin web beside the lower screw of the hip swing servo got a foot. |
 | [Hip blocks](#hip-blocks) | **v3.1** | Dec 30, 2026, 07:30 | A finger behind each upper block holds two of the hip's cables right above their plugs, so that they twist when the leg turns and don't bend at the plug. |
@@ -37,7 +37,7 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 | [Wiring](#wiring) | **v5.7** | Dec 30, 2026, 15:00 | The head's last six wires are drawn: both antenna servos' cables, the speaker's, the fan's, and the signals for the eyes and the lamp. The microphones' flat cable lies as a real one can, folded twice. Only the ends of the seven thin wires from the neck are still missing there. The simulator weighs the head's wires one by one now, 26 g in all, where a guess of 20 g stood before. |
 | [Power board](#power-board) | **v3.3** | Dec 30, 2026, 03:33 | The servo adapter's socket is another kind now, so no servo cable can be plugged in there by mistake. And a guard on the computer's pins keeps 12 V away from it if the adapter breaks. |
 | [Walk](#walk) | **v2** | Dec 29, 2026, 22:36 | Trained again with the measured servo and with our own head, legs and feet, though still for a robot 370 g lighter than drawn. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
-| [Get-up](#get-up) | **v3** | Dec 29, 2026, 23:05 | The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1. |
+| [Get-up](#get-up) | **v4** | Dec 30, 2026, 16:11 | Trained on from v3 on springs like his soft sole, moving the same way. There it's up in all of 200 falls, v3 in 187, and needs a second go 11 times, not 52. With the head as heavy as a slicer counted: 196 of 200, 17 second goes. The hardest hit on the floor is 8 % harder, 511 N. |
 | [Head steadying](#head-steadying) | **v4.1** | Dec 30, 2026, 04:39 | It also takes out a lean forward or back that stays, within about 2 seconds, so that he looks straight ahead however the walk holds his body. With walk v2 that is up to 5 degrees, when he walks backward. Against the sway it works as in v4. |
 | [Power button](#power-button) | **v1.1** | Dec 30, 2026, 04:28 | The housing sits 0.2 mm further in and the LED has more room in its hole, so that parts that come out a little too big still fit. |
 
@@ -96,7 +96,7 @@ The black cover around the neck, and the two plates under it that carry the head
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.3 | Dec 30, 2026, 15:41 | **in use** | Neck links v2.3. |
+| v4.3 | Dec 30, 2026, 16:04 | **in use** | Neck links v2.3. |
 | v4.2 | Dec 30, 2026, 12:16, [`88e0f14`](https://github.com/GrayM8/bob-the-duck/commit/88e0f14) | replaced | Neck links v2.2. The left half of the cover is hollower inside, for the thicker plate behind it. Outside it looks the same. |
 | v4.1 | Dec 30, 2026, 08:09, [`09e2ac3`](https://github.com/GrayM8/bob-the-duck/commit/09e2ac3) | replaced | Neck links v2.1. |
 | v4 | Dec 30, 2026, 06:07, [`ec3c47b`](https://github.com/GrayM8/bob-the-duck/commit/ec3c47b) | replaced | Neck links v2, and a dent inside the left half of the cover for a screw head. |
@@ -112,7 +112,7 @@ The three parts between the neck plates and the head: they join the servos that 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v2.3 | Dec 30, 2026, 15:41 | **in use** | The tray for the head's wires is wider on the left, where they roll as the head turns, so that they can bend less and last longer. Their new ways through it come in a change of their own. The tray hangs on four arms of the head yoke instead of two. With them the turn link still holds the hardest fall 1.6 times over. |
+| v2.3 | Dec 30, 2026, 16:04 | **in use** | The tray for the head's wires is wider on the left, where they roll as the head turns, so that they can bend less and last longer. Their new ways through it come in a change of their own. The tray hangs on four arms of the head yoke instead of two. With them the turn link still holds the hardest fall 1.6 times over. |
 | v2.2 | Dec 30, 2026, 12:16, [`88e0f14`](https://github.com/GrayM8/bob-the-duck/commit/88e0f14) | replaced | The neck now holds the hardest of 439 falls 1.6 times over. A finer calculation had found as little as 1.1 in the nod and turn link: all that twists the head goes through the four screws on top of the turn servo, for the horn below turns freely. They have more plastic under them now. Also stronger: the left neck plate, the turn and tilt link and the ring to the rear bearing. |
 | v2.1 | Dec 30, 2026, 08:09, [`09e2ac3`](https://github.com/GrayM8/bob-the-duck/commit/09e2ac3) | replaced | A little more plastic under two screws of the right neck plate, so that it holds 1.7 times the hardest of 439 falls instead of 1.5. |
 | v2 | Dec 30, 2026, 06:07, [`ec3c47b`](https://github.com/GrayM8/bob-the-duck/commit/ec3c47b) | replaced | Our own neck plates and head servo holder join the links, so no published part is left in the neck. The turn and tilt link now has a print file of its own: it stands on a foot that is cut off afterward. |
@@ -131,7 +131,7 @@ The covers of the body: chest, middle, belly, tail and neck collar.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.9 | Dec 30, 2026, 15:41 | **in use** | Battery cradle v3.3. |
+| v3.9 | Dec 30, 2026, 16:04 | **in use** | Battery cradle v3.3. |
 | v3.8 | Dec 30, 2026, 12:51, [`1ab050b`](https://github.com/GrayM8/bob-the-duck/commit/1ab050b) | replaced | The three slots in the front belly rise by 45 degrees toward the inside. So they print without supports, and nobody sees in. |
 | v3.7 | Dec 30, 2026, 12:16, [`88e0f14`](https://github.com/GrayM8/bob-the-duck/commit/88e0f14) | replaced | The black collar round the neck has a small round notch behind, 16 mm wide and 0.8 mm deep, so that two thin cables don't rub on its edge when he leans forward. Inner frame v1.6. |
 | v3.6 | Dec 30, 2026, 06:21, [`cfabed2`](https://github.com/GrayM8/bob-the-duck/commit/cfabed2) | replaced | Battery cradle v3.2. |
@@ -178,7 +178,7 @@ Holds the battery, the charging jack and the power button in the body.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.3 | Dec 30, 2026, 14:40 | **in use** | A strip beside the bar's slot grows out of the wall at 45 degrees now, because it would have started in the air while printing. It holds as much as before. |
+| v3.3 | Dec 30, 2026, 16:04 | **in use** | A strip beside the bar's slot grows out of the wall at 45 degrees now, because it would have started in the air while printing. It holds as much as before. |
 | v3.2 | Dec 30, 2026, 06:21, [`cfabed2`](https://github.com/GrayM8/bob-the-duck/commit/cfabed2) | replaced | The bar's grip is round behind like the bar itself, because the thicker wall of v3.1 cut into its corner. |
 | v3.1 | Dec 30, 2026, 06:11, [`529c660`](https://github.com/GrayM8/bob-the-duck/commit/529c660) | replaced | Thicker side walls behind, outside round the upper end of the bar's slot, so that it holds a hard fall on the tail. |
 | v3 | Dec 30, 2026, 02:55, [`580c5f3`](https://github.com/GrayM8/bob-the-duck/commit/580c5f3) | replaced | A sloped seat for the power button instead of rails for a slide switch, a fin to tie the wires to, and thicker walls over the slot of the battery's bar. |
@@ -311,7 +311,7 @@ What is joined to what, and the way of every cable. The picture of it is on the 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v5.7 | Dec 30, 2026, 15:00 | **in use** | The head's last six wires are drawn: both antenna servos' cables, the speaker's, the fan's, and the signals for the eyes and the lamp. The microphones' flat cable lies as a real one can, folded twice. Only the ends of the seven thin wires from the neck are still missing there. The simulator weighs the head's wires one by one now, 26 g in all, where a guess of 20 g stood before. |
+| v5.7 | Dec 30, 2026, 15:00, [`db81710`](https://github.com/GrayM8/bob-the-duck/commit/db81710) | **in use** | The head's last six wires are drawn: both antenna servos' cables, the speaker's, the fan's, and the signals for the eyes and the lamp. The microphones' flat cable lies as a real one can, folded twice. Only the ends of the seven thin wires from the neck are still missing there. The simulator weighs the head's wires one by one now, 26 g in all, where a guess of 20 g stood before. |
 | v5.6 | Dec 30, 2026, 14:12, [`7b54fab`](https://github.com/GrayM8/bob-the-duck/commit/7b54fab) | replaced | The three USB cables in the head go round the antennas' servo board at its new place, 8 mm farther back. |
 | v5.5 | Dec 30, 2026, 13:18, [`341ea62`](https://github.com/GrayM8/bob-the-duck/commit/341ea62) | replaced | The color camera's flat cable has a way that a real one can take: 300 mm long, folded once, its spare length in loops in front of the computer. The tilt servo's loop runs farther right to stay clear of it, and three thin wires in the head make room for it. |
 | v5.4 | Dec 30, 2026, 11:30, [`c4945c5`](https://github.com/GrayM8/bob-the-duck/commit/c4945c5) | replaced | All three USB cables in the head and the microphones' flat cable have a real way, with their plugs. The color camera's flat cable is still open. The USB cables run behind the deck and along the left wall, where the neck's wire tray leaves room. Their plugs at the computer are bare ones, soldered on by hand. The tilt servo's loop is shorter and stays clear of the depth camera's plug. |
@@ -358,7 +358,8 @@ The trained program that puts him back on his feet after a fall, `training/getup
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3 | Dec 29, 2026, 23:05, [`3e58122`](https://github.com/GrayM8/bob-the-duck/commit/3e58122) | **in use** | The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1. **Approved** Dec 29, 2026, 23:16, [`10cbea3`](https://github.com/GrayM8/bob-the-duck/commit/10cbea3). |
+| v4 | Dec 30, 2026, 16:11 | **in use** | Trained on from v3 on springs like his soft sole, moving the same way. There it's up in all of 200 falls, v3 in 187, and needs a second go 11 times, not 52. With the head as heavy as a slicer counted: 196 of 200, 17 second goes. The hardest hit on the floor is 8 % harder, 511 N. **Approved** Dec 30, 2026, 16:11. |
+| v3 | Dec 29, 2026, 23:05, [`3e58122`](https://github.com/GrayM8/bob-the-duck/commit/3e58122) | replaced | The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1. **Approved** Dec 29, 2026, 23:16, [`10cbea3`](https://github.com/GrayM8/bob-the-duck/commit/10cbea3). |
 | v2 | Dec 29, 2026, 22:36, [`45a3916`](https://github.com/GrayM8/bob-the-duck/commit/45a3916) | replaced | Trained again with the measured servo and the weight of our own head and legs, and gentler: hard knocks, jerks and loads on the gears cost more. It keeps to the rules for how far head and legs may bend. An unfinished state. |
 | v1.1 | Dec 29, 2026, 17:08, [`0a62a98`](https://github.com/GrayM8/bob-the-duck/commit/0a62a98) | replaced | The same training with 60 % of the servos' force. It works as often as with 80 % and takes at most 8 A instead of 12. |
 | v1 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | replaced | The first one. In simulation it got up from all 500 test falls, in about 2 seconds. He props himself on his forehead and swings up. |

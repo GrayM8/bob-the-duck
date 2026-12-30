@@ -294,7 +294,7 @@
       },
       {
         "version": "v4.3",
-        "date": "2026-12-30 15:41",
+        "date": "2026-12-30 16:04",
         "state": "in use",
         "what": "Neck links v2.3."
       }
@@ -363,7 +363,7 @@
       },
       {
         "version": "v2.3",
-        "date": "2026-12-30 15:41",
+        "date": "2026-12-30 16:04",
         "state": "in use",
         "what": "The tray for the head's wires is wider on the left, where they roll as the head turns, so that they can bend less and last longer. Their new ways through it come in a change of their own. The tray hangs on four arms of the head yoke instead of two. With them the turn link still holds the hardest fall 1.6 times over."
       }
@@ -474,7 +474,7 @@
       },
       {
         "version": "v3.9",
-        "date": "2026-12-30 15:41",
+        "date": "2026-12-30 16:04",
         "state": "in use",
         "what": "Battery cradle v3.3."
       }
@@ -638,7 +638,7 @@
       },
       {
         "version": "v3.3",
-        "date": "2026-12-30 14:40",
+        "date": "2026-12-30 16:04",
         "state": "in use",
         "what": "A strip beside the bar's slot grows out of the wall at 45 degrees now, because it would have started in the air while printing. It holds as much as before."
       }
@@ -1225,7 +1225,8 @@
         "version": "v5.7",
         "date": "2026-12-30 15:00",
         "state": "in use",
-        "what": "The head's last six wires are drawn: both antenna servos' cables, the speaker's, the fan's, and the signals for the eyes and the lamp. The microphones' flat cable lies as a real one can, folded twice. Only the ends of the seven thin wires from the neck are still missing there. The simulator weighs the head's wires one by one now, 26 g in all, where a guess of 20 g stood before."
+        "what": "The head's last six wires are drawn: both antenna servos' cables, the speaker's, the fan's, and the signals for the eyes and the lamp. The microphones' flat cable lies as a real one can, folded twice. Only the ends of the seven thin wires from the neck are still missing there. The simulator weighs the head's wires one by one now, 26 g in all, where a guess of 20 g stood before.",
+        "commit": "db81710"
       }
     ]
   },
@@ -1359,11 +1360,20 @@
         "version": "v3",
         "date": "2026-12-29 23:05",
         "commit": "3e58122",
-        "state": "in use",
+        "state": "replaced",
         "what": "The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1.",
         "approved": {
           "date": "2026-12-29 23:16",
           "commit": "10cbea3"
+        }
+      },
+      {
+        "version": "v4",
+        "date": "2026-12-30 16:11",
+        "state": "in use",
+        "what": "Trained on from v3 on springs like his soft sole, moving the same way. There it's up in all of 200 falls, v3 in 187, and needs a second go 11 times, not 52. With the head as heavy as a slicer counted: 196 of 200, 17 second goes. The hardest hit on the floor is 8 % harder, 511 N.",
+        "approved": {
+          "date": "2026-12-30 16:11"
         }
       }
     ]

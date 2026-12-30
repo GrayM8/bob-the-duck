@@ -29,7 +29,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `sim.py`: the simulated robot
 - `servo.py`: how the servo in every joint behaves, see [below](#the-servo)
 - `drive.py`: the window you drive it in
-- `full_model.py`: puts the whole [3D model](../hardware/model/) into the simulator, see [below](#looking-inside-while-it-walks). `film.py` films it.
+- `full_model.py`: puts the whole [3D model](../hardware/model/) into the simulator, see [below](#looking-inside-while-it-walks). `film.py` films it, and `side_by_side.py` films two walks or get-ups beside each other.
 - `judge.py`: measures a trained policy. It can also try other servos, less servo force (`--limit 80`), more weight, late sensors or a slippery floor: `uv run judge.py --help`
 - `judge_edges.py`: walks at rugs and door sills, straight and slanted, and sets off in every direction from standing, after walking and turning, and in front of a wall. A walk can be bad at both although its speeds, gears and shoves look fine: that kept a candidate for walk v3 out.
 - `judge_safety.py`: the limits that keep him and his gears safe were found in simulation: when a fall can't be caught any more, how soon to let go without a servo, how slowly he may get up, and the servos' gain. This tries each of them against others with a new walk, and marks one that doesn't hold any more.
@@ -183,6 +183,26 @@ Training this walk on, with the full weight, rugs up to 18 mm that are soft and 
 
 **Current from the battery** (`currents.py`): 1.6 A while walking at 0.25 m/s, a fifth more than walk v1.1. Getting up takes up to 6.5 A over 0.1 s, about half of the 12 A at which the first power board would cut off.
 
+## How the get-up was judged
+
+December 30, 2026, with `judge.py getup --hard --servo measured --sole v2.1`: 200 falls, each with other weights, servos, battery, floor grip and delays, and with noise in the sensors. What the versions are: [`docs/versions.md`](../docs/versions.md#get-up).
+
+| On sole v2.1, of 200 falls | Get-up v3, head 745 g | Get-up v4, head 745 g | Get-up v4, head 764 g |
+|---|---|---|---|
+| Up within 12 s | 187 | **200** | 196 |
+| Needed a second go | 52 | **11** | 17 |
+| How long it takes, middle / at worst | 3.5 / 10.8 s | 2.8 / 9.6 s | 3.0 / 10.9 s |
+| Hardest hit on the floor, all parts together | 473 N | 511 N | 466 N |
+| Hardest hit on the head | 202 N | 188 N | 172 N |
+
+With 764 g, what a slicer counted, on MuJoCo's plain floor v4 is up after all 200 falls and v3 after 198. Pushed over while he walks on the sole, v3 got him up and walking off after 260 of 300 pushes.
+
+**V3 got worse with every gram in the head.** It learned with a head that was lighter than today's and on MuJoCo's plain floor. V4 went on from there on springs that push back like sole v2.1, with the robot as it was that day, for 1,350 steps. It lost points for moving differently than v3 (`getup.py --like`), so it looks the same: `side_by_side.py --getup` films both beside each other.
+
+**It is easier on the printed parts too.** In the same 100 falls with each, every part of the frame is loaded less while he gets up. The hip bracket, which has the least reserve, holds 2.23 times the hardest load instead of 2.11, and it needs 2.0.
+
+**What got worse with v4:** the hardest hit on the floor in the direct comparison, by 8 %. And getting up with goals slower than 2 rad/s, which he isn't told to do.
+
 ## The servo
 
 There are two models of it, and `model` in `our_robot.toml` picks one:
@@ -257,4 +277,4 @@ Two things matter, found on December 29, 2026:
 - **The rule that keeps the head off the neck comes in slowly** (`FREE_HEAD`). It takes away the easiest way up, far forward on a tilted forehead. With the rule from the start, few robots had found another way after 400 iterations. The other rules for the joints hold from the start.
 - **The last part, with little random trying, is needed** (`GetupRunner`). Before it, nearly every robot in training got up, but on servos that hear their commands 4 ms late or more it stood there trembling and never walked on. Training doesn't show that. `uv run judge.py getup --hard` does: 46 of 100 before, 200 of 200 after.
 
-Today's get-up was trained in steps, starting from the one before it. The same recipe from nothing has not been tried yet.
+Every get-up so far was trained in steps, starting from the one before it: v4 with `uv run getup.py --like <v3's saved state>`. The same recipe from nothing has not been tried yet.
