@@ -31,7 +31,8 @@ Worst first. Nothing here has been tested.
 | **A person:** the main switch board fails and stays on | The key's other half still cuts the servos | The head stays on: pull the battery's plug. That is the only sure "off" |
 | **A person:** he jerks when the power returns | The program wakes the servos limp and slowly, see power_board.toml | A mistake in the program. Test 6 checks it |
 | **The robot:** he falls because the servos lost power | | It comes with every way of cutting them |
-| **The robot:** a servo cable's 12 V touches the data wire | A resistor for each cable | That cable's servos may die, and the adapter |
+| **The robot:** a servo cable's 12 V touches the data wire | A resistor for each cable | That cable's servos may die, and the adapter. At worst the head's computer too, because the adapter's wires lead straight to it |
+| **The robot:** a cable in the wrong socket | The same switch cuts it, and nothing burns. The program compares the servos' volts before he moves | He may fall, see below |
 
 **Rules:**
 1. Pull the battery's plug for storage and before touching the board. The key leaves the fuse and the charging side live.
@@ -57,6 +58,20 @@ A blown 4 A fuse silences a whole plug at once: three servos of a hip, two of a 
 
 A fuse blows for a reason, so look for the damaged cable first. Then: battery out, heat one end, pull it up, then the other, and solder in one of the three spares. They lie flat and free on top for this.
 
+## A cable in the wrong socket
+
+The adapter's socket looks like the five servo sockets. It sits behind the same switch, so the timer and both halves of the key cut its power too. But it only gives 0.1 to 0.2 A for long, through a small fuse that resets itself (F8).
+
+| Mistake | What happens |
+|---|---|
+| A leg's or the neck's cable in the adapter's socket | Those servos start, but F8 lets go within seconds once they work, and they go limp. So he can fall, and the page names them |
+| The adapter's cable in a servo socket | It works as it should |
+| Both swapped | Like the first one |
+| An antenna's servo in any 3-pin socket of the body | **It may die:** it wants 5 V and gets 12. Its cable doesn't reach, as long as nobody lengthens it |
+| J12, tail or head plug somewhere else | They don't fit anywhere else |
+
+By thinking it through, not tested. The program can notice a swap before he moves: such servos measure 0.2 V less than the others, or lower, see [power_board.toml](../../robot/power_board.toml).
+
 ## Building it
 
 From low to tall, so that the board lies flat while you solder. Printed on it: a name beside each part, a + for the capacitors, and an A where a diode's bent wire goes (its band is at the round end). Four names didn't fit: R11 is between R10 and C7, R14 between R13 and Q2, R16 between the ground wire and R8, R19 behind R18. The [layout drawing](handout/layout.pdf) shows them all.
@@ -65,7 +80,7 @@ After each step cut off the wires, 2 mm at most, and look at every joint through
 
 1. **Flat parts:** the five 4 A fuses F3 to F7, 1 mm above the board, so that a cutter fits under them later. U2 with its notch to the back.
 2. **Resistors, D3 and D5,** standing up. Measure each resistor first: the colors are easy to mix up.
-3. **Small parts:** C3, C4, C6 to C8, F2. Then Q2, Q4 and U3 with their flat side as printed. They look the same, so read their names. D4 with its short leg to the square hole.
+3. **Small parts:** C3, C4, C6 to C8, F2 and F8. F2 is marked for 0.05 A and F8 for 0.1 A: don't swap them. Then Q2, Q4 and U3 with their flat side as printed. They look the same, so read their names. D4 with its short leg to the square hole.
 4. **Q1** lies on its back on the bare copper. Bend its legs 4 mm from the body, hold it with the nylon screw, solder the legs, then the tab's front edge. The tab carries the servos' voltage, so no metal screw.
 5. **Tall parts:** D1 and D2, the capacitors C5, C9, C1 and C2 with their + side as printed (the long leg), then Q3, which stands.
 6. **Sockets:** servos, J12, tail, head, and the fuse holder. Solder one pin, look whether it sits flat, then the others.
@@ -74,26 +89,27 @@ After each step cut off the wires, 2 mm at most, and look at every joint through
 9. **Look for shorts, before the fuse goes in.** Meter on beep, one tip on the black battery wire:
    - It must **stay silent** at the red wire, at both fuse clips, at Q1's tab, at the middle pin of every servo socket, and at the tail socket's charger pin (3). A short chirp is only a capacitor filling.
    - It must **beep** at the ground pin of every servo socket (the square hole) and of the head socket.
-   - Then from Q1's tab: it must **beep** at the middle pin of the five servo sockets. That checks the 4 A fuses. The adapter's socket has nothing there.
+   - Then from Q1's tab: it must **beep** at the middle pin of the five servo sockets. That checks the 4 A fuses. On ohms, the adapter's middle pin shows 2 to 15: that's F8.
    - Meter on ohms, from U2's pin 16 to pin 8: 1,500 to 2,200.
 
    Only if all of that is right: fuse in, and on to test 2, with the car bulb before the battery.
 
-**On the bought adapter:** one drop of solder on its underside, and the yellow caps stay on B.
+**The bought adapter** needs no soldering. Put both yellow caps on A: then it listens to the three wires from the head and not to USB. The board's TX plug, J12, has two wires that get joined into those three, close to the adapter:
 
-![Where the drop of solder goes on the adapter](adapter.png)
+![How the adapter is wired](adapter.png)
 
 ## Tests
 
-Only those that decide something. Costs are guesses.
+Only those that decide something. Costs are guesses. **First check two things on the computer:** that its serial port 4 comes to life with the line `dtoverlay=uart4-pi5` and shows up as /dev/ttyAMA4, and that its pins 3 and 5 have their 1.8 k resistors (unplugged, measure each against pin 1). Both come from other people's guides.
 
 | | Test | It decides | Cost |
 |---|---|---|---|
-| **1** | **Before ordering boards.** Breadboard: adapter with its bridge, U2 with U3, R10 to R12, R21, C5 to C8, a light on U2 pin 13. A 9 V block feeds U3. Send pings, stop them, send them again, then take the 9 V off | Does the timer work as drawn? The light must stay on with the pings, go 0.3 to 0.7 s after the last one, and go when the 9 V go although the pings carry on | $8 for a breadboard, the rest is on the list |
+| **1** | **Before ordering boards.** Breadboard: U2 with U3, R10 to R12, R21, C5 to C8, a light on U2 pin 13. A 9 V block feeds U3. TX comes from the computer's pin 32, or from any USB serial cable with 3.3 V. Start the computer, send pings, stop them, send them again, then take the 9 V off | Does the timer work as drawn, and is it quiet while the computer starts? The light may blink once then. It must stay on with the pings, go 0.3 to 0.7 s after the last one, and go when the 9 V go although the pings carry on | $8 for a breadboard, the rest is on the list |
 | **2** | The finished board, no servos, a 12 V, 21 W car bulb in the battery's plus wire. Key in, then pings, then stop them | The bulb stays dark: no short. The head socket has 12 V with the key in. "SERVOS ON" comes with the pings and goes 0.3 to 0.7 s after the last one. Use two clip wires in place of the key: taking off either one must turn that light off | $4 |
 | **3** | The bulb where the battery goes, the key's wires open. First the 12.6 V charger, then a 9 V block in series with it, then the charger backward | The bulb lights up only with the 12.6 V charger alone, and stays fully dark otherwise | $3 |
 | **4** | All 14 servos, limp, on the real battery. Switch on 20 times | Do they start each time, without the main fuse opening? | 0 |
-| **5** | 10,000 pings to all 14 at 1 Mbit/s, then again while he walks on a stand | Under 1 wrong answer in 10,000? If not, more adapters are needed, one for each leg | 0 |
+| **5** | 10,000 messages to all 14 servos at 1 Mbit/s over the long wires in the neck, then again while the neck moves and he walks on a stand | Under 1 wrong answer in 10,000? If only the moving neck makes them: other wires there. If not: more adapters, one for each leg | 0 |
+| **5b** | 100,000 readings of the motion sensor at 400 kHz while the neck moves and the servos work | Not one error? Otherwise it changes to its other way of talking, SPI, with two more wires | 0 |
 | **6** | On a strap, holding a pose: freeze the program for 2 s (`kill -STOP`, then `-CONT`), while somebody bends a knee | The light must go out although the motors are noisy, and nothing may jerk when it comes back | 0 |
 | **7** | Meter on 10 A in the battery's wire, on a stand. Compare it with the servos' own readings, then log those while he walks and gets up | Is the 7.5 A fuse right? Above 7.5 A for a second, or above 9 A for 0.1 s: take a 10 A one, and lower the program's limit | 0 with the meter |
 | **8** | 10 minutes of walking, then an hour of charging, shell closed. Measure F1, Q1, U1 and D2 right after | Walking under 70 C, charging under 100 C. Hotter: charge with 1 A | $15 for a thermometer without contact |
@@ -112,7 +128,7 @@ How far the ground rises at the far servos is tested as described in [the shelve
 - **All servos stuck (12 A or more):** the 7.5 A fuse opens within 5 s, Q1 at 57 C. With a 10 A fuse it could take minutes, and Q1 would be at 164 C after one. That's why it's 7.5 A.
 - **Highest currents in simulation, with 2.7 A for the head:** 10.2 A for 20 ms, 9.2 A for 0.1 s, 6.5 A for 1 s, 4.6 A in the mean while getting up. The fuse carries 8.25 A for hours, and 10.1 A for at least 0.75 s.
 - **Volts lost on the board** at 7 A: under 0.05 V in the copper.
-- **The timer hears every message:** at least 2.9 V arrive where 2.0 are enough, and each message has a pause ten times as long as the timer needs. Servos without power can't disturb it, because J12 takes the signal off before their wire. (Board v3 listened on that wire, and it was close.)
+- **The timer hears every message:** at least 2.9 V arrive where 2.0 are enough, and each message has a pause ten times as long as the timer needs. Servos without power can't disturb it, because J12 takes the signal off in front of the adapter. (Board v3 listened on that wire, and it was close.)
 - **A shaken key contact:** the main switch holds on for 0.12 s and the timer for 0.026 s, with a nearly empty battery and the worst parts 0.085 and 0.008 s.
 - **Heat,** once it has settled: F1, Q1 and U1 about 85 degrees above the air at 7 A without a break, and about 17 while he walks. While charging with 2 A, D2 about 85. That is with still air inside the body, on the careful side. Test 8 measures it.
 

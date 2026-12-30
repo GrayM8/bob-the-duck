@@ -1,0 +1,34 @@
+# Which pin of the Raspberry Pi 5 does what. Not tried yet. Pins count from the corner: 1 is 3.3 V, 2 beside it is 5 V.
+#
+# One plug of 2 x 7 covers pins 1 to 14, at the end of the row, so it can't shift. One of 2 x 2 covers pins 31 to 34, in the
+# middle: mark its place. Shifted by a pin it only meets signals and ground, no power.
+
+[supply]
+"5 V" = [2, 4]
+ground = [6, 14]
+
+[motion_sensor]  # I2C port 1, 400 kHz, sensor at address 0x6B
+"3.3 V" = 1
+SDA = 3
+SCL = 5
+ground = 9
+resistors = "all stay: 1.8 k in the Pi and 2.2 k on the sensor board, 0.99 k together. Below 0.97 k isn't allowed"
+wires = "about 60 cm of 30 AWG, see [neck]"
+lost = "no reading for 0.06 s (a guess): take the force out of all servos, free the bus with nine clock pulses, start the sensor again"
+
+[servos]  # serial port 4, 1,000,000 baud, /dev/ttyAMA4: `dtoverlay=uart4-pi5`
+sends = 32  # GPIO12, to TX on the servo adapter and J12 on the power board
+hears = 33  # GPIO13, from RX
+ground = 34
+wires = "about 60 cm of 30 AWG, see [neck]"
+why = "Serial port 0 (pin 8) is taken by the eyes, and the Pi's own start-up text could end up there. Here nothing writes but the robot's program."
+
+[neck]  # the seven thin wires lie flat side by side, on top of the regulator's wires and away from the servo cable
+order = ["servos sends", "servos ground", "servos hears", "sensor 3.3 V", "sensor SDA", "sensor ground", "sensor SCL"]
+why = "Every signal has ground or 3.3 V beside it, and no two signals touch"
+
+[eyes]  # serial port 0: `dtparam=uart0`
+sends = 8  # GPIO14, one wire for both eyes
+
+[headlamp]
+switch = 12  # GPIO18, to the lamp's transistor. Not GPIO12 or 13: the servos have them

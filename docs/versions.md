@@ -39,7 +39,7 @@ There is none yet. The first will be v0.1.0.
 | [Head steadying](#head-steadying) | **v4** | Dec 29, 2026, 22:19 | Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone. |
 | [Power button](#power-button) | **v1** | Dec 30, 2026, 02:55 | A small black key, 11 x 7 mm with cut corners, flush with the back while he is on, and a slit of light over it. It stays in when pressed, sits in its own guide, and can't fall out. |
 
-Being worked on: power board v3.1.
+Being worked on: power board v3.2.
 
 ## Head
 
@@ -113,7 +113,7 @@ The covers of the body: chest, middle, belly, tail and neck collar.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.3 | Dec 30, 2026, 02:55 | **in use** | Tail cover v4 with the power button, the rest as in v3.2. |
+| v3.3 | Dec 30, 2026, 02:55, [`580c5f3`](https://github.com/GrayM8/bob-the-duck/commit/580c5f3) | **in use** | Tail cover v4 with the power button, the rest as in v3.2. |
 | v3.2 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | replaced | Tail cover v3, the rest as in v3.1. In the simulator since 22:36 that day. |
 | v3.1 | Dec 29, 2026, 21:41, [`9200352`](https://github.com/GrayM8/bob-the-duck/commit/9200352) | replaced | A rounded notch beside each hip, where the knee's cable rises when the leg leans out. |
 | v3 | Dec 29, 2026, 18:14, [`faf045f`](https://github.com/GrayM8/bob-the-duck/commit/faf045f) | replaced | 3 mm of room for the legs at every angle the hips may turn to: a wider opening in front, a belly that leans in further, lower humps over the hips. The only body since 19:41 that day. **Approved** Dec 29, 2026, 18:30, [`bb0b5c3`](https://github.com/GrayM8/bob-the-duck/commit/bb0b5c3). |
@@ -127,7 +127,7 @@ The white back of the body, with the openings for the power button and the charg
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4 | Dec 30, 2026, 02:55 | **in use** | Smooth, without the dish: only the key of the power button and its slit of light look out. |
+| v4 | Dec 30, 2026, 02:55, [`580c5f3`](https://github.com/GrayM8/bob-the-duck/commit/580c5f3) | **in use** | Smooth, without the dish: only the key of the power button and its slit of light look out. |
 | v3 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | replaced | A dish around the power switch, so that a fingertip reaches it instead of a fingernail. |
 | v2 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | replaced | Slides off without any wires, because battery, switch and charging jack stay in the body. A round rim for the charging jack. |
 | v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | With the switch in a small hump on top and a slot for charging. The battery parts sat on it. |
@@ -148,7 +148,7 @@ Holds the battery, the charging jack and the power button in the body.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3 | Dec 30, 2026, 02:55 | **in use** | A sloped seat for the power button instead of rails for a slide switch, a fin to tie the wires to, and thicker walls over the slot of the battery's bar. |
+| v3 | Dec 30, 2026, 02:55, [`580c5f3`](https://github.com/GrayM8/bob-the-duck/commit/580c5f3) | **in use** | A sloped seat for the power button instead of rails for a slide switch, a fin to tie the wires to, and thicker walls over the slot of the battery's bar. |
 | v2 | Dec 29, 2026, 17:09, [`238fd54`](https://github.com/GrayM8/bob-the-duck/commit/238fd54) | replaced | Feet on its side walls, and a fork behind the battery that can't pinch its wires, in a slot with round corners. One screw lets the battery out. Fits only inner frame v1. |
 | v1 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | replaced | One printed cradle for all three, so that the tail comes off without wires. It hangs from the inner frame on four long screws. |
 
@@ -279,7 +279,8 @@ One small board in place of most loose wiring. Nothing is ordered.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.1 | Dec 30, 2026, 01:35, [`2d4bec9`](https://github.com/GrayM8/bob-the-duck/commit/2d4bec9) | being worked on | The timer listens to what the computer sends and no longer to the servos' wire, where servos without power might have drowned out the first message. The key's contacts may be shaken open for a moment. The servos' power comes on more slowly, so that a shorted cable heats its switch less. About $56, or $65 with its main switch. The 3D model still shows v2.1. |
+| v3.2 | Dec 30, 2026, 03:14 | being worked on | The servo adapter listens to the computer over three thin wires, because a USB cable doesn't fit through the neck. So its socket gets 12 V, through a small fuse of its own and behind the servos' switch. Nothing has to be soldered on the adapter any more. The 3D model still shows v2.1. |
+| v3.1 | Dec 30, 2026, 01:35, [`2d4bec9`](https://github.com/GrayM8/bob-the-duck/commit/2d4bec9) | replaced | The timer listens to what the computer sends and no longer to the servos' wire, where servos without power might have drowned out the first message. The key's contacts may be shaken open for a moment. The servos' power comes on more slowly, so that a shorted cable heats its switch less. About $56, or $65 with its main switch. |
 | v3 | Dec 29, 2026, 23:04, [`2fc7d15`](https://github.com/GrayM8/bob-the-duck/commit/2fc7d15) | replaced | A simple one with ready-made parts that can be soldered at home. Circuit, layout, price and tests written down. |
 | v2.1 | Dec 29, 2026, 20:57, [`10668ce`](https://github.com/GrayM8/bob-the-duck/commit/10668ce) | tried, not used | After the second review: one capacitor back to 47 nF, a ground wire for the neck and other parts to buy if some are sold out. Shelved on December 29 because two boards would cost about $455 (`2fc7d15`). The 3D model still shows it. |
 | v2 | Dec 29, 2026, 20:01, [`5c9f524`](https://github.com/GrayM8/bob-the-duck/commit/5c9f524) | replaced | After the first review: a slower start for the servos, a fuse for each servo cable, a timer that notices a frozen program, and the first full layout. |
@@ -329,4 +330,4 @@ The key on his back that turns him on and off, with its switch, its light and wh
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1 | Dec 30, 2026, 02:55 | **in use** | A small black key, 11 x 7 mm with cut corners, flush with the back while he is on, and a slit of light over it. It stays in when pressed, sits in its own guide, and can't fall out. **Approved** Dec 30, 2026, 00:04, [`29e85db`](https://github.com/GrayM8/bob-the-duck/commit/29e85db): The look. |
+| v1 | Dec 30, 2026, 02:55, [`580c5f3`](https://github.com/GrayM8/bob-the-duck/commit/580c5f3) | **in use** | A small black key, 11 x 7 mm with cut corners, flush with the back while he is on, and a slit of light over it. It stays in when pressed, sits in its own guide, and can't fall out. **Approved** Dec 30, 2026, 00:04, [`29e85db`](https://github.com/GrayM8/bob-the-duck/commit/29e85db): The look. |

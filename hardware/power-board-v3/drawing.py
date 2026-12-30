@@ -25,11 +25,11 @@ BLOCKS = [
          wires="10,14 D2.2; D2.1 Q3.3; Q3.2 x84; Q4.1 y14; Q3.1 y26 Q4.3; R17.1 y26; R18.1 y14; R18.2 y22 Q4.2; R19.1 y22; R19.2 D3.1",
          names="CHG_IN 10 14 left; VF 84 14 right; CHG_A 26 14 up; CHG_GATE 50 26 right; CHG_BASE 35 22 right; CHG_Z 34 31 right"),
     dict(title="3. Talking keeps the servos on", at=(170, 12), size=(200, 68),
-         note="Every message the computer sends starts U2's 0.46 s again. J12 takes it off before the adapter's driver, so no servo can pull it down. The 5 volts come through the key's other half, so the key stops the servos in two ways.",
-         parts="U3 40 14; C5 27 17; C6 56 17; R21 69 17; J12 14 44; J9 14 54; R10 52 44 90; C7 70 49; R11 62 33; U2 92 44; R12 114 33; C8 122 49",
-         wires="11,14 U3.3; C5.1 y14; U3.1 x114; C6.1 y14; R21.1 y14; J12.1 R10.1; J9.3 x30; R10.2 U2.1; C7.1 y44; R11.1 y14; R11.2 y44; U2.2 x76 y14; U2.3 x76 y46; "
+         note="Every message the computer sends starts U2's 0.46 s again. J12 hears it in front of the adapter, so no servo can pull it down. ON_2 is the key's other half, so the key cuts in two ways.",
+         parts="U3 40 14; C5 27 17; C6 56 17; R21 69 17; J12 14 44; J9 14 54; F8 38 58 90; R10 52 44 90; C7 70 49; R11 62 33; U2 92 44; R12 114 33; C8 122 49",
+         wires="11,14 U3.3; C5.1 y14; U3.1 x114; C6.1 y14; R21.1 y14; J12.1 R10.1; J9.3 x30; J9.2 F8.1; F8.2 x46; R10.2 U2.1; C7.1 y44; R11.1 y14; R11.2 y44; U2.2 x76 y14; U2.3 x76 y46; "
                "U2.9 x78 y58 U2.8; U2.10 x78; U2.11 x78; U2.16 x106 y14; R12.1 y14; U2.15 x122; R12.2 y46; C8.1 y46; U2.14 x118 y52 C8.2",
-         names="ON_2 11 14 left; P5V 84 14 right; TX 32 44 right; DATA 30 54 right; TRIG 56 44 up; TALKING 102 50 right; TIMER_RC 107 46 right; TIMER_C 107 48 right",
+         names="ON_2 11 14 left; P5V 84 14 right; TX 32 44 right; DATA 30 54 right; V_J9 26 58 right; VS 46 58 right; TRIG 56 44 up; TALKING 102 50 right; TIMER_RC 107 46 right; TIMER_C 107 48 right",
          grounds="78 58"),
     dict(title="4. The servos' switch", at=(170, 84), size=(200, 48),
          note="C3, C4 and R15 let Q1 open slowly: the servos' supply comes after 0.2 to 0.5 s and rises for about 0.2 s. R14 and D5 shut it within 20 ms.",
