@@ -110,7 +110,8 @@
         "version": "v4.6",
         "date": "2026-12-30 07:46",
         "state": "in use",
-        "what": "Looks the same as v4.5. Thicker inside where hard falls crack it first: in the hood's lower front corners, beside the antennas, and round the two screws in the back's roof. The antenna servos' horns turn with 0.7 mm of air instead of 0.4, and the building steps say how speaker and servos fit past each other."
+        "what": "Looks the same as v4.5. Thicker inside where hard falls crack it first: in the hood's lower front corners, beside the antennas, and round the two screws in the back's roof. The antenna servos' horns turn with 0.7 mm of air instead of 0.4, and the building steps say how speaker and servos fit past each other.",
+        "commit": "f22ef22"
       }
     ]
   },
@@ -180,7 +181,8 @@
         "version": "v6.1",
         "date": "2026-12-30 07:46",
         "state": "in use",
-        "what": "Looks the same as v6. The lip in front of the headlamp's reflector stays 0.4 mm off it instead of 0.1, so that a reflector a little too long isn't pushed onto the LED."
+        "what": "Looks the same as v6. The lip in front of the headlamp's reflector stays 0.4 mm off it instead of 0.1, so that a reflector a little too long isn't pushed onto the LED.",
+        "commit": "f22ef22"
       }
     ]
   },
@@ -245,7 +247,8 @@
         "version": "v4.1",
         "date": "2026-12-30 08:09",
         "state": "in use",
-        "what": "Neck links v2.1."
+        "what": "Neck links v2.1.",
+        "commit": "09e2ac3"
       }
     ]
   },
@@ -300,7 +303,8 @@
         "version": "v2.1",
         "date": "2026-12-30 08:09",
         "state": "in use",
-        "what": "A little more plastic under two screws of the right neck plate, so that it holds 1.7 times the hardest of 439 falls instead of 1.5."
+        "what": "A little more plastic under two screws of the right neck plate, so that it holds 1.7 times the hardest of 439 falls instead of 1.5.",
+        "commit": "09e2ac3"
       }
     ]
   },
@@ -496,7 +500,8 @@
         "version": "v1.5",
         "date": "2026-12-30 08:09",
         "state": "in use",
-        "what": "The back cage now holds the hardest of 439 falls 1.5 times over instead of 1.1. Its two feet are one block with two more screws from below, the hip carrier's two rear screws sit in the middle of the feet, and the slot for the motion sensor's cable is narrower. The shield under the power board is closed."
+        "what": "The back cage now holds the hardest of 439 falls 1.5 times over instead of 1.1. Its two feet are one block with two more screws from below, the hip carrier's two rear screws sit in the middle of the feet, and the slot for the motion sensor's cable is narrower. The shield under the power board is closed.",
+        "commit": "09e2ac3"
       }
     ]
   },
@@ -1297,6 +1302,40 @@
         "state": "in use",
         "what": "The housing sits 0.2 mm further in and the LED has more room in its hole, so that parts that come out a little too big still fit.",
         "commit": "3b7956f"
+      }
+    ]
+  },
+  "robot": {
+    "versions": [
+      {
+        "version": "v0.1.0",
+        "date": "2026-12-30 08:41",
+        "state": "in use",
+        "what": "The first whole robot worth keeping: every printed part is our own and strong enough on paper. Some of the head's wires are still missing.",
+        "parts": {
+          "head": "v4.6",
+          "face": "v6.1",
+          "neck": "v4.1",
+          "neck links": "v2.1",
+          "body": "v3.6",
+          "tail cover": "v4.1",
+          "inner frame": "v1.5",
+          "battery cradle": "v3.2",
+          "hips": "v4.1",
+          "hip bracket": "v1.3",
+          "hip blocks": "v3.1",
+          "legs": "v3.2",
+          "thigh cover": "v4.2",
+          "shin plates": "v3.1",
+          "feet": "v3.4",
+          "sole": "v2.1",
+          "wiring": "v5.2",
+          "power board": "v3.3",
+          "walk": "v2",
+          "get-up": "v3",
+          "head steadying": "v4.1",
+          "power button": "v1.1"
+        }
       }
     ]
   }
