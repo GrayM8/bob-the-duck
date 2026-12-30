@@ -38,7 +38,7 @@ There is none yet. The first will be v0.1.0.
 | [Get-up](#get-up) | **v3** | Dec 29, 2026, 23:05 | The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1. |
 | [Head steadying](#head-steadying) | **v4** | Dec 29, 2026, 22:19 | Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone. |
 
-Being worked on: inner frame v1, battery cradle v2, power board v3.
+Being worked on: inner frame v1, battery cradle v2, power board v3.1.
 
 ## Head
 
@@ -268,7 +268,8 @@ One small board in place of most loose wiring. Nothing is ordered.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3 | Dec 29, 2026, 23:04, [`2fc7d15`](https://github.com/GrayM8/bob-the-duck/commit/2fc7d15) | being worked on | A simple one with ready-made parts that can be soldered at home, for about $55, or $63 with its main switch. Circuit, layout, price and tests are written down and pass KiCad's checks. The 3D model still shows v2.1. |
+| v3.1 | Dec 30, 2026, 01:35 | being worked on | The timer listens to what the computer sends and no longer to the servos' wire, where servos without power might have drowned out the first message. The key's contacts may be shaken open for a moment. About $56, or $65 with its main switch. The 3D model still shows v2.1. |
+| v3 | Dec 29, 2026, 23:04, [`2fc7d15`](https://github.com/GrayM8/bob-the-duck/commit/2fc7d15) | replaced | A simple one with ready-made parts that can be soldered at home. Circuit, layout, price and tests written down. |
 | v2.1 | Dec 29, 2026, 20:57, [`10668ce`](https://github.com/GrayM8/bob-the-duck/commit/10668ce) | tried, not used | After the second review: one capacitor back to 47 nF, a ground wire for the neck and other parts to buy if some are sold out. Shelved on December 29 because two boards would cost about $455 (`2fc7d15`). The 3D model still shows it. |
 | v2 | Dec 29, 2026, 20:01, [`5c9f524`](https://github.com/GrayM8/bob-the-duck/commit/5c9f524) | replaced | After the first review: a slower start for the servos, a fuse for each servo cable, a timer that notices a frozen program, and the first full layout. |
 | v1 | Dec 29, 2026, 16:20, [`84daf6b`](https://github.com/GrayM8/bob-the-duck/commit/84daf6b) | replaced | The circuit. Its shape and the places of its parts followed 48 minutes later (`1b385a1`). |

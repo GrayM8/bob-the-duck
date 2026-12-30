@@ -106,13 +106,24 @@ def charger(volts):
     return f"blocked. {(volts - 0.4 - 0.65 - 13) / 4700 * 1000:.1f} mA through R19, Q3 stands {volts - 9:.0f} V of its 60 with an empty battery"
 
 
-def first_message(driven):
-    """Volts at the timer's input while the servos are still off. driven: s for which the adapter pushes its wire up after each low bit.
+def message(high=2.9, low=0.4, ohms=4700 * 1.01, farads=47e-12 * 1.05 + 20e-12):
+    """How long one bit must last for U2 to see it: seconds up to its 2.0 V, seconds down to its 0.8 V.
 
-    A servo without power swallows the data wire above about 0.6 V. So the timer only sees the adapter's own short push."""
-    load = 330 / 5
-    top = 0.6 + (3.3 - 0.6) * load / (load + 30)  # 30 ohm: the adapter's driver chip, SN74LVC1G126
-    return top, top * (1 - np.exp(-driven / (1000 * 57e-12)))
+    high, low: the worst volts of the adapter's USB chip, CH343P. farads: C7, U2's input and the copper."""
+    return [ohms * farads * np.log(way) for way in ((high - low) / (high - 2.0), (high - low) / (0.8 - low))]
+
+
+def fed_backward(bleed=2200):
+    """Volts U2 gets with the key out while the computer still runs: J12's 3.3 V, through R10 and the diode in U2's input."""
+    return (3.3 - 0.6) * bleed / (bleed + 4700) if bleed else 3.3 - 0.6
+
+
+def shaken(battery, worst):
+    """The key's contacts open for a moment. Seconds that C9 holds the main switch on and C5 holds the timer on."""
+    farads, own = (47e-6 * 0.8, 6e-3) if worst else (47e-6, 3.8e-3)  # F, and what U3 takes for itself
+    timer = own + 5 / 2200
+    start = (battery - 100 * timer) / (1 + 100 / 2200)  # behind R20
+    return farads * 2200 * np.log(start / 3), farads * (start - 6.7) / timer  # the 2815 wants 3 V at ON (guess, careful side), U3 6.7
 
 
 def braking(joules, seconds, away):
@@ -166,10 +177,14 @@ def main():
     for volts in (12.6, 13.5, 15, 19, 24, -24):
         print(f"  {volts} V: {charger(volts)}")
 
-    print("The first message, servos still without power. The timer needs 2.0 V, then less than 0.8")
-    for driven in (0.1e-6, 0.2e-6, 0.5e-6):
-        top, seen = first_message(driven)
-        print(f"  adapter pushes for {driven * 1e6:.1f} us (guess): {top:.1f} V on the wire, {seen:.1f} V at the timer{'' if seen > 2 else ': not enough. Leave C7 out'}")
+    print("Does the timer hear the computer? J12 takes the signal before the servos' wire, so they can't pull it down")
+    up, down = message()
+    print(f"  2.9 V arrive at least, 2.0 are enough. A bit must last {up * 1e6:.1f} us up and {down * 1e6:.1f} us down. The longest low part of every message lasts 6 us at 1 Mbit/s")
+    print(f"Key out, computer still on: J12 feeds U2 backward with {fed_backward():.1f} V. Without R21 {fed_backward(0):.1f} V, and it could go on working")
+    print("The key's contacts are shaken open")
+    for battery, worst in ((11.1, False), (9.6, True)):
+        main_switch, timer = shaken(battery, worst)
+        print(f"  battery {battery} V{', worst parts' if worst else ''}: the main switch holds for {main_switch * 1000:.0f} ms, the timer for {timer * 1000:.0f} ms")
     low, high = 0.45 * 220e3 * 0.99 * 4.7e-6 * 0.8 * 0.85, 0.45 * 220e3 * 1.01 * 4.7e-6 * 1.2 * 1.15
     print(f"Silence until the servos lose their power: {low:.2f} to {high:.2f} s, plus 0.02 s")
 

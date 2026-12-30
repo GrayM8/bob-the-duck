@@ -6,6 +6,7 @@ VBAT  the battery's plus wire          VF  after the main fuse: live whenever th
 VQ    behind the main switch (Pololu 2815): on while the key is in. Feeds the head
 VS    behind the servo switch Q1       V_J3 to V_J7  one servo socket's plus, after its own fuse
 DATA  the servos' data wire, from the bought servo adapter. D_J3 to D_J7: one socket's data, after its resistor
+TX    what the computer sends, taken off before the adapter's driver, so that no servo can pull it down. Keeps the timer running
 FEED  goes out to the key on the back, which is two switches in one: ON comes back from one half and works the main switch,
 ON_2 from the other and feeds the timer, so each half cuts the servos in a way of its own
 """
@@ -58,6 +59,7 @@ SYMBOLS = {
     "Battery wires": {"left": [], "right": [("1", "red+", ANY), ("2", "black-", ANY)]},
     "Head socket": {"left": [], "right": [("1", "plus", ANY), ("2", "plus", ANY), ("3", "minus", ANY), ("4", "minus", ANY)]},
     "Tail socket": {"left": [], "right": [("3", "charger+", ANY), ("2", "feed", ANY), ("1", "on", ANY), ("4", "on 2", ANY), ("5", "light", ANY), ("6", "ground", ANY)]},
+    "Talk socket": {"left": [], "right": [("1", "tx", IN), ("2", "ground", ANY)]},
     "Servo socket": {"left": [], "right": [("3", "S:data", ANY), None, ("2", "V:12V", ANY), ("1", "G:ground", ANY)]},
     "Ground hole": {"left": [], "right": [("1", "ground", ANY)]},
     "Mounting hole": {"left": [], "right": []},
@@ -85,6 +87,7 @@ PARTS = {
     "small_diode": Bought("onsemi or Vishay", "1N4148", "Small diode", 0.10, GUESS, "https://www.vishay.com/en/product/81857/"),
     "bulk": Bought("Panasonic", "EEU-FR1E331", "Capacitor 330 uF 25 V, 8 x 11.5 mm", 0.50, GUESS, "https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1E331", "any 330 uF, 25 V, 8 mm wide and at most 12 tall, for switching supplies"),
     "bulk_small": Bought("Panasonic", "EEU-FR1E221", "Capacitor 220 uF 25 V, 6.3 x 11.2 mm", 0.40, GUESS, "https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1E221", "any 220 uF, 25 V, 6.3 mm wide, for switching supplies"),
+    "hold": Bought("Panasonic", "ECA-1EM470", "Capacitor 47 uF 25 V, 5 x 11 mm", 0.25, GUESS, "https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead", "any 47 uF, 25 V or more, 5 mm wide and at most 11.5 tall"),
     "c4u7": Bought("TDK", "FG28X5R1E475KRT06", "Ceramic capacitor 4.7 uF 25 V, legs 5 mm apart", 0.45, GUESS, "https://product.tdk.com/en/search/capacitor/ceramic/lead-mlcc/list", "4.7 uF film or ceramic, 25 V. No electrolytic: it would make the time vary"),
     "c1u": Bought("TDK", "FG28X7R1H105KRT06", "Ceramic capacitor 1 uF 50 V, legs 5 mm apart", 0.35, GUESS, "https://product.tdk.com/en/search/capacitor/ceramic/lead-mlcc/list", "any 1 uF 50 V X7R with legs"),
     "c100n": Bought("any", "100 nF 50 V X7R", "Ceramic capacitor, legs 5 mm apart", 0.15, GUESS, ""),
@@ -92,15 +95,18 @@ PARTS = {
     "led": Bought("any", "3 mm, green", "Light, 3 mm", 0.15, GUESS, ""),
     "r_half": Bought("any", "330 ohm 1/2 W metal film", "Small body, 6.3 mm long", 0.15, GUESS, ""),
     **{key: Bought("any", f"{text} 1/4 W 1 percent", "Resistor", 0.08, GUESS, "") for key, text in
-       (("r100", "100 ohm"), ("r1k", "1 k"), ("r2k2", "2.2 k"), ("r3k3", "3.3 k"), ("r4k7", "4.7 k"), ("r10k", "10 k"), ("r100k", "100 k"), ("r220k", "220 k"), ("r1m", "1 M"))},
+       (("r100", "100 ohm"), ("r2k2", "2.2 k"), ("r3k3", "3.3 k"), ("r4k7", "4.7 k"), ("r10k", "10 k"), ("r100k", "100 k"), ("r220k", "220 k"), ("r1m", "1 M"))},
     "servo_socket": Bought("Molex", "22-03-5035", "Servo socket, 3 pins 2.5 mm apart", 0.21, SEEN, "https://www.molex.com/en-us/products/part-detail/22035035"),
     "head_socket": Bought("Molex", "43045-0400", "Micro-Fit socket, 4 pins, lying down, locks", 1.15, OLDER, "https://www.molex.com/en-us/products/part-detail/430450400"),
     "tail_socket": Bought("Molex", "43045-0600", "Micro-Fit socket, 6 pins, lying down, locks", 1.65, OLDER, "https://www.molex.com/en-us/products/part-detail/430450600"),
+    "talk_socket": Bought("JST", "B2B-PH-K-S(LF)(SN)", "Socket, 2 pins 2 mm apart", 0.10, "search result, Dec 30, 2026", DIGIKEY + "jst-sales-america-inc/B2B-PH-K-S-LF-SN/926611"),
     "battery_lead": Bought("made by you:", "XT30U-M on 120 mm of 18 AWG", "Battery wires with the robot's half of the plug", 1.80, OLDER, ""),
 }
 EXTRAS = [  # not on the drawing, but paid for with the board
     Bought("JLCPCB", "2 layers, 84 x 44 mm, 1.6 mm, 1 oz", "Five bare boards with the slow shipping", 12.00, "guess from others' orders in 2026", "https://jlcpcb.com/", "OSH Park: three boards for $28.64, shipping free, no duty"),
     Bought("Waveshare", "Bus Servo Adapter (A)", "Joins the computer's USB to the servos' data wire", 4.99, "maker's page, Dec 29, 2026", "https://www.waveshare.com/bus-servo-adapter-a.htm"),
+    Bought("Adafruit", "261", "Plug with 100 mm of wire for J12", 0.75, "maker's page in a search result, Dec 30, 2026", "https://www.adafruit.com/product/261"),
+    Bought("any", "2 jumper wires with a socket at one end, 200 mm", "Lengthen it to the adapter's TX and GND pins", 0.30, GUESS, ""),
     Bought("any", "pins, 2 x 6, and 100 mm of bare 1 mm copper wire", "Joins the 2815 to the board", 0.60, GUESS, ""),
     Bought("DigiKey", "UPS Ground", "Shipping the parts", 6.99, "shop's page, Dec 30, 2026", "https://www.digikey.com/en/help/same-day-shipping"),
     Bought("any", "cable tie 2.5 mm, nylon screw M3 x 8 with nut", "Hold the battery wires and Q1", 0.50, GUESS, ""),
@@ -110,6 +116,7 @@ EXTRAS = [  # not on the drawing, but paid for with the board
 UPRIGHT = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical"
 LONG = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
 CERAMIC, WIDER = "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm", "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+CAN5 = "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 TO92 = "Package_TO_SOT_THT:TO-92_Inline_Wide"
 SERVO = "Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
 SOCKETS = {"3": "left hip", "4": "left knee", "5": "right hip", "6": "right knee", "7": "neck"}
@@ -139,8 +146,10 @@ def design() -> list[Placed]:
         Placed("J1", "Battery wires", "Battery", "power-board-v3:Battery_wires", {"1": "VBAT", "2": GND}, "battery_lead", "The battery's wires lie on the board under a cable tie, so a tug never reaches the solder."),
         Placed("F1", "Device:Fuse", "7.5 A MINI", "Fuse:Fuseholder_Blade_Mini_Keystone_3568", two("VBAT", "VF"), "fuse_holder", "The main fuse. Everything on the board and in the tail is behind it."),
         Placed("U1", "Pololu 2815", "Pololu 2815", "power-board-v3:Pololu_2815", module, "main_switch", "The main switch, worked by the key on the back. Its own slider must stand on OFF, or the key does nothing. Blocks a battery wired backward."),
-        Placed("F2", "Device:Polyfuse", "0.05 A", "Capacitor_THT:C_Disc_D7.5mm_W2.5mm_P5.00mm", two("VF", "FEED"), "small_fuse", "Makes a short in the key's cable harmless."),
-        resistor("R8", "2.2k", "ON", GND, "r2k2", "Off when the key's wire breaks. Its 6 mA also keep the contact clean."),
+        Placed("F2", "Device:Polyfuse", "0.05 A", "Capacitor_THT:C_Disc_D7.5mm_W2.5mm_P5.00mm", two("VF", "FEED_F"), "small_fuse", "Makes a short in the key's cable harmless."),
+        resistor("R20", "100", "FEED_F", "FEED", "r100", "Keeps the rush into C5 and C9 to 0.13 A, for the key's sake."),
+        resistor("R8", "2.2k", "ON", GND, "r2k2", "Off when the key's wire breaks. Its 5 mA also keep the contact clean."),
+        Placed("C9", "Device:C_Polarized", "47u 25V", CAN5, two("ON", GND), "hold", "Holds the main switch on for 0.1 s if a hard step shakes the key's contact open."),
         resistor("R9", "3.3k", "VQ", "LIGHT", "r3k3", "3 mA for the light over the key."),
         Placed("J8", "Tail socket", "Tail", "Connector_Molex:Molex_Micro-Fit_3.0_43045-0600_2x03_P3.00mm_Horizontal", {"1": "ON", "2": "FEED", "3": "CHG_IN", "4": "ON_2", "5": "LIGHT", "6": GND}, "tail_socket", "Charging jack, key and its light on one plug. The light and the charger share pin 6."),
         Placed("J2", "Head socket", "Head 12 V", "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal", {"1": "VQ", "2": "VQ", "3": GND, "4": GND}, "head_socket", "Two wires each way, so one loose ground wire can't send the head's current through the USB cable."),
@@ -153,15 +162,16 @@ def design() -> list[Placed]:
         resistor("R18", "10k", "CHG_A", "CHG_BASE", "r10k", "Keeps Q4 off until D3 really conducts."),
         resistor("R19", "4.7k", "CHG_BASE", "CHG_Z", "r4k7", "Limits D3's current with a 24 V charger to 2 mA."),
         # ---- the timer: talking keeps the servos on
-        Placed("U3", "Regulator_Linear:L78L05_TO92", "78L05", TO92, {"1": "P5V", "2": GND, "3": "V_TIMER"}, "regulator", "5 V for the timer, straight from the key's other half: without it no timer, and without the timer no servos."),
-        resistor("R20", "100", "V_TIMER", "ON_2", "r100", "Keeps the rush into C5 to 0.1 A, for the key's sake."),
-        capacitor("C5", "1u", "V_TIMER", GND, "c1u", "Steadies U3.", WIDER),
+        Placed("U3", "Regulator_Linear:L78L05_TO92", "78L05", TO92, {"1": "P5V", "2": GND, "3": "ON_2"}, "regulator", "5 V for the timer, straight from the key's other half: without it no timer, and without the timer no servos."),
+        Placed("C5", "Device:C_Polarized", "47u 25V", CAN5, two("ON_2", GND), "hold", "Steadies U3, and feeds it for 0.02 s if the key's other contact is shaken open."),
         capacitor("C6", "100n", "P5V", GND, "c100n", "Steadies U3 and U2."),
         Placed("J9", "Servo socket", "Servo adapter", SERVO, {"1": GND, "2": None, "3": "DATA"}, "servo_socket", "An ordinary servo cable from the bought adapter. Only data and ground: the adapter's chips run from USB."),
-        resistor("R10", "1k", "DATA", "TRIG", "r1k", "With C7: hides spikes from the motors."),
-        capacitor("C7", "47p", "TRIG", GND, "c47p", "See R10. If the servos never get power, take it out.", "Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm"),
-        resistor("R11", "100k", "P5V", "TRIG", "r100k", "Keeps the timer quiet while the adapter's cable is out."),
-        Placed("U2", "74HCT123", "CD74HCT123E", "Package_DIP:DIP-16_W7.62mm", timer, "timer", "Every message on the data wire starts its 0.46 s again. Its output is high while the program talks."),
+        Placed("J12", "Talk socket", "Adapter TX", "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical", {"1": "TX", "2": GND}, "talk_socket", "What the computer sends, from the adapter's UART pins. Another kind of plug than the servos', so that their 12 V can never get into it."),
+        resistor("R10", "4.7k", "TX", "TRIG", "r4k7", "With C7: hides spikes from the motors. With R21: see there."),
+        resistor("R21", "2.2k", "P5V", GND, "r2k2", "Without it, J12's signal could feed U2 through its input and keep the servos on with the key out."),
+        capacitor("C7", "47p", "TRIG", GND, "c47p", "See R10.", "Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm"),
+        resistor("R11", "100k", "P5V", "TRIG", "r100k", "Keeps the timer quiet while J12's cable is out."),
+        Placed("U2", "74HCT123", "CD74HCT123E", "Package_DIP:DIP-16_W7.62mm", timer, "timer", "Every message the computer sends starts its 0.46 s again. Its output is high while the program talks."),
         capacitor("C8", "4.7u", "TIMER_RC", "TIMER_C", "c4u7", "With R12: 0.45 x 220k x 4.7u = 0.46 s.", WIDER),
         resistor("R12", "220k", "P5V", "TIMER_RC", "r220k", "See C8."),
         # ---- the servos' switch
@@ -183,7 +193,6 @@ def design() -> list[Placed]:
         *[resistor(f"R{n}", "330", "DATA", f"D_J{n}", "r_half", f"Saves the other servos if 12 V gets onto the data wire of the {name}.") for n, name in SOCKETS.items()],
         *[Placed(f"J{n}", "Servo socket", name.capitalize(), SERVO, {"1": GND, "2": f"V_J{n}", "3": f"D_J{n}"}, "servo_socket", f"Cable to the {name}.") for n, name in SOCKETS.items()],
         Placed("J10", "Ground hole", "Neck ground", "power-board-v3:Ground_wire", {"1": GND}, None, "The neck's extra ground wire, 22 AWG."),
-        Placed("J11", "Ground hole", "Spare ground", "power-board-v3:Ground_hole", {"1": GND}, None, "Spare."),
         *[Placed(f"H{i}", "Mounting hole", "M3", "MountingHole:MountingHole_3.2mm_M3", {}, None, "Screw M3, head at most 6 mm wide.") for i in range(1, 5)],
     ]
 

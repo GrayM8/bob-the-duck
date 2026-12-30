@@ -1,8 +1,8 @@
 # What the robot's program must do with power board v3 (hardware/power-board-v3/) and the bought servo adapter on it.
 # Not tried yet: there is no board so far.
 #
-# The adapter shows up as a normal USB serial port, /dev/ttyACM0 (chip CH343P). The board listens on the servos' data wire:
-# it gives them power while there are messages on it, and takes it away after 0.3 to 0.65 s of silence. That is all.
+# The adapter shows up as a normal USB serial port, /dev/ttyACM0 (chip CH343P). The board listens to what the
+# computer sends: it gives the servos power while there are messages, and takes it away after 0.3 to 0.65 s of silence. That is all.
 # There is no wire that switches the power, and none that says whether it is on.
 
 [switch_on]
@@ -12,7 +12,7 @@ why = "Send nothing but pings until then: a servo without power takes current th
 
 [servos_have_power]
 means = "at least one servo has answered in the last 0.2 s"
-why = "The board can't tell. If all 14 are silent, it is the power, the adapter's cable or the USB cable."
+why = "The board can't tell. If all 14 are silent, it is the power, one of the adapter's two cables to the board, or the USB cable. If they stay silent, stop sending: then the power is surely off."
 
 [power_came_back]
 # The board gives the power back by itself with the first message after a silence. Rule: Bob never jerks. The servos have
