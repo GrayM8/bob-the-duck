@@ -4826,7 +4826,7 @@
 		)
 		(uuid "8cd149b9-60a3-5847-a252-d93d1a93c048")
 	)
-	(text "C3 and R15 let Q1 open slowly, over about 50 ms. R14 and D5 shut it within 20 ms."
+	(text "C3, C4 and R15 let Q1 open slowly: the servos' supply comes after 0.2 to 0.5 s and rises for about 0.2 s. R14 and D5 shut it within 20 ms."
 		(exclude_from_sim no)
 		(at 217.9 165.14 0)
 		(effects
@@ -14491,7 +14491,7 @@
 				)
 			)
 		)
-		(property "Value" "220k"
+		(property "Value" "1M"
 			(at 274.32 142.8 270)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14523,7 +14523,7 @@
 				)
 			)
 		)
-		(property "Description" "With C3: opens Q1 slowly, over about 50 ms, so the servos' capacitors fill at 2 to 3 A."
+		(property "Description" "With C4 and C3: opens Q1 slowly. Smaller, and a shorted servo cable at switch-on would heat Q1 more."
 			(at 274.32 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -14545,7 +14545,7 @@
 				)
 			)
 		)
-		(property "Part number" "220 k 1/4 W 1 percent"
+		(property "Part number" "1 M 1/4 W 1 percent"
 			(at 274.32 139.7 0)
 			(hide yes)
 			(show_name no)

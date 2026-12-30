@@ -7,7 +7,7 @@
 
 [switch_on]
 order = ["open the port with 1,000,000 baud", "send a ping to servo after servo, one every 0.05 s, until one answers"]
-within = 1.0  # s. The first ping starts the board's timer, 0.07 s later the servos' supply rises for 0.04 to 0.09 s, then the servos start. Later than this: say so and stop
+within = 1.5  # s. The first ping starts the board's timer, 0.2 to 0.5 s later the servos' supply rises for about 0.2 s, then the servos start. Later than this: say so and stop
 why = "Send nothing but pings until then: a servo without power takes current through its data wire."
 
 [servos_have_power]

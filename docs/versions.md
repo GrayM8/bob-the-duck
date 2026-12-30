@@ -268,7 +268,7 @@ One small board in place of most loose wiring. Nothing is ordered.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.1 | Dec 30, 2026, 01:35 | being worked on | The timer listens to what the computer sends and no longer to the servos' wire, where servos without power might have drowned out the first message. The key's contacts may be shaken open for a moment. About $56, or $65 with its main switch. The 3D model still shows v2.1. |
+| v3.1 | Dec 30, 2026, 01:35, [`2d4bec9`](https://github.com/GrayM8/bob-the-duck/commit/2d4bec9) | being worked on | The timer listens to what the computer sends and no longer to the servos' wire, where servos without power might have drowned out the first message. The key's contacts may be shaken open for a moment. The servos' power comes on more slowly, so that a shorted cable heats its switch less. About $56, or $65 with its main switch. The 3D model still shows v2.1. |
 | v3 | Dec 29, 2026, 23:04, [`2fc7d15`](https://github.com/GrayM8/bob-the-duck/commit/2fc7d15) | replaced | A simple one with ready-made parts that can be soldered at home. Circuit, layout, price and tests written down. |
 | v2.1 | Dec 29, 2026, 20:57, [`10668ce`](https://github.com/GrayM8/bob-the-duck/commit/10668ce) | tried, not used | After the second review: one capacitor back to 47 nF, a ground wire for the neck and other parts to buy if some are sold out. Shelved on December 29 because two boards would cost about $455 (`2fc7d15`). The 3D model still shows it. |
 | v2 | Dec 29, 2026, 20:01, [`5c9f524`](https://github.com/GrayM8/bob-the-duck/commit/5c9f524) | replaced | After the first review: a slower start for the servos, a fuse for each servo cable, a timer that notices a frozen program, and the first full layout. |

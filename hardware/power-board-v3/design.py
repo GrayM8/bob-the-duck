@@ -179,7 +179,7 @@ def design() -> list[Placed]:
         resistor("R13", "100k", "TALKING", GND, "r100k", "Off if U2 is missing."),
         resistor("R14", "10k", "VQ", "HOLD_OFF", "r10k", "Shuts Q1 within 20 ms when Q2 lets go."),
         diode("D5", "D", "1N4148", "Diode_THT:D_DO-35_SOD27_P3.81mm_Vertical_AnodeUp", "GATE", "HOLD_OFF", "small_diode", "Shuts Q1 quickly, past R15."),
-        resistor("R15", "220k", "GATE", "HOLD_OFF", "r220k", "With C3: opens Q1 slowly, over about 50 ms, so the servos' capacitors fill at 2 to 3 A."),
+        resistor("R15", "1M", "GATE", "HOLD_OFF", "r1m", "With C4 and C3: opens Q1 slowly. Smaller, and a shorted servo cable at switch-on would heat Q1 more."),
         capacitor("C3", "100n", "VS", "GATE", "c100n", "See R15."),
         capacitor("C4", "1u", "VQ", "GATE", "c1u", "Keeps Q1 shut when the key is pressed.", WIDER),
         Placed("Q1", "Transistor_FET:IRF4905", "IRF4905", "power-board-v3:TO-220_lying", {"1": "GATE", "2": "VS", "3": "VQ"}, "servo_switch", "The servos' switch. Lies on copper that carries its heat away."),

@@ -828,7 +828,8 @@
         "version": "v3.1",
         "date": "2026-12-30 01:35",
         "state": "being worked on",
-        "what": "The timer listens to what the computer sends and no longer to the servos' wire, where servos without power might have drowned out the first message. The key's contacts may be shaken open for a moment. About $56, or $65 with its main switch. The 3D model still shows v2.1."
+        "what": "The timer listens to what the computer sends and no longer to the servos' wire, where servos without power might have drowned out the first message. The key's contacts may be shaken open for a moment. The servos' power comes on more slowly, so that a shorted cable heats its switch less. About $56, or $65 with its main switch. The 3D model still shows v2.1.",
+        "commit": "2d4bec9"
       }
     ]
   },
