@@ -72,6 +72,7 @@ The loads depend on how much things give, and that is partly assumed. The same f
 
 - **Joints:** the plates' give is calculated, the servo's gears and bearings are a guess. Take the table as right to within x 0.65 to x 1.4. A stiffer robot gets harder knocks, so don't make parts stiffer than they need to be.
 - **Shell:** the push depends mostly on how soft the spot is that hits. MuJoCo's own soft contacts gave a quarter as much, which is where the older "80 to 180 N on the head" came from.
+- **MuJoCo's own floor is far too soft for blows.** A head of 0.7 kg hitting it at 1.5 m/s sinks in 11 mm and feels 114 N, as if on a spring of 13 N/mm. On the real hood's 60 to 250 N/mm it is 310 to 630 N. So don't read blows off `judge.py`: use `measure_loads.py`.
 - By hand: a head of 0.5 kg hitting at 3 m/s on a spot of 300 N/mm gives 3 x √(0.5 x 300,000) = 1,160 N, in line with the hood.
 - All on a hard, flat floor. Rugs are kinder.
 
@@ -145,7 +146,19 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 - **Width beats thickness** in plates bent in their own plane, as the shin plates are: strength grows with the square of the width.
 - **Hollow is fine:** `trunk_bottom`'s column with 4 mm walls is about 5% weaker than a solid one and 24 g lighter. Its weak spot is the top of the column at the screws, at z 38, not the bearing rings.
 - **Hang loads beside or under their screws, never above:** put `trunk_top_back`'s lower screws at the height of the shelf.
-- **The head's push-off spot** gets up to 850 N when getting up and 1,550 N in a fall. Put 5 to 6 mm of TPU 95A at 40% infill over it (about 40% less push), and 3 mm of ASA with ribs every 10 mm behind it.
+- **No thick pad on the brow.** This page used to ask for 5 to 6 mm of TPU there. That was wrong: it assumed a stiff head. The hood itself is springier (30 to 60 N/mm) than 6 mm of soft TPU (about 350 N/mm), so by hand the pad takes only about 15% off the push. See [The new head](#the-new-head).
+
+## The new head
+**Not strong enough for falls yet, work in progress on 29 December.** As drawn in `new_head.py` (cfb202e), solved as five separate parts with real screws and faces that only push, in ASA:
+
+| Where it lands | Takes | In how many of 72 falls on its front |
+|---|---|---|
+| Low front corner, beside the chin | 150 N | 33 |
+| High side corner | 100 N | 22 |
+| Front upper corner, also used for getting up | 200 N | 11 |
+| Low side corner | 200 N | 6 |
+
+On a hard floor these falls hit the hood with 250 N in the middle case and 440 N at 90%. So the middle fall has a margin of 0.77, where 1.5 is the goal.
 
 ## Screws
 Holes, bosses and gaps are in [`design_rules.py`](design_rules.py). What they hold:

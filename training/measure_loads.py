@@ -28,7 +28,6 @@ from sim import JOINTS, LIMITS, STAND, TICK
 WORKERS = 9
 RECORD = 4e-4  # s between the moments that are written down
 HEAD = 732, (22, -3, 206)  # g, and its middle in mm: the new head, with everything in and on it
-GETUP_FORCE = 0.6  # share of the servos' force it may use while getting up, to spare the battery
 STALL_12V6 = 2.94 * 12.6 / 12  # N·m, 30 kg·cm at 12 V on the datasheet, on a full battery
 GRAVITY = 9.81
 
@@ -248,7 +247,7 @@ class Recorder:
     def tick(self, record=True):
         self.robot.think()
         limp = self.limp or self.robot.doing == "falling"
-        share = 0 if limp else GETUP_FORCE if self.robot.doing == "getting up" else 1
+        share = 0 if limp else self.robot.GETUP_FORCE if self.robot.doing in ("lying", "getting up") else 1
         self.m.actuator_forcerange[:] = self.full * share
         for i in range(self.steps):
             self.step(record and i % self.every == 0)

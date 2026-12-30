@@ -37,6 +37,14 @@ def test_beam(tmp_path):
     assert (stress[mid] / (L - x[mid, 0])).mean() * 30 == pytest.approx(F * 30 * h / 2 / I, rel=.04)
 
 
+def test_push_on_a_corner(tmp_path):
+    """The same beam, pushed down on the end of its top, as when a shell hits the floor: the stress halfway, against the textbook."""
+    path = solid(lambda o: o.addBox(0, 0, 0, 60, 10, 5), tmp_path / "beam.brep")
+    p = S.Part(path, {"wall": [S.Glue((0, 5, 2.5), (1, 0, 0), 50)], "floor": [S.Spot((60, 5, 5), (.5, 0, 1), 4)]}, SAME, S.Print(infill=1), size=2, blur=.15, depth=0)
+    at = next(q.at for q in p.patches if q.owner == "floor"); r = p.hold({"floor": np.r_[0, 0, -10, np.cross(at, (0, 0, -10))]}); x = p.P; mid = (abs(x[:, 0] - 30) < 2) & (x[:, 2] > 5 - 1e-6)
+    assert (p.use(r["f"])[0][0][mid] * 50 / (at[0] - x[mid, 0])).mean() == pytest.approx(10 * 6 / 10 / 5 ** 2, rel=.05)
+
+
 @pytest.mark.parametrize("near", (1.0, .6))   # the answer must not depend on the mesh
 def test_plate_with_a_hole(tmp_path, monkeypatch, near):
     """Pulled lengthwise. The stress beside the hole is 2.52 times the average there (Heywood's formula)."""

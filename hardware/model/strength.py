@@ -111,6 +111,12 @@ class Glue:
     """A flat face held on every side, as if glued. Only for tests and for places that really are glued."""
     at: tuple; out: tuple; r: float | tuple = 10.0
 
+@dataclass
+class Spot:
+    """Where something hits a surface of any shape, corners too: all of it within r of `at` that looks roughly along `out`, out of the
+    part. It pushes in every direction, spread evenly, and can't twist."""
+    at: tuple; out: tuple; r: float = 4.0
+
 
 STIFF = 3000.0  # N/mm3, how hard the other side of a contact is: a few mm of metal or glass-filled nylon
 
@@ -169,6 +175,8 @@ def patches(points, tris, holds):
                 wall = (abs(r - f.r) < .3) & (abs(face) < .35) & (h > -.2) & (h < f.depth + .2) & ~used
                 assert wall.any(), f"{owner}: no round wall of radius {f.r} at {f.at}"
                 top = a[wall] @ o - np.asarray(f.at, float) @ o; add(wall, np.c_[np.floor(th / (math.pi / 8)), rows(h, top.min(), top.max(), 2)], None, owner, i, "seat")
+            elif isinstance(f, Spot):
+                add((np.linalg.norm(d, axis=1) < f.r) & (face > .2) & ~used, np.zeros(len(c)), None, owner, i, "spot", True)
             else:
                 inside = r < f.r if np.isscalar(f.r) else (abs(d) < np.where(abs(o) > .5, 1e9, np.asarray(f.r, float))).all(1)
                 m = inside & (face < -.9) & (abs(h) < .3) & ~used
@@ -196,6 +204,7 @@ def fine_spots(holds, fine):
         for f in features:
             if isinstance(f, (Screw, Thread)): yield np.asarray(f.at, float) + unit(f.out) * 2, 4.5, fine
             elif isinstance(f, Seat): yield np.asarray(f.at, float) + unit(f.out) * f.depth / 2, f.r + 2, 2 * fine
+            elif isinstance(f, Spot): yield np.asarray(f.at, float), f.r + 1, 1.5 * fine
 
 def mesh_solid(path, size, spots, drill=()):
     """An exact solid (brep or step) with gmsh."""
@@ -211,7 +220,9 @@ def mesh_solid(path, size, spots, drill=()):
             for k, x in dict(VIn=s, VOut=size, XCenter=c[0], YCenter=c[1], ZCenter=c[2], Radius=r, Thickness=3 * size).items(): F.setNumber(b, k, x)
         if balls: m = F.add("Min"); F.setNumbers(m, "FieldsList", balls); F.setAsBackgroundMesh(m)
         for k, x in dict(MeshSizeMax=size, MeshSizeMin=size / 8, MeshSizeFromCurvature=14, Algorithm=6, Algorithm3D=10, Optimize=1).items(): gmsh.option.setNumber(f"Mesh.{k}", x)
-        gmsh.model.mesh.generate(3); tag, xyz, _ = gmsh.model.mesh.getNodes(); at = np.zeros(int(tag.max()) + 1, int); at[tag.astype(int)] = np.arange(len(tag))
+        try: gmsh.model.mesh.generate(3)
+        except Exception: gmsh.option.setNumber("Mesh.Algorithm3D", 1); gmsh.model.mesh.clear(); gmsh.model.mesh.generate(3)   # slower, but copes with thin gaps
+        tag, xyz, _ = gmsh.model.mesh.getNodes(); at = np.zeros(int(tag.max()) + 1, int); at[tag.astype(int)] = np.arange(len(tag))
         kinds, _, nodes = gmsh.model.mesh.getElements(3); return tidy(xyz.reshape(-1, 3), at[nodes[list(kinds).index(4)].astype(int)].reshape(-1, 4))
     finally: gmsh.finalize()
 
