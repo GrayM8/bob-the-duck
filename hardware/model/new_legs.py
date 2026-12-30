@@ -183,17 +183,17 @@ def wires(today: list[Wire], items: dict[str, Item]) -> list[Wire]:
     changed = []
     for wire in today:
         side, _, rest = wire.id.partition("_")
-        if rest not in ("ankle_servo_cable", "ankle_plus", "ankle_minus"):
+        if rest not in ("ankle_servo_cable", "ankle_cable"):  # from the knee servo, and from the power board
             changed.append(wire)
             continue
         s, servo = -1 if side == "right" else 1, f"{side}_ankle_servo"
-        beside = {"ankle_plus": -0.85, "ankle_minus": 0.85}.get(rest, 0)
-        points = [(f"{side}_{on}", tidy((X + u + beside, s * h, KNEE + w))) for on, (u, w, h) in path.cable("pair" if beside else "servo cable")]
-        if not beside:
+        short = rest == "ankle_servo_cable"
+        points = [(f"{side}_{on}", tidy((X + u, s * h, KNEE + w))) for on, (u, w, h) in path.cable("servo cable" if short else "second cable")]
+        if short:
             changed.append(replace(wire, start=front(f"{side}_knee_servo"), end=front(servo, False), via=tuple(points[3:-3])))
         else:  # down to the hip as before, then under the thigh cover from behind and above
             before = tuple(point for point in wire.via if point[0] == "trunk" or point[0].endswith("bracket"))
-            over = tuple((f"{side}_thigh", tidy((x + beside, s * y, z))) for x, y, z in ((-60, 70, -24), (-62, 90, -31), (-57, 108, -37), (-48, 116, -45), (-38, 117.4, -52), (-31, 117.5, -58)))
+            over = tuple((f"{side}_thigh", tidy((x, s * y, z))) for x, y, z in ((-60, 70, -24), (-62, 90, -31), (-57, 108, -37), (-48, 116, -45), (-38, 117.4, -52), (-31, 117.5, -58)))
             changed.append(replace(wire, end=front(servo), via=before + over + tuple(points[6:-3])))
     return changed
 

@@ -13,7 +13,7 @@ Where [FRAME.md](../body/design/FRAME.md) says something else about loads or pla
 Draw it in robot coordinates with the screws of [FRAME.md](../body/design/FRAME.md), then:
 
 ```
-uv run strength.py left_shin_plate --shape mine.step --material PA-CF,ASA
+uv run strength.py right_shin_inner_plate --shape mine.step --material PA-CF,ASA
 uv run strength.py --today --stock --material ASA,PA-CF      every part we have now (about 40 minutes)
 ```
 
@@ -116,9 +116,9 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 
 | Part | Shape | ASA | PA612-CF15 |
 |---|---|---|---|
-| `left_shin_plate`, 26 wide, solid | 4.4 mm flat | 0.41 | 0.87 |
+| Plate on a knee's driving horn, today `left_shin_plate`, 26 wide, solid | 4.4 mm flat | 0.41 | 0.87 |
 | | **6 mm flat** | 0.47 | **1.2** |
-| `right_shin_plate`, 26 wide, solid | **4.4 mm flat** | 0.67 | **1.4** |
+| Plate on a knee's free horn, today `right_shin_plate`, 26 wide, solid | **4.4 mm flat** | 0.67 | **1.4** |
 | | 6 mm flat | 0.97 | 2.0 |
 | `trunk_bottom`, solid | **Bearing rings 20.4 in radius with a 6 mm floor under the bearing, rim at z -15.4, solid column** | **1.06** | **1.7** |
 | | The same with an 8 mm floor, rim at z -14.4, sloping ends on the notch and a hollow column with 4 mm walls | 1.0 | 1.65 |

@@ -1,9 +1,9 @@
 """The way of the ankle's wires down the lower leg, and how their loop at the knee moves. In millimeters, right leg.
 
-Five thin wires go to the ankle: the servo cable from the knee servo (data, plus, minus) and one more pair that feeds
-the leg from its far end. Both ends of the loop are held: on the thigh by the plugs in the knee servo, on the shin by a
+Two servo cables of three thin wires each go to the ankle: one from the knee servo, and one straight from the power
+board that feeds the leg from its far end. Both ends of the loop are held: on the thigh by the plugs in the knee servo, on the shin by a
 cable tie in the channel of the outer shin plate. Between them lie LOOP mm that nothing holds, in the 7 mm of room
-between that plate and the thigh cover. The loop goes round the back of the knee, the servo cable on top of the pair;
+between that plate and the thigh cover. The loop goes round the back of the knee, the one from the knee servo on top;
 in the channel they lie side by side. At the ankle nothing moves: servo, plugs and wires all sit on the shin, and the
 foot's cap turns round them.
 
@@ -17,8 +17,8 @@ import numpy as np
 LOOP = 48.0  # from the middle of the plug to the start of the channel
 START, END = (4.95, 13.3), (0.0, -18.0)  # u, w: the knee servo's front socket, and the channel's mouth on the shin
 REACH = 19.5  # farthest the middle of the bundle may get from the axis: the thigh cover's inside is at 22.4
-WIRE = 1.6  # thick
-LANES = {"servo cable": (-2.6, 0.85), "pair": (2.5, -0.85)}  # sideways in the channel, and higher or lower in the loop
+WIRE = 1.7  # thick: 22 AWG with silicone round it
+LANES = {"servo cable": (-2.6, 0.85), "second cable": (2.5, -0.85)}  # sideways in the channel, and higher or lower in the loop
 LEVEL, CHANNEL, PLUG = 118.6, 115.1, 111.4  # h of the loop, of the wires in the channel, and of a plug's end
 OVER = 117.0  # h where they turn down into the ankle's plugs, under the ankle cap
 ANKLE_PLUGS = 4.95, -65.35  # u to each side, w

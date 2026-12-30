@@ -56,7 +56,7 @@ Lower legs, feet and the head's bearing holder, drawn in `frame/`. **Not switche
 ### How a lower leg works
 - The left leg is the mirror image of the right one. For that, the left knee and ankle servos sit turned half round, and turn the other way. The robot's software finds that in [`shared/servos.json`](../../shared/servos.json).
 - The black parts carry the robot. The white ones and the round cap only cover, so a cracked cover doesn't stop him.
-- **The wires** to the ankle go from the knee servo's front socket backward round the knee in a loop of 48 mm, down a channel in the outer shin plate, and into the ankle servo. A cable tie holds them in the channel. Nothing pulls or rubs as the knee bends. Wrap them in black tape or heat-shrink where they pass from cover to cover: two slits of 1 to 3 mm stay open there. The way is 104 mm long from plug to plug and the cable from the box is 150: shorten it.
+- **The wires** to the ankle go from the knee servo's front socket backward round the knee in a loop of 48 mm, down a channel in the outer shin plate, and into the ankle servo. A cable tie holds them in the channel. Nothing pulls as the knee bends. **Still open:** below the thigh cover and above the ankle cap the wires show in gaps of 1 to 4 mm, and they turn into the ankle's plugs in a 5.5 mm bend, where 22 AWG wire should have 6.8. The way is 104 mm long from plug to plug and the cable from the box is 150: shorten it.
 - **Horn height** is the one size nobody has measured. The free horn slides 0.9 mm on its shaft, and that covers the sizes we found. If it doesn't, only the spacer has to be printed again, in another length, or a shim goes under the free horn's plate and arm.
 
 ### Printing

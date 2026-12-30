@@ -117,7 +117,7 @@ def test_layers_matter(tmp_path):
 
 
 def shin(path, thick):
-    """The plainest left shin plate that fits the screws: a slab with a step for the ankle servo."""
+    """The plainest left shin plate that fits the screws of today's leg: a slab with a step for the ankle servo."""
     def draw(o):
         y = 109.05; body, _ = o.fuse([(3, o.addBox(-48, y, -110, 26, thick, 42.5))], [(3, o.addBox(-48, 105.9, -138, 26, thick, 29)), (3, o.addBox(-48, 105.9, -112, 26, y - 105.9 + thick, 6))])
         holes = [(-35.06 + a, y, -78.72 + b, 1.7) for a, b in ((7, 0), (-7, 0), (0, 7), (0, -7))] + [(x, y, -99.05, 1.7) for x in (-27.06, -43.06)] + [(x, 105.9, -128.37, 1.25) for x in (-24.81, -45.31)]
@@ -128,7 +128,7 @@ def shin(path, thick):
 def test_weak_part_is_caught(tmp_path):
     """A 1.2 mm thin shin plate must fail and a 10 mm one must do far better."""
     margin = {}
-    for thick in (1.2, 10.0): r = S.judge("left_shin_plate", shin(tmp_path / f"shin{thick}.brep", thick), picture=False); margin[thick] = r["score"]
+    for thick in (1.2, 10.0): r = S.judge("left_shin_plate_today", shin(tmp_path / f"shin{thick}.brep", thick), picture=False); margin[thick] = r["score"]
     assert margin[1.2] < .5 and margin[10.0] > 3 * margin[1.2], margin
 
 
