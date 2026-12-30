@@ -25,7 +25,7 @@ Print the cradle standing on its back plate, without supports.
 
 ## The head in numbers
 
-227 mm long, 196 wide and 70 tall without the antennas: x from -103.8 to 123 and z from 170 to 240, in mm from the base point with the robot standing straight-legged. About 705 g without the antennas, which add 6 g each, and its middle is at (30, -3, 206). Added up from the [3D model](../model/) on December 30, 2026. What the simulator counts with is in [`training/our_robot.toml`](../../training/our_robot.toml):
+227 mm long, 196 wide and 70 tall without the antennas: x from -103.8 to 123 and z from 170 to 240, in mm from the base point with the robot standing straight-legged. About 705 g without the antennas, which add 6 g each, and its middle is at (30, -3, 206). Added up from the [3D model](../model/) on December 30, 2026, with `uv run made_of.py head` there. What the simulator counts with is in [`training/our_robot.toml`](../../training/our_robot.toml):
 
 | | g |
 |---|---|
