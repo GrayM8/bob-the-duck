@@ -177,72 +177,71 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 - **No thick pad on the brow.** This page used to ask for 5 to 6 mm of TPU there. That was wrong, see [The new head](#the-new-head).
 
 ## The new head
-**When he falls over onto a hard floor, one of the head's covers gets a crack of about 1 cm in roughly 4 to 6 of 10 falls, on a rug in at most 1 of 10.** It starts in the lower front corner of the white hood or beside the antenna on the white back. The places over their strength are at most 2 cm long, so expect a hairline. A piece that breaks off is unlikely, but the calculation can't rule it out in the hardest falls. The parts inside hold: by the careful numbers the black deck gets a small crack in 3 of 100 falls, by the filament maker's numbers never. We accept that: a cover costs $2 to $3.
+**When he falls over onto a hard floor, one of the head's covers gets a crack in 3 to 45 of 100 falls, usually less than 1 cm long.** The first number is with the filament maker's strengths, the second with our careful ones. On a rug it hardly ever happens. It starts in a front corner of the white hood or beside the antenna on the white back. Expect a hairline. A piece that breaks off is unlikely, but the calculation can't rule it out in the hardest falls: there the place over its strength is up to 3 cm long. The parts inside hold: by the careful numbers the black deck gets a crack in 2 of 100 falls, by the maker's never. We accept that: a cover costs $2 to $3.
 
-How it was judged, on 30 December with head v4.4: `uv run head_falls.py`. Five separate parts with real screws, faces that only push, every part with its layers as it is printed. 100 knocks with a shove of 0.6 to 1.6 m/s, of which 89 ended in a fall (90 on the rug). Every place of the head that touches the floor gives as much as the calculated head does there. Careful = the strengths this page uses. Maker = the filament maker's own test bars, which are about 1.3 times stronger along and 1.8 times across the layers.
+How it was judged, on 30 December with head v4.6: `uv run head_falls.py`. Five separate parts with real screws, faces that only push, every part with its layers as it is printed. 100 knocks with a shove of 0.6 to 1.6 m/s, of which 88 ended in a fall. Every place of the head that touches the floor gives as much as the calculated head does there. Careful = the strengths this page uses. Maker = the filament maker's own test bars, which are about 1.3 times stronger along and 1.8 times across the layers.
 
 **Falls in which something gets a crack of 5 mm or more** (in brackets: of 1 cm or more):
 
 | | Hard floor, careful | Hard floor, maker | Rug, careful | Rug, maker |
 |---|---|---|---|---|
-| **As drawn, white covers in ASA** | **58%** (40%) | **40%** (0%) | **9%** (6%) | **0%** |
-| Hood in PolyMax PC | 57% (18%) | 27% (0%) | 6% (3%) | 0% |
-| Hood and back in PolyMax PC | 48% (13%) | 24% (0%) | 2% (0%) | 0% |
-| **ASA, thicker inside at two places** | **51%** (10%) | **7%** (0%) | | |
-| Both, thicker and in PolyMax PC | 29% (0%) | 3% (0%) | | |
-| ASA, washers under the screws three times softer | 54% (37%) | 39% (0%) | | |
-| ASA, softer washers and holes that let the covers slide 1.5 mm | 55% (42%) | 40% (0%) | | |
-| ASA, the neck pulls the head away from the floor while he falls | 49% (40%) | 40% (0%) | | |
-| ASA, no servo lets go while he falls | 58% (35%) | 35% (0%) | | |
-| ASA, half the shove: he just tips over | 41% (21%) | 20% (0%) | | |
+| **Head v4.6, white covers in ASA** | **45%** (15%) | **3%** (1%) | | |
+| v4.6 with hood and back in PolyMax PC | 15% (6%) | 1% (0%) | | |
+| Head v4.4, before its covers got thicker inside | 58% (40%) | 40% (0%) | 9% (6%) | 0% |
+| v4.4, hood in PolyMax PC | 57% (18%) | 27% (0%) | 6% (3%) | 0% |
+| v4.4, hood and back in PolyMax PC | 48% (13%) | 24% (0%) | 2% (0%) | 0% |
+| v4.4, washers under the screws three times softer | 54% (37%) | 39% (0%) | | |
+| v4.4, softer washers and holes that let the covers slide 1.5 mm | 55% (42%) | 40% (0%) | | |
+| v4.4, the neck pulls the head away from the floor while he falls | 49% (40%) | 40% (0%) | | |
+| v4.4, no servo lets go while he falls | 58% (35%) | 35% (0%) | | |
+| v4.4, half the shove: he just tips over | 41% (21%) | 20% (0%) | | |
 
-- **What helps is a little plastic at the right two places.** Softer washers, sliding covers and another way to fall change nothing: each time the floor pushes just as hard, 300 to 320 N in the middle.
-- **Thicker inside** means 1 g more in the hood's lower front corners, where a gap behind the face leaves only 2.5 mm of plastic, and 7 g more on the inside of the back, 0.8 mm round the antenna rings and 1.2 mm under the two long screws. About 8 g and $0.25, and nothing of it can be seen from outside. It isn't drawn yet.
+- **What helped is a little plastic at the right places.** Softer washers, sliding covers and another way to fall change nothing: each time the floor pushes just as hard.
+- **What v4.6 has more, all inside, about 7 g:** the hood's lower front corners are filled behind the face, where a gap left only 2.5 mm of plastic. The back is 0.8 mm thicker round the antenna rings and 1.2 mm under the two long screws.
 - **What a crack is:** the calculation shows how large the place is where the plastic is over its strength, so where a crack starts. It doesn't show how far it runs. Across the layers this ASA takes [6.7 kJ/m²](https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf) to tear. The head stores about 1 J in a typical fall, and even if all of it went into one crack, that would be 5 cm in a 3 mm wall.
-- **An older version of this page said 54% and 28%.** It counted every tiny point at a sharp inner corner that is over its strength. Counted like that it's 76% and 53% now, with a head that is 19% heavier than then: the floor pushes with 310 instead of 230 N in the middle.
+- **An older version of this page said 54% and 28%.** It counted every tiny point at a sharp inner corner that is over its strength. Counted like that it's 76% and 53% now, for v4.4, with a head that is 19% heavier than then: the floor pushes with 310 instead of 230 N in the middle.
 - Wood, tile and concrete all count as the hard floor. The rug is a guess: 5 mm that give way at 20 N per mm, then flat.
 - The truth on a hard floor should lie between careful and maker: our prints will be a little worse than the maker's bars, but plastic also takes short blows better than slow pushes, and a spot that is over its limit bends a little before it cracks.
 - Nobody has dropped a real one yet. How this compares with the stock head is [further down](#how-far-to-trust-strengthpy).
 
-**How often does he fall at home?** In simulated homes walk v2 fell once in 60 homes, about 5 hours of wandering, when it was put down on a 12 mm rug, and walk v1.1 not once in 9 hours. So count on one crack in some 10 to 30 hours of wandering on hard floors, and hardly any on carpet.
+**How often does he fall at home?** In simulated homes walk v2 fell once in 60 homes, about 5 hours of wandering, when it was put down on a 12 mm rug, and walk v1.1 not once in 9 hours. So count on a crack once in 10 hours of wandering on hard floors at worst, probably far less often, and hardly ever on carpet.
 
-**Which part, in 89 falls on a hard floor:**
+**Which part, in 88 falls on a hard floor:**
 
 | Part | Cracks, careful | Its cracks, middle and longest | Cracks, maker | To print again |
 |---|---|---|---|---|
-| Hood, white | 35 | 12 and 19 mm | 32 | 85 g of ASA, about $2.50 |
-| Back, white | 16 | 9 and 17 mm | 4 | 62 g, about $1.90 |
-| Deck, black, inside | 3 | 5 mm | 0 | 19 g, about $0.60 |
-| Floor, black | 1 | 7 mm | 0 | 61 g, about $1.80 |
+| Hood, white | 27 | 7 and 33 mm | 0 | 85 g of ASA, about $2.50 |
+| Back, white | 19 | 8 and 23 mm | 3 | 62 g, about $1.90 |
+| Deck, black, inside | 2 | 12 mm | 0 | 19 g, about $0.60 |
+| Floor, black | 2 | 6 mm | 0 | 61 g, about $1.80 |
 | Face with its carrier | 0 | | 0 | |
 
-**Print one spare hood and one spare back ahead,** about $4.50 of ASA.
+**Print one spare hood and one spare back ahead,** about $4 of ASA.
 
-**The displays in the eyes** are what we know least about. In a typical fall on a hard floor they feel about 43 g for a hundredth of a second, in a bad one 60 g, 75 g at worst, and 9 g getting up. On a rug it's 30, 46 and 55 g. Small displays are usually tested with [30 g for 11 ms](https://www.elecrow.com/download/product/DLP33050B/5.0inch_Specification.pdf) or 60 g for 6 ms; ours has no published test. A test only says that they survive at least that much. **Foam under them doesn't help:** to feel less than 40 g, an eye would have to move 14 mm on its foam in a typical fall and 31 mm in the worst. Foam with less room makes it worse, up to 1.5 times, because the eye bounces on it. So screwed on firmly is right, and the thin foam ring in front only keeps the glass off hard edges. A [bench test](../../docs/results.md) with a spare one comes before the first real fall.
+**The displays in the eyes** are what we know least about. In a typical fall on a hard floor they feel about 46 g for a hundredth of a second, in a bad one 61 g, in the hardest of 88 falls 102 g, and 12 g getting up. Small displays are usually tested with [30 g for 11 ms](https://www.elecrow.com/download/product/DLP33050B/5.0inch_Specification.pdf) or 60 g for 6 ms; ours has no published test. A test only says that they survive at least that much. **Foam under them doesn't help:** to feel less than 40 g, an eye would have to move about 14 mm on its foam in a typical fall and 30 mm in a hard one. Foam with less room makes it worse, up to 1.5 times, because the eye bounces on it. So screwed on firmly is right, and the thin foam ring in front only keeps the glass off hard edges. A [bench test](../../docs/results.md) with a spare one comes before the first real fall.
 
 **Where the floor hits,** and what each place takes in careful numbers until a point is over its strength:
 
-| Place | Of 89 falls | Takes |
-|---|---|---|
-| **Low front corner of the hood, beside the chin** | 36 | 187 N, the most critical |
-| Antenna hub, resting on the ring of the back shell | 22 | 204 N |
-| Rear corner | 16 | 204 N |
-| Front upper corner, also used for getting up | 10 | 223 N |
-| High side corner | 2 | 140 N |
-| Chin | 2 | 146 N |
-| Low side corner | 1 | 192 N |
+| Place | Of 88 falls | Takes | Took in v4.4 |
+|---|---|---|---|
+| Low front corner of the hood, beside the chin | 38 | 257 N | 187 N |
+| **Antenna hub, resting on the ring of the back shell** | 22 | 236 N | 204 N |
+| Rear corner | 16 | 249 N | 204 N |
+| Front upper corner, also used for getting up | 8 | 241 N | 223 N |
+| High side corner | 2 | 169 N | 140 N |
+| Low side corner | 2 | 209 N | 192 N |
 
-The floor pushes with 310 N in a typical fall and 430 N in a bad one.
+The floor pushes with 330 N in a typical fall and 450 N in a bad one.
 
 **What makes the difference,** all inside, about 8 g: solid blocks in the hood's front corners, ten soft TPU washers under the screws of hood and back, cones at the deck's front posts, and only 0.3 mm between each antenna hub and a ring on the back shell that catches it, so that the small servo's shaft doesn't have to.
 
 **A rubber chin?** No. A strip of TPU on the black floor's front edge, 1 mm proud, changed nothing worth having in an older count: 51% of the falls instead of 52%. The white corner beside it lands too.
 
-**Tougher covers?** Polymaker PolyMax PC White ([0.75 kg, $39](https://www.matterhackers.com/store/l/polymaker-polymax-pc-filament-075kg/sk/MYKC5KX6)) makes the cracks shorter and, by the maker's numbers, a third less frequent. Against it: it wants [70 to 100 °C around it](https://wiki.polymaker.com/polymaker-products/more-about-our-products/documents/technical-data-sheets/polycarbonate/polymax-tm-pc) while printing, which a closed printer without a heater (45 to 60 °C) doesn't reach, and [owners report bad warping of large PC parts](https://forum.bambulab.com/t/warping-with-pc-on-p1s/210869) there. Its white is a little darker and grayer (the maker says #DDD7D3, our ASA measures #EBE7E4), so hood and back should both be PC. The two are about 17 g heavier and tired fastest in the one test we found. Thicker ASA does more than PC does, so that comes first.
+**Tougher covers?** Polymaker PolyMax PC White ([0.75 kg, $39](https://www.matterhackers.com/store/l/polymaker-polymax-pc-filament-075kg/sk/MYKC5KX6)) makes the cracks shorter and, by the maker's numbers, rarer. Against it: it wants [70 to 100 °C around it](https://wiki.polymaker.com/polymaker-products/more-about-our-products/documents/technical-data-sheets/polycarbonate/polymax-tm-pc) while printing, which a closed printer without a heater (45 to 60 °C) doesn't reach, and [owners report bad warping of large PC parts](https://forum.bambulab.com/t/warping-with-pc-on-p1s/210869) there. Its white is a little darker and grayer (the maker says #DDD7D3, our ASA measures #EBE7E4), so hood and back should both be PC. The two are about 17 g heavier and tired fastest in the one test we found. The thicker ASA of v4.6 already does more than PC did in v4.4, so start with ASA.
 
 **No thick pad on the brow.** The hood gives by itself, about 40 N per mm, and 6 mm of soft TPU is far stiffer (about 350 N per mm).
 
-**Getting up** pushes with about 65 N in the middle case and 170 N in 1 of 10, on the front upper corners. The careful margin is 2.4 in the middle case. In 1 of 89 get-ups the deck gets a crack of 5 mm by the careful numbers, on a rug and by the maker's numbers none. This counts everything after he starts to get up, so also tipping over again.
+**Getting up** pushes with about 65 N in the middle case and 170 N in 1 of 10, on the front upper corners. The careful margin is 2.7 in the middle case. In 2 of 88 get-ups the deck gets a crack by the careful numbers, in 1 by the maker's, on a rug in none. This counts everything after he starts to get up, so also tipping over again.
 
 **Scuffing.** Each get-up rubs the front corners with about 0.1 J, each fall some place with about 0.4 J. Indoors, 300 get-ups leave a matte spot: printed ABS on something smooth loses [about 0.0003 mm³ per J](https://eprints.whiterose.ac.uk/id/eprint/195418/7/Impact%20of%20processing%20defects%20on%20microstructure%2C%20surface%20quality%2C%20and%20tribological%20performance%20in%203D%20printed%20polymers%20.pdf). On something like fresh sandpaper it loses [about 1.6 mm³ per J](https://pmc.ncbi.nlm.nih.gov/articles/PMC11548368/), which would take 2 mm off the corner, of 3.7 mm of plastic there. Concrete lies in between. So no wear part: a scuffed corner is part of his character, and a new hood is cheap.
 
