@@ -347,7 +347,7 @@ def mark() -> str:
 def check():
     missing = {w.id for w in WIRES} - drawn
     assert not missing, f"Not in the picture: {sorted(missing)}"
-    known = {"computer", "depth_camera", "heat_plate", "camera", "ears_board", "microphone_ring", "speaker", "headlamp", "regulator",
+    known = {"computer", "depth_camera", "heat_plate", "camera", "ears_board", "microphone_ring", "speaker", "headlamp", "reflector", "regulator",
              *(f"{side}_{part}" for side in ("left", "right") for part in ("eye", "antenna_servo", "antenna_horn"))}
     assert HEAD_PARTS <= known, f"New in the head: {sorted(HEAD_PARTS - known)}"
 

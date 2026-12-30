@@ -33,7 +33,7 @@ PARTS = {
     "right eye screen": ["right_eye"],
     "camera": ["camera"],
     "depth camera": ["depth_camera", "heat_plate"],
-    "headlamp": ["headlamp"],
+    "headlamp": ["headlamp", "reflector"],
     "head wiring": ["head_wiring"],
 }
 CLOSE = {"grams": 0.5, "size": 1.0, "at": 1.0}  # differences up to this don't matter to the simulation

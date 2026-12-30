@@ -122,7 +122,8 @@ def head_bought() -> list[Item]:
         put("regulator", power.regulator(), head_shell.REGULATOR, RIGHT, UP, UP, 13, "head_tray", decided=False),
         put("camera", head_parts.wide_camera(), head_shell.CAMERA, RIGHT, DOWN, FRONT, 12),
         put("depth_camera", head_parts.depth_camera(), head_shell.DEPTH, LEFT, (np.sin(tilt), 0, np.cos(tilt)), FRONT, 13),
-        put("headlamp", head_parts.headlamp(), head_shell.LAMP, LEFT, UP, FRONT, 12),
+        put("headlamp", head_parts.headlamp(), head_shell.LAMP, LEFT, UP, FRONT, 12, "heat_plate"),
+        put("reflector", head_parts.reflector(), (head_shell.REFLECTOR, *head_shell.LAMP[1:]), RIGHT, DOWN, FRONT, 11),
         Item("heat_plate", plate, "head", "head", pull=FRONT, order=14, held_by=("face_carrier",)),
     ]
     for side, s in (("left", 1), ("right", -1)):
@@ -383,7 +384,7 @@ STEPS = [
     Step("Head floor", "Push it up over the neck until both big boards stand in its grooves. The regulator goes on it, but has no mount yet.", ("head_tray", "regulator", "regulator_*", "head_wiring")),
     Step("Back of the head", "Lay in the ring of foam and the speaker, and screw the clamp over them. Put each antenna servo's cable into the lower of its two plugs: the speaker is in the way of the upper one. Then screw in, from outside, both servos. Screw the antenna hubs to the servos' horns and push in the rods.", ("head_cowl", "speaker", "speaker_foam", "speaker_clamp", "*_antenna_servo", "*_antenna_horn", "*_antenna_hub", "*_antenna", "head_screw_speaker_*", "head_screw_servo_*", "head_screw_horn_*"), "1.3, 1.5 and 2 mm hex keys", "back of the head"),
     Step("Back onto the head", "Two long screws go down into the brass inserts of the bearing holder, and one on each side into the floor.", ("head_screw_bearing_*", "head_screw_back_*"), "2 and 2.5 mm hex keys"),
-    Step("Face", "Screw the eyes, the cameras with their foam, and the heat plate with the lamp into the carrier. Then screw the camera's cone and the face onto its front.", ("face_carrier", "*_eye", "camera", "depth_camera", "depth_foam", "heat_plate", "headlamp", "camera_ring", "head_face", "head_screw_eye_*", "head_screw_camera_*", "head_screw_depth_*", "head_screw_face_*"), "1.3 and 2 mm hex keys", "face"),
+    Step("Face", "Screw the eyes, the cameras with their foam, and the heat plate into the carrier, with the lamp stuck onto it with heat-conducting tape. Fix the lamp's reflector in its seat from the front with two drops of glue. Then screw the camera's cone and the face onto the front.", ("face_carrier", "*_eye", "camera", "depth_camera", "depth_foam", "heat_plate", "headlamp", "reflector", "camera_ring", "head_face", "head_screw_eye_*", "head_screw_camera_*", "head_screw_depth_*", "head_screw_face_*"), "1.3 and 2 mm hex keys", "face"),
     Step("Face onto the head", "Stand it on the head's floor and put in two screws from below.", ("head_screw_foot_*",), "2.5 mm hex key"),
     Step("Hood", "Put it on from above: four screws in the roof, one on each side and two from below. Plug in the eyes, then screw on the black corner caps.", ("head_hood", "head_pad_*", "head_screw_roof_*", "head_screw_side_*", "head_screw_low_*", "head_screw_cap_*"), "2 mm hex key"),
     Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the switch is off before you plug it in, and put the fuse in last.", ("battery", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
@@ -455,7 +456,7 @@ MEET = {
     "head_cowl": "head_tray *_antenna_hub *_antenna_servo speaker speaker_clamp speaker_foam head_bearing_mount",
     "speaker": "speaker_clamp speaker_foam",
     "head_face": "head_tray camera_ring",
-    "face_carrier": "head_face head_tray *_eye camera depth_camera headlamp depth_foam camera_ring",
+    "face_carrier": "head_face head_tray *_eye camera depth_camera reflector depth_foam camera_ring",
     "head_tray": "computer ears_board",
     "head_deck": "computer ears_board microphone_ring head_servo_mount",
     "*_antenna_hub": "*_antenna_horn",

@@ -39,7 +39,7 @@ POSES = dict(head_yaw=np.linspace(-108.9, 108.9, 9), head_pitch=np.linspace(-45,
 
 # Parts that are meant to touch: screwed, pressed or lying on each other.
 JOINED = {
-    "face_carrier": "head_face head_tray left_eye right_eye camera depth_camera headlamp depth_foam camera_ring",
+    "face_carrier": "head_face head_tray left_eye right_eye camera depth_camera reflector depth_foam camera_ring",
     "head_face": "head_tray head_hood camera_ring",
     "head_hood": "head_cowl head_tray head_deck head_pad_left head_pad_right",
     "head_cowl": "head_tray antenna_left_base antenna_right_base left_antenna_servo right_antenna_servo speaker speaker_clamp speaker_foam bearing_mount",
@@ -307,12 +307,12 @@ def lamp_to_camera(new):
     def round_spots(place, r):
         return [np.array(place) + [0, q * r * np.cos(a), q * r * np.sin(a)] for q in (0.4, 0.8, 1) for a in turn]
 
-    lamp = round_spots((design.LAMP[0] + 11.9, *design.LAMP[1:]), 9)
+    lamp = round_spots((design.REFLECTOR + 9.8, *design.LAMP[1:]), 8.3)
     glass = round_spots((design.CAMERA[0] + 8.0, *design.CAMERA[1:]), 2.6)
     starts, ends = np.array([a for a in lamp for _ in glass]), np.array([b for _ in lamp for b in glass])
     dark = np.zeros(len(starts), bool)
     for name, other in new.items():
-        if other.item.on == "head" and name not in ("headlamp", "camera") and check.close(other, starts.min(0), ends.max(0), 2):
+        if other.item.on == "head" and name not in ("headlamp", "reflector", "camera") and check.close(other, starts.min(0), ends.max(0), 2):
             for points, sides in other.pieces:
                 dark |= stopped(starts, ends, points, sides)
     return 100 - dark.mean() * 100

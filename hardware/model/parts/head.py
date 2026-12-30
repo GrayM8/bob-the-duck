@@ -7,7 +7,7 @@ looking up along +z. Numbers without a comment come from the maker's drawing nam
 from functools import cache
 from math import cos, radians, sin, tan
 
-from build123d import Align, Axis, Box, Circle, Compound, Cylinder, Polyline, Pos, Rectangle, RectangleRounded, RegularPolygon, Rot, extrude, fillet, loft, make_face
+from build123d import Align, Axis, Box, Circle, Compound, Cylinder, Plane, Polyline, Pos, Rectangle, RectangleRounded, RegularPolygon, Rot, extrude, fillet, loft, make_face, revolve
 
 from core import Body, Hole, Part, Port, Room, Shape
 
@@ -517,19 +517,17 @@ def amoled_eye():
 def _headlamp_bodies():
     star = extrude(RegularPolygon(20 / 3**0.5, 6), -1.5) - [post(11.547 * cos(radians(60 * i)), 11.547 * sin(radians(60 * i)), -2, 1, 3.2) for i in range(6)]
     dome = Pos(0, 0, 2.6) * Cylinder(3, 2.5, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    cup = loft([Pos(0, 0, 1.0) * Circle(5.2), Pos(0, 0, 12) * Circle(10)]) - loft([Pos(0, 0, 0.99) * Circle(4.4), Pos(0, 0, 12.01) * Circle(9.2)])
     return [
         Body("metal star", star, "#d3d6d9", "metal"),
         Body("LED", post(0, 0, 0, 2.6, 8), WHITE),
         Body("LED lens", fillet(dome.edges().group_by(Axis.Z)[-1], 2.2), "#f4e9a8", "glass"),
-        Body("reflector", cup, "#c9cdd2", "metal"),
         Body("solder pads", many(*[Pos(7 * cos(radians(a)), 7 * sin(radians(a)), 0.05) * Rot(0, 0, a) * Box(1.8, 2.6, 0.1) for a in (30, 150, 210, 330)]), BRASS, "metal"),
     ]
 
 
 @cache
 def headlamp():
-    """A white LED on its metal star, with a small reflector. Origin in the middle of the star's front face."""
+    """A white LED on its metal star. Origin in the middle of the star's front face."""
     return Part(
         id="headlamp",
         name="Headlamp",
@@ -540,15 +538,48 @@ def headlamp():
         shape=Shape(
             "estimated",
             "https://cdn-shop.adafruit.com/datasheets/BL-HP20AxxxL.pdf",
-            1.5,
-            "The LED and its star are from the maker's drawing. The reflector, 20 mm wide and 12 mm tall, is a guess: none is chosen yet.",
+            0.5,
+            "From the maker's drawing, except the LED's two legs, which are left out: they reach about 6.4 mm from the middle and 1.8 mm up.",
         ),
-        grams=5,  # guess: 1.3 g of aluminum, the LED and a plastic reflector
+        grams=2,  # guess: 1.3 g of aluminum and the LED
         maker="Adafruit 518",
         price=3.95,
         link="https://www.adafruit.com/product/518",
         ports=(Port("wires", (6.1, 3.5, 0.1), (0, 0, 1), "2 wires, soldered on", ("+", "-")),),
-        rooms=lambda: [Room("light goes out", loft([Pos(0, 0, 12) * Circle(9.2), Pos(0, 0, 60) * Circle(37)]))],
+    )
+
+
+REFLECTOR_INSIDE = (0, 5.7), (2.1, 6.5), (4.4, 7.1), (6.7, 7.55), (9.9, 8.3)  # height above its back, and radius
+
+
+def _reflector_bodies():
+    inside = [(r, z) for z, r in REFLECTOR_INSIDE]
+    wall = Plane.XZ * make_face(Polyline(*inside, (9.85, 9.9), (9.85, 9.05), (9.2, 9.05), (6.85, 0), inside[0]))
+    rib = box(6.2, 10.35, -1.05, 1.05, 0, 9.9) & loft([Circle(7.55), Pos(0, 0, 9.05) * Circle(9.9)]) + box(9, 10.35, -1.25, 1.25, 9.05, 9.9)
+    return [Body("reflector", revolve(wall, Axis.Z) + (rib - loft([Pos(0, 0, -0.01) * Circle(6.5), Pos(0, 0, 9.91) * Circle(9.0)])), "#c9cdd2", "metal")]
+
+
+@cache
+def reflector():
+    """The silver cone in front of the headlamp. Origin in the middle of its back, its rib toward +x."""
+    return Part(
+        id="reflector",
+        name="Headlamp reflector",
+        kind="bought",
+        layer="electronics",
+        purpose="Throws the headlamp's light forward, about 76 degrees wide.",
+        bodies=_reflector_bodies,
+        shape=Shape(
+            "maker drawing",
+            "https://www.carclo-optics.com/products/optic-10170",
+            0.2,
+            "Carclo's drawing 60426. How far the rib on its side sticks out is only partly given there.",
+        ),
+        grams=1,  # guess: its volume in polycarbonate
+        maker="Carclo 10170",
+        price=1.48,
+        link="https://www.digikey.com/en/products/detail/carclo-technical-plastics/10170/2641626",
+        rooms=lambda: [Room("light goes out", loft([Pos(0, 0, 9.9) * Circle(8.3), Pos(0, 0, 60) * Circle(8.3 + 50.1 * tan(radians(43)))]))],
     )
 
 

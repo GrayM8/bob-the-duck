@@ -35,7 +35,7 @@ sys.path.insert(0, str(HERE.parents[1] / "model"))
 import design_rules as rules  # noqa: E402
 import shapes  # noqa: E402
 from core import Body, Item, turned  # noqa: E402
-from parts.head_shell import ANTENNA, BEARING_TOP, CAMERA, COMPUTER, DEPTH, EYE, LAMP, LOOK_DOWN, RING, SERVO_FACE, SPEAKER, SPIN  # noqa: E402
+from parts.head_shell import ANTENNA, BEARING_TOP, CAMERA, COMPUTER, DEPTH, EYE, LAMP, LOOK_DOWN, REFLECTOR, RING, SERVO_FACE, SPEAKER, SPIN  # noqa: E402
 from parts.printed import _design  # noqa: E402
 from robot import head_bought  # noqa: E402
 
@@ -130,11 +130,11 @@ def on_tilted(x, y, z):
 
 
 def heat_plate():
-    """1 mm aluminum behind the depth camera, with a bent tab the headlamp's star is screwed to."""
+    """1 mm aluminum behind the depth camera, with a bent tab the headlamp's star is stuck to."""
     y, t, back = LAMP[1], PLATE, LAMP[0] - 1.5  # the back of the star
     plate = box(-3 - t, -3, -47.5, 47.5, -16, 16) - [disc("front", (s * 43.5, 12 * k), 1.7, -10, 0) for s in (1, -1) for k in (1, -1)]
     x, _, z = on_tilted(-3 - t, 0, -18)
-    tab = box(x, back, y - 9, y + 9, z - t, z) + box(back - t, back, y - 9, y + 9, LAMP[2] - 13.1, z) - [disc("front", (y + s * 5.77, LAMP[2] - 10), 1.7, 91, 100) for s in (1, -1)]
+    tab = box(x, back, y - 9, y + 9, z - t, z) + box(back - t, back, y - 9, y + 9, LAMP[2] - 10, z)
     plate = TILTED * (plate + box(-3 - t, -3, y - 9, y + 9, -18, -16)) + tab
     return plate - box(80, 93, -11.2, 11.2, 190, 211.6)  # open where the tilt servo's plugs are
 
@@ -536,6 +536,10 @@ EDGE_SCREWS = [(s * 81.5, 189.5) for s in (1, -1)]
 CLIPS = {1: (56, 195, 315), -1: (56, 205, 315)}  # where a screw and washer hold an eye's edge: degrees from its own x axis
 
 
+REFLECTOR_ROOM = ring("front", (0, *LAMP[1:]), [(0, REFLECTOR - 1), (6.95 - 0.26, REFLECTOR - 1), (9.3, REFLECTOR + 9.05), (0, REFLECTOR + 9.05)])
+RIB_ROOM = box(90, REFLECTOR + 10, LAMP[1] - 10.6, LAMP[1], LAMP[2] - 1.5, LAMP[2] + 1.5)
+
+
 def carrier(parts):
     """Black. Holds both eyes, both cameras and the lamp, and hides the boards.
     It prints face down, because its whole front is flat."""
@@ -570,7 +574,7 @@ def carrier(parts):
     for side, s in SIDES:
         cut.append(at((CARRIER, cy + s * 10.5, cz - 0.1), X) * rules.screw_hole("M2", 6, "flat"))
         parts.screw(f"camera_{side}", (CARRIER, cy + s * 10.5, cz - 0.1), X, 6, 0.3, "M2", "flat")
-    # lamp: a closed sleeve, so no light gets inside the head
+    # lamp: a sleeve that no light gets through, with a seat for its reflector's cone and a groove for the rib on it
     add.append(round_(LAMP[1:], 11.9, 97.5, CARRIER))
     # screws from the front, the depth camera's two posts, and the feet
     for y, z in FACE_SCREWS + EDGE_SCREWS:
@@ -586,7 +590,8 @@ def carrier(parts):
     for x, y in FEET:
         add.append(Pos(x, y, 187.1) * Cylinder(4.0, 7.6) + box(x, CARRIER, y - 4, y + 4, 183.3, 190.9))
         cut.append(at((x, y, 183.3), -Z) * rules.insert_pocket("M3"))
-    solid = fuse(*add) - cut - round_(LAMP[1:], 10.25, 80, 120)
+    cut += [round_(LAMP[1:], 10.25, 80, REFLECTOR + 2), REFLECTOR_ROOM, RIB_ROOM]
+    solid = fuse(*add) - cut
     solid = fuse(solid, *[round_((cy + y, cz + 12.4), 0.95, CAMERA[0] - 1.3, 104.5) for y in (10.5, -10.5)])
     parts.put("face_carrier", solid & HELM(-3) & box(80, 120, -200, 200, 183.3, 300), BLACK, "matte")
     # the small cone that guards the camera's lens
@@ -632,7 +637,7 @@ def face(parts):
     rims = CAMERA[1:], LAMP[1:]  # two equal ones, side by side
     solid = fuse(solid, *[ring("front", (0, *c), [(5, 106.5), (11, 106.5), (11, 109.4), (10.4, 110.0), (5, 110.0)]) for c in rims])
     slot = loft([Plane((x, 0, (low + high) / 2), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * Rectangle(2 * wide, high - low) for x in (SKIN - 0.1, front + 0.1) for wide, low, high in [window(x)]])
-    solid = solid - slot - [round_(c, 9.0) for c in rims] - round_(LAMP[1:], 10.4, 90, LAMP[0] + 12.5) - ring("front", (0, *LAMP[1:]), [(0, 108.5), (9.7, 108.5), (9.7, 109.3), (10.8, 110.6), (0, 110.6)]) - round_(CAMERA[1:], 10.7, 90, 107.1) - eye_holes(17.2) - eye_holes(18.6, 90, EYE[0] + 0.3)  # the eyes reach into their rims
+    solid = solid - slot - [round_(c, 9.0) for c in rims] - round_(LAMP[1:], 10.15, 90, REFLECTOR + 10) - RIB_ROOM - ring("front", (0, *LAMP[1:]), [(0, 108.5), (9.7, 108.5), (9.7, 109.3), (10.8, 110.6), (0, 110.6)]) - round_(CAMERA[1:], 10.7, 90, 107.1) - eye_holes(17.2) - eye_holes(18.6, 90, EYE[0] + 0.3)  # the eyes reach into their rims
     for spots, surface, sunk, long, size, head in ((FACE_SCREWS, front, 1.6, 6, "M2.5", "socket"), (EDGE_SCREWS, SKIN + 1.8, 0, 6, "M3", "button")):
         for y, z in spots:
             solid = solid - at((surface, y, z), X) * rules.screw_hole(size, 12, head, sunk)
@@ -652,7 +657,7 @@ TAKE_OFF = (
     (("head_pad_right",), (0, -1, 1)),
     (("head_hood", "head_pad_left", "head_pad_right"), Z),
     (("head_face", "camera_ring"), X),
-    (("face_carrier", "left_eye", "right_eye", "camera", "depth_camera", "heat_plate", "headlamp", "depth_foam"), X),
+    (("face_carrier", "left_eye", "right_eye", "camera", "depth_camera", "heat_plate", "headlamp", "reflector", "depth_foam"), X),
     (("head_cowl", "speaker", "speaker_clamp", "speaker_foam", "left_antenna_servo", "right_antenna_servo", "left_antenna_horn", "right_antenna_horn", "antenna_left_base", "antenna_right_base", "antenna_left_rod", "antenna_right_rod"), -X),
     (("head_deck", "computer", "ears_board", "microphone_ring"), Z),
 )
