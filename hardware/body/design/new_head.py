@@ -47,6 +47,8 @@ D = _design()  # design.py's own functions, without its robot
 Hull, Region, T15 = D["Hull"], D["Region"], D["T15"]
 box, prism, disc, ring, slab, fuse, cut45, slots, loop, rod, mirror_y = (D[n] for n in "box prism disc ring slab fuse cut45 slots loop rod mirror_y".split())
 WHITE, BLACK, STEEL, FOAM = D["WHITE"], D["BLACK"], "#8e9195", "#101113"
+BLACK_STEEL = "#2f3033"  # screws are steel on white parts and black on black ones
+ON_BLACK = ("cap_", "foot_", "low_", "horn_", "speaker_", "deck_", "eye_", "camera_")  # the screws whose heads sit on a black part
 X, Y, Z = np.eye(3)
 SIDES = (("left", 1), ("right", -1))
 
@@ -285,7 +287,7 @@ class Parts(dict):
         else:
             top = Cone(table.d / 2, table.d / 2 * 0.62, table.h) if head == "button" else Cylinder(table.d / 2, table.h)
             shape = fuse(Pos(0, 0, table.h / 2) * top, Pos(0, 0, -long / 2) * Cylinder(d / 2, long)) - Pos(0, 0, table.h * 0.4) * key
-        self.put(f"screw_{name}", at(np.array(place) - out * sunk, out) * shape, STEEL, "metal", body)
+        self.put(f"screw_{name}", at(np.array(place) - out * sunk, out) * shape, BLACK_STEEL if name.startswith(ON_BLACK) else STEEL, "metal", body)
 
 
 # ---------------------------------------------------------------- hood, back and floor
@@ -410,8 +412,8 @@ def back(parts):
 def speaker_holder(parts, shape, inner):
     """Slots over the speaker's cone, and a clamp that presses it against the wall with a ring of foam in between, so its
     sound stays out of the head. Its two ears aren't used. Without their rubber rings they fit just above the antenna servos."""
-    shape = shape - loop(HELM, Region("top", cut45(-91.5, -55, -32.5, 32.5, 8), 195, 300), depth=STEP + 1.0)
-    shape = shape - [Region("top", [(b, a) for a, b in q], 195, 300)(0) for q in slots(7, -24.5, -87.5, -59.5)]
+    shape = shape - loop(HELM, Region("top", cut45(-91.5, -53.6, -38, 38, 8), 195, 300), depth=STEP + 1.0)
+    shape = shape - [Region("top", [(b, a) for a, b in q], 195, 300)(0) for q in slots(7, -24.5, -86.5, -58.5)]
     slope = math.radians(15)
     out, up = np.array([-math.sin(slope), 0, math.cos(slope)]), np.array([math.cos(slope), 0, math.sin(slope)])
     long, wide, deep, foam = 30, 16.5, 17.8, 0.6  # half of its case's length and width, its depth, and the foam: 1 mm before it is pressed
