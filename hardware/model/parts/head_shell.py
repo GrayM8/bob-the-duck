@@ -11,6 +11,7 @@ from functools import lru_cache, partial
 import shapes
 from core import Body, Part, Shape
 from parts import printed
+from parts.plastics import ASA, WEIGHT
 
 FRAME = printed.DESIGN.parent / "frame"
 SOURCES = (printed.DESIGN / "new_head.py", printed.DESIGN / "frame_spec.py", FRAME / "bearing.py", FRAME / "outline.py", shapes.HERE / "design_rules.py", *printed.SOURCES)
@@ -46,7 +47,6 @@ FINE_IN = {
 
 # ---------------------------------------------------------------- what is drawn around them
 OURS = "Our own design, so this is the exact shape."
-PRINTED = "PLA", "TPU 95A"
 
 
 @lru_cache
@@ -80,16 +80,16 @@ def about() -> dict:
     return saved
 
 
-def drawn(file: str, name: str, purpose: str, layer: str = "shell", material: str = "PLA", grams: float | None = None) -> Part:
+def drawn(file: str, name: str, purpose: str, layer: str = "shell", material: str = ASA, grams: float | None = None) -> Part:
     """A part from design/new_head.py, already in robot coordinates. file: its name there."""
     return Part(
         id=file,
         name=name,
-        kind="printed" if material in PRINTED else "bought",
+        kind="printed" if material in WEIGHT else "bought",
         layer=layer,
         purpose=purpose,
         bodies=partial(_bodies, file),
         shape=Shape("maker file", tolerance=0.2, note=f"{OURS} Prints come out about 0.2 mm off."),
-        grams=about()["grams"][file] if grams is None else grams,
+        grams=round(about()["grams"][file] * WEIGHT.get(material, WEIGHT[ASA]) / WEIGHT[ASA], 1) if grams is None else grams,  # new_head.py weighs everything as ASA
         material=material,
     )

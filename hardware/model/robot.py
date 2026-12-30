@@ -22,6 +22,7 @@ from parts import adapted, hardware, motion, power, trunk
 from parts import head as head_parts
 from parts import head_shell
 from parts import new_legs as leg_parts
+from parts.plastics import NYLON, PLA, SOFT_TPU, WEIGHT
 from parts.printed import ours, stock
 from parts.stand_ins import box
 from screws import in_color, tidy, with_screws
@@ -170,7 +171,7 @@ def head() -> list[Item]:
         part("head_deck", "Head deck", "Sits on the tilt servo's holder. It carries the roof, the microphones and both big boards.", UP, 7, "frame"),
         part("head_bearing_mount", "Head bearing holder", "Holds the bearing the back of the head tilts on, and the back of the head.", BACK, 30, "frame", "bearing_mount"),
         Item("head_bearing", replace(hardware.bearing(), name="Head bearing"), "head", "head", (-40.1, 0.1, 193.85), (0, -90, 0), BACK, 29, ("head_bearing_mount",), ("head_bearing_mount", "head_yoke")),
-        Item("head_servo_mount", stock("head_servo_mount", "head_roll_mount", "Head servo holder", "Fixes the head to the servo that tilts it.", 12.0), "head", "head", (-19, 0.1, 64.79), pull=UP, order=28, may_touch=("head_roll_servo",)),
+        Item("head_servo_mount", stock("head_servo_mount", "head_roll_mount", "Head servo holder", "Fixes the head to the servo that tilts it.", round(12.0 * WEIGHT[NYLON] / PLA, 1), NYLON), "head", "head", (-19, 0.1, 64.79), pull=UP, order=28, may_touch=("head_roll_servo",)),
         Item("head_wiring", box("head_wiring", "Room for the head's wires", "Stands for the weight and room of the wires in the head until they are drawn one by one.", (40, 30, 20), 20, "#5b5e63", layer="wire", kind="wire", note="Not a part. A guess at how much room and weight the wires need."), "head", "head", (20, 45, 195), pull=UP, order=11, decided=False),
         *head_bought(),
     ]
@@ -178,7 +179,7 @@ def head() -> list[Item]:
             **{f"low_{side}": (f"low_{side}", "head_tray") for side in ("left", "right")}, "back_left": ("bearing_0", "head_bearing_mount"), "back_right": ("bearing_1", "head_bearing_mount")}
     for name, (bolt, post) in soft.items():
         shell, order = ("head_cowl", 6) if name.startswith("back") else ("head_hood", 3)
-        washer = part(f"washer_{name}", "Soft washer", "Lets the head's shell give a little in a fall.", UP, order, "frame", by=(f"head_screw_{bolt}",), material="TPU 95A")
+        washer = part(f"washer_{name}", "Soft washer", "Lets the head's shell give a little in a fall.", UP, order, "frame", by=(f"head_screw_{bolt}",), material=SOFT_TPU)
         inserts = (f"head_screw_insert_{bolt[-1]}",) if name.startswith("back") else ()
         items.append(replace(washer, may_touch=(shell, post, *inserts)))
     for side, s in (("left", 1), ("right", -1)):

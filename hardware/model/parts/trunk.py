@@ -10,11 +10,10 @@ from importlib import import_module
 from pathlib import Path
 
 from core import Body, Part, Shape
+from parts.plastics import ASA, NYLON, WEIGHT
 
 FRAME = Path(__file__).parents[2] / "body" / "frame"
 SOURCES = tuple(sorted(FRAME / f"{name}.py" for name in ("trunk_shapes", "trunk_bottom", "trunk_top_front", "trunk_top_back", "battery_cradle", "neck_links")))  # shapes.py draws the parts again when one of these changes
-NYLON, ASA = "PA612-CF", "ASA"
-WEIGHT = {NYLON: 1.03, ASA: 1.07}  # g/cm3
 COLOR = {NYLON: "#2a2c30", ASA: "#17181a"}
 DRAWN = {  # part: file that draws it, function
     "trunk_bottom": ("trunk_bottom", "build"),

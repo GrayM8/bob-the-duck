@@ -8,13 +8,13 @@ Newest first. Parts and layouts are not final.
 
   | Plastic | Parts |
   |---|---|
-  | Nylon with carbon fiber (PA612-CF15) | Trunk frame: `trunk_bottom`, `trunk_top_front`, `neck_plate`, `battery_bar`. Neck links: `neck_head_link`, `nod_cheek`, `head_neck_link`, `head_yoke`. Hip brackets and hip blocks, all thigh and shin plates with their spacers, foot plates and foot arms |
+  | Nylon with carbon fiber (PA612-CF15) | Trunk frame: `trunk_bottom`, `trunk_top_front`, `neck_plate`, `battery_bar`. Neck links: `neck_head_link`, `nod_cheek`, `head_neck_link`, `head_yoke`. The last three published parts, `neck_left_plate`, `neck_right_plate` and `head_servo_mount`, whose strength nobody has calculated: our own ones replace them soon. Hip brackets and hip blocks, all thigh and shin plates with their spacers, foot plates and foot arms |
   | ASA, never carbon nylon | `trunk_top_back`, `battery_cradle`, `wire_tray`. Carbon fiber conducts, and electronics or wires lie on them |
   | ASA | All covers of head, body, neck, thighs, shins and feet with their caps, and the parts inside the head: deck, face carrier, bearing holder, speaker clamp, antennas |
   | TPU 85A | Soles, toe caps, and the ten washers under the screws of hood and back |
   | TPU 95A | The six soft stops in hip and knee. 85A would let the knee's solid parts meet |
 
-  Trunk frame and neck links get 5 walls and 100 % infill. The new frame lands soon. Until it does, the 3D model still names other plastics for some of these.
+  Trunk frame and neck links get 5 walls and 100 % infill.
 - **Few shops.** Each one ships its own parcel, which costs more than most price differences. So we buy a part where we buy others already, if it's the same part.
 
 ## 2026-12-29
