@@ -30,7 +30,7 @@ import versions  # noqa: E402
 
 MODEL = ROOT / "hardware" / "model"
 SHOWN = ("head", "body", "legs")  # their newest pictures, when nobody names others
-MADE_FROM = ["hardware", "robot", "shared", "training", "docs/versions.json"]  # what a robot is
+MADE_FROM = ["hardware", "robot", "shared", "training"]  # what a robot is, besides the versions in use
 
 
 # ---------------------------------------------------------------- may it be made?
@@ -139,6 +139,36 @@ def write(folder: Path, data: dict, one: dict, named: list[str], commit: str):
 # ---------------------------------------------------------------- making it
 
 
+def take_in(one: dict, data: dict, repo: str):
+    """Another part version came to main before this one's release was out. It goes in too, or the list would name a set that was
+    never checked together."""
+    now = versions.parts_in_use(data)
+    changed = ", ".join(versions.differences(one["parts"], now))
+    say(f"Changed on main while Bob {one['version']} was on its way: {changed}. That goes in too.")
+    if git("rev-parse", "HEAD") != git("rev-parse", MAIN):
+        sys.exit("For that, bring your branch to main first: `git pull --rebase origin main`. Then this again with --go-on.")
+    if not clash_check_is_new():
+        sys.exit("The clash check is older than the model now. Run `uv run check.py` in hardware/model, and then this again with --go-on.")
+    green(repo, git("rev-parse", MAIN))
+    one.pop("commit", None)
+    one["parts"] = now
+    versions.save(data)
+    git("commit", "--quiet", "--all", "-m", f"Bob {one['version']} with the newest parts")
+    ship.follow(ship.send(f"Bob {one['version']} with what came to main meanwhile", f"Its release isn't out yet, so these belong to it: {changed}.", []), wait=True)
+
+
+def on_main() -> tuple[dict, dict]:
+    """The list, and the newest version of the robot in it."""
+    data = versions.load()
+    versions.fill_in(data)
+    if not versions.robots(data):
+        sys.exit("There is no version of the robot yet.")
+    one = versions.robots(data)[-1]
+    if "commit" not in one:
+        sys.exit(f"Bob {one['version']} isn't on main yet.")
+    return data, one
+
+
 def publish(one: dict, data: dict, named: list[str], repo: str):
     """The tag and the release of a version that is on main."""
     tag, commit = one["version"], git("rev-parse", one["commit"])
@@ -205,15 +235,12 @@ def main():
         changed = versions.robots(data)[-2:-1]
         text = one["what"] + (f" Changed since {changed[0]['version']}: {', '.join(versions.differences(changed[0]['parts'], one['parts']))}." if changed else "")
         ship.follow(ship.send(f"Bob {one['version']}, a version of the whole robot", text, []), wait=True)
-    data = versions.load()
-    versions.fill_in(data)
-    if not versions.robots(data):
-        sys.exit("There is no version of the robot yet.")
-    one = versions.robots(data)[-1]
-    if "commit" not in one:
-        sys.exit(f"Bob {one['version']} isn't on main yet.")
+    data, one = on_main()
     if not run([*ship.GH, "release", "view", one["version"], "-R", repo], fine=()).returncode:
         sys.exit(f"Bob {one['version']} has its release already.")
+    while one["parts"] != versions.parts_in_use(data):
+        take_in(one, data, repo)
+        data, one = on_main()
     publish(one, data, named, repo)
 
 

@@ -266,9 +266,23 @@ def when_and_where(commit: str | None) -> dict:
     return {"date": f"{datetime.now():%Y-%m-%d %H:%M}"}
 
 
+def robot_landed(one: dict) -> str | None:
+    """The commit on main since which this version of the robot has these parts. They can change until its release is out."""
+    found = None
+    for commit in git("log", "origin/main", "--abbrev=7", "--format=%h", "--", DATA.name).split():
+        there = robots(json.loads(git("show", f"{commit}:./{DATA.name}")))
+        if (one["version"], one["parts"]) not in [(had["version"], had["parts"]) for had in there]:
+            break
+        found = commit[:7]
+    return found
+
+
 def fill_in(data: dict):
     """Looks up the commits of entries that have come to main since they were written."""
-    for one in (one for thing in data.values() for one in thing["versions"] if "commit" not in one):  # the robot's too
+    for one in robots(data)[-1:]:
+        if "commit" not in one and (commit := robot_landed(one)):
+            one["commit"] = commit
+    for one in (one for thing in things(data).values() for one in thing["versions"] if "commit" not in one):
         words = json.dumps(one["what"], ensure_ascii=False)
         found = git("log", "origin/main", "--reverse", "--abbrev=7", "--format=%h", f"-S{words}", "--", DATA.name).split()
         if found:
@@ -312,12 +326,16 @@ def robot_numbers(last: str) -> dict[str, str]:
     return {"small": f"v{first}.{middle}.{least + 1}", "bigger": f"v{first}.{middle + 1}.0"} | more
 
 
+def parts_in_use(data: dict) -> dict[str, str]:
+    return {name: in_use(thing)["version"] for name, thing in things(data).items() if in_use(thing)}
+
+
 def next_robot(data: dict, what: str, step: str | None = None) -> dict:
     """The next version of the whole robot, out of everything that is in use now. Without a step: "bigger" if anything has a new
     first number, and "small" if not."""
     if wrong := wrong_words(what):
         sys.exit(wrong)
-    parts = {name: in_use(thing)["version"] for name, thing in things(data).items() if in_use(thing)}
+    parts = parts_in_use(data)
     last = robots(data)[-1] if robots(data) else None
     if last is None:
         version = "v0.1.0"

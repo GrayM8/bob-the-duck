@@ -73,6 +73,24 @@ def test_from_what_is_in_use_to_a_release(desk, monkeypatch, capsys):
         make(monkeypatch, "--go-on")
 
 
+def test_a_part_that_comes_to_main_meanwhile_goes_in_too(desk, monkeypatch, capsys):
+    data = release.versions.load()
+    was = release.versions.in_use(data["head"])
+    data["head"]["versions"].append({**was, "version": release.versions.next_version(data["head"], False), "what": "A lower hood."})
+    release.versions.set_state(data["head"], data["head"]["versions"][-1], "in use")
+    new = data["head"]["versions"][-1]["version"]
+    theirs = {"docs/versions.json": json.dumps(data, indent=2, ensure_ascii=False) + "\n", "docs/versions.md": release.versions.page(data)}
+    desk.set(events=["running", theirs, "running", "passed", "running", "passed"])
+    make(monkeypatch, WHAT)
+    said = capsys.readouterr().out
+    assert f"head {was['version']} to {new}. That goes in too" in said, said
+    listed = json.loads(desk.on_main("docs/versions.json"))
+    assert listed["robot"]["versions"][-1]["parts"]["head"] == new and len(listed["robot"]["versions"]) == 1
+    assert f"| Head | {new} |" in desk.get("releases")["v0.1.0"]["notes"]
+    assert desk.git("rev-parse", "v0.1.0^{commit}", at=desk.get("origin")) == desk.git("rev-parse", "main", at=desk.get("origin"))
+    assert desk.get("number") == 2
+
+
 def test_the_second_one_says_what_changed(desk, monkeypatch):
     data = release.versions.load()
     release.versions.next_robot(data, WHAT)
