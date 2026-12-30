@@ -224,10 +224,15 @@ def page(data: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def text(data: dict) -> str:
+    """How versions.json is written."""
+    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+
+
 def save(data: dict):
     if found := problems(data):
         sys.exit("\n".join(found))
-    DATA.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    DATA.write_text(text(data), encoding="utf-8", newline="\n")
     PAGE.write_text(page(data), encoding="utf-8", newline="\n")
 
 

@@ -31,7 +31,8 @@ LONGEST = 40 * 60  # seconds that --wait waits
 CHECK = "All tests"  # the last job of .github/workflows/tests.yml
 MAIN = "origin/main"
 CREDIT = re.compile(r"co-?authored-by|generated (with|by) |claude-session|noreply@anthropic|\U0001f916", re.IGNORECASE)
-VERSIONS = {"docs/versions.json", "docs/versions.md"}
+LISTS = ("versions", "results")  # docs/versions.py and docs/results.py: each writes a page from a list that nearly everybody adds to
+VERSIONS = {f"docs/{name}.{end}" for name in LISTS for end in ("json", "md")}
 
 
 def run(words: list[str], fine=(0,), text: str = "", **more) -> subprocess.CompletedProcess:
@@ -125,17 +126,17 @@ def with_files(tree: str, files: dict[str, str]) -> str:
         return git("write-tree", env=env)
 
 
-def both_versions(tree: str, main: str, mine: str) -> dict[str, str]:
-    """The list of versions with main's entries and mine, and its page."""
-    versions = types.ModuleType("versions")
-    versions.__file__ = str(Path(git("rev-parse", "--show-toplevel")) / "docs" / "versions.py")
-    exec(compile(content(tree, "docs/versions.py"), versions.__file__, "exec"), versions.__dict__)
+def both_lists(name: str, tree: str, main: str, mine: str) -> dict[str, str]:
+    """The list of versions or of results with main's entries and mine, and its page."""
+    program = types.ModuleType(name)
+    program.__file__ = str(Path(git("rev-parse", "--show-toplevel")) / "docs" / f"{name}.py")
+    exec(compile(content(tree, f"docs/{name}.py"), program.__file__, "exec"), program.__dict__)
     before = git("merge-base", main, mine)
-    lists = [json.loads(content(commit, "docs/versions.json") or "{}") for commit in (before, main, mine)]
-    data, said = versions.merge(*lists)
+    lists = [json.loads(content(commit, f"docs/{name}.json") or "{}") for commit in (before, main, mine)]
+    data, said = program.merge(*lists)
     for line in said:
         say(line)
-    return {"docs/versions.json": json.dumps(data, indent=2, ensure_ascii=False) + "\n", "docs/versions.md": versions.page(data)}
+    return {f"docs/{name}.json": program.text(data), f"docs/{name}.md": program.page(data)}
 
 
 def together(mine: str) -> str:
@@ -149,9 +150,10 @@ def together(mine: str) -> str:
             "Run `git rebase origin/main`, put both changes together in these files, `git add` them, `git rebase --continue`,\n"
             "and then this again" + (" with --again." if last() else ".")
         )
-    changed = lambda commit: "docs/versions.json" in git("diff", "--name-only", git("merge-base", MAIN, mine), commit).splitlines()
-    if clash or changed(MAIN) and changed(mine):
-        tree = with_files(tree, both_versions(tree, MAIN, mine))
+    changed = lambda commit: set(git("diff", "--name-only", git("merge-base", MAIN, mine), commit).splitlines())
+    for name in LISTS:
+        if f"docs/{name}.json" in changed(MAIN) & changed(mine) or {f"docs/{name}.json", f"docs/{name}.md"} & set(clash):
+            tree = with_files(tree, both_lists(name, tree, MAIN, mine))
     return tree
 
 
@@ -249,7 +251,7 @@ def tested(sent: dict, seen: dict) -> str:
 
 
 def behind(sent: dict) -> list[str]:
-    """What both main and I changed since my commits were put on top of it. Texts and the list of versions don't count: no
+    """What both main and I changed since my commits were put on top of it. Texts, the versions and the results don't count: no
     test depends on how two changes to them go together, and nearly everybody changes them."""
     since = lambda commit: set(git("diff", "--name-only", sent["main"], commit).splitlines()) - VERSIONS
     return sorted(file for file in since(MAIN) & since(sent["pushed"]) if not file.endswith(".md"))
