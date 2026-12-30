@@ -4,6 +4,7 @@ Newest first. Parts and layouts are not final.
 
 ## 2026-12-30
 - **Sole v2.1 instead of v2,** with thicker outer ribs. The first calculation of sole v2 was too coarse and made it look stiffer than it is. What we tested as sole v2 on December 29 was within 15 % of what v2.1 does up to 4 mm. On the real sole v2, walking squeezes the edges about 1 mm further. The simulator uses v2.1 now: [the numbers](../training/#how-the-walk-was-judged).
+- **The neck takes out a lean that stays.** Every walk holds the body a little forward or back, and the head went with it. One that we tried leaned 8 degrees back, so the robot held his chin up and saw less of the floor. Now the head looks straight ahead after about 2 seconds of walking, whatever the walk does: [how](../robot/README.md#a-calm-head).
 - **He turns in curves while he wanders,** and on the spot only where it is tight. In simulation with walk v2 that halves the hard hits on his gears, and he gets 10% further in the same time. Numbers are in [`robot/`](../robot/README.md#wandering).
 - **The computer is a Raspberry Pi 5 with 4 GB,** not the Radxa Zero 3W. People run depth cameras like ours on a Pi 5, and we found nobody running one on the Radxa. It costs $110 and has no hardware for encoding video, see H.264 below.
 - **What gets printed from what.** For the frame, neck links and legs these are the plastics their strength was calculated with. No PLA: it goes soft at 60 °C, and the servos get that hot.

@@ -36,7 +36,7 @@ There is none yet. The first will be v0.1.0.
 | [Power board](#power-board) | none yet |  |  |
 | [Walk](#walk) | **v2** | Dec 29, 2026, 22:36 | Trained again with the measured servo and with our own head, legs and feet, though still for a robot 370 g lighter than drawn. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
 | [Get-up](#get-up) | **v3** | Dec 29, 2026, 23:05 | The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1. |
-| [Head steadying](#head-steadying) | **v4** | Dec 29, 2026, 22:19 | Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone. |
+| [Head steadying](#head-steadying) | **v4.1** | Dec 30, 2026, 04:39 | It also takes out a lean forward or back that stays, within about 2 seconds, so that he looks straight ahead however the walk holds his body. With walk v2 that is up to 5 degrees, when he walks backward. Against the sway it works as in v4. |
 | [Power button](#power-button) | **v1.1** | Dec 30, 2026, 04:28 | The housing sits 0.2 mm further in and the LED has more room in its hole, so that parts that come out a little too big still fit. |
 
 Being worked on: power board v3.3.
@@ -113,7 +113,7 @@ The covers of the body: chest, middle, belly, tail and neck collar.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.4 | Dec 30, 2026, 04:28 | **in use** | Tail cover v4.1 with power button v1.1. |
+| v3.4 | Dec 30, 2026, 04:28, [`3b7956f`](https://github.com/GrayM8/bob-the-duck/commit/3b7956f) | **in use** | Tail cover v4.1 with power button v1.1. |
 | v3.3 | Dec 30, 2026, 02:55, [`580c5f3`](https://github.com/GrayM8/bob-the-duck/commit/580c5f3) | replaced | Tail cover v4 with the power button, the rest as in v3.2. |
 | v3.2 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | replaced | Tail cover v3, the rest as in v3.1. In the simulator since 22:36 that day. |
 | v3.1 | Dec 29, 2026, 21:41, [`9200352`](https://github.com/GrayM8/bob-the-duck/commit/9200352) | replaced | A rounded notch beside each hip, where the knee's cable rises when the leg leans out. |
@@ -128,7 +128,7 @@ The white back of the body, with the openings for the power button and the charg
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.1 | Dec 30, 2026, 04:28 | **in use** | 0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before. |
+| v4.1 | Dec 30, 2026, 04:28, [`3b7956f`](https://github.com/GrayM8/bob-the-duck/commit/3b7956f) | **in use** | 0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before. |
 | v4 | Dec 30, 2026, 02:55, [`580c5f3`](https://github.com/GrayM8/bob-the-duck/commit/580c5f3) | replaced | Smooth, without the dish: only the key of the power button and its slit of light look out. |
 | v3 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | replaced | A dish around the power switch, so that a fingertip reaches it instead of a fingernail. |
 | v2 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | replaced | Slides off without any wires, because battery, switch and charging jack stay in the body. A round rim for the charging jack. |
@@ -317,7 +317,8 @@ How the neck keeps the head calm while he walks, `robot/steady.py`.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4 | Dec 29, 2026, 22:19, [`7a2fb03`](https://github.com/GrayM8/bob-the-duck/commit/7a2fb03) | **in use** | Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone. |
+| v4.1 | Dec 30, 2026, 04:39 | **in use** | It also takes out a lean forward or back that stays, within about 2 seconds, so that he looks straight ahead however the walk holds his body. With walk v2 that is up to 5 degrees, when he walks backward. Against the sway it works as in v4. |
+| v4 | Dec 29, 2026, 22:19, [`7a2fb03`](https://github.com/GrayM8/bob-the-duck/commit/7a2fb03) | replaced | Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone. |
 | v3.1 | Dec 29, 2026, 20:50, [`9ddcfc1`](https://github.com/GrayM8/bob-the-duck/commit/9ddcfc1) | replaced | He notices when his head leans less than it should, and eases off by himself. |
 | v3 | Dec 29, 2026, 19:40, [`6e1b16c`](https://github.com/GrayM8/bob-the-duck/commit/6e1b16c) | replaced | The head leans with the body, about 40 % as far, and never the other way, because that looks odd. |
 | v2 | Dec 29, 2026, 18:20, [`7f3f81a`](https://github.com/GrayM8/bob-the-duck/commit/7f3f81a) | replaced | One short formula for the robot and the simulator, made to keep the head as level as possible. |
@@ -333,5 +334,5 @@ The key on his back that turns him on and off, with its switch, its light and wh
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.1 | Dec 30, 2026, 04:28 | **in use** | The housing sits 0.2 mm further in and the LED has more room in its hole, so that parts that come out a little too big still fit. |
+| v1.1 | Dec 30, 2026, 04:28, [`3b7956f`](https://github.com/GrayM8/bob-the-duck/commit/3b7956f) | **in use** | The housing sits 0.2 mm further in and the LED has more room in its hole, so that parts that come out a little too big still fit. |
 | v1 | Dec 30, 2026, 02:55, [`580c5f3`](https://github.com/GrayM8/bob-the-duck/commit/580c5f3) | replaced | A small black key, 11 x 7 mm with cut corners, flush with the back while he is on, and a slit of light over it. It stays in when pressed, sits in its own guide, and can't fall out. **Approved** Dec 30, 2026, 00:04, [`29e85db`](https://github.com/GrayM8/bob-the-duck/commit/29e85db): The look. |
