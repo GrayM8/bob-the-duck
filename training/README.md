@@ -11,7 +11,7 @@ uv run drive.py --full    # drive ours with every part, screw and wire of the 3D
 uv run film.py walk.mp4   # a film of that, walking while its covers fade
 uv run pytest             # check that both still walk and ours gets up after a fall
 uv run judge.py walk      # speed, drift, servo heat, battery current and shoves survived
-uv run judge.py walk --sole v2   # the same on springs like the drawn sole: stricter, and shows sliding and landings
+uv run judge.py walk --sole v2.1 --servo measured   # the same on springs like the drawn sole: stricter, and shows sliding and landings
 uv run judge.py getup     # how well it gets up, and how hard its head hits the floor
 uv run judge.py stand     # what each leg servo holds while standing still
 uv run judge_safety.py    # whether the limits for falls, lost power and the servos' gain still fit this walk
@@ -78,25 +78,22 @@ Our goal was less than 50 in every direction. Only walking ahead and in curves r
 
 **The sole matters as much as the walk.** One that is twice as stiff as drawn brings 370 to 480 hits a minute even straight ahead. One that is half as stiff brings none there, and less than 50 while turning.
 
-**Sole v2 against v1.1.** The simulated floor only gives way straight down, so it can't show a foot that tilts or slips on a soft sole. For this comparison each simulated foot stood on 10 springs with the sole's own calculated force, up and sideways, and with ribs that push on each other when squeezed flat. That is stricter than the floor above, so these numbers don't compare with the ones above.
+**On the drawn sole.** The simulated floor only gives way straight down, so it can't show a foot that tilts or slips on a soft sole. With `--sole v2.1 --servo measured` each simulated foot stands on springs with the sole's own calculated force, up and sideways, and with ribs that push on each other when squeezed flat (`sole.py`). That is stricter than the floor above, so these numbers don't compare with the ones above. Walk v2, 3.16 kg:
 
-| | Walk v1.1 on sole v2 | Walk v2 on sole v1.1 | Walk v2 on sole v2 |
-|---|---|---|---|
-| Shoves survived, of 288 | 242 | 267 | **264** |
-| Shoves from the side, of 72 | 61 | 62 | 61 |
-| Feet slip after a shove from the side, middle / most | 28 / 59 mm | 27 / 50 mm | 26 / 56 mm |
-| Hits above 3 N·m a minute, ahead at 0.10 / 0.25 / 0.35 m/s | 1290 / 506 / 366 | 480 / 430 / 360 | **318 / 122 / 118** |
-| Backward at 0.10 m/s | 1534 | 832 | **514** |
-| Sideways at 0.15 m/s | 888 | 470 | **242** |
-| On the spot at 0.5 rad/s | 1128 | 732 | **578** |
-| Hardest landing | 113 N | 118 N | **88 N** |
-| Fastest landing | 0.55 m/s | 0.42 m/s | 0.42 m/s |
-| Gets over an 8 mm / 12 mm rug at 0.25 m/s | | 42 of 48 / 11 of 24 | 38 of 48 / 9 of 24 |
-| Gets up after a fall, of 100 | | 100, 3.7 s at worst | 100, 9.0 s at worst |
+| | Sole v2 | Sole v2.1 |
+|---|---|---|
+| Shoves survived, of 288 | 265 | 263 |
+| Hits above 3 N·m a minute, ahead at 0.10 / 0.25 / 0.30 m/s | 270 / 372 / 540 | 408 / 276 / 240 |
+| Backward at 0.10 m/s | 6 | 474 |
+| Sideways at 0.15 m/s | 120 | 240 |
+| On the spot at 0.5 / 0.8 rad/s | 456 / 222 | 570 / 504 |
+| Hardest landing | 91 N | 89 N |
+| An edge gets squeezed by, in the middle, ahead at 0.10 / 0.25 m/s | 4.2 / 5.4 mm | 2.8 / 5.0 mm |
+| Gets up after a fall, of 200 (get-up v3) | | 195 |
 
-So sole v2 stays. It spares the gears and costs nothing that these tests can tell from chance. With less damping in the soles, a guess, it still brings fewer hits in five of seven directions, but not backward and in curves. At rugs he doesn't fall, he keeps stepping in front of the edge. Over 4 mm he gets every time, over 6 mm 22 of 24 times.
+**So the gears take hard hits in every direction,** far more than the floor above shows. A walk that spares them is being trained. The softer sole v2 brings fewer hits in most directions, but its edges get squeezed about 1 mm further, and from about 5 mm on they are hard. That's why v2.1 has thicker ribs.
 
-An edge of sole v2 gets squeezed by up to 4.8 mm while walking. It is hard from 5 to 5.5 mm on, so there is little left for a heavier robot.
+This page used to compare sole v2 with v1.1. Those numbers came from a calculation that was too coarse: it made v2 nearly as stiff as v2.1 really is.
 
 **What it copes with:**
 

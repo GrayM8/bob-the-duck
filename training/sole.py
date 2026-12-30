@@ -21,29 +21,23 @@ class Sole:
     damping: float = 1.0
 
 
-FLAT = (0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3)
-# Named as in docs/versions.md. From 3.5 mm on the ribs lie on each other, which is more roughly calculated.
+MM = (0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 4.75, 5)
+# Named as in docs/versions.md. Up to 3 mm from the whole sole, beyond that from its cross-section, where the ribs
+# come to lie on each other. The plastic itself can still be half or twice as stiff as assumed.
 SOLES = {
-    "v1.1": Sole(
-        (*FLAT, 3.5, 4, 4.3, 4.5, 5, 5.5),
-        (0, 21, 40, 55, 67, 84, 101, 127, 162, 207, 237, 284, 330, 560, 1100),
-        along=165,
-        across=115,
-    ),
-    "v2": Sole(
-        (*FLAT, 3.5, 4, 4.3, 4.75, 5, 5.4, 5.6),
-        (0, 21, 31, 42, 50, 61, 72, 84, 95, 118, 121, 137, 200, 260, 550, 1200),
-        along=104,
-        across=62,
-    ),
+    "v2": Sole(MM, (0, 18, 27, 30, 32, 39, 45, 51, 62, 76, 90, 121, 155, 205), along=104, across=62),
+    "v2.1": Sole(MM, (0, 22, 35, 43, 50, 66, 75, 82, 89, 105, 130, 173, 245, 356), along=126, across=65),
 }
-IN_USE = "v2"
+IN_USE = "v2.1"
 HARD = 5.5  # mm. Squeezed this far, the foot stands on a hard block.
 RIM = 3.0  # mm. The sole's rounded rim rides up on edges this low, a higher one stops it.
 DRAG = 30.0  # N·s/m against sliding, so that the springs don't ring
 SOLE = np.array([0.015, -0.0388, 0.0195])  # m, middle of the sole in the foot's own axes: ahead, up, across
-# Two rows of 13. At 8 mm to each side they resist small tilts like the calculated sole v1.1. V2 would resist a bit more.
+# Two rows of 13. At 8 mm to each side they resist a tilt about as much as the calculated sole.
 SPRINGS = SOLE + [[x, 0, z] for x in np.linspace(-0.043, 0.043, 13) for z in (-0.008, 0.008)]
+# The sole is shaped like a boat. When it tips further, the floor touches its flank: so many m up, further out to the
+# side, and further out at both ends.
+FLANK = [(0, 0, 0), (0.0007, 0.0026, 0.0029), (0.003, 0.006, 0.0058)]
 STEPS = 4  # the springs are stiff, so every step of the simulation is cut into this many
 
 
@@ -56,13 +50,18 @@ class Springs:
     def __init__(self, sole: Sole, forward=0.0, robots=1, grip=0.6, stiffness=1.0, damping=1.0, xp=np, array=np.array):
         self.xp, self.grip, self.stiffness = xp, grip, stiffness
         self.damping = damping * sole.damping
-        self.places = array(SPRINGS + [forward, 0, 0])
+        ways = np.sign(np.round(SPRINGS - SOLE, 4))
+        ways[2:-2, 0] = 0  # only the springs at the ends reach further along the foot
+        rims = [SPRINGS + ways * [long, 0, wide] + [forward, up, 0] for up, wide, long in FLANK]
+        self.places = array(np.concatenate(rims))
         mm, newtons = np.array(sole.mm, float), np.array(sole.newtons, float)
         self.starts, self.slopes = array(mm[:-1]), array(np.diff(newtons) / np.diff(mm))
         self.lengths = array(np.append(np.diff(mm)[:-1], 1e6))
         self.along, self.across = (1000 * k * stiffness / len(SPRINGS) for k in (sole.along, sole.across))  # N/m each
         none = np.zeros((robots, 2, len(SPRINGS)))
-        self.before = array(np.stack([none] * 3, -1))
+        self.before = array(np.zeros((robots, 2, len(FLANK) * len(SPRINGS), 3)))
+        self.rim = array(none)  # which part of the flank touches the floor
+        self.lowest = array(none)  # m over the ground, without rugs
         self.hold = self.gate = array(np.stack([none] * 2, -1))  # where a spring holds on to the floor, or hit an edge
         self.held = self.stuck = array(none) > 0
         self.under = array(none)  # mm, how high the floor is there
@@ -78,8 +77,19 @@ class Springs:
         speed = (p - self.before) / dt
         new = (self.fresh | (abs(speed) > 6).reshape(len(p), -1).any(1))[:, None, None]
         speed = xp.where(new[..., None], 0 * speed, speed)
-        held, stuck = self.held & ~new, self.stuck & ~new
         self.before, self.fresh = p, self.fresh & False
+        # Of every spring, only the lowest part counts. When that changes, it takes hold anew: the foot rolls.
+        p, speed = (each.reshape(len(p), 2, len(FLANK), -1, 3) for each in (p, speed))
+        heights, rim, lowest = p[..., 2], 0 * self.rim, p[:, :, 0, :, 2]
+        point, moves = p[:, :, 0], speed[:, :, 0]
+        for i in range(1, len(FLANK)):
+            lower = heights[:, :, i] < lowest
+            lowest, rim = xp.where(lower, heights[:, :, i], lowest), xp.where(lower, 0 * rim + i, rim)
+            point = xp.where(lower[..., None], p[:, :, i], point)
+            moves = xp.where(lower[..., None], speed[:, :, i], moves)
+        p, speed = point, moves
+        held, stuck = self.held & ~new & (rim == self.rim), self.stuck & ~new
+        self.rim, self.lowest = rim, lowest
         xy, deep = p[..., :2], -1000 * p[..., 2]
         if floor:
             high = floor(p[..., 0], p[..., 1])
@@ -167,11 +177,11 @@ class SoftSoles:
         model, data, feet, springs = bob.model, bob.data, bob.feet, self.springs
         for _ in range(STEPS):
             mujoco.mj_kinematics(model, data)  # mj_step leaves the parts where they were before it
-            old = springs.before[0, :, :, 2].mean(-1)
+            old = springs.lowest[0].mean(-1)
             turn = data.xmat[feet].reshape(1, 2, 3, 3)
             wrench = springs.push(data.xpos[feet][None], turn, data.xipos[feet][None], dt, self.floor)
             data.xfrc_applied[feet] = wrench[0]
-            self.note((old - springs.before[0, :, :, 2].mean(-1)) / dt)
+            self.note((old - springs.lowest[0].mean(-1)) / dt)
             step()
             load = load + (bob.servos.load if bob.servos else 0)
         if bob.servos:

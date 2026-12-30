@@ -3,7 +3,7 @@
     uv run judge_wander.py                       # the depth camera, with and without the small one
     uv run judge_wander.py --with depth --homes 10 --minutes 2
     uv run judge_wander.py --set speed=0.3 down=25    # try other settings
-    uv run judge_wander.py --with depth --sole v2     # count hard hits on the gears, 3 times slower
+    uv run judge_wander.py --with depth --sole v2.1   # count hard hits on the gears, 3 times slower
 
 It drives through the same rules and speed limits as somebody at the web page.
 """

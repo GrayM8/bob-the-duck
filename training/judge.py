@@ -6,7 +6,8 @@
     uv run judge.py walk --head 100 --foot 2   # with a head 100 g heavier than drawn, and other feet
     uv run judge.py walk --still-neck        # without the neck countering the body's sway
     uv run judge.py walk --limit 80 --weight 10 --delay 20   # weaker, heavier, slower to feel
-    uv run judge.py walk --sole v2           # on springs like the drawn sole. Stricter, and shows slipping
+    uv run judge.py walk --sole v2.1         # on springs like the drawn sole. Stricter, and shows slipping
+    uv run judge.py walk --short             # without rugs, uneven floors and sharp curves, which take the longest
     uv run judge.py getup                    # from drops and shoves, and what the head takes
     uv run judge.py getup --hard             # each try with other weights, delays and noise
     uv run judge.py getup --getup-limit 60   # with less force until it stands again
@@ -53,7 +54,7 @@ COMMANDS = {  # forward and sideways m/s, turn rad/s
 }
 SHOVES = (0.3, 0.4, 0.5, 0.6)  # m/s
 FAST = (0.25, 0.35, 0.5)  # m/s
-FLOORS = [("rug edge", mm) for mm in (8, 12, 16)] + [("uneven", mm) for mm in (10, 15, 20)]
+FLOORS = [("rug edge", mm) for mm in (6, 8, 12)] + [("uneven", mm) for mm in (10, 15, 20)]
 # Floor, m/s and degrees the nose points down. He wanders with it 13 degrees down.
 RUGS_FASTER = [(("rug edge", 10), v, nod) for v in (0.35, 0.5) for nod in (0, 13)]
 
@@ -259,11 +260,19 @@ def strain(robot: Bob) -> np.ndarray:
     return np.abs(robot.servos.load[legs]) if robot.servos else np.zeros(len(LEGS))
 
 
+def fronts(robot: Bob) -> list[np.ndarray]:
+    """Which way is ahead for the body and for the head, in their own axes. Ask while it stands level."""
+    mujoco.mj_kinematics(robot.model, robot.data)
+    body, head = (robot.data.body(part).xmat.reshape(3, 3) for part in ("base", "head_assembly"))
+    return [np.array([1.0, 0, 0]), head.T @ body[:, 0]]
+
+
 def walk(task) -> dict:
     """Stand for a second, then follow one of COMMANDS. Measured from 2 s to 12 s."""
     setup, name = task
     robot = robot_for(setup)
     robot.reset()
+    ahead_of, noses = fronts(robot), []
     torques, amps, pushes, strains = [], [], [], []
     feet, heights, rolls, headings = [], [], [], []
     moved, turned, lean, rubbing = np.zeros(2), 0.0, 1.0, 0
@@ -294,6 +303,8 @@ def walk(task) -> dict:
         down = robot.data.body("base").xmat.reshape(3, 3)[2]
         rolls.append(np.arctan2(down[1], down[2]))
         headings.append(robot.heading)
+        parts = [robot.data.body(part).xmat.reshape(3, 3) for part in ("base", "head_assembly")]
+        noses.append([(part @ front)[2] for part, front in zip(parts, ahead_of, strict=True)])
         contacts = robot.data.contact.geom[: robot.data.ncon]
         rubbing += bool((contacts != robot.floor).all(1).any())
     window = round(0.1 / SIM_DT)
@@ -309,6 +320,9 @@ def walk(task) -> dict:
         "turn": turned / 10,
         "lean": degrees(acos(min(lean, 1))),
         "roll": degrees(np.subtract(*np.quantile(rolls, (0.95, 0.05)))),
+        # How far their fronts point up on average, for a head that looks straight ahead.
+        "body up": degrees(np.arcsin(np.mean(noses, 0)[0])),
+        "head up": degrees(np.arcsin(np.mean(noses, 0)[1])),
         "swing": degrees(np.subtract(*np.quantile(swings, (0.95, 0.05)))),
         "load": np.sqrt(np.square(torques).mean(0)),
         "amps": np.mean(amps),
@@ -322,6 +336,25 @@ def walk(task) -> dict:
         "landings": robot.soles.landings if robot.soles else [],
         "slides": robot.soles.springs.slid[0].mean(0) * 1000 / 11 if robot.soles else None,
     }
+
+
+def sets_off(task) -> float:
+    """How many s it takes for the first 5 cm, 9 if more than 5. It walked ahead before and stood for a moment."""
+    setup, name, stood = task
+    robot = robot_for(setup)
+    robot.reset()
+    for i in range(120 + stood):
+        robot.drive(0.25 if 20 < i < 120 else 0.0)
+        robot.tick()
+    start, way = robot.position[:2].copy(), np.array(COMMANDS[name][:2])
+    c, s = np.cos(robot.heading), np.sin(robot.heading)
+    way = np.array([[c, -s], [s, c]]) @ way / np.linalg.norm(way)
+    robot.drive(*COMMANDS[name])
+    for i in range(250):
+        robot.tick()
+        if (robot.position[:2] - start) @ way > 0.05:
+            return (i + 1) * TICK
+    return 9.0
 
 
 def survives(task) -> tuple[bool, float]:
@@ -371,7 +404,7 @@ def curves(task) -> bool:
     return True
 
 
-def judge_walk(setup: Setup, rated: float, workers: int):
+def judge_walk(setup: Setup, rated: float, workers: int, short=False):
     results = run_all(walk, [(setup, name) for name in COMMANDS], workers)
     legs = [joint.removeprefix("left_") for joint in JOINTS if joint.startswith("left_")]
     print("Lean is the most it tips over. Roll and swing: how far the body sways left and right and")
@@ -420,6 +453,8 @@ def judge_walk(setup: Setup, rated: float, workers: int):
     print(f"From the side: {sideways[True]} of {sideways.total()}", end="")
     print(f". After those the feet slip sideways by {np.median(slips):.0f} mm, {max(slips):.0f} at most" if setup.sole else "")
 
+    if short:
+        return
     starts = list(product((-0.2, 0, 0.2), range(0, 32, 4)))
     ways = [(floor, 0.25, 0) for floor in FLOORS] + RUGS_FASTER
     tries = [(replace(setup, floor=f), v, nod, *start) for f, v, nod in ways for start in starts]
@@ -703,6 +738,7 @@ def main():
     parser.add_argument("--sole-stiffness", type=float, default=1, help="times the calculated one")
     parser.add_argument("--sole-damping", type=float, default=1, help="times the guessed one")
     parser.add_argument("--friction", type=float, default=1, help="times the friction of the measured servo")
+    parser.add_argument("--short", action="store_true", help="only speeds, gears, landings and shoves")
     parser.add_argument("--tries", type=int, default=120, help="how many get-ups")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--hard", action="store_true", help="get-ups with a different robot each try")
@@ -746,7 +782,7 @@ def main():
     else:
         rated = args.rated or servo["rated_torque"]
     if args.what == "walk":
-        judge_walk(setup, rated, args.jobs)
+        judge_walk(setup, rated, args.jobs, args.short)
     elif args.what == "getup":
         judge_getup(setup, rated, args.tries, args.seed, args.hard, args.jobs)
     else:

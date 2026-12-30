@@ -32,7 +32,7 @@ def test_pushes_as_hard_as_calculated(name):
 
 
 def test_gives_way_sideways_until_it_slips():
-    ours = sole.SOLES["v2"]
+    ours = sole.SOLES["v2.1"]
     springs = sole.Springs(ours, grip=0.6)
     down = squeeze(springs, 1)[2]
     held = squeeze(springs, 1, aside=0.0001)[1]
@@ -44,14 +44,23 @@ def test_gives_way_sideways_until_it_slips():
     assert springs.slid[0, 0, 1] == pytest.approx(0.005 - 0.6 * down / ours.across / 1000, rel=0.05)
 
 
-def test_resists_small_tilts():
-    ours, lean = sole.SOLES["v1.1"], 0.005
-    mm = np.interp(27, ours.newtons, ours.mm)  # he stands on one foot
-    twist = squeeze(sole.Springs(ours), mm, lean)[3] - squeeze(sole.Springs(ours), mm, 0)[3]
-    assert abs(twist) / lean == pytest.approx(5.3, rel=0.15)
+def test_tips_over_its_flank():
+    springs = sole.Springs(sole.SOLES["v2.1"])
+    levers = []
+    for lean in np.radians((5, 25)):  # about the middle of the sole's lower side
+        push = squeeze(springs, 1 - 1000 * 0.008 * np.sin(lean), lean)
+        levers.append(abs(push[3]) / push[2])
+    assert levers[0] < 0.0085 and levers[1] > 0.0095
 
 
-@pytest.mark.parametrize("setup", [{"sole": "v2"}, {"sole": "v2", "floor": ("rug edge", 6)}])
+def test_tilted_it_pushes_about_as_hard_as_calculated():
+    lean, edge = np.radians(8), 0.008  # m from the middle to each row of springs
+    for mm, newtons in ((1, 25), (1.5, 33), (2, 38), (3, 68), (4, 113)):
+        middle = mm - 1000 * edge * np.sin(lean)
+        assert squeeze(sole.Springs(sole.SOLES["v2.1"]), middle, lean)[2] == pytest.approx(newtons, rel=0.15)
+
+
+@pytest.mark.parametrize("setup", [{"sole": "v2.1"}, {"sole": "v2.1", "floor": ("rug edge", 6)}])
 def test_stands_still_and_walks_on_it(setup):
     robot = judge.robot_for(judge.Setup(str(WALK), None, servo="measured", **setup))
     robot.reset()
