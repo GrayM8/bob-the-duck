@@ -25,7 +25,7 @@ Facts: [ROBOTIS's manual](https://emanual.robotis.com/docs/en/dxl/x/xl330-m077/)
 **Watch out**
 - It stands 7.4 V. Its plug also fits the neck's and legs' 12 V cables, which would kill it. Worse: a neck cable in the antenna adapter puts 12 V on the Pi's 5 V. So both sockets of the adapter hold the antennas' cables, and the free socket of the last neck servo gets a blank plug, glued in.
 - Its numbers have the high byte first, the leg servos the low byte. The program must know which is which. Never put both kinds on one wire.
-- It is 23 x 12 x 25 mm, the XL330 20 x 34 x 26. The head's mount for it isn't drawn yet, and the adapter (42 x 33 x 13 mm) needs a place. It takes the Pi's last USB socket.
+- It is 23 x 12 x 25 mm, the XL330 20 x 34 x 26. The head has mounts for it and for the adapter (42 x 33 x 13 mm) since head v4.2. It takes the Pi's last USB socket.
 
 If the head should not change: keep the XL330 and wait for stock.
 

@@ -1,4 +1,6 @@
-# Power board
+# Power board v2.1: shelved
+
+> **Shelved on December 29, 2026.** Two of these, assembled, would cost about $455, and as much again for a second round, while the rest of the robot costs about $700. [Board v3](../power-board-v3/) takes its place: simpler, soldered at home, about $55 to $63. This one stays here because v3 uses its drawing tools, and in case its extras are ever needed: measuring the battery's current, cutting shorts within microseconds, a data driver for each leg.
 
 One small board, 50 x 40 mm, in place of most of Bob's loose wiring. **Nothing is built or ordered yet, and it may not drive the robot before the bench plan below is done.**
 
@@ -11,14 +13,13 @@ One small board, 50 x 40 mm, in place of most of Bob's loose wiring. **Nothing i
 - **Measures the battery,** read over the motion sensor's cable.
 - **Guards the charging,** also with Bob switched off.
 
-What the robot's program has to do for this: [robot/power_board.toml](../../robot/power_board.toml).
+The rules for the robot's program, [robot/power_board.toml](../../robot/power_board.toml), are now those of v3. This board's are in [its last version](https://github.com/GrayM8/bob-the-duck/blob/10668ce/robot/power_board.toml).
 
 ## Look at it
 
 | For | Open |
 |---|---|
-| An engineer who reviews it | [handout/](handout/), or all of it as [handout.zip](handout.zip) |
-| A picture of the finished board | [handout/board.png](handout/board.png) |
+| An engineer who reviews it | `uv run handout.py <kicad>` makes it again. Hand out [v3's](../power-board-v3/handout/) instead |
 | How the first review was answered | [review/answers.md](review/answers.md) |
 | The price | [review/cost.md](review/cost.md) |
 | Walking without this board | [review/plan-b.md](review/plan-b.md) |

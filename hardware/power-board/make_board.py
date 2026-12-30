@@ -27,6 +27,7 @@ X, Y = 100, 80  # where the board's corner sits on the sheet
 mm = pcbnew.FromMM
 MODELS = "${KICAD10_3DMODEL_DIR}"
 OURS = "${KIPRJMOD}/power-board.3dshapes"
+FUSE_SHAPE = None  # board v3 has another fuse
 SHAPES = {  # 3D shapes where KiCad's pad pattern names a file that doesn't exist, or names none
     "Molex_Micro-Fit_3.0_43045-0600_2x03_P3.00mm_Horizontal": f"{OURS}/Molex_43045-0600.step",
     "Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal": f"{OURS}/Molex_43045-0400.step",
@@ -148,7 +149,7 @@ def place(board, pins, ids):
         fp.SetExcludedFromBOM(not bought)
         shapes = [SHAPES[name]] if name in SHAPES else [m.m_Filename for m in fp.Models() if bought]
         if ref == "F1":
-            shapes.append(f"{OURS}/MINI_fuse_10A.step")
+            shapes.append(FUSE_SHAPE or f"{OURS}/MINI_fuse_10A.step")
         fp.Models().clear()
         for file in shapes:
             model = pcbnew.FP_3DMODEL()

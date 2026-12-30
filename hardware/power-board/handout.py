@@ -41,6 +41,8 @@ OUT, WORK = HERE / "handout", HERE / "_out" / "handout"
 KICAD = Path(sys.argv[1]) if len(sys.argv) > 1 else Path()
 SHARE = KICAD / "share" / "kicad"
 A4 = 842, 595
+TIMES = 4.6  # how much larger the layers are drawn
+GERBERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 
 
 def cli(*words, bare=False):
@@ -165,7 +167,7 @@ SHEETS = [
 
 
 def layers():
-    out, (w, h), big = pymupdf.open(), layout.SIZE, 72 / 25.4 * 4.6
+    out, (w, h), big = pymupdf.open(), layout.SIZE, 72 / 25.4 * TIMES
     for i, (title, names, mirror) in enumerate(SHEETS):
         file = WORK / f"layer{i}.pdf"
         cli("pcb", "export", "pdf", "--mode-single", "--no-property-popups", "--sketch-pads-on-fab-layers", "--drill-shape-opt", "2", "--scale", "1", "--layers", names, *(["--mirror"] if mirror else []), *(["--black-and-white"] if "Fab" in names else []), "-o", file, HERE / f"{NAME}.kicad_pcb")
@@ -174,7 +176,7 @@ def layers():
         box = pymupdf.Rect(x, y, x + w, y + h) * (72 / 25.4)
         page = out.new_page(width=A4[0], height=A4[1])
         page.show_pdf_page(pymupdf.Rect((A4[0] - w * big) / 2, 40, (A4[0] + w * big) / 2, 40 + h * big * (h * 72 / 25.4 + 14) / (h * 72 / 25.4 + 4)), source, 0, clip=box + (-2, -2, 2, 12))
-        page.insert_text((36, 26), f"{title}. 50 x 40 mm, drawn 4.6 times as large", fontsize=11)
+        page.insert_text((36, 26), f"{title}. {w:.0f} x {h:.0f} mm, drawn {TIMES} times as large", fontsize=11)
     save(out, OUT / "layout.pdf", "Power board: layout")
 
 
@@ -217,9 +219,9 @@ def project():
     def local(text):
         for file in re.findall(r"\$\{KICAD10_3DMODEL_DIR\}/([^\"]+)", text):
             shutil.copy(SHARE / "3dmodels" / file, to / "3d")
-        for file in re.findall(r"\$\{KIPRJMOD\}/power-board\.3dshapes/([^\"]+)", text):
-            shutil.copy(HERE / "power-board.3dshapes" / file, to / "3d")
-        return re.sub(r"\$\{(KICAD10_3DMODEL_DIR|KIPRJMOD)\}/[^\"/]+/", "${KIPRJMOD}/3d/", text)
+        for file in re.findall(r"\$\{KIPRJMOD\}/([^\"]*3dshapes/[^\"]+)", text):
+            shutil.copy(HERE / file, to / "3d")
+        return re.sub(r"\$\{(KICAD10_3DMODEL_DIR|KIPRJMOD)\}/(\.\./)?([^\"/]+/)+", "${KIPRJMOD}/3d/", text)
 
     (to / f"{NAME}.kicad_pcb").write_text(local(board), encoding="utf8", newline="\n")
     shutil.copy(HERE / f"{NAME}.kicad_sch", to), shutil.copy(HERE / f"{NAME}.kicad_pro", to)
@@ -271,7 +273,7 @@ def fabrication():
     folder = WORK / "fabrication"
     folder.mkdir()
     board = HERE / f"{NAME}.kicad_pcb"
-    cli("pcb", "export", "gerbers", "--layers", "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts", "-o", f"{folder}/", board)
+    cli("pcb", "export", "gerbers", "--layers", GERBERS, "-o", f"{folder}/", board)
     cli("pcb", "export", "drill", "--excellon-separate-th", "-o", f"{folder}/", board)
     cli("pcb", "export", "pos", "--format", "csv", "--units", "mm", "--exclude-dnp", "-o", folder / "places.csv", board)
     kept = [row for row in csv.DictReader((folder / "places.csv").open(encoding="utf8")) if (p := design.parts().get(row["Ref"])) and p.buy]
@@ -303,8 +305,8 @@ def no_names():
             inside = [f.read_bytes()] if f.suffix not in (".zip", ".xlsx") else [zipfile.ZipFile(f).read(n) for n in zipfile.ZipFile(f).namelist()]
         for data in inside:
             text = data.lower()
-            mail = rb"[\w.]+@[\w-]+\.(com|edu|org)|" if f.parent.name != "3d" else b""  # KiCad's shapes name their authors, and that credit stays
-            found = re.search(mail + rb"users[\\/]|(?<![a-z])[a-z]:[\\/]|\b" + home + rb"\b", text)
+            more = rb"[\w.]+@[\w-]+\.(com|edu|org)|(?<![a-z])[a-z]:[\\/]|" if f.parent.name != "3d" else b""  # KiCad's shapes name their authors and their folders, and that credit stays
+            found = re.search(more + rb"users[\\/]|\b" + home + rb"\b", text)
             assert not found, (f.name, "holds something private", found)
 
 
