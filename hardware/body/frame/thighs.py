@@ -114,6 +114,13 @@ def spacer():
     return legs.spacer() - both(lambda s: Pos(s * 13, WIDE / 2, legs.TIES[0][1] + 3.73) * Rot(0, 45, 0) * Box(4.3, WIDE + 2, 4.3))
 
 
+def dotted(solid, count):
+    """Left and right look nearly alike, so the face toward the spacer gets one shallow dot on the right leg and two on the left one."""
+    for d in ((0,), (-1.7, 1.7))[count - 1]:
+        solid -= rod(d, -14.5, 2, -1, 0.4)
+    return solid
+
+
 def place(solid, plane, out):
     """From the leg's frame to the robot's right leg: plane is its y, out the way t points."""
     return Pos(HIP[0], plane, HIP[1]) * (solid if out > 0 else flipped(solid))
@@ -121,8 +128,11 @@ def place(solid, plane, out):
 
 def parts():
     """Every part of both thighs, in robot coordinates."""
-    right = {"thigh_outer_plate": place(outer(), OUTER, -1), "thigh_inner_plate": place(inner(), INNER, 1), "thigh_spacer": place(spacer(), INNER, -1)}
-    return {f"right_{name}": solid for name, solid in right.items()} | {f"left_{name}": flipped(solid) for name, solid in right.items()}
+    found = {}
+    for side, count in (("right", 1), ("left", 2)):
+        drawn = {"thigh_outer_plate": place(dotted(outer(), count), OUTER, -1), "thigh_inner_plate": place(dotted(inner(), count), INNER, 1), "thigh_spacer": place(spacer(), INNER, -1)}
+        found |= {f"{side}_{name}": solid if side == "right" else flipped(solid) for name, solid in drawn.items()}
+    return found
 
 
 def main():

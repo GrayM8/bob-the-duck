@@ -170,9 +170,10 @@ def bracket():
 
 
 def parts():
-    """Both brackets, in robot coordinates."""
+    """Both brackets, in robot coordinates. The wall behind the thigh has two shallow dots on the left one and one on the right one."""
     left = bracket()
-    return {"left_hip_bracket": left, "right_hip_bracket": flipped(left)}
+    dot = lambda x: rod(x, -11, 2, WALL[1] - 0.4, WALL[1] + 1)
+    return {"left_hip_bracket": left - dot(-34.7) - dot(-31.3), "right_hip_bracket": flipped(left - dot(-33))}
 
 
 def main():

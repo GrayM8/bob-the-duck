@@ -68,3 +68,10 @@ def test_the_hip_swing_servo_comes_out_downward(solids):
                 move = turn @ R, turn @ t + shift
                 if meet(solids["left_hip_bracket"], solids[id], move):
                     assert check.overlap(solids["left_hip_bracket"].whole, solids[id].whole, move)[0] < RUB, (id, x, z, tilt)
+
+
+def test_left_and_right_can_be_told_apart():
+    """One dot, 2 mm across and 0.4 deep, on the right part, and two on the left one."""
+    made = {item.id: sum(body.volume for body in shapes.build(item.part).bodies) for item in robot().items if item.id.endswith(("hip_bracket", "thigh_outer_plate", "thigh_inner_plate"))}
+    for name in ("hip_bracket", "thigh_outer_plate", "thigh_inner_plate"):
+        assert made[f"right_{name}"] - made[f"left_{name}"] == pytest.approx(np.pi * 0.4, abs=0.3), name
