@@ -57,7 +57,9 @@ class Built:
 
 def sew(points: np.ndarray, faces: np.ndarray, near: float = 1e-3):
     """Joins points that lie on each other and drops triangles that vanish."""
-    _, first, same = np.unique(np.round(points / near), axis=0, return_index=True, return_inverse=True)
+    # Our sizes are round numbers, so without the 0.1373 some points lie just between two steps, and the last digit,
+    # which isn't the same on every computer, would pull points apart that belong together.
+    _, first, same = np.unique(np.round(points / near + 0.1373), axis=0, return_index=True, return_inverse=True)
     faces = same.reshape(-1)[faces]
     flat = (faces[:, 0] == faces[:, 1]) | (faces[:, 1] == faces[:, 2]) | (faces[:, 0] == faces[:, 2])
     return points[first], faces[~flat]
