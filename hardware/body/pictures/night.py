@@ -21,7 +21,7 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
-import bpy  # first, since bmesh comes with it
+import bpy  # isort: skip  (first, since bmesh comes with it)
 import bmesh
 import numpy as np
 from mathutils import Matrix, Vector
@@ -33,7 +33,7 @@ FILES = OUT / "files"  # what was downloaded
 SIZE = 1280, 720
 THREADS = 6
 
-# --- Where the lamp and the camera are, in m: hardware/body/design/new_head.py on standing legs
+# --- Where the lamp and the camera are, in m: hardware/model/parts/head_shell.py on standing legs
 HIGH = 0.177 + 0.1956  # floor to base in training/sim.py, and base to camera
 EYE = (0.111, 0.014, HIGH)  # front of the lens
 LAMP = (0.1087, -0.014, HIGH)  # front of the reflector
@@ -433,8 +433,8 @@ def sofa(x, y):
     cloth = plain("sofa cloth", "#6d7780", 0.95, 0.2, grain=0.0012)
     (west, east), (front, back) = x, y
     box("sofa", (west, east), (front + 0.03, back), (0.11, 0.27), cloth, 0.02)
-    box("sofa", (west, east), (back - 0.2, back), (0.2, 0.8), cloth, 0.05)
-    for a in ((west, west + 0.17), (east - 0.17, east)):
+    box("sofa", (west + 0.01, east - 0.01), (back - 0.2, back + 0.005), (0.2, 0.8), cloth, 0.05)
+    for a in ((west - 0.01, west + 0.17), (east - 0.17, east + 0.01)):
         box("sofa", a, (front, back), (0.11, 0.6), cloth, 0.045)
     half = (west + east) / 2
     for a in ((west + 0.18, half - 0.004), (half + 0.004, east - 0.18)):
@@ -771,12 +771,15 @@ def words(draw, at, text, size=26, middle=True):
     draw.text((x - left, y - top), text, font=font, fill=(255, 255, 255, 255))
 
 
-def labeled(picture, labels):
-    """A picture with words at places in the home."""
+def labeled(picture, labels, reach=None):
+    """A picture with words at places in the home. reach: the lamp to mark the clear floor of."""
     from PIL import Image, ImageDraw
 
     image = Image.fromarray(picture)
     draw = ImageDraw.Draw(image, "RGBA")
+    if reach:
+        edge = [(a, floor_reach(BEAMS[reach], LUMENS, 0, a)) for a in range(-24, 25)]
+        draw.line([spot((EYE[0] + far * math.cos(math.radians(a)), EYE[1] + far * math.sin(math.radians(a)), 0)) for a, far in edge], fill=(255, 214, 90, 230), width=4)
     for point, text in labels:
         words(draw, spot(point), text, 24)
     return image
@@ -833,7 +836,7 @@ def picture_lamp(samples):
     for name, picture in {"off": develop(low, 3000), "on": on, "evening": develop(room_light, 3000)}.items():
         Image.fromarray(picture).save(OUT / f"{name}.png")
     page("1-lamp-off-and-on", "Bob's own view at night", [
-        (develop(low, 3000), "Dark home, lamp off"), (labeled(on, THINGS), "Dark home, lamp on"),
+        (develop(low, 3000), "Dark home, lamp off"), (labeled(on, THINGS, "drawn"), f"Dark home, lamp on. The floor is clear up to the yellow line, {floor_reach(BEAMS['drawn'], LUMENS, 0, 0):.1f} m"),
         (develop(outside, 3000), "Street lamp outside, lamp off"), (develop(outside + lit, 5500), "Street lamp outside, lamp on"),
     ], 2, "Standing still. 1 watt lamp, 79 lumens when warm, with the lens as drawn today (about 60 degrees).")
     page("2-room-lights", "The same place with the room lights on", [(labeled(develop(room_light, 3000), THINGS), "Two ordinary bulbs, 1500 lumens here and 600 in the hallway")], 1)
@@ -883,8 +886,8 @@ def picture_hard(samples):
     down, down_day = light_of("stairs drawn", [headlamp(BEAMS["drawn"], LUMENS)]), light_of("stairs evening", ceiling)
     black = [((1.3, -0.62, -0.03), "black shoe 1.2 m"), ((1.35, 0.42, -0.03), "black shoe 1.2 m"), ((1.75, -1.15, 0.62), "black chair 1.6 m")]
     page("5-hard-to-see", "What is hard to see", [
-        (labeled(develop(beside), black), "Black things on a dark floor, lamp on"), (develop(beside_day, 3000), "The same with the room lights on"),
-        (labeled(develop(down), [((1.05, 0, 0.06), "stairs going down 0.9 m")]), "Stairs going down, lamp on"), (develop(down_day, 3000), "The same with the hallway light on"),
+        (labeled(develop(beside), black), "Black things on a dark floor, lamp on: easy to miss"), (develop(beside_day, 3000), "The same with the room lights on"),
+        (labeled(develop(down), [((1.05, 0, 0.06), "stairs start here, 0.9 m")]), "Stairs going down, lamp on: the drop looks like a wall"), (develop(down_day, 3000), "The same with the hallway light on: no better"),
     ], 2)
     page("6-white-wall", "A white wall, 40 cm away: he does not blind himself", [(develop(wall), "The camera turns itself down, and the lamp's bright spot stays readable")], 1)
 
@@ -916,7 +919,7 @@ def picture_shadows(samples):
     pictures = []
     for name, (at, text) in places.items():
         light = light_of(f"small {name}", [headlamp(BEAMS["drawn"], LUMENS, at)])
-        pictures.append((develop(light)[400:680, 400:900], text))
+        pictures.append((develop(light)[395:680, 465:905], text))
     page("7-shadows", "Small things on the floor: a cable, two toy bricks and a thin book, about 1 m away", pictures, 2, "The middle of the view, enlarged.")
 
 
@@ -933,7 +936,7 @@ def picture_strip(samples):
 
 
 LENSES = {  # beam, tipped down in degrees, and what to call it
-    "bare": (0, "No lens, only a window (140 degrees)"),
+    "bare": (0, "No lens, only a clear window (140 degrees)"),
     "10170 reflector": (0, "Reflector, 76 degrees"),
     "10003/25 wide": (0, "Lens, 41 degrees"),
     "10003/25 wide, down": (10, "The same lens, tipped 10 degrees down"),
@@ -964,14 +967,19 @@ def picture_lenses(samples):
         reach = [floor_reach(beam, LUMENS, down, aside) for aside in (0, 20, 40)]
         print(f"{name:22} {sum(beam.candela(LUMENS)):9.0f} {seen.mean():9.0%}   {seen[SIZE[1] // 2:].mean():9.0%} of the lower half   ", *(f"{r:.1f}" for r in reach))
         pictures.append((develop(light), text))
-    page("9-lenses", "Which lens? The same lamp, six ways", pictures, 3, "All from the same 1 watt LED. The first four measured by the lens maker on a similar LED.")
+    page("9-lenses", "Which lens? No lens at all lights the whole view", pictures, 3, "All with the same 1 watt LED. The beams are the lens maker's measurements on similar LEDs, the reflector's sharp edge is our guess.")
+    now, best = light_of("home drawn", [headlamp(BEAMS["drawn"], LUMENS)]), light_of("home bare", [])
+    page("10-our-pick", "Our pick: no lens. Twice the light helps less than you would think", [
+        (develop(now), "As drawn today, 60 degrees"), (develop(best), "No lens"),
+        (develop(best, better=0.5), "No lens, if the camera sees half as well as we think"), (develop(2 * best), "No lens, and twice the light: two LEDs, or a 3 watt one"),
+    ], 2, "The floor is clear up to " + ", ".join(f"{floor_reach(BEAMS[b], LUMENS * k, 0, 0):.1f} m" for b, k in (("drawn", 1), ("bare", 1), ("bare", 0.5), ("bare", 2))) + ", in this order.")
 
 
 def floor_reach(beam, lumens, down, aside, brightness=0.35):
     """How far ahead, in m, a wooden floor is still clear in the picture, by the lamp's own light."""
     middle, spill = beam.candela(lumens)
     best = 0
-    for far in np.arange(0.4, 8, 0.05):
+    for far in np.arange(0.4, 8, 0.01):
         x, y = far * math.cos(math.radians(aside)), far * math.sin(math.radians(aside))
         tip = math.radians(down)
         ray = np.array([y, -HIGH * math.cos(tip) + x * math.sin(tip), x * math.cos(tip) + HIGH * math.sin(tip)]) / math.hypot(far, HIGH)
@@ -990,17 +998,14 @@ def eyes(light, bright: float):
 
 
 def bob():
-    """The robot itself with the new head, standing at 0, 0. Build the head first with ../design/new_head.py."""
-    from new_head import dress
+    """The robot itself, standing at 0, 0."""
     from scene import Robot, sim
 
     model = sim.build_model(sim.our_robot())
-    robot = Robot(model)
-    dress(robot, "new_head")
-    robot.stand(model)
+    Robot(model).stand(model)
 
 
-def picture_above(samples, choice="drawn", down=0.0):
+def picture_above(samples, choice="bare", down=0.0):
     """Where the light falls and what the camera sees, from above and from behind him."""
     from PIL import Image, ImageDraw
 
@@ -1017,7 +1022,7 @@ def picture_above(samples, choice="drawn", down=0.0):
     bpy.context.scene.collection.objects.link(above)
     bpy.context.scene.camera = above
     lit = light_of(f"above {choice} {down:.0f}", [lamp]) + 0.006 * light_of("above evening", others)
-    image = Image.fromarray(eyes(lit, 1.6))
+    image = Image.fromarray(eyes(lit, 2))
     draw = ImageDraw.Draw(image, "RGBA")
 
     def at(x, y):
@@ -1039,12 +1044,12 @@ def picture_above(samples, choice="drawn", down=0.0):
     words(draw, (330, 56), "Yellow: up to here the floor is clear in the picture", 22)
     words(draw, (330, 96), "Red: closer than 0.6 m the floor is below his view", 22)
     image.save(OUT / "above.png")
-    page("10-from-above", "Where the light falls, and what the camera sees", [(image, "The room from above, as your eyes would see it once they are used to the dark")], 1)
+    page("11-from-above", "Where the light falls without a lens, and what the camera sees", [(image, "From above, as your eyes would see it once used to the dark. A little room light is added, so that the furniture shows")], 1)
     view.type, view.lens = "PERSP", 24
     aim(above, (-1.15, -0.75, 1.05), (1.35, 0.1, 0.12))
-    behind = light_of(f"behind {choice} {down:.0f}", [lamp]) + 0.004 * light_of("behind evening", others)
-    Image.fromarray(eyes(behind, 1.6)).save(OUT / "behind.png")
-    page("11-from-behind", "Bob lighting his way", [(eyes(behind, 1.6), "The same room from behind him, as your eyes would see it")], 1)
+    behind = light_of(f"behind {choice} {down:.0f}", [lamp]) + 0.003 * light_of("behind evening", others)
+    Image.fromarray(eyes(behind, 3)).save(OUT / "behind.png")
+    page("12-from-behind", "Bob lighting his way, without a lens", [(eyes(behind, 3), "From behind him, as your eyes would see it. A little room light is added, so that the furniture shows")], 1)
 
 
 PAGES = {"lamp": picture_lamp, "walking": picture_walking, "hard": picture_hard, "shadows": picture_shadows, "strip": picture_strip, "lenses": picture_lenses, "above": picture_above}
