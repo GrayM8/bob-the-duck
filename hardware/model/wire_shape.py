@@ -3,11 +3,19 @@
 import numpy as np
 
 STEPS = 6  # pieces between two points
+_READ: dict[int, tuple] = {}
+
+
+def _as_numbers(shapes) -> np.ndarray:
+    """The same shapes are asked for in every pose, so they are only read once."""
+    if id(shapes) not in _READ:
+        _READ[id(shapes)] = shapes, np.array(shapes, float)  # keeps the shapes too, so that nothing else gets their id
+    return _READ[id(shapes)][1]
 
 
 def between(known, shapes, now) -> np.ndarray:
     """The points of a loop at these angles of its joints. known, shapes: the angles and shapes of a Loop in core.py."""
-    points = np.array(shapes, float).reshape(*map(len, known), -1, 3)
+    points = _as_numbers(shapes).reshape(*map(len, known), -1, 3)
     for angles, angle in zip(known, now):
         k = int(np.clip(np.searchsorted(angles, angle) - 1, 0, len(angles) - 2))
         share = np.clip((angle - angles[k]) / (angles[k + 1] - angles[k]), 0, 1)

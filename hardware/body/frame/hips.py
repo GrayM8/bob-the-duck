@@ -38,13 +38,13 @@ HIGH = 15.3  # z of the arms' upper edge
 ARM = 7.5  # thickness of the arms at the horns
 GRIP = 5.2  # plastic under the heads of the horns' screws, M3 x 8
 WALL = 55.0, 65.0  # y of the wall's two faces
-SLOT = -27.0, -17.0  # x of the sides of the cable's slot in the wall
-EDGE = 3.5  # radius of the edges that the cable bends round there, because it moves with every step
+SHAFT = -27.0, -17.0, 61.6  # behind the wall, where the cable goes down to the servo's plug: x of its sides, and y of the wall there
+CLIP = -23.0, 11.0, 14.0  # x of the cable's middle in its clip, and the clip's lower and upper end. Above it the loose loop begins
 BLOCK = -16.8  # x where the solid block between the wall and the servo ends
 END = 113.6  # y of the outer end
 RIM = [(-41.6, -19), (4.7, -19), (9.2, -14.5), (9.2, 14.5), (4.7, 19), (-41.6, 19), (-46.1, 14.5), (-46.1, -14.5)]  # the black frame
 # ---------------------------------------------------------------- cables and the end of the swing
-TIES = [(-39, 83, 33), (-28, 100, 0)]  # x and y of the cable ties on the roof, and how far off straight outward the cable runs there
+TIES = [(-39, 83, 33), (-28, 100, 50)]  # x and y of the cable ties on the roof, and how far off straight outward the cable runs there
 STOP, PAD = 15.5, (22.5, -21.7)  # degrees forward where the thigh ends, 3.5 past the joint's limit, and the middle of the soft pad's face then, from the swing axis
 
 
@@ -103,7 +103,7 @@ def rounding(y, way, x0, x1, r=5.0):
 def arms():
     side = across([(50.5, HIGH), *ring(10.9, 110, 240, 5), (52.6, BASE), (110, BASE), (110, HIGH)], -60, 20)
     front = [(FRONT, 20), (FRONT + ARM, 20), (FRONT + ARM, 65), (FRONT, 65)]
-    rear = [(REAR, 20), (REAR - ARM, 20), (REAR - ARM, 41.0), (-48.0, 44.7), (-48.9, 46.4), (-48.9, 56.5), (-46.1, 59.3), (-46.1, 65), (REAR, 65)]  # thicker toward the wall
+    rear = [(REAR, 20), (REAR - ARM, 20), (REAR - ARM, 41.0), (-48.0, 44.7), (-49.4, 47.3), (-49.4, 56.0), (-46.1, 59.3), (-46.1, 65), (REAR, 65)]  # thicker toward the wall
     return side & (flat(front, BASE, HIGH) + flat(rear, BASE, HIGH))
 
 
@@ -146,16 +146,30 @@ def room():
     cut = bar(FACE - 0.55, 12.75, 1.6, -30.3, FRONT) + bar(FACE - 0.55, -12.75, 1.6, -8.6, FRONT)
     cut += along([(BLOCK - 1, 9.3), (-4.9, 9.3), (-3.0, 0), (-3.0, BASE - 1), (BLOCK - 1, BASE - 1)], 72.0, BACK + 0.5)  # its raised back, open below, where it comes in
     cut += box(-50, FRONT, FACE - 0.1, 108.2, -7.8, 7.8) + rod(*SWING, 21.2, FACE - 1, 120)  # its label and its horn
-    # the cable from the hip side servo comes over the wall, round this edge, and down into the servo's upper socket. The lower one stays empty
-    deep, r = WALL[1] - 3.4, 5.0
-    bend = [(deep - r + r * sin(radians(a)), HIGH - r + r * cos(radians(a))) for a in range(0, 91, 10)]
-    cut += across([(BACK, 40), (40, 40), (40, HIGH), *bend, (deep, -1.0), (BACK, -1.0)], *SLOT)
-    low, high = SLOT
-    cut += box(low - EDGE, high + EDGE, WALL[0] - 1, WALL[0] + EDGE, HIGH - EDGE, HIGH + 0.1) - bar(WALL[0] + EDGE, HIGH - EDGE, 2 * EDGE, low - EDGE - 1, high + EDGE + 1)
-    for x, way in ((low, -1), (high, 1)):
-        cut += box(*sorted((x - way * 0.1, x + way * EDGE)), WALL[0] - 1, WALL[0] + EDGE, HIGH - 0.1, 40) - Pos(x + way * EDGE, WALL[0] + EDGE, 27) * Cylinder(EDGE, 40)
+    # the cable from the hip side servo comes down behind the wall and into the servo's upper socket. The lower one stays empty
+    low, high, y = SHAFT
+    r = TOP - CLIP[2]  # the wall's upper edge is round, down to where the clip holds the cable
+    bend = [(y - r + r * sin(radians(a)), TOP - r + r * cos(radians(a))) for a in range(0, 91, 10)]
+    cut += across([(BACK, 40), (y - r, 40), *bend, (y, -1.0), (BACK, -1.0)], low, high)
     cut += box(-40, BLOCK - 6, WALL[1], 73.0, 12, 40)  # the gap in the roof
     return cut
+
+
+def clip():
+    """Holds the cable flat on the back of the wall. Its three wires go in one after the other, between two lips."""
+    low, high, wall = SHAFT
+    x, z0, z1 = CLIP
+    wide, deep, gap, thick = 5.2, 1.8, 2.2, 1.4  # the cable's room, the opening between the lips, and how thick they are
+    shape = box(low - 0.1, high + 0.1, wall - 0.1, wall + deep + thick, z0, z1)
+    shape -= box(x - wide / 2, x + wide / 2, wall - 1, wall + deep, z0 - 1, z1 + 1)
+    out = wall + deep + thick
+    c = 0.6  # the lips' edges are bevelled, so that no wire rubs on a sharp one
+    shape -= flat([(x - gap / 2, wall), (x - gap / 2, out - c), (x - gap / 2 - c, out + 0.1), (x + gap / 2 + c, out + 0.1), (x + gap / 2, out - c), (x + gap / 2, wall)], z0 - 1, z1 + 1)
+    for z, way in ((z1, 1), (z0, -1)):  # and wider at both ends
+        funnel = [(x - wide / 2 - c, z + way * 0.1), (x - wide / 2, z - way * c), (x + wide / 2, z - way * c), (x + wide / 2 + c, z + way * 0.1)]
+        shape -= along(funnel, wall, wall + deep)
+        shape -= along([(x - gap / 2 - c, z + way * 0.1), (x - gap / 2, z - way * c), (x + gap / 2, z - way * c), (x + gap / 2 + c, z + way * 0.1)], wall, out + 0.1)
+    return shape
 
 
 def bracket():
@@ -164,6 +178,7 @@ def bracket():
     shape -= box(-60, 20, 58, WALL[1] + 1, BASE - 1, HIGH + 5) - along(RIM, 57, WALL[1] + 2) - box(-60, -46.1, 57, 59.4, -14.5, 14.5)
     shape += along(RIM, 63.1, WALL[1]) + housing()
     shape -= stop() + room()
+    shape += clip()
     # no sharp corner where the roof leaves the block
     shape += flat([(BLOCK - 6.1, BACK), (BLOCK - 6.1, 73.0), (BLOCK, 67.0), (BLOCK + 1, 67.0), (BLOCK + 1, BACK)], 11.0, TOP)
     # round edges where the cable lies, and curved tunnels for its ties

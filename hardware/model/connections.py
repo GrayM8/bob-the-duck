@@ -42,7 +42,7 @@ class Connection:
 def _legs() -> list[Connection]:
     found = []
     for side in ("left", "right"):
-        row = {"hip_yaw": "hip turn servo", "hip_roll": "hip swing servo", "hip_pitch": "thigh servo", "knee": "knee servo", "ankle": "ankle servo"}
+        row = {"hip_yaw": "hip turn servo", "hip_roll": "hip side servo", "hip_pitch": "hip swing servo", "knee": "knee servo", "ankle": "ankle servo"}
         found += [Connection(f"{side}_hip", "Power board", f"{side.capitalize()} {row['hip_yaw']}", "servo", (f"{side}_cable",)),
                   Connection(f"{side}_knee", "Power board", f"{side.capitalize()} {row['knee']}", "servo", (f"{side}_knee_cable",))]  # fmt: skip
         found += [Connection(f"{side}_{b}", f"{side.capitalize()} {row[a]}", f"{side.capitalize()} {row[b]}", "servo", (f"{side}_{b}_servo_cable",))
