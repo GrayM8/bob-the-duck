@@ -8,7 +8,7 @@
 
 | | Tests | Reach the goal | Fall short | Without a goal |
 |---|---|---|---|---|
-| [Walking](#walking) | 15 | 3 | **6** | 6 |
+| [Walking](#walking) | 15 | 4 | **5** | 6 |
 | [A calm head](#a-calm-head) | 4 | 2 | 0 | 2 |
 | [Getting up](#getting-up) | 4 | 1 | **1** | 2 |
 | [Edges and rugs](#edges-and-rugs) | 6 | 2 | **1** | 3 |
@@ -31,9 +31,8 @@ On real parts: **0 of 22** tests done. [The list](#to-do-on-the-real-parts) says
 | [Walking](#walking) | **Hits on the gears, turning on the spot** | under 50 a minute | 120 to 216 a minute | Walk v2 |
 | [Walking](#walking) | **Hits on the gears, sideways** | under 50 a minute | 0, 72 and up to 234 a minute | Walk v2 |
 | [Walking](#walking) | **Hits on the gears, backward** | under 50 a minute | 324 to 438 a minute | Walk v2 |
-| [Walking](#walking) | **Hits on the gears, on a soft sole** | under 50 a minute | 276 ahead, 474 backward | Walk v2, sole v2.1 |
 | [Walking](#walking) | **Legs touching the body** | they never touch | touched in 2 of 200 runs | Walk v1, body v1 |
-| [Getting up](#getting-up) | **Gets up on a soft sole** | every time | 195 of 200, 9.9 s at worst | Walk v2, get-up v3, sole v2.1 |
+| [Getting up](#getting-up) | **Gets up on a soft sole** | every time | 194 of 200, 9.7 s at worst | Walk v3, get-up v3, sole v2.1 |
 | [Edges and rugs](#edges-and-rugs) | **Falls off where the camera can't see the floor below** | never | 12 of 200 | Walk v2 |
 | [Wandering](#wandering) | **Falls while wandering** | never | in 1 of 60 homes | Walk v2 |
 | [Strength of the parts](#strength-of-the-parts) | **Back cage** | 1.5 or more in the hardest of 400 falls | 1.3 | Inner frame v1, walk v2, get-up v3, sole v2 |
@@ -52,7 +51,7 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
 | **Shoves survived.** 288 shoves from all sides while he walks. | none set | **282 of 288** | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
-| **Shoves survived on a soft sole.** The same 288 shoves, with springs under his feet that push back as hard as the drawn sole. Stricter than a plain floor. | none set | **263 of 288** | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| **Shoves survived on a soft sole.** The same 288 shoves, with springs under his feet that push back as hard as the drawn sole. Stricter than a plain floor. | none set | **265 of 288** | Walk v3, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
 | **Shoves survived when something is off.** The same 288 shoves with a heavier or lighter head, other soles, a slippery floor, late sensors, a nearly empty battery or more friction in the servos. | none set | **279 to 285 of 288**<br>Fifteen changes, one by one, and four of them at once. | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | **Speed he really walks.** He is told to walk at 0.10, 0.25 and 0.50 m/s. | none set | **0.11, 0.26 and 0.26 m/s**<br>Walk v2 doesn't get faster than 0.27 m/s. | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **Sway.** How far his body leans from left to right at 0.25 m/s, end to end. | none set | **3 degrees** | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
@@ -62,7 +61,7 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 | **Hits on the gears, turning on the spot.** At 0.5 and 0.8 rad/s. | under 50 a minute | **120 to 216 a minute**<br>**short** | Walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | **Hits on the gears, sideways.** At 0.05, 0.10 and 0.15 m/s. | under 50 a minute | **0, 72 and up to 234 a minute**<br>**short** | Walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | **Hits on the gears, backward.** At 0.05 and 0.10 m/s. | under 50 a minute | **324 to 438 a minute**<br>**short** | Walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
-| **Hits on the gears, on a soft sole.** On springs like the drawn sole, ahead at 0.25 m/s and backward at 0.10. Stricter than the ones above. | under 50 a minute | **276 ahead, 474 backward**<br>**short** | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| **Hits on the gears, on a soft sole.** On springs like the drawn sole, ahead at 0.25 m/s and backward at 0.10. Stricter than the ones above. | under 50 a minute | **0 ahead, 0 backward**<br>passes<br>Turning left on the spot at 0.5 rad/s he still has 60 a minute, 38 on average over six conditions, which is the worst direction. All directions together have 5. | Walk v3, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
 | **Heat of the servos.** The hottest leg servo at 0.25 m/s, against what it can take for long. | under 1 | **0.51**<br>passes | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **A servo of the neck, or a hip's turn or lean, goes silent.** He has to stop and stay on his feet. Each servo 60 times, while he stood, walked and turned. | he never falls | **never fell**<br>passes<br>Without one of the neck he then walked on in 240 of 240 tries. | Walk v1.1, get-up v1.1<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/power_board.toml) |
 | **Legs touching the body.** Random driving with shoves, 200 runs. | they never touch | **touched in 2 of 200 runs**<br>**short**<br>A thigh touched the tail. The simulated robot still wears body v1. | Walk v1, body v1<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/02363dc/hardware/body/README.md) |
@@ -82,7 +81,8 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2, sole v2.1 | 263 of 288 |  | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v3, sole v2.1 | 265 of 288 |  | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v2, sole v2.1 | 263 of 288 |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/822aa28/training/README.md#how-the-walk-was-judged) |
 | Walk v2, sole v2 | ~~264 of 288~~ | No longer valid: the table with sole v2's force was calculated too coarsely: at 3 mm it said 95 N, and the sole gives 62. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | Walk v2, sole v1.1 | 267 of 288 |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | Walk v1.1, sole v2 | ~~242 of 288~~ | No longer valid: the table with sole v2's force was calculated too coarsely: at 3 mm it said 95 N, and the sole gives 62. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
@@ -147,7 +147,8 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2, sole v2.1 | 276 ahead, 474 backward | **short** | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v3, sole v2.1 | 0 ahead, 0 backward | passes<br>Turning left on the spot at 0.5 rad/s he still has 60 a minute, 38 on average over six conditions, which is the worst direction. All directions together have 5. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v2, sole v2.1 | 276 ahead, 474 backward | **short** | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/822aa28/training/README.md#how-the-walk-was-judged) |
 | Walk v2, sole v2 | ~~122 ahead, 514 backward~~ | No longer valid: the table with sole v2's force was calculated too coarsely: at 3 mm it said 95 N, and the sole gives 62. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | Walk v2, sole v1.1 | 430 ahead, 832 backward | **short** | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | Walk v1.1, sole v2 | ~~506 ahead, 1,534 backward~~ | No longer valid: the table with sole v2's force was calculated too coarsely: at 3 mm it said 95 N, and the sole gives 62. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
@@ -172,6 +173,8 @@ cd training && uv run judge.py walk --sole v2
 cd training && uv run judge.py walk --sole v1.1
 # Shoves survived on a soft sole, walk v2, sole v2.1; Hits on the gears, on a soft sole, walk v2, sole v2.1
 cd training && uv run judge.py walk --sole v2.1 --servo measured
+# Shoves survived on a soft sole, walk v3, sole v2.1; Hits on the gears, on a soft sole, walk v3, sole v2.1
+cd training && uv run pick_walk.py tried/walk-v3.onnx
 # Shoves survived when something is off
 cd training && uv run judge.py walk --head 150 --weight 10 --delay 20 --grip 0.3
 # Hits on the gears, straight ahead; Hits on the gears, in a curve; Hits on the gears, turning on the spot; Hits on the gears, sideways; Hits on the gears, backward
@@ -215,7 +218,7 @@ After a fall he gets up by himself, with his legs and his head.
 | **Gets up after a fall.** Dropped and knocked over in every way, 200 tries with other weights, weaker servos, slippery floors and late sensors. | every time | **200 of 200**<br>passes | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **How long it takes.** From lying until he stands, in the middle and at worst. | none set | **2.4 s, 4.1 s at worst** | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **Push on his head.** He props himself on his forehead. The hardest push while getting up. | none set | **182 N**<br>Good for comparing, but not the real blow: the simulator's floor is too soft for that, see LOADS.md. | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
-| **Gets up on a soft sole.** 100 tries on springs like the drawn sole. | every time | **195 of 200, 9.9 s at worst**<br>**short**<br>Each within 12 s. The antennas bend out of the way, before they held him up like steel rods. | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| **Gets up on a soft sole.** 100 tries on springs like the drawn sole. | every time | **194 of 200, 9.7 s at worst**<br>**short**<br>Each within 12 s. Given 40 s and more goes, all but one get up. | Walk v3, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -247,7 +250,8 @@ After a fall he gets up by himself, with his legs and his head.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2, get-up v3, sole v2.1 | 195 of 200, 9.9 s at worst | **short**<br>Each within 12 s. The antennas bend out of the way, before they held him up like steel rods. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v3, get-up v3, sole v2.1 | 194 of 200, 9.7 s at worst | **short**<br>Each within 12 s. Given 40 s and more goes, all but one get up. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v2, get-up v3, sole v2.1 | 195 of 200, 9.9 s at worst | **short**<br>Each within 12 s. The antennas bend out of the way, before they held him up like steel rods. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/822aa28/training/README.md#how-the-walk-was-judged) |
 | Walk v2, get-up v3, sole v2 | ~~100 of 100, 9.0 s at worst~~ | No longer valid: the table with sole v2's force was calculated too coarsely: at 3 mm it said 95 N, and the sole gives 62. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | Walk v2, get-up v3, sole v1.1 | 100 of 100, 3.7 s at worst | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 
@@ -260,7 +264,7 @@ cd training && uv run judge.py getup --hard
 cd training && uv run judge.py getup --hard --sole v2
 # Gets up on a soft sole, walk v2, get-up v3, sole v1.1
 cd training && uv run judge.py getup --hard --sole v1.1
-# Gets up on a soft sole, walk v2, get-up v3, sole v2.1
+# Gets up on a soft sole, walk v2, get-up v3, sole v2.1; Gets up on a soft sole, walk v3, get-up v3, sole v2.1
 cd training && uv run judge.py getup --hard --servo measured --sole v2.1 --tries 200
 ```
 

@@ -102,7 +102,19 @@
      "got": "263 of 288",
      "measured": false,
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd training && uv run judge.py walk --sole v2.1 --servo measured"
+     "run": "cd training && uv run judge.py walk --sole v2.1 --servo measured",
+     "commit": "822aa28"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v3",
+      "sole v2.1"
+     ],
+     "got": "265 of 288",
+     "measured": false,
+     "from": "training/README.md#how-the-walk-was-judged",
+     "run": "cd training && uv run pick_walk.py tried/walk-v3.onnx"
     }
    ]
   },
@@ -430,7 +442,21 @@
      "measured": false,
      "passed": false,
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd training && uv run judge.py walk --sole v2.1 --servo measured"
+     "run": "cd training && uv run judge.py walk --sole v2.1 --servo measured",
+     "commit": "822aa28"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v3",
+      "sole v2.1"
+     ],
+     "got": "0 ahead, 0 backward",
+     "measured": false,
+     "passed": true,
+     "note": "Turning left on the spot at 0.5 rad/s he still has 60 a minute, 38 on average over six conditions, which is the worst direction. All directions together have 5.",
+     "from": "training/README.md#how-the-walk-was-judged",
+     "run": "cd training && uv run pick_walk.py tried/walk-v3.onnx"
     }
    ]
   },
@@ -791,6 +817,21 @@
      "measured": false,
      "passed": false,
      "note": "Each within 12 s. The antennas bend out of the way, before they held him up like steel rods.",
+     "from": "training/README.md#how-the-walk-was-judged",
+     "run": "cd training && uv run judge.py getup --hard --servo measured --sole v2.1 --tries 200",
+     "commit": "822aa28"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v3",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "194 of 200, 9.7 s at worst",
+     "measured": false,
+     "passed": false,
+     "note": "Each within 12 s. Given 40 s and more goes, all but one get up.",
      "from": "training/README.md#how-the-walk-was-judged",
      "run": "cd training && uv run judge.py getup --hard --servo measured --sole v2.1 --tries 200"
     }
