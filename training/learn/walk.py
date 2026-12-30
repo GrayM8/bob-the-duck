@@ -58,7 +58,7 @@ RUG_SIZE = (0.05, 1.2)  # m long and wide, so some are more like a door sill
 LATE = {"delay_max_lag": 1, "delay_update_period": 100}  # sensors: 0 or 20 ms, for 2 s at a time
 # How much of the body's sway the neck counters and how many s ahead, see robot/steady.py, and
 # how many robots don't do it, so that the walk copes with any setting.
-STEADY, EARLY, NOT_STEADY = (0.3, 0.9), (0.06, 0.16), 0.2
+STEADY, EARLY, NOT_STEADY = (0.2, 0.8), (0.05, 0.16), 0.2
 HEAD_RANGE = {
     "neck_pitch": (-0.3, 0.55),
     "head_pitch": (-0.7, 0.7),
@@ -76,6 +76,7 @@ SHOVES = [(0, 0.3), (500, 0.4), (900, 0.5)]  # m/s forward and sideways, at most
 HEAT_COUNTS = [(0, 0.05), (400, 0.15)]  # learn to walk first, then to save the servos
 # Too much of this too early, and it would rather stand still than walk.
 GEARS_COUNT = [(0, 0.1), (600, 0.3), (1200, 0.5)]
+POLISH = 1100  # iterations. From then on it gets less for trying random things.
 STEPS_PER_ITERATION = 24
 
 
@@ -180,6 +181,9 @@ class Drive(UniformVelocityCommand):
         only[kind < 0.40] = torch.tensor([1.0, 0.0, 0.0], device=device)  # only ahead or back
         slow = torch.where(torch.rand(n, 1, device=device) < 0.2, 0.3, 1.0)
         self.vel_command_b[env_ids] *= only * slow
+        fast = env_ids[kind < 0.12]  # straight ahead near top speed, which it learns last
+        top = self.cfg.ranges.lin_vel_x[1]
+        self.vel_command_b[fast, 0] = top * (0.6 + 0.4 * torch.rand(len(fast), device=device))
 
 
 @dataclass(kw_only=True)
@@ -540,6 +544,14 @@ class MirrorRunner(VelocityOnPolicyRunner):
             "use_data_augmentation": True,
         }
         super().__init__(env, settings, *args, **kwargs)
+        update = self.alg.update
+
+        def polish():
+            if self.current_learning_iteration >= POLISH:
+                self.alg.entropy_coef = 0.001
+            return update()
+
+        self.alg.update = polish
 
 
 def shove_harder(env, env_ids, stages):

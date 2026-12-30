@@ -91,7 +91,7 @@ The recipe also checks two settings nobody has tried: that the gain written with
 
 ## Training a walk
 
-This needs Linux or WSL and an NVIDIA graphics card. About 4,000 copies of the robot practice at once with [mjlab](https://github.com/mujocolab/mjlab), each with slightly different weights, servos, floor grip and delays, and they get shoved now and then. One run takes about 40 minutes on an RTX 4070 SUPER.
+This needs Linux or WSL and an NVIDIA graphics card. About 8,000 copies of the robot practice at once with [mjlab](https://github.com/mujocolab/mjlab), each with slightly different weights, servos, battery, floor grip, floor hardness and delays, and its own rugs and door sills to walk over. They get shoved now and then, harder as they get better. One run takes about two hours on an RTX 4070 SUPER, and longer when the processor is busy too.
 
 ```
 cd learn
@@ -100,7 +100,11 @@ uv run walk.py
 
 The result lands in `learn/logs/rsl_rl/walk/`, as an `.onnx` file. Copy it over `walk.onnx`, then run the tests and take it for a drive.
 
-What the walk is rewarded for is in `learn/walk.py`: following the speed it was asked for, stepping in time, lifting its feet, staying upright, and not overheating the servos.
+What the walk is rewarded for is in `learn/walk.py`: following the speed it was asked for, stepping in time, lifting its feet, staying upright, and keeping its body calm. It loses points for hard steps, for loading the gears above 2.5 N·m and for hot servos. Three things to know before changing them:
+
+- **Too many costs and it stands still.** Standing costs nothing, so check speed and walking backward every few hundred steps, not only the total. The cost on the gears starts small for that reason.
+- **It practices everything twice,** once as seen in a mirror, so neither side can become special and it walks straight.
+- **The time of a step** is `STEP_PERIOD` in `sim.py`. The walk only works with the one it learned. `judge.py --period` tries another one.
 
 ## Training the get-up
 
