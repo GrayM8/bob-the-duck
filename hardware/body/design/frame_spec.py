@@ -98,8 +98,9 @@ FOOT_IN, FOOT_OUT = 75.2, 107.4   # the same for the sides of the foot plate, wh
 SCREWS = [
     # carrier: the front two end in trunk_top_front. The rear two pass its floor and end in the feet of trunk_top_back, so they clamp all three
     *[Screw(f"J1.{i + 1}", (13, y, 44.79), (0, 0, 1), "insert", "trunk_bottom", "trunk_top_front", 5) for i, y in enumerate((17.5, -17.5))],
-    *[Screw(f"J1.{i + 3}", (-49, y, 44.79), (0, 0, 1), "insert", "trunk_bottom", "trunk_top_back", 5, middle="trunk_top_front", thick=4.1) for i, y in enumerate((15.5, -15.5))],
+    *[Screw(f"J1.{i + 3}", (-49, y, 44.79), (0, 0, 1), "insert", "trunk_bottom", "trunk_top_back", 5, middle="trunk_top_front", thick=4.1) for i, y in enumerate((13, -13))],
     *[Screw(f"J2.{i + 1}", (-59.11, y, 76.5), (1, 0, 0), "insert", "trunk_top_back", "trunk_top_front", 1) for i, y in enumerate((12.5, -12.5))],
+    *[Screw(f"J3.{i + 1}", (-43, y, 48.89), (0, 0, 1), "insert", "trunk_top_front", "trunk_top_back", 1) for i, y in enumerate((5, -5))],   # from below, before the carrier goes on
     *[Screw(f"P{i + 1}", (x, y, 79.5), (0, 0, -1), "insert", None, "trunk_top_back", 6) for i, (x, y) in enumerate(grid((-69, -102), (21.5, -21.5)))],   # power board, or a plate with ready-made modules
     # neck servo: all four that lie in its pocket. The rear pair can only be reached while the hip servos are out, but without it the front pair tears out in a hard fall
     *servo_screws("N-front-", "neck", "trunk_top_front", 2, "servo front", (2, 3)), *servo_screws("N-back-", "neck", "trunk_top_front", 2, "servo back", (2, 3)),
@@ -114,7 +115,7 @@ SCREWS = [
     *[Screw(f"P{n}{i}{k + 1}", (x, y * far, z), (0, y * way, 0), "insert", f"{side}_foot_{arm}_arm", f"{side}_foot_plate", 1) for n, side, y in LEGS for i, far, way, arm in (("", FOOT_OUT, -1, "outer"), ("i", FOOT_IN, 1, "inner")) for k, (x, z) in enumerate(((-52.56, -183.4), (-17.56, -183.4), (-35.06, -178.6)))],
     *[Screw(f"B{i + 1}", (-45.3, y, 214.6), (0, 0, -1), "insert", "head_cowl", "bearing_mount", 1) for i, y in enumerate((23.5, -23.5))],
 ]
-FREE = {"J1": "the joint between trunk_bottom and trunk_top_front", "J2": "the joint between the two top parts", "B": "the joint between bearing_mount and the head shell", "C": "the feet of the battery cradle", "sensor": "the motion sensor"}   # ours to move, if both sides agree
+FREE = {"J1": "the joint between trunk_bottom and trunk_top_front", "J2": "the joint between the two top parts", "J3": "the same joint, from below", "B": "the joint between bearing_mount and the head shell", "C": "the feet of the battery cradle", "sensor": "the motion sensor"}   # ours to move, if both sides agree
 ORDER = {   # what is on the bench when a screw of that step goes in, besides the parts of earlier steps
     1: ("trunk_top_front", "trunk_top_back", "*_shin_servo*", "*_thigh_servo*", "*_thigh_*_sheet", "neck_yaw_*", "head_roll_bearing"),
     2: ("trunk_servo_1",), 3: ("trunk_servo_[23]",), 4: ("*_hip_roll_motor*", "*_hip_servo*", "*_hip_*palonier"), 5: ("trunk_bottom", "trunk_roll_bearing*", "*_bracket_*"), 6: ("battery_cradle", "charging_jack", "button_*"),
@@ -148,7 +149,6 @@ KEEP_OUT = [
     ("trunk_top_front", "neck servo: its two plugs and their wires", [N.plugs(-15.8, -26)]),
     ("trunk_top_front", "neck servo: its horns turning", [N.rod(20.75, 16.3, 19.3), N.rod(20.75, -18.1, -15.4)]),
     ("trunk_top_back", "power board: solder joints and small parts under it", [Box((-105.4, -17.6, 77.2), (-65.6, 17.6, 79.4)), *[Box((-92, min(k * 19.9, k * 22.1), 77.4), (-74.3, max(k * 19.9, k * 22.1), 79.4)) for k in (1, -1)]]),
-    ("trunk_top_back", "power board: the battery's two wires, straight down", [Rod((-102, y, 56), (-102, y, 79.4), 4) for y in (1.2, -4.8)]),
     ("trunk_top_back", "power board: its parts, and the plugs that point up", [Box((-105.6, -25.1, 79.6), (-65.4, 25.1, 100))]),
     ("trunk_top_back", "motion sensor with its pins", [Box((-97.4, -13.6, 38.5), (-76.8, 13.6, 44.77))]),
     *[(f"{side}_shin_plate", what, shapes) for side, K, A in (("left", KL, AL), ("right", KR, AR)) for what, shapes in (

@@ -5,7 +5,7 @@
 | Goes | Becomes | How many | What has to change |
 |---|---|---|---|
 | M3 x 5 round-head | M3 x 6 round-head. Nine come with each servo, 126 in all, and he needs 70 then | 12 | The plastic under the heads gets **1 mm thicker**, see below |
-| M3 x 10 with a tall head | M3 x 10 round-head | 15 | Only the seats |
+| M3 x 10 with a tall head | M3 x 10 round-head | 17 | Only the seats |
 | M2.5 x 8 | M2.5 x 6 | 2 | The speaker's clamp, see below |
 
 Round heads are 5.7 mm wide instead of 5.5 and 1.65 mm tall instead of 3, and take a 2 mm key instead of 2.5 (`BUTTON` and `SOCKET` in `design_rules.py`). So a seat drawn for a tall head has to be 0.2 mm wider. What is drawn with `screw_hole()` follows by itself when it says `"button"`.
@@ -28,7 +28,7 @@ The two neck plates have the thicker plastic and the M3 x 6 since neck v4.
 | Screws | Where it is drawn | To change |
 |---|---|---|
 | `head_screw_foot_left`, `_right`, M3 x 10 | `tray()` in the same file | `"socket"` becomes `"button"` in the hole and in the screw. The hole is 9 mm deep, so check that a 2 mm key reaches in |
-| `deck_screw_1`, `_2`, M3 x 10 | `SHORT` in `new_frame.py`, holes in `hardware/body/frame/trunk_top_back.py` | `SHORT` becomes a round head |
+| `deck_screw_1` to `_4`, M3 x 10 | `SHORT` in `new_frame.py`, holes in `hardware/body/frame/trunk_top_back.py` and `trunk_top_front.py` | `SHORT` becomes a round head |
 | `power_board_screw_1` to `_4`, M3 x 10 | `SHORT`, and the holes of the power board | The same. The lower heads also give more room over the board |
 | `battery_bar_screw`, M3 x 10 | `SHORT`, hole in `hardware/body/frame/battery_cradle.py` | The same |
 | `button_screw_1`, `_2`, M3 x 10 | `SHORT`, holes in `hardware/body/frame/power_button.py` | The same |

@@ -103,7 +103,8 @@
         "version": "v4.5",
         "date": "2026-12-30 06:58",
         "state": "in use",
-        "what": "Looks the same as v4.4. A little board of its own holds what would have hung loose in the 5 V wires, a second one guards the computer's pins, and all power wires have a real way with places to tie them down. The bridges in front of the lever connectors now let a tie go round the wires, which v4.4's couldn't."
+        "what": "Looks the same as v4.4. A little board of its own holds what would have hung loose in the 5 V wires, a second one guards the computer's pins, and all power wires have a real way with places to tie them down. The bridges in front of the lever connectors now let a tie go round the wires, which v4.4's couldn't.",
+        "commit": "eb9d4d4"
       }
     ]
   },
@@ -224,9 +225,15 @@
       {
         "version": "v4",
         "date": "2026-12-30 06:07",
-        "state": "in use",
+        "state": "replaced",
         "what": "Neck links v2, and a dent inside the left half of the cover for a screw head.",
         "commit": "ec3c47b"
+      },
+      {
+        "version": "v4.1",
+        "date": "2026-12-30 07:43",
+        "state": "in use",
+        "what": "Neck links v2.1."
       }
     ]
   },
@@ -273,9 +280,15 @@
       {
         "version": "v2",
         "date": "2026-12-30 06:07",
-        "state": "in use",
+        "state": "replaced",
         "what": "Our own neck plates and head servo holder join the links, so no published part is left in the neck. The turn and tilt link now has a print file of its own: it stands on a foot that is cut off afterward.",
         "commit": "ec3c47b"
+      },
+      {
+        "version": "v2.1",
+        "date": "2026-12-30 07:43",
+        "state": "in use",
+        "what": "A little more plastic under two screws of the right neck plate, so that it holds 1.7 times the hardest of 439 falls instead of 1.5."
       }
     ]
   },
@@ -463,9 +476,15 @@
       {
         "version": "v1.4",
         "date": "2026-12-30 04:04",
-        "state": "in use",
+        "state": "replaced",
         "what": "The hip carrier's bearing rings are slimmer outside, so that the hip bracket passes with 1.1 mm of air instead of 0.4 when the leg leans in.",
         "commit": "ee44322"
+      },
+      {
+        "version": "v1.5",
+        "date": "2026-12-30 07:43",
+        "state": "in use",
+        "what": "The back cage now holds the hardest of 439 falls 1.6 times over instead of 1.1. Its two feet are one block with two more screws from below, the hip carrier's two rear screws sit in the middle of the feet, and the slot for the motion sensor's cable is narrower. The shield under the power board is closed."
       }
     ]
   },
@@ -1018,7 +1037,8 @@
         "version": "v5.1",
         "date": "2026-12-30 06:58",
         "state": "in use",
-        "what": "All power wires in the head have real ways too, 13 of them, from the regulator to everything that needs 5 V. USB cables, ribbons and signals in the head come next."
+        "what": "All power wires in the head have real ways too, 13 of them, from the regulator to everything that needs 5 V. USB cables, ribbons and signals in the head come next.",
+        "commit": "eb9d4d4"
       }
     ]
   },

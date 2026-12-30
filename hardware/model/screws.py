@@ -47,7 +47,7 @@ def cases() -> dict[str, list[tuple[str, tuple[int, ...], float]]]:
     4 to 7 on the back) and how far out the heads rest."""
     seats = {
         "neck_pitch_servo": [("trunk_top_front", (2, 3, 6, 7), 3.0)],
-        "head_pitch_servo": [("neck_left_plate", (2, 3), 3.4), ("neck_right_plate", (6, 7), 3.3)],
+        "head_pitch_servo": [("neck_left_plate", (2, 3), 3.4), ("neck_right_plate", (6, 7), 3.5)],
         "head_yaw_servo": [("head_neck_link", (2, 3), 3.2), ("head_neck_link", (6, 7), 3.3)],
         "head_roll_servo": [("head_servo_mount", (2, 3), 2.3), ("head_servo_mount", (6, 7), 2.7)],
     }

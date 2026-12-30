@@ -23,8 +23,9 @@ PLATE, UNDER = 4.2, 2.0              # neck_plate's thickness, and what is left 
 RIDGE = 13.0, 15.4, 1.6              # on the front of each post: from y to y, and how tall
 HOLDER_SCREWS = [(9, 71), (-9, 71), (0, 58)]     # y, z: PA2 x 6 that hold adapter_holder on neck_plate
 PLATE_SCREWS = [(k * y, z) for k in (1, -1) for y, z in ((19.2, 66), (19.2, 73), (8, 51.8))]     # y, z: PA2 x 6
-J1_FRONT, J1_REAR = [(13, 17.5), (13, -17.5)], [(-49, 15.5), (-49, -15.5)]
+J1_FRONT, J1_REAR = [(13, 17.5), (13, -17.5)], [(-49, 13), (-49, -13)]
 J2 = [(12.5, 76.5), (-12.5, 76.5)]   # y, z on the back face
+J3 = [(-43, 5), (-43, -5)]           # x, y of two screws from below into trunk_top_back. Their heads hang into the hollow column of trunk_bottom
 TIE = -46, 8.5                       # x, y of two slots in the roof: a cable tie holds the head's wires flat on it
 
 
@@ -102,7 +103,7 @@ def build():
         cuts.append(rod(rules.PILOT_TAPPING["M2"], (NOSE - 5, y, z), (30, y, z)))
     for x, y in J1_FRONT:
         cuts.append(lying(4.2, (x, y, FLOOR - 1), (x, y, FLOOR + 7.6), UP))
-    for x, y in J1_REAR:
+    for x, y in J1_REAR + J3:
         cuts.append(lying(3.4, (x, y, FLOOR - 1), (x, y, BAY_FLOOR + 1), UP))
     for y, z in J2:
         cuts.append(rod(4.2, (BACK - 1, y, z), (BACK + 7.2, y, z)))

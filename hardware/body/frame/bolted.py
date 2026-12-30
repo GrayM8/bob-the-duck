@@ -20,9 +20,9 @@ from trunk_shapes import *
 
 def trunk_top():
     x = cage.FACE
-    floor = box(cage.TIP - .5, x - .1, -19.6, 19.6, cage.FLOOR - .01, cage.FLOOR + .15)
-    for a, y in cage.J1_REAR:
-        floor -= rod(10, (a, y, 40), (a, y, 60))
+    floor = box(cage.TOE + .5, x - .1, -19.6, 19.6, cage.FLOOR - .01, cage.FLOOR + .15)
+    for a, y in cage.J1_REAR + cage.J3:
+        floor -= rod(7 if (a, y) in cage.J3 else 10, (a, y, 40), (a, y, 60))
     # only the ears and beams stop at the front deck. The side walls run on into it, so they aren't cut
     face = box(x - .15, x + .01, -60, 60, 40, 90) - both(box(x - 1, x + 1, cage.INSIDE, cage.TUBE + .1, 40, cage.POST + .1) + box(x - 1, x + 1, 5.9, cage.TUBE + .1, 40, 56.4))
     for y, z in cage.J2:

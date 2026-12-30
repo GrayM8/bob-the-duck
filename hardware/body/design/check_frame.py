@@ -470,7 +470,7 @@ def main(args):
         if args[i - 1] == "--swap": n, file = a.split("=", 1); v, f = load(file).mesh; robot.pieces[n] = robot.pieces[n][0], v, f, robot.pieces[n][3]; robot.geo[n] = bvh(v, f); continue
         name, file = a.split("=", 1); file, _, up = file.partition("@"); assert all(n in PARTS for n in name.split("+")), f"{name}: the parts are {', '.join(PARTS)}"; todo[name] = load(file); ups[name] = way_up(up) if up else None
     screws, order, given = rearrange(SCREWS, moved), ORDER, {n: p for name, p in todo.items() for n in name.split("+")}
-    if "--old" in args: screws, order, given, todo = [s for s in SCREWS if s.id[:2] not in ("J1", "J2")] + spec.OLD_J1 + spec.OLD_J2, spec.OLD_ORDER, "old", {n: old_part(n) for n in OLD}
+    if "--old" in args: screws, order, given, todo = [s for s in SCREWS if s.id[:2] not in ("J1", "J2", "J3")] + spec.OLD_J1 + spec.OLD_J2, spec.OLD_ORDER, "old", {n: old_part(n) for n in OLD}
     if not todo: sys.exit(__doc__)
     fails = 0
     for name, part in todo.items():
