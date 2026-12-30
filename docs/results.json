@@ -2871,6 +2871,15 @@
    "from": "hardware/model/LOADS.md#what-only-a-test-can-settle",
    "results": []
   },
+  "eye-shock": {
+   "group": "bench",
+   "name": "An eye's display survives a fall",
+   "what": "A spare display gets the shock of the hardest fall, 75 times its own weight. Nobody publishes what ours takes.",
+   "goal": "no dead pixel, no crack and no loose plug after 5 drops",
+   "how": "Screw a spare display to a small printed plate, as in the head, and let it fall 45 cm, screen up, onto a sponge or foam about 3 cm thick. Film it from the side beside a ruler: if the foam gives 12 mm, it was 75 g (2 x height / dent). If it gives more, take firmer foam. Do this before he falls for real.",
+   "from": "hardware/model/LOADS.md#the-new-head",
+   "results": []
+  },
   "insert": {
    "group": "bench",
    "name": "Pull out an insert",
