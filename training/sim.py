@@ -368,7 +368,7 @@ def build_model(robot: dict | None = None, furnish=None) -> mujoco.MjModel:
         geom.conaffinity = 1
         if robot and moving_part(geom.parent) in SOLID.values():
             geom.contype, geom.conaffinity = 2, 3
-        elif robot and "rod" in geom.meshname:
+        elif robot and geom.meshname.endswith("antenna"):
             geom.conaffinity = 0  # the antennas are thin and bend out of the way
 
     spec.add_texture(
