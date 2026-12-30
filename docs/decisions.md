@@ -36,7 +36,24 @@ Newest first. Parts and layouts are not final.
 - **Round screens for eyes** instead of LEDs behind plastic discs: two Waveshare RP2350-Touch-LCD-1.28, 38.5 mm across. Each has its own small processor and draws its own eye, so the robot's computer only sends short messages, over one serial wire that both eyes share. Their USB-C ports are only for loading software and sit under the black corner pads of the head, which come off as caps. A diode in each eye's 5 V wire keeps a plugged-in cable from powering the rest of the robot.
 - **Joints turn less far than on the stock robot**, because our shells are in the way: the knee stops at 42 degrees backward, the ankle at 54 to 60 degrees either way and the neck at 33 degrees backward. The simulation now uses these limits, and the robot's own parts can bump into each other.
 - **The geared $14 servos stay.** Brushless motors take hard landings better, but ones that are strong enough cost $106 to $182 each and weigh 3 to 6 times as much (checked December 29, 2026). Maybe for a second, bigger robot.
-- **The neck steadies the head while he walks, but only partly.** The head leans the same way as the body, just less. It should never tilt the other way, because that looks odd.
+- **The neck steadies the head while he walks, but only partly.** The head leans the same way as the body, just less. It should never tilt the other way, because that looks odd. How it works is in [`robot/`](../robot/README.md#a-calm-head).
+
+  Today's walk in simulation on the next robot (new head, feet and lower legs), with the measured 12 V servos and motion sensors that are 10 ms late and a little wrong:
+
+  | | Still neck | Steadied |
+  |---|---|---|
+  | Head's lean to the sides, as a share of the body's | 100 % | 37 to 40 % |
+  | Head sways left and right at 0.25 m/s, end to end | 16.9° | 6.4° |
+  | Leans the other way by more than 1° | never | never at 0.25 m/s, under 1 % of the time at 0.5 |
+  | Picture nods while looking 45° to the side | 11.6° | 4.5° |
+  | How fast the camera's picture turns, on average | 83°/s | 40°/s |
+  | Shoves survived, of 576 hard ones | 488 | 487 |
+  | Crossed floors that are nearly too rough for it, of 765 | 403 | 426 |
+  | Speed when asked for 0.25 and 0.5 m/s | 0.21 and 0.40 | 0.21 and 0.41 |
+  | Hottest neck servo, against its long-term limit | 0.01 | 0.07 |
+  | Current from the battery at 0.25 m/s | 1.32 A | 1.36 A |
+
+  So it costs about 3 % more current. The small differences in shoves, floors and speed are chance. A stronger setting halved the sway once more, but with slightly quicker servos the head leaned the other way a third of the time. Looking 80° to the side it can't help, because no neck joint turns that way. Not known until there is a real robot: how quick the real servos are, how loud the neck is, and the play in its gears. The steadying must be checked again with the final walk.
 - **Wires may show, but every wire needs a real path.** Never through solid parts, in any pose, and nowhere it could be pinched, stepped on or caught. Hiding them all is not a goal, and they keep their colors for now.
 - **The look of our own legs is approved:** black arms carry the feet, round black caps on the ankles, and the left leg mirrors the right.
 - **The new body shell is approved:** more room for the legs, a neck cover in two halves, flat thigh panels. All visible screws are steel for now; one setting in `hardware/model/screws.py` makes those in black parts black.
