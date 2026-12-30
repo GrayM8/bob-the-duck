@@ -434,8 +434,8 @@ def antenna(parts, shape, side, s, inner):
     (x, z), wall = ANTENNA, half_width(ANTENNA[0]) - STEP
     lo, hi = sorted((s * 40, s * 125))
     out = np.array([0, s, 0])
-    # its inner edge ends 0.3 mm behind the hub's flange: in a fall the shell takes the blow, not the servo's shaft. Inside, the wall is thicker there
-    boss = ring("side", (x, wall - 4.6, z), [(9.4, 0), (14, 0), (14, 2.2), (13.6, 2.2), (13.6, 6.3), (10.7, 6.3), (10.7, 7.6), (9.4, 7.6)])
+    # the hub ends 0.3 mm in front of this ring: in a fall the shell takes the blow, not the servo's shaft. Inside, the wall is thicker there
+    boss = ring("side", (x, wall - 4.6, z), [(9.4, 0), (14, 0), (14, 2.2), (13.6, 2.2), (13.6, 6.3), (9.4, 6.3)])
     ear = SERVO_FACE + motion.SCS0009_EAR  # the ears' front, where the posts end
     for k, (dx, _) in enumerate(motion.SCS0009_EARS):
         near = x + dx + (2.15 if k == 0 else -2.15)  # the side toward the servo's case, 0.45 off it
@@ -448,7 +448,7 @@ def antenna(parts, shape, side, s, inner):
     for k, (dx, _) in enumerate(motion.SCS0009_EARS):
         shape = shape - at((x + dx, s * ear, z), -out) * rules.pilot_hole("M2", 7, up=(s, 0))
         parts.screw(f"servo_{side}_{k}", (x + dx, s * (ear - 1.6), z), -out, 8, 0, "M2", "socket")
-    # hub: a disc outside, a sleeve through the wall down to the horn, three screws in deep holes
+    # hub: a disc outside with a step behind it that meets the ring in a fall, a sleeve through the wall down to the horn, three screws in deep holes
     y = wall + 3.3
     lean = np.array([-T15, 0, 1]) / math.hypot(1, T15)
     middle = np.array([x, s * (y + 4.75), z])
@@ -456,7 +456,7 @@ def antenna(parts, shape, side, s, inner):
     def point(t):
         return tuple(middle + lean * t)
 
-    hub = ring("side", (x, HORN_FACE + 0.1, z), [(0, 0), (8.9, 0), (8.9, y - HORN_FACE), (11, y - HORN_FACE), (11, y - HORN_FACE + 7.4), (9, y - HORN_FACE + 9.4), (0, y - HORN_FACE + 9.4)])
+    hub = ring("side", (x, HORN_FACE + 0.1, z), [(0, 0), (8.9, 0), (8.9, y - HORN_FACE - 1.4), (10.7, y - HORN_FACE - 1.4), (10.7, y - HORN_FACE), (11, y - HORN_FACE), (11, y - HORN_FACE + 7.4), (9, y - HORN_FACE + 9.4), (0, y - HORN_FACE + 9.4)])
     hub = fuse(hub if s > 0 else mirror_y(hub), rod(point(3), point(24), 4.2)) - disc("side", (x, z), 3.1, *sorted((s * 60, s * (HORN_FACE + 1.8))))  # room for the horn's middle and its screw
     for k, turn in enumerate((0, 180, 270)):  # the horn's own holes; the fourth is under the rod
         a = math.radians(turn)
