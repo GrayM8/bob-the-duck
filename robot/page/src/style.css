@@ -123,10 +123,29 @@ video {
   box-shadow: 0 0 7px var(--lit);
 }
 #simulated { top: 10px; right: 10px; }
-#notice {
+.say {
+  position: absolute;
   left: 10px;
   bottom: 10px;
+  z-index: 2; /* the button has to be above the look pad */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
   max-width: calc(100% - 108px);
+  pointer-events: none;
+}
+#walk-on {
+  padding: 9px 13px;
+  border: 2px solid var(--shell);
+  border-radius: 6px;
+  background: var(--joint);
+  font-weight: 700;
+  pointer-events: auto;
+}
+#walk-on[hidden] { display: none; }
+#notice {
+  position: static;
   padding: 9px 13px;
   font-size: clamp(17px, 1.6vw, 26px);
   font-weight: 700;

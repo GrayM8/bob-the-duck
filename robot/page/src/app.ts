@@ -7,6 +7,7 @@ import type { State } from "./messages.ts";
 import { FROZEN, mainButton, notice, quality } from "./words.ts";
 
 const SEND_EVERY = 33; // ms
+const REMEMBER = 3000; // ms to say what stopped it, so there is time to press the button
 
 const at = <Type extends HTMLElement>(id: string) => document.getElementById(id) as Type;
 const say = (id: string, text: string) => {
@@ -17,8 +18,9 @@ const say = (id: string, text: string) => {
 let drives = false; // this page was asked to drive, and nobody has taken over since
 let takenOver = false;
 let driver: State["driver"] = "nobody";
+let held: { why: State["held_back"]; at: number } = { why: "", at: -Infinity };
 let number = 0;
-const held = new Set<string>();
+const keys = new Set<string>();
 const walk = new Pad(at("walk"));
 const look = new Pad(at("look"));
 let pressed: Pressed = { go: false, stop: false, ahead: false };
@@ -45,14 +47,14 @@ function stop() {
 }
 
 function letGo() {
-  held.clear();
+  keys.clear();
   walk.letGo();
   look.letGo();
 }
 
 function go() {
   const button = mainButton(link.state);
-  if (!button) return;
+  if (!button) return walkOn();
   if (button === "Carry on") {
     link.send({ type: "carry_on" });
     steer();
@@ -62,6 +64,12 @@ function go() {
   }
   camera.play();
   at("walk").focus();
+}
+
+/** Past what it takes for an edge. */
+function walkOn() {
+  if (!at("walk-on").hidden) link.send({ type: "walk_on" });
+  held.why = "";
 }
 
 function take(take_over: boolean) {
@@ -91,7 +99,7 @@ function steer() {
   const gamepad = readGamepad();
   if (!link.state || document.hidden) return;
   const { forward, left, turn_left, look_up, look_left } = add(
-    fromKeys(held), walkPad(walk.at), lookPad(look.at), gamepad,
+    fromKeys(keys), walkPad(walk.at), lookPad(look.at), gamepad,
   );
   walk.follow(-turn_left, forward);
   look.follow(-look_left, look_up);
@@ -111,10 +119,10 @@ addEventListener("keydown", (event) => {
     event.preventDefault(); // or it would press whichever button was used last
     if (!event.repeat) stop();
   } else if (event.ctrlKey || event.metaKey || event.altKey) {
-    held.clear(); // the browser may keep the release of a key to itself now
+    keys.clear(); // the browser may keep the release of a key to itself now
   } else if (isDriveKey(event.code)) {
     event.preventDefault();
-    held.add(event.code);
+    keys.add(event.code);
   } else if (event.code === "KeyO") {
     lookAhead();
   } else if (event.code === "Enter" && !(event.target instanceof HTMLButtonElement)) {
@@ -123,12 +131,13 @@ addEventListener("keydown", (event) => {
 }, true);
 addEventListener("keyup", (event) => {
   if (event.code === "Space") event.preventDefault();
-  held.delete(event.code);
+  keys.delete(event.code);
 }, true);
 
 at("stop").addEventListener("pointerdown", stop); // don't wait for the finger to lift
 at("stop").addEventListener("click", stop);
 at("main").addEventListener("click", go);
+at("walk-on").addEventListener("click", walkOn);
 at("facing").addEventListener("click", lookAhead);
 addEventListener("contextmenu", (event) => {
   if ((event as PointerEvent).pointerType !== "mouse") event.preventDefault(); // a resting thumb
@@ -160,6 +169,7 @@ function follow(state: State) {
     takenOver = true;
   }
   driver = state.driver;
+  if (state.held_back) held = { why: state.held_back, at: performance.now() };
   show();
 }
 
@@ -168,8 +178,11 @@ function show() {
   const { age: picture, missing } = camera;
   camera.check();
 
-  const text = notice({ state, lost, outdated, delay, picture, missing, takenOver });
+  const why = performance.now() - held.at < REMEMBER ? held.why : "";
+  const text = notice({ state, lost, outdated, delay, picture, missing, takenOver, held: why });
   say("notice", text);
+  const stuck = why === "edge" || why === "unseen";
+  at("walk-on").hidden = !stuck || lost || state?.driver !== "you" || state.stopped;
   document.body.classList.toggle("lost", lost);
   document.body.classList.toggle("frozen", picture === undefined || picture > FROZEN);
   say("signal", quality(lost, delay));

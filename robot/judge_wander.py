@@ -18,7 +18,8 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-from control import FASTEST, Control
+from control import FASTEST, LOOK_SPEED, Control
+from edges import Edges
 from robot import State
 from senses import Senses  # finds the training folder too
 from wander import Settings, Wander
@@ -33,7 +34,8 @@ SETS = {
     "small": ["small sensor"],
     "blind": [],  # only feels bumps
 }
-FLAT = ("rug", "cable")  # it may walk over these, so touching them is no bump
+# It may walk over these, so touching them is no bump.
+FLAT = ("rug", "cable", "sunlight", "ground")
 AGAIN = 3.0  # s without touching before the same kind of thing counts as a new bump
 STUCK = 20.0, 0.15  # s in which it got no further than this many m
 GRAMS = {"depth camera": 53.5, "small sensor": 1.0}  # with the depth camera's heat plate
@@ -50,7 +52,10 @@ class Trial:
     tape: bool = False  # across the glass door
     dark: bool = False  # everything black or shiny
     stroll: bool = False  # the person walks about
+    sun: bool = False  # bright patches on the floor in which the camera sees nothing
+    rug: float = 0.0  # mm that rugs are thick, 0 for all kinds
     feel: bool = True  # whether it notices bumps
+    guard: bool = True  # whether edges.py keeps it from walking off things
     settings: Settings = Settings()
     options: dict = field(default_factory=dict)
 
@@ -72,9 +77,11 @@ class Bump:
 class Wandering:
     """One robot in one home. Call tick() until you have seen enough."""
 
-    def __init__(self, trial: Trial):
+    def __init__(self, trial: Trial, home: rooms.Home | None = None):
         self.trial = trial
-        self.home = rooms.make_home(trial.home, trial.tape, trial.dark)
+        self.home = home or rooms.make_home(
+            trial.home, trial.tape, trial.dark, trial.sun, trial.rug / 1000
+        )
         self.person = None
         if trial.stroll and self.home.standing:
             self.person = rooms.Stroll(self.home, trial.home)
@@ -94,7 +101,9 @@ class Wandering:
         rooms.stand_at(bob, *self.home.start)
         self.world = World(self.home)
         self.senses = Senses(bob, self.world, names, trial.home, trial.options)
-        self.control, self.wander = Control(), Wander(trial.settings)
+        self.edges = Edges()
+        self.control = Control(self.edges if trial.guard else None)
+        self.wander = Wander(self.edges.nearby, trial.settings)
         self.thing = np.full(bob.model.ngeom, -1)  # which thing a shape is, or -1
         for i in range(len(self.home.things)):
             self.thing[bob.model.geom(f"home {i}").id] = i
@@ -112,22 +121,24 @@ class Wandering:
             mujoco.mj_kinematics(self.world.model, self.world.data)
         for sight in self.senses.tick():
             if not bob.down:
-                self.wander.see(sight)
+                self.edges.see(sight)
+        where = self.senses.where
         if bob.down:
             if not self.was_down:
                 self.falls.append((self.now, self.near()))
-            walk = np.zeros(3)
+            self.edges.forget()
+            walk, up = np.zeros(3), 0.0
         else:
             if self.was_down:
                 self.wander.start_over()
-            bumped = self.trial.feel and self.senses.pushing()
-            walk = self.wander.step(self.senses.where, bumped, TICK)
+            walk, up = self.drive(where)
         self.was_down = bob.down
 
-        state = State("fallen" if bob.down else "walking", 0, 0, 0, "", 0)
+        state = State("fallen" if bob.down else "walking", 0, 0, 0, "", 0, tuple(where))
         if not self.control.wishes["wandering"].ready:
             walk = np.zeros(3)  # after a fall, let go once before walking on, like anybody
-        self.control.wish("wandering", walk / FASTEST, np.zeros(2), self.now)
+        look = [(up - self.control.look_goal[0]) / (LOOK_SPEED[0] * TICK), 0]
+        self.control.wish("wandering", walk / FASTEST, look, self.now)
         orders = self.control.step(state, self.now)
         bob.drive(*orders.walk)
         if not bob.down:
@@ -139,6 +150,12 @@ class Wandering:
             self.touch()
         self.now += TICK
         self.keep_track()
+
+    def drive(self, where: np.ndarray) -> tuple[np.ndarray, float]:
+        """How to walk, and how far up to look."""
+        held = self.edges.held > 1.5  # as good as a bump: there is no way on here
+        bumped = self.trial.feel and self.senses.pushing()
+        return self.wander.step(where, bumped or held, TICK), self.wander.head()
 
     # --- What really happens, which the robot doesn't know
 

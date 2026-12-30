@@ -5,7 +5,7 @@ import { mainButton, notice, quality } from "../src/words.ts";
 
 const state: State = {
   type: "state", time: 1, doing: "standing", driver: "you", stopped: false, let_go_first: false,
-  speed: 0, tilt: 0, look_up: 0, look_left: 0, battery: 80,
+  held_back: "", speed: 0, tilt: 0, look_up: 0, look_left: 0, battery: 80,
   hottest: { joint: "left knee", celsius: 30 }, camera: true, watching: 1,
 };
 const fine = { state, lost: false, outdated: false, delay: 20, picture: 30, takenOver: false };
@@ -18,6 +18,8 @@ test("says what matters most", () => {
   assert.match(notice({ ...fine, state: bad }), /Carry on to let it get up/);
   assert.match(notice({ ...fine, state: { ...bad, stopped: false } }), /gets up by itself/);
   assert.match(notice({ ...fine, state: { ...state, let_go_first: true } }), /Let go/);
+  assert.match(notice({ ...fine, held: "edge" }), /floor ends/);
+  assert.match(notice({ ...fine, held: "unseen" }), /can't see the floor/);
   assert.match(notice({ ...fine, picture: 2000 }), /frozen/);
   assert.match(notice({ ...fine, picture: undefined, missing: 9000 }), /No picture yet/);
   assert.match(notice({ ...fine, delay: 900 }), /too slow/);

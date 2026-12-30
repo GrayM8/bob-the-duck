@@ -21,6 +21,7 @@ class PretendRobot:
 
     SIMULATED = True
     VIEW = 62
+    DEPTH = False
     ENCODER = ("libx264", {"preset": "ultrafast", "tune": "zerolatency"})
 
     def __init__(self):
@@ -36,6 +37,9 @@ class PretendRobot:
 
     def read(self):
         return self.state
+
+    def sights(self):
+        return []
 
     def drive(self, *walk):
         self.walk, self.held = walk, False

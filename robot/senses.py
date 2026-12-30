@@ -2,14 +2,17 @@
 its own idea of where it is. Both come late and a little wrong, like on a real robot."""
 
 import math
+import sys
 from collections import deque
+from pathlib import Path
 
 import numpy as np
 
-import simulated  # noqa: F401  finds the training folder
+from nearby import Sight, feet_of_gaps
+
+sys.path.append(str(Path(__file__).parent.parent / "training"))
 from sensors import DepthCamera, ToF, World
-from sim import TICK
-from wander import Sight, feet_of_gaps
+from sim import JOINTS, TICK
 
 MAKES = {"depth camera": DepthCamera, "small sensor": ToF}
 
@@ -19,6 +22,12 @@ STEPS = round(0.5 / TICK)
 LEANING = 0.15  # rad. Walking freely it is 0.03, pushing against something about 0.16.
 AT_LEAST = round(0.3 / TICK)  # so long, because a rug's edge makes it stumble for a moment
 NECK = 0.02  # N·m in the servo at the bottom of the neck. Freely 0.16, pushing -0.21.
+
+# Standing, its two knees carry at least 1.4 N·m. Held up in the air it is 0.1. While it
+# still tries to walk up there, this can't tell.
+KNEES = [JOINTS.index("left_knee"), JOINTS.index("right_knee")]
+CARRIED = 0.5  # N·m
+ANKLE = 0.0385  # m, how high the part a foot turns on is over the floor
 
 
 class Senses:
@@ -41,6 +50,7 @@ class Senses:
         self.lean_off = np.zeros(2)  # and the lean the motion sensor reports wobbles
         self.body = deque(maxlen=STEPS)  # how it leans, and the load on its neck
         self.pressed = 0  # ticks since that began to look like pushing
+        self.knees = deque(maxlen=round(0.4 / TICK))
         self.where = np.zeros(3)  # x, y and facing by its own count
         self.last = bob.position[:2], bob.heading
 
@@ -65,11 +75,12 @@ class Senses:
         lean, neck = np.mean(self.body, axis=0)
         pressed = len(self.body) == STEPS and (lean > LEANING or neck < NECK)
         self.pressed = self.pressed + 1 if pressed else 0
+        self.knees.append(np.abs(self.bob.data.actuator_force[self.bob.ctrl][KNEES]).sum())
         self.lean_off += -self.lean_off * TICK / 0.5 + self.rng.normal(0, math.radians(0.12), 2)
         sites = {name: self.bob.data.site(name) for name in self.sensors}
         self.poses.append({
             name: (site.xpos.copy(), site.xmat.reshape(3, 3).copy()) for name, site in sites.items()
-        } | {"robot": (self.bob.position, self.bob.heading, self.where)})
+        } | {"robot": (self.bob.position, self.bob.heading, self.where, self.floor())})
         for name, sensor in self.sensors.items():
             if self.now >= self.next[name]:
                 self.next[name] += 1 / sensor.RATE
@@ -82,16 +93,24 @@ class Senses:
         """Whether it feels like it is walking against something."""
         return self.pressed >= AT_LEAST
 
+    def floor(self) -> float:
+        """How high the floor is that it stands on, by its lower foot."""
+        return min(self.bob.data.xpos[foot][2] for foot in self.bob.feet) - ANKLE
+
+    def lifted(self) -> bool:
+        """Whether nothing presses on its feet, so somebody carries it."""
+        return len(self.knees) == self.knees.maxlen and np.mean(self.knees) < CARRIED
+
     def picture(self, name: str, sensor) -> Sight:
         reach = sensor.read(self.world, [pose[name] for pose in list(self.poses)[-3:]])
         # Where the robot thinks the sensor was. It may be one tick off about when that was.
         pose = self.poses[-1 - (self.rng.random() < 0.5) * (len(self.poses) > 1)]
-        (place, turn), (middle, facing, where) = pose[name], pose["robot"]
+        (place, turn), (middle, facing, where, floor) = pose[name], pose["robot"]
         c, s = math.cos(facing), math.sin(facing)
         level = np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
         nod, tilt = self.head_off[name] + self.lean_off
         wrong = np.array([[1, 0, nod], [0, 1, -tilt], [-nod, tilt, 1]])
-        start = wrong @ level @ (place - [*middle[:2], 0])
+        start = wrong @ level @ (place - [*middle[:2], floor])
         dense = name == "depth camera"
         gaps = None
         if dense:

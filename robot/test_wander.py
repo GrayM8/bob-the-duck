@@ -2,7 +2,8 @@ import numpy as np
 import pytest
 
 from judge_wander import Trial, Wandering, run
-from wander import Nearby, Sight, Wander, turn_between
+from nearby import Nearby, Sight
+from wander import Wander, turn_between
 
 HERE = np.zeros(3)
 
@@ -20,10 +21,15 @@ def flat_floor(wall: float | None = None, at: np.ndarray = HERE) -> Sight:
     return Sight(start, ways / length[:, None], reach * length, at)
 
 
+def see(wander: Wander, sight: Sight):
+    wander.map.move_to(*sight.at[:2])
+    wander.map.add(sight)
+
+
 def drive(wander: Wander, sight=None, seconds=1.0, at=HERE) -> np.ndarray:
     for i in range(round(seconds * 50)):
         if sight and i % 3 == 0:
-            wander.see(sight)
+            see(wander, sight)
         walk = wander.step(at, False, 0.02)
     return walk
 
@@ -43,14 +49,14 @@ def test_the_map_stays_put_while_the_robot_walks():
 
 
 def test_stands_still_while_it_sees_nothing():
-    wander = Wander()
+    wander = Wander(Nearby())
     for _ in range(500):
         assert wander.step(HERE, False, 0.02)[0] == 0
 
 
 def test_walks_over_free_floor_and_turns_away_from_a_wall():
-    assert drive(Wander(), flat_floor())[0] > 0.2
-    wander = Wander()
+    assert drive(Wander(Nearby()), flat_floor())[0] > 0.2
+    wander = Wander(Nearby())
     walk = drive(wander, flat_floor(wall=0.4))
     assert walk[0] < 0.05 and abs(walk[2]) > 0.3
 
@@ -60,16 +66,16 @@ def test_a_stair_down_is_in_the_way():
     ahead = sight.start[0] + sight.ways[:, 0] * sight.reach
     beyond = ahead > 0.8  # the floor ends there and goes on 18 cm lower
     sight.reach[beyond] *= (sight.start[2] + 0.18) / sight.start[2]
-    wander = Wander()
+    wander = Wander(Nearby())
     drive(wander, sight, seconds=2)
-    things, _ = wander.map.things(0, 0)
-    assert len(things) and things[:, 0].min() > 0.75
+    drops = wander.map.drops(0, 0)
+    assert 0.76 < drops[:, 0].min() < 0.84  # where the edge is, not where the camera hits
     free, known = wander.look_along(0, 0)
     assert np.minimum(free, known)[np.abs(wander.WAYS).argmin()] < 1.4
 
 
 def test_steps_back_after_a_bump_and_stays_away():
-    wander = Wander()
+    wander = Wander(Nearby())
     drive(wander, flat_floor())
     assert wander.step(HERE, True, 0.02)[0] < 0
     walk = drive(wander, flat_floor(), seconds=3)
@@ -78,7 +84,7 @@ def test_steps_back_after_a_bump_and_stays_away():
 
 
 def test_waits_when_somebody_steps_in_front_of_it():
-    wander = Wander()
+    wander = Wander(Nearby())
     assert drive(wander, flat_floor())[0] > 0.2
     drive(wander, flat_floor(wall=0.7), seconds=0.5)
     assert wander.doing == "waiting" and not wander.walk.any()

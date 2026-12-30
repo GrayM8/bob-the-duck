@@ -1,0 +1,152 @@
+"""Keeps the robot from walking off anything: a table, a bed, a step, the top of a stair.
+
+It sits in control.py, below everything that can drive the robot, and only ever makes a walk
+slower. A place is safe when the depth camera saw floor there, at about the height the robot
+stands on, or measured something it can't fall through. What it hasn't seen isn't safe.
+Lengths are in m, angles in rad, times in s, forward and left are positive.
+"""
+
+import math
+
+import numpy as np
+
+from nearby import Nearby, Sight
+
+
+class Edges:
+    """Call see() for every picture and limit() about 50 times a second."""
+
+    AHEAD = 0.8  # s to the edge at which it starts to slow down. It stops within 0.1 m.
+    STEP = 0.05  # s between the places it checks on the way
+    # What has to stay on the floor, from its middle: the circle its feet stay in.
+    BODY = np.mgrid[-0.14:0.15:0.04, -0.14:0.15:0.04].reshape(2, -1)
+    BODY = BODY[:, np.hypot(*BODY) < Nearby.FEET]
+    FEW = 2  # so many of those may be over floor it missed, or it would never get anywhere
+    SLOWEST = 0.04  # m/s, below this it stands
+
+    # What to do about floor it doesn't see. First look there.
+    DOWN, SIDE = math.radians(-35), math.radians(80)  # how far the head can go
+    LOOK = 0.8  # s for one look
+    # At a new place it first finds its balance, and then looks down to the left, to the right
+    # and ahead: until when, in s, and where to.
+    AROUND = (
+        (0.7, (0.0, 0.0)), (1.5, (DOWN, 0.75 * SIDE)), (2.8, (DOWN, -0.75 * SIDE)),
+        (3.7, (DOWN, 0.0)),
+    )
+    # Black or shiny floor and bright sunlight may stay empty. When there is floor again behind
+    # it, at the same height, it creeps on. At a real edge there isn't.
+    FAR_SIDE = 1.6  # m
+    CREEP = 0.08  # m/s
+
+    ANYWAY = 5.0, 0.15  # s and m/s, when the driver says to walk on anyway
+
+    def __init__(self, nearby: Nearby | None = None):
+        self.nearby = nearby or Nearby()
+        self.forget()
+
+    def forget(self):
+        """After a fall, or when it was carried, nothing it remembers is where it was."""
+        self.nearby.forget_all()
+        self.first = 0.0  # s it has looked around at the new place, None when it is done
+        self.why = ""  # what holds it back: "edge", "unseen", "looking" or nothing
+        self.look = None  # where the head should point for a moment: up and left
+        self.looked = 0.0  # s it has looked at the same unseen floor
+        self.anyway = 0.0  # s left
+        self.held = 0.0  # s it has been held back without a break
+
+    def see(self, sight: Sight):
+        self.nearby.move_to(*sight.at[:2])
+        self.nearby.add(sight)
+
+    def walk_on(self):
+        """The driver knows better."""
+        self.anyway = self.ANYWAY[0]
+
+    def limit(self, walk: np.ndarray, where: np.ndarray, passed: float) -> np.ndarray:
+        """As much of this walk (ahead and left in m/s, turning left in rad/s) as is safe."""
+        self.held = self.held + passed if self.why in ("edge", "unseen") else 0.0
+        self.nearby.move_to(*where[:2])
+        self.nearby.stand(*where[:2])
+        self.anyway = max(self.anyway - passed, 0.0)
+        if self.anyway:
+            self.why, self.look = "", None
+            fastest = self.ANYWAY[1]
+            return walk * min(1.0, fastest / max(np.hypot(*walk[:2]), fastest))
+        if not walk.any():
+            self.why, self.look, self.looked = "", None, 0.0
+            return walk
+        if self.first is not None:
+            return self.look_around(passed)
+
+        safe = walk.copy()
+        turn = np.array([0.0, 0.0, walk[2]])
+        stuck = bool(walk[2]) and self.time_left(turn, where)[1] == "edge"
+        if stuck:
+            safe[2] = 0.0  # its feet would swing out over the edge
+        left, why, spot = self.time_left(np.array([*walk[:2], safe[2]]), where)
+        if why == "unseen":
+            self.looked += passed
+            if self.looked > self.LOOK and self.floor_behind(walk, where):
+                speed = np.hypot(*walk[:2])
+                self.why, self.look = "unseen", self.towards(spot, where)
+                safe[:2] *= min(1.0, self.CREEP / max(speed, 1e-9))
+                return safe
+        else:
+            self.looked = max(self.looked - passed, 0.0)
+        safe[:2] *= min(1.0, left / self.AHEAD)
+        if np.hypot(*safe[:2]) < self.SLOWEST and np.hypot(*walk[:2]) >= self.SLOWEST:
+            safe[:2] = 0.0
+        held = left < self.AHEAD / 2
+        self.why = why if held else "edge" if stuck else ""
+        self.look = self.towards(spot, where) if held and why == "unseen" else None
+        return safe
+
+    def look_around(self, passed: float) -> np.ndarray:
+        self.first += passed
+        self.look = next((look for until, look in self.AROUND if self.first < until), None)
+        self.why = "looking"
+        if not self.look:
+            self.first = None
+        return np.zeros(3)
+
+    def time_left(self, walk: np.ndarray, where: np.ndarray) -> tuple:
+        """How long it can walk like this until its feet leave the safe floor, why not
+        longer, and where that is."""
+        times = np.arange(0, self.AHEAD + self.STEP, self.STEP)
+        x, y, facing = where
+        turned = facing + walk[2] * times
+        c, s = np.cos(turned), np.sin(turned)
+        middle = np.cumsum(np.stack([c * walk[0] - s * walk[1], s * walk[0] + c * walk[1]]), axis=1)
+        middle = (middle - middle[:, :1]) * self.STEP
+        ahead, left = self.BODY[:, None]
+        at_x = x + middle[0, :, None] + c[:, None] * ahead - s[:, None] * left
+        at_y = y + middle[1, :, None] + s[:, None] * ahead + c[:, None] * left
+        drop, solid, unseen = self.nearby.footing(at_x, at_y)
+        # Only what gets worse counts, or it couldn't step back from an edge.
+        drops, gaps = drop.sum(axis=1), unseen.sum(axis=1)
+        over = drops > drops[0]
+        # It never sees the floor behind a wall, but it can't get there either.
+        lost = (gaps > max(gaps[0], self.FEW)) & (solid.sum(axis=1) < 2)
+        if not (over | lost).any():
+            return self.AHEAD, "", None
+        first = int((over | lost).argmax())
+        bad = drop[first] if over[first] else unseen[first]
+        spot = np.array([at_x[first][bad].mean(), at_y[first][bad].mean()])
+        return max(times[first] - self.STEP, 0.0), "edge" if over[first] else "unseen", spot
+
+    def towards(self, spot: np.ndarray, where: np.ndarray) -> tuple:
+        left = math.atan2(spot[1] - where[1], spot[0] - where[0]) - where[2]
+        left = (left + math.pi) % (2 * math.pi) - math.pi
+        return self.DOWN, max(-self.SIDE, min(self.SIDE, left))
+
+    def floor_behind(self, walk: np.ndarray, where: np.ndarray) -> bool:
+        """Whether there is floor again behind what it doesn't see, and no drop before that."""
+        way = where[2] + math.atan2(walk[1], walk[0])
+        out = np.arange(0.1, self.FAR_SIDE, self.nearby.CELL)
+        beside = np.array([-0.1, 0.0, 0.1])[:, None]
+        x = where[0] + np.cos(way) * out - np.sin(way) * beside
+        y = where[1] + np.sin(way) * out + np.cos(way) * beside
+        drop, _, unseen = self.nearby.footing(x, y)
+        known = (~unseen).all(axis=0)
+        gap = int((~known).argmax())
+        return not drop.any() and known[gap:].sum() >= 5

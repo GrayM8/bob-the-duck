@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Messages",
   "description": "What the robot and a page that drives it say to each other, as JSON over one WebSocket.",
-  "version": 1,
+  "version": 2,
   "definitions": {
     "ToRobot": {
       "title": "ToRobot",
@@ -13,6 +13,7 @@
         { "$ref": "#/definitions/LetGo" },
         { "$ref": "#/definitions/Drive" },
         { "$ref": "#/definitions/LookAhead" },
+        { "$ref": "#/definitions/WalkOn" },
         { "$ref": "#/definitions/Stop" },
         { "$ref": "#/definitions/CarryOn" },
         { "$ref": "#/definitions/Watch" },
@@ -95,6 +96,14 @@
       "properties": { "type": { "const": "look_ahead" } },
       "additionalProperties": false
     },
+    "WalkOn": {
+      "title": "WalkOn",
+      "description": "Walk on slowly for a few seconds, past what the robot takes for an edge. Only the driver may send this.",
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "const": "walk_on" } },
+      "additionalProperties": false
+    },
     "Stop": {
       "title": "Stop",
       "description": "Stand still now, and stay that way until the driver sends carry_on. Anybody may send this.",
@@ -168,7 +177,7 @@
       "description": "How the robot is doing, ten times a second.",
       "type": "object",
       "required": [
-        "type", "time", "doing", "driver", "stopped", "let_go_first", "speed", "tilt",
+        "type", "time", "doing", "driver", "stopped", "let_go_first", "held_back", "speed", "tilt",
         "look_up", "look_left", "battery", "hottest", "camera", "watching"
       ],
       "properties": {
@@ -178,6 +187,10 @@
         "driver": { "enum": ["nobody", "you", "someone else", "controller"] },
         "stopped": { "description": "Somebody pressed stop.", "type": "boolean" },
         "let_go_first": { "description": "It ignores the driver until all controls have been let go once.", "type": "boolean" },
+        "held_back": {
+          "description": "Why it walks slower than the driver wants, or not at all: the floor ends there, it can't see the floor there, or it is still looking around at a new place.",
+          "enum": ["", "edge", "unseen", "looking"]
+        },
         "speed": { "description": "m/s", "type": "number", "minimum": 0 },
         "tilt": { "description": "Degrees from upright.", "type": "number", "minimum": 0, "maximum": 180 },
         "look_up": { "description": "Degrees.", "type": "number" },

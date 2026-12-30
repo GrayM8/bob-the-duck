@@ -9,6 +9,7 @@ export type Situation = {
   picture?: number; // how long it has stood still, in ms
   missing?: number; // or how long there hasn't been any, in ms
   takenOver: boolean; // somebody else took over from this page
+  held?: State["held_back"]; // what stopped it a moment ago
 };
 
 const SLOW = 400; // ms there and back; the robot drops commands not long after that
@@ -32,6 +33,9 @@ export function notice(now: Situation): string {
     return `Somebody else ${now.takenOver ? "took over" : "is driving"}. You are watching.`;
   }
   if (state.let_go_first) return "Let go of the controls first, then drive.";
+  if (now.held === "edge") return "The floor ends there, so it stopped.";
+  if (now.held === "unseen") return "It can't see the floor there, so it stopped.";
+  if (now.held === "looking") return "It looks at the floor around it first.";
   if ((now.missing ?? 0) > MISSING) return "No picture yet. Trying again …";
   if ((now.picture ?? 0) > FROZEN) return "The picture is frozen.";
   if ((now.delay ?? 0) > SLOW) return "The connection is too slow to drive.";

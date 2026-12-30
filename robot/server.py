@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from aiohttp import WSMsgType, web
 
 from control import Control
+from edges import Edges
 from messages import VERSION, BadMessage, read
 from robot import Robot
 from video import Video
@@ -39,7 +40,7 @@ class Server:
         self.robot = robot
         self.built = built
         self.names = names
-        self.control = Control()
+        self.control = Control(Edges() if robot.DEPTH else None)
         self.video = Video(robot, addresses)
         self.state = robot.read()
         self.running = True
@@ -75,6 +76,8 @@ class Server:
         try:
             while self.running:
                 self.state = self.robot.read()
+                for sight in self.robot.sights():
+                    self.control.see(sight)
                 orders = self.control.step(self.state, time.perf_counter())
                 if orders:
                     self.robot.drive(*orders.walk)
@@ -162,6 +165,8 @@ class Server:
                 self.control.let_go(page)
             case "look_ahead":
                 self.control.look_ahead(page)
+            case "walk_on":
+                self.control.walk_on(page)
             case "ping":
                 await page.send_json({"type": "pong", "sent": message["sent"]})
             case "watch":  # takes a while, and a stop must not have to wait for it

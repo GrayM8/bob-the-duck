@@ -10,6 +10,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from edges import Edges
+from nearby import Sight
 from robot import State
 
 # When several want something, the first of these that is still sending gets it. Stop beats
@@ -60,8 +62,10 @@ class Orders:
 class Control:
     """Pages call this from the web server's thread, and the robot's thread calls step()."""
 
-    def __init__(self):
+    def __init__(self, edges: Edges | None = None):
+        """edges: what keeps it from walking off things, if the robot has a depth camera."""
         self.lock = threading.RLock()
+        self.edges = edges
         self.wishes = {source: Wish() for source in SOURCES}
         self.driver = None  # whichever page is driving
         self.number = -1  # of its last command
@@ -119,6 +123,12 @@ class Control:
             if page is self.driver:
                 self.stopped = False
 
+    def walk_on(self, page):
+        """Past what edges.py takes for an edge, for a few seconds and slowly."""
+        with self.lock:
+            if page is self.driver and self.edges:
+                self.edges.walk_on()
+
     # --- What the robot does with it
 
     def wish(self, source: str, walk, look, now: float):
@@ -128,6 +138,12 @@ class Control:
             wish.heard = now
             if np.abs(wish.walk).max() < CENTRED and not self.stopped and not self.down:
                 wish.ready = True
+
+    def see(self, sight: Sight):
+        """A new picture from the depth camera."""
+        with self.lock:
+            if self.edges and not self.down:
+                self.edges.see(sight)
 
     def in_charge(self, now: float) -> str | None:
         """The first source that is still sending."""
@@ -149,6 +165,8 @@ class Control:
                     wish.ready = False
                 if self.down:  # the head comes up looking straight ahead
                     self.look[:] = self.look_goal[:] = 0
+                    if self.edges:
+                        self.edges.forget()
                 else:
                     self.look_goal[:] = self.look
                 return None if self.stopped else Orders(self.walk.copy(), self.look.copy())
@@ -165,9 +183,17 @@ class Control:
                 self.look_goal += wish.look * LOOK_SPEED * passed
                 np.clip(self.look_goal, -LOOK_LIMIT, LOOK_LIMIT, out=self.look_goal)
 
+            look = self.look_goal
+            if self.edges:
+                if state.lifted:
+                    self.edges.forget()
+                walk = self.edges.limit(walk, state.where, passed)
+                if self.edges.look:
+                    look = np.clip(self.edges.look, -LOOK_LIMIT, LOOK_LIMIT)
+
             braking = (np.abs(walk) < np.abs(self.walk)) | (walk * self.walk < 0)
             self.walk = towards(self.walk, walk, np.where(braking, SLOW_DOWN, SPEED_UP) * passed)
-            self.look = towards(self.look, self.look_goal, LOOK_SPEED * passed)
+            self.look = towards(self.look, look, LOOK_SPEED * passed)
             return Orders(self.walk.copy(), self.look.copy())
 
     def report(self, page, now: float) -> dict:
@@ -185,6 +211,7 @@ class Control:
                 "driver": driver,
                 "stopped": self.stopped,
                 "let_go_first": bool(not wish.ready and np.abs(wish.walk).max() >= CENTRED),
+                "held_back": self.edges.why if self.edges else "",
                 "look_up": round(float(up), 1),
                 "look_left": round(float(left), 1),
             }

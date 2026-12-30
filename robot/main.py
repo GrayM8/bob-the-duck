@@ -38,7 +38,7 @@ def main():
         video_from += addresses
 
     print("Starting the simulated robot ...", flush=True)
-    server = Server(SimulatedRobot(), BUILT, names, video_from)
+    server = Server(SimulatedRobot(on_table=options.table), BUILT, names, video_from)
 
     def tell(_):
         at = "localhost" if listen == THIS_COMPUTER else url_host(listen)
@@ -77,6 +77,9 @@ def arguments():
         help="also send video to your tailnet, for use with 'tailscale serve'",
     )
     parser.add_argument("--port", type=int, default=8460)
+    parser.add_argument(
+        "--table", action="store_true", help="start on a table, to see it stop at the edge"
+    )
     return parser.parse_args()
 
 

@@ -299,7 +299,22 @@ def test_drives_the_simulated_robot_through_a_fall(running, visit):
     expect(page.locator("#notice")).to_contain_text("Let go of the controls")
     page.keyboard.up("w")
     page.wait_for_timeout(300)
-    page.keyboard.down("s")
-    expect(page.locator("#doing")).to_have_text("Walking")
+    page.keyboard.down("w")  # not back, because it hasn't seen the floor there yet
+    expect(page.locator("#doing")).to_have_text("Walking", timeout=10_000)
     assert {"hello", "drive", "watch", "ping", "take_control"} <= visit.said
     assert {"state", "video", "pong"} <= visit.said
+
+
+def test_stops_at_the_edge_of_a_table_and_says_why(running, visit):
+    server = running(SimulatedRobot(on_table=True))
+    page = visit(server.url)
+    start_driving(page)
+    anyway = page.get_by_role("button", name="Walk on anyway")
+    page.keyboard.down("w")
+    expect(page.locator("#notice")).to_contain_text("looks at the floor")
+    expect(page.locator("#notice")).to_contain_text("The floor ends there", timeout=15_000)
+    expect(page.locator("#speed")).to_have_text("0.00 m/s", timeout=10_000)
+    assert server.robot.duck.position[2] > 0.8  # still up there
+    anyway.click()
+    wait_for(lambda: "walk_on" in visit.said)
+    wait_for(lambda: server.robot.duck.position[2] < 0.6, 15)  # that is what it asked for

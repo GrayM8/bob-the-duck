@@ -5,6 +5,8 @@ Sizes and places are in metres. The robot starts at 0, 0 and looks along x.
 
 import mujoco
 
+from rooms import Home, Thing
+
 BOX = mujoco.mjtGeom.mjGEOM_BOX
 CYLINDER = mujoco.mjtGeom.mjGEOM_CYLINDER
 BALL = mujoco.mjtGeom.mjGEOM_SPHERE
@@ -66,6 +68,7 @@ THINGS = [
     (BOX, RED, (-1.2, -0.9, 0.015), (0.24, 0.17, 0.03)),
 ]
 RUG = (BLUE, (0.9, -0.2, 0.001), (1.8, 1.2, 0.002))
+TABLE = (WOOD, (-0.7, 0.9, 0.36), (1.4, 0.9, 0.72))  # to stand on, see main.py --table
 TOY = (YELLOW, (1.9, -0.35, 0.07), 0.14, 0.05)  # a light ball: color, place, diameter, kg
 
 
@@ -76,9 +79,27 @@ def color(spec: mujoco.MjSpec, name: str) -> str:
     return name
 
 
-def furnish(spec: mujoco.MjSpec):
+# What the depth camera takes these colors for
+STUFF = {WALL: "wall paint", TRIM: "wall paint", WOOD: "light wood", DARK: "black plastic"}
+
+
+def things(table: bool) -> list:
+    return THINGS + [(BOX, *TABLE)] * table
+
+
+def home(table: bool) -> Home:
+    """The same room, the way the depth camera sees it."""
+    seen = [
+        Thing("thing", shape, STUFF.get(paint, "green fabric"), at,
+              tuple(length / 2 for length in size) + (0,) * (3 - len(size)))
+        for shape, paint, at, size in things(table)
+    ]
+    return Home(things=seen)
+
+
+def furnish(spec: mujoco.MjSpec, table: bool = False):
     world = spec.worldbody
-    for shape, paint, at, size in THINGS:
+    for shape, paint, at, size in things(table):
         half = [length / 2 for length in size]
         world.add_geom(type=shape, pos=at, size=half + [0] * (3 - len(half)),
                        material=color(spec, paint), contype=1, conaffinity=0)

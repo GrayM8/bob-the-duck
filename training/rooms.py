@@ -55,6 +55,7 @@ STUFF = {
     "black plastic": Stuff("#222327", 0.027, 0.4),
     "tape": Stuff("#e08a3c", 0.50),
     "glass": Stuff("#a9c8d6", 0.0, 0.9),
+    "nothing back": Stuff("#141416", 0.0),  # so dark, or so bright from the sun
 }
 LEGS = ("light wood", "black metal", "steel", "brown veneer")
 FLOOR = "parquet"
@@ -91,6 +92,7 @@ class Home:
     standing: tuple | None = None  # the person's footprint, one of these
     size: tuple = (0, 0, 0, 0)  # the outer walls: from x, to x, from y, to y
     start: tuple = (0, 0, 0)  # x, y and where the robot faces
+    below: float = 0.0  # how far under the robot the floor is, when it stands on something
 
     def put(self, parts: list[Thing], x: float, y: float, turn: float):
         """Moves a piece of furniture, drawn around 0, 0, to its place."""
@@ -227,9 +229,12 @@ def cable(rng):
 # --- The home
 
 
-def make_home(number: int, tape: bool = False, dark: bool = False) -> Home:
+def make_home(
+    number: int, tape: bool = False, dark: bool = False, sun: bool = False, thick: float = 0.0
+) -> Home:
     """Home number `number`, always the same one. tape puts a strip across the glass door,
-    and dark makes everything black or shiny."""
+    dark makes everything black or shiny, sun puts patches of light on the floor in which a
+    depth camera sees nothing, and thick makes all rugs this high."""
     rng = np.random.default_rng([number, 2026])
     home = Home()
     living, sleeping = rng.uniform(3.6, 4.6), rng.uniform(2.9, 3.4)
@@ -315,9 +320,15 @@ def make_home(number: int, tape: bool = False, dark: bool = False) -> Home:
 
     # Flat things, wherever they fall
     parts, _ = rug(rng)
+    if thick:
+        parts = [replace(parts[0], at=(0, 0, thick / 2), half=(*parts[0].half[:2], thick / 2))]
     home.put(parts, rng.uniform(west + 1.2, -1.0), rng.uniform(-0.6, 0.6), rng.normal(0, 0.1))
     home.put(cable(rng), rng.uniform(west + 0.5, -0.5), north, -np.pi / 2)
     home.put(cable(rng), east, rng.uniform(south + 0.5, north - 0.5), np.pi)
+    if sun:  # through the glass door, and through a window in the bedroom
+        for x, y in ((hinge + glass / 2, south + 0.9), (sleeping / 2, 0)):
+            patch = Thing("sunlight", BOX, "nothing back", (0, 0, 0.0005), (0.25, 0.5, 0.0005))
+            home.put([patch], x, y, 0.3)
 
     for _ in range(1000):
         x, y = rng.uniform(west + 0.4, -0.4), rng.uniform(*inside_y)
@@ -326,7 +337,62 @@ def make_home(number: int, tape: bool = False, dark: bool = False) -> Home:
             if dark:
                 home.things = [replace(t, stuff=DARK.get(t.stuff, t.stuff)) for t in home.things]
             return home
-    return make_home(number + 100_000, tape, dark)  # no open floor left, so take another
+    return make_home(number + 100_000, tape, dark, sun, thick)  # no open floor left, so take another
+
+
+# --- Things to fall off. The robot stands at height 0 and the floor is further down.
+
+PLACES = ("small table", "table", "bed", "step", "stairs")
+STAIR = 0.18, 0.26  # height and depth of a stair
+
+
+def make_edge(place: str, number: int, dark: bool = False) -> Home:
+    """Somewhere to fall off, always the same for the same number. dark makes the floor
+    below it black, so that the depth camera sees nothing there."""
+    rng = np.random.default_rng([number, PLACES.index(place), 5])
+    stuff = str(rng.choice(["light wood", "brown veneer", "black veneer", "white plastic"]))
+    sizes = {
+        "small table": (0.45, 0.4, rng.uniform(0.42, 0.75)),
+        "table": (rng.uniform(0.6, 0.9), rng.uniform(0.4, 0.5), rng.uniform(0.7, 0.76)),
+        "bed": (1.0, rng.uniform(0.7, 0.8), rng.uniform(0.4, 0.55)),
+        "step": (2.0, 2.0, rng.uniform(0.08, 0.2)),
+        "stairs": (2.0, 2.0, 6 * STAIR[0]),
+    }
+    long, wide, below = sizes[place]
+    home = Home(size=(-long, long, -wide, wide), below=below)
+    if place == "bed":
+        stuff = "white cotton"
+    elif place in ("step", "stairs"):
+        stuff = FLOOR
+
+    def ground(from_x, to_x, from_y, to_y, high=0.0, kind="ground"):
+        middle = ((from_x + to_x) / 2, (from_y + to_y) / 2, (high - below) / 2)
+        half = ((to_x - from_x) / 2, (to_y - from_y) / 2, (high + below) / 2)
+        home.things.append(Thing(kind, BOX, stuff, middle, half))
+
+    if place != "stairs":
+        ground(-long, long, -wide, wide)
+    else:  # they start somewhere in the room and go down to the north, between two walls
+        top, half = rng.uniform(0.0, 0.8), rng.uniform(0.4, 0.5)
+        ground(-long, long, -wide, top)
+        ground(-long, -half, top, wide)
+        ground(half, long, top, wide)
+        for i in range(1, 6):
+            low = -i * STAIR[0]
+            ground(-half, half, top + (i - 1) * STAIR[1], top + i * STAIR[1], low, "stair")
+        for x in (-half - 0.05, half + 0.05):
+            home.things.append(
+                Thing("wall", BOX, "wall paint", (x, wide + 0.4, 1.2), (0.05, 0.4, 1.2))
+            )
+    if dark:
+        home.things.append(Thing("dark floor", BOX, "nothing back", (0, 0, 0.001 - below),
+                                 (long + 3, wide + 3, 0.001)))
+    room = 0.22  # m that it starts from the edge, or more
+    x, y = rng.uniform(-1, 1, 2) * (min(long, 1.2) - room, min(wide, 1.2) - room)
+    if place == "stairs":
+        y = rng.uniform(top - 1.2, top - room)
+    home.start = (x, y, rng.uniform(-np.pi, np.pi))
+    return home
 
 
 def paint(spec: mujoco.MjSpec, stuff: str) -> str:
@@ -344,6 +410,8 @@ def paint(spec: mujoco.MjSpec, stuff: str) -> str:
 
 def furnish(spec: mujoco.MjSpec, home: Home):
     """Puts the home into a simulated world. The parts are named after their number."""
+    floor = spec.geom("floor")
+    floor.pos = [0, 0, -home.below]
     feet = []
     if home.standing:
         feet = [spec.worldbody.add_body(name=f"foot {i}", mocap=True) for i in range(2)]
@@ -362,10 +430,12 @@ def furnish(spec: mujoco.MjSpec, home: Home):
             if thing.shape != BOX:
                 body.pos = [*thing.at[:2], 0]
                 body.quat = [np.cos(thing.turn / 2), 0, 0, np.sin(thing.turn / 2)]
-        body.add_geom(
+        geom = body.add_geom(
             name=f"home {i}", type=thing.shape, pos=at, size=thing.half, quat=turned,
             material=paint(spec, thing.stuff), contype=1, conaffinity=0,
         )
+        if thing.kind in ("ground", "stair", "dark floor"):  # as slippery as the floor
+            geom.priority, geom.friction = floor.priority, floor.friction
 
 
 class Stroll:
@@ -434,11 +504,11 @@ class Stroll:
             data.mocap_quat[body] = np.cos(turn / 2), 0, 0, np.sin(turn / 2)
 
 
-def stand_at(bob, x: float, y: float, facing: float):
+def stand_at(bob, x: float, y: float, facing: float, high: float = 0.0):
     """Puts the robot on its feet at this place, a little above the floor for the rug."""
     bob.reset()
     bob.data.qpos[:2] = x, y
-    bob.data.qpos[2] += 0.015
+    bob.data.qpos[2] += high + 0.015
     bob.data.qpos[3:7] = np.cos(facing / 2), 0, 0, np.sin(facing / 2)
     mujoco.mj_forward(bob.model, bob.data)
 

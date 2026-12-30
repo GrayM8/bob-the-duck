@@ -9,6 +9,8 @@ from typing import Protocol
 
 import numpy as np
 
+from nearby import Sight
+
 
 @dataclass(frozen=True)
 class State:
@@ -18,6 +20,8 @@ class State:
     battery: float  # percent
     hottest: str  # joint
     celsius: float
+    where: tuple = (0.0, 0.0, 0.0)  # m, m and rad: where it thinks it is, by its own steps
+    lifted: bool = False  # nothing presses on its feet, so somebody carries it
 
     @property
     def down(self) -> bool:
@@ -28,6 +32,7 @@ class Robot(Protocol):
     SIMULATED: bool
     VIEW: float  # how wide the camera sees, in degrees
     ENCODER: tuple[str, dict]  # ffmpeg's name for the H.264 encoder to use, and its options
+    DEPTH: bool  # whether it has a depth camera
 
     # One thread calls these, over and over, about 50 times a second.
 
@@ -35,6 +40,9 @@ class Robot(Protocol):
         """Walk, balance or get up for one more tick, and wait until the next is due."""
 
     def read(self) -> State: ...
+
+    def sights(self) -> list[Sight]:
+        """The pictures from the depth camera that have arrived since the last time."""
 
     def drive(self, forward: float, left: float, turn_left: float) -> None:
         """Walk this fast from now on, in m/s and rad/s. All 0 is standing. It gets up by

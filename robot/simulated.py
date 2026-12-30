@@ -9,10 +9,13 @@ import mujoco
 import numpy as np
 
 sys.path.append(str(Path(__file__).parent.parent / "training"))
+from rooms import stand_at
+from sensors import World, mount
 from sim import JOINTS, TICK, Bob, build_model, our_robot, place_on
 
 import room
 from robot import State
+from senses import Senses
 
 PICTURE = (960, 720)
 PICTURES_PER_SECOND = 30
@@ -31,15 +34,21 @@ WARMER = 8.0  # °C for each W of heat, only for the measured servo. Between 6 a
 class SimulatedRobot:
     SIMULATED = True
     VIEW = 62
+    DEPTH = True
+    LOOKS_DOWN = math.radians(28)  # its depth camera
     ENCODER = (
         "libx264",
         {"preset": "veryfast", "tune": "zerolatency", "threads": "2", "level": "31",
          "maxrate": "2500k", "bufsize": "500k"},
     )
 
-    def __init__(self):
+    def __init__(self, on_table: bool = False):
         robot = our_robot()
-        self.duck = Bob(build_model(robot, lambda spec: furnish(spec, robot)))
+        self.on_table = on_table
+        self.duck = Bob(build_model(robot, lambda spec: furnish(spec, robot, on_table)))
+        self.put_back()
+        self.senses = Senses(self.duck, World(room.home(on_table)), ["depth camera"], 0, {})
+        self.new = []
         self.motors = [self.duck.data.actuator(joint).id for joint in JOINTS]
         self.rated = robot["servo"]["rated_torque"]
         self.heat = np.full(len(JOINTS), ROOM_TEMPERATURE)
@@ -53,15 +62,23 @@ class SimulatedRobot:
         self.camera = None
         self.next_picture = 0.0
 
+    def put_back(self):
+        if self.on_table:
+            _, (x, y, half), _ = room.TABLE
+            stand_at(self.duck, x, y, 0.0, 2 * half)
+        else:
+            self.duck.reset()
+
     def tick(self):
         duck = self.duck
         duck.tick()
+        self.new += self.senses.tick()
         self.pose = duck.data.qpos.copy()
 
         # If it can't get up, somebody walks over and puts it back where it started.
         self.down_for = self.down_for + TICK if duck.down and not duck.hold else 0.0
         if self.down_for > duck.PATIENCE:
-            duck.reset()
+            self.put_back()
             self.down_for = 0.0
 
         over_ground = np.linalg.norm(duck.data.qvel[:2])
@@ -100,7 +117,13 @@ class SimulatedRobot:
             battery=float(100 * self.charge / BATTERY),
             hottest=JOINTS[hottest].replace("_", " "),
             celsius=float(self.heat[hottest]),
+            where=tuple(self.senses.where),
+            lifted=self.senses.lifted(),
         )
+
+    def sights(self):
+        new, self.new = self.new, []
+        return new
 
     def drive(self, forward, left, turn_left):
         self.duck.hold = False
@@ -132,9 +155,10 @@ class SimulatedRobot:
             self.camera = None
 
 
-def furnish(spec: mujoco.MjSpec, robot: dict):
-    """Put the room around the robot and a camera in its head."""
-    room.furnish(spec)
+def furnish(spec: mujoco.MjSpec, robot: dict, table: bool):
+    """Put the room around the robot, and a camera and a depth camera in its head."""
+    room.furnish(spec, table)
+    mount(spec, "depth camera", SimulatedRobot.LOOKS_DOWN)
     part = next(part for part in robot["part"] if part["name"] == "camera")
     lens = np.array(part["at"]) + [part["size"][0] / 2, 0, 0]
     width, height = PICTURE
