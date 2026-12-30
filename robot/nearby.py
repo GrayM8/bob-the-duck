@@ -248,8 +248,10 @@ class Nearby:
         else:
             return
         near, off = near[floor], off[floor]
+        # What is a little higher may be the foot of something, so the closer the better.
+        count = (1 / (1 + (off / 0.008) ** 2))[:, None]
         steady = np.diag([2.0, 1.0, 1.0])  # don't tip over when it sees only a small patch
-        change = np.linalg.solve(near.T @ near + steady, near.T @ off)
+        change = np.linalg.solve(near.T @ (count * near) + steady, near.T @ (count[:, 0] * off))
         self.tilt = np.clip(tilt + 0.5 * change, -0.06, 0.06)
 
     def fade(self, share: float):
