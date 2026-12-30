@@ -3503,7 +3503,8 @@
      "got": "27 at a rug of 8 mm, 35 at a sill of 10 mm",
      "measured": false,
      "note": "On MuJoCo's plain floor it's 8 and 14.",
-     "from": "training/README.md"
+     "from": "training/README.md",
+     "commit": "eb7e944"
     }
    ]
   },
@@ -3524,7 +3525,8 @@
      "measured": false,
      "passed": false,
      "note": "On MuJoCo's plain floor, in 30 minutes each, 7 at 472, 23 at 243 and no fall.",
-     "from": "robot/README.md"
+     "from": "robot/README.md",
+     "commit": "eb7e944"
     }
    ]
   },
