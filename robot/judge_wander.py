@@ -22,6 +22,7 @@ from control import FASTEST, LOOK_SPEED, Control
 from edges import Edges
 from robot import State
 from senses import Senses  # finds the training folder too
+from steady import Steady
 from wander import Settings, Wander
 
 import rooms
@@ -46,14 +47,15 @@ class Trial:
     home: int
     sensors: str
     minutes: float = 5.0
-    down: float = 28.0  # degrees the depth camera looks down. 12 is far worse, 20 a little.
+    down: float = 15.0  # degrees the depth camera is tilted in the head. nod adds to it.
     small_down: float = 15.0  # and the small sensor
-    next: bool = False  # the robot with its next head and feet, which weigh more
+    next: bool = True  # the robot with its next head and feet, which weigh more
+    steady: bool = True  # the neck counters the sway of the body
     tape: bool = False  # across the glass door
     dark: bool = False  # everything black or shiny
     stroll: bool = False  # the person walks about
     sun: bool = False  # bright patches on the floor in which the camera sees nothing
-    rug: float = 0.0  # mm that rugs are thick, 0 for all kinds
+    rugs: float = 0.0  # mm that rugs are thick, 0 for all kinds
     feel: bool = True  # whether it notices bumps
     guard: bool = True  # whether edges.py keeps it from walking off things
     settings: Settings = Settings()
@@ -80,7 +82,7 @@ class Wandering:
     def __init__(self, trial: Trial, home: rooms.Home | None = None):
         self.trial = trial
         self.home = home or rooms.make_home(
-            trial.home, trial.tape, trial.dark, trial.sun, trial.rug / 1000
+            trial.home, trial.tape, trial.dark, trial.sun, trial.rugs / 1000
         )
         self.person = None
         if trial.stroll and self.home.standing:
@@ -102,8 +104,10 @@ class Wandering:
         self.world = World(self.home)
         self.senses = Senses(bob, self.world, names, trial.home, trial.options)
         self.edges = Edges()
-        self.control = Control(self.edges if trial.guard else None)
+        guard = trial.guard and "depth camera" in names  # it needs to see the floor
+        self.control = Control(self.edges if guard else None)
         self.wander = Wander(self.edges.nearby, trial.settings)
+        self.steady = Steady()
         self.thing = np.full(bob.model.ngeom, -1)  # which thing a shape is, or -1
         for i in range(len(self.home.things)):
             self.thing[bob.model.geom(f"home {i}").id] = i
@@ -141,8 +145,14 @@ class Wandering:
         self.control.wish("wandering", walk / FASTEST, look, self.now)
         orders = self.control.step(state, self.now)
         bob.drive(*orders.walk)
-        if not bob.down:
-            bob.head_pose[1:3] = orders.look
+        look = np.array([0, *orders.look, 0])
+        if bob.down:
+            self.steady.reset()
+        elif self.trial.steady:
+            turning, down, *_ = bob.sense()
+            bob.head_pose[:] = self.steady.step(look, down, turning, orders.walk[2])
+        else:
+            bob.head_pose[:] = look
 
         bob.think()
         for _ in range(STEPS_PER_TICK):

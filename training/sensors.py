@@ -27,7 +27,7 @@ from sim import place_on
 
 # Where they sit in the head, in mm from the robot's base point: forward, left and up. Of
 # the depth camera it is the left lens, which its picture is seen from.
-PLACES = {"depth camera": (92, 25, 219), "small sensor": (102, 26.5, 196)}
+PLACES = {"depth camera": (92, 25, 219.5), "small sensor": (102, 26.5, 196)}
 
 GLOSSY = np.radians(6)  # how far from head-on a shiny surface still flashes back
 FAR = 6.0  # nothing further away matters here

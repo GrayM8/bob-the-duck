@@ -35,7 +35,7 @@ class SimulatedRobot:
     SIMULATED = True
     VIEW = 62
     DEPTH = True
-    LOOKS_DOWN = math.radians(28)  # its depth camera
+    LOOKS_DOWN = math.radians(15)  # its depth camera
     ENCODER = (
         "libx264",
         {"preset": "veryfast", "tune": "zerolatency", "threads": "2", "level": "31",

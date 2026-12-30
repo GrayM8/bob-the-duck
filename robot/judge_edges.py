@@ -2,7 +2,7 @@
 
     uv run judge_edges.py                 # tables, a bed, a step and a stair
     uv run judge_edges.py --homes         # how often it stops for nothing in normal homes
-    uv run judge_edges.py --set down=20   # with the camera looking down less
+    uv run judge_edges.py --set nod=10    # with the head lowered, not level
 """
 
 import argparse
@@ -18,6 +18,7 @@ import numpy as np
 
 from control import FASTEST, FASTEST_BACK
 from judge_wander import Trial, Wandering, reachable
+from wander import Settings
 
 import rooms
 from sim import TICK
@@ -69,7 +70,7 @@ class OnEdge(Wandering):
         if self.now >= self.until:
             self.until = self.now + (1.5 if self.trial.how == "wild" else 0)
             self.wish = np.array(sticks(self.trial.how, self.now, self.rng), float)
-        return self.wish * (self.now > 0.1), -math.radians(self.trial.settings.nod)
+        return self.wish * (self.now > 0.1), self.wander.head()
 
     def tick(self):
         super().tick()
@@ -196,13 +197,13 @@ def main():
     parser.add_argument("--how", nargs="+", default=HOWS, choices=HOWS)
     parser.add_argument("--guard", nargs="+", type=int, default=[0, 1])
     parser.add_argument("--set", nargs="+", default=[], metavar="NAME=VALUE",
-                        help="down, nod, dark, sun or next")
+                        help="down, nod, glance, dark, sun, minutes or next")
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--save", help="file to write everything to, as JSON")
     args = parser.parse_args()
     options = {name: float(value) for name, value in (one.split("=") for one in args.set)}
-    trial = Edge(0, "depth", **{k: v for k, v in options.items() if k != "nod"})
-    trial = replace(trial, settings=replace(trial.settings, nod=options.get("nod", 0.0)))
+    head = {name: options.pop(name) for name in ("nod", "glance") if name in options}
+    trial = Edge(0, "depth", settings=Settings(**head), **options)
     numbers = range(args.first, args.first + args.tries)
 
     with ProcessPoolExecutor(args.jobs) as pool:
