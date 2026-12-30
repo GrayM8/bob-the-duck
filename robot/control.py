@@ -27,7 +27,8 @@ CENTRED = 0.05  # controls closer to the middle than this count as let go
 
 # Forward, left and turning left, in m/s and rad/s, and how fast that may change. Slowing down
 # may be quicker than speeding up. The walk can go a little faster, but its gears take harder
-# hits then, above all backward: see "How the walk was judged" in training/README.md.
+# hits then: see "How the walk was judged" in training/README.md. This is what he is told. Walk v3
+# really does 0.07 m/s sideways when it is told 0.15, and the page shows what he really does.
 FASTEST = np.array([0.3, 0.15, 0.8])
 FASTEST_BACK = 0.1
 SPEED_UP = np.array([1.0, 0.6, 4.0])  # per second
