@@ -48,12 +48,12 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 | Hearing board, ground | Head's ground connector | Hearing and voice board | 1 x 24 AWG | 160 mm | bare wire, 11 mm, 24 to 12 AWG | wire in the plug, PH2.0 |
 | Head's little board, 5 V | Head's 5 V connector | Head's little board | 1 x 22 AWG | 140 mm | bare wire, 11 mm, 24 to 12 AWG | solder hole 1.0 mm |
 | Head's little board, ground | Head's ground connector | Head's little board | 1 x 22 AWG | 190 mm | bare wire, 11 mm, 24 to 12 AWG | solder hole 1.0 mm |
-| Antennas' servo board, 5 V | Head's little board | Antennas' servo board | 1 x 22 AWG | 70 mm | solder hole 1.0 mm | screw terminal |
-| Antennas' servo board, ground | Head's little board | Antennas' servo board | 1 x 22 AWG | 90 mm | solder hole 1.0 mm | screw terminal |
+| Antennas' servo board, 5 V | Head's little board | Antennas' servo board | 1 x 22 AWG | 80 mm | solder hole 1.0 mm | screw terminal |
+| Antennas' servo board, ground | Head's little board | Antennas' servo board | 1 x 22 AWG | 100 mm | solder hole 1.0 mm | screw terminal |
 | Left eye | Head's little board | Left eye screen | 3 x 28 AWG | 90 mm | 3 solder holes 1.0 mm | SH1.0 12-pin |
 | Right eye | Head's little board | Right eye screen | 3 x 28 AWG | 180 mm | 3 solder holes 1.0 mm | SH1.0 12-pin |
 | Headlamp | Head's little board | Headlamp | 2 x 26 AWG | 140 mm | the lamp's plug, JST PH | 2 wires, soldered flat onto the star |
-| Antennas' USB cable | USB plug of the antennas' cable | Antennas' USB plug | 1 x thin USB 2 cable | 360 mm | 4 solder joints | molded on |
+| Antennas' USB cable | USB plug of the antennas' cable | Antennas' USB plug | 1 x thin USB 2 cable | 380 mm | 4 solder joints | molded on |
 | Depth camera's USB cable | USB plug of the depth camera's cable | Depth camera's USB plug | 1 x thin USB 2 cable | 360 mm | 4 solder joints | molded on |
 | Color camera's flat cable | Wide camera | Raspberry Pi 5 with fan | 1 x flat cable, 300 mm | its own, about 300 mm | ribbon, 15-pin 1 mm, 16 mm wide | ribbon, 22-pin 0.5 mm |
 | Hearing board's USB cable | USB plug of the hearing board's cable | Hearing and voice board | 2 x thin USB 2 cable without its jacket | 300 mm | 4 solder joints | PH2.0 4-pin, locking |

@@ -69,9 +69,9 @@ def behind(side: int, place: int) -> tuple:
 
 
 def wall(x: float, place: int) -> tuple:
-    """On the low blocks along the left wall, x 0 and 52, where a tie holds the same three beside each other: the antennas',
+    """On the low blocks along the left wall, x 10 and 52, where a tie holds the same three beside each other: the antennas',
     the camera's and the hearing board's. In between the last one crosses over the other two."""
-    y, up = (((63.8, 1.85), (67.4, 1.85), (61.4, 1.3)), ((64.8, 1.85), (68.4, 1.85), (70.9, 1.3)))[x > 0][place]
+    y, up = (((63.8, 1.85), (67.4, 1.85), (61.4, 1.3)), ((64.8, 1.85), (68.4, 1.85), (70.9, 1.3)))[x > 10][place]
     return (x, y, 177.1 + up), (1, 0, 0), (0, 1, 0)
 
 
@@ -86,19 +86,19 @@ WAYS = {
     # USB: up behind the computer, over to the left in front of the bearing holder, down to the floor and along the left wall.
     # The antennas' goes on past its plug, turns up in front and comes back over the little board's fuse. The camera's is as
     # thick as the USB 3 cable it may need one day
-    "usb_antennas_cable": Way("usb_antennas.cable", "usb_antennas_end.cable", 3.5, by=(behind(-1, 2), behind(1, 2), ((-18, 60, 180.6), (0.95, 0.25, -0.17)), wall(0, 0), wall(52, 0), ((79, 67.2, 196.7), Z), ((60, 66.8, 214.4), (-1, 0, 0)))),
-    "usb_camera_cable": Way("usb_camera.cable", "usb_camera_end.cable", 3.5, soft=14.6, by=(behind(-1, 1), behind(1, 1), ((-18, 63.6, 180.6), (0.95, 0.25, -0.17)), wall(0, 1), wall(52, 1))),
+    "usb_antennas_cable": Way("usb_antennas.cable", "usb_antennas_end.cable", 3.5, by=(behind(-1, 2), behind(1, 2), ((-18, 60, 180.6), (0.95, 0.25, -0.17)), wall(10, 0), wall(52, 0), ((79, 67.2, 196.7), Z), ((60, 66.8, 214.4), (-1, 0, 0)))),
+    "usb_camera_cable": Way("usb_camera.cable", "usb_camera_end.cable", 3.5, soft=14.6, by=(behind(-1, 1), behind(1, 1), ((-18, 63.6, 180.6), (0.95, 0.25, -0.17)), wall(10, 1), wall(52, 1))),
     "ears_5v": Way("split_5v.3", "ears_board.usb 5 V", 1.15, soft=4.75, by=(bridge(1, 3), ((85.2, 60.2, 172), (-0.9987, -0.0504, 0)))),
     "ears_ground": Way("split_ground.5", "ears_board.usb GND", 1.15, soft=4.65, by=(bridge(-1, 5), crossing(93.6, 1.15), ((78.3, 61.4, 171.9), (-0.9826, -0.1856, 0)))),
     "board_in_5v": Way("split_5v.2", "head_board.5 V in", 1.7, by=(bridge(1, 2), ((95.5, 34.2, 178.6), (-0.13, 0.97, 0.22)))),
     "board_in_ground": Way("split_ground.4", "head_board.ground in", 1.7, by=(bridge(-1, 4), crossing(97.7, 1.7), ((97.6, 14, 179.2), (0, 1, 0)), ((97, 21, 179.3), (-0.1, 0.995, 0)))),  # under the camera's ribbon
     "antennas_5v": Way("head_board.antennas 5 V", "antenna_adapter.power plus", 1.7),
-    "antennas_ground": Way("head_board.antennas ground", "antenna_adapter.power minus", 1.7, long=52),
+    "antennas_ground": Way("head_board.antennas ground", "antenna_adapter.power minus", 1.7, long=60),
     "lamp_cable": Way("head_board.lamp", "headlamp.wires", 1.4, half=0.7, soft=5.65, by=(((78.2, 59.4, 189.41), (1, 0, 0)),)),
     "left_eye_cable": Way("head_board.left eye", "left_eye.wires", 0.8, half=0.8, soft=5),
     "right_eye_cable": Way("head_board.right eye", "right_eye.wires", 0.8, half=0.8, soft=5, by=(crossing(91.0, 0.8, -1),)),
     # the third USB cable lies beside those two
-    "usb_ears_cable": Way("usb_ears.cable, thin side", "ears_board.usb", 0.8, half=0.8, soft=3.3, by=(behind(-1, 0), behind(1, 0), wall(0, 2), wall(52, 2), ((72.3, 66.2, 173.6), (0, -0.906, -0.423), (0, -0.423, 0.906)))),
+    "usb_ears_cable": Way("usb_ears.cable, thin side", "ears_board.usb", 0.8, half=0.8, soft=3.3, by=(behind(-1, 0), behind(1, 0), wall(10, 2), wall(52, 2), ((72.3, 66.2, 173.6), (0, -0.906, -0.423), (0, -0.423, 0.906)))),
     "microphone_ribbon": Way("microphone_ring.ribbon", "ears_board.microphones", 0.4, half=6.0, soft=1.8, long=36),
 }
 LATER = {  # these two come up the neck, and their way there isn't settled yet. Then they go into WAYS, one after the other
