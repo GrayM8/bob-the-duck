@@ -1576,6 +1576,19 @@
      "note": "Counted one by one, 1 of 439 falls is below 1.5.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "3c3b81e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "battery cradle v3.1",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.73",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1618,6 +1631,29 @@
     }
    ]
   },
+  "neck-plates": {
+   "group": "strength",
+   "name": "Neck plates",
+   "what": "Hold the nod servo on the neck servo's horns.",
+   "goal": "1.5 or more in the hardest of 400 falls",
+   "run": "cd hardware/model && uv run judge_frame.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.47",
+     "measured": false,
+     "passed": false,
+     "note": "The right one. The left one holds 1.56.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+    }
+   ]
+  },
   "tilt-link": {
    "group": "strength",
    "name": "Turn and tilt link with the head yoke",
@@ -1655,6 +1691,28 @@
      "note": "Printed tilted by 45 degrees. Counted one by one, 1 of 439 falls is just below 1.5.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "3c3b81e"
+    }
+   ]
+  },
+  "head-holder": {
+   "group": "strength",
+   "name": "Head servo holder",
+   "what": "The cap on the tilt servo that carries the head.",
+   "goal": "1.5 or more in the hardest of 400 falls",
+   "run": "cd hardware/model && uv run judge_frame.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "2.70",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1868,6 +1926,28 @@
      "measured": false,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "3c3b81e"
+    }
+   ]
+  },
+  "hip-block-upper": {
+   "group": "strength",
+   "name": "Upper hip block, in a fall",
+   "what": "The cap on the servo that leans the leg.",
+   "goal": "1.5 or more in the hardest of 400 falls",
+   "run": "cd hardware/model && uv run judge_frame.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip blocks v3",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "3.31",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3361,6 +3441,45 @@
      "note": "Without that place the ground would lose 46 mV instead of 24, and still hold.",
      "from": "hardware/power-board-v3/README.md#numbers",
      "commit": "91a5ce5"
+    }
+   ]
+  },
+  "head-cracks": {
+   "group": "falls",
+   "name": "Cracks in the head's covers",
+   "what": "In how many falls onto a hard floor one of the covers gets a crack of 5 mm or more.",
+   "run": "cd hardware/model && uv run head_falls.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.4",
+      "walk v2",
+      "sole v2.1"
+     ],
+     "got": "40 to 58 of 100 falls",
+     "measured": false,
+     "note": "The first number with the filament maker's strengths, the second with careful ones. The cracks are about 1 cm long. Older counts of 28 to 54 % took every tiny spot for a crack, and the head for far too stiff.",
+     "from": "hardware/model/LOADS.md#the-new-head"
+    }
+   ]
+  },
+  "head-cracks-rug": {
+   "group": "falls",
+   "name": "The same on a rug",
+   "what": "In how many falls onto a rug one of the head's covers gets a crack of 5 mm or more.",
+   "run": "cd hardware/model && uv run head_falls.py --rug",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.4",
+      "walk v2",
+      "sole v2.1"
+     ],
+     "got": "0 to 9 of 100 falls",
+     "measured": false,
+     "from": "hardware/model/LOADS.md#the-new-head"
     }
    ]
   }

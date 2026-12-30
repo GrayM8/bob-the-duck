@@ -1,6 +1,7 @@
 """Does the recorder give the head its real springs, and does it know when the loads still hold?"""
 
 import copy
+import json
 
 import numpy as np
 import pytest
@@ -49,3 +50,11 @@ def test_loads_can_count_for_a_second_robot():
     assert measure_loads.holds(kept, "first", body) and not measure_loads.holds(kept, "second", body)
     kept["also"] = [dict(robot="second", body=body)]
     assert measure_loads.holds(kept, "first", body) and measure_loads.holds(kept, "second", body)
+
+
+def test_a_comparison_finds_harder_falls():
+    before = json.loads((measure_loads.MODEL / "loads.json").read_text(encoding="utf-8"))["summary"]
+    now = copy.deepcopy(before)
+    now["fall"]["knee"]["Nm"][1] *= 1.5
+    times = measure_loads.harder(now, before)
+    assert len(times) == 9 and times["knee"] == pytest.approx([1, 1, 1, 1.5]) and times["ankle"] == [1, 1, 1, 1]

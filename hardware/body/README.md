@@ -159,7 +159,7 @@ In 8,000 random poses inside this rule nothing touched. `head_may()` in [`model/
 
 ## Status
 
-**Print these spares ahead:** one hood, one black floor and one back of the head, about 210 g of ASA or $6. In a hard fall one of them cracks first, and [LOADS.md](../model/LOADS.md#the-new-head) says how often.
+**Print these spares ahead:** one hood and one back of the head, about 150 g of ASA or $4.50. On a hard floor about every second fall leaves a crack of a centimeter in one of them, on carpet hardly any does. [LOADS.md](../model/LOADS.md#the-new-head) has the numbers.
 
 The legs stay 3 mm away from the body's covers at every hip angle that the joint rules in [`training/sim.py`](../../training/sim.py) allow. Two parts of the frame inside come closer: about 1.1 mm between the hip bracket and the hip carrier's bearing ring, only with the leg leaned all the way in, and 1.9 mm at the battery cradle. `uv run leg_room.py` in [`hardware/model/`](../model/) tries some 100,000 poses. `design.py` also checks it in our own walk. The simulated robot still wears the first body, which was tighter: in 200 runs of random commands and shoves, a thigh touched the tail in 2 of them (`uv run clearance.py drive --runs 200` in [`training/`](../../training/)).
 
