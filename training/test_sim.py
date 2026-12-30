@@ -309,3 +309,28 @@ def test_antennas_bend_out_of_the_way():
     lands = {model.body(b).name for b, on in zip(model.geom_bodyid, model.geom_conaffinity, strict=True) if on}
     assert not {"left_antenna", "right_antenna"} & lands
     assert {"left_antenna_hub", "right_antenna_hub", "head_hood"} <= lands
+
+
+# Thin parts that may push on the floor, because they lie flat on something stiff, or sit inside where the floor never gets
+BACKED = {
+    "head_pad_left": "on the hood",
+    "head_pad_right": "on the hood",
+    "head_face": "on the carrier, with four screws",
+    "head_assembly": "the lid of the tilt servo, inside",
+    "trunk_assembly": "the lid of the neck servo, inside",
+    "speaker_clamp": "inside the head",
+}
+
+
+def test_nothing_thin_holds_him_up():
+    """The floor pushes on every part as if it were stiff. A long thin one, whatever its name, would give way like a spring
+    instead: it must not touch the floor, or needs a place in BACKED. An antenna once took 1,290 N in a fall."""
+    model = sim.build_model(sim.our_robot())
+    found = {}
+    for geom, on in enumerate(model.geom_conaffinity):
+        thick, wide, long = sorted(2000 * model.geom_size[geom])  # mm
+        name = model.body(model.geom_bodyid[geom]).name
+        if on and name != "world" and name not in BACKED:
+            found[name] = min(found.get(name, 1e9), 3 * 2000 * wide * thick**3 / 12 / long**3)  # N/mm at its tip, of plastic
+    thin = {name: round(float(k), 2) for name, k in found.items() if k < 3}
+    assert not thin, f"these would bend away, so take them off the floor in build_model() or put them into BACKED: {thin}"

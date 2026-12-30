@@ -27,7 +27,7 @@ class FramePart:
     note: str = ""
     mesh: tuple = (2.5, .7)  # mm, in general and at holes. Coarser for big parts, or it takes an hour
     drill: list = field(default_factory=list)  # holes design.py adds to the exact solid: (x, y, z0, z1, r)
-    second: tuple = ()  # for two plastics screwed together in one shape: the other plastic, and the boxes it fills, each as its two far corners
+    second: tuple = ()  # for two parts screwed together in one shape: the plastic of the other, and the boxes it fills, each as its two far corners. It is judged as a part of its own
 
 
 def horn(c, out, head=3.25, hole=1.6, cross=False):
@@ -171,8 +171,8 @@ NEW = {
          "trunk_bottom": [*(insert((13, y, 44.79), Z) for y in (17.5, -17.5)), *(insert((-49, y, 48.89), Z) for y in (15.5, -15.5)), Contact((13, 0, 44.79), Z, (4.6, 22, 1)), Contact((-48, 0, 44.79), Z, (6, 20, 1)), Contact((-18, 0, 44.79), Z, (22, 13.6, 1))],
          "battery_cradle": [m3((x, y, 50), Z) for x in (-101, -73) for y in (29.5, -29.5)]},
         {**HIPS, "neck_pitch": On("neck_pitch", "parent", "both"), "battery_cradle": On("payload", "parent"), "trunk_bottom": BEARINGS}, Print(up=X, walls=5, infill=1), mesh=(5, 1.3), second=BACK_CAGE),
-    # The back cage once more, by itself on the front deck. trunk_top above counts it as grown together with the deck round every screw, and
-    # the battery's pull in a fall bends it just there, at the root of its two feet
+    # The back cage of trunk_top by itself, held by its screws and pushed where it touches the front deck. Grown together with the deck it
+    # would look too strong: the battery's pull in a fall bends it just there, at the root of its two feet
     "trunk_top_back": FramePart("trunk_top_back",
         {"battery_cradle": [m3((x, y, 50), Z) for x in (-101, -73) for y in (29.5, -29.5)],
          "trunk_top_front": [*(insert((-49, y, 48.89), Z) for y in (15.5, -15.5)), *(m3((-59.11, y, 76.5), neg(X)) for y in (12.5, -12.5)), Contact((-52, 0, 48.89), Z, (8, 20, 1)), Contact((-59.11, 0, 65), neg(X), (1, 60, 26))]},
