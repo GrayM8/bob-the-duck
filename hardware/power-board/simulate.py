@@ -22,8 +22,9 @@ LEAD = 0.4e-6  # H: about 200 mm of red and black wire side by side. A guess
 INPUT = 10e-6  # F on VP: two 10 uF capacitors, about half of it left at 12 V
 BULK, BULK_R = 660e-6, 0.027 / 2  # F and ohm on VS
 TRIP = 25.5, 400e-9  # A and s: U1 cuts at 210 percent of 12.1 A, within 0.4 us
-C10 = 150  # nF: sets how fast U1 raises the servos' supply
-SLOPE = 4600 / C10  # V/s, TI's formula 5
+C10 = 47  # nF: sets how fast U1 raises the servos' supply. Test 2 in README.md decides
+CHARGES = 2.0, 4.6, 6.33  # uA: U1 charges C10 with this, 1 uA for each 1000 V/s and nF. Slowest, usual and fastest chip, TI's sheet
+SLOPE = 1000 * CHARGES[1] / C10  # V/s
 IDLE = 0.03, 4.0  # A for each servo, and from how many volts on. The first from its data sheet, the second a careful guess
 # U1 shuts itself off after this many ms at this many watts, starting at 25 C: read off TI's curve, fig. 8-2
 WATTS = np.array([80, 60, 40, 30, 22.5, 21, 13.5, 11.3, 7.5, 5.5, 4.4, 3.9])
@@ -46,22 +47,29 @@ def warms(ms):
     return np.minimum(np.where(ms < UNTIL[0], early, np.exp(np.interp(np.log(ms), np.log(UNTIL), np.log((HOT - 25) / WATTS)))), SOAKED)
 
 
-def switch_on(per_servo, nf=C10, air=45, idle=IDLE, servos=14):
-    """U1 charges all the capacitors slowly and turns the missing volts into heat. Amps, watts and its hottest moment."""
-    step, slope = 0.1, 4.6 / nf  # ms, V per ms
+def switch_on(per_servo, nf=C10, air=45, idle=IDLE[0], charge=CHARGES[1], servos=14):
+    """U1 charges all the capacitors slowly and turns the missing volts into heat. Amps, watts, its hottest moment, ms."""
+    step, slope = 0.1, charge / nf  # ms, V per ms
     t = np.arange(0, FULL / slope + 80, step)
     volts = np.minimum(slope * t, FULL)
-    amps = (BULK + servos * per_servo) * 1e3 * np.gradient(volts, step) + np.where(volts > idle[1], servos * idle[0], 0)
+    amps = (BULK + servos * per_servo) * 1e3 * np.gradient(volts, step) + np.where(volts > IDLE[1], servos * idle, 0)
     watts = (FULL - volts) * amps
     rise = np.diff(warms(np.minimum(t + step, 150)), prepend=0)
     return amps.max(), watts.max(), air + np.convolve(watts, rise)[: len(t)].max(), FULL / slope
 
 
-def most_capacity(nf, air):
-    """The largest capacitor in each servo that U1 can still charge without shutting off."""
-    sizes = np.arange(10, 2000, 5)
-    fits = [uf for uf in sizes if switch_on(uf * 1e-6, nf, air)[2] < HOT]
-    return max(fits, default=0)
+def most_capacity(nf, air=45, idle=IDLE[0], charges=CHARGES):
+    """The largest capacitor in each servo, in uF, that every chip can still charge without shutting off. 0: not even without any."""
+    def fits(uf):
+        return all(switch_on(uf * 1e-6, nf, air, idle, charge)[2] < HOT for charge in charges)
+
+    low, high = 0, 2000
+    if not fits(low):
+        return 0
+    while high - low > 5:
+        middle = (low + high) / 2
+        low, high = (middle, high) if fits(middle) else (low, middle)
+    return round(low)
 
 
 def short(resistance):
@@ -147,8 +155,11 @@ def main():
     for uf in (0, 100, 220, 330, 470):
         amps, watts, hot, ms = switch_on(uf * 1e-6)
         print(f"  {uf} uF in each servo: {amps:.2f} A at most, {ms:.0f} ms, U1 takes {watts:.1f} W and reaches {hot:.0f} C from 45 C{'' if hot < HOT else ': shuts off'}")
-    for nf in (10, 47, 100, 150):
-        print(f"  C10 = {nf} nF starts with up to {most_capacity(nf, 25)} uF in each servo at 25 C, {most_capacity(nf, 45)} uF at 45 C")
+    print("  Largest capacitor in each servo that still starts in 45 C air, uF: worst chip / usual chip")
+    print("  servo's idle current" + "".join(f"{ma:>10} mA" for ma in (20, 30, 40, 50)))
+    for nf in (10, 22, 33, 47, 68, 100, 150):
+        cells = (f"{most_capacity(nf, idle=ma / 1000)} / {most_capacity(nf, idle=ma / 1000, charges=CHARGES[1:2])}" for ma in (20, 30, 40, 50))
+        print(f"  C10 = {nf:3} nF        " + "".join(f"{cell:>13}" for cell in cells))
 
     print("A short across a servo socket")
     for ohms in (0.005, 0.05, 0.2):

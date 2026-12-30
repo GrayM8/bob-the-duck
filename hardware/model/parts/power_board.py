@@ -170,6 +170,7 @@ def ports():
     found.append(Port("usb", (*spot(*LAYOUT["TOP"]["J9"][:2]), 4.2), (0, 0, 1), "JST GH 1.25 mm, 4 pins", ("5 V", "D-", "D+", "GND")))
     found.append(Port("sensor", (*spot(*LAYOUT["TOP"]["J10"][:2]), 4.25), (0, 0, 1), "SH1.0 4-pin (Qwiic)", ("GND", "3.3 V", "SDA", "SCL")))
     found += [Port(name, (*local("J1", u, 0), -THICK - 8), (0, 0, -1), "18 AWG wire, soldered", (sign,)) for name, u, sign in (("battery plus", -3, "+"), ("battery minus", 3, "-"))]
+    found.append(Port("neck ground", (*local("J11", 0, 0), 0), (0, 0, 1), "22 AWG wire, soldered", ("GND",)))
     return tuple(found)
 
 

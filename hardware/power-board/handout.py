@@ -97,17 +97,18 @@ PAGE = """
 <table>
 <tr><td><b>Battery</b></td><td>3 lithium cells with their own protection, 9 to 12.6 V, 10 A, about 0.2 ohm in all</td><td><b>Servos</b></td><td>14 Feetech STS3215, 12 V. Mean 2.1 A walking fast, 5 A for 1 s, 9.1 A for 0.1 s (simulated)</td></tr>
 <tr><td><b>Head</b></td><td>12 V to a 5 V, 5.5 A converter, so 2.7 A at most</td><td><b>Cut-offs</b></td><td>10 A blade fuse; servos 12 A (10.7 to 13.2) for 0.1 s or 25 A at once; head 5 A; 4 A slow for each socket</td></tr>
-<tr><td><b>Charging</b></td><td>through the same battery wires, 2.2 A at most, from 6.6 to about 14.5 V; a wrong charger is blocked to 60 V</td><td><b>Start</b></td><td>servo supply rises in 0.4 s (C10). Board 680 uF, <b>servos' own capacitors unknown</b></td></tr>
-<tr><td><b>Board</b></td><td>50 x 40 x 1.6 mm, 4 layers: parts and power, ground, power, parts. 1 oz outside, 0.5 oz inside</td><td><b>Smallest</b></td><td>wire 0.16, gap 0.15, hole 0.25, ring 0.12 mm. {parts} parts of {kinds} kinds, on both sides</td></tr>
+<tr><td><b>Charging</b></td><td>through the same battery wires, 2.2 A at most, from 6.6 to about 14.5 V; a wrong charger is blocked to 60 V</td><td><b>Start</b></td><td>servo supply rises in 0.13 s (C10). Board 680 uF, <b>servos' own capacitors unknown</b>. Air inside up to 45 &#176;C</td></tr>
+<tr><td><b>Board</b></td><td>50 x 40 x 1.6 mm, 4 layers: parts and power, ground, power, parts. 1 oz outside, 0.5 oz inside</td><td><b>Smallest</b></td><td>wire 0.16, gap 0.15, hole 0.25, ring 0.10 mm. {parts} parts of {kinds} kinds, on both sides, bodies 0.25 mm apart or more (KiCad's check for overlapping outlines is off: 46)</td></tr>
 </table>
 PICTURE
 <h2>Questions, worst doubt first</h2>
 <ol>
-<li><b>Can U1 (TPS25982) start 14 servos?</b> It charges their capacitors through its slope control while they already draw about 0.4 A. By TI's figure 8-2 it stays cool enough up to 255 uF in each servo at 45 &#176;C. Beyond that it shuts off and stays off. Is there a better way than a bigger C10?</li>
+<li><b>Can U1 (TPS25982) start 14 servos?</b> It charges their capacitors through its slope control while each already draws some 30 mA, a guess like the capacitor. By TI's figure 8-2 the worst chip manages 188 uF in each servo in 45 &#176;C air, and only 86 uF at 40 mA. Beyond that it shuts off and stays off. We measure one servo first. Is there a better way than picking C10?</li>
 <li><b>When does the FT231X let go of the data wire?</b> Its data sheet only says TXDEN falls "at the same time as the stop bit". At its end, all is well. At its start, 4.7 k alone has to lift the wire within 0.5 us.</li>
 <li><b>Does the power path hold?</b> Fuse, Q1, R2, U1 on 1 oz copper with this many holes, and the ground on layer 2.</li>
 <li><b>Servos push energy back when they brake.</b> D5 leads it around U1 to the battery, D4 (SMDJ13A) catches it if the battery is gone. Enough?</li>
 <li><b>The stop.</b> The servos have power only while DTR is set, RTS is clear and the computer sent something in the last 0.7 s. Do you see a state where they stay on by accident, or twitch at switch-on?</li>
+<li><b>What didn't we ask?</b></li>
 </ol>
 <h2>Files</h2>
 <table class="files">

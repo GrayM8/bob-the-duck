@@ -6,18 +6,33 @@
 
 [switch_on]
 order = ["open the port", "clear RTS", "send a ping every 0.1 s until CTS goes off"]
-within = 1.0  # s. The first ping starts the board's timer, then the servos' supply rises for 0.5 s. Later than this: say so and stop
+within = 1.0  # s. The first ping starts the board's timer, then the servos' supply rises for 0.1 to 0.3 s. Later than this: say so and stop
 why = "Opening a port sets DTR and RTS together, on Linux and in pyserial, so the servos stay off until RTS is cleared."
 
 [servos_have_power]
 wire = "CTS"
 means = "off = the servos have power"  # the board pulls the wire up while they don't
+look = "before every message"
 flow_control = false
 why = "It reads the wrong way round. Hardware flow control would wait for it for ever. Without power send nothing but those pings: a servo without power takes current through its data wire."
 
-[after_every_switch_on]
-do = "write and read back servo_settings.toml, then let the servos hold"
-why = "They come back limp and have forgotten all temporary settings."
+[power_came_back]
+# The board gives the power back by itself: after a frozen program goes on, after the battery sagged below 6.3 V, after its
+# plug was out. Rule: Bob never jerks. The servos have forgotten their settings, and one that hears a goal may turn its
+# motor on by itself, with full force.
+when = "CTS says no power and the program didn't switch it off"
+steps = [
+  "set RTS at once and send nothing for 1 s: the board's switch cools down and forgets a short",
+  "switch_on as at the start. Then the first message to every servo is force off: register 40 = 0",
+  "write and read back servo_settings.toml, but with torque_limit = start_force",
+  "read every joint twice. Go on when no reading moved more than 1 degree and all are inside the joints' range",
+  "send each servo the angle it has now as its goal, and only then turn its force on",
+  "raise torque_limit evenly to the one for getting up, then move to the next pose slowly",
+]
+start_force = 100  # torque_limit, thousandths of the full voltage. A guess: enough to feel, too little to hit
+raise_over = 2.0  # s
+slowly = 0.5  # rad/s at most, until he stands
+why = "The very first switch-on goes the same way. A program that wakes up in the middle of a round can't do harm: the supply takes 0.09 s or more to rise, and the program looks at CTS again after 0.02 s."
 
 [keep_talking]
 at_least_every = 0.4  # s. The board switches the servos off after 0.5 to 0.9 s of silence
@@ -44,7 +59,8 @@ stand_again = "only after all 14 answer and servo_settings.toml has been written
 why = "Each cable feeds its servos alone. Without it they are limp, and Bob can't stand on what is left. So he should fall softly and know why."
 
 [leak]
-compare = "battery current from the INA226 (I2C address 0x40, shunt 2 milliohm) with the sum the servos report plus the head's"
+compare = "battery current from the INA226 (I2C address 0x40, shunt 2 milliohm) with the servos' sum plus the head's"
+servos_sum = "current (register 69) x duty (register 60), added up over all servos"  # they probably report the motor's current: at half voltage twice what the battery gives. First check one servo against the INA226
 stop_above = 2.5  # A of difference, for 2 s. A guess until it has been measured on the robot
 why = "Finds a damaged cable before the fuses do. They need more than 4 A."
 

@@ -6025,7 +6025,7 @@
 			(at 111.52 149.86 0)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Value" "150n"
+		(property "Value" "47n"
 			(at 111.52 152.4 0)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
@@ -6039,7 +6039,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "Raises the servos' supply over 0.4 s. Faster, and U1 could overheat while it fills the servos' own capacitors, whose size nobody has measured."
+		(property "Description" "Raises the servos' supply over 0.13 s. Test 2 in README.md decides its final value: too fast or too slow, and U1 overheats at switch-on."
 			(at 109.22 151.13 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -6049,12 +6049,12 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Part number" "CC0603KRX7R9BB154"
+		(property "Part number" "CC0603KRX7R9BB473"
 			(at 109.22 151.13 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Also fits" "any 150 nF, 25 V or more, X7R 0603"
+		(property "Also fits" "any 47 nF, 25 V or more, X7R 0603"
 			(at 109.22 151.13 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -6109,7 +6109,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Also fits" "Panasonic EEH-ZV1E331UV"
+		(property "Also fits" "Rubycon 25PKV330M8X10.5 (JLCPCB C6077702); Panasonic EEH-ZV1E331UV"
 			(at 135.89 140.97 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -6164,7 +6164,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Also fits" "Panasonic EEH-ZV1E331UV"
+		(property "Also fits" "Rubycon 25PKV330M8X10.5 (JLCPCB C6077702); Panasonic EEH-ZV1E331UV"
 			(at 148.59 140.97 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -11322,7 +11322,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Also fits" "Littelfuse 0468004.NRHF, if its pulse rating is 4 A2s or more. Not Bourns SF-1206S400-2: a third of that"
+		(property "Also fits" "SART S1206-S-4.0A (JLCPCB C553931); AEM F1206SB4000V032TM. Not Bourns SF-1206S400-2: it stands a third of the pulse"
 			(at 542.29 129.54 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -11371,7 +11371,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Also fits" "Littelfuse 0468004.NRHF, if its pulse rating is 4 A2s or more. Not Bourns SF-1206S400-2: a third of that"
+		(property "Also fits" "SART S1206-S-4.0A (JLCPCB C553931); AEM F1206SB4000V032TM. Not Bourns SF-1206S400-2: it stands a third of the pulse"
 			(at 542.29 147.32 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -11420,7 +11420,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Also fits" "Littelfuse 0468004.NRHF, if its pulse rating is 4 A2s or more. Not Bourns SF-1206S400-2: a third of that"
+		(property "Also fits" "SART S1206-S-4.0A (JLCPCB C553931); AEM F1206SB4000V032TM. Not Bourns SF-1206S400-2: it stands a third of the pulse"
 			(at 542.29 165.1 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -11469,7 +11469,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Also fits" "Littelfuse 0468004.NRHF, if its pulse rating is 4 A2s or more. Not Bourns SF-1206S400-2: a third of that"
+		(property "Also fits" "SART S1206-S-4.0A (JLCPCB C553931); AEM F1206SB4000V032TM. Not Bourns SF-1206S400-2: it stands a third of the pulse"
 			(at 542.29 182.88 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -11518,7 +11518,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Also fits" "Littelfuse 0468004.NRHF, if its pulse rating is 4 A2s or more. Not Bourns SF-1206S400-2: a third of that"
+		(property "Also fits" "SART S1206-S-4.0A (JLCPCB C553931); AEM F1206SB4000V032TM. Not Bourns SF-1206S400-2: it stands a third of the pulse"
 			(at 542.29 200.66 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
