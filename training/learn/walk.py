@@ -48,7 +48,7 @@ from sim import keep_head, next_robot, robot_spec
 
 FEET = {"left": "foot_assembly", "right": "foot_assembly_2"}
 STANCE = 0.55  # share of a step cycle that each foot is on the ground
-FOOT_LIFT = 0.032  # m
+FOOT_LIFT = 0.034  # m
 MORE_IN_HEAD = (100, 200, 350)  # g, at least, most likely and at most: see next_robot()
 GRIP = (0.3, 1.0)  # of the floor, from slippery to rubbery
 HARD = (0.010, 0.022)  # s, how fast the floor stops a foot: gives way by about 4 to 8 mm in a drop
@@ -73,9 +73,9 @@ SPEEDS = [
     (600, {"lin_vel_x": (-0.25, 0.50), "lin_vel_y": (-0.20, 0.20), "ang_vel_z": (-1.5, 1.5)}),
 ]
 SHOVES = [(0, 0.3), (500, 0.4), (900, 0.5)]  # m/s forward and sideways, at most
-HEAT_COUNTS = [(0, 0.05), (400, 0.15), (800, 0.30)]  # learn to walk first, then to save the servos
+HEAT_COUNTS = [(0, 0.05), (400, 0.15)]  # learn to walk first, then to save the servos
 # Too much of this too early, and it would rather stand still than walk.
-GEARS_COUNT = [(0, 0.1), (600, 0.3), (900, 0.6), (1200, 1.0)]
+GEARS_COUNT = [(0, 0.1), (600, 0.3), (1200, 0.5)]
 STEPS_PER_ITERATION = 24
 
 
@@ -315,8 +315,12 @@ class StepAverage:
 
 
 class FollowSpeed(StepAverage):
-    def __call__(self, env, std):
+    """A miss counts against half the speed it was asked for, so that standing still doesn't pay
+    when it should walk slowly or backward."""
+
+    def __call__(self, env, least, most):
         command = env.command_manager.get_command("twist")
+        std = (0.5 * command[:, :2].norm(dim=1)).clamp(least, most)
         actual = env.scene["robot"].data.root_link_lin_vel_b
         miss = self.average(env, command[:, :2] - actual[:, :2])
         return torch.exp(-miss.norm(dim=1) / std)
@@ -342,7 +346,7 @@ def lift_feet(env, asset_cfg):
     height = env.scene["robot"].data.site_pos_w[:, asset_cfg.site_ids, 2]
     through, up = swing(env)
     miss = (height - FOOT_LIFT * torch.sin(math.pi * through).square()) * up
-    return torch.exp(-(miss / 0.015).square().sum(dim=1))
+    return torch.exp(-(miss / 0.02).square().sum(dim=1))
 
 
 def flat_feet(env, asset_cfg):
@@ -620,11 +624,11 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
     loose = {".*_hip_yaw": 0.2, ".*_hip_roll": 0.2, ".*(_hip_pitch|_knee|_ankle)": 0.5}
     tight = {".*_hip_yaw": 0.1, ".*_hip_roll": 0.1, ".*(_hip_pitch|_knee|_ankle)": 0.25}
     rewards = {
-        "follow_speed": RewardTermCfg(func=FollowSpeed, weight=3.0, params={"std": 0.2}),
+        "follow_speed": RewardTermCfg(func=FollowSpeed, weight=4.0, params={"least": 0.1, "most": 0.25}),
         "follow_turn": RewardTermCfg(func=FollowTurn, weight=1.25, params={"std": 0.5}),
         "step_in_time": RewardTermCfg(func=step_in_time, weight=1.0),
         "lift_feet": RewardTermCfg(
-            func=lift_feet, weight=0.75, params={"asset_cfg": soles}
+            func=lift_feet, weight=1.5, params={"asset_cfg": soles}
         ),
         "upright": RewardTermCfg(
             func=walking.upright,
@@ -645,7 +649,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
             },
         ),
         "servo_heat": RewardTermCfg(
-            func=ServoHeat, weight=-HEAT_COUNTS[0][1], params={"counts": {"knee": 1.5}, "easy_speed": 0.25}
+            func=ServoHeat, weight=-HEAT_COUNTS[0][1], params={"counts": {"knee": 2.0}, "easy_speed": 0.25}
         ),
         "jerky": RewardTermCfg(func=mdp.action_rate_l2, weight=-0.05),
         "wobble": RewardTermCfg(func=wobble, weight=-0.15, params={"turns": 4.0}),
