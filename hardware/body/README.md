@@ -102,7 +102,7 @@ Legs, feet and the head's bearing holder, drawn in `frame/`. The [3D model](../m
 
   Further down it gets harder, because the ribs then lie on each other. How much harder is not calculated.
 
-  The same TPU can be half or twice as stiff, depending on brand and heat. So print one sole first and press it onto a bathroom scale with a board: 7 kg should squeeze it by about 2 mm. If it takes more than 10 kg, it is too hard: make the ribs (`RIBS`) and the walls (`SIDE`, `END`) in `feet.py` thinner. Too soft is the smaller mistake, because hard soles wear out the gears.
+  The same TPU can be half or twice as stiff, depending on brand and heat. So print one sole first and press it onto a bathroom scale with a board: 7 kg should squeeze it by about 2 mm. If it takes more than 10 kg, it is too hard: make the ribs (`RIBS`) and the walls (`SIDE`, `END`) in `feet.py` thinner. Too soft is the smaller mistake, because hard soles wear out the gears. Once he stands on two of them, push him gently from the side: the foot should neither slip nor roll over its edge. The simulation can't show that, because its floor only gives way straight down.
 - **Horn height** is the one size nobody has measured. The free horn slides 0.9 mm on its shaft, and that covers the sizes we found. If it doesn't, only the spacer has to be printed again, in another length, or a shim goes under the free horn's plate and arm.
 
 ### Printing
