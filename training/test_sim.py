@@ -29,6 +29,19 @@ def run(duck, seconds, **command):
     return *(duck.position - start)[:2], turned
 
 
+def test_pushes_a_body_where_it_should():
+    """Not at the body's middle of mass, which for "base" is up at the neck."""
+    bob = Bob()
+    base = bob.model.body("base").id
+    place, force = bob.data.xpos[base] + [0.05, 0, 0.03], np.array([10.0, -5.0, 0.0])
+    bob.push_at(base, place, force)
+    ours, right = np.zeros(bob.model.nv), np.zeros(bob.model.nv)
+    push = bob.data.xfrc_applied[base]
+    mujoco.mj_applyFT(bob.model, bob.data, push[:3], push[3:], bob.data.xipos[base], base, ours)
+    mujoco.mj_applyFT(bob.model, bob.data, force, np.zeros(3), place, base, right)
+    assert ours == pytest.approx(right, abs=1e-9)
+
+
 def test_stands_still(duck):
     forward, sideways, turned = run(duck, 5)
     assert abs(forward) < 0.05 and abs(sideways) < 0.05 and abs(turned) < 0.1

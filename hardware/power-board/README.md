@@ -90,19 +90,19 @@ Measure between V and G with a capacitance meter, servo unplugged. Then run that
 | q | Scope from the GND point to the back of the G contact in the plug of the last hip servo, of the ankle, then of the last neck servo. Bob runs on his battery, with no other cable to the bench. Walk at full speed, hold one foot by hand for a second, get up | Never over **0.4 V**, and with the foot held never over **0.6 V** |
 | r | Walk for 10 minutes | No bad answer from any servo |
 
-*Calculated* ([ground_rise.py](ground_rise.py)), highest volts at the last servo, worst case is a foot held or getting up:
+*Calculated* ([ground_rise.py](ground_rise.py)), highest volts at any servo of the cable, in 200 tries each of being held, falling and getting up, with walk v2 and get-up v3 on a full battery:
 
 | Cable | good contacts, 8 milliohm | worn contacts, 20 milliohm |
 |---|---|---|
-| Hip | 0.31 | 0.52 |
+| Hip | 0.27 | 0.45 |
 | Knee and ankle | 0.18 | 0.30 |
-| Neck, with its ground wire | 0.10 | 0.17 |
+| Neck, with its ground wire | 0.10 | 0.16 |
 | *Neck without it* | *0.34* | *0.56* |
 
 **If a leg is worse,** in this order:
 1. Find the bad plug: repeat step p with the voltmeter from one servo's G to the next. More than 0.06 ohm (0.13 V) for one cable with its two plugs means a bad contact. Make that cable new.
-2. Make the hip servos' three cables from 22 AWG wire. Feetech's own are probably thinner. Calculated: 0.52 V becomes 0.41.
-3. **Add a ground wire,** as the neck has one. This helps most: 0.52 V becomes 0.08. From J11's hole G, soldered to the black wire of the last hip cable, right before its plug at the servo that swings.
+2. Make the hip servos' three cables from 22 AWG wire. Feetech's own are probably thinner. Calculated: 0.45 V becomes 0.36.
+3. **Add a ground wire,** as the neck has one. This helps most: 0.45 V becomes 0.08. From J11's hole G, soldered to the black wire of the last hip cable, right before its plug at the servo that swings. That servo's free socket is closed off by the bracket, so it can't be plugged in there.
 4. Until then walk with 60 percent force instead of 80.
 
 Thicker wire than 22 AWG doesn't fit the plugs' contacts.
