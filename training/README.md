@@ -58,11 +58,11 @@ So far: the sensors are perfect, nothing is delayed, the floor is flat and hard,
 
 ## How the walk was judged
 
-December 29, 2026, with `judge.py` on the robot as drawn that day (3.1 kg), the measured servo and a battery at 11.1 V. "Before" is the walk we had until then.
+December 29, 2026, with `judge.py` on the robot as drawn that day (3.1 kg), the measured servo and a battery at 11.1 V. What the versions are: [`docs/versions.md`](../docs/versions.md#walk).
 
-**Hits on the gears above 3 N·m, a minute,** with a sole that gives way as much as the drawn one (`--hard-floor 0.016`):
+**Hits on the gears above 3 N·m, a minute,** with a floor that gives way about as much as sole v1.1 (`--hard-floor 0.016`):
 
-| Asked for | Before | Now | Really does |
+| Asked for | Walk v1.1 | Walk v2 | Walk v2 really does |
 |---|---|---|---|
 | Ahead, 0.25 or 0.30 m/s | 198 to 234 | **0** | 0.26 to 0.27 m/s |
 | Ahead at 0.2 m/s and turning at 0.7 rad/s | 360 to 390 | 24 to 60 | as asked |
@@ -70,9 +70,29 @@ December 29, 2026, with `judge.py` on the robot as drawn that day (3.1 kg), the 
 | Sideways, 0.05 / 0.10 / 0.15 m/s | 240 / 240 / 282 to 378 | 0 / 72 / 210 to 234 | 0.06 / 0.13 / 0.19 m/s |
 | Backward, 0.05 / 0.10 m/s | 390 / 396 | 324 / 438 | 0.08 / 0.12 m/s |
 
-Our goal was less than 50 in every direction. Only walking ahead and in curves reaches it. **Nobody knows how long the gears last with the rest.** The test on a spare servo decides (`bench.py --sacrifice`). Until then: walk backward only briefly, and turn while walking where there is room. The limits in `robot/control.py` come from this table.
+Our goal was less than 50 in every direction. Only walking ahead and in curves reaches it, and in the stricter test below not even those. **Nobody knows how long the gears last with the rest.** The test on a spare servo decides (`bench.py --sacrifice`). Until then: walk backward only briefly, and turn while walking where there is room. The limits in `robot/control.py` come from this table.
 
 **The sole matters as much as the walk.** One that is twice as stiff as drawn brings 370 to 480 hits a minute even straight ahead. One that is half as stiff brings none there, and less than 50 while turning.
+
+**Sole v2 against v1.1.** The simulated floor only gives way straight down, so it can't show a foot that tilts or slips on a soft sole. For this comparison each simulated foot stood on 10 springs with the sole's own calculated force, up and sideways, and with ribs that push on each other when squeezed flat. That is stricter than the floor above, so these numbers don't compare with the ones above. The script isn't in the repo.
+
+| | Walk v1.1 on sole v2 | Walk v2 on sole v1.1 | Walk v2 on sole v2 |
+|---|---|---|---|
+| Shoves survived, of 288 | 242 | 267 | **264** |
+| Shoves from the side, of 72 | 61 | 62 | 61 |
+| Feet slip after a shove from the side, middle / most | 28 / 59 mm | 27 / 50 mm | 26 / 56 mm |
+| Hits above 3 N·m a minute, ahead at 0.10 / 0.25 / 0.35 m/s | 1290 / 506 / 366 | 480 / 430 / 360 | **318 / 122 / 118** |
+| Backward at 0.10 m/s | 1534 | 832 | **514** |
+| Sideways at 0.15 m/s | 888 | 470 | **242** |
+| On the spot at 0.5 rad/s | 1128 | 732 | **578** |
+| Hardest landing | 113 N | 118 N | **88 N** |
+| Fastest landing | 0.55 m/s | 0.42 m/s | 0.42 m/s |
+| Gets over an 8 mm / 12 mm rug at 0.25 m/s | | 42 of 48 / 11 of 24 | 38 of 48 / 9 of 24 |
+| Gets up after a fall, of 100 | | 100, 3.7 s at worst | 100, 9.0 s at worst |
+
+So sole v2 stays. It spares the gears and costs nothing that these tests can tell from chance. With less damping in the soles, a guess, it still brings fewer hits in five of seven directions, but not backward and in curves. At rugs he doesn't fall, he keeps stepping in front of the edge. Over 4 mm he gets every time, over 6 mm 22 of 24 times.
+
+An edge of sole v2 gets squeezed by up to 4.8 mm while walking. It is hard from 5 to 5.5 mm on, so there is little left for a heavier robot.
 
 **What it copes with:**
 
@@ -92,11 +112,11 @@ Our goal was less than 50 in every direction. Only walking ahead and in curves r
 
 With 10 % more weight the hits above 3 N·m come back while walking ahead, about 200 a minute, just above the limit. On the slippery floor there are about 550.
 
-**Rugs and uneven floors:** at 0.25 m/s it gets over the edge of an 8 mm rug in 24 of 24 tries, and over 12 mm in only 12 of 24 (the walk before: 17). At 0.35 m/s it is 20 of 24 with 10 mm. So 8 mm is safe, and the robot slows down to 0.25 m/s when the camera sees an edge. Thick rugs get moved or marked as a place he doesn't go.
+**Rugs and uneven floors:** at 0.25 m/s it gets over the edge of an 8 mm rug in 24 of 24 tries, and over 12 mm in only 12 of 24 (walk v1.1: 17). At 0.35 m/s it is 20 of 24 with 10 mm. With the soles' own force it is fewer, see above. So up to 6 mm is fine, 8 mm sometimes takes another try, and the robot slows down to 0.25 m/s when the camera sees an edge. Thick rugs get moved or marked as a place he doesn't go.
 
 Training this walk on, with the full weight, rugs up to 18 mm that are soft and hold on to the toes, and a higher lift of the feet (goal 42 mm instead of 34), didn't help within 100 iterations: 14 of 24 over 8 mm, 13 over 12 mm, and 276 shoves. We stopped at 220, so it isn't known whether more time would have changed that.
 
-**Current from the battery** (`currents.py`): 1.6 A while walking at 0.25 m/s, a fifth more than the walk before. Getting up takes up to 6.5 A over 0.1 s, about half of the 12 A at which the first power board would cut off.
+**Current from the battery** (`currents.py`): 1.6 A while walking at 0.25 m/s, a fifth more than walk v1.1. Getting up takes up to 6.5 A over 0.1 s, about half of the 12 A at which the first power board would cut off.
 
 ## The servo
 

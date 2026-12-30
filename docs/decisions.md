@@ -3,9 +3,9 @@
 Newest first. Parts and layouts are not final.
 
 ## 2026-12-29
-- **A new walk and a new get-up for the robot as it is drawn now,** with the new head, body and legs and the measured 12 V servos. He walks much calmer, steps softer, and walking ahead no longer hits the gears hard. The price: his top speed drops from 0.42 to 0.27 m/s, he trips over thick rugs more often, and walking takes a fifth more current. Both in simulation on that same robot, with the 3D model's weights (3.1 kg in all):
+- **Walk v2 and get-up v3 for the robot as it is drawn now,** with the new head, body and legs and the measured 12 V servos. He walks much calmer, steps softer, and hits the gears much less hard. The price: his top speed drops from 0.42 to 0.27 m/s, he trips over thick rugs more often, and walking takes a fifth more current. Both in simulation on that same robot, with the 3D model's weights (3.1 kg in all):
 
-  | | Before | Now |
+  | | Walk v1.1, get-up v1.1 | Walk v2, get-up v3 |
   |---|---|---|
   | Shoves survived, of 288 | 266 | 282 |
   | Speed when asked for 0.10, 0.25 and 0.50 m/s | 0.08, 0.22, 0.42 | 0.11, 0.26, 0.26 |
@@ -21,12 +21,13 @@ Newest first. Parts and layouts are not final.
   | How long that takes, middle / at worst | 2.2 / 8.2 s | 2.4 / 4.1 s |
   | Hardest push on the head while getting up | 235 N | 182 N |
 
-  The new get-up keeps to all the rules that protect joints, neck and shell. The one before only worked without them: with them it got up in none of 120 tries.
+  Get-up v3 keeps to all the rules that protect joints, neck and shell. V1.1 only worked without them: with them it got up in none of 120 tries.
 
   The full tables and what else was tried: [`training/`](../training/#how-the-walk-was-judged).
-- **Thick rugs are no-go zones.** He walks over rugs up to 8 mm. Thicker ones get moved or marked as places he stays out of, and the walk isn't trained for them any further. Marking places needs him to know where he is, which isn't built yet. Until then, somebody has to keep him off them. When he wanders by himself, a rug's edge counts as in the way from about 1 cm on, and that keeps him off most of them: he got onto a 12 mm rug in 3 of 17 homes, against 13 before.
+- **Sole v2 stays,** tested with walk v2 and get-up v3. Against sole v1.1 it spares the gears in most directions, softens the hardest landing from 118 to 88 N, and he survives as many shoves (264 and 267 of 288, which is chance). His feet don't slip more. In simulation only: [the comparison](../training/#how-the-walk-was-judged).
+- **Thick rugs are no-go zones.** He walks over rugs up to 6 mm, and over 8 mm in most tries. Thicker ones get moved or marked as places he stays out of, and the walk isn't trained for them any further. Marking places needs him to know where he is, which isn't built yet. Until then, somebody has to keep him off them. When he wanders by himself, a rug's edge counts as in the way from about 1 cm on, and that keeps him off most of them: he got onto a 12 mm rug in 3 of 17 homes, against 13 before.
 - **Slower limits for driving, to spare the gears:** 0.30 m/s ahead, 0.10 backward, 0.15 sideways, 0.8 rad/s turning, and 0.25 m/s at rugs and while wandering. Walking in a curve is much easier on the gears than turning on the spot or walking backward. Nobody knows how long the gears last with that. The test on a spare servo decides.
-- **The simulator takes its weights from the 3D model,** and a test fails when the two differ. That came late: the new walk was still trained for a robot 370 g lighter than the drawn one. Judged at the full weight, it survives as many shoves as at the lighter one, but gets over fewer thick rugs.
+- **The simulator takes its weights from the 3D model,** and a test fails when the two differ. That came late: walk v2 was still trained for a robot 370 g lighter than the drawn one. Judged at the full weight, it survives as many shoves as at the lighter one, but gets over fewer thick rugs.
 - **A simple, cheap power board** instead of the one drawn first. That one would cost about $455 for two boards, assembled, and as much again if it needs a second round, while the rest of the robot costs about $700. The new one carries ready-made parts, can be soldered at home and should cost $60 or less. The first board is shelved, with its drawings and [price](../hardware/power-board/review/cost.md) in [`hardware/power-board/`](../hardware/power-board/).
 - **Get-up v3 is approved,** from the film that shows it next to v1. The owner also picked face v4, "Calm", from the three proposals.
 - **Two cables for each leg:** one for the three hip servos, one for knee and ankle, instead of one chain fed from both ends. The price: a broken cable now makes him fall, where he could have walked on before. Why it stays that way:
