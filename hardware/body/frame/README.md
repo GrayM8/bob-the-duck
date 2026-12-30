@@ -8,7 +8,7 @@ Our own frame for the robot's body, and the links between the servos in his neck
 | Front deck, `trunk_top_front` | `trunk_top_front.py` | Holds both hip turn servos and the neck servo | Carbon nylon | 67 g |
 | Neck plate, `neck_plate` | `trunk_top_front.py` | Closes the neck servo's pocket and ties its two posts together | Carbon nylon | 6 g |
 | Servo board's holder, `adapter_holder` | `adapter_holder.py` | Carries the servo board upright in front of the neck plate | **ASA only** | 3 g |
-| Back cage, `trunk_top_back` | `trunk_top_back.py` | Carries the battery cradle, the motion sensor and the power board, and shields the board from below | **ASA only** | 48 g |
+| Back cage, `trunk_top_back` | `trunk_top_back.py` | Carries the battery cradle, the motion sensor and the power board, and shields the board from below | **ASA only** | 49 g |
 | Battery cradle, `battery_cradle` | `battery_cradle.py` | Battery, charging jack and power button | **ASA only** | 52 g |
 | Power button, `button_key`, `button_housing` and `light_bar` | `power_button.py` | The key, what guides it, and the bead in the slit of light | ASA, the bead in clear PETG | 5 g |
 | Battery bar, `battery_bar` | `battery_cradle.py` | A fork behind the battery that keeps it in | Carbon nylon | 7 g |
@@ -45,7 +45,7 @@ Carbon nylon is PA612-CF. **Never print the back cage, the cradle, the servo boa
 | Battery bar | Its back face | |
 | Nod and turn link | Its left cheek, on its side | The post and both arms hang beside the cheek, so it needs supports under them |
 | Nod cheek | Its outer face | |
-| Turn and tilt link | Its round front face | |
+| Turn and tilt link | Its two narrow flat strips at the lower right, tilted by 45 degrees | **Not flat on its round face.** "Place on face" in the slicer finds the two strips. They are only 2 and 4 mm wide, so use a wide brim. Tilted like this it needs no supports |
 | Head yoke | Its flat top | |
 | Wire tray | Its floor | Supports in the wide window, or the strip above it sags |
 
@@ -72,17 +72,17 @@ No hip servo has two kinds of screws, on purpose. The two holes at the front of 
 
 ## How strong
 
-Worked out with [`strength.py`](../../model/strength.py) against the loads in [LOADS.md](../../model/LOADS.md), for a solid print, warm plastic and nylon that has taken up moisture. The number is how many times over the part holds the hardest moment of 400 simulated falls. It should be 1.5. All other cases, from ordinary steps to a drop from 20 cm, pass. The loads are those of walk v2, get-up v3 and sole v2.
+Worked out with [`strength.py`](../../model/strength.py) against the loads in [LOADS.md](../../model/LOADS.md), for a solid print, warm plastic and nylon that has taken up moisture. The number is how many times over the part holds the hardest moment of 400 simulated falls. It should be 1.5. All other cases, from ordinary steps to a drop from 20 cm, pass. The loads are those of walk v2, get-up v3 and sole v2. Back cage, nod link and turn link were calculated with the newest 227 falls, the other parts with older ones.
 
 | Part | Hard fall, needs 1.5 | |
 |---|---|---|
 | Hip carrier | 2.7 | passes |
 | Front deck and neck plate | 1.7 | passes |
-| Back cage | 1.4 to 1.7 | passes with its screws tight. In a fall on his tail the battery pulls the cage straight backward, away from the deck. 1.7 is with the four screws tight, 1.4 if they only hold loosely. The weakest spot is right behind the insert in each foot, so tighten the two rear screws of the hip carrier well |
+| Back cage | 1.6 | passes, with its four screws tight. In a fall on his tail the battery pulls the cage straight backward, away from the deck. If the screws only hold loosely it's 1.2, right behind the brass insert in each foot. So tighten the two rear screws of the hip carrier well, and look at them when you look at the others |
 | Battery cradle | 1.6 | passes |
 | Battery bar, by hand | 2 | passes |
 | Nod and turn link with its cheek | 1.6 | passes |
-| Turn and tilt link with the head yoke | 1.3 | **just short,** and we leave it at that. In a fall harder than any of the 400, the plastic breaks first at the turn servo's lower left screw, then at the tilt servo's lower horn screws. The head then hangs loose on this link and has to be taken apart: a new link is 16 g of carbon nylon. Screws 2 mm longer would only bring 1.4 and be one more kind |
+| Turn and tilt link with the head yoke | 1.5 | passes, but only if the link is printed tilted, see above. Flat on its face it holds 1.2, because then the horn's screws pull its layers apart. In a harder fall the plastic breaks first at the tilt servo's lower horn screws. The head then hangs loose on this link and has to be taken apart: a new link is 16 g of carbon nylon |
 
 The wire tray carries nothing but wires.
 
