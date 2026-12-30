@@ -58,6 +58,7 @@ Trunk, neck, legs, feet and the head's bearing holder, drawn in `frame/`. The [3
 |---|---|
 | `frame/trunk_bottom.py`, `frame/trunk_top_front.py`, `frame/trunk_top_back.py`, `frame/battery_cradle.py`, `frame/neck_links.py` | The body's frame, the battery's cradle and the links in the neck. How to print them, put them together and change something: [frame/README.md](frame/README.md) |
 | `frame/hips.py` | The hip bracket, between the servo that leans the leg and the one that swings it. The black frame round the hip is part of it |
+| `frame/hips_aluminum.py` | The same bracket of two bent aluminum sheets, only to compare: [`aluminum.py`](../model/aluminum.py) says how strong it is |
 | `frame/thighs.py` | Two thigh plates and the spacer between them. The outer one carries the white thigh cover on two posts |
 | `frame/legs.py` | Two shin plates and the spacer between them. Also the aluminum version of the inner plate, as STEP and as a DXF for a laser cutter, and a shim for the horns |
 | `frame/feet.py` | Foot plate, two arms, sole, foot cover, toe cap, ankle cap and shin guard |
