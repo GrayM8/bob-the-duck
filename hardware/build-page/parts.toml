@@ -102,6 +102,12 @@ name = "The power board's timer, on a breadboard"
 do = "Send it messages, then stop. Its light must go out 0.3 to 0.7 seconds after the last one, and also when the 9 V block comes off."
 why = "This timer cuts the servos' power when the computer goes silent. Only then does the board's drawing go to the factory."
 link = "https://github.com/GrayM8/bob-the-duck/tree/main/hardware/power-board-v3#tests"
+[[test]]
+id = "camera"
+name = "The depth camera over a thin cable"
+do = "Plug the camera into the computer with the thin USB 2 cable we want in the head, and let it send pictures of 480 x 270, 15 a second, for an hour. None may be missing for longer than 0.2 s, and the camera must never sign off."
+why = "Its maker doesn't say whether it works over USB 2. If it doesn't, the space behind the computer has to change before the head is printed."
+link = "https://github.com/GrayM8/bob-the-duck/blob/main/hardware/power-board/review/head-5v.md"
 
 # What needs no row of its own: it comes with something else. `each`: how many come with one `of`
 [[with]]
@@ -185,6 +191,7 @@ group = "Computer"
 name = "Raspberry Pi 5, 4 GB"
 for = "The robot's main computer: walking, video, hearing and the page to drive him."
 model = ["raspberry_pi_5"]
+first = { count = 1, test = "camera" }
 packs = [[1, 110.00]]
 shop = "PiShop"
 link = "https://www.pishop.us/product/raspberry-pi-5-4gb/"
@@ -197,6 +204,7 @@ group = "Computer"
 name = "Raspberry Pi Active Cooler"
 for = "Fan and heat sink for the computer."
 model = ["raspberry_pi_5"]
+first = { count = 1, test = "camera" }
 packs = [[1, 12.95]]
 shop = "PiShop"
 link = "https://www.pishop.us/product/raspberry-pi-active-cooler/"
@@ -208,6 +216,7 @@ group = "Computer"
 name = "Raspberry Pi microSD card, 32 GB"
 for = "The computer's disk."
 count = 1
+first = { count = 1, test = "camera" }
 packs = [[1, 19.95]]
 shop = "PiShop"
 link = "https://www.pishop.us/product/raspberry-pi-sd-card-32gb/"
@@ -221,6 +230,7 @@ group = "Eyes and ears"
 name = "RealSense D421 depth camera, 82635DSD421"
 for = "Measures how far away everything ahead is, so that he bumps into nothing and falls off nothing."
 model = ["depth_camera"]
+first = { count = 1, test = "camera" }
 packs = [[1, 85.94]]
 shop = "DigiKey"
 link = "https://www.digikey.com/en/products/detail/realsense/82635DSD421/24775599"
@@ -1256,6 +1266,19 @@ shop = "Adafruit"
 link = "https://www.adafruit.com/product/352"
 read = 2026-12-30
 how = "page"
+
+[[part]]
+group = "Tools"
+name = "Raspberry Pi 27 W USB-C power supply, black, US plug"
+for = "Runs the computer on the table. In the robot the computer gets its 5 V from the regulator."
+count = 1
+first = { count = 1, test = "camera" }
+packs = [[1, 12.95]]
+shop = "PiShop"
+link = "https://www.pishop.us/product/raspberry-pi-27w-usb-c-power-supply-black-us/"
+read = 2026-12-30
+how = "page"
+note = "With a weaker one the computer gives its USB sockets less current, and the camera's test would say nothing. Never plug it in while the robot's own 5 V is on."
 
 [[part]]
 group = "Tools"
