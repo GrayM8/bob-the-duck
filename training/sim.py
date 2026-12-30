@@ -172,12 +172,12 @@ def our_robot() -> dict:
 def next_robot(head=200.0, feet=6.0, legs=True) -> dict:
     """Our robot with what is designed but not in our_robot.toml yet: a head that weighs about
     200 g more, feet that sit 6 mm further forward under the ankles, and our own lower legs and
-    feet, which are 79 g heavier on each side. The walk and the get-up are trained for this one."""
+    feet, which are 64 g heavier on each side. The walk and the get-up are trained for this one."""
     robot = our_robot()
     if legs:  # weights from hardware/model/new_legs.py, places estimated
         for side, y in (("left", 90), ("right", -90)):
-            foot = {"on": f"{side}_foot", "grams": 47, "size": [80, 30, 10], "at": [-31, y, -176]}
-            shin = {"on": f"{side}_shin", "grams": 32, "size": [20, 30, 60], "at": [-35, y, -118]}
+            foot = {"on": f"{side}_foot", "grams": 34, "size": [80, 30, 10], "at": [-31, y, -176]}
+            shin = {"on": f"{side}_shin", "grams": 30, "size": [20, 30, 60], "at": [-35, y, -118]}
             robot["part"] += [{"name": f"new {part['on']}"} | part for part in (foot, shin)]
     if head:
         # Placed so that the middle of the head ends up where hardware/body/design/new_head.py puts it.

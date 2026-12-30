@@ -51,7 +51,8 @@ STANCE = 0.55  # share of a step cycle that each foot is on the ground
 FOOT_LIFT = 0.034  # m
 MORE_IN_HEAD = (100, 200, 350)  # g, at least, most likely and at most: see next_robot()
 GRIP = (0.3, 1.0)  # of the floor, from slippery to rubbery
-HARD = (0.010, 0.022)  # s, how fast the floor stops a foot: gives way by about 4 to 8 mm in a drop
+# s, how fast the floor stops a foot: from about twice to half as stiff as our soft sole.
+HARD = (0.010, 0.022)
 RUGS = 12  # around every robot, somewhere else for each
 RUG_THICK = (0.002, 0.015)  # m
 RUG_SIZE = (0.05, 1.2)  # m long and wide, so some are more like a door sill
