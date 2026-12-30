@@ -2945,9 +2945,9 @@
   "eye-shock": {
    "group": "bench",
    "name": "An eye's display survives a fall",
-   "what": "A spare display gets the shock of the hardest fall, 75 times its own weight. Nobody publishes what ours takes.",
+   "what": "A spare display gets the shock of the hardest of 88 calculated falls, 100 times its own weight. Nobody publishes what ours takes.",
    "goal": "no dead pixel, no crack and no loose plug after 5 drops",
-   "how": "Screw a spare display to a small printed plate, as in the head, and let it fall 45 cm, screen up, onto a sponge or foam about 3 cm thick. Film it from the side beside a ruler: if the foam gives 12 mm, it was 75 g (2 x height / dent). If it gives more, take firmer foam. Do this before he falls for real.",
+   "how": "Screw a spare display to a small printed plate, as in the head, and let it fall 45 cm, first screen up, then screen down, onto a sponge or foam about 2 cm thick. Film it from the side beside a ruler: if the foam gives 9 mm, it was 100 g (2 x height / dent). If it gives more, take firmer foam. Do this before he falls for real.",
    "from": "hardware/model/LOADS.md#the-new-head",
    "results": []
   },
@@ -3542,6 +3542,18 @@
      "note": "The first number with the filament maker's strengths, the second with careful ones. The cracks are about 1 cm long. Older counts of 28 to 54 % took every tiny spot for a crack, and the head for far too stiff.",
      "from": "hardware/model/LOADS.md#the-new-head",
      "commit": "c18799d"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.6",
+      "walk v2",
+      "sole v2.1"
+     ],
+     "got": "3 to 45 of 100 falls",
+     "measured": false,
+     "note": "The first number with the filament maker's strengths, the second with careful ones. Most cracks are shorter than 1 cm.",
+     "from": "hardware/model/LOADS.md#the-new-head"
     }
    ]
   },
@@ -3585,7 +3597,8 @@
      "measured": false,
      "passed": true,
      "note": "The knee's cable at the thigh, with thin strands of 0.05 mm. With ordinary wire 125 hours. The first strand broke after about 2 with the loops of wiring v5 and ordinary wire.",
-     "from": "hardware/model/bending_wire.md"
+     "from": "hardware/model/bending_wire.md",
+     "commit": "ac271ef"
     }
    ]
   },
@@ -3606,7 +3619,8 @@
      "measured": false,
      "passed": false,
      "note": "The cable to the turn servo, with thin strands of 0.05 mm. The seven thin wires that still come in there would last shorter. A flat cable is being looked at.",
-     "from": "hardware/model/bending_wire.md"
+     "from": "hardware/model/bending_wire.md",
+     "commit": "ac271ef"
     }
    ]
   }
