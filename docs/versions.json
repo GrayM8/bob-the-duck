@@ -237,9 +237,15 @@
       {
         "version": "v4",
         "date": "2026-12-30 06:07",
-        "state": "in use",
+        "state": "replaced",
         "what": "Neck links v2, and a dent inside the left half of the cover for a screw head.",
         "commit": "ec3c47b"
+      },
+      {
+        "version": "v4.1",
+        "date": "2026-12-30 08:09",
+        "state": "in use",
+        "what": "Neck links v2.1."
       }
     ]
   },
@@ -286,9 +292,15 @@
       {
         "version": "v2",
         "date": "2026-12-30 06:07",
-        "state": "in use",
+        "state": "replaced",
         "what": "Our own neck plates and head servo holder join the links, so no published part is left in the neck. The turn and tilt link now has a print file of its own: it stands on a foot that is cut off afterward.",
         "commit": "ec3c47b"
+      },
+      {
+        "version": "v2.1",
+        "date": "2026-12-30 08:09",
+        "state": "in use",
+        "what": "A little more plastic under two screws of the right neck plate, so that it holds 1.7 times the hardest of 439 falls instead of 1.5."
       }
     ]
   },
@@ -476,9 +488,15 @@
       {
         "version": "v1.4",
         "date": "2026-12-30 04:04",
-        "state": "in use",
+        "state": "replaced",
         "what": "The hip carrier's bearing rings are slimmer outside, so that the hip bracket passes with 1.1 mm of air instead of 0.4 when the leg leans in.",
         "commit": "ee44322"
+      },
+      {
+        "version": "v1.5",
+        "date": "2026-12-30 08:09",
+        "state": "in use",
+        "what": "The back cage now holds the hardest of 439 falls 1.5 times over instead of 1.1. Its two feet are one block with two more screws from below, the hip carrier's two rear screws sit in the middle of the feet, and the slot for the motion sensor's cable is narrower. The shield under the power board is closed."
       }
     ]
   },
@@ -582,7 +600,8 @@
         "version": "v4.1",
         "date": "2026-12-30 07:30",
         "state": "in use",
-        "what": "Hip blocks v3.1 and hip bracket v1.3."
+        "what": "Hip blocks v3.1 and hip bracket v1.3.",
+        "commit": "ac271ef"
       }
     ]
   },
@@ -625,7 +644,8 @@
         "version": "v1.3",
         "date": "2026-12-30 07:30",
         "state": "in use",
-        "what": "A clip behind the wall holds the swing servo's cable where it bends the least, and the second cable tie on the roof is turned by 50 degrees. Both let the cables last much longer. The cable's slot in the wall is closed again, and the rear arm is 0.5 mm thicker."
+        "what": "A clip behind the wall holds the swing servo's cable where it bends the least, and the second cable tie on the roof is turned by 50 degrees. Both let the cables last much longer. The cable's slot in the wall is closed again, and the rear arm is 0.5 mm thicker.",
+        "commit": "ac271ef"
       }
     ]
   },
@@ -676,7 +696,8 @@
         "version": "v3.1",
         "date": "2026-12-30 07:30",
         "state": "in use",
-        "what": "A finger behind each upper block holds two of the hip's cables right above their plugs, so that they twist when the leg turns and don't bend at the plug."
+        "what": "A finger behind each upper block holds two of the hip's cables right above their plugs, so that they twist when the leg turns and don't bend at the plug.",
+        "commit": "ac271ef"
       }
     ]
   },
@@ -1056,7 +1077,8 @@
         "version": "v5.2",
         "date": "2026-12-30 07:30",
         "state": "in use",
-        "what": "The cables through the hips and to the knees have loops that bend as little as possible at every step, made of wire with thin strands. By calculation they last at least 1,500 hours of walking. Before, the first broke after 2."
+        "what": "The cables through the hips and to the knees have loops that bend as little as possible at every step, made of wire with thin strands. By calculation they last at least 1,500 hours of walking. Before, the first broke after 2.",
+        "commit": "ac271ef"
       }
     ]
   },

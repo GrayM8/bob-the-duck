@@ -16,7 +16,7 @@ CASE = 16.1, 15.9                           # sides of the nod servo's case wher
 RAISED = (7.4, 121.4, 17.55), (9.55, 125.9, 18.15)     # what stands out of the case there: half its width, from which height up, and how far out it reaches
 UNDER = 120.7                               # underside of the nod servo's case
 SCREWS = 127.0, 123.26                      # heights of its two screws in each plate, 2 x 6
-HEADS = 19.5, 19.2                          # where their heads rest
+HEADS, POCKET = (19.5, 19.4), 4.4           # where their heads rest, and how wide the pockets for them are: wider ones would leave too little plastic beside them
 SEAT = 3.6                                  # plastic under the heads of the horns' screws, M3 x 6, as in the neck's links
 TURN = -20.0, 33.2                          # how far the neck leans back and forward, in degrees
 BLOCK = 12.36, 10.11, 1.1                   # the neck servo's case, seen from the side: half its width, how far it reaches over its axis, and the room round it
@@ -63,7 +63,7 @@ def plate(left=True):
     p -= box(x - half, x + half, 0, s * out, up, 200)
     p -= horn_holes((x, s * HORN[k], z), (0, s, 0), SEAT, (6.8 if left else FREE, 9))
     for q in (-10.25, 10.25):
-        p -= rod(2.5, (x + q, 0, SCREWS[k]), (x + q, s * 40, SCREWS[k])) + rod(4.4, (x + q, s * HEADS[k], SCREWS[k]), (x + q, s * 40, SCREWS[k]))
+        p -= rod(2.5, (x + q, 0, SCREWS[k]), (x + q, s * 40, SCREWS[k])) + rod(POCKET, (x + q, s * HEADS[k], SCREWS[k]), (x + q, s * 40, SCREWS[k]))
     return p - rod(4.2, (COVER[0], s * (OUTER[k] - 5.95), COVER[1]), (COVER[0], s * 40, COVER[1]))
 
 

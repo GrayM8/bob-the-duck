@@ -8,7 +8,7 @@ Our own frame for the robot's body, and what joins the servos in his neck and at
 | Front deck, `trunk_top_front` | `trunk_top_front.py` | Holds both hip turn servos and the neck servo | Carbon nylon | 67 g |
 | Neck plate, `neck_plate` | `trunk_top_front.py` | Closes the neck servo's pocket and ties its two posts together | Carbon nylon | 6 g |
 | Servo board's holder, `adapter_holder` | `adapter_holder.py` | Carries the servo board upright in front of the neck plate | **ASA only** | 3 g |
-| Back cage, `trunk_top_back` | `trunk_top_back.py` | Carries the battery cradle, the motion sensor and the power board, and shields the board from below | **ASA only** | 49 g |
+| Back cage, `trunk_top_back` | `trunk_top_back.py` | Carries the battery cradle, the motion sensor and the power board, and shields the board from below | **ASA only** | 53 g |
 | Battery cradle, `battery_cradle` | `battery_cradle.py` | Battery, charging jack and power button | **ASA only** | 52 g |
 | Power button, `button_key`, `button_housing` and `light_bar` | `power_button.py` | The key, what guides it, and the bead in the slit of light | ASA, the bead in clear PETG | 5 g |
 | Battery bar, `battery_bar` | `battery_cradle.py` | A fork behind the battery that keeps it in | Carbon nylon | 7 g |
@@ -43,7 +43,7 @@ Carbon nylon is PA612-CF. **Never print the back cage, the cradle, the servo boa
 | Front deck | Its back face, 77 mm tall | Use a brim: it is tall on narrow walls |
 | Neck plate | Its front face | |
 | Servo board's holder | Its back | |
-| Back cage | Its back end, 67 mm tall | Use a brim |
+| Back cage | Its back end, 71 mm tall | Use a brim |
 | Battery cradle | Its back plate, 94 mm tall | Use a brim |
 | Battery bar | Its big flat face, the one toward the battery | |
 | Nod and turn link | Its left cheek, on its side | The post and both arms hang beside the cheek, so it needs supports under them |
@@ -62,7 +62,7 @@ Carbon nylon is PA612-CF. **Never print the back cage, the cradle, the servo boa
 | Screw | How many | Where |
 |---|---|---|
 | M3 x 16, socket head | 8 | Hip carrier 4, battery cradle 4 |
-| M3 x 10, socket head | 11 | Cage to deck 2, power board 4, battery bar 1, head yoke 4 |
+| M3 x 10, socket head | 13 | Cage to deck 4, power board 4, battery bar 1, head yoke 4 |
 | M3 x 10, round head | 3 | Nod cheek |
 | M3 x 8, round head | 8 | The tilt servo's horn 4, head servo holder to the head's deck 4 |
 | M3 x 6, round head | 28 | Neck servo and turn servo: 4 at each horn. Nod servo's free horn, through the cheek, 4. Upper hip blocks 4 each |
@@ -70,7 +70,7 @@ Carbon nylon is PA612-CF. **Never print the back cage, the cradle, the servo boa
 | 2 x 6 self-tapping, from the servos' boxes | 45 | Each hip turn servo 5, neck servo 4, neck plate 6, servo board's holder 3, neck plates to the nod servo 4, turn servo 4, wire tray 2, tilt servo 4, upper hip blocks 4 each |
 | M2.5 x 6, socket head | 8 | Motion sensor 4, servo board 4 |
 
-The M3 x 10 and x 16 go into 24 brass inserts (M3 x 5.7): 4 in the front deck, 6 in the back cage, 5 in the battery cradle, 3 in the nod and turn link, 4 in the head yoke. Each neck plate has one more, for the neck cover's screw. All are pressed in from an outside face.
+The M3 x 10 and x 16 go into 26 brass inserts (M3 x 5.7): 4 in the front deck, 8 in the back cage, 5 in the battery cradle, 3 in the nod and turn link, 4 in the head yoke. Each neck plate has one more, for the neck cover's screw. All are pressed in from an outside face.
 
 **Keep the round-head M3 x 10, x 8, x 6 and x 5 apart.** One that is too long comes out behind the servo's horn and presses on its case.
 
@@ -78,17 +78,17 @@ No hip servo has two kinds of screws, on purpose. The two holes at the front of 
 
 ## How strong
 
-Worked out with [`strength.py`](../../model/strength.py) against the loads in [LOADS.md](../../model/LOADS.md), for a solid print, warm plastic and nylon that has taken up moisture. The number is how many times over the part holds the hardest moment of 439 simulated falls. It should be 1.5. All other cases, from ordinary steps to a drop from 20 cm, pass. The loads are those of walk v2, get-up v3 and sole v2. The hip carrier was calculated with an older set of falls.
+Worked out with [`strength.py`](../../model/strength.py) against the loads in [LOADS.md](../../model/LOADS.md), for a solid print, warm plastic and nylon that has taken up moisture. The number is how many times over the part holds the hardest moment of 439 simulated falls. It should be 1.5. All other cases, from ordinary steps to a drop from 20 cm, pass. The loads are those of walk v2, get-up v3 and sole v2.
 
 | Part | Hard fall, needs 1.5 | |
 |---|---|---|
 | Hip carrier | 2.7 | passes |
-| Front deck and neck plate | 1.6 | passes |
-| Back cage | 1.1 | **short, and the next thing we change.** In a fall on his tail the battery pulls the cage backward, away from the deck, with up to 380 N on each foot. The plastic would break first right behind the brass insert in a foot. Tight screws don't change much: pressed together, cage and deck hold only about 90 N of that by friction. As one piece they would hold 1.6 |
+| Front deck and neck plate | 1.5 | passes |
+| Back cage | 1.5 | passes, right at the limit. In a fall on his tail the battery hangs far below the two upper screws and pulls the cage backward, away from the deck. So two more screws from below hold its feet, and four share the pull. Weakest behind their brass inserts and beside the slot for the motion sensor's cable. Tight screws don't change much: pressed together, cage and deck hold only about a quarter of that pull by friction |
 | Battery cradle | 1.7 | passes |
 | Battery bar, by hand | 2 | passes |
 | Nod and turn link with its cheek | 1.5 | passes |
-| Neck plates | 1.5 | passes. Weakest beside the case screws of the nod servo, then at the neck servo's horn |
+| Neck plates | 1.6 | passes. Weakest at the neck servo's horn, then beside the case screws of the nod servo |
 | Head servo holder | 2.7 | passes |
 | Upper hip blocks | 3.3 | passes |
 | Turn and tilt link with the head yoke | 1.5 | passes, but only if the link is printed tilted, as above. Flat on its face it holds 1.2, because then the horn's screws pull its layers apart. In a harder fall the plastic breaks first at the tilt servo's lower horn screws. The head then hangs loose on this link and has to be taken apart: a new link is 16 g of carbon nylon |
@@ -115,12 +115,12 @@ The wire tray carries nothing but wires.
 
 ## Tightening the screws
 
-This goes for all M3 screws that end in a brass insert. The four of the back cage matter most: two from behind (M3 x 10) and the two rear ones of the hip carrier (M3 x 16).
+This goes for all M3 screws that end in a brass insert. The six of the back cage matter most: two from behind and two from below (M3 x 10), and the two rear ones of the hip carrier (M3 x 16).
 
 1. **The evening before,** brush Vibra-Tite VC-3 round the first 5 mm of thread. Do it away from the robot and let the screws dry overnight. Its data sheet asks for 30 minutes at least. While it's wet, its solvent (MEK) dissolves ASA, so never put it into a hole or on the plastic. Dry, it's only a tough film, and it survives five times in and out. The maker names metal and some plastics. ASA and our nylon aren't on that list, so try it on a scrap piece first.
 2. **Turn each screw in by hand** until its head touches. With the coat it turns a little stiffly all the way, so watch the head, not the feel.
 3. **Then an eighth of a turn more,** like a clock hand from 12 to half past one, and no further. By my estimate that presses the parts together with 300 to 450 N, about 0.2 N·m at the key. More could pull an insert out. Nobody has measured it with our plastic, so try it on an insert in a scrap piece first.
-4. **After the first two hours of walking,** put the key on the cage's four again. If one turns easily, give it the eighth once more. New plastic gives a little under a screw.
+4. **After the first two hours of walking,** put the key on the cage's two from behind and on the carrier's two rear ones again. The two from below can't be reached any more, and they have the dry coat. If one turns easily, give it the eighth once more. New plastic gives a little under a screw.
 
 The small 2 x 6 screws go straight into the servos' plastic: snug, no more, and nothing on their thread.
 
@@ -128,7 +128,7 @@ The small 2 x 6 screws go straight into the servos' plastic: snug, no more, and 
 
 The full list of steps comes with the 3D model. In short:
 
-1. Inserts in. Cage onto the deck from behind, two screws.
+1. Inserts in. Cage onto the deck from behind, two screws from behind and two from below.
 2. Neck servo in from above, two screws from each side, then the neck plate with six. **Test it before the next step.**
 3. Hip turn servos in from the front, with only the toothed horn on. Five screws each. The second, free horn stays in the box.
 4. Hip blocks onto the horns from below, bearings into the carrier, carrier up from below, four screws.

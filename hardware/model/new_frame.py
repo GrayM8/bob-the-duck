@@ -37,7 +37,7 @@ def screws(items: dict[str, Item]) -> list[Item]:
         """A screw through one part into another: into an insert at `face`, or straight into the plastic. only: there is just one, so it has no number."""
         bolt = f"{name}_screw" + ("" if only else f"_{1 + sum(i.id.startswith(f'{name}_screw_') for i in found)}")
         pocket = bolt.replace("_screw", "_insert")
-        found.append(screw(bolt, part, items[through], head, out, (into, pocket) if face else (into,)))
+        found.append(screw(bolt, part, items[through], head, out, (into, pocket) if face else (into,), items[into].order if through == "trunk_top_front" else 99))
         if face:
             found.append(Item(pocket, hardware.insert("M3"), "trunk", "body", tidy(face), facing(out), items[into].pull, 30, (into,), (into, through, bolt, "trunk_top_front")))
 
@@ -47,6 +47,8 @@ def screws(items: dict[str, Item]) -> list[Item]:
         join("carrier", LONG, "trunk_bottom", "trunk_top_back", (x, y, carrier.FACE - carrier.REAR_EAR), DOWN, (x, y, cage.FLOOR))
     for y, z in cage.J2:
         join("deck", SHORT, "trunk_top_back", "trunk_top_front", (cage.FACE - cage.EAR, y, z), BACK, (cage.FACE, y, z))
+    for x, y in cage.J3:
+        join("deck", SHORT, "trunk_top_front", "trunk_top_back", (x, y, carrier.FACE), DOWN, (x, y, cage.FLOOR))
     for y, z in deck.PLATE_SCREWS:
         join("neck_plate", CASE, "neck_plate", "trunk_top_front", (deck.NOSE + deck.UNDER, y, z), FRONT)
     for y, z in holder.SCREWS:

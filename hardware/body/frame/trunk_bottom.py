@@ -8,7 +8,7 @@ from trunk_shapes import *
 
 UP = (0, 0, 1)
 FACE = 44.79                       # where it meets trunk_top_front
-FRONT_SCREWS, REAR_SCREWS = [(13, 17.5), (13, -17.5)], [(-49, 15.5), (-49, -15.5)]   # J1, all M3 x 16
+FRONT_SCREWS, REAR_SCREWS = [(13, 17.5), (13, -17.5)], [(-49, 13), (-49, -13)]   # J1, all M3 x 16
 FRONT_EAR, REAR_EAR = 8.7, 4.6     # plastic under the heads: the rear screws also pass 4.1 mm of trunk_top_front
 SEAT, FOOT = -20.38, -26.9         # shoulder the bearings rest on, underside
 RIM, RIM_BACK = -15.2, -17.0       # top of the bearing rings, and at the back, where the hip bracket passes

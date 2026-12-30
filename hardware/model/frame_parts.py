@@ -164,11 +164,11 @@ NEW = {
     # The trunk, from hardware/body/frame/. Its deck and cage only make sense together: bolted.py there joins them into one file
     "trunk_bottom": FramePart("trunk_bottom",
         {**{f"{s}_hip_yaw": [Seat((-19, y, -15.1), neg(Z), 16.07, 5.3)] for s, y in (("left", 35), ("right", -35))},
-         "trunk_top_front": [*(m3((13, y, 40), neg(Z)) for y in (17.5, -17.5)), *(m3((-49, y, 42.5), neg(Z)) for y in (15.5, -15.5)), *(Contact((x, 0, 44.79), neg(Z), (half, 30, 1)) for x, half in ((11, 9), (-18, 18), (-46, 9)))]},
+         "trunk_top_front": [*(m3((13, y, 40), neg(Z)) for y in (17.5, -17.5)), *(m3((-49, y, 42.5), neg(Z)) for y in (13, -13)), *(Contact((x, 0, 44.79), neg(Z), (half, 30, 1)) for x, half in ((11, 9), (-18, 18), (-46, 9)))]},
         {**{f"{s}_hip_yaw": On(f"{s}_hip_yaw", "parent", "second") for s in ("left", "right")}, "trunk_top_front": REST}, Print(up=Z, walls=5), mesh=(3.2, .9)),
     "trunk_top": FramePart("trunk_top",
         {"left_hip_yaw": hip_servo(1), "right_hip_yaw": hip_servo(-1), "neck_pitch": NECK,
-         "trunk_bottom": [*(insert((13, y, 44.79), Z) for y in (17.5, -17.5)), *(insert((-49, y, 48.89), Z) for y in (15.5, -15.5)), Contact((13, 0, 44.79), Z, (4.6, 22, 1)), Contact((-48, 0, 44.79), Z, (6, 20, 1)), Contact((-18, 0, 44.79), Z, (22, 13.6, 1))],
+         "trunk_bottom": [*(insert((13, y, 44.79), Z) for y in (17.5, -17.5)), *(insert((-49, y, 48.89), Z) for y in (13, -13)), Contact((13, 0, 44.79), Z, (4.6, 22, 1)), Contact((-48, 0, 44.79), Z, (6, 20, 1)), Contact((-18, 0, 44.79), Z, (22, 13.6, 1))],
          "battery_cradle": [m3((x, y, 50), Z) for x in (-101, -73) for y in (29.5, -29.5)]},
         {**HIPS, "neck_pitch": On("neck_pitch", "parent", "both"), "battery_cradle": On("payload", "parent"), "trunk_bottom": BEARINGS}, Print(up=X, walls=5, infill=1), mesh=(5, 1.3), second=BACK_CAGE),
     # The back cage of trunk_top by itself, held by its screws and pushed where it touches the front deck. Grown together with the deck it
@@ -176,7 +176,7 @@ NEW = {
     # foot has to take about 300 N sideways, and friction holds a third of that at most
     "trunk_top_back": FramePart("trunk_top_back",
         {"battery_cradle": [m3((x, y, 50), Z) for x in (-101, -73) for y in (29.5, -29.5)],
-         "trunk_top_front": [*(insert((-49, y, 48.89), Z) for y in (15.5, -15.5)), *(m3((-59.11, y, 76.5), neg(X)) for y in (12.5, -12.5)), Contact((-52, 0, 48.89), Z, (8, 20, 1)), Contact((-59.11, 0, 65), neg(X), (1, 60, 26))]},
+         "trunk_top_front": [*(insert((x, y, 48.89), Z) for x, y in ((-49, 13), (-49, -13), (-43, 5), (-43, -5))), *(m3((-59.11, y, 76.5), neg(X)) for y in (12.5, -12.5)), Contact((-49, 0, 48.89), Z, (11, 20, 1)), Contact((-59.11, 0, 65), neg(X), (1, 60, 26))]},
         {"battery_cradle": On("payload", "parent"), "trunk_top_front": REST}, Print(up=X, walls=5), mesh=(3, .9)),
     "battery_cradle": FramePart("battery_cradle",
         {"trunk_top_back": [t for x in (-101, -73) for y in (29.5, -29.5) for t in (insert((x, y, 47.77), neg(Z)), Contact((x, y, 47.77), neg(Z), (4.7, 4.5, 1)))],
