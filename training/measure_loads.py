@@ -577,7 +577,7 @@ MANY = dict(falls=400, shoves=200, drops=50)  # the runs behind loads.json
 
 
 FROM_SHAPES = "mesh_", "bvh_", "geom_", "oct_"  # numbers of the model that come from the parts' shapes
-FROM_WEIGHTS = "body_mass", "body_subtreemass", "body_inertia", "body_ipos", "body_iquat", "body_invweight0", "dof_M0", "dof_invweight0", "actuator_acc0"
+FROM_WEIGHTS = "body_mass", "body_subtreemass", "body_inertia", "body_ipos", "body_iquat", "body_invweight0", "dof_M0", "dof_invweight0", "dof_length", "actuator_acc0", "light_poscom0"
 
 
 def fingerprint() -> tuple[str, dict]:

@@ -31,7 +31,7 @@ for key, n in (("MKL_NUM_THREADS", THREADS), ("OMP_NUM_THREADS", THREADS), ("OPE
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 import numpy as np
-from scipy.sparse import csr_matrix, triu, vstack
+from scipy.sparse import csr_matrix, kron, triu, vstack
 from scipy.spatial import cKDTree
 
 HERE = Path(__file__).parent
@@ -354,19 +354,26 @@ class Part:
             mass = [vector(soft * r * v * ng.dx) for r in rigid]; modes = []
             for r in rigid: q = ng.GridFunction(V); q.Set(r); modes.append(q.vec.FV().NumPy().copy())
             modes, mass = np.array(modes), np.array(mass); G = mass @ modes.T
-            F = vstack([csr_matrix(vector(ng.CoefficientFunction(tuple(p.push / p.area)) * v * ng.ds(f"b{p.region}"))) for p in self.patches]).tocsr()
+            Q, H = ng.SurfaceL2(M, order=0), ng.H1(M, order=2); each = ng.BilinearForm(trialspace=Q, testspace=H); each += Q.TrialFunction().Trace() * H.TestFunction() * ng.ds; each.Assemble()
+            dof, on, much = (np.array(q) for q in each.mat.COO()); place = np.argsort(np.argsort(region, kind="stable"))   # where each triangle went: they are added region by region
+            one = csr_matrix((much, (on, dof)), shape=(Q.ndof, H.ndof))[place]   # a push of 1 on every triangle of the surface
+            F = vstack([kron(csr_matrix(p.push / p.area), csr_matrix(one[p.tris].sum(0))) for p in self.patches]).tocsr()
             lift = np.linalg.solve(G, modes @ F.T).T   # what doesn't balance is carried by the part's own weight, spread out: F - lift @ mass
-            ir = ng.IntegrationRule(ng.ET.TET, 2); places = M.MapToAllElements(ir, ng.VOL); w = ng.GridFunction(V); stress = soft * (Cc * strain(w)) / soft
-            gauss = np.array([x(places)]).reshape(-1, 3); near, weight = self.averages(gauss, len(ir.points)); flex, S, moves = [], [], []
+            I = ng.comp.IntegrationRuleSpace(M, order=1); at = ng.dx(intrules=I.GetIntegrationRules()); t = I.TestFunction()   # the points inside the elements where the stress is right
+            def points(form): f = ng.LinearForm(I); f += form * t * at; f.Assemble(); return f.vec.FV().NumPy().copy()
+            size = points(1); gauss = np.array([points(q) for q in (ng.x, ng.y, ng.z)]).T / size[:, None]; near, weight = self.averages(gauss, I.ndof // M.ne); flex, S, moves = [], [], []
+            def rows(k):
+                f = ng.BilinearForm(trialspace=V, testspace=I); f += (Cc * strain(u))[k] * t * at; f.Assemble(); dof, on, much = (np.array(q) for q in f.mat.COO()); return csr_matrix((much / size[dof], (dof, on)), shape=(I.ndof, V.ndof))
+            stress = [rows(k) for k in range(6)]
             r, c, x = (np.array(q) for q in a.mat.COO()); on = np.array([bool(q) for q in free]); K = csr_matrix((x, (r, c)), shape=(V.ndof, V.ndof)); del r, c, x
             K = triu(K[on][:, on], format="csr"); pardiso = PyPardisoSolver(mtype=2); pardiso.factorize(K)
             for k in range(0, len(self.patches), 24):   # a few at a time, to save memory
                 push = F[k:k + 24].toarray() - lift[k:k + 24] @ mass; U = np.zeros_like(push); U[:, on] = pardiso.solve(K, np.asfortranarray(push[:, on].T)).T
-                for u in U: w.vec.FV().NumPy()[:] = u; S.append((weight @ np.asarray(stress(places)).reshape(-1, 6)).astype(np.float32))
+                S.append(np.stack([weight @ (row @ U.T) for row in stress]).astype(np.float32))   # stress, point, patch
                 U -= np.linalg.solve(G, mass @ U.T).T @ modes   # the pins left some rigid motion in
                 flex.append(F @ U.T - lift @ (mass @ U.T)); moves.append(U.reshape(len(U), 3, -1)[:, :, :nv].astype(np.float32))
             pardiso.free_memory(everything=True)
-        self.flex = np.hstack(flex); self.flex = (self.flex + self.flex.T) / 2; self.S = np.array(S).transpose(1, 2, 0)   # point, stress, patch
+        self.flex = np.hstack(flex); self.flex = (self.flex + self.flex.T) / 2; self.S = np.ascontiguousarray(np.concatenate(S, axis=2).transpose(1, 0, 2))   # point, stress, patch
         self.moves = np.concatenate(moves).transpose(2, 1, 0)   # vertex, axis, patch
         self.A = {o: np.array([np.r_[p.push, np.cross(p.at, p.push)] * (p.owner == o) for p in self.patches]).T for o in self.owners}
 
