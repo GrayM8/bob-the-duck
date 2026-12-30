@@ -377,7 +377,7 @@ def back(parts):
     for k, (x, y) in enumerate(BEARING_SCREWS):
         z = roof(x) - STEP / math.cos(math.radians(15))
         shape = fuse(shape, Pos(x, y, BEARING_TOP + 10.1) * Cylinder(4.2, 20) & inner) - at((x, y, z), Z) * rules.screw_hole("M3", 30, "socket", 5.0)
-        parts.screw(f"bearing_{k}", (x, y, z), Z, 16, 5.0, head="socket")
+        parts.screw(f"bearing_{k}", (x, y, z), Z, 12, 5.0, head="socket")
     for side, s in SIDES:
         lo, hi = sorted((s * 40, s * 125))
         out = side_out(s)
