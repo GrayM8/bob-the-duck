@@ -22,6 +22,7 @@ import numpy as np
 import joints
 import shapes
 from core import Item, Loop, Robot, Wire, left_behind, turned
+from new_legs import EMPTY_SOCKETS
 from parts.head_shell import FINE_IN, NOT_USED
 from wire_shape import between as loop_at
 
@@ -303,7 +304,7 @@ def in_the_way(room: manifold3d.Manifold, solids: list[Solid], skip=()) -> list[
 
 def kept(item: Item) -> list:
     """The rooms a part needs, without those for plugs nobody uses."""
-    return [room for room in shapes.build(item.part).rooms if (item.id, room.name) not in NOT_USED]
+    return [room for room in shapes.build(item.part).rooms if (item.id, room.name) not in {*NOT_USED, *EMPTY_SOCKETS}]
 
 
 def rooms(solids: list[Solid]) -> list[Clash]:

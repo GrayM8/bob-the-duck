@@ -32,6 +32,7 @@ FOOT = _spec().FOOT_FORWARD
 
 # What sits on a horn: the part, how much plastic is under each washer, and how long its four screws are
 ON_HORNS = {"hip_pitch_horn": ("thigh_outer_plate", 4.9, 8), "knee_horn": ("shin_inner_plate", 4.9, 8), "knee_free_horn": ("shin_plate", 3.4, 6), "ankle_horn": ("foot_inner_arm", 4.9, 8), "ankle_free_horn": ("foot_outer_arm", 4.9, 8)}
+EMPTY_SOCKETS = {("left_hip_pitch_servo", "plug b"), ("right_hip_pitch_servo", "plug a")}  # the lower one of each: the knee has its own cable from the power board
 INWARD, OUTWARD = (0, 1, 0), (0, -1, 0)  # toward the other leg and away from it, on the right leg
 UP, DOWN = (0, 0, 1), (0, 0, -1)
 # Where two parts are screwed together with brass inserts, on the right leg:

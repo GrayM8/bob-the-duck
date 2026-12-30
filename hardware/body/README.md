@@ -62,6 +62,21 @@ Legs, feet and the head's bearing holder, drawn in `frame/`. The [3D model](../m
 - **Where the swing ends:** nothing touches until 3 degrees past the joint's limits. Forward, a soft pad on the outer thigh plate then lands on the bracket. Backward there is nothing to hit. Two more pads under the inner plate end the knee's travel. All six pads of the robot are the same small TPU part, `knee_pad()` in `legs.py`, held by two pegs.
 - **Cables:** the one to the hip swing servo comes over the bracket's wall into the servo's upper socket. The one to the knee crosses the bracket's roof under two cable ties, hangs in a loose loop behind the hip's axis, and is tied once more to the outer thigh plate.
 - The inner thigh plate slopes at its rear edge, because the body comes near there when the leg is swung back with the foot turned out.
+- **How strong the bracket is,** calculated, not measured ([LOADS.md](../model/LOADS.md)). The numbers say how many times the load it holds; each case needs the second column:
+
+| | needs | published bracket, carbon nylon | ours, ASA | **ours, carbon nylon** | two bent aluminum sheets, 2.5 mm |
+|---|---|---|---|---|---|
+| Ordinary steps, a million of them | 1.3 | 0.58 | 0.41 | **1.17** | 1.27 |
+| Hardest moment of walking | 2 | 1.02 | 1.17 | **2.10** | 1.55 |
+| Getting up | 2 | 1.04 | 1.35 | **2.54** | 1.45 |
+| Blocked servo | 1.5 | 1.21 | 0.91 | **1.90** | 0.92 |
+| Fall | 1.5 | 0.56 | 0.94 | **1.40** | 0.28 |
+| 10 cm drop | 1.5 | 0.54 | 0.71 | **1.17** | 0.63 |
+| 20 cm drop | 1 | 0.41 | 0.53 | **0.91** | 0.48 |
+| Walking until it wears out, **very rough** | | 5 hours | half an hour | **370 hours** | not worked out |
+
+  It falls a little short in three cases, by less than the loads are uncertain. Aluminum would stay bent after a fall.
+- **Check both hip brackets for cracks after every 50 hours of walking,** first at the rear arm, where it meets the wall, and at the screws of the hip swing servo. Take the thigh covers off for that.
 
 ### How a lower leg works
 - The left leg is the mirror image of the right one. For that, the left knee and ankle servos sit turned half round, and turn the other way. The robot's software finds that in [`shared/servos.json`](../../shared/servos.json).
