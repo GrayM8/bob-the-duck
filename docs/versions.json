@@ -330,9 +330,15 @@
       {
         "version": "v3.4",
         "date": "2026-12-30 04:28",
-        "state": "in use",
+        "state": "replaced",
         "what": "Tail cover v4.1 with power button v1.1.",
         "commit": "3b7956f"
+      },
+      {
+        "version": "v3.5",
+        "date": "2026-12-30 06:11",
+        "state": "in use",
+        "what": "Battery cradle v3.1."
       }
     ]
   },
@@ -460,9 +466,15 @@
       {
         "version": "v3",
         "date": "2026-12-30 02:55",
-        "state": "in use",
+        "state": "replaced",
         "what": "A sloped seat for the power button instead of rails for a slide switch, a fin to tie the wires to, and thicker walls over the slot of the battery's bar.",
         "commit": "580c5f3"
+      },
+      {
+        "version": "v3.1",
+        "date": "2026-12-30 06:11",
+        "state": "in use",
+        "what": "Thicker side walls behind, outside round the upper end of the bar's slot, so that it holds a hard fall on the tail."
       }
     ]
   },
@@ -949,7 +961,8 @@
         "version": "v5",
         "date": "2026-12-30 05:49",
         "state": "in use",
-        "what": "Every wire in the body has a real way around the parts, to power board v3.3 with its own plugs, and one list names all connections of the robot. The two thin cables up the neck and the wires in the head come next."
+        "what": "Every wire in the body has a real way around the parts, to power board v3.3 with its own plugs, and one list names all connections of the robot. The two thin cables up the neck and the wires in the head come next.",
+        "commit": "7290155"
       }
     ]
   },

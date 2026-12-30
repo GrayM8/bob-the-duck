@@ -211,7 +211,7 @@ grams = 9.5
 file = "shell/battery_cradle.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 52.5
+grams = 52.9
 
 [part.battery_bar]
 file = "shell/battery_bar.obj"
