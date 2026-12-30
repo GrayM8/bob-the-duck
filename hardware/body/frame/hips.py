@@ -31,7 +31,7 @@ FRONT, REAR = 0.05, -36.8  # x of the faces of the hip side servo's two horns
 BACK, FACE = 73.95, 106.1  # y of the hip swing servo's back and of the face its screws go into
 LOWER_FACE = 104.7  # beside its horn that face is 1.5 mm lower
 CASE_SCREWS = [(-26.76, 10.18), (-6.06, 10.18), (-6.06, -10.32)]  # x and z. The fourth hole is behind the thigh
-CASE_GRIP = 1.9  # plastic under their heads, so 2 x 6 screws reach deep enough
+CASE_GRIP = 2.2, 2.6, 2.6  # plastic under each head. The outer thigh plate swings past the first one, 0.5 mm away. The 2 x 6 screws reach 3.4 or more into the case
 # ---------------------------------------------------------------- the bracket
 BASE, TOP = -19.0, 19.0  # lowest and highest z
 HIGH = 15.3  # z of the arms' upper edge
@@ -164,15 +164,15 @@ def bracket():
     shape -= rounding(BACK - 0.1, -1, -40.0, BLOCK - 0.2) + rounding(END, 1, -40, 20)
     for x, y, off in TIES:
         shape -= Pos(x, y, TOP + 0.9) * Rot(0, 0, -off) * Rot(90, 0, 0) * (Cylinder(5.0, 3.2) - Cylinder(3.4, 4))
-    for x, z in CASE_SCREWS:
-        shape -= rod(x, z, 2.5, FACE - 1, 120) + rod(x, z, 4.0, FACE + CASE_GRIP, 120)
+    for (x, z), grip in zip(CASE_SCREWS, CASE_GRIP):
+        shape -= rod(x, z, 2.5, FACE - 1, 120) + rod(x, z, 4.0, FACE + grip, 120)
     return shape - horn_holes(FRONT, 1) - horn_holes(REAR, -1) - plug_way() - bevel(REAR, -1, 10.6, 1.8, 1.55) - bevel(FRONT, 1, 11.8, 0.8, 2.0)
 
 
 # ---------------------------------------------------------------- the lower hip block
 SERVO = -35.0, -3.0, 24.94, -10.18  # the hip side servo's back and front face, its width with some room, and z of its lower end
 BLOCK_SIDE, BLOCK_BELOW = 2.9, -13.3  # thickness of the side walls, and z of the floor's lower face
-TABS = -36.5, -0.75  # x of the outer faces behind and in front. The bracket's arms swing past 0.3 and 0.8 mm away
+TABS = -36.3, -0.75  # x of the outer faces behind and in front. The bracket's arms swing past 0.5 and 0.8 mm away
 AXLE = 9.97, -20.18  # radius and lower end of the stub in the hip bearing, whose middle is at x -19
 BLOCK_SCREWS = [(x, side * 10.25, 8.22) for x in TABS for side in (-1, 1)]  # x of the head's face, y from the lean axis, z
 
@@ -188,6 +188,10 @@ def lower_block():
     cup -= box(back, front, y - width / 2, y + width / 2, end, 20)
     for x0, x1 in ((TABS[0] - 1, back + 0.1), (front - 0.1, TABS[1] + 1)):  # both horns turn in here, and the servo's shaft goes past on its way in
         cup -= bar(y, z, 21.2, x0, x1) + box(x0, x1, y - 7.4, y + 7.4, 0, 20)
+    for way in (-1, 1):  # in front its lower corners are cut a little more, because the bracket's wall comes down beside them when the leg leans
+        corner = [(y + way * side, BLOCK_BELOW + 3.8), (y + way * (side - 3.8), BLOCK_BELOW), (y + way * side, BLOCK_BELOW)]
+        cup -= across(corner, front + 0.1, TABS[1] + 0.1)
+        cup -= flat([(TABS[0], y + way * side), (TABS[0] + 0.8, y + way * side), (TABS[0], y + way * (side - 0.8))], -20, 20)
     for x, dy, up in BLOCK_SCREWS:
         way = 1 if x < -19 else -1
         cup -= bar(y + dy, up, 2.5, *sorted((x - way, x + way * 5)))

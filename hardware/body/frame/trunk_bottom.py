@@ -18,12 +18,12 @@ SIDE = [(4, FOOT), (4, -14), (NOSE, 36), (NOSE, FACE), (TAIL, FACE), (TAIL, 40.6
 HOLLOW = [(4 - WALL, FOOT + WALL), (4 - WALL, -13.7), (NOSE - 2.6, 36.3), (NOSE - 2.6, FACE + 1), (TAIL + 3, FACE + 1), (TAIL + 3, 39.8), (-47.7, 34.6), (-40 + WALL, -13.7), (-40 + WALL, FOOT + WALL)]
 WINDOW = [(-21, 1, 3), (-15, 1, 3), (-5, 13, 4), (-5, 18, 4), (-15, 32, 2), (-21, 32, 2), (-31, 18, 4), (-31, 13, 4)]   # in both side walls: lighter, and a way through for wires
 AX = -19, 35                       # left bearing's axis
-ROUND = 20.3                       # outside radius of a bearing ring
+ROUND = 19.9                       # outside radius of a bearing ring
 FLATS = {                          # the hip bracket passes in front and behind: a leaning flat on the ring for each
-    -4: (18.05, .33, 26),           # degrees from straight ahead toward the outside: distance from the axis at the rim, how much it
-    12: (18.1, .33, 30),
-    28: (18.3, .33, 30),           # grows per mm further down, and how far toward the middle (y) the flat goes
-    43: (18.8, .18, 30),
+    -4: (18.05, .24, 26),           # degrees from straight ahead toward the outside: distance from the axis at the rim, how much it
+    12: (18.1, .21, 30),
+    28: (18.1, .21, 30),           # grows per mm further down, and how far toward the middle (y) the flat goes
+    43: (18.6, .15, 30),
     132: (18.3, .08, 30),
     146: (17.2, .35, 30),
     163: (17.05, .35, 29),
@@ -39,6 +39,8 @@ def seat(s, k):
         s -= Pos(x, y, 0) * Rot(0, 0, k * turn) * wedge & box(-70, 30, k * inner, k * 70, -60, 0)
     # the rim steps down at the back in a slope, so no sharp corner is left
     s -= prism("side", [(-27, RIM + 1), (-27, RIM), (-32, RIM_BACK), (-60, RIM_BACK), (-60, RIM + 1)], *sorted((k * 28.8, k * 60)))
+    # and its outer corner further in, where the bracket's lower edge comes down with the leg leaned and turned in
+    s -= prism("side", [(-36, RIM + 1), (-36, RIM), (-37.8, RIM_BACK), (-60, RIM_BACK), (-60, RIM + 1)], *sorted((k * 25.5, k * 29)))
     bearing = rules.BEARING["6804ZZ"]
     return s - rod(bearing.bore, (x, y, SEAT), (x, y, 0)) - rod(bearing.opening, (x, y, FOOT - 1), (x, y, 0))
 
