@@ -20,8 +20,8 @@ OUT = Vector(-r2, 0, r2)                       # straight out of it. The tail co
 UP_FACE = Vector(r2, 0, r2)
 KEY, CORNER, KEY_UP = (11.0, 7.0), 1.8, -1.6   # the key's face, its cut corners, and how far its middle sits above the face's middle
 SLIT, SLIT_UP = (6.0, 1.0), 5.0                # the slit of light
-ROOM_TAIL, ROOM = .35, .2                      # air round the key in the tail, and in its guide, on each side. It touches the guide first
-FRONT, GUIDE = -2.9, -7.4                      # d of the housing's front, 0.5 behind the tail's wall, and of the guide's inner end. d: mm out from the face
+ROOM_TAIL, ROOM = .5, .2                       # air round the key in the tail, and in its guide, on each side. It touches the guide first
+FRONT, GUIDE = -3.1, -7.4                      # d of the housing's front, 0.7 behind the tail's wall, and of the guide's inner end. d: mm out from the face
 RIM, RIM_WIDE, RIM_TOP = 1.4, 1.2, .35         # the key's rim: how thick, how much wider at the sides and below, and above, where the light is near
 PLUNGER = 11.5                                 # top of the switch's plunger over its board when on. 12.5 when off
 CASE = 7.0                                     # top of the switch's case over its board
@@ -91,8 +91,8 @@ def housing():
     s -= block(end - 1, BOARD, cut_corners(a + .3, b + .3, .3), BOARD_UP)
     # the light's own shaft, 2 mm of black plastic away from the key's
     tip, bend, eight = BOARD + 5.4, -6.2, lambda wide, high: cut_corners(wide, high, min(wide, high) * .29)
-    s -= block(end - 1, tip, eight(4.3, 4.3), LED_UP)
-    s -= loft([face(tip - .01, eight(4.3, 4.3), LED_UP), face(bend, eight(5.0, 2.8), SLIT_UP + .5)], ruled=True)
+    s -= block(end - 1, tip, eight(4.7, 4.7), LED_UP)
+    s -= loft([face(tip - .01, eight(4.7, 4.7), LED_UP), face(bend, eight(5.0, 2.8), SLIT_UP + .5)], ruled=True)
     s -= loft([face(bend - .01, eight(5.0, 2.8), SLIT_UP + .5), face(FRONT + .01, cut_corners(6.6, 1.8, .5), SLIT_UP)], ruled=True)
     x, y, z = PLUG_ROOM
     s -= both(box(x, -100, y, 30, z, 100))
@@ -110,7 +110,8 @@ def light_bar():
 def opening():
     """What the tail cover loses: the key's hole with a bevel for the fingertip, the slit, and a pocket behind it."""
     a, b = KEY[0] + 2 * ROOM_TAIL, KEY[1] + 2 * ROOM_TAIL
-    s = keyed(ROOM_TAIL, -9, 2) + loft([face(-.9, cut_corners(a, b, CORNER + .15), KEY_UP), face(.02, cut_corners(a + 1.84, b + 1.84, CORNER + .5), KEY_UP)])
+    s = keyed(ROOM_TAIL, -9, 2) + loft([face(-.9, cut_corners(a, b, CORNER + .15), KEY_UP), face(.02, cut_corners(a + 1.54, b + 1.54, CORNER + .5), KEY_UP)])
+    s += block(-6, -3, cut_corners(2 * (WIDE / 2 + .8), 1.0, .2), -7.75)   # inside, where the tail slides over the housing
     return s + block(-9, 2, cut_corners(*SLIT, .28), SLIT_UP) + block(-9, -1.0, cut_corners(9.0, 3.4, .7), SLIT_UP)
 
 
