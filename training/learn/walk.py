@@ -55,6 +55,7 @@ GRIP = (0.3, 1.0)  # of the floor, from slippery to rubbery
 HARD = (0.010, 0.022)
 RUGS = 12  # around every robot, somewhere else for each
 RUG_THICK = (0.002, 0.015)  # m
+NO_RUGS, FAST_ON_RUGS = 0.4, 0.35  # share of the robots without any, and m/s for the others
 RUG_SIZE = (0.05, 1.2)  # m long and wide, so some are more like a door sill
 LATE = {"delay_max_lag": 1, "delay_update_period": 100}  # sensors: 0 or 20 ms, for 2 s at a time
 # How much of the body's sway the neck counters and how many s ahead, see robot/steady.py, and
@@ -76,7 +77,7 @@ SPEEDS = [
 SHOVES = [(0, 0.3), (500, 0.4), (900, 0.5)]  # m/s forward and sideways, at most
 HEAT_COUNTS = [(0, 0.05), (400, 0.15)]  # learn to walk first, then to save the servos
 # Too much of this too early, and it would rather stand still than walk.
-GEARS_COUNT = [(0, 0.1), (600, 0.3), (1200, 0.5)]
+GEARS_COUNT = [(0, 0.1), (600, 0.3), (1200, 0.5), (1500, 1.0)]
 POLISH = 1100  # iterations. From then on it gets less for trying random things.
 STEPS_PER_ITERATION = 24
 
@@ -108,7 +109,7 @@ def bare_robot(robot: dict) -> mujoco.MjSpec:
         foot = spec.body(name)
         # In the foot's own axes: x forward, y up, z across. The sole, then the shell over it.
         for part, size, pos in (
-            ("sole", [0.047, 0.004, 0.0125], [0.015, -0.0348, 0.0195]),
+            ("sole", [0.045, 0.004, 0.010], [0.015, -0.0348, 0.0195]),
             ("shell", [0.057, 0.008, 0.024], [0.013, -0.022, 0.0190]),
         ):
             foot.add_geom(
@@ -165,6 +166,15 @@ def lay_rugs(spec: mujoco.MjSpec):
         )
 
 
+@requires_model_fields("geom_pos")
+def take_rugs_away(env, env_ids, asset_cfg, share):
+    """Some robots get a flat floor. Only these practice fast walking: nobody sees a rug
+    coming, so with rugs everywhere it would never dare to walk fast."""
+    ids = env.scene[asset_cfg.name].indexing.geom_ids[asset_cfg.geom_ids]
+    env.has_rugs = torch.rand(env.num_envs, device=env.device) >= share
+    env.sim.model.geom_pos[:, ids, 2] = torch.where(env.has_rugs, 0.0, -0.1).unsqueeze(1)
+
+
 # --- Commands
 
 
@@ -185,6 +195,8 @@ class Drive(UniformVelocityCommand):
         fast = env_ids[kind < 0.12]  # straight ahead near top speed, which it learns last
         top = self.cfg.ranges.lin_vel_x[1]
         self.vel_command_b[fast, 0] = top * (0.6 + 0.4 * torch.rand(len(fast), device=device))
+        careful = env_ids[self._env.has_rugs[env_ids]]
+        self.vel_command_b[careful, 0] = self.vel_command_b[careful, 0].clamp(max=FAST_ON_RUGS)
 
 
 @dataclass(kw_only=True)
@@ -683,7 +695,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
             params={"weight": model.body_subtreemass[0] * 9.81, "gentle": 1.5},
         ),
         "strained_gears": RewardTermCfg(
-            func=strained_gears, weight=-GEARS_COUNT[0][1], params={"fine": 2.5}
+            func=strained_gears, weight=-GEARS_COUNT[0][1], params={"fine": 2.0}
         ),
         "feet_touch": RewardTermCfg(func=feet_touch, weight=-2.0),
         "joint_limits": RewardTermCfg(
@@ -754,6 +766,9 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
                 "operation": "abs",
                 "ranges": {0: (-1.8, 1.8), 1: (-1.8, 1.8)},
             },
+        ),
+        "no_rugs": EventTermCfg(
+            func=take_rugs_away, mode="startup", params={"asset_cfg": rugs, "share": NO_RUGS}
         ),
         "floor_hardness": EventTermCfg(
             func=hard_floor, mode="startup", params={"asset_cfg": sole_geoms, "seconds": HARD}

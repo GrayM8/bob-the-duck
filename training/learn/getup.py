@@ -479,7 +479,7 @@ def task(robot: dict, play=False):
         "stance": RewardTermCfg(func=stance, weight=2.0, params={"std": 0.4}),
         "still": RewardTermCfg(func=still, weight=4.0),
         "servo_heat": RewardTermCfg(
-            func=ServoHeat, weight=-0.005, params={"joints": JOINTS}
+            func=ServoHeat, weight=-0.015, params={"joints": JOINTS}
         ),
         "jerky": RewardTermCfg(func=mdp.action_rate_l2, weight=-0.01),
         "buzzing": RewardTermCfg(func=mdp.action_acc_l2, weight=0.0),
@@ -495,7 +495,7 @@ def task(robot: dict, play=False):
     # The rest of what varies between robots is the same as for the walk. No rugs: the poses it
     # starts from come from robots that fell on a flat floor.
     cfg.scene.spec_fn = None
-    for name in ("pose", "rug_sizes", "rug_places"):
+    for name in ("pose", "rug_sizes", "rug_places", "no_rugs"):
         cfg.events.pop(name)
     cfg.events["place"] = EventTermCfg(
         func=Fallen, mode="reset", params={"xml": xml, "count": 64 if play else 12000}
@@ -517,7 +517,7 @@ def task(robot: dict, play=False):
     }
     # Learn to get up first, then to do it gently.
     gentler = {
-        "servo_heat": (-0.005, -0.04),
+        "servo_heat": (-0.015, -0.12),
         "jerky": (-0.01, -0.05),
         "buzzing": (0.0, -0.02),
         "joint_speed": (-0.001, -0.02),
@@ -543,6 +543,7 @@ def task(robot: dict, play=False):
         for name, (first, last) in gentler.items()
     }
     cfg.curriculum["standing"] = CurriculumTermCfg(func=HowMany)
+    cfg.scene.num_envs = 4096
     cfg.sim.njmax = 300
     cfg.sim.nconmax = 60
     cfg.episode_length_s = 1e9 if play else 6.0

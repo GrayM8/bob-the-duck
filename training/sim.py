@@ -653,8 +653,9 @@ class Bob(Duck):
                 )
         elif self.doing == "getting up":
             self.action = self.getup.run(None, {"obs": self.observe()[None]})[0][0]
+            room = self.ROOM if self.REIN_IN else 0.0
             self.targets = np.clip(
-                self.stand + GETUP_SCALE * self.action, self.low, self.high
+                self.stand + GETUP_SCALE * self.action, self.low + room, self.high - room
             )
         if self.REIN_IN:
             self.targets = rein_in(self.targets, self.data.qpos[self.qpos])
