@@ -54,7 +54,7 @@ def main():
     note(45, 2.2, "Empty in the robot. For the bench only.")
 
     # its wires
-    plate(48, 47, 26, 8, "Raspberry Pi in the head\npins 32, 33 and 34")
+    plate(48, 47, 26, 8, "Guard board in the head, on\nthe Pi's pins 32, 33 and 34")
     plate(-27, 41, 21, 6, "Power board: TX, J12")
     plate(-27, 27.5, 21, 6, "Power board:\nADAPTER, J9")
     for (name, (x, y, color)), up in zip(PINS.items(), (53.2, 51.0, 48.8)):
@@ -68,7 +68,7 @@ def main():
     ax.plot([-6, -3, -3, 10.5, 10.5], [30.5, 30.5, 36, 36, 29.5], color="#8a8f98", lw=6, solid_joinstyle="round", zorder=2.5)
     note(39.5, 38.8, "Two joints, close to the plug:\nsolder each and cover it\nwith shrink tube.", fontsize=9)
     ax.annotate("", (PINS["GND"][0] + 1, 42.6), (39.3, 40.4), arrowprops={"arrowstyle": "-|>", "color": INK, "lw": 1})
-    note(-27, 23.5, "An ordinary servo cable.\nThe second socket stays empty.", fontsize=9)
+    note(-27, 23.5, "Four-pin plug there, servo plug here.\nClose the second socket: empty plug.", fontsize=9)
     note(57, 44.2, "32 sends, to TX.  33 hears, from RX.  34 is ground.", fontsize=9, ha="center")
     fig.savefig(Path(__file__).parent / "adapter.png", dpi=140, metadata={"Software": None})
 

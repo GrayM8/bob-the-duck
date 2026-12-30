@@ -110,11 +110,35 @@ def charger(volts):
     return f"blocked. {(volts - 0.4 - 0.65 - 13) / 4700 * 1000:.1f} mA through R19, Q3 stands {volts - 9:.0f} V of its 60 with an empty battery"
 
 
-def message(high=2.9, low=0.4, ohms=4700 * 1.01, farads=47e-12 * 1.05 + 20e-12):
-    """How long one bit must last for U2 to see it: seconds up to its 2.0 V, seconds down to its 0.8 V.
+def message(line=150e-12, guard=470, step=2e-9):
+    """The computer's sending wire, step by step: seconds until the adapter and U2 see it go up and down, and U2's lowest volts.
 
-    high, low: volts of the computer's pin at worst (a guess: hardly any current flows). farads: C7, U2's input and the copper."""
-    return [ohms * farads * np.log(way) for way in ((high - low) / (high - 2.0), (high - low) / (0.8 - low))]
+    The computer gives 2.9 to 3.3 V, or hardly 0. Then come 470 ohm in the head, the long wire with the adapter on it, which
+    pulls up with 10 k, and R10 with C7 at U2, where R11 pulls up. line: farads of the wire and the adapter, a careful guess."""
+    seen = {}
+    for name, start, pin in (("up", 0.02, 2.9), ("down", 3.3, 0.02)):
+        to_u2, pull = 1 / 4747, 1 / 100e3
+        wire, u2 = np.linalg.solve([[1 / guard + 1 / 10e3 + to_u2, -to_u2], [-to_u2, to_u2 + pull]], [start / guard + 3.3 / 10e3, 5.25 * pull])
+        for i in range(int(6e-6 / step)):
+            into_u2 = (wire - u2) * to_u2
+            wire += ((pin - wire) / guard + (3.3 - wire) / 10e3 - into_u2) / line * step
+            u2 += (into_u2 + (5.25 - u2) * pull) / (47e-12 * 1.05 + 20e-12) * step
+            for place, volts in (("adapter", wire), ("U2", u2)):
+                if volts >= 2.0 if name == "up" else volts <= 0.8:
+                    seen.setdefault((place, name), i * step)
+    return seen, u2
+
+
+def reaches_the_pi(volts):
+    """12 V or more come up both serial wires. For the sending and the hearing one: volts at the Pi's pin, amps, watts in the resistor.
+
+    A BAT85 leads the current into the Pi's 3.3 V: at most 0.4 V at 10 mA, 0.5 V at 30 mA (its data sheet). 100 ohm from there
+    to ground take 33 mA, so 12.6 V on both wires can't lift the 3.3 V even if nothing else used them."""
+    out = []
+    for ohms in (470, 1000):
+        amps = (volts - 3.3 - 0.4) / ohms
+        out.append((3.3 + np.interp(amps, (1e-4, 1e-3, 1e-2, 3e-2), (0.24, 0.32, 0.40, 0.50)), amps, amps**2 * ohms))
+    return out
 
 
 def fed_backward(bleed=2200):
@@ -185,8 +209,13 @@ def main():
         print(f"  {volts} V: {charger(volts)}")
 
     print("Does the timer hear the computer? J12 takes the signal in front of the adapter, so the servos can't pull it down")
-    up, down = message()
-    print(f"  2.9 V arrive at least, 2.0 are enough. A bit must last {up * 1e6:.1f} us up and {down * 1e6:.1f} us down. The longest low part of every message lasts 6 us at 1 Mbit/s")
+    seen, lowest = message()
+    print(f"  U2 sees a bit after {seen['U2', 'up'] * 1e6:.1f} us up and {seen['U2', 'down'] * 1e6:.1f} us down, at {lowest:.2f} V where 0.8 are enough. The longest low part of every message lasts 6 us at 1 Mbit/s")
+    late = seen["adapter", "down"] - seen["adapter", "up"]
+    print(f"  the adapter, behind 470 ohm, sees it after {seen['adapter', 'up'] * 1e6:.2f} us up and {seen['adapter', 'down'] * 1e6:.2f} us down. So {0.5 - late * 1e6:.2f} of the 0.5 us from the edge to the middle of a bit are left")
+    for name, volts in (("The adapter breaks and puts the battery's 12.6 V on both wires", FULL), ("The same during the hardest spike", 15.9)):
+        (pin, amps, watts), (_, more, _) = reaches_the_pi(volts)
+        print(f"{name}: at most {pin:.2f} V at the Pi's pins, 3.8 are allowed. {amps * 1000:.0f} mA and {watts:.2f} W in the 470 ohm, {more * 1000:.0f} mA in the 1 k. The 100 ohm take {3300 / 100:.0f} mA")
     print(f"Key out, computer still on: J12 feeds U2 backward with {fed_backward():.1f} V. Without R21 {fed_backward(0):.1f} V, and it could go on working")
     print("The key's contacts are shaken open")
     for battery, worst in ((11.1, False), (9.6, True)):

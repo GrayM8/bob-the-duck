@@ -7,7 +7,7 @@
 	(title_block
 		(title "Bob the Duck: power board")
 		(date "2026-12-30")
-		(rev "3.2")
+		(rev "3.3")
 		(comment 1 "Not built or tested yet. Made by make_schematic.py: change design.py or drawing.py")
 	)
 	(lib_symbols
@@ -3216,6 +3216,154 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "power-board-v3:Adapter socket"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at 0 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Adapter socket"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Adapter socket_0_1"
+				(rectangle
+					(start -10.16 2.54)
+					(end 10.16 -12.7)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "Adapter socket_1_1"
+				(pin passive line
+					(at 12.7 -7.62 180)
+					(length 2.54)
+					(name "G:ground"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 12.7 -5.08 180)
+					(length 2.54)
+					(name "V:12V"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 12.7 0 180)
+					(length 2.54)
+					(name "S:data"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 12.7 -10.16 180)
+					(length 2.54)
+					(name "empty"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "power-board-v3:Battery wires"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -5123,6 +5271,10 @@
 	(no_connect
 		(at 345.44 86.36)
 		(uuid "dee649f3-6995-5895-b980-2f1a3067f9c1")
+	)
+	(no_connect
+		(at 246.38 93.98)
+		(uuid "ea25737d-f825-5933-b6fc-cd029cfa2179")
 	)
 	(no_connect
 		(at 345.44 81.28)
@@ -7272,7 +7424,7 @@
 				)
 			)
 		)
-		(property "Description" "The adapter takes about 0.03 A (a guess). From behind Q1, so that the timer and the key also cut a servo cable that is plugged in here by mistake."
+		(property "Description" "The adapter takes about 0.03 A (a guess). If its cable gets crushed or it breaks, this lets no more than 0.1 to 0.2 A through."
 			(at 264.16 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -14504,7 +14656,7 @@
 		)
 	)
 	(symbol
-		(lib_id "power-board-v3:Servo socket")
+		(lib_id "power-board-v3:Adapter socket")
 		(at 233.68 83.82 0)
 		(unit 1)
 		(body_style 1)
@@ -14534,7 +14686,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_Molex:Molex_SPOX_5267-03A_1x03_P2.50mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical"
 			(at 233.68 83.82 0)
 			(hide yes)
 			(show_name no)
@@ -14556,7 +14708,7 @@
 				)
 			)
 		)
-		(property "Description" "An ordinary servo cable from the bought adapter. Its 12 V only feed the adapter's own chips."
+		(property "Description" "Data, and 12 V for the adapter's own chips. Another kind of socket than the servos', so that no servo cable fits in here and this cable fits nowhere else."
 			(at 233.68 83.82 0)
 			(hide yes)
 			(show_name no)
@@ -14567,7 +14719,7 @@
 				)
 			)
 		)
-		(property "Maker" "Molex"
+		(property "Maker" "JST"
 			(at 233.68 83.82 0)
 			(hide yes)
 			(show_name no)
@@ -14578,7 +14730,7 @@
 				)
 			)
 		)
-		(property "Part number" "22-03-5035"
+		(property "Part number" "B4B-PH-K-S(LF)(SN)"
 			(at 233.68 83.82 0)
 			(hide yes)
 			(show_name no)
@@ -14608,6 +14760,9 @@
 		)
 		(pin "1"
 			(uuid "c8446ad6-0310-5814-8439-6eea13687c46")
+		)
+		(pin "4"
+			(uuid "c9570eac-ceaf-5b03-a694-dbea44c47387")
 		)
 		(instances
 			(project "power-board-v3"

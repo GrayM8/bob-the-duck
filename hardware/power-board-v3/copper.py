@@ -59,7 +59,7 @@ WORDS = {"J1": "BATTERY", "J2": "HEAD", "J3": "LEFT HIP", "J4": "LEFT KNEE", "J5
 FIRST = "C5", "R7", "D5", "R14", "R16", "R19"  # little room around them, so they choose first
 # Other print: text, middle, height, side, turn
 TEXTS = [
-    ("Bob power board v3.2", 42.0, 43.0, 1.0, "B", 0),
+    ("Bob power board v3.3", 42.0, 43.0, 1.0, "B", 0),
 ]
 
 

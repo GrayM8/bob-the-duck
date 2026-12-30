@@ -1,7 +1,7 @@
 # Which pin of the Raspberry Pi 5 does what. Not tried yet. Pins count from the corner: 1 is 3.3 V, 2 beside it is 5 V.
 #
-# One plug of 2 x 7 covers pins 1 to 14, at the end of the row, so it can't shift. One of 2 x 2 covers pins 31 to 34, in the
-# middle: mark its place. Shifted by a pin it only meets signals and ground, no power.
+# One plug of 2 x 7 covers pins 1 to 14, at the end of the row, so it can't shift. A small guard
+# board sits on pins 17 to 36. It keeps 12 V away from the computer, see hardware/power-board-v3/README.md.
 
 [supply]
 "5 V" = [2, 4]
@@ -17,9 +17,10 @@ wires = "about 60 cm of 30 AWG, see [neck]"
 lost = "no reading for 0.06 s (a guess): take the force out of all servos, free the bus with nine clock pulses, start the sensor again"
 
 [servos]  # serial port 4, 1,000,000 baud, /dev/ttyAMA4: `dtoverlay=uart4-pi5`
-sends = 32  # GPIO12, to TX on the servo adapter and J12 on the power board
-hears = 33  # GPIO13, from RX
+sends = 32  # GPIO12, through the guard board to TX on the servo adapter and J12 on the power board
+hears = 33  # GPIO13, from RX through the guard board
 ground = 34
+guard = "on pins 17 to 36: 470 ohm in the sending wire, 1 k in the hearing one, a BAT85 from each pin to 3.3 V (pin 17), 100 ohm from 3.3 V to ground (pins 20 and 34)"
 wires = "about 60 cm of 30 AWG, see [neck]"
 why = "Serial port 0 (pin 8) is taken by the eyes, and the Pi's own start-up text could end up there. Here nothing writes but the robot's program."
 
