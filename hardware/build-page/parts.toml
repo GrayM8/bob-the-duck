@@ -4,6 +4,7 @@
 # group, name, for   what the page says
 # model              ids of parts in the 3D model that this pays for. A * stands for anything
 # count              how many, for what the model doesn't hold. With `model` too: used as long as the model doesn't have it
+# paid               how many of those in the model are in another row's price already
 # work               how many, worked out by shopping.py: servo_plugs, servo_contacts, board, board_spares
 # wire               meters of it, from the model's list of wires: thickness, what they carry, and `more` meters for the rest
 # plastic, color     grams of it, from the model's printed parts. The name of the plastic, * stands for anything
@@ -164,6 +165,7 @@ group = "Servos"
 name = "Waveshare Bus Servo Adapter (A)"
 for = "Lets the computer talk to the two antenna servos."
 model = ["servo_adapter"]
+paid = 1
 first = { count = 1, test = "servo" }
 packs = [[1, 4.99]]
 shop = "Waveshare"
