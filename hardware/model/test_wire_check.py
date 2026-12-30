@@ -29,7 +29,7 @@ jack_sense: power_board trunk_top_back
 switch_in: battery_cradle power_switch
 switch_ground: battery_cradle trunk_tail
 switch_out: battery_cradle power_switch trunk_top_back
-neck_cable: neck_right_plate neck_yoke_left neck_yoke_right trunk_top_front
+neck_cable: neck_right_plate trunk_top_front
 regulator_plus: head_neck_link head_tray neck_head_link neck_left_plate neck_yoke_left neck_yoke_right trunk_top_back
 regulator_minus: neck_collar neck_left_plate neck_yoke_left neck_yoke_right trunk_mid
 sensor_cable: power_board_screw_3 trunk_top_back
