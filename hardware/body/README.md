@@ -1,7 +1,7 @@
 # The robot's body
 
 - `shell/`: the 37 shell parts of the simulated robot, our own design. To try a change in the simulator before it goes in here: `uv run export.py --try`, then start the simulator with `BOB_BODY` set to `design/_out/body`.
-- `frame/`: our own frame, drawn by the `.py` files there: see [below](#our-own-frame-parts). The 6 `.obj` files are from two community mods. Only the simulated robot still wears them, and they are not for printing. See [IMPORTS.md](../../IMPORTS.md)
+- `frame/`: our own frame, drawn by the `.py` files there: see [below](#our-own-frame-parts). The 6 `.obj` files are from two community mods. Nothing wears them any more, and they are not for printing. See [IMPORTS.md](../../IMPORTS.md)
 - `body.toml`: which part goes where, its color and its estimated weight. The simulator reads this. What a whole section weighs comes from the [3D model](../model/), though.
 - `design/`: the design itself, as code. `uv run design.py` rebuilds and checks the parts, then `uv run export.py` updates everything above.
 - `design/walls.py`: how thick the walls of each printed part are, thinnest first

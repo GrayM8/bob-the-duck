@@ -13,7 +13,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `wiring.png` | The whole robot's wiring on one page. `wiring_picture.py` draws it, stops if a connection is missing, and a test fails when the picture is out of date |
 | `screws.py` | Every screw in the frame, and how deep it sits. [How to get by with fewer kinds](FEWER_SCREWS.md), not done yet |
 | [`bending_wire.md`](bending_wire.md) | Which wire the shops have for the cables that bend at every step, with prices and how far to trust them |
-| `simulation.py` | The weights, sizes and places the simulation needs. `--write` puts them into `training/our_robot.toml` |
+| `simulation.py` | The weights, sizes, places and printed shapes the simulation needs. `--write` puts them into `training/our_robot.toml` and `training/printed/` |
 | `made_of.py` | What he is made of: the weight of every section, plastic and part, and every kind of screw with how many there are |
 | `joints.py` | The joints: where they turn and how far, from `training/sim.py` |
 | `shapes.py` | Turns shapes into triangles and remembers them, so only the first run is slow |
