@@ -81,12 +81,12 @@ In the simulator, driven in eight ways on small and large tables, beds, steps an
 
 | | Fell off |
 |---|---|
-| Without the guard | 160 of 240 |
-| With it | 1 of 240, after a shove |
-| With it, when nothing comes back to the camera from below | 13 of 280 |
-| The same, with **On a table** switched on | 4 of 280, all after a shove |
+| Without the guard | 150 of 240 |
+| With it | 0 of 240 |
+| With it, when nothing comes back to the camera from below | 2 of 280, both after a shove |
+| The same, with **On a table** switched on | 0 of 280 |
 
-**What it costs at home** (being checked again, the simulated camera mixed up some materials): driven at full speed through 27 furnished homes for 54 minutes, it never stood still for nothing. It hesitated 37 times in 10 minutes, mostly for less than 0.1 s, 1.3% of the time in all. The reason is always floor it hasn't seen yet, mostly next to a rug or close beside its feet when it turns. With everything black or shiny and sunlight on the floor it was the same.
+**What it costs at home:** driven at full speed through 27 furnished homes for 54 minutes, it stood still for nothing once, for 0.3 s. It slowed down 19 times in 10 minutes, mostly for less than 0.1 s, 0.4% of the time in all. The reason is always floor it hasn't seen yet, mostly close beside its feet when it turns. With everything black or shiny and patches of sunlight on the floor it was 53 times and 7% of the time, nearly all of it at the sunlight. There it creeps on once it sees that there is floor behind it.
 
 **What is left to worry about:**
 
