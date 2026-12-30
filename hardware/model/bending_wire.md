@@ -1,6 +1,6 @@
 # Wire for the cables that bend at every step
 
-What the shops had on 2026-12-30. Nothing is bought yet. Both wires are on the [build sheet's list](../build-page/parts.toml), the thin one without a price, because the shop doesn't show it to a program. Which cable is made of which wire is in [cables.md](cables.md): there it's called "22 AWG fine".
+What the shops had on 2026-12-30. Nothing is bought yet. The thick wire is on the [build sheet's list](../build-page/parts.toml). The thin one isn't, because the thin wires up the neck may become a flat cable. Which cable is made of which wire is in [cables.md](cables.md): there it's called "22 AWG fine".
 
 **Why other wire.** Copper breaks after many bends, and thin strands take more of them than thick ones. Ordinary 22 AWG silicone wire has 60 strands of 0.08 mm. All numbers here are calculated, by [`wire_life.py`](wire_life.py) and `uv run hip_cables.py --worst`. Nobody has tested any of it yet: that is [test "How many bends the cables take"](../../docs/results.md#to-do-on-the-real-parts).
 
@@ -13,9 +13,9 @@ Hours of walking until the first strand of a cable breaks, in the worst of nine 
 | To the knee, its loop at the thigh | about 17 | 125 | 1,501 |
 | To the knee, its loop at the hip | about 1 | 823 | 3,387 |
 
-The first column is one case, not the worst of nine. The goal is 300 hours, better 1,000. These are the careful numbers: by a second, milder curve the cables last several times as long. In the tray that lets the head turn, the wires last 27,000 to 65,000 looks to both sides with thin strands. The goal there is 100,000, so the tray gets wider. The wires in it stay round: we decided against a flat cable.
+The first column is one case, not the worst of nine. The goal is 300 hours, better 1,000. These are the careful numbers: by a second, milder curve the cables last several times as long. In the tray that lets the head turn, the wires last 27,000 to 65,000 looks to both sides with thin strands. The goal there is 100,000, so a flat cable is being looked at.
 
-**Chosen:** Slot Car Corner SW-10300 for the thick wire. The cables take 10.2 m of it and the bend test 1.2 m, so we buy five packs, 15.2 m. Four would come out exactly full, because a pack is two pieces of 5 ft, and one spoiled cable would mean a second order. For the seven thin wires up the neck McMaster 9564T2, about 5 m.
+**Chosen:** Slot Car Corner SW-10300 for the thick wire. The cables take 10.2 m of it and the bend test 1.2 m, so we buy five packs, 15.2 m. Four would come out exactly full, because a pack is two pieces of 5 ft, and one spoiled cable would mean a second order. For the thin wire McMaster 9564T2 for now, about 5 m.
 
 **The ankles' cables may stay the ready-made ones,** although they pass the knee and nobody says how thin their strands are. While he walks, the knee only turns about 9 degrees, and their loop bends a ninth as much as the knee cable's. Even strands of 0.127 mm take that.
 
@@ -49,7 +49,7 @@ All the 22 AWG wires above fit those contacts (Molex 08-70-1040) by their outsid
 
 ## Flat cables
 
-We don't use one: the wires up the neck stay round. This is what we found, in case that changes.
+Not ready to buy.
 
 - **[Molex Premo-Flex 15167](https://cdn.hackaday.io/files/1956458370475680/Data%20Sheet%20-%20987650-6631.pdf)** (read): 1.0 mm from conductor to conductor, 0.12 mm thick, up to 1.2 A each and 105 °C, standard lengths up to 305 mm. Enough for signals, not for the servos' power. How many bends it takes isn't clear: that sheet says 2.5 million in its table and 900,000 in its text, and another guide of Molex says 5 million (search copy). We found no bend radius with any of these.
 - **Its sockets are the gap.** We found none that a beginner can solder and that is surely in stock. Molex 52806-0610, with legs through the board, is [marked as discontinued](https://www.onlinecomponents.com/en/molex-waldom/528060610-11872594.html) at one seller. [Adafruit's adapter board](https://www.adafruit.com/product/1436), $4.95, was out of stock (both read).
@@ -66,4 +66,4 @@ We don't use one: the wires up the neck stay round. This is what we found, in ca
 
 ## When the wire arrives
 
-It comes with the first order. Measure the strands before any cable is made from it, then let the test servo bend one overnight: `wire-strands` and `wire-bends-bench` in the [list of tests on real parts](../../docs/results.md#to-do-on-the-real-parts).
+Measure the strands before any cable is made from it: [`wire-strands`](../../docs/results.md#to-do-on-the-real-parts) in the list of tests on real parts.

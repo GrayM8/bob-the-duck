@@ -12,7 +12,6 @@
 # prints             ids of printed parts we want a second time
 # reserve            how much more than needed, 0.1 = a tenth. For screws, wire and plastic
 # packs              [how many are in it, its price], the cheapest mix is taken
-# flag               what somebody should know before buying it. "No price yet" goes with a price of 0, and the page says so
 # once               one is enough, however many places use it
 # optional           nice to have. It stays out of the sums
 # first              what of it gets bought first: how many, for which test, and the price if a single one costs another
@@ -76,9 +75,6 @@ ships = 7.00
 name = "GigaParts"
 ships = 7.00
 [[shop]]
-name = "McMaster-Carr"
-ships = 7.00
-[[shop]]
 name = "Slot Car Corner"
 ships = 7.00
 [[shop]]
@@ -97,12 +93,6 @@ name = "One servo"
 do = "Measure how far apart its two horns sit. Let it work on the bench and look how hot it gets and how much current it takes. Then wear out its gears on purpose."
 why = "He needs 14 of them, and nobody knows yet how long their gears last."
 link = "https://github.com/GrayM8/bob-the-duck/tree/main/training#how-the-walk-was-judged"
-[[test]]
-id = "wire"
-name = "The wire for everything that bends"
-do = "First wind one of its strands 20 times round a needle: the turns should be at most 1.1 mm wide. Then crimp a servo cable of 40 cm from it and let the test servo bend it overnight between two smooth 6 mm rods, such as the ends of two drill bits. It should last at least 2,800 bends."
-why = "The cables at the hips and in the neck rest on this. The shop doesn't say how thin the strands are, and our two calculations of their life are far apart."
-link = "https://github.com/GrayM8/bob-the-duck/blob/main/hardware/model/bending_wire.md"
 [[test]]
 id = "sole"
 name = "One printed sole"
@@ -535,7 +525,6 @@ group = "Wires and plugs"
 name = "Molex 50-37-5033 plug"
 for = "For the servo cables we make ourselves, two for each, and one that closes a free socket."
 work = "servo_plugs"
-first = { count = 4, test = "wire" }
 model = ["blank_plug"]
 reserve = 0.15
 packs = [[1, 0.14]]
@@ -549,7 +538,6 @@ group = "Wires and plugs"
 name = "Molex 08-70-1040 contact"
 for = "Three go into each of these plugs."
 work = "servo_contacts"
-first = { count = 12, test = "wire" }
 reserve = 0.25
 packs = [[1, 0.23]]
 shop = "DigiKey"
@@ -653,27 +641,12 @@ name = "Slot Car Corner SW-10300, 22 AWG with 168 thin strands, 10 feet"
 for = "Everything that bends as he moves: the servo cables we make, and 12 V and ground up the neck. By our calculation ordinary wire breaks there several times sooner."
 # more: 1.2 for the test that bends a cable until it breaks, and 1.8 for mistakes and for what is left over: a pack is two pieces of 5 feet
 wire = { thick = "22 AWG fine", more = 3.0 }
-first = { count = 5, test = "wire" }
 packs = [[3.048, 7.99]]
 shop = "Slot Car Corner"
 link = "https://slotcarcorner.com/products/sw-10300-slot-car-corner"
 read = 2026-12-30
 how = "search"
 note = "Half of each pack is black, half yellow. The shop doesn't say how thin the strands are: measure them before you make a cable. Other wire we found, and why this one: hardware/model/bending_wire.md in the repo."
-
-[[part]]
-group = "Wires and plugs"
-name = "McMaster-Carr 9564T2, 29 AWG with 51 thin strands, 25 feet"
-for = "The seven thin signal wires up the neck, for the motion sensor and the servos' messages. They bend whenever he turns his head."
-# more: about 3 x 670 and 4 x 610 mm, and 0.5 for bits. Once they are in the 3D model, they count themselves: then only the 0.5
-wire = { thick = "29 AWG", more = 5.0 }
-packs = [[7.62, 0]]
-flag = "No price yet"
-shop = "McMaster-Carr"
-link = "https://www.mcmaster.com/product/9564T2/"
-read = 2026-12-30
-how = "page"
-note = "Look up the price: the shop doesn't show it to a program. Neither the wire nor its shipping is in the sums. It comes in black, green, red or white, and in 10 and 50 feet too."
 
 [[part]]
 group = "Wires and plugs"
@@ -1227,22 +1200,9 @@ how = "guess"
 
 [[part]]
 group = "Tools"
-name = "Digital calipers, 150 mm"
-for = "Measure the wire's strands, and what fits after the printer's fit test."
-count = 1
-first = { count = 1, test = "wire" }
-packs = [[1, 20.00]]
-shop = "Any hardware store"
-also = { shop = "SparkFun", price = 19.95, link = "https://www.sparkfun.com/6-digital-calipers.html" }
-how = "guess"
-note = "If you have a pair, take that."
-
-[[part]]
-group = "Tools"
 name = "Crimping pliers SN-2549"
 for = "Press the contacts onto the servo cables."
 count = 1
-first = { count = 1, test = "wire" }
 packs = [[1, 17.99]]
 shop = "TH3D Studio"
 link = "https://www.th3dstudio.com/product/ratcheting-crimping-tool-for-dupont-jst-te-molex-terminals/"
@@ -1256,7 +1216,6 @@ group = "Tools"
 name = "Hakko wire stripper, 20 to 30 AWG"
 for = "Takes the cover off thin wires without cutting them."
 count = 1
-first = { count = 1, test = "wire" }
 packs = [[1, 17.50]]
 shop = "Adafruit"
 link = "https://www.adafruit.com/product/527"
