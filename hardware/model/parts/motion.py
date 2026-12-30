@@ -338,6 +338,12 @@ def blank_plug_ports():
     return (Port("ground", (x, y - 2.5, -FACE), (0, 0, -1), "22 AWG wire", ("GND",)),)
 
 
+def blank_plug_ports():
+    """Where the ground wire sits in it: GND is the pin at the lower y. It may bend from 3 mm on out of here, still inside the plug's housing."""
+    x, y = SOCKETS[0]
+    return (Port("ground", (x, y - 2.5, -FACE), (0, 0, -1), "22 AWG wire", ("GND",)),)
+
+
 BLANK_PLUG = Part(
     id="blank_plug", name="Blank plug", kind="bought", layer="wire",
     purpose="Closes a servo's free socket, so nobody can join its 12 volts to the antennas' 5 volts. One contact in it brings the neck a second ground wire. Same origin as the servo, in its socket a.",
@@ -430,7 +436,8 @@ def adapter_bodies():
 def adapter_rooms():
     mouth, reach = TOP + SOCKET_TALL, PLUG_OUT + SOCKET_DEEP + 2
     plugs = [Room(f"servo plug {i + 1}", box(x - 5, x + 5, y - 3.2, y + 1.9, mouth, mouth + reach)) for i, (x, y) in enumerate(ADAPTER_SOCKETS)]
-    return plugs + [Room("USB-C plug and cable", box(5.0, 17.5, -52, -17.4, 0, TOP + 6.5)), Room("wires into the screw terminal", box(-3.7, 4.0, -29, -17.3, TOP, TOP + 5.4)),
+    # a straight USB-C plug with a body of up to 22 mm. Its thin cable bends away behind it
+    return plugs + [Room("USB-C plug and cable", box(5.0, 17.5, -40.4, -17.4, 0, TOP + 6.5)), Room("wires into the screw terminal", box(-3.7, 4.0, -29, -17.3, TOP, TOP + 5.4)),
                     Room("screwdriver on the terminal", box(-3.7, 4.0, -15.5, -11.7, TOP + 8.6, TOP + 60))]
 
 
@@ -452,6 +459,7 @@ SERVO_ADAPTER = Part(
                 "The board's outline and holes are exact. The places of the plugs are read off Waveshare's picture. All heights are estimated from what such plugs usually measure: about 11 above the board, 2 below."),
     ports=(*(Port(f"servo {i + 1}", (x, y, TOP + SOCKET_TALL), (0, 0, 1), "Molex 5264 3-pin", PLUG_PINS) for i, (x, y) in enumerate(ADAPTER_SOCKETS)),
            Port("power", (.15, -17.3, TOP + 2.7), (0, -1, 0), "screw terminal, two wires", ("9 to 12.6 V", "GND")),
+           *(Port(f"power {sign}", (x, -17.3, TOP + 2.7), (0, -1, 0), "screw terminal", (sign,)) for sign, x in (("plus", -1.6), ("minus", 1.9))),
            Port("usb", (11.25, -17.4, TOP + 1.63), (0, -1, 0), "USB-C"),
            Port("power jack", (-11.45, -17.6, TOP + 6.5), (0, -1, 0), "5.5 x 2.1 mm round plug", ("center 9 to 12.6 V", "sleeve GND")),
            Port("serial", (12.64, 15.2, TOP + 8.6), (0, 0, 1), "2.54 mm pins", ("TX", "RX", "GND"))),

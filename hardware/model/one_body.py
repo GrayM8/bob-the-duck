@@ -5,7 +5,7 @@ Ways, a Room, and find_all().
 
 import copy
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -24,8 +24,9 @@ class Way:
     d: float  # mm
     half: float = 0  # mm from its middle to its outer wires, for a flat one
     soft: float | None = None  # the tightest bend asked for, in mm. 4 times its thickness if left out
-    by: tuple = ()  # places it goes by
+    by: tuple = ()  # places it goes by. Where a tie holds it, or the way is long, say which way it runs too: ((x, y, z), (0, 0, 1)), and for a flat one its thin side
     long: float | None = None  # mm between its two ends' straight bits, or as short as it likes
+    straight: float | None = None  # mm it runs straight out of its start, if more than usual
     out: tuple | None = None  # the way out of the start, if that is a place
     into: tuple | None = None  # out of the end, the same
     sides: tuple = (None, None)  # which way its thin side faces at both ends, where the sockets don't say so
@@ -120,45 +121,76 @@ def _across(way):
 
 
 def solve(name: str, one: Way, room: Room) -> dict:
-    """The best of a few tries, from much room to little."""
+    """The way from one end to the other, in pieces from tie to tie."""
+    pieces, rest = [], one
+    for k, place in enumerate(one.by):
+        if isinstance(place[0], tuple):
+            (at, way), side = place[:2], place[2] if len(place) > 2 else None
+            pieces.append(replace(rest, end=at, into=tuple(-x for x in way), by=rest.by[: k - len(one.by)], sides=(rest.sides[0], side)))
+            rest = replace(one, start=at, out=way, by=one.by[k + 1 :], sides=(side, one.sides[1]), straight=None)
+    lines, thins, bends, rooms, longs = zip(*_all_pieces(name, [*pieces, rest], room))
+    print(f"{name}: tightest bend {min(bends):.1f} of {one.soft or 4 * one.d:.1f} mm, least room {min(rooms):.1f} mm, {sum(longs):.0f} mm long", flush=True)
+    return {"on": room.body, "points": [np.vstack(lines).round(3).tolist()]} | ({"thin": np.vstack(thins).round(3).tolist()} if one.half else {})
+
+
+def _all_pieces(name: str, pieces: list[Way], room: Room) -> list[tuple]:
+    return [_piece(name, piece, room) for piece in pieces]
+
+
+def _swing(a, out, b, into):
+    """A smooth curve from a to b that leaves both the way it should."""
+    t, reach = np.linspace(0, 1, 40)[:, None], 1.2 * np.linalg.norm(b - a)
+    return (2 * t**3 - 3 * t**2 + 1) * a + (t**3 - 2 * t**2 + t) * reach * out + (3 * t**2 - 2 * t**3) * b - (t**3 - t**2) * reach * into
+
+
+def _piece(name: str, one: Way, room: Room) -> tuple:
+    """The best of a few tries, from much room to little: its points and thin sides, tightest bend, least room and length."""
     from check import length
     from lead_wire import find, rod, spread, tightest, twist
 
     (start, out, first), (end, into, last) = _port(one.start, one.out, one.sides[0]), _port(one.end, one.into, one.sides[1])
-    straight, soft, best = max(2 * one.d, 3), one.soft or 4 * one.d, (None, None, -np.inf)  # as in check.way_points()
-    a, b = start + straight * out, end + straight * into
-    every = 2.0 if soft > 5.2 else 1.0  # mm between its points
+    soft, best = 1.03 * (one.soft or 4 * one.d), (-np.inf,)
+    straight = [max(2 * one.d, 3) if isinstance(at, str) else 1.5 for at in (one.start, one.end)]  # out of a socket as in check.way_points(), behind a tie less
+    a, b = start + (one.straight or straight[0]) * out, end + straight[1] * into
+    every = 1.0  # mm between its points
     piece, view = room.part([a, b, *one.by]), [(room.field, np.eye(3), np.zeros(3), 0.0)]
-    for wide in (4.5, 3.5, 2.7, 2.0, 1.5, 1.1, 0.8):
-        if wide < one.d / 2 + 0.2:
+    least = one.d / 2 + AIR + 0.1
+    for wide in (None, 4.5, 3.5, 2.7, 2.0, 1.5, 1.1, 0.8):
+        if wide is None:  # first a simple swing from one end to the other
+            guess = _swing(a, out, b, into)
+            if one.by:
+                continue
+        elif wide < one.d / 2 + 0.2:
             break
-        stops, path = [a + 3 * out, *map(np.array, one.by), b + 3 * into], []
-        for here, there in zip(stops, stops[1:]):
-            found = find([piece], here, there, wide)
-            path = None if found is None or path is None else path + [point for _, point in found]
-        if not path:
-            continue
-        line = np.vstack([a, *path, b])
-        line = spread(line, max(9, round((one.long or length(line)) / every) + 1))
-        far = np.arange(len(line)) * every
-        near = np.minimum(max(one.d / 2 + AIR + 0.25, min(wide, 2.5)), one.d / 2 + 0.1 + 0.35 * np.minimum(far, far[::-1]))
-        thin, here = None, np.arange(2, len(line) - 2)
-        for _ in range(4 if one.half else 1):
-            line = rod(line, out, -into, one.long, near if thin is None else np.minimum(near, one.d / 2 + AIR + 0.35), view, soft=1.05 * soft, flat=None if thin is None else (here, thin[here], one.half))
-            if one.half:
-                thin, free = twist(room.field, line, one.half, first if first is not None else _across(out), last if last is not None else _across(into))
-            else:
-                free = float(room.field.at(line[3:-3]).min())
-        good = min(tightest(line) / soft, 1) + min(free / (one.d / 2 + AIR), 1)
-        if good > best[2]:
-            best = line, thin, good
-            told = f"{name}: tightest bend {tightest(line):.1f} of {soft:.1f} mm, least room {free - one.d / 2:.1f} mm, {length(line) + 2 * straight:.0f} mm long"
-        if good > 1.99:
-            break
-    if best[0] is None:
-        raise SystemExit(f"{name}: no way found")
-    print(told, flush=True)
-    return {"on": room.body, "points": [best[0].round(2).tolist()]} | ({"thin": best[1].round(3).tolist()} if one.half else {})
+        else:
+            stops, path = [a + 3 * out, *map(np.array, one.by), b + 3 * into], []
+            for here, there in zip(stops, stops[1:]):
+                found = find([piece], here, there, wide)
+                path = None if found is None or path is None else path + [point for _, point in found]
+            if not path:
+                continue
+            guess = np.vstack([a, *path, b])
+        guess = spread(guess, max(9, round((one.long or length(guess)) / every) + 1))
+        far = np.arange(len(guess)) * every
+        for most, firm in ((max(least, min(wide or 2.5, 2.5)), 1.25), (least, 1.25), (least, 1.7)):  # with room to spare, then only as much as it needs, then with more weight on the bend
+            near = np.minimum(most, one.d / 2 + 0.1 + 0.03 * np.minimum(far, far[::-1]))  # at a plug or a tie it may lie close
+            line, thin, here = guess if firm < 1.5 else line, None, np.arange(2, len(guess) - 2)
+            for _ in range(4 if one.half else 1):
+                line = rod(line, out, -into, one.long, near if thin is None else np.minimum(near, least), view, soft=firm * soft, rounds=((50, 60), (500, 300), (3000, 900)), flat=None if thin is None else (here, thin[here], one.half))
+                if one.half:
+                    thin, free = twist(room.field, line, one.half, first if first is not None else _across(out), last if last is not None else _across(into))
+                    share = free / (one.d / 2 + AIR)
+                else:
+                    free = room.field.at(line)[3:-3]
+                    share, free = float((free / np.minimum(near, one.d / 2 + AIR)[3:-3]).min()), float(free.min())  # it may lie close at a tie or a plug
+            good = min(tightest(line) / soft, 1.02) + min(share, 1)
+            if good > best[0]:
+                best = good, line, thin, tightest(line), free - one.d / 2, length(line) + sum(straight)
+            if share > 0.93 and tightest(line) > 1.01 * soft:
+                return best[1:]
+    if len(best) == 1:
+        raise SystemExit(f"{name}: no way found from {start.round(1)} to {end.round(1)}")
+    return best[1:]
 
 
 def find_all(ways: dict[str, Way], file: Path, room: Room):

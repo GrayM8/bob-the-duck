@@ -212,7 +212,7 @@ color = "#2a2c30"
 [[printed]]
 name = "head_tray"
 on = "head_assembly"
-grams = 72.2
+grams = 74.0
 layer = "shell"
 color = "#17181a"
 
@@ -547,8 +547,8 @@ at = [14.7, 0.0, 196.6]
 
 [section.head_assembly]
 name = "head"
-grams = 712.3
-at = [30.6, -2.9, 206.1]
+grams = 729.2
+at = [31.0, -2.4, 205.8]
 
 [section.left_antenna_holder]
 name = "left antenna"

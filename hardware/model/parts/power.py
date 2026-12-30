@@ -244,6 +244,7 @@ def regulator():
         name_ = name if name != "ground" else ("ground_in" if "ground_out" in seen else "ground_out")
         seen.add(name_)
         ports.append(Port(name_, (x, -10.16, -thick), (0, 0, -1), "two solder holes 1.02 mm, 2.54 apart", (pins[name],)))
+        ports += [Port(f"{name_} {n}", (x, y, -thick), (0, 0, -1), "solder hole 1.02 mm", (pins[name],)) for n, y in ((1, -8.89), (2, -11.43))]
     return Part(
         "regulator", "5 volt regulator", "bought", "electronics", "Turns battery power into 5 volts for the computer, eyes and sound.", bodies,
         Shape("maker file", REGULATOR_LINK, 0.3, "Our own shape, measured from Pololu's 3D file for this family of boards. The smallest parts are left out."),

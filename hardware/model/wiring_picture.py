@@ -32,6 +32,7 @@ CABLES = {
     "five": ((FIVE, GROUND), 3.0, "5 V and its ground wire"),
     "servo": ((BATTERY, GROUND, SERVO), 2.1, "Servo cable: battery power, ground and data in one flat cable"),
     "small servo": ((FIVE, GROUND, SERVO), 2.1, "Antenna servo cable: 5 V, ground and data"),
+    "eye": ((FIVE, GROUND, SIGNAL), 1.6, "Eye cable: 5 V, ground and data, three thin wires"),
     "usb": ((USB,), 5.0, "USB: data, and 5 V for small things"),
     "computer": ((COMPUTER,), 3.4, "Three thin wires: what the computer and the servos tell each other"),
     "sensor": ((SENSOR,), 3.4, "Four thin wires: 3.3 V, ground and the motion sensor's data"),
@@ -286,39 +287,42 @@ for a in np.radians(range(0, 360, 60)):
     ax.plot([98, 98 + 2.6 * np.cos(a)], [105, 105 + 2.6 * np.sin(a + 0.5)], color="#8b919b", lw=2.6, zorder=8.1)
 
 # the servo board's and the motion sensor's thin cables
-cable("computer", (130.5, 47.2), (130.5, 51.4), (95, 51.4), (95, 99), of="servo_link")
-tag(95, 60, "Three thin wires,\n30 AWG, to a small\nguard on the\ncomputer's pins")
+cable("computer", (130.5, 47.2), (130.5, 51.4), (95, 51.4), (95, 92.4), of="servo_link")
+card(93.6, 92.4, 110.4, 97.6, "Pin guard", "Keeps 12 V off the pins", size=11)
+for x in (99, 104):
+    cable("computer", (x, 97.6), (x, 99), of="servo_link")
+tag(95, 60, "Three thin wires,\n30 AWG")
 cable("sensor", (58.5, 45), (58.5, 54), (74.5, 54), (74.5, 76.5), (92, 76.5), (92, 99), of="motion_sensor")
 tag(74.5, 66, "Four thin wires, 30 AWG,\nsmall plug below,\nthe Pi's pins above")
 
 # 5 V: one way only for the computer, one for all the rest
 card(56, 80.6, 79, 89.6, "5 V regulator", "Turns battery power\ninto 5 V, up to 5.5 A", chip_icon("#1d5fa8"))
-card(56, 92.4, 79, 98.6, "5 V split", "Two lever connectors", split_icon, size=11)
+card(56, 93, 79, 99.2, "5 V split", "Two lever connectors", split_icon, size=11)
+card(53, 102.4, 79, 112.4, "Head's little board", "Soldered by hand: the\nantennas' fuse, a diode for\neach eye, the lamp's switch", chip_icon("#1f5a34"))
+card(53, 115.6, 79, 123.2, "Antennas' servo board", "Turns USB into\nservo data", chip_icon("#2a4f9c"), size=11)
 cable("five", (79, 87), (88.4, 87), (88.4, 99), of="computer_power")
-tag(88.4, 93, f"the Pi's\n5 V pins,\n{connections.BY_ID['computer_power'].gauge}", size=8.2)
-cable("five", (67.5, 89.6), (67.5, 92.4), of="split_power")
-cable("five", (79, 94), (81.5, 94), (81.5, 80), (133, 80), (133, 86.2), (138, 86.2), of="ears_power")
-cable("five", (79, 97), (81.5, 97), (81.5, 115.6), (79, 115.6), of="antennas_power")
-cable("five", (67.5, 98.6), (67.5, 101), of="lamp_power")
-cable("five", (56, 95.5), (47, 95.5), (47, 98.4), (43, 98.4), of="left_eye_power")
-cable("five", (43, 89.2), (47, 89.2), (47, 95.1), of="right_eye_power")
-tag(51.5, 95.5, "5 V", size=8.4), tag(133, 83.2, "5 V", size=8.4)
+tag(88.4, 93, f"the Pi's\n5 V pins,\n{gauge('computer_5v')}", size=8.2)
+cable("five", (67.5, 89.6), (67.5, 93), of="split_power")
+cable("five", (67.5, 99.2), (67.5, 102.4), of="board_power")
+cable("five", (67.5, 112.4), (67.5, 115.6), of="antennas_power")
+cable("five", (79, 96), (81.5, 96), (81.5, 80), (133, 80), (133, 86.2), (138, 86.2), of="ears_power")
+tag(133, 83.2, f"5 V, {gauge('ears_5v')}", size=8.4)
 
 # left: antennas, eyes, headlamp
-card(8, 114.5, 43, 123, "Left antenna servo", "Small 5 V servo,\n3-pin plug", servo_icon)
-card(8, 105.2, 43, 113.7, "Right antenna servo", "Never plug it into\nthe leg servos' cables", servo_icon)
-card(8, 95.9, 43, 104.4, "Left eye screen", "Waveshare round AMOLED,\nsmall plug with 12 pins", eye_icon)
-card(8, 86.6, 43, 95.1, "Right eye screen", "One signal wire feeds\nboth eyes", eye_icon)
-card(53, 113.6, 79, 122.6, "Antennas' servo board", "Turns USB into servo data.\nHas a fuse in its 5 V wire", chip_icon("#2a4f9c"))
-card(53, 101, 79, 110, "Headlamp", "1 watt white light, with\na resistor and a transistor", lamp_icon)
-cable("small servo", (53, 119.6), (43, 119.6), of="left_antenna")
-cable("small servo", (53, 116), (48, 116), (48, 109.4), (43, 109.4), of="right_antenna")
+card(8, 115.6, 43, 123, "Left antenna servo", "Small 5 V servo, 3-pin plug", servo_icon)
+card(8, 107.4, 43, 114.8, "Right antenna servo", "Never plug it into\nthe leg servos' cables", servo_icon)
+card(8, 99.2, 43, 106.6, "Left eye screen", "Waveshare round AMOLED,\nsmall plug with 12 pins", eye_icon)
+card(8, 91, 43, 98.4, "Right eye screen", "The same signal goes\nto both eyes", eye_icon)
+card(8, 82.8, 43, 90.2, "Headlamp", "1 watt white light", lamp_icon)
+cable("small servo", (53, 120.6), (43, 120.6), of="left_antenna")
+cable("small servo", (53, 117.4), (48, 117.4), (48, 111.1), (43, 111.1), of="right_antenna")
+cable("eye", (53, 109.6), (45.8, 109.6), (45.8, 102.9), (43, 102.9), of="left_eye")
+cable("eye", (53, 107), (48.4, 107), (48.4, 94.7), (43, 94.7), of="right_eye")
+cable("five", (53, 104.2), (51, 104.2), (51, 86.5), (43, 86.5), of="lamp")
+tag(48.4, 99, f"3 wires,\n{gauge('left_eye_cable')}", size=8.2)
 cable("usb", (84, 119.6), (79, 119.6), of="antennas_usb")
-cable("signal", (84, 105.5), (79, 105.5), of="lamp_switch")
-cable("signal", (84, 111.8), (50.5, 111.8), (50.5, 101.8), (43, 101.8), of="eyes_data")
-cable("signal", (50.5, 103), (50.5, 92.6), (43, 92.6), of="eyes_data")
-shape(Circle, (50.5, 101.8), 0.55, fc=SIGNAL)
-tag(66, 111.8, "thin wires from the Pi's pins", size=8.4)
+cable("signal", (84, 109), (79, 109), of="eyes_data")
+cable("signal", (84, 106), (79, 106), of="lamp_switch")
 
 # right: cameras and sound
 card(126, 114.5, 154, 123.5, "Depth camera", "Sees how far away things\nare. USB-C plug", depth_icon)
@@ -339,12 +343,12 @@ cable("signal", (164, 88), (168, 88), of="speaker")
 # ---- legend
 ax.text(4, -7.2, "What the lines mean", fontsize=12.5, weight="bold", color=INK, va="center")
 for i, (colors, wide, text) in enumerate(CABLES.values()):
-    x, y = 4 + 62 * (i // 3), -10.2 - 2.9 * (i % 3)
+    x, y = 4 + 62 * (i // 4), -9.6 - 2.45 * (i % 4)
     for k, color in enumerate(colors):
         dy = (k - (len(colors) - 1) / 2) * wide / 72 * 10
         ax.plot([x, x + 6], [y + dy, y + dy], color=color, lw=wide, solid_capstyle="round", zorder=5)
     ax.text(x + 8, y, text, fontsize=10.3, color=INK, va="center")
-ax.text(74, -7.2, "Colors only tell the jobs apart here. The real wires' colors aren't decided yet. Each leg has two cables from the board: one for the hip, one for knee and ankle.", fontsize=10.3, color=SOFT, va="top", linespacing=1.25)
+ax.text(54, -6.4, "Colors only tell the jobs apart here. The real wires' colors aren't decided yet. Each leg has two cables from the board: one for the hip, one for knee and ankle.", fontsize=10.3, color=SOFT, va="top", linespacing=1.25)
 
 
 def mark() -> str:
@@ -357,7 +361,7 @@ def mark() -> str:
 
 def check():
     assert drawn == set(connections.BY_ID), f"Not in the picture, or not in connections.py: {sorted(drawn ^ set(connections.BY_ID))}"
-    known = {"computer", "depth_camera", "heat_plate", "camera", "ears_board", "microphone_ring", "speaker", "headlamp", "reflector", "regulator", "antenna_adapter", "split_5v", "split_ground",
+    known = {"computer", "depth_camera", "heat_plate", "camera", "ears_board", "microphone_ring", "speaker", "headlamp", "reflector", "regulator", "antenna_adapter", "split_5v", "split_ground", "head_board", "pin_guard", "pin_plug",
              *(f"{side}_{part}" for side in ("left", "right") for part in ("eye", "antenna_servo", "antenna_horn"))}
     assert HEAD_PARTS <= known, f"New in the head: {sorted(HEAD_PARTS - known)}"
 

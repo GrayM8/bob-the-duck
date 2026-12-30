@@ -7,8 +7,8 @@ from robot import robot
 WIRES = {wire.id for wire in robot().wires}
 NAMES = {  # electric parts, and what connections.py calls them
     "amoled_eye": "left eye", "battery": "battery", "button_board": "power button", "button_light": "power button", "button_switch": "power button", "depth_camera": "depth camera",
-    "ears_board": "hearing board", "headlamp": "headlamp", "reflector": "headlamp", "jack": "charging jack", "microphone_ring": "microphone ring", "motion_sensor": "motion sensor",
-    "power_board": "power board", "raspberry_pi_5": "computer", "regulator": "5 v regulator", "servo_adapter": "servo board", "speaker": "speaker", "wago_5": "5 v split",
+    "ears_board": "hearing board", "head_board": "head's little board", "headlamp": "headlamp", "reflector": "headlamp", "jack": "charging jack", "microphone_ring": "microphone ring", "motion_sensor": "motion sensor",
+    "pin_guard": "guard on its pins", "pin_plug": "pins 2, 4, 6 and 14", "power_board": "power board", "raspberry_pi_5": "computer", "regulator": "5 v regulator", "servo_adapter": "servo board", "speaker": "speaker", "wago_5": "5 v split",
     "wide_camera": "color camera", "xt30_female": "battery's plug", "xt30_male": "battery's plug",
 }  # fmt: skip
 

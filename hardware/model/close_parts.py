@@ -26,6 +26,8 @@ class Close:
 
 
 CLOSE: tuple[Close, ...] = (
+    # ---- the head's little boards
+    Close("head_tray", "pin_guard", 0.75, "Neither moves: the guard sits on the computer's pins, and the floor is screwed on below it. If both are 0.2 mm too big, 0.4 mm are left."),
     # ---- hips: what turns here hangs on the same servo as what it passes, so the two can't come closer than drawn by more than
     # the printer's error. Two printed parts that are both 0.2 mm too big still miss each other by 0.1 mm at 0.5
     Close("*_hip_bracket", "*_hip_lower", 0.5, "The horns of the servo in the lower block carry the bracket at both ends, so it can't shift toward the block."),

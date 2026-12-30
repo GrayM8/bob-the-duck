@@ -250,7 +250,8 @@ shop = "Waveshare"
 link = "https://www.waveshare.com/esp32-s3-touch-amoled-1.32.htm"
 read = 2026-12-30
 how = "search"
-note = "$20.97 each from four."
+ready = ["28 AWG"]
+note = "$20.97 each from four. Each comes with a cable for its 12-pin plug. How long it is, isn't said: the right eye needs 16 cm, the left one 8."
 
 [[part]]
 group = "Eyes and ears"
@@ -313,7 +314,7 @@ how = "search"
 [[part]]
 group = "Eyes and ears"
 name = "IRLB8721 transistor"
-for = "Lets the computer switch the headlamp."
+for = "Lets the computer switch the headlamp. On the head's little board."
 count = 1
 packs = [[1, 2.25]]
 shop = "Adafruit"
@@ -325,8 +326,8 @@ note = "Sold out at Adafruit on that day."
 
 [[part]]
 group = "Eyes and ears"
-name = "Resistor, 5.6 ohm, 1 W or more"
-for = "Keeps the headlamp from burning out."
+name = "Resistor, 5.6 ohm, 2 W, Vishay PR02"
+for = "Keeps the headlamp from burning out. On the head's little board."
 count = 1
 packs = [[1, 0.30]]
 shop = "DigiKey"
@@ -428,8 +429,8 @@ note = "Its light is narrow, 25 degrees. Sand its tip a little if the slit looks
 [[part]]
 group = "Power"
 name = "Board full of holes, 4 x 6 cm, 3 pieces, Adafruit 4785"
-for = "A small piece of one holds the switch and the light behind the key."
-model = ["button_board"]
+for = "A small piece of one holds the switch and the light behind the key. Another one, sawn in half, becomes the head's little board and the pin guard."
+model = ["button_board", "head_board"]
 count = 1
 packs = [[3, 2.50]]
 shop = "Adafruit"
@@ -451,14 +452,13 @@ how = "search"
 
 [[part]]
 group = "Power"
-name = "Littelfuse 60R110XU"
-for = "A fuse that resets itself, for the antennas' 5 V."
+name = "Littelfuse RUEF110"
+for = "A fuse that resets itself, for the antennas' 5 V. On the head's little board."
 count = 1
-packs = [[1, 1.30]]
+packs = [[1, 0.60]]
 shop = "DigiKey"
-link = "https://www.digikey.com/catalog/en/partgroup/polyfuse-60r-series/10877"
-read = 2026-12-30
-how = "search"
+link = "https://www.digikey.com/en/products/detail/littelfuse-inc/RUEF110/5015995"
+how = "guess"
 
 [[part]]
 group = "Power"
@@ -473,10 +473,39 @@ how = "ours"
 
 [[part]]
 group = "Power"
-name = "Capacitor, 470 uF, 10 V"
-for = "Keeps the antennas' 5 V steady."
+name = "Capacitor 470 uF, 10 V, Panasonic EEU-FR1A471"
+for = "Keeps the antennas' 5 V steady. On the head's little board."
 count = 1
-packs = [[1, 0.40]]
+packs = [[1, 0.70]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/panasonic-industry/EEU-FR1A471/9921021"
+how = "guess"
+
+[[part]]
+group = "Power"
+name = "Resistors, 1/4 W: 100 ohm, 470 ohm, 1 k and 10 k"
+for = "Three go onto the pin guard, the 10 k onto the head's little board. One of each."
+count = 4
+packs = [[1, 0.10]]
+shop = "DigiKey"
+how = "guess"
+
+[[part]]
+group = "Power"
+name = "Vishay BAT85S-TAP diode"
+for = "On the pin guard: they keep a crushed neck cable from killing the computer."
+count = 2
+packs = [[1, 0.25]]
+shop = "DigiKey"
+how = "guess"
+
+[[part]]
+group = "Power"
+name = "Socket with 2 x 10 holes, 2.54 mm apart, 8.5 mm tall"
+note = "Sullins PPTC102LFBN-RC should be one. Check its height before you order."
+for = "Plugs the pin guard onto the computer's pins."
+model = ["pin_guard"]
+packs = [[1, 1.10]]
 shop = "DigiKey"
 how = "guess"
 
@@ -543,19 +572,18 @@ how = "search"
 
 [[part]]
 group = "Wires and plugs"
-name = "Harwin M20-1070500 plug for 2 x 5 pins"
-for = "Goes onto the computer's first ten pins, so that nothing can be plugged in shifted."
-count = 1
-packs = [[1, 0.42]]
+name = "Harwin M20-1070700 plug for 2 x 7 pins"
+for = "Goes onto the computer's first 14 pins, so that nothing can be plugged in shifted."
+model = ["pin_plug"]
+packs = [[1, 0.50]]
 shop = "DigiKey"
-link = "https://www.digikey.com/en/products/detail/harwin-inc/M20-1070500/3727997"
-read = 2026-12-30
-how = "search"
+link = "https://www.digikey.com/en/products/detail/harwin-inc/M20-1070700/3724361"
+how = "guess"
 
 [[part]]
 group = "Wires and plugs"
 name = "Harwin M20-1160042 contact, 22 to 30 AWG"
-for = "Up to ten go into that plug."
+for = "Ten go into that plug."
 count = 10
 reserve = 0.5
 packs = [[1, 0.10]]
@@ -567,10 +595,42 @@ how = "search"
 # Wire goes by thickness and length, for all colors together: which colors the real wires get is not decided yet.
 [[part]]
 group = "Wires and plugs"
+name = "JST PH plug with 100 mm of wire, Adafruit 261"
+for = "The headlamp's cable."
+count = 1
+ready = ["26 AWG"]
+packs = [[1, 0.75]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/261"
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Wires and plugs"
+name = "JST B2B-PH-K socket, 2 pins"
+for = "Takes the headlamp's plug, on the head's little board."
+count = 1
+packs = [[1, 0.10]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/jst-sales-america-inc/B2B-PH-K-S-LF-SN/926611"
+read = 2026-12-30
+how = "search"
+
+[[part]]
+group = "Wires and plugs"
+name = "JST PHR-4 plug with its contacts SPH-002T-P0.5S"
+for = "The hearing board's 5 V and USB in one plug."
+count = 1
+packs = [[1, 0.50]]
+shop = "DigiKey"
+how = "guess"
+
+[[part]]
+group = "Wires and plugs"
 name = "Silicone wire 22 AWG, by the meter"
 for = "The servo cables we make, 12 V and ground up the neck and in the tail, the key, and 5 V inside the head."
-# more: 0.6 for bits and mistakes, and what the model doesn't hold yet: 1 for the neck's second ground wire, 2 for inside the head
-wire = { thick = "22 AWG", more = 3.6 }
+# more: 0.6 for bits and mistakes, and what the model doesn't hold yet: 1 for the neck's second ground wire
+wire = { thick = "22 AWG", more = 1.6 }
 reserve = 0.3
 packs = [[1, 1.99]]
 shop = "GetFPV"
@@ -590,6 +650,16 @@ link = "https://www.getfpv.com/silicone-wire-18awg-1mtr.html"
 read = 2026-12-30
 how = "page"
 note = "Color: not decided yet. The shop sells whole meters, and two of them leave room for two colors."
+
+[[part]]
+group = "Wires and plugs"
+name = "Wire 24 AWG, UL1061, at most 1.2 mm thick, by the meter"
+for = "5 V and ground for the hearing board, and the power button. With a thicker cover it can't turn below the hearing board's plug."
+wire = { thick = "24 AWG", more = 0.2 }
+reserve = 0.2
+packs = [[1, 0.60]]
+shop = "DigiKey"
+how = "guess"
 
 [[part]]
 group = "Wires and plugs"
