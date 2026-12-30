@@ -256,6 +256,8 @@ Holes, bosses and gaps are in [`design_rules.py`](design_rules.py). What they ho
 Largest pulls, in falls: `trunk_bottom`'s four screws up to 320 N and 180 N sideways each, `bearing_mount`'s two up to 100 N and 130 N. The left knee's horn screws take up to 630 N sideways each in a 20 cm drop, the two into the leg spacer 570 N.
 
 ## Our parts, weakest first
+> **These numbers are being judged again** since 30 December, 09:30, so don't count on "passes" yet: the strength program looked too coarsely, so parts could come out up to about a quarter too strong. First result: the turn link holds 1.42 times the hardest fall, not 1.51, and needs 1.5.
+
 Judged on 30 December with the loads above, printed solid. The number is how many times the load the part holds, in the hardest single moment of all runs. Bold is the case that decides.
 
 | Part | Plastic | Ordinary step, needs 1.3 | Hardest of walking, 2 | Getting up, 2 | Blocked servo, 1.5 | Fall, 1.5 | 10 cm drop, a wish |
@@ -281,7 +283,7 @@ Judged on 30 December with the loads above, printed solid. The number is how man
 | Outer foot arm, `right_foot_outer_arm` | PA612-CF15 | 13.8 | 15.9 | **6.11** | 7.25 | 5.48 | 5.79 |
 | Bearing holder in the head, `bearing_mount` | ASA | 59.0 | 57.1 | 12.1 | 14.5 | **7.94** | 11.9 |
 
-- **Everything passes, two parts only just.** The back cage breaks first right behind the inserts in its two feet, where the battery pulls it off the deck. In v1.4 it held 1.11 there.
+- **By the numbers above everything passes, two parts only just.** The back cage breaks first right behind the inserts in its two feet, where the battery pulls it off the deck. In v1.4 it held 1.11 there.
 - **The hip bracket works at its limit in everyday life too,** and not just in rare falls: walking, getting up and falling all bend its rear arm where it meets the wall, (-36.8, 51.6, 9.2). The hardest of 381 get-ups brings it to 1.997.
 - The turn link is right at its limit: counted one by one, 1 of 439 falls is just below 1.5.
 - Tight screws don't make the back cage stronger. Each foot has to take about 300 N sideways, and the friction of one tight screw holds a third of that at most.

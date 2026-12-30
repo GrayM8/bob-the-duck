@@ -73,7 +73,7 @@ Trunk, neck, legs, feet and the head's bearing holder, drawn in `frame/`. The [3
 - **Where the swing ends:** nothing touches until 3 degrees past the joint's limits. Forward, a soft pad on the outer thigh plate then lands on the bracket. Backward there is nothing to hit. Two more pads under the inner plate end the knee's travel. All six pads of the robot are the same small TPU part, `knee_pad()` in `legs.py`, held by two pegs.
 - **Cables:** the one to the hip swing servo comes over the bracket's wall into the servo's upper socket. The one to the knee crosses the bracket's roof under two cable ties, hangs in a loose loop behind the hip's axis, and is tied once more to the outer thigh plate.
 - The inner thigh plate slopes at its rear edge, because the body comes near there when the leg is swung back with the foot turned out.
-- **How strong the bracket is,** calculated, not measured ([LOADS.md](../model/LOADS.md#our-parts-weakest-first)). The numbers say how many times the load it holds; each case needs the second column:
+- **How strong the bracket is,** calculated, not measured ([LOADS.md](../model/LOADS.md#our-parts-weakest-first)). The numbers say how many times the load it holds; each case needs the second column. **All of them, and the hip blocks' below, are being judged again** since 30 December: the strength program looked too coarsely, so parts could come out up to about a quarter too strong. First result: the turn link holds 1.42 times the hardest fall, not 1.51, and needs 1.5.
 
 | | needs | published bracket | ours, v1 | **ours, v1.3** |
 |---|---|---|---|---|
