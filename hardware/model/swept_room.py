@@ -113,7 +113,7 @@ def round_link(link: str, step: float) -> np.ndarray:
     box = np.round(LINKS_LOW / step).astype(int), np.round(LINKS_HIGH / step).astype(int)
     full = np.zeros(box[1] - box[0] + 1, bool)
     for other, chain in others.items():
-        items = [i for i in robot().items if i.on == other and i.id not in REDRAWN and not any(f"{name}_screw" in i.id for name in REDRAWN)]
+        items = [i for i in robot().items if i.on == other and i.part.kind != "wire" and i.id not in REDRAWN and not any(f"{name}_screw" in i.id for name in REDRAWN)]
         cells = np.concatenate([1.0 * dots(put(item, piece.corners), piece.sides) for item in items for piece in build(item.part).bodies])
         cells = np.unique(np.round(cells / step).astype(np.int32), axis=0)
         for i, name in enumerate(chain):
