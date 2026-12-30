@@ -604,9 +604,15 @@
       {
         "version": "v4.1",
         "date": "2026-12-30 07:30",
-        "state": "in use",
+        "state": "replaced",
         "what": "Hip blocks v3.1 and hip bracket v1.3.",
         "commit": "ac271ef"
+      },
+      {
+        "version": "v4.2",
+        "date": "2026-12-30 10:34",
+        "state": "in use",
+        "what": "Hip bracket v1.4."
       }
     ]
   },
@@ -648,9 +654,15 @@
       {
         "version": "v1.3",
         "date": "2026-12-30 07:30",
-        "state": "in use",
+        "state": "replaced",
         "what": "A clip behind the wall holds the swing servo's cable where it bends the least, and the second cable tie on the roof is turned by 50 degrees. Both let the cables last much longer. The cable's slot in the wall is closed again, and the rear arm is 0.5 mm thicker.",
         "commit": "ac271ef"
+      },
+      {
+        "version": "v1.4",
+        "date": "2026-12-30 10:34",
+        "state": "in use",
+        "what": "About a tenth stronger, for 0.5 g more. The weakest place was the cutout for the hip side servo's plugs, where the arm's pull goes round a hollow corner and tears at the layers. That corner is much rounder now, with more plastic beside it. The thin web beside the lower screw of the hip swing servo got a foot."
       }
     ]
   },
@@ -1335,7 +1347,8 @@
           "get-up": "v3",
           "head steadying": "v4.1",
           "power button": "v1.1"
-        }
+        },
+        "commit": "e319900"
       }
     ]
   }

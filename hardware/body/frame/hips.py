@@ -38,6 +38,7 @@ HIGH = 15.3  # z of the arms' upper edge
 ARM = 7.5  # thickness of the arms at the horns
 GRIP = 5.2  # plastic under the heads of the horns' screws, M3 x 8
 WALL = 55.0, 65.0  # y of the wall's two faces
+NECK = 14.0, 50.9, 13.9  # the hollow corner between the rear arm and the roof: its radius, y of the plastic beside it, and z where the round ends
 SHAFT = -27.0, -17.0, 61.6  # behind the wall, where the cable goes down to the servo's plug: x of its sides, and y of the wall there
 CLIP = -23.0, 11.0, 14.0  # x of the cable's middle in its clip, and the clip's lower and upper end. Above it the loose loop begins
 BLOCK = -16.8  # x where the solid block between the wall and the servo ends
@@ -84,8 +85,12 @@ def horn_holes(face, out):
 
 
 def plug_way():
-    """Room behind the rear arm for the two plugs of the hip side servo while the leg leans, and for their cables going up."""
-    return across([*ring(10.75, 23, 157, 2), (0, 14), (0, 40), (52.6, 40), (52.4, 11.5), (51.6, 9.2), (50.2, 7.3), (48.0, 5.9)], -60, REAR + 0.01)
+    """Room behind the rear arm for the two plugs of the hip side servo while the leg leans, and for their cables going up. When he gets up,
+    the arm's pull goes round this hollow corner up to the roof and tears at the layers there. So the round is as large and the plastic
+    beside it as deep as the plugs let it: 0.7 mm at the furthest lean."""
+    r, end, z = NECK
+    corner = [(end - r + r * sin(radians(a)), z - r * cos(radians(a))) for a in range(90, 34, -5)]
+    return across([*ring(10.75, 17, 163, 2), (0, 14), (0, 40), (52.6, 40), (52.6, z + 1.7), *corner], -60, REAR + 0.01)  # above it the servo's case passes
 
 
 def bevel(face, out, start, deep, lean):
@@ -103,7 +108,7 @@ def rounding(y, way, x0, x1, r=5.0):
 def arms():
     side = across([(50.5, HIGH), *ring(10.9, 110, 240, 5), (52.6, BASE), (110, BASE), (110, HIGH)], -60, 20)
     front = [(FRONT, 20), (FRONT + ARM, 20), (FRONT + ARM, 65), (FRONT, 65)]
-    rear = [(REAR, 20), (REAR - ARM, 20), (REAR - ARM, 41.0), (-48.0, 44.7), (-49.4, 47.3), (-49.4, 56.0), (-46.1, 59.3), (-46.1, 65), (REAR, 65)]  # thicker toward the wall
+    rear = [(REAR, 20), (REAR - ARM, 20), (REAR - ARM, 41.0), (-48.0, 44.7), (-51.0, 48.9), (-51.0, 54.4), (-46.1, 59.3), (-46.1, 65), (REAR, 65)]  # thicker toward the wall
     return side & (flat(front, BASE, HIGH) + flat(rear, BASE, HIGH))
 
 
@@ -128,6 +133,8 @@ def housing():
     # the outer plate, in two steps, because the thigh swings past behind it
     shape += along([(-32, TOP), (-32, 10.8), (-20.5, -0.7), (-14.5, -3.8), (-10.8, -9.0), (-8.5, -15.4), (-8.5, BASE), *front], FACE, 110.1)
     shape += along([(-28.5, TOP), (-28.5, 15.0), (-24.5, 13.3), (-19.5, 8.0), (-16.5, 1.0), (-13.0, -4.0), (-9.7, -8.4), (-9.7, -14.0), (-8.5, -15.4), (-8.5, BASE), *front], 110.0, END)  # stop() cuts its lower edge, close by a screw's pocket
+    # a foot under the thin web beside the lower screw. The thigh plate swings past in front of it, and along its slanted edge the servo's raised face goes in
+    shape += along([(-10.0, -8.5), (-14.0, -10.6), (-14.0, -12.5), (-11.1, -15.4), (-8.4, -15.4), (-8.4, -8.5)], FACE, 107.95)
     return shape
 
 
@@ -145,7 +152,7 @@ def room():
     # a relief along the servo's upper and lower outer edge, so that no sharp inside corner starts a crack
     cut = bar(FACE - 0.55, 12.75, 1.6, -30.3, FRONT) + bar(FACE - 0.55, -12.75, 1.6, -8.6, FRONT)
     cut += along([(BLOCK - 1, 9.3), (-4.9, 9.3), (-3.0, 0), (-3.0, BASE - 1), (BLOCK - 1, BASE - 1)], 72.0, BACK + 0.5)  # its raised back, open below, where it comes in
-    cut += box(-50, FRONT, FACE - 0.1, 108.2, -7.8, 7.8) + rod(*SWING, 21.2, FACE - 1, 120)  # its label and its horn
+    cut += box(-26.3, FRONT, FACE - 0.1, 108.2, -7.8, 7.4) + rod(*SWING, 21.2, FACE - 1, 120)  # its raised face with the label, which comes in from below, and its horn
     # the cable from the hip side servo comes down behind the wall and into the servo's upper socket. The lower one stays empty
     low, high, y = SHAFT
     r = TOP - CLIP[2]  # the wall's upper edge is round, down to where the clip holds the cable
@@ -181,6 +188,7 @@ def bracket():
     shape += clip()
     # no sharp corner where the roof leaves the block
     shape += flat([(BLOCK - 6.1, BACK), (BLOCK - 6.1, 73.0), (BLOCK, 67.0), (BLOCK + 1, 67.0), (BLOCK + 1, BACK)], 11.0, TOP)
+    shape += flat([(-25.8 + 5 * sin(radians(a)), BACK - 5.1 + 5 * cos(radians(a))) for a in range(0, 46, 9)] + [(BLOCK - 4, BACK), (-25.8, BACK)], 11.8, TOP - 4.6)
     # round edges where the cable lies, and curved tunnels for its ties
     shape -= rounding(BACK - 0.1, -1, -40.0, BLOCK - 0.2) + rounding(END, 1, -40, 20)
     for x, y, off in TIES:

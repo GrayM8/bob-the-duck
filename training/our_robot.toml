@@ -261,7 +261,7 @@ color = "#17181a"
 [[printed]]
 name = "left_hip_bracket"
 on = "left_roll_to_pitch_assembly"
-grams = 58.7
+grams = 59.3
 layer = "frame"
 color = "#17181a"
 
@@ -373,7 +373,7 @@ color = "#17181a"
 [[printed]]
 name = "right_hip_bracket"
 on = "right_roll_to_pitch_assembly"
-grams = 58.7
+grams = 59.3
 layer = "frame"
 color = "#17181a"
 
@@ -499,13 +499,13 @@ at = [-20.1, -35.4, 15.2]
 
 [section.left_roll_to_pitch_assembly]
 name = "left bracket"
-grams = 125.6
-at = [-21.0, 75.5, 0.2]
+grams = 126.2
+at = [-21.4, 75.5, 0.2]
 
 [section.right_roll_to_pitch_assembly]
 name = "right bracket"
-grams = 125.6
-at = [-21.0, -75.5, 0.2]
+grams = 126.2
+at = [-21.4, -75.5, 0.2]
 
 [section.knee_and_ankle_assembly]
 name = "left thigh"
