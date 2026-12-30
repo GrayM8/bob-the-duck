@@ -37,6 +37,7 @@ from mjlab.tasks.velocity import mdp as walking
 from mjlab.tasks.velocity.mdp import UniformVelocityCommand, UniformVelocityCommandCfg
 from mjlab.tasks.velocity.rl import VelocityOnPolicyRunner
 from mjlab.terrains import TerrainEntityCfg
+from mjlab.utils.lab_api.math import wrap_to_pi
 from mjlab.utils.noise import UniformNoiseCfg as Noise
 from mjlab.viewer import ViewerConfig
 
@@ -52,20 +53,20 @@ from sim import keep_head, our_robot, robot_spec
 
 FEET = {"left": "foot_assembly", "right": "foot_assembly_2"}
 STANCE = 0.55  # share of a step cycle that each foot is on the ground
-FOOT_LIFT = 0.036  # m
+FOOT_LIFT = 0.042  # m
 GRIP = (0.3, 1.0)  # of the floor, from slippery to rubbery
 MORE_IN_HEAD = (-100, 150)  # g the head may weigh less or more than in our_robot.toml
 # On springs, the calculated sole differs from robot to robot: times its stiffness and its damping.
 SOLE_STIFFNESS, SOLE_DAMPING = (0.6, 1.6), (0.2, 1.8)
 WEIGHTS = 0.08  # and every part weighs up to this share more or less than drawn
 # This share of the robots walks on MuJoCo's own soft floor instead, so that no walk depends on one model of the sole.
-PLAIN = 0.4
+PLAIN = 0.25
 # s, how fast that floor stops a foot. From about twice to half as stiff as our soft sole.
 FLOOR_HARD = (0.010, 0.022)
 RUGS = 12  # around every robot, somewhere else for each
-RUG_THICK = (0.003, 0.0085)  # m. Thicker ones are no-go zones.
-SILLS, SILL_THICK, SILL_WIDE, SILL_LONG = 4, (0.005, 0.0105), (0.03, 0.10), (0.8, 1.8)  # so many of them are door sills
-NO_RUGS, FAST_ON_RUGS = 0.3, 0.35  # share of the robots without any, and m/s for the others
+RUG_THICK = (0.004, 0.0088)  # m. Thicker ones are no-go zones.
+SILLS, SILL_THICK, SILL_WIDE, SILL_LONG = 5, (0.005, 0.0112), (0.03, 0.10), (0.8, 1.8)  # so many of them are door sills
+STRIPS, NO_RUGS, FAST_ON_RUGS = 0.45, 0.25, 0.35  # share of the robots without any, and m/s for the others
 RUG_SIZE = (0.05, 1.2)  # m long and wide, so some are more like a door sill
 LATE = {"delay_max_lag": 1, "delay_update_period": 100}  # sensors: 0 or 20 ms, for 2 s at a time
 # How much of the body's sway the neck counters and how many s ahead, see robot/steady.py, and
@@ -195,6 +196,24 @@ def lay_sills(env, env_ids, asset_cfg):
     env.sim.model.geom_size[:, ids] = size
 
 
+@requires_model_fields("geom_pos", "geom_size")
+def lay_strips(env, env_ids, asset_cfg, share):
+    """Some robots get all their rugs as strips right across, one behind the other, so that they meet an edge head-on
+    every second or two. With rugs lying anywhere they hang at one too seldom to learn how to get over it."""
+    ids = env.scene[asset_cfg.name].indexing.geom_ids[asset_cfg.geom_ids]
+    env.strips = torch.rand(env.num_envs, device=env.device) < share
+
+    def draw(low, high):
+        return low + (high - low) * torch.rand(env.num_envs, RUGS, device=env.device)
+
+    along = torch.linspace(-1.75, 1.75, RUGS, device=env.device) + draw(-0.04, 0.04)
+    place = torch.stack([along, 0 * along, 0 * along], -1)
+    size = torch.stack([draw(0.03, 0.10), 0 * along + 1.8, draw(RUG_THICK[0], SILL_THICK[1])], -1)
+    here, model = env.strips[:, None, None], env.sim.model
+    model.geom_pos[:, ids] = torch.where(here, place, tensor(model.geom_pos)[:, ids])
+    model.geom_size[:, ids] = torch.where(here, size, tensor(model.geom_size)[:, ids])
+
+
 @requires_model_fields("geom_pos")
 def take_rugs_away(env, env_ids, asset_cfg, share):
     """Some robots get a flat floor. Only these practice fast walking: nobody sees a rug
@@ -209,23 +228,59 @@ def take_rugs_away(env, env_ids, asset_cfg, share):
 
 class Drive(UniformVelocityCommand):
     """Where to walk. People mostly drive in one direction at a time, and often slowly, so
-    these come up more often than chance would have it."""
+    these come up more often than chance would have it.
+
+    With rugs around it also often keeps to one direction, straight at their edges, like somebody who steers it with a
+    camera. That's the hardest way onto a rug, both feet meet the edge at once, and by chance it's rare. And often it
+    just walks about over them, at any angle and in slight curves, as ../../robot/judge_blocked.py tests it."""
+
+    STRAIGHT, KEEPS = 0.25, (4.0, 10.0)  # share of the commands, and s that one lasts
+    ABOUT = 0.35
+
+    def __init__(self, cfg, env):
+        super().__init__(cfg, env)
+        self.straight = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
+        self.toward = torch.zeros(self.num_envs, device=self.device)  # rad
+
+    def _update_command(self, env_ids=None):
+        super()._update_command(env_ids)
+        off = wrap_to_pi(self.toward - self.robot.data.heading_w)
+        steer = (2 * off).clamp(-0.6, 0.6)
+        self.vel_command_b[:, 2] = torch.where(self.straight, steer, self.vel_command_b[:, 2])
 
     def _resample_command(self, env_ids):
         super()._resample_command(env_ids)
         n, device = len(env_ids), self.device
         kind = torch.rand(n, device=device)
         only = torch.ones(n, 3, device=device)
-        only[kind < 0.63] = torch.tensor([0.0, 0.0, 1.0], device=device)  # only turn
-        only[kind < 0.55] = torch.tensor([0.0, 1.0, 0.0], device=device)  # only sideways
+        only[kind < 0.75] = torch.tensor([0.0, 0.0, 1.0], device=device)  # only turn
+        only[kind < 0.67] = torch.tensor([0.0, 1.0, 0.0], device=device)  # only sideways
         only[kind < 0.40] = torch.tensor([1.0, 0.0, 0.0], device=device)  # only ahead or back
-        slow = torch.where(torch.rand(n, 1, device=device) < 0.2, 0.3, 1.0)
+        slow = torch.where(torch.rand(n, 1, device=device) < 0.4, 0.25 + 0.25 * torch.rand(n, 1, device=device), 1.0)
         self.vel_command_b[env_ids] *= only * slow
         fast = env_ids[kind < 0.12]  # straight ahead near top speed, which it learns last
         top = self.cfg.ranges.lin_vel_x[1]
         self.vel_command_b[fast, 0] = top * (0.6 + 0.4 * torch.rand(len(fast), device=device))
         careful = env_ids[self._env.has_rugs[env_ids]]
         self.vel_command_b[careful, 0] = self.vel_command_b[careful, 0].clamp(max=FAST_ON_RUGS)
+
+        self.straight[env_ids] = False
+        kind = torch.rand(len(careful), device=device)
+        about, chosen = careful[kind > 1 - self.ABOUT], careful[kind < self.STRAIGHT]
+        n = len(about)
+        self.vel_command_b[about, 0], self.vel_command_b[about, 1] = 0.08 + 0.17 * torch.rand(n, device=device), 0.0
+        self.vel_command_b[about, 2] = (0.6 * torch.rand(n, device=device) - 0.3) * (torch.rand(n, device=device) < 0.5)
+        self.is_standing_env[about] = False
+
+        n = len(chosen)
+        speed = 0.08 + 0.17 * torch.rand(n, device=device)
+        self.vel_command_b[chosen] = 0.0
+        self.vel_command_b[chosen, 0] = torch.where(torch.rand(n, device=device) < 0.2, -0.6 * speed, speed)
+        quarter = torch.where(self._env.strips[chosen], math.pi, math.pi / 2)  # the strips lie across x, rugs either way
+        nearest = (self.robot.data.heading_w[chosen] / quarter).round() * quarter
+        self.toward[chosen] = nearest + 0.2 * (torch.rand(n, device=device) - 0.5)
+        self.straight[chosen], self.is_standing_env[chosen] = True, False
+        self.time_left[chosen] = self.KEEPS[0] + (self.KEEPS[1] - self.KEEPS[0]) * torch.rand(n, device=device)
 
 
 @dataclass(kw_only=True)
@@ -360,7 +415,9 @@ class SoftSoles:
         robot = env.scene["robot"]
         self.feet = robot.indexing.body_ids[robot.find_bodies(tuple(FEET.values()), preserve_order=True)[0]]
         self.soles = robot.indexing.geom_ids[robot.find_geoms(("left_sole", "right_sole"), preserve_order=True)[0]]
-        self.rugs = env.scene["terrain"].indexing.geom_ids[env.scene["terrain"].find_geoms(("rug_.*",))[0]]
+        floor = env.scene["terrain"]
+        rugs = [i for i, name in enumerate(floor.geom_names) if name.startswith("rug_")]
+        self.rugs = floor.indexing.geom_ids[rugs]
         self.data, self.model, self.springs = env.sim.data, env.sim.model, None
         self.hardest = torch.zeros(env.num_envs, device=env.device)  # N, both feet together
         self.down = torch.zeros(env.num_envs, 2, device=env.device)  # N on each foot
@@ -401,7 +458,7 @@ class SoftSoles:
         with wp.ScopedDevice(env.sim.wp_device):
             wp.capture_launch(self.look)  # a step leaves the parts where they were before it
         place, turn, center = (tensor(field)[:, self.feet] for field in (self.data.xpos, self.data.xmat, self.data.xipos))
-        push = self.springs.push(place, turn.view(-1, 2, 3, 3), center, env.physics_dt, self.floor)
+        push = self.springs.push(place, turn.view(-1, 2, 3, 3), center, env.physics_dt, self.floor if len(self.rugs) else None)
         on_springs = (~env.plain).float().unsqueeze(1)
         tensor(self.data.xfrc_applied)[:, self.feet] = push * on_springs.unsqueeze(2)
         # N on each foot. The block above the springs, or the plain sole, adds what it carries.
@@ -478,6 +535,59 @@ class FollowSpeed(StepAverage):
         return torch.exp(-miss.norm(dim=1) / std)
 
 
+class Walls:
+    """Now and then something is in the way: the robot walks against it for a moment, and is then told to go somewhere
+    else. Without that it leaned on real walls and couldn't get away from them. The wall only pushes on its head,
+    which is what sticks out in front."""
+
+    OFTEN = 10.0  # s of walking ahead until it meets one, on average
+    LASTS, STAYS = (0.8, 2.5), 3.0  # s it walks against it, and s the wall is still there after that
+    HARD, MOST = 800.0, 40.0  # N/m and N
+
+    def __init__(self, cfg, env):
+        n, device = env.num_envs, env.device
+        robot = env.scene["robot"]
+        self.head = robot.indexing.body_ids[robot.find_bodies("head_assembly")[0]][0]
+        self.there, self.against = torch.zeros(n, device=device), torch.zeros(n, device=device)  # s left
+        self.at, self.way = torch.zeros(n, 2, device=device), torch.zeros(n, 2, device=device)
+        env.held = torch.zeros(n, dtype=torch.bool, device=device)
+
+    def __call__(self, env):
+        n, device, drive = env.num_envs, env.device, env.command_manager.get_term("twist")
+        head = tensor(env.sim.data.xpos)[:, self.head, :2]
+        meets = (self.there <= 0) & (drive.vel_command_b[:, 0] > 0.08)
+        meets &= torch.rand(n, device=device) < env.step_dt / self.OFTEN
+        lasts = self.LASTS[0] + (self.LASTS[1] - self.LASTS[0]) * torch.rand(n, device=device)
+        yaw = env.scene["robot"].data.heading_w
+        self.at = torch.where(meets[:, None], head, self.at)
+        self.way = torch.where(meets[:, None], torch.stack([yaw.cos(), yaw.sin()], 1), self.way)
+        self.against = torch.where(meets, lasts, self.against - env.step_dt)
+        self.there = torch.where(meets, lasts + self.STAYS, self.there - env.step_dt)
+        drive.time_left[env.held] = drive.time_left[env.held].clamp(min=0.1)
+
+        away = (env.held & (self.against <= 0)).nonzero().flatten()
+        env.held = self.against > 0
+        if len(away):  # backward, to one side, or turning
+            kind, how = torch.rand(len(away), device=device), torch.rand(len(away), device=device)
+            side = torch.where(torch.rand(len(away), device=device) < 0.5, -1.0, 1.0)
+            back, turn = kind < 0.6, kind > 0.75
+            zero = torch.zeros_like(how)
+            drive.vel_command_b[away] = torch.stack([
+                torch.where(back, -0.05 - 0.10 * how, zero),
+                torch.where(back | turn, zero, side * (0.08 + 0.07 * how)),
+                torch.where(turn, side * (0.3 + 0.5 * how), zero),
+            ], 1)
+            drive.is_standing_env[away], drive.straight[away], drive.time_left[away] = False, False, self.STAYS
+
+        deep = ((head - self.at) * self.way).sum(1).clamp(min=0)
+        push = (self.HARD * deep).clamp(max=self.MOST) * (self.there > 0)
+        tensor(env.sim.data.xfrc_applied)[:, self.head, :2] = -push[:, None] * self.way
+        return env.held.float()
+
+    def reset(self, env_ids):
+        self.there[env_ids] = self.against[env_ids] = 0.0
+
+
 class Stalling:
     """How little of the way it was told to go it made lately, 0 to 1: not setting off, stepping on the spot, or
     hanging at the edge of a rug."""
@@ -492,7 +602,8 @@ class Stalling:
         share = (speed / asked.clamp(min=0.05)).clamp(-1, 2)
         told = asked > 0.03
         self.went = torch.where(told, self.went + (share - self.went) * env.step_dt / seconds, 0.0)
-        return ((enough - self.went) / enough).clamp(0, 1) * told * calm(env)
+        env.stuck = told & (self.went < 0.5) & ~env.held
+        return ((enough - self.went) / enough).clamp(0, 1) * told * calm(env) * ~env.held
 
     def reset(self, env_ids):
         self.went[env_ids] = 0.0
@@ -503,7 +614,8 @@ class FollowTurn(StepAverage):
         command = env.command_manager.get_command("twist")
         actual = env.scene["robot"].data.root_link_ang_vel_b
         miss = self.average(env, command[:, 2] - actual[:, 2])
-        return torch.exp(-miss.abs() / std)
+        followed = torch.exp(-miss.abs() / std)
+        return torch.where(env.stuck, 1.0, followed) if hasattr(env, "stuck") else followed
 
 
 def step_in_time(env):
@@ -1002,6 +1114,7 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
                 "ranges": {0: (-1.8, 1.8), 1: (-1.8, 1.8)},
             },
         ),
+        "strips": EventTermCfg(func=lay_strips, mode="startup", params={"asset_cfg": rugs, "share": STRIPS}),
         "no_rugs": EventTermCfg(
             func=take_rugs_away, mode="startup", params={"asset_cfg": rugs, "share": NO_RUGS}
         ),
@@ -1211,15 +1324,15 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         cfg.sim.mujoco.timestep, cfg.decimation = 0.002, 10
         actuator.delay_max_lag = 10
         soles_first = {"squeezed": MetricsTermCfg(func=SoftSoles, per_substep=True)}
-        cfg.metrics = soles_first | cfg.metrics
+        cfg.metrics = soles_first | cfg.metrics | {"at_a_wall": MetricsTermCfg(func=Walls)}
         cfg.rewards["strained_gears"].params["hard"] = 2.7
         cfg.rewards["squeezed_soles"] = RewardTermCfg(func=squeezed_soles, weight=-2.0, params={"most": 3.6})
         # Otherwise it hardly lifts its feet while turning, because that is the easiest way to spare the gears.
-        cfg.rewards["low_feet"] = RewardTermCfg(func=low_feet, weight=-4.0, params={"least": 0.020})
+        cfg.rewards["low_feet"] = RewardTermCfg(func=low_feet, weight=-4.0, params={"least": 0.024})
         cfg.rewards["narrow_feet"] = RewardTermCfg(func=narrow_feet, weight=-3.0, params={"least": 0.165, "asset_cfg": soles})
         cfg.rewards["lift_feet"].weight = 2.5
-        cfg.rewards["leaning_back"] = RewardTermCfg(func=leaning_back, weight=-1.0, params={"free": 0.04})
-        cfg.rewards["stalling"] = RewardTermCfg(func=Stalling, weight=-3.0, params={"enough": 0.8, "seconds": 0.5})
+        cfg.rewards["leaning_back"] = RewardTermCfg(func=leaning_back, weight=-4.0, params={"free": 0.04})
+        cfg.rewards["stalling"] = RewardTermCfg(func=Stalling, weight=-8.0, params={"enough": 0.95, "seconds": 0.5})
         # Without this it slowly turns while it should walk straight ahead.
         cfg.rewards["follow_turn"].weight, cfg.rewards["follow_turn"].params["std"] = 4.0, 0.2
         cfg.rewards["follow_speed"].weight, cfg.rewards["follow_speed"].params["least"] = 5.0, 0.07

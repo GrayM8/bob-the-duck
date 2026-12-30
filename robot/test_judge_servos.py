@@ -4,11 +4,14 @@ import importlib
 import sys
 from pathlib import Path
 
+import mujoco
+import numpy as np
 import pytest
 
 HERE = Path(__file__).parent
 sys.path.append(str(HERE.parent / "training"))
 
+import judge_blocked
 import judge_servos
 from sim import GETUP, WALK
 
@@ -41,3 +44,11 @@ def test_stands_on_a_soft_sole():
     for _ in range(50):
         bob.tick()
     assert bob.doing == "walking" and bob.soles.springs.down.sum() > 20
+
+
+def test_the_soft_soles_find_the_rugs_and_sills_where_they_lie():
+    bob = judge_blocked.bob_with(str(WALK), str(GETUP), "v2.1")
+    mujoco.mj_forward(bob.model, bob.data)
+    for x in np.arange(judge_blocked.RUGS - 6, judge_blocked.SILLS + 5, 0.013):
+        far = mujoco.mj_ray(bob.model, bob.data, np.array([x, 0.5, 1.0]), np.array([0, 0, -1.0]), None, 1, -1, np.zeros(1, np.int32))
+        assert judge_blocked.height(x, 0.5) == pytest.approx(1000 * (1 - far), abs=0.01), x

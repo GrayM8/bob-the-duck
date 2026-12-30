@@ -99,6 +99,8 @@ Simulated with **walk v2** and the measured servo (`uv run judge_blocked.py`), 2
 | Rugs of 8 mm, 472 edges | 9 |
 | Hard door sills of 10 mm, 243 of them | 20 |
 
+**On his soft sole, edges are much harder** (`--tries 0 --minutes 16 --only rugs sills --sole v2.1`): walk v2 really hung 38 times at 269 edges of rugs and 41 times at 104 sills, and fell 5 times. On the plain floor above it was 7 times at 472 and 23 at 243, without a fall. The next walk is being trained for that.
+
 A stop counts as "for nothing" if it would have got going again by itself within 2 s. The limits depend on how the robot steps, so run the judge again for every new walk.
 
 ## Not falling off things

@@ -5,6 +5,7 @@ notices, and how often it would stop although nothing is there.
     uv run judge_blocked.py --tries 8 --minutes 5
     uv run judge_blocked.py --walk new.onnx
     uv run judge_blocked.py --compare             # would other limits do better?
+    uv run judge_blocked.py --tries 0 --minutes 16 --only rugs sills --sole v2.1   # on soft soles, 9 times slower
 
 The rule is in blocked.py. For the second part the robot walks on when the rule says stop. If it
 gets going again by itself within 2 s, that would have been a stop for nothing. "Got nowhere"
@@ -30,9 +31,11 @@ from robot import State
 from steps import LEGS, Steps
 
 sys.path.append(str(Path(__file__).parent.parent / "training"))
+from judge import TestBob
 from rooms import paint, stand_at
 from servo import Battery
 from sim import GETUP, JOINTS, SIM_DT, STEPS_PER_TICK, TICK, WALK, Bob, build_model, our_robot
+from sole import SOLES, STEPS, SoftSoles, fit
 
 HOLDS = (
     "held", "foot caught", "wall ahead", "wall at an angle", "wall at the side", "door frame",
@@ -57,6 +60,7 @@ class Try:
     limits: tuple = (IN_USE,)  # SHARE and FOR of each rule that watches
     walk: str = str(WALK)
     getup: str = str(GETUP)
+    sole: str | None = None  # None: as MuJoCo has it
 
 
 def lay_out(spec: mujoco.MjSpec):
@@ -76,11 +80,33 @@ def lay_out(spec: mujoco.MjSpec):
             )
 
 
+def height(x, y):
+    """mm that the rugs and sills of lay_out() reach up at some places, for the soft soles."""
+    high = np.zeros_like(x)
+    for start, (apart, half, tall) in ((RUGS, RUG), (SILLS, SILL)):
+        nearest = np.clip(np.round((x - start) / apart), -4, 4)
+        on = (np.abs(x - start - apart * nearest) < half) & (np.abs(y) < 4)
+        high = np.where(on, 2000 * tall, high)
+    return high
+
+
 @cache  # once for each process
-def bob_with(walk: str, getup: str) -> Bob:
+def bob_with(walk: str, getup: str, sole: str | None) -> TestBob:
     robot = our_robot()
     robot["servo"]["model"] = "measured"
-    bob = Bob(build_model(robot, lay_out), Path(walk), Path(getup), robot)
+    forward = robot["feet_forward"] / 1000
+
+    def furnish(spec):
+        lay_out(spec)
+        if sole:
+            fit(spec, forward)
+
+    model = build_model(robot, furnish)
+    if sole:
+        model.opt.timestep = SIM_DT / STEPS
+    bob = TestBob(model, Path(walk), Path(getup), robot)
+    if sole:
+        bob.soles = SoftSoles(bob, SOLES[sole], forward, height)
     bob.usual = bob.model.body_mass.copy(), bob.model.body_inertia.copy()
     return bob
 
@@ -123,7 +149,7 @@ class Driven:
     def __init__(self, one: Try):
         self.one = one
         self.rng = rng = np.random.default_rng([one.seed, sum(map(ord, one.scene)), round(100 * one.speed)])
-        self.bob = bob = bob_with(one.walk, one.getup)
+        self.bob = bob = bob_with(one.walk, one.getup, one.sole)
         # No two robots, batteries and floors are the same.
         heavier = rng.uniform(1.0, 1.06)
         bob.model.body_mass[:], bob.model.body_inertia[:] = (heavier * usual for usual in bob.usual)
@@ -386,10 +412,12 @@ def main():
     parser.add_argument("--getup", default=str(GETUP))
     parser.add_argument("--tries", type=int, default=20, help="for each thing in its way and each speed")
     parser.add_argument("--minutes", type=int, default=30, help="with nothing in its way, on each floor")
+    parser.add_argument("--only", nargs="+", choices=FREE, default=FREE, help="these floors with nothing in its way")
+    parser.add_argument("--sole", choices=list(SOLES), help="stand on springs like this version of the sole. 9 times slower")
     parser.add_argument("--compare", action="store_true", help="try other limits for the rule on the same walks")
     parser.add_argument("--jobs", type=int, default=4)
     args = parser.parse_args()
-    policies = {"walk": args.walk, "getup": args.getup}
+    policies = {"walk": args.walk, "getup": args.getup, "sole": args.sole}
 
     with ProcessPoolExecutor(args.jobs) as pool:
         if args.compare:
@@ -410,7 +438,7 @@ def main():
             )
         print(f"\nNothing in its way, {args.minutes} minutes each")
         print(f"{'':22}{'stops for nothing':>18}{'when it really hung':>21}{'crossed':>9}{'falls':>7}")
-        for scene in FREE if args.minutes else ():
+        for scene in args.only if args.minutes else ():
             tries = [Try(scene, 0.0, seed, 60.0, **policies) for seed in range(args.minutes)]
             found = list(pool.map(one_try, tries))
             total = {key: sum(f[key] for f in found) for key in found[0]}

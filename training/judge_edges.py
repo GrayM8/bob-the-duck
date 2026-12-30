@@ -87,19 +87,20 @@ def sets_off_from(task) -> float:
     return NEVER
 
 
-def edges(setup: Setup, pool) -> dict:
-    """For each of EDGES: in how many tries he got over it, and in how many he hung at it."""
-    ways = [(v, a, m) for v in (0.10, 0.18, 0.25) for a in (0, 12, -25, 40) for m in (0, 6, 12, 19)]
-    found = pool.map(gets_over, [(setup, thing, *way) for thing in EDGES for way in ways], chunksize=2)
-    found = np.array(list(found)).reshape(len(EDGES), -1, 2)
+def edges(setup: Setup, pool, things=EDGES, others=False) -> dict:
+    """For each of these things: in how many tries he got over it, and in how many he hung at it."""
+    slants, moments = ((0, -12, 25, -40), (3, 9, 16, 22)) if others else ((0, 12, -25, 40), (0, 6, 12, 19))
+    ways = [(v, a, m) for v in (0.10, 0.18, 0.25) for a in slants for m in moments]
+    found = pool.map(gets_over, [(setup, thing, *way) for thing in things for way in ways], chunksize=2)
+    found = np.array(list(found)).reshape(len(things), -1, 2)
     return {thing: {"tries": len(ways), "over": int(one[:, 0].sum()), "hung": int((one[:, 1] >= HUNG).sum())}
-            for thing, one in zip(EDGES, found, strict=True)}
+            for thing, one in zip(things, found, strict=True)}
 
 
-def starts(setup: Setup, pool) -> dict:
+def starts(setup: Setup, pool, others=False) -> dict:
     """For each of WAYS and BEFORE: how long he needs to set off, in s."""
     kinds = [(way, before) for before in BEFORE for way in WAYS if "wall" not in before or way in FROM_A_WALL]
-    tries = [(replace(setup, **body), 7 * i + 2 * j, pause) for i, body in enumerate(BODIES) for j, pause in enumerate((0, 8, 25))]
+    tries = [(replace(setup, **body), 7 * i + 2 * j + 3 * others, pause) for i, body in enumerate(BODIES) for j, pause in enumerate((0, 8, 25))]
     found = pool.map(sets_off_from, [(one, *kind, moment, pause) for kind in kinds for one, moment, pause in tries], chunksize=3)
     return dict(zip(kinds, np.array(list(found)).reshape(len(kinds), -1), strict=True))
 

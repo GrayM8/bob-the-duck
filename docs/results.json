@@ -1469,7 +1469,8 @@
      "got": "2.76",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "3690117"
     }
    ]
   },
@@ -1522,7 +1523,8 @@
      "measured": false,
      "passed": true,
      "note": "When he gets up it holds 2.03 of 2.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "3690117"
     }
    ]
   },
@@ -1576,7 +1578,8 @@
      "measured": false,
      "passed": true,
      "note": "Just so. The battery pulls at its two feet.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "3690117"
     }
    ]
   },
@@ -1707,7 +1710,8 @@
      "measured": false,
      "passed": true,
      "note": "The left one. The right one holds 1.73.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "3690117"
     }
    ]
   },
@@ -1840,7 +1844,8 @@
      "got": "2.03",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "3690117"
     }
    ]
   },
@@ -1910,7 +1915,8 @@
      "got": "2.12",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "3690117"
     }
    ]
   },
@@ -1971,7 +1977,8 @@
      "measured": false,
      "passed": true,
      "note": "When he gets up it's right at its limit: 1.997 of 2.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "3690117"
     }
    ]
   },
@@ -2035,7 +2042,8 @@
      ],
      "got": "1.03",
      "measured": false,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "3690117"
     }
    ]
   },
@@ -2071,7 +2079,8 @@
      "got": "3.19",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "3690117"
     }
    ]
   },
@@ -3476,6 +3485,46 @@
      "measured": false,
      "passed": true,
      "note": "Another run gave 4, 8, 4 and 13."
+    }
+   ]
+  },
+  "edges-soft": {
+   "group": "edges and rugs",
+   "name": "Hangs at rugs and door sills, on the soft sole",
+   "what": "The same 48 tries each on springs like the drawn sole, which is closer to the real robot: how often he gets no further for 2 s. A new walk mustn't hang more often than walk v2.",
+   "run": "cd training && uv run pick_walk.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "sole v2.1"
+     ],
+     "got": "27 at a rug of 8 mm, 35 at a sill of 10 mm",
+     "measured": false,
+     "note": "On MuJoCo's plain floor it's 8 and 14.",
+     "from": "training/README.md"
+    }
+   ]
+  },
+  "driven-soft": {
+   "group": "edges and rugs",
+   "name": "Driven about over rugs and sills, on the soft sole",
+   "what": "Somebody drives him over rugs of 8 mm and sills of 10 mm for 16 minutes each, at any angle and in slight curves. A new walk may hang at most a quarter more often than walk v2.",
+   "goal": "no falls",
+   "run": "cd robot && uv run judge_blocked.py --tries 0 --minutes 16 --only rugs sills --sole v2.1",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "sole v2.1"
+     ],
+     "got": "5 falls. Hung 38 times at 269 edges of rugs and 41 times at 104 sills",
+     "measured": false,
+     "passed": false,
+     "note": "On MuJoCo's plain floor, in 30 minutes each, 7 at 472, 23 at 243 and no fall.",
+     "from": "robot/README.md"
     }
    ]
   },
