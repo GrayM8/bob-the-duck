@@ -84,13 +84,20 @@
         "version": "v4.3",
         "date": "2026-12-29 23:33",
         "commit": "8bef684",
-        "state": "in use",
+        "state": "replaced",
         "what": "The two screws in the back of the roof sit in plain round holes and show, silver like the others, instead of half covered. Soft foam rings keep the eyes' glass off its hard rim.",
         "approved": {
           "date": "2026-12-29 23:33",
           "commit": "8bef684",
           "note": "The two silver roof screws, picked over white plugs."
         }
+      },
+      {
+        "version": "v4.4",
+        "date": "2026-12-30 00:17",
+        "commit": "de3eb32",
+        "state": "in use",
+        "what": "Looks the same as v4.3. The 5 V regulator is screwed to a mount of its own with air round it, the wires get places to be tied down, and the deck arches over the neck's upper link."
       }
     ]
   },

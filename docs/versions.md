@@ -10,7 +10,7 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 
 | | Version | Since | What changed last |
 |---|---|---|---|
-| [Head](#head) | **v4.3** | Dec 29, 2026, 23:33 | The two screws in the back of the roof sit in plain round holes and show, silver like the others, instead of half covered. Soft foam rings keep the eyes' glass off its hard rim. |
+| [Head](#head) | **v4.4** | Dec 30, 2026, 00:17 | Looks the same as v4.3. The 5 V regulator is screwed to a mount of its own with air round it, the wires get places to be tied down, and the deck arches over the neck's upper link. |
 | [Face](#face) | **v6** | Dec 29, 2026, 18:24 | The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out. |
 | [Neck](#neck) | **v3** | Dec 29, 2026, 23:02 | The cover is open behind, in the middle, up to 125 mm above the hips' axis, so that the head's wires get in without a pinch. Its edges are round there, and the two rear vents sit higher. |
 | [Neck links](#neck-links) | **stock** | Dec 28, 2026, 19:09 | The published parts, unchanged. |
@@ -44,7 +44,8 @@ The whole head: covers, inside, and the parts that hold the electronics. The fac
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.3 | Dec 29, 2026, 23:33, [`8bef684`](https://github.com/GrayM8/bob-the-duck/commit/8bef684) | **in use** | The two screws in the back of the roof sit in plain round holes and show, silver like the others, instead of half covered. Soft foam rings keep the eyes' glass off its hard rim. **Approved** Dec 29, 2026, 23:33 ([`8bef684`](https://github.com/GrayM8/bob-the-duck/commit/8bef684)): The two silver roof screws, picked over white plugs. |
+| v4.4 | Dec 30, 2026, 00:17, [`de3eb32`](https://github.com/GrayM8/bob-the-duck/commit/de3eb32) | **in use** | Looks the same as v4.3. The 5 V regulator is screwed to a mount of its own with air round it, the wires get places to be tied down, and the deck arches over the neck's upper link. |
+| v4.3 | Dec 29, 2026, 23:33, [`8bef684`](https://github.com/GrayM8/bob-the-duck/commit/8bef684) | replaced | The two screws in the back of the roof sit in plain round holes and show, silver like the others, instead of half covered. Soft foam rings keep the eyes' glass off its hard rim. **Approved** Dec 29, 2026, 23:33 ([`8bef684`](https://github.com/GrayM8/bob-the-duck/commit/8bef684)): The two silver roof screws, picked over white plugs. |
 | v4.2 | Dec 29, 2026, 22:40, [`f38013e`](https://github.com/GrayM8/bob-the-duck/commit/f38013e) | replaced | Looks the same as v4.1, but without the two small screws beside each antenna. Soft washers under the hood and the back, solid front corners, and smaller antenna servos that hang inside, with a place for their adapter and the 5 V connectors. 22 g heavier. |
 | v4.1 | Dec 29, 2026, 20:35, [`8355bdc`](https://github.com/GrayM8/bob-the-duck/commit/8355bdc) | replaced | Looks the same as v4. A stiffer hood, a thin slit in the back closed, and the lamp's real silver cone with a plastic floor behind it. In the simulator since 22:36 that day. |
 | v4 | Dec 29, 2026, 18:24, [`43eeffa`](https://github.com/GrayM8/bob-the-duck/commit/43eeffa) | replaced | The depth camera looks 15 degrees down, so he sees the floor from half a meter ahead. The eyes sit 3 mm further forward. In the 3D model since that evening. **Approved** Dec 29, 2026, 19:24 ([`89b92c8`](https://github.com/GrayM8/bob-the-duck/commit/89b92c8)): Its look, with the lower window and the eyes further forward. |
