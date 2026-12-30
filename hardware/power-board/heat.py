@@ -5,12 +5,15 @@
 """Follows the strong currents through the board's real copper: volts lost, and how hot it gets.
 
     uv run heat.py          after make_board.py. Prints the numbers and draws _out/heat.png
+    uv run heat.py 2        the same with copper twice as thick
 
-The board is cut into 0.25 mm squares on all four layers. Copper: 70 um outside, 35 um inside, at 60 degrees C.
+The board is cut into 0.25 mm squares on all four layers. Copper: 1 ounce (35 um) outside, half of that inside, the
+usual thickness of a cheap board, at 60 degrees C.
 Still air inside the body carries 8 W per square meter and degree from each face on the careful side, 13 more likely.
 """
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -23,7 +26,8 @@ from scipy.sparse.linalg import splu
 OUT = Path(__file__).parent / "_out"
 H = 0.25  # mm
 LAYERS = "FGPB"
-COPPER = {"F": 0.070, "G": 0.035, "P": 0.035, "B": 0.070}  # mm
+OUNCES = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0
+COPPER = {name: 0.035 * OUNCES * share for name, share in zip(LAYERS, (1, 0.5, 0.5, 1))}  # mm
 GAPS = [0.21, 1.07, 0.21]  # mm of glass fiber board between the layers
 RHO = 1.72e-5 * 1.16  # ohm mm at 60 degrees C
 AIR = 8e-6, 13e-6  # W per mm2 and degree, each face: careful, and more likely
@@ -32,19 +36,21 @@ HOLDS = 15  # joules for one degree: about 7 g of board, 13 g of parts and plugs
 
 # Amps into (+) and out of (-) each net, by pad. 10 A from the battery: 2 for the head, 8 for the servos
 SPLIT = {"J3": 2.5, "J4": 1.2, "J5": 2.5, "J6": 1.2, "J7": 0.6}
+FUSES = {"J3": "F4", "J4": "F5", "J5": "F6", "J6": "F7", "J7": "F8"}
 STEADY = {
     "VBAT": {("J1", "1"): 10, ("F1", "1"): -10},
     "VF": {("F1", "2"): 10, ("Q1", "5"): -10},
     "VQ": {("Q1", "123"): 10, ("R2", "1"): -10},
     "VP": {("R2", "2"): 10, ("U1", "IN"): -8, ("U2", "IN"): -2},
-    "VS": {("U1", "OUT"): 8, **{(j, "2"): -a for j, a in SPLIT.items()}},
+    "VS": {("U1", "OUT"): 8, **{(FUSES[j], "1"): -a for j, a in SPLIT.items()}},
+    **{f"V_{j}": {(FUSES[j], "2"): a, (j, "2"): -a} for j, a in SPLIT.items()},
     "VHEAD": {("U2", "OUT"): 2, ("J2", "12"): -2},
     "GND": {("J1", "2"): -10, ("J2", "34"): 2, **{(j, "1"): a for j, a in SPLIT.items()}},
 }
 CHARGING = {"CHG_IN": {("J8", "1"): 2.2, ("U3", "12"): -2.2}, "VP": {("U3", "1516"): 2.2, ("R2", "2"): -2.2}, "GND": {("J8", "4"): -2.2, ("J1", "2"): 2.2}}
 PINS = {"IN": ("1", "2", "3", "16", "25"), "OUT": tuple(map(str, range(17, 25))), "123": ("1", "2", "3"), "12": ("1", "2"), "34": ("3", "4"), "1516": ("15", "16")}
-# Watts in the parts themselves, hot. Fuse 7.5 milliohm plus its clips, Q1 2.5, R2 2, U1 3.8 milliohm
-PARTS_STEADY = {"F1": 0.95, "Q1": 0.25, "R2": 0.20, "U1": 0.25, "U2": 0.03, "J3": 0.06, "J5": 0.06}
+# Watts in the parts themselves, hot. Fuse 7.5 milliohm plus its clips, Q1 2.5, R2 2, U1 3.8, the small fuses 25 milliohm
+PARTS_STEADY = {"F1": 0.95, "Q1": 0.25, "R2": 0.20, "U1": 0.25, "U2": 0.03, "J3": 0.06, "J5": 0.06, "F4": 0.16, "F5": 0.04, "F6": 0.16, "F7": 0.04}
 PARTS_CHARGING = {"U3": 1.1, "F1": 0.04, "R2": 0.01, "Q1": 0.01}
 
 
@@ -212,11 +218,11 @@ def main():
 
     board = Board()
     lost, warm = report(board, "10 A without a break", STEADY, PARTS_STEADY)
-    # 22 A for 0.1 s, before U1 cuts: too short for the heat to spread, so each square keeps what it makes
+    # 25 A for 0.1 s, before U1 cuts: too short for the heat to spread, so each square keeps what it makes
     grams = np.stack([np.full((board.nx, board.ny), H * H * COPPER[name] * 8.96e-3) for name in LAYERS]).ravel()
-    jump = lost * 2.2**2 * 0.1 / (grams * 0.385)
-    print(f"22 A for 0.1 s: the hottest square of copper gains {np.quantile(jump[jump > 0], 0.9999):.0f} degrees")
-    for amps in (4, 6, 8):
+    jump = lost * 2.5**2 * 0.1 / (grams * 0.385)
+    print(f"25 A for 0.1 s: the hottest square of copper gains {np.quantile(jump[jump > 0], 0.9999):.0f} degrees")
+    for amps in (3, 5, 7):
         print(f"{amps} A without a break: the hottest spot is about {warm.max() * AIR[0] / AIR[1] * (amps / 10) ** 2:.0f} to {warm.max() * (amps / 10) ** 2:.0f} degrees above the air")
     _, charge = report(board, "Charging at 2.2 A, robot off", CHARGING, PARTS_CHARGING)
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), layout="constrained")

@@ -1,0 +1,48 @@
+# What the robot's program must do with our own power board (hardware/power-board/). Skip one of the first four and
+# the board looks dead or doesn't protect. Not tried yet: there is no board so far.
+#
+# The board shows up as a normal USB serial port (FTDI FT231X, 0403:6015). Two of the port's control wires are the
+# servos' power switch: DTR on and RTS off means on. Every other mix, a closed port, a crash or a pulled cable means off.
+
+[switch_on]
+order = ["open the port", "clear RTS", "send a ping every 0.1 s until CTS goes off"]
+within = 1.0  # s. The first ping starts the board's timer, then the servos' supply rises for 0.5 s. Later than this: say so and stop
+why = "Opening a port sets DTR and RTS together, on Linux and in pyserial, so the servos stay off until RTS is cleared."
+
+[servos_have_power]
+wire = "CTS"
+means = "off = the servos have power"  # the board pulls the wire up while they don't
+flow_control = false
+why = "It reads the wrong way round. Hardware flow control would wait for it for ever. Without power send nothing but those pings: a servo without power takes current through its data wire."
+
+[after_every_switch_on]
+do = "write and read back servo_settings.toml, then let the servos hold"
+why = "They come back limp and have forgotten all temporary settings."
+
+[keep_talking]
+at_least_every = 0.4  # s. The board switches the servos off after 0.5 to 0.9 s of silence
+from = "the control loop itself, never a helper thread"
+why = "A frozen program goes silent, and the servos let go. A helper thread would keep them on while the loop hangs."
+
+[latency]
+latency_timer = 1  # ms, set by a udev rule. FTDI's driver waits up to 16 ms with an answer otherwise
+why = "50 rounds in a second leave 20 ms for each."
+
+[stop]
+do = "set RTS"
+why = "Cuts the servos' power within a few ms. Bob falls down: use it only for a real emergency or once he sits."
+
+[bad_answers]
+count = "for each leg and the neck, over 10 s"
+warn_above = 0.01  # share of all answers. A guess
+why = "A leg has a plug at the hip and one at the ankle. If one is loose, he still walks, but answers go bad."
+
+[leak]
+compare = "battery current from the INA226 (I2C address 0x40, shunt 2 milliohm) with the sum the servos report plus the head's"
+stop_above = 2.5  # A of difference, for 2 s. A guess until it has been measured on the robot
+why = "Finds a damaged cable before the fuses do. They need more than 4 A."
+
+[watchdog]
+systemd = "WatchdogSec=1, fed by the control loop"
+hardware = "RuntimeWatchdogSec=5, the computer's own"
+why = "The board's timer lets the legs go, but nobody restarts the program. These two do."

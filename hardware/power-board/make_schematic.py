@@ -1,8 +1,6 @@
-"""Draws power-board.kicad_sch and our own symbols from design.py.
+"""Draws power-board.kicad_sch and our own symbols from design.py and drawing.py.
 
     python make_schematic.py <KiCad's symbols folder>
-
-Parts sit in blocks, one per job. Short wires end in net names: the same name is the same wire.
 """
 
 import re
@@ -12,38 +10,19 @@ from functools import cache
 from math import cos, radians, sin
 from pathlib import Path
 
-from design import PARTS, SYMBOLS, parts
+from design import ANY, PARTS, SYMBOLS, parts
+from drawing import BLOCKS, FLAGS, PAGE
 from sexp import Text as T
 from sexp import dumps, find, loads
 
 HERE = Path(__file__).parent
 NAME = "power-board"
+PAIR = "Dual N-channel MOSFET"
+DATE, VERSION = "2026-12-29", "1"
 STEP = 2.54
+HALF = STEP / 2  # what drawing.py counts in
 SPACE = uuid.UUID("6d1f2f0e-5c55-4a7e-9a55-0f7b5a2c8d11")
 ROOT = str(uuid.uuid5(SPACE, "sheet"))
-FLAGS = ("GND", "CHG_IN", "USB_VCC", "Q3V3", "QGND", "RTN")  # nets fed from outside, so the check knows they have power
-
-# Block title: where it is, in steps of 2.54 mm, its size, a note, and its parts with their places in it and turns
-BLOCKS = {
-    "1. Battery in": ((4, 6, 78, 36), "Red wire -> 10 A fuse -> reverse-battery transistor -> sensing resistor -> VP. VP is live whenever the battery is plugged in, even with the slide switch off.",
-        {"J1": (12, 14), "F1": (26, 13, 90), "Q1": (36, 13), "R1": (24, 27), "C1": (32, 27), "R2": (52, 12, 90), "C2": (52, 27), "C3": (59, 27), "D1": (67, 27, 270)}),
-    "2. Head supply": ((84, 6, 74, 36), "The slide switch turns this on. Cuts off above 5 A; switch off and on to try again.",
-        {"R3": (90, 14), "R4": (90, 27), "C4": (97, 27), "U2": (111, 16), "R5": (127, 27), "C5": (134, 27), "C6": (141, 27), "C7": (137, 13), "D2": (145, 13, 270), "J2": (104, 32), "R7": (154, 13), "D3": (154, 27, 90)}),
-    "3. Servo supply": ((4, 46, 100, 44), "Only on while the head has power, the battery is above 6.3 V and the computer asks for it. Cuts off above 14.7 A for 0.1 s or 31 A at once, and stays off until the computer asks again.",
-        {"R8": (10, 56), "R9": (10, 70), "C8": (17, 70), "U1": (32, 58), "R10": (26, 78), "C9": (33, 78), "C10": (40, 78), "C11": (52, 58), "C12": (59, 58), "C13": (66, 58), "C14": (73, 58), "D4": (81, 58, 270), "D5": (89, 58, 270), "R12": (97, 56), "D6": (97, 70, 90)}),
-    "4. Stop": ((108, 46, 50, 44), "The servos have power only while the computer holds DTR on and RTS off.\nOpening the port sets both, closing it or a crash clears both,\na pulled cable leaves both dead: every one of those means off.",
-        {"R13": (114, 56), "C15": (122, 74), "R14": (131, 56), "Q2": (140, 74), "JP1": (150, 58, 90)}),
-    "5. Tail: charging jack and slide switch": ((162, 6, 66, 58), "Stands 60 V either way round. Charges between 6.6 and 14.5 V at 2.2 A or less, robot on or off.",
-        {"J8": (171, 14), "F2": (168, 34, 0), "C16": (185, 16), "U3": (200, 18), "R15": (178, 34), "R16": (186, 34), "R17": (194, 34), "R18": (204, 34), "R19": (214, 34)}),
-    "6. USB and the servo data wire": ((4, 94, 154, 56), "One data wire per chain, both ways, 1 Mbps, 3.3 V. The USB chip switches the drivers by itself: they talk while TXDEN is high, and the board listens the rest of the time.",
-        {"J9": (10, 104), "D7": (30, 104), "L1": (43, 104), "C17": (49, 104), "C18": (56, 104), "R20": (20, 124), "R21": (27, 124), "C20": (34, 124), "C21": (41, 124), "U4": (76, 108), "C19": (58, 128), "R22": (66, 134), "R24": (96, 104),
-         "U5": (110, 103), "U7": (110, 111), "U8": (110, 119), "U9": (110, 128), "U10": (110, 138), "R25": (124, 103), "R33": (131, 103), "R34": (138, 103), "D8": (124, 118, 270), "D9": (131, 118, 270), "D10": (138, 118, 270), "C22": (124, 134), "C25": (131, 134)}),
-    "7. Servo sockets": ((162, 68, 66, 48), "All five are the same. Every data wire has its own 330 ohm resistor. Legs are fed at both ends.",
-        {"J3": (171, 77), "R26": (190, 78, 90), "J4": (171, 84), "R27": (190, 85, 90), "J5": (171, 91), "R28": (190, 92, 90), "J6": (171, 98), "R29": (190, 99, 90), "J7": (171, 105), "R30": (190, 106, 90)}),
-    "8. Battery monitor": ((162, 120, 66, 30), "On the motion sensor's cable. If it isn't plugged in, everything else still works.",
-        {"R31": (168, 131), "R32": (175, 131), "C23": (182, 131), "U6": (196, 130), "C24": (212, 131), "F3": (219, 131), "J10": (190, 143)}),
-    "Holes": ((206, 68 + 36, 22, 12), "", {"H1": (204, 78), "H2": (204, 84), "H3": (204, 90), "H4": (204, 96)}),
-}
 
 
 def uid(*names) -> list:
@@ -59,15 +38,15 @@ def box_symbol(name: str) -> list:
     """A plain box with the pins on both sides."""
     sides = SYMBOLS[name]
     rows = max(len(sides["left"]), len(sides["right"]), 1)
-    chars = [max([len(re.sub(r"[~{}]", "", p[1])) for p in sides[s]] or [0]) for s in ("left", "right")]
+    chars = [max([len(re.sub(r"[~{}]", "", p[1])) for p in sides[s] if p] or [0]) for s in ("left", "right")]
     half = max(3, -(-(sum(chars) + 3) // 4) + 1) * STEP if chars[0] else max(3, -(-chars[1] // 2)) * STEP
     top = STEP
     pins = []
     for side, x, angle in (("left", -half - STEP, 0), ("right", half + STEP, 180)):
-        for i, (number, label, kind) in enumerate(sides[side]):
+        for i, (number, label, kind) in ((i, pin) for i, pin in enumerate(sides[side]) if pin):
             for n in (number, *sides.get("same", {}).get(number, ())):
                 hidden = n != number
-                pins.append(["pin", "passive" if hidden else kind, "line", ["at", x, -i * STEP, angle], ["length", STEP], *([["hide", "yes"]] if hidden else []),
+                pins.append(["pin", ANY if hidden else kind, "line", ["at", x, -i * STEP, angle], ["length", STEP], *([["hide", "yes"]] if hidden else []),
                              ["name", T(label), ["effects", ["font", ["size", 1.27, 1.27]]]], ["number", T(n), ["effects", ["font", ["size", 1.27, 1.27]]]]])
     body = ["rectangle", ["start", -half, top], ["end", half, -rows * STEP], ["stroke", ["width", 0.254], ["type", "default"]], ["fill", ["type", "background"]]]
     fields = [["property", T(key), T(value), ["at", x, y, 0], *font(hide=hide)] for key, value, x, y, hide in
@@ -84,7 +63,7 @@ def kicad_symbols(folder: Path, lib: str) -> dict:
 def symbol(folder: Path, name: str) -> list:
     """A symbol by its full name, ready to go into a drawing."""
     if ":" not in name:
-        found = box_symbol(name)
+        found = pair_symbol(folder) if name == PAIR else box_symbol(name)
         name = f"{NAME}:{name}"
     else:
         lib, short = name.split(":")
@@ -98,23 +77,49 @@ def symbol(folder: Path, name: str) -> list:
     return [found[0], T(name), *found[2:]]
 
 
-def pins_of(sym: list) -> list[tuple[str, float, float, float, bool]]:
-    """Number, x, y, angle and whether it is hidden, for every pin."""
+def pair_symbol(folder: Path) -> list:
+    """Two N-channel transistors in one case, drawn one by one: gate, source and drain of each half."""
+    one = symbol(folder, "Transistor_FET:2N7002")
+    units = []
+    for unit, new in ((1, {"1": "2", "2": "1", "3": "6"}), (2, {"1": "5", "2": "4", "3": "3"})):
+        inside = [i for part in find(one, "symbol") for i in part[2:]]
+        inside = [[*(["number", T(new[p[1]]), *p[2:]] if isinstance(p, list) and p[0] == "number" else p for p in i)] if i[0] == "pin" else i for i in inside]
+        units.append(["symbol", T(f"{PAIR}_{unit}_1"), *inside])
+    return [*[T(PAIR) if n == 1 else i for n, i in enumerate(one) if not (isinstance(i, list) and i[0] == "symbol")], *units]
+
+
+def pins_of(sym: list, half: int = 1) -> list[tuple[str, float, float, float, bool]]:
+    """Number, x, y, angle and whether it is hidden, for every pin. half: which part of a symbol drawn in two"""
     out = []
     for unit in find(sym, "symbol"):
+        if unit[1].split("_")[-2] not in ("0", str(half)):
+            continue
         for pin in find(unit, "pin"):
             x, y, angle = (float(v) for v in find(pin, "at")[0][1:4])
             out.append((find(pin, "number")[0][1], x, y, angle, bool(find(pin, "hide"))))
     return out
 
 
-def spot(x, y, px, py, turn):
+def spot(x, y, px, py, turn, mirror=False):
     """Where a pin lands on the sheet: symbols have y up, sheets have y down."""
     a = radians(turn)
-    return round(x + px * cos(a) - py * sin(a), 4), round(y - (px * sin(a) + py * cos(a)), 4)
+    px, py = px * cos(a) - py * sin(a), px * sin(a) + py * cos(a)
+    return round(x + (-px if mirror else px), 4), round(y - py, 4)
 
 
-# ---------------------------------------------------------------- the sheet
+# ---------------------------------------------------------------- wires
+def split(segments: list, touching: set) -> set:
+    """Cuts the wires wherever something touches them."""
+    ends = touching | {p for s in segments for p in s}
+    pieces = set()
+    for a, b in segments:
+        k = 0 if a[1] == b[1] else 1
+        assert a[1 - k] == b[1 - k], ("a slanted wire", a, b)
+        inner = sorted((p for p in ends if p[1 - k] == a[1 - k] and min(a[k], b[k]) <= p[k] <= max(a[k], b[k])), key=lambda p: p[k])
+        pieces |= set(zip(inner, inner[1:]))
+    return pieces
+
+
 def main(folder: Path):
     placed, used, body = parts(), {}, []
 
@@ -123,82 +128,140 @@ def main(folder: Path):
             used[name] = symbol(folder, name)
         return used[name]
 
-    def wire(a, b, *key):
-        body.append(["wire", ["pts", ["xy", *a], ["xy", *b]], ["stroke", ["width", 0], ["type", "default"]], uid("wire", *key)])
+    def text(words, x, y, size, *key, **look):
+        body.append(["text", T(words), ["exclude_from_sim", "no"], ["at", x, y, 0], ["effects", ["font", ["size", size, size], *([["bold", "yes"]] if look.get("bold") else []), *([["italic", "yes"]] if look.get("italic") else [])], ["justify", "left"]], uid("text", *key)])
 
-    def put(name, ref, value, at, turn, fields=(), number=None, board=True):
+    def put(name, ref, value, at, turn=0, mirror=False, half=1, fields=(), board=True):
         x, y = at
         sym = use(name)
-        boxed = ":" not in name
-        side = turn % 180 == 90
-        ref_at = (x, y - STEP - 3.4) if boxed else ((x, y - 3.3) if side else (x + 2.3, y - 1.27))
-        val_at = (x, y - STEP - 1.2) if boxed else ((x, y + 3.3) if side else (x + 2.3, y + 1.27))
-        just = None if boxed or side else ("left",)
+        boxed = ":" not in name and name != PAIR
         special = name.startswith("power:")
-        lib = f"{NAME}:{name}" if boxed else name
-        body.append(["symbol", ["lib_id", T(lib)], ["at", x, y, turn], ["unit", 1], ["exclude_from_sim", "no"], ["in_bom", "no" if special or not board else "yes"], ["on_board", "no" if special else "yes"], ["dnp", "no"], uid("part", ref),
-                     ["property", T("Reference"), T(ref), ["at", *ref_at, turn if side else 0], *font(hide=special, justify=just)],
-                     ["property", T("Value"), T(value), ["at", *val_at, turn if side else 0], *font(hide=name == "power:PWR_FLAG" or special, justify=just)],
+        if boxed:
+            ref_at, val_at, just = (x, y - STEP - 3.4), (x, y - STEP - 1.2), None
+        elif name.startswith("74xGxx:"):
+            ref_at, val_at, just = (x + 5, y - 8.6), (x + 5, y - 6.4), ("left",)
+        elif name.startswith(("Transistor", PAIR)):
+            ref_at, val_at, just = ((x, y - 9), (x, y - 6.8), None) if turn else ((x + 6, y - 1.27), (x + 6, y + 1.27), ("left",))
+        elif name.startswith("Connector:TestPoint"):
+            ref_at, val_at, just = (x, y - 5.4), (x, y - 5.4), None
+        elif abs(pins_of(sym)[0][1 if turn % 180 == 0 else 2]) < 0.1:  # its pins are above and below
+            ref_at, val_at, just = (x + 2.3, y - 1.27), (x + 2.3, y + 1.27), ("right" if turn else "left",)
+        else:
+            ref_at, val_at, just = (x, y - 3.1), (x, y + 3.1), None
+        lib = f"{NAME}:{name}" if ":" not in name else name
+        kept = turn if turn % 180 == 90 else 0  # a turned part turns its text too, so turn it back
+        body.append(["symbol", ["lib_id", T(lib)], ["at", x, y, turn], *([["mirror", "y"]] if mirror else []), ["unit", half], ["exclude_from_sim", "no"], ["in_bom", "no" if special or not board else "yes"], ["on_board", "no" if special else "yes"], ["dnp", "no"], uid("part", ref, *([half] if half > 1 else [])),
+                     ["property", T("Reference"), T(ref), ["at", *ref_at, kept], *font(hide=special, justify=just)],
+                     ["property", T("Value"), T(value), ["at", *val_at, kept], *font(hide=special or name in ("Mounting hole", "Connector:TestPoint"), justify=just)],
                      *[["property", T(k), T(v), ["at", x, y, 0], *font(hide=True)] for k, v in fields],
-                     *[["pin", T(n), uid("pin", ref, n)] for n, *_ in pins_of(sym)],
-                     ["instances", ["project", T(NAME), ["path", T(f"/{ROOT}"), ["reference", T(ref)], ["unit", 1]]]]])
-        return sym
+                     *[["pin", T(n), uid("pin", ref, n)] for n, *_ in pins_of(sym, half)],
+                     ["instances", ["project", T(NAME), ["path", T(f"/{ROOT}"), ["reference", T(ref)], ["unit", half]]]]])
+        return pins_of(sym, half)
 
     grounds = 0
-    seen = set()
-    for title, ((bx, by, bw, bh), note, members) in BLOCKS.items():
-        if note:
-            corner = bx * STEP, by * STEP
-            body.append(["rectangle", ["start", *corner], ["end", (bx + bw) * STEP, (by + bh) * STEP], ["stroke", ["width", 0.2], ["type", "dash"], ["color", 120, 120, 120, 1]], ["fill", ["type", "none"]], uid("frame", title)])
-            body.append(["text", T(title), ["exclude_from_sim", "no"], ["at", corner[0] + 2, corner[1] + 3, 0], ["effects", ["font", ["size", 2.2, 2.2], ["bold", "yes"]], ["justify", "left"]], uid("title", title)])
-            body.append(["text", T(note), ["exclude_from_sim", "no"], ["at", corner[0] + 2, (by + bh) * STEP - 2.5 - 1.2 * note.count("\n"), 0], ["effects", ["font", ["size", 1.4, 1.4], ["italic", "yes"]], ["justify", "left"]], uid("note", title)])
-        for ref, (gx, gy, *turn) in members.items():
-            part, at, turn = placed[ref], (gx * STEP, gy * STEP), (turn or [0])[0]
-            seen.add(ref)
-            bought = PARTS.get(part.buy)
+
+    def ground(at, turn=0):
+        nonlocal grounds
+        grounds += 1
+        put("power:GND", f"#PWR{grounds:03}", "GND", at, turn)
+
+    def label(net, at, way):
+        angle = {"right": 0, "up": 90, "left": 180, "down": 270}[way]
+        body.append(["label", T(net), ["at", *at, angle], ["effects", ["font", ["size", 1.27, 1.27]], ["justify", "right" if angle in (180, 270) else "left", "bottom"]], uid("label", net, *at)])
+
+    seen = {}
+    for block in BLOCKS:
+        (bx, by), (bw, bh), title = block["at"], block["size"], block["title"]
+        body.append(["rectangle", ["start", bx * HALF, by * HALF], ["end", (bx + bw) * HALF, (by + bh) * HALF], ["stroke", ["width", 0.2], ["type", "dash"], ["color", 120, 120, 120, 1]], ["fill", ["type", "none"]], uid("frame", title)])
+        text(title, bx * HALF + 2, by * HALF + 3, 2.2, title, bold=True)
+        if block["note"]:
+            text(block["note"], bx * HALF + 2, (by + bh) * HALF - 2.5 - 1.2 * block["note"].count("\n"), 1.4, title, "note", italic=True)
+
+        def here(x, y):
+            return round((bx + float(x)) * HALF, 4), round((by + float(y)) * HALF, 4)
+
+        pins, segments, wired = {}, [], set()
+        for line in block["parts"].split(";"):
+            name, x, y, *more = line.split()
+            ref, _, half = name.partition("/")
+            half, mirror, turn = int(half or 1), "m" in more, int(([v for v in more if v != "m"] or [0])[0])
+            part, bought = placed[ref], PARTS.get(placed[ref].buy)
+            seen[ref] = seen.get(ref, 0) + 1
             fields = [("Footprint", part.footprint), ("Datasheet", bought.sheet if bought else ""), ("Description", part.why)]
             if bought:
                 fields += [("Maker", bought.maker), ("Part number", bought.number), ("Also fits", bought.also)]
-            sym = put(part.symbol, ref, part.value, at, turn, fields, board=bool(bought))
-            done = set()
-            for number, px, py, angle, hidden in pins_of(sym):
-                here = spot(*at, px, py, turn)
-                if here in done:
-                    continue
-                done.add(here)
-                net = part.pins.get(number)
-                if net is None:
-                    if number in part.pins:
-                        body.append(["no_connect", ["at", *here], uid("nc", ref, number)])
-                        continue
-                    raise ValueError(f"{ref} pin {number} is not in the design")
-                away = round(angle + turn + 180) % 360  # the way out of the part, y up
-                dx, dy = round(cos(radians(away))), -round(sin(radians(away)))
-                long = STEP * (2 if ":" not in part.symbol else 1)
-                end = (round(here[0] + dx * long, 4), round(here[1] + dy * long, 4))
-                wire(here, end, ref, number)
-                if net == "GND":
-                    grounds += 1
-                    put("power:GND", f"#PWR{grounds:03}", "GND", end, {(0, 1): 0, (0, -1): 180, (1, 0): 90, (-1, 0): 270}[(dx, dy)])
-                else:
-                    turn_label = {(1, 0): 0, (0, -1): 90, (-1, 0): 180, (0, 1): 270}[(dx, dy)]
-                    body.append(["label", T(net), ["at", *end, turn_label], ["effects", ["font", ["size", 1.27, 1.27]], ["justify", "right" if turn_label in (180, 270) else "left", "bottom"]], uid("label", ref, number)])
-    assert seen == set(placed), seen ^ set(placed)
-    for i, net in enumerate(FLAGS):
-        at = ((166 + i * 10) * STEP, 50 * STEP)
-        put("power:PWR_FLAG", f"#FLG{i + 1:02}", "PWR_FLAG", at, 0)
-        end = (at[0], at[1] + STEP)
-        wire(at, end, "flag", net)
-        if net == "GND":
-            put("power:GND", "#PWR000", "GND", end, 0)
-        else:
-            body.append(["label", T(net), ["at", *end, 270], ["effects", ["font", ["size", 1.27, 1.27]], ["justify", "right", "bottom"]], uid("label", "flag", net)])
+            at = here(x, y)
+            for number, px, py, angle, hidden in put(part.symbol, ref, part.value, at, turn, mirror, half, fields, bool(bought)):
+                spot_ = spot(*at, px, py, turn, mirror)
+                if spot_ in [p[0] for n, p in pins.items() if n.startswith(f"{ref}.")]:
+                    continue  # hidden behind another pin of the same net
+                assert number in part.pins, (ref, number)
+                away = (angle + turn + 180) % 360
+                pins[f"{ref}.{number}"] = spot_, (180 - away) % 360 if mirror else away, part.pins[number]
 
-    sheet = ["kicad_sch", ["version", 20250610], ["generator", T("make_schematic")], ["generator_version", T("10.0")], ["uuid", T(ROOT)], ["paper", T("A2")],
-             ["title_block", ["title", T("Bob the Duck: power board")], ["date", T("2026-12-29")], ["rev", T("1")], ["comment", 1, T("Not built or tested yet. Made by make_schematic.py from design.py: change it there.")]],
+        for line in filter(str.strip, block["wires"].split(";")):
+            first, *rest = line.split()
+            now = pins[first][0] if first in pins else here(*first.split(","))
+            wired.add(first)
+            for step in rest:
+                if step[0] in "xy" and step not in pins:
+                    to = (here(step[1:], 0)[0], now[1]) if step[0] == "x" else (now[0], here(0, step[1:])[1])
+                    corners = [to]
+                else:
+                    to = pins[step][0]
+                    wired.add(step)
+                    corners = [(to[0], now[1]), to]
+                for corner in corners:
+                    if corner != now:
+                        segments.append((now, corner))
+                        now = corner
+        names = [(net, here(x, y), way) for net, x, y, way in (line.split() for line in filter(str.strip, block["names"].split(";")))]
+        for name, (at, away, net) in pins.items():
+            if net is None:
+                body.append(["no_connect", ["at", *at], uid("nc", name)])
+            elif net == "GND" and name not in wired:
+                if away in (90, 270):
+                    ground(at, 180 if away == 90 else 0)
+                else:
+                    end = round(at[0] + (STEP if away == 0 else -STEP), 4), at[1]
+                    segments.append((at, end))
+                    ground(end)
+            elif name.startswith("TP"):
+                end = at[0], at[1] + 3 * HALF
+                segments.append((at, end))
+                label(net, end, "right")
+            elif name not in wired and at not in [p for s in segments for p in s] + [p for _, p, _ in names]:
+                raise ValueError(f"{name} hangs loose")
+        for name in names:
+            label(*name)
+        for line in filter(str.strip, block.get("grounds", "").split(";")):
+            ground(here(*line.split()))
+
+        pieces = split(segments, {at for at, *_ in pins.values()})
+        meets = {}
+        for piece in sorted(pieces):
+            body.append(["wire", ["pts", ["xy", *piece[0]], ["xy", *piece[1]]], ["stroke", ["width", 0], ["type", "default"]], uid("wire", *piece[0], *piece[1])])
+            for p in piece:
+                meets[p] = meets.get(p, 0) + 1
+        for at, *_ in pins.values():
+            meets[at] = meets.get(at, 0) + 1
+        for p, n in meets.items():
+            if n > 2:
+                body.append(["junction", ["at", *p], ["diameter", 0], ["color", 0, 0, 0, 0], uid("dot", *p)])
+
+    assert seen == {ref: 2 if part.symbol == PAIR else 1 for ref, part in placed.items()}, set(placed) ^ set(seen)
+    text("Only for KiCad's own check: these nets get their power from outside", 318 * HALF, 184 * HALF, 1.4, "flags", italic=True)
+    for i, net in enumerate(FLAGS):
+        at, end = ((324 + i * 23) * HALF, 192 * HALF), ((324 + i * 23) * HALF, 194 * HALF)
+        put("power:PWR_FLAG", f"#FLG{i + 1:02}", "PWR_FLAG", at)
+        body.append(["wire", ["pts", ["xy", *at], ["xy", *end]], ["stroke", ["width", 0], ["type", "default"]], uid("wire", "flag", net)])
+        ground(end) if net == "GND" else label(net, end, "right")
+
+    sheet = ["kicad_sch", ["version", 20250610], ["generator", T("make_schematic")], ["generator_version", T("10.0")], ["uuid", T(ROOT)], ["paper", T("User"), PAGE[0] * HALF, PAGE[1] * HALF],
+             ["title_block", ["title", T("Bob the Duck: power board")], ["date", T(DATE)], ["rev", T(VERSION)], ["comment", 1, T("Not built or tested yet. Made by make_schematic.py: change design.py or drawing.py")]],
              ["lib_symbols", *used.values()], *body, ["sheet_instances", ["path", T("/"), ["page", T("1")]]], ["embedded_fonts", "no"]]
     (HERE / f"{NAME}.kicad_sch").write_text(dumps(sheet) + "\n", encoding="utf8", newline="\n")
-    ours = ["kicad_symbol_lib", ["version", 20241209], ["generator", T("make_schematic")], ["generator_version", T("9.0")], *[box_symbol(n) for n in SYMBOLS]]
+    ours = ["kicad_symbol_lib", ["version", 20241209], ["generator", T("make_schematic")], ["generator_version", T("9.0")], *[box_symbol(n) for n in SYMBOLS], pair_symbol(folder)]
     (HERE / f"{NAME}.kicad_sym").write_text(dumps(ours) + "\n", encoding="utf8", newline="\n")
     for kind, ending in (("sym", "kicad_sym"), ("fp", "pretty")):
         table = [f"{kind}_lib_table", ["version", 7], ["lib", ["name", T(NAME)], ["type", T("KiCad")], ["uri", T(f"${{KIPRJMOD}}/{NAME}.{ending}")], ["options", T("")], ["descr", T("Our own shapes")]]]

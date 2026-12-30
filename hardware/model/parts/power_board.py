@@ -32,12 +32,12 @@ HEAD = ("head plus", "head minus")  # two pins and two wires each, side by side
 # How far lying parts reach to each side along and across, and how tall they are. From KiCad's own 3D shapes, or its pads
 SMALL = {
     "R0603": (1.6, 0.8, 0.45), "C0603": (1.6, 0.8, 0.8), "R1206": (3.2, 1.6, 0.55), "C1206": (3.2, 1.6, 1.6), "SMA": (4.4, 2.7, 2.2), "SMB": (4.4, 3.6, 2.15), "SMC": (7.0, 5.9, 2.31),
-    "LED": (1.6, 0.8, 0.8), "SOD": (2.8, 1.6, 1.26), "SC70": (2.1, 2.0, 1.1), "SOT23": (2.8, 2.9, 1.45), "QFN4": (4, 4, 1.0), "MSOP": (4.9, 3, 1.1), "HTSSOP": (6.4, 5, 1.2), "SO8": (6.15, 5.15, 1.1),
+    "LED": (1.6, 0.8, 0.8), "SOD": (2.8, 1.6, 1.26), "SC70": (2.1, 2.0, 1.1), "SOT23": (2.8, 2.9, 1.45), "QFN4": (4, 4, 1.0), "MSOP": (4.9, 3, 1.1), "VSSOP": (3.1, 2, 0.9), "HTSSOP": (6.4, 5, 1.2), "SO8": (6.15, 5.15, 1.1),
 }
 KINDS = {
     "Q1": "SO8", "D1": "SMB", "D2": "SMA", "D3": "LED", "D4": "SMC", "D5": "SMA", "D6": "LED", "D7": "SOT23", "D8": "SOD", "D9": "SOD", "D10": "SOD", "Q2": "SC70", "U1": "QFN4", "U2": "QFN4", "U3": "HTSSOP",
-    "U4": "QFN4", "U5": "SC70", "U6": "MSOP", "U7": "SC70", "U8": "SC70", "U9": "SC70", "U10": "SC70", "R2": "R1206", "F2": "R1206", "F3": "R1206", "L1": "C0603",
-    **dict.fromkeys(("C2", "C3", "C7", "C13", "C14", "C16"), "C1206"), **dict.fromkeys(("R26", "R27", "R28", "R29", "R30"), "R1206"),
+    "U4": "QFN4", "U5": "SC70", "U6": "MSOP", "U7": "SC70", "U8": "SC70", "U9": "SC70", "U10": "SC70", "U11": "VSSOP", "R2": "R1206", "F2": "R1206", "F3": "R1206", "L1": "C0603",
+    **dict.fromkeys(("C2", "C3", "C7", "C13", "C14", "C16"), "C1206"), **dict.fromkeys(("R26", "R27", "R28", "R29", "R30", "F4", "F5", "F6", "F7", "F8"), "R1206"),
 }  # fmt: skip
 
 
@@ -176,7 +176,7 @@ def ports():
 POWER_BOARD = Part(
     id="power_board", name="Power board", kind="bought", layer="electronics",
     purpose="Shares out the battery's power, protects against shorts, talks to the servos and lets the computer cut their power.",
-    bodies=bodies, grams=32, maker="Our own design, hardware/power-board/", price=95, link=SOURCE,
+    bodies=bodies, grams=32, maker="Our own design, hardware/power-board/", price=228, link=SOURCE,  # one of two, assembled, with duty and shipping: hardware/power-board/review/cost.md
     shape=Shape("estimated", SOURCE, 0.5,
                 "Not built yet. Outline, holes and every part's place are the board's own drawing. Heights are KiCad's 3D shapes or the makers' drawings, but the lying head and tail sockets (8.0) and the weight are guesses. "
                 "The fuse is the tallest part, 16.2 above the board. Below it nothing reaches farther than 2.2, except the two battery wires, which come up from there."),

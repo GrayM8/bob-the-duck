@@ -1,7 +1,8 @@
-"""Writes the two pad patterns KiCad doesn't have into power-board.pretty/.
+"""Writes the three pad patterns KiCad doesn't have into power-board.pretty/.
 
 TI_RGE0024M   TI drawing 4223975/B, land pattern: https://www.ti.com/lit/ds/symlink/tps25982.pdf
 Battery_lead  two 18 AWG wires, each through a hole of its own first so a tug never reaches the solder
+Bridge        two big bare pads, to be joined with solder on the bench
 """
 
 import uuid
@@ -91,5 +92,16 @@ def lead():
     p.save()
 
 
+def bridge():
+    p = Pattern("Bridge", "Two bare pads for a strong solder bridge. For more than 5 A, lay a piece of 18 AWG wire across", "smd")
+    p.head[-1] = ["attr", "smd", "exclude_from_pos_files", "exclude_from_bom", "allow_soldermask_bridges"]
+    p.label("Reference", "REF**", 0, -2.4, "F.SilkS")
+    p.label("Value", "Bridge", 0, 2.4, "F.Fab")
+    for number, y in (("1", -0.9), ("2", 0.9)):
+        p.pad(number, 0, y, 2.2, 1.5, layers=("F.Cu", "F.Mask"))
+    p.box(-1.25, -1.8, 1.25, 1.8, "F.CrtYd", 0.05)
+    p.save()
+
+
 if __name__ == "__main__":
-    efuse(), lead()
+    efuse(), lead(), bridge()
