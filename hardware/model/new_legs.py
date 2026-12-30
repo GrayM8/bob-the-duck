@@ -40,9 +40,9 @@ JOINTS = [
     ("shin_spacer", 10, "shin_inner_plate", "shin_spacer", INWARD, 72.15, 4.4, 10, [(X + a, KNEE - 20.33) for a in (8, -8)]),
     ("shin_spacer_out", 10, "shin_plate", "shin_spacer", OUTWARD, 109.35, 4.4, 10, [(X + a, KNEE - 20.33) for a in (8, -8)]),
     ("inner_arm", 12, "foot_inner_arm", "foot_plate", INWARD, 75.2, 5.85, 7, [(X - 17.5, -183.4), (X + 17.5, -183.4), (X, -178.6)]),
-    ("outer_arm", 10, "foot_outer_arm", "foot_plate", OUTWARD, 107.4, 4.65, 7, [(X - 17.5, -183.4), (X + 17.5, -183.4), (X, -178.6)]),
+    ("outer_arm", 12, "foot_outer_arm", "foot_plate", OUTWARD, 107.4, 4.65, 7, [(X - 17.5, -183.4), (X + 17.5, -183.4), (X, -178.6)]),
     ("foot_cover", 12, "foot_plate", "foot_shell", DOWN, -180.1, 5.6, 4, [(FOOT + 2.5, -76.5), (FOOT + 2.5, -104.5), (FOOT - 66.5, -90.0)]),
-    ("sole", 8, "sole", "foot_plate", DOWN, -188.2, 1.7, 2, [(FOOT - 45.26, -90.25), (FOOT - 5.26, -90.25)]),
+    ("sole", 8, "sole", "foot_plate", DOWN, -188.2, 1.3, 2, [(FOOT - 45.26, -90.25), (FOOT - 5.26, -90.25)]),
 ]  # fmt: skip
 
 STOCK = {

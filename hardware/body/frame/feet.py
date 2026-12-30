@@ -42,7 +42,7 @@ SHIFT = legs.spec.FOOT_FORWARD  # moves plate, sole, cover and toe cap forward u
 M3 = rules.CLEARANCE["M3"]
 HEAD = rules.BUTTON["M3"].d + rules.HEAD_ROOM
 INSERT = rules.INSERT["M3"]
-ARM_BOLTS = [(-17.5, -183.4), (17.5, -183.4), (0, -178.6)]  # a, z: M3 x 12 through the inner arm and M3 x 10 through the outer one, into the plate
+ARM_BOLTS = [(-17.5, -183.4), (17.5, -183.4), (0, -178.6)]  # a, z: M3 x 12 through both arms into the plate
 SOLE_BOLTS = [(SHIFT - 45.26, 90.25), (SHIFT - 5.26, 90.25)]  # x, y: M3 x 8 through the sole, where the published one has its holes
 COVER_BOLTS = [(SHIFT + 2.5, 76.5), (SHIFT + 2.5, 104.5), (SHIFT - 66.5, 90.0)]  # x, y: M3 x 10 from below, hidden by the sole
 CAP_HOLES = 13.0  # radius of the ring of six holes on the ankle cap
@@ -106,7 +106,7 @@ def foot_plate():
     room -= block(-100, 50, 83.0, 85.2, SOLE, 0) + block(-100, 50, 97.0, 99.2, SOLE, 0)  # ribs along the foot
     room -= block(X - 26, X - 22.4, 60, 120, SOLE, 0) + block(X + 22.4, X + 26, 60, 120, SOLE, 0)  # and across, at the ends of the saddle
     for a, z in ARM_BOLTS:
-        room -= block(X + a - 4.7, X + a + 4.7, EDGE[0], EDGE[0] + INSERT.deep + 2.2, SOLE, 0) + block(X + a - 4.7, X + a + 4.7, EDGE[1] - INSERT.deep - 2.2, EDGE[1], SOLE, 0)
+        room -= block(X + a - 4.7, X + a + 4.7, EDGE[0], EDGE[0] + INSERT.deep + 2.2, SOLE, 0) + block(X + a - 4.7, X + a + 4.7, EDGE[1] - INSERT.deep - 2.8, EDGE[1], SOLE, 0)
     for x, y in SOLE_BOLTS + COVER_BOLTS:
         room -= upright(x, y, 9.4, SOLE, DECK)
     for x, y in SOLE_BOLTS:  # joined to both ribs: a narrow slit beside a post is where the plate would crack
@@ -117,6 +117,7 @@ def foot_plate():
         shape += upright(x, y, 7, STEP - 1, STEP + 1.9)
     for a, z in ARM_BOLTS:
         shape -= across(a, z, INSERT.hole, EDGE[0] - 1, EDGE[0] + INSERT.deep + 0.4) + across(a, z, INSERT.hole, EDGE[1] - INSERT.deep - 0.4, EDGE[1] + 1)
+        shape -= across(a, z, 3.4, EDGE[1] - INSERT.deep - 1.3, EDGE[1])  # the outer arm is thinner, so its screws reach further
     for x, y in SOLE_BOLTS:
         shape -= upright(x, y, INSERT.hole, SOLE - 1, 0)
     for x, y in COVER_BOLTS:
@@ -164,7 +165,7 @@ def sole():
         cone = [(0, 1), (0, -9), (6.3, -9), (6.3, -6.9), (HUB, -3.7), (HUB, 1)]
         shape -= at * lathe([(0, 1), (0, -9), (9.0, -9), (9.0, -6.6), (6.0, 1)]) & block(-200, 200, 0, 200, SOLE - 7.99, SOLE + 1)
         shape += at * lathe([(0, 0), (HUB, 0), (HUB, -3.2), (9.6, -8 + BOTTOM), (9.6, -8), (7.6, -8), (8.2, -6.5), (HUB - 0.2, -3.65), (0, -3.6)]) & boat()
-        shape -= upright(x, y, M3, SOLE - 9, SOLE + 1) + upright(x, y, HEAD, SOLE - 9, SOLE - 1.7)
+        shape -= upright(x, y, M3, SOLE - 9, SOLE + 1) + upright(x, y, HEAD, SOLE - 9, SOLE - 1.3)  # so high that the head never meets the floor
     return shape
 
 
@@ -268,6 +269,7 @@ def shin_guard():
     shape = hull.layer(-WALL, 0) - block(-200, -13.5, 0, 70, -300, 200) - block(-51.1, -19, 0, 115.2, -300, 200) - block(-47.6, -22.5, 0, GUARD_IN, -300, 200) - block(-200, 200, 0, 66.1, -300, 200)
     shape -= block(-200, -40, 0, 111.6, -300, 200)  # behind, only the facet that goes round the plate's edge
     shape = shape - wedge(-200, 200, [(60, -101.4), (125, -101.4 - 65 * T15), (125, 0), (60, 0)]) - block(-30, 200, 0, GUARD_IN, -200, -133.5)
+    shape -= wedge(-200, 200, [(60, -90), (60, -110.2), (66, -110.2), (74, -102.2), (74, -90)])  # no point at the inner corner
     # and it ends in one straight cut, clear of the heel when the foot points down
     shape -= plate([(-70, -129.5, 0), (-59.5, -129.5, 0), (-47.5, -145.5, 0), (-47.5, -170, 0), (-70, -170, 0)], 100, 130)
     face = -legs.OUTER + legs.OUT_THICK

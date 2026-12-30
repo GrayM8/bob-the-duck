@@ -82,6 +82,7 @@ def outer(for_printing=False):
     # the wires: a channel with a mouth at each end, over the edge at the bottom, and slots for cable ties
     h = WAY / 2
     shape -= plate([(h, -13, 0), (h, -46, 6), (h + 3, BOTTOM - 1, 0), (-h - 3, BOTTOM - 1, 0), (-h, -46, 6), (-h, -18, 6), (-h - 4.5, -13, 0)], WAY_FLOOR, OUT_THICK + 1)
+    shape -= Pos(-2.2, OUT_THICK, -13) * Rot(45, 0, 0) * Box(WAY + 4.5, 1.4, 1.4)  # no sharp rim where the cable's loop comes in
     for w in (STRAP,):
         shape -= both(lambda s: box(*sorted((s * (h - 0.5), s * (h + 2.2))), -9, 9, w - 1.7, w + 1.7))
     shape -= screw_holes(HORN, SUNK, WASHER) + screw_holes(TIES, 4.4) + case_screws(step, 32.75)

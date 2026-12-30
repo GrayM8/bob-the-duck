@@ -55,7 +55,7 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 | ARc, d | right_shin_plate | x -24.81 and -45.31, y -107.3, z -124.62 | +y | PA2 x 6 | 2.2 to 3.0 | Ankle servo, rear side |
 | ARic, d | right_shin_inner_plate | x -24.81 and -45.31, y -75.3, z -128.37 | -y | PA2 x 6 | 2.2 to 3.0 | Ankle servo, drive side |
 | FR1-4, FRi1-4 | right_foot_outer_arm, right_foot_inner_arm | 14 circle round x -35.06, z -157.37, y -109.35 and -72.15 | toward the servo | M3 x 8, 0.5 washer | As at the knee | Ankle servo's horns |
-| PR1-3, PRi1-3 | both arms | x -52.56 and -17.56 at z -183.4, x -35.06 at z -178.6, y -107.4 and -75.2 | into the plate | M3 x 10 outside, M3 x 12 inside | 4 to 7 | Inserts in right_foot_plate |
+| PR1-3, PRi1-3 | both arms | x -52.56 and -17.56 at z -183.4, x -35.06 at z -178.6, y -107.4 and -75.2 | into the plate | M3 x 12 | 4 to 7 | Inserts in right_foot_plate |
 | B1-2 | the posts of the new head's back | x -45.3, y ±23.5, z 214.6 | -z | M3 x 12 | | Inserts in bearing_mount, holes 8 or more deep |
 
 | Bearing 6804ZZ | Part | Shoulder, center | Comes out | Seat |
