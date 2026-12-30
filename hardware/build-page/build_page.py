@@ -335,7 +335,7 @@ def page(robot: Robot | None = None) -> str:
 
 <section class="band zone" id="wiring"><div class="wrap">
 <h2>The wiring</h2>
-<p class="sub">Drawn from the same 3D model.</p>
+<p class="sub">Drawn from the same 3D model. The colors only tell the wires apart: which ones the real wires get is not decided yet.</p>
 {the_wiring()}
 <p class="small">{link(REPO + "/blob/main/hardware/model/wiring.png", "The picture in full size")}</p>
 </div></section>
