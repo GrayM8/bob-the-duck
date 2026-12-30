@@ -14,7 +14,7 @@
 | [Edges and rugs](#edges-and-rugs) | 6 | 2 | **1** | 3 |
 | [Something in the way](#something-in-the-way) | 3 | 1 | 0 | 2 |
 | [Wandering](#wandering) | 7 | 1 | **1** | 5 |
-| [Strength of the parts](#strength-of-the-parts) | 16 | 10 | **4** | 2 |
+| [Strength of the parts](#strength-of-the-parts) | 16 | 6 | **2** | 2 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 6 | 2 | **4** | 0 |
 | [Power and battery](#power-and-battery) | 13 | 9 | 0 | 4 |
 | [Sole](#sole) | 1 | 1 | 0 | 0 |
@@ -35,8 +35,6 @@ On real parts: **0 of 22** tests done. [The list](#to-do-on-the-real-parts) says
 | [Getting up](#getting-up) | **Gets up on a soft sole** | every time | 194 of 200, 9.7 s at worst | Walk v3, get-up v3, sole v2.1 |
 | [Edges and rugs](#edges-and-rugs) | **Falls off where the camera can't see the floor below** | never | 12 of 200 | Walk v2 |
 | [Wandering](#wandering) | **Falls while wandering** | never | in 1 of 60 homes | Walk v2 |
-| [Strength of the parts](#strength-of-the-parts) | **Back cage** | 1.5 or more in the hardest of 400 falls | 1.3 | Inner frame v1, walk v2, get-up v3, sole v2 |
-| [Strength of the parts](#strength-of-the-parts) | **Turn and tilt link with the head yoke** | 1.5 or more in the hardest of 400 falls | 1.3 | Neck links v1, walk v2, get-up v3, sole v2 |
 | [Strength of the parts](#strength-of-the-parts) | **Hip bracket, hardest moment of walking** | 2 or more | about 1.9 | Hip bracket v1.1, walk v2 |
 | [Strength of the parts](#strength-of-the-parts) | **Hip bracket, in a fall** | 1.5 or more | 1.41 | Hip bracket v1 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Wires that go through a part** | none | 4 go through a part, 6 more graze one | Wiring v4 |
@@ -435,12 +433,12 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
-| **Hip carrier.** Holds the two bearings the legs hang from. | 1.5 or more in the hardest of 400 falls | **2.7**<br>passes<br>The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Inner frame v1, walk v2, get-up v3, sole v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
-| **Front deck with the neck plate.** Holds the neck servo and both hip turn servos. | 1.5 or more in the hardest of 400 falls | **1.7**<br>passes<br>The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Inner frame v1, walk v2, get-up v3, sole v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
-| **Back cage.** Carries battery, motion sensor and power board. | 1.5 or more in the hardest of 400 falls | **1.3**<br>**short**<br>At its two lower front corners, where it is screwed under the front deck. The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Inner frame v1, walk v2, get-up v3, sole v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
-| **Battery cradle.** Holds battery, charging jack and switch. | 1.5 or more in the hardest of 400 falls | **1.6**<br>passes<br>Cradle v3 with the power button hasn't been judged. The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Battery cradle v2, walk v2, get-up v3, sole v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
-| **Nod and turn link with its cheek.** The whole head hangs on it. | 1.5 or more in the hardest of 400 falls | **1.5**<br>passes<br>The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Neck links v1, walk v2, get-up v3, sole v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
-| **Turn and tilt link with the head yoke.** Joins the servo that turns the head to the one that tilts it. | 1.5 or more in the hardest of 400 falls | **1.3**<br>**short**<br>It breaks first at the turn servo's lower left screw. We leave it at that: a new link is 16 g of plastic. The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Neck links v1, walk v2, get-up v3, sole v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
+| **Hip carrier.** Holds the two bearings the legs hang from. | 1.5 or more in the hardest of 400 falls | none that still holds |  |
+| **Front deck with the neck plate.** Holds the neck servo and both hip turn servos. | 1.5 or more in the hardest of 400 falls | none that still holds |  |
+| **Back cage.** Carries battery, motion sensor and power board. | 1.5 or more in the hardest of 400 falls | none that still holds |  |
+| **Battery cradle.** Holds battery, charging jack and switch. | 1.5 or more in the hardest of 400 falls | none that still holds |  |
+| **Nod and turn link with its cheek.** The whole head hangs on it. | 1.5 or more in the hardest of 400 falls | none that still holds |  |
+| **Turn and tilt link with the head yoke.** Joins the servo that turns the head to the one that tilts it. | 1.5 or more in the hardest of 400 falls | none that still holds |  |
 | **Hip bracket, ordinary steps.** A million of them. The whole leg hangs on this part. | 1.3 or more | **1.44**<br>passes | Hip bracket v1.1, walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
 | **Hip bracket, hardest moment of walking.** It comes back thousands of times, so the reserve is larger. | 2 or more | **about 1.9**<br>**short** | Hip bracket v1.1, walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
 | **Hip bracket, in a fall.** The hardest of the simulated falls. | 1.5 or more | **1.41**<br>**short**<br>Not calculated again for v1.1 and walk v2. | Hip bracket v1<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
@@ -453,6 +451,42 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 | **Is the strength program right?.** Against a held beam and a plate with a hole from the textbook, and against bearing rings and bars calculated by hand. | none set | **within 4 % for the beam, 5 % for the plate**<br>The program itself, with no part of him. One maker's printed bars broke where it says or later. No print of ours has been tried. | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/model/LOADS.md#how-far-to-trust-strengthpy) |
 
 <details><summary>Older results, and how to run these tests again</summary>
+
+**Hip carrier** (goal: 1.5 or more in the hardest of 400 falls)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Inner frame v1, walk v2, get-up v3, sole v2 | ~~2.7~~ | No longer valid: in the simulated falls the antennas held him up like steel rods.<br>The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
+
+**Front deck with the neck plate** (goal: 1.5 or more in the hardest of 400 falls)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Inner frame v1, walk v2, get-up v3, sole v2 | ~~1.7~~ | No longer valid: in the simulated falls the antennas held him up like steel rods.<br>The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
+
+**Back cage** (goal: 1.5 or more in the hardest of 400 falls)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Inner frame v1, walk v2, get-up v3, sole v2 | ~~1.3~~ | No longer valid: in the simulated falls the antennas held him up like steel rods.<br>At its two lower front corners, where it is screwed under the front deck. The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
+
+**Battery cradle** (goal: 1.5 or more in the hardest of 400 falls)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Battery cradle v2, walk v2, get-up v3, sole v2 | ~~1.6~~ | No longer valid: in the simulated falls the antennas held him up like steel rods.<br>Cradle v3 with the power button hasn't been judged. The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
+
+**Nod and turn link with its cheek** (goal: 1.5 or more in the hardest of 400 falls)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Neck links v1, walk v2, get-up v3, sole v2 | ~~1.5~~ | No longer valid: in the simulated falls the antennas held him up like steel rods.<br>The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
+
+**Turn and tilt link with the head yoke** (goal: 1.5 or more in the hardest of 400 falls)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Neck links v1, walk v2, get-up v3, sole v2 | ~~1.3~~ | No longer valid: in the simulated falls the antennas held him up like steel rods.<br>It breaks first at the turn servo's lower left screw. We leave it at that: a new link is 16 g of plastic. The loads were recorded on sole v2 with its wrong table, so this gets calculated again. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/frame/README.md#how-strong) |
 
 **Hip bracket, ordinary steps** (goal: 1.3 or more)
 

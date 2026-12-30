@@ -1312,7 +1312,8 @@
      "passed": true,
      "note": "The loads were recorded on sole v2 with its wrong table, so this gets calculated again.",
      "from": "hardware/body/frame/README.md#how-strong",
-     "commit": "b853552"
+     "commit": "b853552",
+     "void": "In the simulated falls the antennas held him up like steel rods."
     }
    ]
   },
@@ -1336,7 +1337,8 @@
      "passed": true,
      "note": "The loads were recorded on sole v2 with its wrong table, so this gets calculated again.",
      "from": "hardware/body/frame/README.md#how-strong",
-     "commit": "b853552"
+     "commit": "b853552",
+     "void": "In the simulated falls the antennas held him up like steel rods."
     }
    ]
   },
@@ -1360,7 +1362,8 @@
      "passed": false,
      "note": "At its two lower front corners, where it is screwed under the front deck. The loads were recorded on sole v2 with its wrong table, so this gets calculated again.",
      "from": "hardware/body/frame/README.md#how-strong",
-     "commit": "b853552"
+     "commit": "b853552",
+     "void": "In the simulated falls the antennas held him up like steel rods."
     }
    ]
   },
@@ -1384,7 +1387,8 @@
      "passed": true,
      "note": "Cradle v3 with the power button hasn't been judged. The loads were recorded on sole v2 with its wrong table, so this gets calculated again.",
      "from": "hardware/body/frame/README.md#how-strong",
-     "commit": "b853552"
+     "commit": "b853552",
+     "void": "In the simulated falls the antennas held him up like steel rods."
     }
    ]
   },
@@ -1408,7 +1412,8 @@
      "passed": true,
      "note": "The loads were recorded on sole v2 with its wrong table, so this gets calculated again.",
      "from": "hardware/body/frame/README.md#how-strong",
-     "commit": "b853552"
+     "commit": "b853552",
+     "void": "In the simulated falls the antennas held him up like steel rods."
     }
    ]
   },
@@ -1432,7 +1437,8 @@
      "passed": false,
      "note": "It breaks first at the turn servo's lower left screw. We leave it at that: a new link is 16 g of plastic. The loads were recorded on sole v2 with its wrong table, so this gets calculated again.",
      "from": "hardware/body/frame/README.md#how-strong",
-     "commit": "b853552"
+     "commit": "b853552",
+     "void": "In the simulated falls the antennas held him up like steel rods."
     }
    ]
   },

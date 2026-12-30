@@ -24,6 +24,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `plain_shapes.py` | How much a plain panel, a ribbed one or a bent corner holds, to choose sizes before drawing a part |
 | `aluminum.py` | The hip bracket and the inner shin plate in aluminum, checked like the printed ones. We chose against both |
 | `judge_frame.py` | Is every frame part strong enough for the robot as it is now? One command |
+| `head_falls.py`, `head_parts.py` | How often a fall cracks the head, and which cover goes first |
 | `wire_check.py` | Finds wires that go through a part, in many poses. The wires that still do are listed in `test_wire_check.py`, and that list may only get shorter |
 | `hip_cables.py` | Finds the ways of the cables through the hips again, after a change to the body cover, the hip bracket or the thigh |
 | `neck_cables.py` | The same for the wires through the neck and into the head, after a change to the neck, the front deck or the head's floor |
