@@ -20,10 +20,10 @@ There is none yet. The first will be v0.1.0.
 | [Face](#face) | **v6** | Dec 29, 2026, 18:24 | The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out. |
 | [Neck](#neck) | **v3.1** | Dec 30, 2026, 02:15 | A groove inside the right half of the cover for the nod servo's two cables. |
 | [Neck links](#neck-links) | **v1.2** | Dec 30, 2026, 05:06 | The turn and tilt link prints tilted by 45 degrees now, on two narrow strips, so that the horn's screws no longer pull its layers apart. It holds 1.5 times the hardest of 227 falls. Flat on its face it held 1.2. |
-| [Body](#body) | **v3.5** | Dec 30, 2026, 06:11 | Battery cradle v3.1. |
+| [Body](#body) | **v3.6** | Dec 30, 2026, 06:21 | Battery cradle v3.2. |
 | [Tail cover](#tail-cover) | **v4.1** | Dec 30, 2026, 04:28 | 0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before. |
 | [Inner frame](#inner-frame) | **v1.4** | Dec 30, 2026, 04:04 | The hip carrier's bearing rings are slimmer outside, so that the hip bracket passes with 1.1 mm of air instead of 0.4 when the leg leans in. |
-| [Battery cradle](#battery-cradle) | **v3.1** | Dec 30, 2026, 06:11 | Thicker side walls behind, outside round the upper end of the bar's slot, so that it holds a hard fall on the tail. |
+| [Battery cradle](#battery-cradle) | **v3.2** | Dec 30, 2026, 06:21 | The bar's grip is round behind like the bar itself, because the thicker wall of v3.1 cut into its corner. |
 | [Hips](#hips) | **v3.1** | Dec 30, 2026, 04:04 | Hip bracket v1.2 and hip blocks v2.1. |
 | [Hip bracket](#hip-bracket) | **v1.2** | Dec 30, 2026, 04:04 | Stronger for getting up: the rear arm is 0.9 mm thicker where it meets the wall, and there is more plastic under and beside the three small screws that hold the swing servo. The slot for that servo's cable is 2 mm wider with round edges, because the cable moves there with every step. |
 | [Hip blocks](#hip-blocks) | **v2.1** | Dec 30, 2026, 04:04 | The lower block's rear wall is 0.2 mm thinner and two corners are cut further, so that the turning bracket has at least 0.5 mm of air. |
@@ -113,7 +113,8 @@ The covers of the body: chest, middle, belly, tail and neck collar.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.5 | Dec 30, 2026, 06:11 | **in use** | Battery cradle v3.1. |
+| v3.6 | Dec 30, 2026, 06:21 | **in use** | Battery cradle v3.2. |
+| v3.5 | Dec 30, 2026, 06:11, [`529c660`](https://github.com/GrayM8/bob-the-duck/commit/529c660) | replaced | Battery cradle v3.1. |
 | v3.4 | Dec 30, 2026, 04:28, [`3b7956f`](https://github.com/GrayM8/bob-the-duck/commit/3b7956f) | replaced | Tail cover v4.1 with power button v1.1. |
 | v3.3 | Dec 30, 2026, 02:55, [`580c5f3`](https://github.com/GrayM8/bob-the-duck/commit/580c5f3) | replaced | Tail cover v4 with the power button, the rest as in v3.2. |
 | v3.2 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | replaced | Tail cover v3, the rest as in v3.1. In the simulator since 22:36 that day. |
@@ -154,7 +155,8 @@ Holds the battery, the charging jack and the power button in the body.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.1 | Dec 30, 2026, 06:11 | **in use** | Thicker side walls behind, outside round the upper end of the bar's slot, so that it holds a hard fall on the tail. |
+| v3.2 | Dec 30, 2026, 06:21 | **in use** | The bar's grip is round behind like the bar itself, because the thicker wall of v3.1 cut into its corner. |
+| v3.1 | Dec 30, 2026, 06:11, [`529c660`](https://github.com/GrayM8/bob-the-duck/commit/529c660) | replaced | Thicker side walls behind, outside round the upper end of the bar's slot, so that it holds a hard fall on the tail. |
 | v3 | Dec 30, 2026, 02:55, [`580c5f3`](https://github.com/GrayM8/bob-the-duck/commit/580c5f3) | replaced | A sloped seat for the power button instead of rails for a slide switch, a fin to tie the wires to, and thicker walls over the slot of the battery's bar. |
 | v2 | Dec 29, 2026, 17:09, [`238fd54`](https://github.com/GrayM8/bob-the-duck/commit/238fd54) | replaced | Feet on its side walls, and a fork behind the battery that can't pinch its wires, in a slot with round corners. One screw lets the battery out. Fits only inner frame v1. |
 | v1 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | replaced | One printed cradle for all three, so that the tail comes off without wires. It hangs from the inner frame on four long screws. |

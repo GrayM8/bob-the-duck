@@ -79,8 +79,8 @@ def bar():
     (a, b), (c, d) = PRONGS
     out, ear = SIDE + WALL, SIDE + 11.2
     s = prism("front", [(-out, a + 1), (-out + 1, a), (out + 1, a), (out + 1, d), (-out + 1, d), (-out, d - 1), (-out, c + 1.5), (-out + 1.5, c), (13, c), (16, c - 3), (13, b), (-out + 1.5, b), (-out, b - 1.5)], BAR, X0)
-    s &= prism("side", slot(0), -50, 50)
     s += prism("top", [(BAR, out + .3), (X0, out + .3), (X0, ear - 4), (X0 - 4, ear), (BAR, ear)], a, d)            # grip
+    s &= prism("side", slot(0), -50, 50)                                                                           # round behind, the grip too: the cradle is thicker round it
     return s + prism("top", [(BACK, out + .4), (BACK, SIDE + 8.5), (BACK + 2.7, ear), (BAR + 1, ear), (BAR + 1, out + .4)], a, a + 3.4) - lying(3.4, (*EAR, 0), (*EAR, 40), UP_BAR)
 
 
