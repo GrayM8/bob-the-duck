@@ -7,7 +7,10 @@
 # paid               how many of those in the model are in another row's price already
 # work               how many, worked out by shopping.py: servo_plugs, servo_contacts, board, board_spares
 # wire               meters of all wires this thick in the model, each wire of a cable by itself, and `more` meters for the rest
-# ready              how thick the wires in the model are that come ready-made with this
+# cable              ids of the connections in hardware/model/connections.py that this is for. A * stands for anything. Each
+#                    connection needs a row, and each cable, wire or plug its connections: test_build_page.py looks
+# ready              these connections come with their wires, so none are bought for them
+# everywhere         for all cables alike, such as shrink tube
 # plastic, color     grams of it, from the model's printed parts. The name of the plastic, * stands for anything
 # prints             ids of printed parts we want a second time
 # reserve            how much more than needed, 0.1 = a tenth. For screws, wire and plastic
@@ -77,6 +80,9 @@ name = "GigaParts"
 ships = 7.00
 [[shop]]
 name = "McMaster-Carr"
+ships = 7.00
+[[shop]]
+name = "CDW"
 ships = 7.00
 [[shop]]
 name = "Slot Car Corner"
@@ -161,6 +167,8 @@ each = 1
 group = "Servos"
 name = "Feetech STS3215-C018, 12 V, 30 kg cm"
 for = "Moves one joint each: five for each leg, four for neck and head."
+cable = ["neck", "*_ankle"]
+ready = true
 model = ["sts3215"]
 first = { count = 1, price = 15.99, test = "servo" }
 packs = [[1, 15.99], [5, 74.95], [10, 139.90]]
@@ -175,6 +183,8 @@ note = "Make sure it says 12 V and C018: the 7.4 V one looks the same."
 group = "Servos"
 name = "Feetech SCS0009, 6 V, sold as Waveshare SC09"
 for = "Moves one antenna each."
+cable = ["*_antenna"]
+ready = true
 model = ["scs0009"]
 packs = [[1, 8.99], [2, 17.18]]
 shop = "Waveshare"
@@ -182,7 +192,7 @@ link = "https://www.waveshare.com/sc09-servo.htm"
 also = { shop = "Seeed Studio, US warehouse", price = 10.99, link = "https://www.seeedstudio.com/Feetech-SCS0009-Servo-p-6535.html" }
 read = 2026-12-30
 how = "search"
-note = "Never plug it into a 12 V cable: the plug fits, and it would die."
+note = "Never plug it into a 12 V cable: the plug fits, and it would die. Its own cable is 15 cm long. The right one needs a little more, so three short wires get soldered in."
 
 [[part]]
 group = "Servos"
@@ -215,6 +225,8 @@ how = "page"
 group = "Computer"
 name = "Raspberry Pi Active Cooler"
 for = "Fan and heat sink for the computer."
+cable = ["fan"]
+ready = true
 model = ["raspberry_pi_5"]
 packs = [[1, 12.95]]
 shop = "PiShop"
@@ -258,20 +270,36 @@ link = "https://www.robotshop.com/products/arducam-12mp-imx708-102-wide-angle-fi
 also = { shop = "Arducam", price = 35.99, link = "https://www.arducam.com/presalearducam-12mp-imx708-102-degree-wide-angle-fixed-focus-hdr-high-snr-camera-module-for-raspberry-pi.html" }
 read = 2026-12-30
 how = "search"
-note = "The flat cable for the Raspberry Pi 5 is in the box, 15 cm long."
+note = "The flat cable for the Raspberry Pi 5 in its box is only 15 cm long. That's too short here, so a longer one is on the list."
+
+[[part]]
+group = "Eyes and ears"
+name = "Adafruit 5818, flat camera cable for the Raspberry Pi 5, 200 mm"
+for = "From the computer to the color camera."
+cable = ["camera"]
+ready = true
+count = 1
+packs = [[1, 2.70]]
+flag = "Draft, don't buy it yet"
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/5818"
+read = 2026-12-30
+how = "page"
+note = "Look at the camera's own socket first: this cable fits one with 15 contacts. Arducam's page names cables for 15, but a shop lists the camera with one for 22, and then it needs a cable with 22 contacts at both ends. Take one that is narrow, 11.5 mm, for most of its length: Raspberry Pi has made them that way since August 2025, older ones are 16 mm wide."
 
 [[part]]
 group = "Eyes and ears"
 name = "Waveshare ESP32-S3-Touch-AMOLED-1.32"
 for = "One round screen for each eye."
+cable = ["left_eye", "right_eye"]
 model = ["amoled_eye"]
 packs = [[1, 21.99]]
 shop = "Waveshare"
 link = "https://www.waveshare.com/esp32-s3-touch-amoled-1.32.htm"
 read = 2026-12-30
 how = "search"
-ready = ["28 AWG"]
-note = "$20.97 each from four. Each comes with a cable for its 12-pin plug. How long it is, isn't said: the right eye needs 16 cm, the left one 8."
+ready = true
+note = "$20.97 each from four. Each comes with a cable for its 12-pin plug. How long it is, isn't said: the right eye needs 16 cm, the left one 8. If one is too short, lengthen it with the 29 AWG wire below."
 
 [[part]]
 group = "Eyes and ears"
@@ -285,6 +313,21 @@ also = { shop = "Seeed Studio, US warehouse", price = 58.99, link = "https://www
 read = 2026-12-30
 how = "search"
 note = "Dearer than at Seeed, but together with the camera RobotShop ships for free."
+
+[[part]]
+group = "Eyes and ears"
+name = "Adafruit 6384, flat cable with 24 contacts, 0.5 mm apart, 50 mm"
+for = "From the hearing board to the microphones. The one in their box is 200 mm long, too long for its place."
+cable = ["microphones"]
+ready = true
+count = 1
+packs = [[1, 0.95]]
+flag = "Draft, don't buy it yet"
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/6384"
+read = 2026-12-30
+how = "page"
+note = "Look at the one in the box first. There are two kinds, with the contacts on the same side at both ends or on opposite ones, and only that one shows which kind the boards need."
 
 [[part]]
 group = "Eyes and ears"
@@ -358,6 +401,8 @@ how = "guess"
 group = "Power"
 name = "Liion Wholesale 3s1pmj1, 11.1 V, 3500 mAh"
 for = "The battery, with its protection built in."
+cable = ["battery"]
+ready = true
 model = ["battery"]
 packs = [[1, 26.99]]
 shop = "Liion Wholesale"
@@ -381,6 +426,8 @@ how = "ours"
 group = "Power"
 name = "Power board v3, all its parts and the bare board"
 for = "Shares out the battery's power, protects against shorts and lets the computer cut the servos' power."
+cable = ["adapter_data", "adapter_talk"]
+ready = true
 model = ["power_board"]
 work = "board"
 shops = ["DigiKey", "Pololu", "Waveshare", "Adafruit", "JLCPCB"]
@@ -403,6 +450,7 @@ how = "page"
 group = "Power"
 name = "Amass XT30U plugs, 5 pairs"
 for = "The battery's plug. One pair is needed, one is to practice soldering on."
+cable = ["battery", "board"]
 model = ["xt30_*"]
 packs = [[10, 9.99]]
 shop = "GetFPV"
@@ -534,6 +582,7 @@ how = "guess"
 group = "Wires and plugs"
 name = "Molex 50-37-5033 plug"
 for = "For the servo cables we make ourselves, two for each, and one that closes a free socket."
+cable = ["*_hip", "*_knee", "*_hip_roll", "*_hip_pitch", "nod", "turn", "tilt", "neck_ground"]
 work = "servo_plugs"
 first = { count = 4, test = "wire" }
 model = ["blank_plug"]
@@ -548,6 +597,7 @@ how = "search"
 group = "Wires and plugs"
 name = "Molex 08-70-1040 contact"
 for = "Three go into each of these plugs."
+cable = ["*_hip", "*_knee", "*_hip_roll", "*_hip_pitch", "nod", "turn", "tilt", "neck_ground"]
 work = "servo_contacts"
 first = { count = 12, test = "wire" }
 reserve = 0.25
@@ -562,6 +612,7 @@ how = "search"
 group = "Wires and plugs"
 name = "Molex Micro-Fit 43025-0400 plug, 4 wires"
 for = "Brings power up to the head."
+cable = ["regulator"]
 count = 1
 packs = [[1, 0.42]]
 shop = "DigiKey"
@@ -573,6 +624,7 @@ how = "search"
 group = "Wires and plugs"
 name = "Molex Micro-Fit 43025-0600 plug, 6 wires"
 for = "Joins charging socket, key and light to the power board."
+cable = ["jack", "button"]
 count = 1
 packs = [[1, 0.51]]
 shop = "DigiKey"
@@ -584,6 +636,7 @@ how = "search"
 group = "Wires and plugs"
 name = "Molex Micro-Fit 43030-0007 contact"
 for = "For the two plugs above."
+cable = ["regulator", "jack", "button"]
 count = 10
 reserve = 0.4
 packs = [[1, 0.20]]
@@ -596,6 +649,7 @@ how = "search"
 group = "Wires and plugs"
 name = "Harwin M20-1070700 plug for 2 x 7 pins"
 for = "Goes onto the computer's first 14 pins, so that nothing can be plugged in shifted."
+cable = ["computer_power", "motion_sensor", "eyes_data", "lamp_switch"]
 model = ["pin_plug"]
 packs = [[1, 0.50]]
 shop = "DigiKey"
@@ -604,9 +658,20 @@ how = "guess"
 
 [[part]]
 group = "Wires and plugs"
+name = "Harwin M20-1060300 plug for 3 pins"
+for = "Brings the servos' messages from the head to the servo board's pins TX, RX and GND."
+cable = ["servo_link"]
+count = 1
+packs = [[1, 0.15]]
+shop = "DigiKey"
+how = "guess"
+
+[[part]]
+group = "Wires and plugs"
 name = "Harwin M20-1160042 contact, 22 to 30 AWG"
-for = "Ten go into that plug."
-count = 10
+for = "For the two plugs above, ten and three."
+cable = ["computer_power", "motion_sensor", "eyes_data", "lamp_switch", "servo_link"]
+count = 13
 reserve = 0.5
 packs = [[1, 0.10]]
 shop = "DigiKey"
@@ -618,19 +683,22 @@ how = "search"
 [[part]]
 group = "Wires and plugs"
 name = "JST PH plug with 100 mm of wire, Adafruit 261"
-for = "The headlamp's cable."
-count = 1
-ready = ["26 AWG"]
+for = "The headlamp's cable, and a plug for the speaker's: its own one doesn't fit the hearing board."
+cable = ["lamp", "speaker"]
+ready = true
+count = 2
 packs = [[1, 0.75]]
 shop = "Adafruit"
 link = "https://www.adafruit.com/product/261"
 read = 2026-12-30
 how = "search"
+note = "Both have to be longer than that: solder on a bit of the 24 AWG wire."
 
 [[part]]
 group = "Wires and plugs"
 name = "JST B2B-PH-K socket, 2 pins"
 for = "Takes the headlamp's plug, on the head's little board."
+cable = ["lamp"]
 count = 1
 packs = [[1, 0.10]]
 shop = "DigiKey"
@@ -642,6 +710,7 @@ how = "search"
 group = "Wires and plugs"
 name = "JST PHR-4 plug with its contacts SPH-002T-P0.5S"
 for = "The hearing board's 5 V and USB in one plug."
+cable = ["ears_power", "ears_usb"]
 count = 1
 packs = [[1, 0.50]]
 shop = "DigiKey"
@@ -651,6 +720,7 @@ how = "guess"
 group = "Wires and plugs"
 name = "Slot Car Corner SW-10300, 22 AWG with 168 thin strands, 10 feet"
 for = "Everything that bends as he moves: the servo cables we make, and 12 V and ground up the neck. By our calculation ordinary wire breaks there several times sooner."
+cable = ["*_hip", "*_knee", "*_hip_roll", "*_hip_pitch", "nod", "turn", "tilt", "neck_ground", "regulator"]
 # more: 1.2 for the test that bends a cable until it breaks, and 1.8 for mistakes and for what is left over: a pack is two pieces of 5 feet
 wire = { thick = "22 AWG fine", more = 3.0 }
 first = { count = 5, test = "wire" }
@@ -664,9 +734,10 @@ note = "Half of each pack is black, half yellow. The shop doesn't say how thin t
 [[part]]
 group = "Wires and plugs"
 name = "McMaster-Carr 9564T2, 29 AWG with 51 thin strands, 25 feet"
-for = "The seven thin signal wires up the neck, for the motion sensor and the servos' messages. They bend whenever he turns his head."
-# more: about 3 x 670 and 4 x 610 mm, and 0.5 for bits. Once they are in the 3D model, they count themselves: then only the 0.5
-wire = { thick = "29 AWG", more = 5.0 }
+for = "The seven thin signal wires up the neck, for the motion sensor and the servos' messages. They bend whenever he turns his head. Inside the head also the wires to the eyes and the lamp's switch, and to lengthen the eyes' own cables."
+cable = ["motion_sensor", "servo_link", "eyes_data", "lamp_switch", "*_eye"]
+# more: about 3 x 670 and 4 x 610 mm up the neck, 2 x 250 and 3 x 100 in the head, and 0.5 for bits. What gets into the 3D model counts itself: take it out here
+wire = { thick = "29 AWG", more = 5.8 }
 packs = [[7.62, 0]]
 flag = "No price yet"
 shop = "McMaster-Carr"
@@ -678,7 +749,8 @@ note = "Look up the price: the shop doesn't show it to a program. Neither the wi
 [[part]]
 group = "Wires and plugs"
 name = "Silicone wire 22 AWG, by the meter"
-for = "What lies still: 5 V and ground inside the head, the charging socket, and the servo board's cable."
+for = "What lies still: 5 V and ground inside the head, and the charging socket."
+cable = ["jack", "computer_power", "split_power", "board_power", "antennas_power"]
 wire = { thick = "22 AWG", more = 0.6 }
 reserve = 0.3
 packs = [[1, 1.99]]
@@ -692,6 +764,7 @@ note = "Color: not decided yet. Red, black, white and green cost the same there.
 group = "Wires and plugs"
 name = "Silicone wire 18 AWG, by the meter"
 for = "From the battery's plug to the power board, plus and ground."
+cable = ["board"]
 wire = { thick = "18 AWG", more = 0 }
 packs = [[2, 3.98]]
 shop = "GetFPV"
@@ -703,8 +776,10 @@ note = "Color: not decided yet. The shop sells whole meters, and two of them lea
 [[part]]
 group = "Wires and plugs"
 name = "Wire 24 AWG, UL1061, at most 1.2 mm thick, by the meter"
-for = "5 V and ground for the hearing board, and the power button. With a thicker cover it can't turn below the hearing board's plug."
-wire = { thick = "24 AWG", more = 0.2 }
+for = "5 V and ground for the hearing board, the power button, and to lengthen the cables of speaker, lamp and right antenna. With a thicker cover it can't turn below the hearing board's plug."
+cable = ["ears_power", "button", "speaker", "lamp", "right_antenna"]
+# more: 2 x 100 mm for the speaker, 2 x 50 for the lamp, 3 x 100 for the antenna, and 0.2 for bits
+wire = { thick = "24 AWG", more = 0.8 }
 reserve = 0.2
 packs = [[1, 0.60]]
 shop = "DigiKey"
@@ -712,30 +787,52 @@ how = "guess"
 
 [[part]]
 group = "Wires and plugs"
-name = "USB cable, A to C, 1 foot"
-for = "From the computer to the ears' board, the antennas' board and the power board."
-count = 3
-packs = [[1, 4.95]]
-shop = "PiShop"
-link = "https://www.pishop.us/product/usb-type-c-to-usb-a-3-0-cable-1ft/"
+name = "4XEM 4XUSBCUSB2A3, USB 2 cable, A to C, 3 feet"
+for = "From the computer to the antennas' board, and what is left of it to the hearing board. Its USB-A end is cut off."
+cable = ["antennas_usb", "ears_usb"]
+ready = true
+count = 1
+packs = [[1, 10.99]]
+flag = "Draft, don't buy it yet"
+shop = "CDW"
+link = "https://www.cdw.com/product/4xem-3ft-usb-c-to-usb-a-cable-usb-2.0-480-mbps-charge-and-sync/9045936"
 read = 2026-12-30
-how = "page"
-note = "The one to the power board runs down the neck. Its way isn't drawn yet, so it may need another plug or length."
+how = "search"
+note = "Any USB 2 cable up to 3.5 mm thick will do, if at most 22 mm of its USB-C plug stick out of the socket: measure that when it arrives."
 
 [[part]]
 group = "Wires and plugs"
-name = "USB 3 cable, A to C with an angled plug, 1 foot"
-for = "From the computer to the depth camera."
+name = "StarTech USB2AC1MR, USB 2 cable, A to angled C, 1 m"
+for = "From the computer to the depth camera. Its USB-A end is cut off."
+cable = ["depth_camera"]
+ready = true
 count = 1
-packs = [[1, 12.00]]
-how = "guess"
-note = "We found no short one with a price we could read. Without USB 3 the camera sends fewer pictures."
+packs = [[1, 17.99]]
+flag = "Draft, don't buy it yet"
+shop = "CDW"
+link = "https://www.cdw.com/product/startech-1m-usb-to-usb-c-right-angle/4700985"
+read = 2026-12-30
+how = "search"
+note = "Buy it after the camera's first test: if the camera needs USB 3, take Newnex U3S7AS1CR5-010 instead. Its maker gives no thickness and no size of the plug, so measure both when it arrives. There is room for 3.5 mm and 34 mm."
+
+[[part]]
+group = "Wires and plugs"
+name = "Adafruit 1827, USB-A plug to solder"
+for = "The computer's end of the three USB cables in the head. Only a bare plug is short enough there. One is spare."
+cable = ["antennas_usb", "ears_usb", "depth_camera"]
+count = 4
+packs = [[1, 0.95]]
+flag = "Draft, don't buy it yet"
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/1827"
+read = 2026-12-30
+how = "page"
 
 [[part]]
 group = "Wires and plugs"
 name = "SparkFun Qwiic cable, 200 mm, PRT-17258"
-for = "From the power board to the motion sensor. The battery's voltage and current go through it."
-ready = ["28 AWG"]
+for = "Its plug fits the motion sensor. Cut the cable in two: from one half the 29 AWG wires lead on, up the neck to the computer."
+cable = ["motion_sensor"]
 count = 1
 packs = [[1, 1.95]]
 shop = "DigiKey"
@@ -746,20 +843,9 @@ note = "The link shows the maker's page. DigiKey sells it for the same."
 
 [[part]]
 group = "Wires and plugs"
-name = "SparkFun Qwiic cable, 500 mm, PRT-17257"
-for = "From the motion sensor up to the computer."
-count = 1
-packs = [[1, 2.75]]
-shop = "DigiKey"
-link = "https://www.sparkfun.com/flexible-qwiic-cable-500mm.html"
-read = 2026-12-30
-how = "page"
-note = "The link shows the maker's page. DigiKey sells it for the same. Its way up the neck isn't drawn yet."
-
-[[part]]
-group = "Wires and plugs"
 name = "Shrink tube set, Adafruit 344"
 for = "Covers every solder joint."
+everywhere = true
 count = 1
 packs = [[1, 4.95]]
 shop = "Adafruit"
@@ -771,6 +857,7 @@ how = "page"
 group = "Wires and plugs"
 name = "Waxed cord, flat, 0.4 to 0.5 mm thick, 2 m"
 for = "Ties two cables to each upper hip block, where a cable tie would be too thick."
+everywhere = true
 count = 1
 packs = [[1, 6.00]]
 shop = "Any hardware store"
@@ -781,6 +868,7 @@ note = "It's sold as waxed thread for leather, in rolls far longer than that."
 group = "Wires and plugs"
 name = "Cable ties 2.5 mm, woven sleeve 6 mm and cloth tape"
 for = "Hold the wires where nothing pinches them. Sleeve and tape keep them off the carbon nylon, which conducts."
+everywhere = true
 count = 1
 packs = [[1, 15.00]]
 shop = "Any hardware store"
@@ -1333,7 +1421,7 @@ how = "page"
 [[part]]
 group = "Tools"
 name = "Adafruit 4473, USB cable, A to C, 1 foot"
-for = "Joins the depth camera to any ordinary computer for its first test. It carries data, not every such cable does."
+for = "Joins the depth camera to any ordinary computer for its first test, and the servo board for the servo's. It carries data, not every such cable does."
 count = 1
 first = { count = 1, test = "camera" }
 packs = [[1, 3.95]]
@@ -1392,10 +1480,9 @@ group = "Tools"
 name = "Seeed speaker 114993346, 5 W"
 for = "To compare with ours: the ears' board was tuned for this one."
 count = 1
-packs = [[1, 3.99]]
+packs = [[1, 2.50]]
 shop = "DigiKey"
 link = "https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/114993346/24814470"
 read = 2026-12-30
 how = "search"
 optional = true
-note = "The price is OpenELAB's."

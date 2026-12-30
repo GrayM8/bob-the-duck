@@ -17,4 +17,4 @@ uv run ../build-page/build_page.py        # writes hardware/build-page/_out/inde
 | `check.py` | `uv run check.py` tries the finished page on small and big screens and takes pictures. Run it after changing how the page looks |
 | `fonts.py`, `fonts.css` | The page's two fonts, cut down to the letters it uses. `check.py` says when one is missing |
 
-**A new part in the 3D model** shows up on the page by itself, under "Not on the list yet", until it has a row in `parts.toml`. Nothing gets bought at Amazon, and a part comes from a shop we use already if it can: each shop ships its own parcel.
+**A new part in the 3D model** shows up on the page by itself, under "Not on the list yet", until it has a row in `parts.toml`. So does a new cable in [connections.py](../model/connections.py), and a test fails when a cable on the list belongs to no connection any more. Nothing gets bought at Amazon, and a part comes from a shop we use already if it can: each shop ships its own parcel.
