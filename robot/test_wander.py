@@ -276,11 +276,13 @@ def test_a_thick_rug_is_in_the_way_but_not_when_it_stands_on_it(thick, stays_off
         assert (len(nearby.things(0, 0)[0]) > 0) == in_the_way
 
 
-def test_a_new_walk_may_turn_back_at_edges_half_again_as_often():
-    def homes(back, crossed, first=0):
-        return [{"home": first, "minutes": 4, "sensors": "depth", "gave up": back, "crossed": crossed}]
+def test_a_new_walk_may_turn_back_a_bit_more_often_but_not_hit_harder():
+    def homes(back, crossed, hits=100, first=0):
+        return [{"home": first, "minutes": 4, "sensors": "depth", "gave up": back,
+                 "crossed": crossed, "hits": {"walking": hits, "turning": 0}}]
 
     assert as_good(homes(12, 474), homes(7, 346))  # walk v3.1 against v2
     assert not as_good(homes(27, 340), homes(5, 386))  # one without the turn at edges
+    assert not as_good(homes(12, 474, hits=101), homes(7, 346))
     with pytest.raises(SystemExit):
         as_good(homes(0, 10), homes(0, 10, first=1))
