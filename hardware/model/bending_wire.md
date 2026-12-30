@@ -2,7 +2,18 @@
 
 What the shops had on 2026-12-30. Nothing is bought, and none of it is on the [build sheet's list](../build-page/parts.toml) yet: the ways and thicknesses of the cables get settled first. The list of all cables comes from `uv run wiring.py`.
 
-**Why other wire.** Copper breaks after many bends, and thin strands take more of them than thick ones. Ordinary 22 AWG silicone wire has 60 strands of 0.08 mm. A first calculation says it breaks at the hips after 2 to 26 hours of walking, and that strands of 0.05 mm last 3 to 4 times as long. So finer wire alone isn't enough, the bends have to be wider too. Nobody has tested either.
+**Why other wire.** Copper breaks after many bends, and thin strands take more of them than thick ones. Ordinary 22 AWG silicone wire has 60 strands of 0.08 mm. All numbers here are calculated, by [`wire_life.py`](wire_life.py) and `uv run hip_cables.py --worst`. Nobody has tested any of it yet: that is [test "How many bends the cables take"](../../docs/results.md#to-do-on-the-real-parts).
+
+Hours of walking until the first strand of a cable breaks, in the worst of nine cases: 3 mm too short, right, or 3 mm too long, and springy, half soft or fully soft.
+
+| Cable | Loops until wiring v5, ordinary wire | Loops of wiring v5.2, ordinary wire (0.08 mm) | Loops of wiring v5.2, thin strands (0.05 mm) |
+|---|---|---|---|
+| To the hip side servo | about 16 | 470 | 2,914 |
+| To the hip swing servo | about 2 | 301 | 2,262 |
+| To the knee, its loop at the thigh | about 17 | 125 | 1,501 |
+| To the knee, its loop at the hip | about 1 | 823 | 3,387 |
+
+The first column is one case, not the worst of nine. The goal is 300 hours, better 1,000. These are the careful numbers: by a second, milder curve the cables last several times as long. In the tray that lets the head turn, the wires last 27,000 to 65,000 looks to both sides with thin strands. The goal there is 100,000, so a flat cable is being looked at.
 
 **Chosen for now:** Slot Car Corner SW-10300 for the thick wire, about 10 m, and McMaster 9564T2 for the thin one, about 5 m.
 

@@ -88,10 +88,12 @@ def fit_into(others: list[Item]) -> list[Item]:
 OWN = "The battery's own wire. About 80 mm and 22 AWG in our notes: measure it."
 LEAD = "Soldered to the board, with the robot's half of the plug on its end. Keep it this short: nothing before the fuse protects it."
 CABLE = "A servo's own 15 cm cable, not cut."
-SHORT = "Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move."
-KNEE = "Feeds the knee and, through it, the ankle. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. If it breaks or comes loose, both go limp and he falls, so tie it down close to both plugs."
-LONGER = "Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is too short for the way."
+THIN = "Make it from the 22 AWG wire with 168 thin strands (bending_wire.md) and two servo plugs."
+SHORT = THIN + " A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move."
+KNEE = "Feeds the knee and, through it, the ankle. " + THIN + " If it breaks or comes loose, both go limp and he falls, so tie it down close to both plugs."
+LONGER = THIN + " A servo's own 15 cm cable is too short for the way."
 MADE = {  # servo cables made to length, by the servo they lead to, and why
+    "hip_roll_servo": THIN + " It bends at every step, and nobody says how thin the strands in a servo's own cable are.",
     "hip_pitch_servo": SHORT,
     "head_pitch_servo": SHORT,
     "head_roll_servo": SHORT,

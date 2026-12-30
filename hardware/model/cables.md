@@ -22,14 +22,14 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 | Servo board, data | Servo board | Power board | 3 x 22 AWG | 190 mm | Molex 5264 3-pin | JST PH, 4 pins |
 | Servo board, what the computer sends | Servo board | Power board | 2 x 26 AWG | 210 mm | 2.54 mm pins | JST PH, 2 pins |
 | Cable to the left leg | Power board | Left hip turn servo | 3 x 22 AWG | 90 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the left knee | Power board | Left knee servo | 3 x 22 AWG | 360 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the left hip side servo | Left hip turn servo | Left hip side servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the left hip swing servo | Left hip side servo | Left hip swing servo | 3 x 22 AWG | 120 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the left knee | Power board | Left knee servo | 3 x 22 AWG | 370 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the left hip side servo | Left hip turn servo | Left hip side servo | 3 x 22 AWG | 190 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the left hip swing servo | Left hip side servo | Left hip swing servo | 3 x 22 AWG | 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the left ankle servo | Left knee servo | Left ankle servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the right leg | Power board | Right hip turn servo | 3 x 22 AWG | 90 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the right knee | Power board | Right knee servo | 3 x 22 AWG | 360 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the right hip side servo | Right hip turn servo | Right hip side servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the right hip swing servo | Right hip side servo | Right hip swing servo | 3 x 22 AWG | 120 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the right knee | Power board | Right knee servo | 3 x 22 AWG | 370 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the right hip side servo | Right hip turn servo | Right hip side servo | 3 x 22 AWG | 190 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the right hip swing servo | Right hip side servo | Right hip swing servo | 3 x 22 AWG | 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the right ankle servo | Right knee servo | Right ankle servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the neck | Power board | Neck servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the head nod servo | Neck servo | Head nod servo | 3 x 22 AWG | 130 mm | Molex 5264 3-pin | Molex 5264 3-pin |
@@ -52,7 +52,7 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 | Right eye | Head's little board | Right eye screen | 3 x 28 AWG | 180 mm | 3 solder holes 1.0 mm | SH1.0 12-pin |
 | Headlamp | Head's little board | Headlamp | 2 x 26 AWG | 130 mm | the lamp's plug, JST PH | 2 wires, soldered flat onto the star |
 
-Wire in all, without anything spare: 0.2 m of 18 AWG, 11.2 m of 22 AWG, 0.7 m of 24 AWG, 0.7 m of 26 AWG, 0.8 m of 28 AWG.
+Wire in all, without anything spare: 0.2 m of 18 AWG, 12.6 m of 22 AWG, 0.7 m of 24 AWG, 0.7 m of 26 AWG, 0.8 m of 28 AWG.
 
 ## What to watch for
 
@@ -69,20 +69,20 @@ Wire in all, without anything spare: 0.2 m of 18 AWG, 11.2 m of 22 AWG, 0.7 m of
 - **Power button, ground:** carries ground. On the tail's locking plug. It only carries a few thousandths of an ampere. Solder it to the little board behind the key.
 - **Servo board, data:** carries 11.1 V, ground and servo data. Plug with four wires for the power board (Adafruit 3955), the fourth cut short, and a servo plug crimped onto the other end. Its 11.1 V only feeds the servo board: at most 0.1 A, and only while the servos have power.
 - **Servo board, what the computer sends:** carries signal and ground. Plug with two wires for the board (Adafruit 261), lengthened. Join its two wires into the sending wire and the ground of servo_link, close to the servo board's plug.
-- **Cable to the left leg:** carries 11.1 V, ground and servo data. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
-- **Cable to the left knee:** carries 11.1 V, ground and servo data. Feeds the knee and, through it, the ankle. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. If it breaks or comes loose, both go limp and he falls, so tie it down close to both plugs.
-- **Cable to the left hip side servo:** carries 11.1 V, ground and servo data. 
-- **Cable to the left hip swing servo:** carries 11.1 V, ground and servo data. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
+- **Cable to the left leg:** carries 11.1 V, ground and servo data. Make it from the 22 AWG wire with 168 thin strands (bending_wire.md) and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
+- **Cable to the left knee:** carries 11.1 V, ground and servo data. Feeds the knee and, through it, the ankle. Make it from the 22 AWG wire with 168 thin strands (bending_wire.md) and two servo plugs. If it breaks or comes loose, both go limp and he falls, so tie it down close to both plugs.
+- **Cable to the left hip side servo:** carries 11.1 V, ground and servo data. Make it from the 22 AWG wire with 168 thin strands (bending_wire.md) and two servo plugs. It bends at every step, and nobody says how thin the strands in a servo's own cable are.
+- **Cable to the left hip swing servo:** carries 11.1 V, ground and servo data. Make it from the 22 AWG wire with 168 thin strands (bending_wire.md) and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
 - **Cable to the left ankle servo:** carries 11.1 V, ground and servo data. 
-- **Cable to the right leg:** carries 11.1 V, ground and servo data. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
-- **Cable to the right knee:** carries 11.1 V, ground and servo data. Feeds the knee and, through it, the ankle. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. If it breaks or comes loose, both go limp and he falls, so tie it down close to both plugs.
-- **Cable to the right hip side servo:** carries 11.1 V, ground and servo data. 
-- **Cable to the right hip swing servo:** carries 11.1 V, ground and servo data. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
+- **Cable to the right leg:** carries 11.1 V, ground and servo data. Make it from the 22 AWG wire with 168 thin strands (bending_wire.md) and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
+- **Cable to the right knee:** carries 11.1 V, ground and servo data. Feeds the knee and, through it, the ankle. Make it from the 22 AWG wire with 168 thin strands (bending_wire.md) and two servo plugs. If it breaks or comes loose, both go limp and he falls, so tie it down close to both plugs.
+- **Cable to the right hip side servo:** carries 11.1 V, ground and servo data. Make it from the 22 AWG wire with 168 thin strands (bending_wire.md) and two servo plugs. It bends at every step, and nobody says how thin the strands in a servo's own cable are.
+- **Cable to the right hip swing servo:** carries 11.1 V, ground and servo data. Make it from the 22 AWG wire with 168 thin strands (bending_wire.md) and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
 - **Cable to the right ankle servo:** carries 11.1 V, ground and servo data. 
 - **Cable to the neck:** carries 11.1 V, ground and servo data. A servo's own 15 cm cable, not cut.
-- **Cable to the head nod servo:** carries 11.1 V, ground and servo data. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
-- **Cable to the head turn servo:** carries 11.1 V, ground and servo data. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is too short for the way. It goes down to the front deck and from there up again with the head's other wires. Straight up from the nod servo, it would get pinched when he nods.
-- **Cable to the head tilt servo:** carries 11.1 V, ground and servo data. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
+- **Cable to the head nod servo:** carries 11.1 V, ground and servo data. Make it from the 22 AWG wire with 168 thin strands (bending_wire.md) and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
+- **Cable to the head turn servo:** carries 11.1 V, ground and servo data. Make it from the 22 AWG wire with 168 thin strands (bending_wire.md) and two servo plugs. A servo's own 15 cm cable is too short for the way. It goes down to the front deck and from there up again with the head's other wires. Straight up from the nod servo, it would get pinched when he nods.
+- **Cable to the head tilt servo:** carries 11.1 V, ground and servo data. Make it from the 22 AWG wire with 168 thin strands (bending_wire.md) and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
 - **Neck, second ground wire:** carries ground. Soldered to the board. At the other end one contact in the blank plug, held by a drop of hot glue.
 - **Regulator, plus (two wires):** carries 11.1 V. Lies in the flat bundle up the neck. Both pairs share one locking plug at the board. The regulator sits beside the computer, so its 5 volts don't sag on a long wire.
 - **Regulator, minus (two wires):** carries ground. Lies in the flat bundle up the neck. Both pairs share one locking plug at the board. The regulator sits beside the computer, so its 5 volts don't sag on a long wire.

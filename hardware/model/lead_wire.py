@@ -162,7 +162,7 @@ def spread(points: np.ndarray, count: int) -> np.ndarray:
     return np.column_stack([np.interp(np.linspace(0, far[-1], count), far, column) for column in points.T])
 
 
-def rod(guess: np.ndarray, first, last, long: float | None, room, views, soft: float = 0.0, others=(), flat=None, upright=None, rounds=((50, 20), (500, 100), (3000, 300))) -> np.ndarray:
+def rod(guess: np.ndarray, first, last, long: float | None, room, views, soft: float = 0.0, others=(), flat=None, upright=None, formed=0.0, rounds=((50, 20), (500, 100), (3000, 300))) -> np.ndarray:
     """The least bent strand near the guess. first, last: its headings at both ends. long: its length in mm, or None for as short as it likes.
 
     soft: the smallest bending radius it should have, in mm. room: how far its middle stays off everything solid, for all of it or for each point. views: (field, turn, shift,
@@ -172,7 +172,8 @@ def rod(guess: np.ndarray, first, last, long: float | None, room, views, soft: f
     points, the way its thin side faces, mm from its middle to its outer wires): those wires keep the room too. That way
     is one for all points, one for each, or a function that tells it for a whole strand.
     upright: the same where it stands on edge, as (which points, mm from its middle to its outer wires, a function that says
-    for places how high it stands there, how that rises along x and y, and how far out of bounds they are along x and y)."""
+    for places how high it stands there, how that rises along x and y, and how far out of bounds they are along x and y).
+    formed: how it is bent when nothing pulls at it, as the change of its heading per mm at every point between the ends."""
     p, n = guess.copy(), len(guess)
     piece = (long or check.length(guess)) / (n - 1)
     first, last = (np.array(way, float) / np.linalg.norm(way) for way in (first, last))
@@ -182,7 +183,7 @@ def rod(guess: np.ndarray, first, last, long: float | None, room, views, soft: f
     def cost(x, hold, push):
         p[free] = x.reshape(-1, 3)
         slope = np.zeros_like(p)
-        bent = (p[:-2] - 2 * p[1:-1] + p[2:]) / piece**2 * 9
+        bent = ((p[:-2] - 2 * p[1:-1] + p[2:]) / piece**2 - formed) * 9
         total = 20 * (bent**2).sum()
         pull = 40 * bent / piece**2 * 9
         slope[:-2] += pull
@@ -342,15 +343,19 @@ def flat_lead(field: Field, start, out, end, into, guess, long: float, half: flo
 
 
 # ---------------------------------------------------------------- a loose bit across one or two joints
-def loop(names, angles, on: str, start, end, long: float, room: float, fields: list[tuple[str, Field, float]], guess: np.ndarray, soft: float, others=lambda at: (), flat=None, upright=None, ends: float = 0.5) -> tuple[dict, list]:
+def loop(names, angles, on: str, start, end, long: float, room: float, fields: list[tuple[str, Field, float]], guess: np.ndarray, soft: float, others=lambda at: (), flat=None, upright=None, ends: float = 0.5, limp: float = 0.0) -> tuple[dict, list]:
     """The strand's shape at every combination of the joints' angles, as the body `on` sees it. It keeps its length.
 
     start, end: (body it is held on, place, heading of the strand there). fields: what counts, as (body, field, mm more
     room than `room`): parts that move against the wire need more than those it is tied to. angles: small steps keep the
     strand from jumping through a thin wall.
     others: gives the wires it goes round at some angles, as rod() wants them. ends: the room at both ends, where it is held.
+    limp: 0 for a springy strand, which straightens as far as it can at every angle. 1 for a soft one, which keeps the
+    shape it has at rest and shares the joint's turn out over all of its length.
     guess: a first shape at rest. Each other shape grows out of its neighbor's. Gives {angles: points} and, for each,
     (angles, tightest bend, least room, length)."""
+    from scipy.spatial.transform import Rotation, Slerp
+
     grid = [tuple(at) for at in np.stack(np.meshgrid(*angles, indexing="ij"), -1).reshape(-1, len(names))]
     grid.sort(key=lambda at: sum(abs(angle) for angle in at))
     shapes, told = {}, []
@@ -368,7 +373,14 @@ def loop(names, angles, on: str, start, end, long: float, room: float, fields: l
         share = np.linspace(0, 1, len(line))[:, None]
         line = line + (1 - share) * (a - line[0]) + share * (b - line[-1])
         far = np.minimum(np.arange(len(line)), np.arange(len(line))[::-1]) * long / (len(line) - 1)
-        line = rod(line, first, last, long, np.minimum(room, ends + 0.5 * far), views, soft=soft, others=others(at), flat=flat, upright=upright)
+        turns = [check.between(moved[on], moved[body])[0] for body in (start[0], end[0])]
+        if near is None:
+            still, formed = turns, 0.0
+        else:  # how it was bent at rest, turned along with what holds it
+            rest = shapes[grid[0]]
+            ends_turned = Rotation.from_matrix([turn @ was.T for turn, was in zip(turns, still)])
+            formed = limp * Slerp([0, 1], ends_turned)(share[1:-1, 0]).apply((rest[:-2] - 2 * rest[1:-1] + rest[2:]) / (long / (len(rest) - 1)) ** 2)
+        line = rod(line, first, last, long, np.minimum(room, ends + 0.5 * far), views, soft=soft, others=others(at), flat=flat, upright=upright, formed=formed)
         shapes[at] = line
         told.append((at, tightest(line), min(float(field.at(line[3:-3] @ turn.T + shift).min()) for field, turn, shift, _ in views), check.length(line)))
     return shapes, told
