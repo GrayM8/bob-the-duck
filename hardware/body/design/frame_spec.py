@@ -30,7 +30,7 @@ SCREW = {            # hole (least, aim, most), largest head (across, tall), roo
 INSERT = dict(hole=(4.0, 4.2, 4.3), deep=6.7, wall=1.6)   # M3 heat-set insert, ruthex RX-M3x5.7, 4.6 across
 INTO = {             # what a screw bites into: thread, lengths sold, and how far past the meeting face it must (least) and may (most) reach
     "drive horn": ("M3", (6, 8), 2.0, 3.5), "passive horn": ("M3", (6, 8), 2.0, 2.7),
-    "servo front": ("PA2", (6, 8), 3.0, 3.8), "servo back": ("PA2", (6, 8), 3.0, 4.5),
+    "servo front": ("PA2", (6,), 3.0, 3.8), "servo back": ("PA2", (6,), 3.0, 4.5),
     "cradle foot": ("M3", (8, 10, 12, 16, 20), 5.0, 9.0),
     "insert": ("M3", (8, 10, 12, 16, 20), 4.5, None), "head roof": ("M3", (8, 10, 12, 16), 4.5, 6.5),   # None: as deep as the hole allows
 }
@@ -78,14 +78,16 @@ class Screw:
     """at: on the face where the two sides meet. through: our part under the head. hold: our part with the insert. step: when in ORDER it goes in.
     gap: how far our part's face may stay off the meeting face. round: how much of the way round the hole has to be solid.
     washer: how thick a metal washer under the head is. It keeps the plastic from giving way under the screw.
-    middle, thick: a third part that the screw passes on its way and clamps, and its thickness there."""
-    id: str; at: tuple; way: tuple; into: str; through: str | None; hold: str | None; step: int; gap: tuple = (-.02, .06); round: float = .9; washer: float = 0; middle: str | None = None; thick: float = 0.0
+    middle, thick: a third part that the screw passes on its way and clamps, and its thickness there.
+    lengths: if not the usual ones for what it goes into."""
+    id: str; at: tuple; way: tuple; into: str; through: str | None; hold: str | None; step: int; gap: tuple = (-.02, .06); round: float = .9; washer: float = 0; middle: str | None = None; thick: float = 0.0; lengths: tuple = ()
 
 
 def back(v): return tuple(-x for x in v)
 def grid(xs, ys): return [(x, y) for x in xs for y in ys]
-def servo_screws(name, servo, part, step, into, which):
-    s = SERVOS[servo]; return [Screw(f"{name}{'abcd'[i]}", s.at(*CASE_HOLES[into][i]), back(s.drive) if into == "servo front" else s.drive, into, part, None, step, (-.02, .26)) for i in which]
+def servo_screws(name, servo, part, step, into, which, long=()):
+    """long: the ones that are 2 x 8 through thicker plastic."""
+    s = SERVOS[servo]; return [Screw(f"{name}{'abcd'[i]}", s.at(*CASE_HOLES[into][i]), back(s.drive) if into == "servo front" else s.drive, into, part, None, step, (-.02, .26), lengths=(6, 8) if i in long else ()) for i in which]
 def horn_screws(name, servo, part, face, into):
     """Horn and leg spacer lie in one plane on the real leg, so the face is given: the published model has them up to 0.25 mm apart."""
     s = SERVOS[servo]; return [Screw(f"{name}{i + 1}", (p[0], face, p[2]), back(s.drive) if into == "drive horn" else s.drive, into, part, None, 1, washer=WASHER[1]) for i, (x, z) in enumerate(HORN_HOLES) for p in [s.at(x, 0, z)]]
@@ -103,7 +105,7 @@ SCREWS = [
     *[Screw(f"J3.{i + 1}", (-43, y, 48.89), (0, 0, 1), "insert", "trunk_top_front", "trunk_top_back", 1) for i, y in enumerate((5, -5))],   # from below, before the carrier goes on
     *[Screw(f"P{i + 1}", (x, y, 79.5), (0, 0, -1), "insert", None, "trunk_top_back", 6) for i, (x, y) in enumerate(grid((-69, -102), (21.5, -21.5)))],   # power board, or a plate with ready-made modules
     # neck servo: all four that lie in its pocket. The rear pair can only be reached while the hip servos are out, but without it the front pair tears out in a hard fall
-    *servo_screws("N-front-", "neck", "trunk_top_front", 2, "servo front", (2, 3)), *servo_screws("N-back-", "neck", "trunk_top_front", 2, "servo back", (2, 3)),
+    *servo_screws("N-front-", "neck", "trunk_top_front", 2, "servo front", (2, 3), (2,)), *servo_screws("N-back-", "neck", "trunk_top_front", 2, "servo back", (2, 3), (2,)),
     # yaw servos: on top only the pair at the back. The raised rear cover slides through where a and b would be, so those holes could never be whole
     *servo_screws("YL-front-", "left yaw", "trunk_top_front", 3, "servo front", (1, 2, 3)), *servo_screws("YL-back-", "left yaw", "trunk_top_front", 3, "servo back", (2, 3)),
     *servo_screws("YR-front-", "right yaw", "trunk_top_front", 3, "servo front", (0, 2, 3)), *servo_screws("YR-back-", "right yaw", "trunk_top_front", 3, "servo back", (2, 3)),

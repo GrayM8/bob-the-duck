@@ -161,7 +161,7 @@ def open_edges(v, f):
 
 def check_head(part, s, notes):
     """The side the screw passes through: hole, seat for the head, wall, and a clear way in for the screwdriver."""
-    kind, lengths, least, most = INTO[s.into]; k = SCREW[kind]; at, way = np.array(s.at, float), np.array(s.way, float); around = ring(way); bad = []
+    kind, lengths, least, most = INTO[s.into]; lengths = s.lengths or lengths; k = SCREW[kind]; at, way = np.array(s.at, float), np.array(s.way, float); around = ring(way); bad = []
     under = [part.runs(at + u * k["press"], way, -45, 6) for u in around]
     near = [min(r, key=lambda q: abs(q[1])) for r in under if r and min(abs(q[1]) for q in r) < 1.5]
     if len(near) < (s.round - .1) * len(around): yield BAD, s.id, f"no solid ring for the screw head at {spot(at)}: {len(near)} of {len(around)} spots {k['press']} mm from the axis have plastic that ends at the meeting face"; return
