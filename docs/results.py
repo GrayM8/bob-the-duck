@@ -44,7 +44,7 @@ GROUPS = {  # in the order of the page: what each is about
     "edges and rugs": ("Edges and rugs", "Rugs and door sills he has to get over, and tables and stairs he must not fall off."),
     "in the way": ("Something in the way", "He has to notice when a wall, a chair leg or a hand stops him, and stand."),
     "wandering": ("Wandering", "He walks through furnished homes by himself."),
-    "strength": ("Strength of the parts", "How many times over a printed part holds the load. 1.0 is just enough, and the goal has a reserve on top. **All of these are being judged again since 30 December, so don't count on \"passes\" yet:** the strength program looked too coarsely, so parts could come out up to about a quarter too strong. First result: the turn link holds 1.42 times the hardest fall, not 1.51, and needs 1.5."),
+    "strength": ("Strength of the parts", "How many times over a printed part holds the load. 1.0 is just enough, and the goal has a reserve on top."),
     "wires and clashes": ("Wires, gaps and taking apart", "Checked on the 3D model, with all joints moving."),
     "power": ("Power and battery", "Currents, fuses, heat, and how long the battery lasts."),
     "sole": ("Sole", "How far the soft sole gives way."),

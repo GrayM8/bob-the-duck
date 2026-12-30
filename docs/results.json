@@ -1470,7 +1470,21 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3690117"
+     "commit": "3690117",
+     "void": "Calculated with too coarse a look at the stress."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "inner frame v1.5",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "2.53",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1524,7 +1538,22 @@
      "passed": true,
      "note": "When he gets up it holds 2.03 of 2.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3690117"
+     "commit": "3690117",
+     "void": "Calculated with too coarse a look at the stress."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "inner frame v1.5",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.48",
+     "measured": false,
+     "passed": false,
+     "note": "When he gets up it holds 1.95 of 2.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1579,7 +1608,22 @@
      "passed": true,
      "note": "Just so. The battery pulls at its two feet.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3690117"
+     "commit": "3690117",
+     "void": "Calculated with too coarse a look at the stress."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "inner frame v1.5",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.54",
+     "measured": false,
+     "passed": true,
+     "note": "Just so. The battery pulls at its two feet.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1672,7 +1716,21 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3c3b81e"
+     "commit": "3c3b81e",
+     "void": "Calculated with too coarse a look at the stress."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v1.2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.48",
+     "measured": false,
+     "passed": false,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1711,7 +1769,22 @@
      "passed": true,
      "note": "The left one. The right one holds 1.73.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3690117"
+     "commit": "3690117",
+     "void": "Calculated with too coarse a look at the stress."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v2.1",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.32",
+     "measured": false,
+     "passed": false,
+     "note": "The left one. When he gets up it holds 1.79 of 2. The right one holds 1.56 in a fall.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1751,7 +1824,22 @@
      "passed": true,
      "note": "Printed tilted by 45 degrees. Counted one by one, 1 of 439 falls is just below 1.5.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3c3b81e"
+     "commit": "3c3b81e",
+     "void": "Calculated with too coarse a look at the stress."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v1.2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.42",
+     "measured": false,
+     "passed": false,
+     "note": "It gives first at the edge of a screw's seat.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1774,7 +1862,21 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "c18799d"
+     "commit": "c18799d",
+     "void": "Calculated with too coarse a look at the stress."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "2.17",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1860,7 +1962,8 @@
      "got": "1.94",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "6678865"
     },
     {
      "day": "2026-12-30",
@@ -1873,7 +1976,8 @@
      "got": "1.97",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "6678865"
     }
    ]
   },
@@ -1960,7 +2064,8 @@
      "measured": false,
      "passed": true,
      "note": "Exactly at its limit.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "6678865"
     },
     {
      "day": "2026-12-30",
@@ -1973,7 +2078,8 @@
      "got": "2.41",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "6678865"
     }
    ]
   },
@@ -1995,7 +2101,8 @@
      "got": "1.88",
      "measured": false,
      "passed": false,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "6678865"
     },
     {
      "day": "2026-12-30",
@@ -2008,7 +2115,8 @@
      "got": "2.15",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "6678865"
     }
    ]
   },
@@ -2085,7 +2193,8 @@
      "got": "1.45",
      "measured": false,
      "passed": false,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "6678865"
     },
     {
      "day": "2026-12-30",
@@ -2098,7 +2207,8 @@
      "got": "1.61",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "6678865"
     }
    ]
   },
@@ -2177,7 +2287,8 @@
      ],
      "got": "0.97",
      "measured": false,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "6678865"
     },
     {
      "day": "2026-12-30",
@@ -2189,7 +2300,8 @@
      ],
      "got": "1.14",
      "measured": false,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "6678865"
     }
    ]
   },
@@ -2226,7 +2338,21 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3690117"
+     "commit": "3690117",
+     "void": "Calculated with too coarse a look at the stress."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip blocks v3.1",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "3.08",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2271,7 +2397,21 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3c3b81e"
+     "commit": "3c3b81e",
+     "void": "Calculated with too coarse a look at the stress."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip blocks v2.1",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.98",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2316,7 +2456,21 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3c3b81e"
+     "commit": "3c3b81e",
+     "void": "Calculated with too coarse a look at the stress."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip blocks v2.1",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "4.86",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2340,7 +2494,22 @@
      "passed": true,
      "note": "The inner plate. The outer one holds 2.65.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3c3b81e"
+     "commit": "3c3b81e",
+     "void": "Calculated with too coarse a look at the stress."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "legs v3.2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.62",
+     "measured": false,
+     "passed": true,
+     "note": "The inner plate. The outer one holds 2.46.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2387,7 +2556,22 @@
      "passed": true,
      "note": "In a fall. Getting up decides: 3.52 of 2.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3c3b81e"
+     "commit": "3c3b81e",
+     "void": "Calculated with too coarse a look at the stress."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "shin plates v3.1",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "2.89",
+     "measured": false,
+     "passed": true,
+     "note": "In a fall. Getting up decides: 3.47 of 2.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2433,7 +2617,22 @@
      "passed": true,
      "note": "In a fall.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3c3b81e"
+     "commit": "3c3b81e",
+     "void": "Calculated with too coarse a look at the stress."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "shin plates v3.1",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.61",
+     "measured": false,
+     "passed": true,
+     "note": "In a fall.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2479,7 +2678,22 @@
      "passed": true,
      "note": "The foot plate in a fall. The arms hold 4.2 and more.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3c3b81e"
+     "commit": "3c3b81e",
+     "void": "Calculated with too coarse a look at the stress."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "feet v3.4",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "2.91",
+     "measured": false,
+     "passed": true,
+     "note": "The foot plate in a fall. The arms hold 3.5 and more.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
