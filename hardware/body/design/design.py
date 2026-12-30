@@ -295,8 +295,8 @@ def neck():
         half = half - (ring("side", (1, 0, 156), [(11.4, 27.8), (12.6, 27.8), (12.6, 30), (11.4, 30)]))   # the hub, drawn with a line
         for p in around((1, 156), 8.2, 6): half = half - disc("side", p, 1.3, 27.6, 30)
         if s < 0: half = half - box(-9.6, 11.6, 23, 26.8, 139.3, 144.6) - prism("front", [(20, 112), (24, 112), (26.3, 114.3), (26.3, 140), (20, 140)], -5.2, 7.2)   # the nod servo's two plugs, and a groove for their cables, which go straight down from there
-        else: half = fuse(half, (drum(35.3, 37.4, -4, 5) & fan(1, 90, 30, 44)) - drum(36, 38, -5, seam),
-                         *[fuse(prism("side", [(x - k * 1.1, 126.5), (x, 126.5), (x - k * .28, 130.5), (x - k * 1.38, 130.5)], -4, 5), prism("side", [(x - k, 126.5), (x + k * .6, 126.5), (x + k * .32, 130.5), (x - k * 1.28, 130.5)], seam, 5)) for x, k in ((17.93, 1), (-15.93, -1))])   # tongues that slide under the other half
+        else: half = fuse(half - disc("side", (1, 97), 3.7, 23, 25), (drum(35.3, 37.4, -4, 5) & fan(1, 90, 30, 44)) - drum(36, 38, -5, seam),
+                         *[fuse(prism("side", [(x - k * 1.1, 126.5), (x, 126.5), (x - k * .28, 130.5), (x - k * 1.38, 130.5)], -4, 5), prism("side", [(x - k, 126.5), (x + k * .6, 126.5), (x + k * .32, 130.5), (x - k * 1.28, 130.5)], seam, 5)) for x, k in ((17.93, 1), (-15.93, -1))])   # tongues that slide under the other half. And a dent inside for the head of the horn's top screw
         put(f"neck_yoke_{side}", "neck_lower", m(half), DARK)
 
 THIGH = [(-50, 46), (-11, 46), (15, 20), (-6, -96), (-20, -110), (-49, -110), (-63, -96), (-78, 18)]   # side view, corners of the thigh cover

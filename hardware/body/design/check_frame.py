@@ -390,6 +390,17 @@ def hanging(part, up, cell=.25):
         if area > hang and area > 1: where = i
         hang, bridge = hang + area, max(bridge, float(worst))
     return bridge, hang, (V[0].sum() * cell ** 2), len(V) * .2
+
+
+def in_the_air(part, up, cell=.25):
+    """Pieces of a layer with nothing below them, as (height above the bed in mm, area in mm2). A lower edge between two slopes of 45 degrees is one: both slopes print well, but the edge itself starts in thin air."""
+    V = layers(part, up, cell); found = []
+    for i in range(1, len(V)):
+        pieces, n = ndimage.label(V[i], np.ones((3, 3))); held = set(np.unique(pieces[ndimage.binary_dilation(V[i - 1])]))
+        found += [(round(i * .2, 1), size) for k in range(1, n + 1) if k not in held and (size := float((pieces == k).sum() * cell ** 2)) >= .2]
+    return found
+
+
 def reach(new, held, step):
     """Cells from each new cell to the first held one, walking one way; inf if the plastic ends first."""
     d = np.full(new.shape, np.inf); d[held] = 0
@@ -406,6 +417,8 @@ def check_print(part, up, supports):
     bridge, hang, bed, tall, name = seen[0]; good = bridge <= BRIDGE and hang <= HANG
     words = f"{name} up: {hang:.0f} mm2 hangs in the air, longest bridge {bridge:.0f} mm, {bed:.0f} mm2 on the bed, {tall:.0f} mm tall"
     yield (OK if good else NOTE if supports else BAD), "PRINT", words + ("" if good else ". It needs supports: turn it, reshape it, or allow them with --supports")
+    way = next(w for w in ways if axis_name(w) == name)
+    if air := in_the_air(part, way): yield (NOTE if supports else BAD), "PRINT", "starts in the air at " + ", ".join(f"{h} mm" for h, _ in air[:6]) + " above the bed, with nothing below"
     if up is None: yield NOTE, "PRINT", "other ways up: " + "; ".join(f"{n} hangs {h:.0f} mm2, bridge {b:.0f} mm" for b, h, _, _, n in seen[1:])
 
 

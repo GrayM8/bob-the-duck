@@ -266,7 +266,7 @@ class Parts(dict):
 
 # ---------------------------------------------------------------- hood, back and floor
 MOUNT_EARS = [(x, s * 27.4) for x in (46, 76) for s in (1, -1)]  # the four holes of the tilt servo's holder
-EAR_TOP, EAR_SEAT = 223.8, 222.0  # of those holes: their upper end, and where a screw's head sits below
+EAR_TOP, EAR_SEAT = 223.8, 220.3  # of those holes: their upper end, and where a screw's head sits below. ../frame/head_holder.py has the same
 ROOF_SCREWS = [(x, s * 38) for x in (27, 76.5) for s in (1, -1)]  # hood to deck
 SHOWN = 2.6  # mm from the roof down to the seat of these screws: the head's top is level with the roof at the hole's low edge
 RAIL_TIES = [(14, 34), (62, 39)]  # x, y: where the wires are tied to the deck's rails, the same on both sides
@@ -577,7 +577,7 @@ def deck(parts):
         parts.screw(f"ears_{round(x)}", (x, 49.8, 226.9), Y, 6, 0)
     for k, (x, y) in enumerate(MOUNT_EARS):
         shape = shape - at((x, y, EAR_TOP), -Z) * rules.insert_pocket("M3", 6.5)
-        parts.screw(f"deck_{k}", (x, y, EAR_SEAT), -Z, 6, 0, head="socket")
+        parts.screw(f"deck_{k}", (x, y, EAR_SEAT), -Z, 8, 0)
     for x, y in ROOF_SCREWS:
         shape = shape - at((x, y, roof(x) - 2.6 - SOFT), Z) * rules.insert_pocket("M3")
     for x, y in RAIL_TIES:

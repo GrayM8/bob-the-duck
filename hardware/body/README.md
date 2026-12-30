@@ -89,17 +89,19 @@ Trunk, neck, legs, feet and the head's bearing holder, drawn in `frame/`. The [3
   It falls a little short in three cases, by less than the loads are uncertain. Aluminum would stay bent after a fall.
 
   **The same bracket in carbon nylon on the newer robot, with its calmer walk and a soft sole:** ordinary steps 1.44, which makes about 1,300 hours by the same very rough rule, hardest moment of walking about 1.9, 10 cm drop about 1.0, 20 cm drop about 0.74. Drops get harder because the sole's ribs fold flat, and how hard they are then is a guess. Falls and getting up were not run again.
-- **The hip blocks** are carbon nylon too, solid. The upper one is the published part with slanted corners. The lower one is ours: the published one hangs on two small tabs behind the servo, so every push from the ground pries at two 2 mm screws, with up to 760 N in a drop. Ours holds the servo in front and behind, and its four screws carry 50 N at most. For the calculation, each countersunk head presses on a flat ring halfway down its cone. Needed, as above:
+- **The hip blocks** are carbon nylon too, solid. Both are ours. The upper one is a cap over the servo's upper end, so the servo's case takes the twisting and four small screws only hold it. The [frame's README](frame/README.md) has more on it. The lower one: the published one hangs on two small tabs behind the servo, so every push from the ground pries at two 2 mm screws, with up to 760 N in a drop. Ours holds the servo in front and behind, and its four screws carry 50 N at most. For the calculation, each countersunk head presses on a flat ring halfway down its cone. Needed, as above:
 
-| | needs | upper block | published lower block | **our lower block** |
+| | needs | **our upper block** | published lower block | **our lower block** |
 |---|---|---|---|---|
-| Ordinary steps, a million of them | 1.3 | 3.52 | 0.57 | **4.28** |
-| Hardest moment of walking | 2 | 6.57 | 0.64 | **7.28** |
-| Getting up | 2 | 5.85 | 0.61 | **6.13** |
-| Blocked servo | 1.5 | 3.54 | 0.34 | **4.29** |
-| Fall | 1.5 | 2.61 | 0.31 | **1.89** |
-| 10 cm drop | 1.5 | 3.17 | 0.50 | **4.59** |
-| 20 cm drop | 1 | 3.20 | 0.25 | **3.30** |
+| Ordinary steps, a million of them | 1.3 | **9.24** | 0.57 | **4.28** |
+| Hardest moment of walking | 2 | **7.75** | 0.64 | **7.28** |
+| Getting up | 2 | **5.68** | 0.61 | **6.13** |
+| Blocked servo | 1.5 | **3.76** | 0.34 | **4.29** |
+| Fall | 1.5 | **2.87** | 0.31 | **1.89** |
+| 10 cm drop | 1.5 | **3.41** | 0.50 | **4.59** |
+| 20 cm drop | 1 | **2.39** | 0.25 | **3.30** |
+
+  The upper block was calculated with the loads of walk v2, the other two with older ones.
 
 - **Check both hip brackets for cracks after every 50 hours of walking,** first at the rear arm, where it meets the wall, and at the screws of the hip swing servo. Take the thigh covers off for that.
 

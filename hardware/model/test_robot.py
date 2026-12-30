@@ -2,6 +2,7 @@
 
 import inspect
 import json
+import re
 import struct
 import subprocess
 import sys
@@ -84,6 +85,27 @@ def test_every_shape_is_closed(model):
     for item in model.items:
         for body in shapes.build(item.part).bodies:
             assert body.closed and body.volume > 0, f"{item.id}: {body.name}"
+
+
+KEYS = {  # screw, as its part's id says it: the tool in the build step
+    r"m3x\d+_socket": "2.5 mm",
+    r"m3x\d+_button": "2 mm",
+    r"m2_5x\d+_socket": "2 mm",
+    r"m2x\d+_socket": "1.5 mm",
+    r"m2x\d+_flat": "1.3 mm",
+    r"servo_case|3x5_wide": "Phillips",
+}
+
+
+def test_each_build_step_names_the_keys_its_screws_need(model):
+    done = set()
+    for step in model.steps:
+        new = [item for item in model.items if item.id not in done and any(fnmatchcase(item.id, name) for name in step.adds)]
+        done |= {item.id for item in new}
+        needs = {tool for item in new if item.part.kind == "screw" for screw, tool in KEYS.items() if re.search(screw, item.part.id)}
+        named = {f"{size} mm" for size in re.findall(r"(?<![\d.])(\d(?:\.\d)?)(?= mm|,| and| or)", step.tool)} & set(KEYS.values())
+        assert named == needs - {"Phillips"}, step.title
+        assert "Phillips" not in needs or "screwdriver" in step.tool, step.title
 
 
 def test_no_servo_socket_is_used_twice(model):

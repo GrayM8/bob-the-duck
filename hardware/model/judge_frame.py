@@ -44,6 +44,10 @@ PARTS = {
     "battery_cradle": ("ASA", "battery_cradle.py"),
     "nod_link": ("PA-CF", "bolted.py"),  # the two links in the neck, each with the part that is screwed to it
     "turn_link": ("PA-CF", "bolted.py"),
+    "neck_left_plate": ("PA-CF", "neck_plates.py"),
+    "neck_right_plate": ("PA-CF", "neck_plates.py"),
+    "head_servo_mount": ("PA-CF", "head_holder.py"),
+    "left_hip_upper": ("PA-CF", "hip_upper.py"),
     "left_hip_bracket": ("PA-CF", "hips.py"),
     "left_hip_lower": ("PA-CF", "hips.py"),
     "right_thigh_outer_plate": ("PA-CF", "thighs.py"),

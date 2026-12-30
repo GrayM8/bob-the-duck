@@ -31,7 +31,8 @@ BAR = [(13, 169.8), (21, 169.8), (23.5, 167.3), (23.5, 161), (20, 157.5), (13, 1
 FRONT, STOP = 42.2, 36.8                    # face of the tilt servo's horn, and where the yoke's arms end in front
 HEADS = 3.0                                 # radius of the seats at the tilt servo's horn
 HORN_TURNED = 45                            # degrees. Straight up and down, the head of its lowest screw would cut a notch into the corner below, and he'd break there in a fall
-BED = 161.2                                 # head_neck_link prints tilted by 45 degrees, so its layers lie across no big pull. It stands on two flat strips along its lower right edges, where y + z is this
+BED = 236.0                                 # head_neck_link prints upside down and tilted by 45 degrees, so its layers lie across no big pull. It stands on a flat strip along its upper left edge, where y + z is this
+TIPS = [(233.1, 203, 210, 22.4, 30.8), (216.6, 185, 191.2, 22.4, 34.0)]     # the two tips of its left rail hang beside that strip and need something below them. y + z of a flat edge there, and from where to where: z, z, x, x
 CHANNEL = 7.0, 177.2                        # how wide the way for the tilt servo's cable is under the box, and how far up it goes
 SIDE, WALL = 12.56, 3.4                     # inside of the box's side walls, and how thick they are
 YOKE = 28.2, 34.2, 191.0, 202.9             # from radius to radius, and heights. The wires pass under it
@@ -210,8 +211,30 @@ def head_neck_link():
         s -= rod(2.3, (x + 32.75, y + d, mid), (x + 32.75, y + d, low - 1)) + rod(4.4, (x + 32.75, y + d, mid - land - 3.3), (x + 32.75, y + d, low - 9))
     for q, a in YOKE_SCREWS:
         s -= rod(3.4, (a, y + q, hi - 1), (a, y + q, hi + 9)) + rod(6.4, (a, y + q, hi + 4), (a, y + q, hi + 30))
-    s -= prism("front", [(-40, BED + 40), (-40, 100), (BED - 100, 100)], 0, 60)
+    s -= prism("front", [(0, BED), (40, BED), (40, BED - 40)], 0, 60)
+    for at, low, high, *_ in TIPS:
+        s -= prism("front", [(at - 240, 240), (60, 240), (60, at - 60)], 0, 60) & box(0, 60, 24, 40, low, high)
     return s - horn_holes((FRONT, y, TILT), (-1, 0, 0), THICK, (6.4, 3.2), turned=HORN_TURNED, sloped=HEADS)
+
+
+def head_neck_link_to_print():
+    """The same link as the printer gets it: turned the right way, on a foot that is cut off afterward.
+
+    The foot is a sheet two layers thick round the strip the link stands on, and a wall under each tip of the left rail.
+    Each wall ends in teeth 0.8 mm wide, so it holds the first layers there and still comes off with side cutters."""
+    r = math.sqrt(2)
+    s = Pos(0, -140, BED / r) * Rot(225, 0, 0) * head_neck_link()
+    s += box(13, 47, -31, 24, 0, .4)
+    for at, low, high, x0, x1 in TIPS:
+        y, top = (at - 2 * 26.4) / r - 140, (BED - at) / r      # the flat edge's middle is 26.4 to the left
+        s += box(x0, x1, y - 1.2, y + 1.2, 0, top - .8)
+        if top > 5:
+            s += prism("front", [(y - 5, 0), (y + 5, 0), (y + 1.2, 6), (y - 1.2, 6)], x0, x1)
+        n = round((x1 - x0 - .8) / 2.5)
+        for k in range(n + 1):
+            x = x0 + (x1 - x0 - .8) * k / n
+            s += box(x, x + .8, y - .7, y + .7, top - .9, top + .05)
+    return s
 
 
 def ring(r0, r1, lo, hi, a, b):
@@ -271,3 +294,5 @@ PARTS = {f.__name__: f for f in (neck_head_link, nod_cheek, head_neck_link, head
 if __name__ == "__main__":
     for name in sys.argv[1:] or PARTS:
         save(name, PARTS[name]())
+        if name == "head_neck_link":
+            save("head_neck_link_to_print", head_neck_link_to_print())

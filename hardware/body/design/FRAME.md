@@ -147,7 +147,7 @@ Where sources disagree:
 - Holes on their side: add a 45 degree roof (the checker allows it). Overhangs up to 45 degrees. Bridges under 5 are clean, up to 20 pass.
 - Heads need a flat seat. Bridge it with one 0.2 layer to drill through, not a ring in the air.
 - First layer spreads 0.1 to 0.2: chamfer the bottom edge 0.4, and never put a bearing bore there without it.
-- Plastic: carbon fiber nylon (PA612-CF) for trunk_bottom, trunk_top_front, neck_plate and the shin plates, ASA for the rest. 5 walls and 100 % infill: that is how the strength was worked out. Don't use threadlocker on plastic.
+- Plastic: carbon fiber nylon (PA612-CF) for trunk_bottom, trunk_top_front, neck_plate and the shin plates, ASA for the rest. 5 walls and 100 % infill: that is how the strength was worked out. No liquid threadlocker on plastic: only a coat of Vibra-Tite VC-3 that has dried on the screw.
 - STEP, not STL, into the slicer, so round holes stay round.
 
 **One small test print**, in the real material and direction:

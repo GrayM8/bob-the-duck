@@ -190,7 +190,25 @@ NEW = {
         {"head_roll": [*horn((42.2, .1, 193.85), neg(X), 3.0, cross=True), Seat((-39.9, .1, 193.85), neg(X), 9.97, 7)],
          "head_yaw": [*pa2([(30, y, 216.6) for y in (-10.15, 10.35)], Z), *(Screw((33.75, y, 184.3), neg(Z), 1.15, 1.9, 4.0, 6e4) for y in (-10.15, 10.35)), Contact((36.4, .1, 200.45), X, (1, 12.4, 14)), Contact((31, 12.66, 200.45), Y, (5, 1, 14)), Contact((31, -12.46, 200.45), neg(Y), (5, 1, 14)),
                       Contact((31, .1, 216.45), Z, (5.5, 12.4, 1)), Contact((31, .1, 184.45), neg(Z), (5.5, 12.4, 1))]},
-        {"head_roll": On("head_roll", "parent", "both"), "head_yaw": REST}, Print(up=(0, .7071, .7071), walls=5, infill=1), mesh=(3, .8)),   # tilted by 45 degrees
+        {"head_roll": On("head_roll", "parent", "both"), "head_yaw": REST}, Print(up=(0, -.7071, -.7071), walls=5, infill=1), mesh=(3, .8)),   # upside down and tilted by 45 degrees
+    # The neck plates under them, from neck_plates.py, and the tilt servo's holder on them, from head_holder.py
+    "neck_left_plate": FramePart("neck_left_plate",
+        {"neck_pitch": horn((1, 18.9, 90), Y, 3.0), "head_pitch": [*case([(x, 16.1, 127) for x in (-9.25, 11.25)], Y), Contact((1, 16.1, 129), Y, (12.4, 1, 8.4)), Contact((1, 14.6, 120.7), neg(Z), (11.5, 1.5, 1))]},
+        {"neck_pitch": On("neck_pitch", "child", "drive"), "head_pitch": REST}, Print(up=neg(Y), walls=5, infill=1)),
+    "neck_right_plate": FramePart("neck_right_plate",
+        {"neck_pitch": horn((1, -17.6, 90), neg(Y), 3.0), "head_pitch": [*case([(x, -15.9, 123.26) for x in (-9.25, 11.25)], neg(Y)), Contact((1, -15.9, 129), neg(Y), (12.4, 1, 8.4)), Contact((1, -14.4, 120.7), neg(Z), (11.5, 1.5, 1))]},
+        {"neck_pitch": On("neck_pitch", "child", "second"), "head_pitch": REST}, Print(up=Y, walls=5, infill=1)),
+    "head_servo_mount": FramePart("head_servo_mount",
+        {"head_roll": [*case([(45, y, 222.84) for y in (-10.15, 10.35)], neg(X)), *case([(77, y, 226.6) for y in (-10.15, 10.35)], X), Contact((61, .1, 229.25), Z, (15, 12, 1)),
+                       Contact((61, 12.66, 216), Y, (15, 1, 12)), Contact((61, -12.46, 216), neg(Y), (15, 1, 12)), Contact((77, .1, 220), X, (1, 12, 9)), Contact((45, .1, 217), neg(X), (1, 12, 11))],
+         "head": [Screw((x, y, 223.8), neg(Z), 1.7, 3.0) for x in (46, 76) for y in (-27.4, 27.4)]},
+        {"head_roll": On("head_roll", "child", "drive"), "head": REST}, Print(up=Z, walls=5, infill=1), mesh=(2.8, .75)),
+    # The upper hip block, from hip_upper.py. The right one is its mirror image, like all of these
+    "left_hip_upper": FramePart("left_hip_upper",
+        {"left_hip_yaw": horn((-19, 35, 46.19), neg(Z), 3.0),
+         "left_hip_roll": [*case([(-3, y, 28.92) for y in (24.75, 45.25)], X), *case([(-35, y, 32.67) for y in (24.75, 45.25)], neg(X)), Contact((-19, 35, 35.25), Z, (15, 12, 1)),
+                           Contact((-19, 47.5, 30), Y, (15, 1, 5)), Contact((-19, 22.5, 30), neg(Y), (15, 1, 5)), Contact((-2.9, 35, 30), X, (1, 12, 5)), Contact((-35.1, 35, 31), neg(X), (1, 12, 5))]},
+        {"left_hip_yaw": On("left_hip_yaw", "child", "drive"), "left_hip_roll": REST}, Print(up=neg(Z), walls=5, infill=1), mesh=(2.6, .75)),
     # Of the hip brackets only the left one: the right is its mirror image. hardware/body/frame/hips.py draws it
     "left_hip_bracket": FramePart("left_hip_bracket",
         {"left_hip_roll": horn((.05, 35, -.075), X), "left_hip_roll_idler": horn((-36.8, 35, -.075), neg(X)),

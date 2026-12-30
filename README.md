@@ -65,3 +65,5 @@ Code and files taken from other projects are listed in [IMPORTS.md](IMPORTS.md).
 ## License
 
 [MIT](LICENSE), except for files taken or adapted from other projects. Those keep their original license, which is named in [IMPORTS.md](IMPORTS.md) and, where the format allows, at the top of the file.
+
+Every printed part of the robot is our own drawing. The idea and the look come from [Open Duck Mini v2](https://github.com/apirrone/Open_Duck_Mini) by Antoine Pirrone and everyone who worked on it, and from the mods by Jaime Machuca and Justin Andrews. Thank you!
