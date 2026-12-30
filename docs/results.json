@@ -1556,6 +1556,19 @@
      "note": "When he gets up it holds 1.95 of 2.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "38f989e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "inner frame v1.6",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.66",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1734,7 +1747,35 @@
      "measured": false,
      "passed": false,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "38f989e"
+     "commit": "38f989e",
+     "void": "The calculation let the turn servo's free horn hold against turning, which it can't."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v1.2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.12",
+     "measured": false,
+     "passed": false,
+     "note": "All that twists the head goes through the four screws of the driving horn.",
+     "from": "hardware/body/frame/README.md"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v2.2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.59",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1790,6 +1831,20 @@
      "note": "The left one. When he gets up it holds 1.79 of 2. The right one holds 1.56 in a fall.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "38f989e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v2.2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.75",
+     "measured": false,
+     "passed": true,
+     "note": "Both plates.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1846,6 +1901,19 @@
      "note": "It gives first at the edge of a screw's seat.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "38f989e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v2.2",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.65",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2070,7 +2138,8 @@
      "got": "1.998",
      "measured": false,
      "passed": false,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "89215f1"
     },
     {
      "day": "2026-12-30",
@@ -4173,7 +4242,8 @@
      "got": "7 to 39 of 100 falls",
      "measured": false,
      "note": "The first number with the filament maker's strengths, the second with careful ones. The same falls as before, on a finer mesh. Most cracks are about 1 cm long.",
-     "from": "hardware/model/LOADS.md#the-new-head"
+     "from": "hardware/model/LOADS.md#the-new-head",
+     "commit": "54e98ae"
     }
    ]
   },
