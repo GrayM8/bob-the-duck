@@ -61,6 +61,19 @@ def test_walks_over_free_floor_and_turns_away_from_a_wall():
     assert walk[0] < 0.05 and abs(walk[2]) > 0.3
 
 
+@pytest.mark.parametrize("wall, doing", [(0.7, "curving"), (0.33, "turning")])
+def test_turns_in_a_curve_when_there_is_room(wall, doing):
+    wander = Wander(Nearby())
+    nearby = wander.map
+    nearby.move_to(0, 0)
+    nearby.floor[:] = True
+    ahead, beside = np.mgrid[wall:0.95:0.02, -0.95:0.95:0.02].reshape(2, -1)
+    nearby.there[tuple(nearby.cells(np.stack([ahead, beside])) % nearby.MANY)] = 1
+    walk = wander.step(HERE, False, 0.02)
+    assert wander.doing == doing and abs(walk[2]) > 0.3
+    assert (walk[0] >= wander.settings.curve) == (doing == "curving")
+
+
 def test_a_stair_down_is_in_the_way():
     sight = flat_floor()
     ahead = sight.start[0] + sight.ways[:, 0] * sight.reach

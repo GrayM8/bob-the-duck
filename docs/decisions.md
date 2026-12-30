@@ -3,6 +3,7 @@
 Newest first. Parts and layouts are not final.
 
 ## 2026-12-30
+- **He turns in curves while he wanders,** and on the spot only where it is tight. In simulation with walk v2 that halves the hard hits on his gears, and he gets 10% further in the same time. Numbers are in [`robot/`](../robot/README.md#wandering).
 - **The computer is a Raspberry Pi 5 with 4 GB,** not the Radxa Zero 3W. People run depth cameras like ours on a Pi 5, and we found nobody running one on the Radxa. It costs $110 and has no hardware for encoding video, see H.264 below.
 - **What gets printed from what.** For the frame, neck links and legs these are the plastics their strength was calculated with. No PLA: it goes soft at 60 °C, and the servos get that hot.
 
