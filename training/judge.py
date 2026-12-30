@@ -347,25 +347,6 @@ def walk(task) -> dict:
     }
 
 
-def sets_off(task) -> float:
-    """How many s it takes for the first 5 cm, 9 if more than 5. It walked ahead before and stood for a moment."""
-    setup, name, stood = task
-    robot = robot_for(setup)
-    robot.reset()
-    for i in range(120 + stood):
-        robot.drive(0.25 if 20 < i < 120 else 0.0)
-        robot.tick()
-    start, way = robot.position[:2].copy(), np.array(COMMANDS[name][:2])
-    c, s = np.cos(robot.heading), np.sin(robot.heading)
-    way = np.array([[c, -s], [s, c]]) @ way / np.linalg.norm(way)
-    robot.drive(*COMMANDS[name])
-    for i in range(250):
-        robot.tick()
-        if (robot.position[:2] - start) @ way > 0.05:
-            return (i + 1) * TICK
-    return 9.0
-
-
 def survives(task) -> tuple[bool, float]:
     """Shoved while walking slowly, at some moment of a step. And how many mm the feet slip sideways after it."""
     setup, direction, speed, moment = task

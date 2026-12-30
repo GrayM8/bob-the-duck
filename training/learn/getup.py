@@ -401,7 +401,7 @@ GENTLER = {
 
 
 def task(robot: dict, play=False):
-    cfg = walk.task(robot, play)
+    cfg = walk.task(robot, play, springs=False)
     xml = solid_robot(robot)
     cfg.scene.entities["robot"].spec_fn = lambda: mujoco.MjSpec.from_string(xml)
 
