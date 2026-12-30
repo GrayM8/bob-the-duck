@@ -31,6 +31,7 @@ from sim import Bob, build_model, next_robot, our_robot
 COMMANDS = {  # forward and sideways m/s, turn rad/s
     "standing": (0, 0, 0),
     "forward 0.05": (0.05, 0, 0),
+    "forward 0.10": (0.10, 0, 0),
     "forward 0.15": (0.15, 0, 0),
     "forward 0.25": (0.25, 0, 0),
     "forward 0.35": (0.35, 0, 0),
@@ -206,7 +207,7 @@ def walk(task) -> dict:
     setup, command = task
     robot = robot_for(setup)
     robot.reset()
-    torques, amps, feet, heights, pushes = [], [], [], [], []
+    torques, amps, feet, heights, pushes, rolls, headings = [], [], [], [], [], [], []
     moved, turned, lean, rubbing = np.zeros(2), 0.0, 1.0, 0
     for i in range(600):
         if i == 50:
@@ -229,16 +230,24 @@ def walk(task) -> dict:
             all_of += one_of
         feet.append(sum(robot.feet_down()))
         heights.append(clearance(robot))
+        down = robot.data.body("base").xmat.reshape(3, 3)[2]
+        rolls.append(np.arctan2(down[1], down[2]))
+        headings.append(robot.heading)
         contacts = robot.data.contact.geom[: robot.data.ncon]
         rubbing += bool((contacts != robot.floor).all(1).any())
     window = round(0.1 / SIM_DT)
     cycle = round(robot.STEP_PERIOD / TICK)
     cycles = np.array(heights[: len(heights) // cycle * cycle]).reshape(-1, cycle, 2)
+    headings = np.unwrap(headings)
+    course = np.convolve(headings, np.ones(cycle) / cycle, "valid")  # without the steps
+    swings = headings[cycle // 2 :][: len(course)] - course
     return {
         "forward": moved[0] / 10,
         "sideways": moved[1] / 10,
         "turn": turned / 10,
         "lean": degrees(acos(min(lean, 1))),
+        "roll": degrees(np.subtract(*np.quantile(rolls, (0.95, 0.05)))),
+        "swing": degrees(np.subtract(*np.quantile(swings, (0.95, 0.05)))),
         "load": np.sqrt(np.square(torques).mean(0)),
         "amps": np.mean(amps),
         "top amps": np.convolve(amps, np.ones(window) / window, "valid").max(),
@@ -283,9 +292,11 @@ def crosses(task) -> bool:
 def judge_walk(setup: Setup, rated: float, workers: int):
     results = run_all(walk, [(setup, command) for command in COMMANDS.values()], workers)
     legs = [joint.removeprefix("left_") for joint in JOINTS if joint.startswith("left_")]
+    print("Lean is the most it tips over. Roll and swing: how far the body sways left and right and")
+    print("turns around its course with every step. Knock is the hardest push of the floor.")
     print("Heat: torque squared against what a servo can hold for long, averaged. Above 1 is too hot.")
-    print(f"{'':14}  forward sideways    turn  lean  battery, top  one foot  lift knock  heat of the hotter side")
-    print(f"{'':14}      m/s      m/s   rad/s   deg       A             down    mm  x weight", end="")
+    print(f"{'':14}  forward sideways    turn  lean  roll swing  battery, top  one foot  lift knock  heat of the hotter side")
+    print(f"{'':14}      m/s      m/s   rad/s   deg   deg   deg        A             down    mm  x weight", end="")
     print("".join(f"{joint:>10}" for joint in legs))
     for name, r in zip(COMMANDS, results, strict=True):
         if "fell" in r:
@@ -295,7 +306,7 @@ def judge_walk(setup: Setup, rated: float, workers: int):
         hotter = [max(heat[JOINTS.index(f"{side}_{j}")] for side in ("left", "right")) for j in legs]
         print(
             f"{name:14} {r['forward']:+8.3f} {r['sideways']:+8.3f} {r['turn']:+7.2f} {r['lean']:5.0f}"
-            f" {r['amps']:7.1f} {r['top amps']:5.1f} {r['one foot']:9.0%} {r['lift']:5.0f} {r['knock']:5.1f}   "
+            f" {r['roll']:5.1f} {r['swing']:5.1f} {r['amps']:7.1f} {r['top amps']:5.1f} {r['one foot']:9.0%} {r['lift']:5.0f} {r['knock']:5.1f}   "
             + "".join(f"{h:10.2f}" for h in hotter)
             + (f"   own parts touch {r['rubbing']:.0%} of the time" if r["rubbing"] else "")
         )
