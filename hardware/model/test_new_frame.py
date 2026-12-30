@@ -10,6 +10,7 @@ import pytest
 
 import check
 import new_neck
+import printing
 import robot
 import shapes
 from core import turned
@@ -111,17 +112,14 @@ def test_no_carbon_near_the_boards_in_the_head(solid, board):
             assert min(link.min_gap(seen, 6) for link in links) > 3, f"turned by {turn}, tilted by {tilt}"
 
 
-STANDS = {  # which way is up on the printer. hardware/body/frame/README.md says the same in words
-    "trunk_bottom": (0, 0, 1), "trunk_top_front": (1, 0, 0), "neck_plate": (-1, 0, 0), "trunk_top_back": (1, 0, 0), "battery_cradle": (1, 0, 0), "battery_bar": (-1, 0, 0),
-    "adapter_holder": (1, 0, 0), "nod_cheek": (0, 1, 0), "head_yoke": (0, 0, -1), "wire_tray": (0, 0, 1), "neck_left_plate": (0, -1, 0), "neck_right_plate": (0, 1, 0),
-    "head_servo_mount": (0, 0, 1), "left_hip_upper": (0, 0, -1), "right_hip_upper": (0, 0, -1),
-}
+STANDS = ("trunk_bottom", "trunk_top_front", "neck_plate", "trunk_top_back", "battery_cradle", "battery_bar", "adapter_holder", "nod_cheek", "head_yoke", "wire_tray", "neck_left_plate", "neck_right_plate",
+          "head_servo_mount", "left_hip_upper", "right_hip_upper")  # these print without supports, or almost. printing.py says which way up
 
 
 @pytest.mark.parametrize("id", STANDS)
 def test_nothing_starts_printing_in_the_air(solid, id):
     mesh = solid(id).to_mesh()
-    stands_well((mesh.vert_properties[:, :3], mesh.tri_verts), STANDS[id])
+    stands_well((mesh.vert_properties[:, :3], mesh.tri_verts), printing.way_up(printing.items()[id]))
 
 
 def test_the_turn_link_stands_on_its_foot():

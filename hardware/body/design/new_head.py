@@ -645,7 +645,7 @@ def bearing_holder(parts):
 
 
 # ---------------------------------------------------------------- the carrier behind the face
-FACE_SCREWS = [(s * y, z) for s in (1, -1) for y, z in ((39.5, 187.5), (39.5, 228.3))]  # from the front into the carrier: y, z
+FACE_SCREWS = [(s * y, z) for s in (1, -1) for y, z in ((39.5, 187.5), (37.0, 226.6))]  # from the front into the carrier: y, z. The upper heads leave two printed lines to the cover's edges
 EDGE_SCREWS = [(s * 81.5, 189.5) for s in (1, -1)]
 CLIPS = {1: (56, 195, 315), -1: (56, 205, 315)}  # where a screw and washer hold an eye's edge: degrees from its own x axis
 
@@ -680,7 +680,7 @@ def carrier(parts):
     cut += [TILTED * round_((y, 0), 4.2, -2, 7.5) for y in LENSES]
     projector = funnel((5, -0.3, 0), (1.8, 2.0), SEES, 3, 7.5, 0.3)  # its place is a guess: check it on the real one
     cut += [TILTED * projector, TILTED * (funnel((LENS_FRONT, 0, 0), (27.8, 4.2), SEES, 7.5, 22, 0.3) & box(0, 30, -35, 35, -7.5, 7.5))]
-    foam = box(3, 5.8, -34, 34, -7, 8.8) - [box(-10, 6.5, y - 4.4, y + 4.4, -4.3, 4.3) for y in LENSES] - projector - box(-10, 5.3, -2.6, 2.0, -2.4, 2.4)
+    foam = box(3, 5.8, -32.4, 32.4, -7, 8.8) - [box(-10, 6.5, y - 4.4, y + 4.4, -4.3, 4.3) for y in LENSES] - projector - box(-10, 5.3, -2.6, 2.0, -2.4, 2.4)
     parts.put("depth_foam", TILTED * foam & box(80, CARRIER - 2.5, -200, 200, 100, 300), FOAM, "rubber")  # black foam that covers the green board
     # camera: a window for its lens and chips; two flat M2 screws with nuts below, two pegs above
     _, cy, cz = CAMERA

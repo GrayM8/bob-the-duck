@@ -20,10 +20,15 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `export.py` | Writes `robot.json` and `robot.glb` for the viewer, and a STEP file for any CAD program |
 | `design_rules.py` | The holes, gaps and walls every printed part uses, where each number comes from, and ready-made shapes for them |
 | `fit_test.py` | One small print that shows which of those fit on your printer. [How to read it](FIT_TEST.md) |
+| [`PRINTING.md`](PRINTING.md) | How every printed part goes onto the printer, in one table. `uv run printing.py` writes it, and with `--files` also a STEP file for each part, turned the right way up. A test fails when it is out of date |
+| `thin_walls.py` | Walls and edges too thin to print: `uv run thin_walls.py nod_cheek`, or a STEP file with `--up 0,0,1` |
+| `overhangs.py` | What hangs in the air while a part is printed, and which way up is best: `uv run overhangs.py head_tray --ways` |
+| `layers.py` | What these three use: a part cut into layers as a slicer does it |
 | `check.py` | Finds parts that overlap, are too close, or can't be reached |
 | `close_parts.py` | Which parts may be closer than 1 mm, how close, and why. `check.py` reads it |
 | `loads.py` | What pushes and bends every joint and shell part, as data. [What it means, wall sizes and which plastic](LOADS.md) |
 | `frame_parts.py`, `strength.py` | What holds each frame part, and a check whether a new shape is strong enough |
+| `print_ways.py` | Which way up makes a part strongest: `uv run print_ways.py left_hip_bracket`, after it is solved |
 | `quick_strength.py` | Which of several shapes of a part is stronger? Under a minute to two each: `uv run quick_strength.py left_hip_bracket thicker.step rounder.step`, after one shape is solved in full |
 | `stress_pictures.py` | Where is a part weakest, and which screw does it? Close-ups from outside and cut open: `uv run stress_pictures.py left_hip_bracket`, after it is solved. `judge_frame.py` draws them by itself |
 | `plain_shapes.py` | How much a plain panel, a ribbed one or a bent corner holds, to choose sizes before drawing a part |
@@ -43,6 +48,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `cut.py` | Draws a true-to-scale cut through the robot, or around one part, with overlaps in pink |
 | `picture.py` | A picture of any parts and wires from any side, with others left out or half clear. For showing how something sits behind a cover |
 | `find_room.py` | Finds the roomiest place for a part or a box of any size, with the parts you name taken out. `--plugs` also keeps the room free that plugs, cables and lenses need |
+| `closest.py` | How close two parts come to each other over all angles of the joints between them: `uv run closest.py left_hip_bracket trunk_bottom` |
 | `swept_room.py` | Maps the room inside the body that legs and neck never reach, for designing new frame parts |
 | `new_legs.py` | Our own lower legs and feet: which part goes where, their screws and the way of the ankles' wires |
 | `feet_apart.py` | How close the two feet come to each other while he walks, is driven about and gets up in simulation |

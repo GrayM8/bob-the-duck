@@ -554,8 +554,8 @@ at = [14.1, 0.1, 196.5]
 
 [section.head_assembly]
 name = "head"
-grams = 744.6
-at = [31.1, -2.1, 205.7]
+grams = 744.5
+at = [31.0, -2.1, 205.7]
 
 [section.left_antenna_holder]
 name = "left antenna"

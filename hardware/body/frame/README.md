@@ -37,23 +37,7 @@ Carbon nylon is PA612-CF. **Never print the back cage, the cradle, the servo boa
 
 0.4 mm nozzle, 0.2 mm layers, closed and warm printer, **5 walls and 100 % infill for every part here**. The strength was worked out that way: with the usual 40 % infill, the thick spots at the servos' screws would be too weak. Dry the nylon first, and leave it at 100 °C for 16 hours after printing.
 
-| Part | Stands on | Watch out for |
-|---|---|---|
-| Hip carrier | Its foot, with the bearing rings down | Use a brim |
-| Front deck | Its back face, 77 mm tall | Use a brim: it is tall on narrow walls |
-| Neck plate | Its front face | |
-| Servo board's holder | Its back | |
-| Back cage | Its back end, 71 mm tall | Use a brim |
-| Battery cradle | Its back plate, 94 mm tall | Use a brim |
-| Battery bar | Its big flat face, the one toward the battery | |
-| Nod and turn link | Its left cheek, on its side | The post and both arms hang beside the cheek, so it needs supports under them |
-| Nod cheek | Its outer face | |
-| Turn and tilt link | A foot of its own, tilted by 45 degrees | Print `head_neck_link_to_print.step`, not the plain part. It's turned the right way already: **leave it as it lies,** without supports or a brim. Flat on its round face it would be too weak. Afterward cut the two little walls off at their teeth with side cutters, then the thin sheet round the edge it stood on |
-| Neck plates | Their outer faces | |
-| Head yoke | Its flat top | |
-| Head servo holder | Its lower edge, as it stands in the robot | Its roof is a bridge of 25 mm. If it sags more than 0.3 mm, scrape it: the servo has to go in all the way |
-| Upper hip blocks | The round face on the horn, open side up | |
-| Wire tray | Its floor | Supports in the wide window, or the strip above it sags |
+**Which way up each part goes, its supports, time and weight:** [PRINTING.md](../../model/PRINTING.md), one table for the whole robot. `uv run printing.py --files` in `hardware/model` writes a file for each part, turned the right way already.
 
 **Two trial prints first.** Print the turn and tilt link before the big parts: it's small (17 g with its foot), it's the only one that stands tilted, and nobody has tried it yet. If a wall comes loose or a layer slips there, little is lost. Then print one bearing seat of the hip carrier (the lowest 12 mm). The bearing has to go in by thumb. If it doesn't, change the hole compensation of the printer, not the part. The pin of the head yoke has to go into its bearing the same way.
 
