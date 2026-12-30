@@ -73,21 +73,21 @@ Trunk, neck, legs, feet and the head's bearing holder, drawn in `frame/`. The [3
 - **Where the swing ends:** nothing touches until 3 degrees past the joint's limits. Forward, a soft pad on the outer thigh plate then lands on the bracket. Backward there is nothing to hit. Two more pads under the inner plate end the knee's travel. All six pads of the robot are the same small TPU part, `knee_pad()` in `legs.py`, held by two pegs.
 - **Cables:** the one to the hip swing servo comes over the bracket's wall into the servo's upper socket. The one to the knee crosses the bracket's roof under two cable ties, hangs in a loose loop behind the hip's axis, and is tied once more to the outer thigh plate.
 - The inner thigh plate slopes at its rear edge, because the body comes near there when the leg is swung back with the foot turned out.
-- **How strong the bracket is,** calculated, not measured ([LOADS.md](../model/LOADS.md#our-parts-weakest-first)). The numbers say how many times the load it holds; each case needs the second column. **All of them, and the hip blocks' below, are being judged again** since 30 December: the strength program looked too coarsely, so parts could come out up to about a quarter too strong. First result: the turn link holds 1.42 times the hardest fall, not 1.51, and needs 1.5.
+- **How strong the bracket is,** calculated, not measured ([LOADS.md](../model/LOADS.md#our-parts-weakest-first)). The numbers say how many times the load it holds; each case needs the second column. The hip blocks' numbers further below are still being judged again, with a finer mesh:
 
-| | needs | published bracket | ours, v1 | **ours, v1.3** |
-|---|---|---|---|---|
-| Ordinary steps, a million of them | 1.3 | 0.58 | 1.13 | **2.03** |
-| Hardest moment of walking | 2 | 1.02 | 2.02 | **2.12** |
-| Getting up | 2 | 1.04 | 2.52 | **2.00** |
-| Blocked servo | 1.5 | 1.21 | 1.82 | **2.06** |
-| Fall | 1.5 | 0.56 | 1.41 | **1.54** |
-| 10 cm drop, a wish | 1.5 | 0.54 | 1.13 | **1.03** |
-| 20 cm drop, a wish | 1 | 0.41 | 0.87 | **0.77** |
+| | needs | published bracket | ours, v1 | ours, v1.3 | **ours, v1.4** |
+|---|---|---|---|---|---|
+| Ordinary steps, a million of them | 1.3 | 0.58 | 1.13 | 1.94 | **1.97** |
+| Hardest moment of walking | 2 | 1.02 | 2.02 | 2.00 | **2.41** |
+| Getting up | 2 | 1.04 | 2.52 | 1.88 | **2.15** |
+| Blocked servo | 1.5 | 1.21 | 1.82 | 2.00 | **2.10** |
+| Fall | 1.5 | 0.56 | 1.41 | 1.45 | **1.61** |
+| 10 cm drop, a wish | 1.5 | 0.54 | 1.13 | 0.97 | **1.14** |
+| 20 cm drop, a wish | 1 | 0.41 | 0.87 | 0.73 | **0.82** |
 
-  All in carbon nylon. The first two are with older loads: walk v1 and a hard sole. Walk v2 on the soft sole is much kinder in ordinary steps, but getting up and drops are harder. With the older loads ours in ASA reached 0.90 in a fall, and two bent aluminum sheets of 2.5 mm 0.28: they would stay bent.
+  All in carbon nylon. The first two are with older loads, walk v1 and a hard sole, and with a coarser mesh, which was up to a tenth too kind. Walk v2 on the soft sole is much kinder in ordinary steps, but getting up and drops are harder. With the older loads ours in ASA reached 0.90 in a fall, and two bent aluminum sheets of 2.5 mm 0.28: they would stay bent.
 
-  It has nothing to spare where the rear arm meets the wall. By a very rough rule it lasts some thousand hours of walking.
+  In v1.3 the weakest place was the hollow corner on top of the rear arm, beside the hip side servo's plugs. In v1.4 it's the plastic at the upper rear screw of the hip swing servo, where servo, screw and horn leave only 0.6 mm. By a very rough rule it lasts some thousand hours of walking.
 - **The hip blocks** are carbon nylon too, solid, and both are ours. The upper one is a cap over the servo's upper end, so the servo's case takes the twisting and four small screws only hold it. The [frame's README](frame/README.md) has more on it. The lower one: the published one hangs on two small tabs behind the servo, so every push from the ground pries at two 2 mm screws, with up to 760 N in a drop. Ours holds the servo in front and behind, and its four screws carry 50 N at most. For the calculation, each countersunk head presses on a flat ring halfway down its cone. Needed, as above:
 
   | | needs | **our upper block, v3.1** | published lower block, older loads | **our lower block, v2.1** |

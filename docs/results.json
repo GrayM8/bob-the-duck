@@ -1831,7 +1831,8 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3c3b81e"
+     "commit": "3c3b81e",
+     "void": "Calculated with too coarse a mesh, up to a tenth too kind."
     },
     {
      "day": "2026-12-30",
@@ -1845,7 +1846,34 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3690117"
+     "commit": "3690117",
+     "void": "Calculated with too coarse a mesh, up to a tenth too kind."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.3",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.94",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.4",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.97",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1902,7 +1930,8 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3c3b81e"
+     "commit": "3c3b81e",
+     "void": "Calculated with too coarse a mesh, up to a tenth too kind."
     },
     {
      "day": "2026-12-30",
@@ -1916,7 +1945,70 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3690117"
+     "commit": "3690117",
+     "void": "Calculated with too coarse a mesh, up to a tenth too kind."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.3",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "2.00",
+     "measured": false,
+     "passed": true,
+     "note": "Exactly at its limit.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.4",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "2.41",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+    }
+   ]
+  },
+  "bracket-getup": {
+   "group": "strength",
+   "name": "Hip bracket, getting up",
+   "what": "The hardest of 381 times he gets up after a fall. It comes back often, so the reserve is larger.",
+   "goal": "2 or more",
+   "run": "cd hardware/model && uv run judge_frame.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.3",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.88",
+     "measured": false,
+     "passed": false,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.4",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "2.15",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1963,7 +2055,8 @@
      "passed": true,
      "note": "It has nothing to spare: 2.02 of 2 when he gets up.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3c3b81e"
+     "commit": "3c3b81e",
+     "void": "Calculated with too coarse a mesh, up to a tenth too kind."
     },
     {
      "day": "2026-12-30",
@@ -1978,7 +2071,34 @@
      "passed": true,
      "note": "When he gets up it's right at its limit: 1.997 of 2.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3690117"
+     "commit": "3690117",
+     "void": "Calculated with too coarse a mesh, up to a tenth too kind."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.3",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.45",
+     "measured": false,
+     "passed": false,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.4",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.61",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2030,7 +2150,8 @@
      "got": "1.04",
      "measured": false,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3c3b81e"
+     "commit": "3c3b81e",
+     "void": "Calculated with too coarse a mesh, up to a tenth too kind."
     },
     {
      "day": "2026-12-30",
@@ -2043,7 +2164,32 @@
      "got": "1.03",
      "measured": false,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "3690117"
+     "commit": "3690117",
+     "void": "Calculated with too coarse a mesh, up to a tenth too kind."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.3",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "0.97",
+     "measured": false,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.4",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.14",
+     "measured": false,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2358,7 +2504,8 @@
      "got": "within 5 % of the textbook, on coarse and fine meshes",
      "measured": false,
      "note": "A hole, a shoulder and a beam on a screw, each on three meshes. Before, a coarse mesh made a sharp corner look 24 % stronger, and next to a screw the answer changed by up to 15 % with the mesh.",
-     "from": "hardware/model/LOADS.md#how-far-to-trust-strengthpy"
+     "from": "hardware/model/LOADS.md#how-far-to-trust-strengthpy",
+     "commit": "10743f9"
     }
    ]
   },
