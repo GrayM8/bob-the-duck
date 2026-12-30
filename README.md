@@ -10,6 +10,10 @@ A small walking robot, based on the look of [Open Duck Mini v2](https://github.c
 
 Drawn from the robot's own model by `hardware/model/wiring_picture.py`, so it stays up to date. Nothing in it is built yet.
 
+## Versions
+
+Every part and program has a number, listed in [docs/versions.md](docs/versions.md) with what is in use now and what changed when. Always say "head v3", never "the old head". After pushing a change that deserves one: `python docs/versions.py add head "What changed and why." --state "in use"`.
+
 ## Layout
 
 | Folder | What goes in it |
@@ -20,7 +24,7 @@ Drawn from the robot's own model by `hardware/model/wiring_picture.py`, so it st
 | `training/` | Simulation and walking policies |
 | `hardware/` | 3D files, wiring, parts list, build page |
 | `tools/` | Setup, calibration, bench tests, deploying to the robot |
-| `docs/` | Decisions and notes |
+| `docs/` | Decisions, versions and notes |
 
 A folder appears once something goes in it.
 

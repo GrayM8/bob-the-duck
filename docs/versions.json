@@ -1,0 +1,856 @@
+{
+  "head": {
+    "name": "Head",
+    "about": "The whole head: covers, inside, and the parts that hold the electronics. The face has its own history below.",
+    "parts": [
+      "head_hood",
+      "head_face",
+      "head_cowl",
+      "head_tray",
+      "head_deck",
+      "head_pad_*",
+      "head_bearing_mount",
+      "face_carrier",
+      "camera_ring",
+      "speaker_clamp",
+      "*_antenna",
+      "*_antenna_hub"
+    ],
+    "versions": [
+      {
+        "version": "stock",
+        "date": "2026-12-28 19:09",
+        "commit": "f77c96f",
+        "state": "replaced",
+        "what": "The published Open Duck Mini v2 head. We only had it in the simulator."
+      },
+      {
+        "version": "v1",
+        "date": "2026-12-28 23:16",
+        "commit": "30d7718",
+        "state": "replaced",
+        "what": "The first head of our own: off-white and black armor, with round lenses for eyes. Only covers, with guessed sizes for cameras and boards."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 15:30",
+        "commit": "3660393",
+        "state": "replaced",
+        "what": "Drawn from scratch as real parts with walls and screws, and with face v4. Room for round screens as eyes, the D421 depth camera and a Raspberry Pi 5. 15 mm longer, 4 mm taller and about 300 g heavier than v1.",
+        "approved": {
+          "date": "2026-12-29 16:48",
+          "commit": "6322b11",
+          "note": "With the wish to get back to the size of v1."
+        }
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-29 17:59",
+        "commit": "79f2b64",
+        "state": "replaced",
+        "what": "10 mm shorter than v2, with a thinner speaker (2 watts instead of 5) and without the small distance sensor. About 710 g."
+      },
+      {
+        "version": "v4",
+        "date": "2026-12-29 18:24",
+        "commit": "43eeffa",
+        "state": "replaced",
+        "what": "The depth camera looks 15 degrees down, so he sees the floor from half a meter ahead. The eyes sit 3 mm further forward. In the 3D model since that evening.",
+        "approved": {
+          "date": "2026-12-29 19:24",
+          "commit": "89b92c8",
+          "note": "Its look, with the lower window and the eyes further forward."
+        }
+      },
+      {
+        "version": "v4.1",
+        "date": "2026-12-29 20:35",
+        "commit": "8355bdc",
+        "state": "in use",
+        "what": "Looks the same as v4. A stiffer hood, a thin slit in the back closed, and the lamp's real silver cone with a plastic floor behind it. In the simulator since 22:36 that day."
+      }
+    ]
+  },
+  "face": {
+    "name": "Face",
+    "about": "The front plate with eyes, cameras and lamp.",
+    "parts": [
+      "head_face",
+      "face_carrier",
+      "camera_ring"
+    ],
+    "versions": [
+      {
+        "version": "v1",
+        "date": "2026-12-28 23:16",
+        "commit": "30d7718",
+        "state": "replaced",
+        "what": "The face of head v1: two round eyes in deep rings, a slot for the small distance sensor and a hole for the camera."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 15:05",
+        "commit": "565275b",
+        "state": "tried, not used",
+        "what": "\"Visor\", one of three proposals for head v2: everything behind one dark plate."
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-29 15:05",
+        "commit": "565275b",
+        "state": "tried, not used",
+        "what": "\"Duck\", one of three proposals for head v2: a small beak under a dark middle."
+      },
+      {
+        "version": "v4",
+        "date": "2026-12-29 15:05",
+        "commit": "565275b",
+        "state": "replaced",
+        "what": "\"Calm\", picked from three proposals (`d061c57`; the commit doesn't say who picked it): all off-white, close to v1, with lamp, camera and sensors in a tidy grid between the eyes."
+      },
+      {
+        "version": "v5",
+        "date": "2026-12-29 17:59",
+        "commit": "79f2b64",
+        "state": "replaced",
+        "what": "Without the small distance sensor. Lamp and camera moved to the middle."
+      },
+      {
+        "version": "v6",
+        "date": "2026-12-29 18:24",
+        "commit": "43eeffa",
+        "state": "in use",
+        "what": "The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out.",
+        "approved": {
+          "date": "2026-12-29 19:24",
+          "commit": "89b92c8",
+          "note": "Its look, with the lower window and the eyes further forward."
+        }
+      }
+    ]
+  },
+  "neck": {
+    "name": "Neck",
+    "about": "The black cover around the neck, and the two plates under it that carry the head.",
+    "parts": [
+      "neck_yoke_*",
+      "neck_left_plate",
+      "neck_right_plate"
+    ],
+    "versions": [
+      {
+        "version": "stock",
+        "date": "2026-12-28 19:09",
+        "commit": "f77c96f",
+        "state": "replaced",
+        "what": "The published neck, open, without a cover."
+      },
+      {
+        "version": "v1",
+        "date": "2026-12-28 23:16",
+        "commit": "30d7718",
+        "state": "replaced",
+        "what": "A black cover of our own, in one piece."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 16:52",
+        "commit": "c19902e",
+        "state": "in use",
+        "what": "The cover is in two halves that go on last, over the plugs and screws, with one screw each. The plates under it are the published ones, with one hole more for that screw.",
+        "approved": {
+          "date": "2026-12-29 18:30",
+          "commit": "bb0b5c3"
+        }
+      }
+    ]
+  },
+  "neck links": {
+    "name": "Neck links",
+    "about": "The three parts between the neck plates and the head: they join the servos that nod, turn and tilt it.",
+    "parts": [
+      "neck_head_link",
+      "head_neck_link",
+      "head_servo_mount"
+    ],
+    "versions": [
+      {
+        "version": "stock",
+        "date": "2026-12-28 19:09",
+        "commit": "f77c96f",
+        "state": "in use",
+        "what": "The published parts, unchanged."
+      }
+    ]
+  },
+  "body": {
+    "name": "Body",
+    "about": "The covers of the body: chest, middle, belly, tail and neck collar.",
+    "parts": [
+      "trunk_front",
+      "trunk_mid",
+      "trunk_tail",
+      "battery_latch",
+      "pan_front",
+      "pan_rear",
+      "neck_collar"
+    ],
+    "versions": [
+      {
+        "version": "stock",
+        "date": "2026-12-28 19:09",
+        "commit": "f77c96f",
+        "state": "replaced",
+        "what": "The published body, only in the simulator."
+      },
+      {
+        "version": "v1",
+        "date": "2026-12-28 23:16",
+        "commit": "30d7718",
+        "state": "replaced",
+        "what": "Closed armor of our own in off-white and black."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 11:36",
+        "commit": "801340e",
+        "state": "replaced",
+        "what": "Slimmer at the hips, so that the thighs no longer rub it. The tail comes off without any wires on it."
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-29 18:14",
+        "commit": "faf045f",
+        "state": "replaced",
+        "what": "3 mm of room for the legs at every angle the hips may turn to: a wider opening in front, a belly that leans in further, lower humps over the hips. The only body since 19:41 that day.",
+        "approved": {
+          "date": "2026-12-29 18:30",
+          "commit": "bb0b5c3"
+        }
+      },
+      {
+        "version": "v3.1",
+        "date": "2026-12-29 21:41",
+        "commit": "9200352",
+        "state": "replaced",
+        "what": "A rounded notch beside each hip, where the knee's cable rises when the leg leans out."
+      },
+      {
+        "version": "v3.2",
+        "date": "2026-12-29 22:21",
+        "commit": "e8761c3",
+        "state": "in use",
+        "what": "Tail cover v3, the rest as in v3.1. In the simulator since 22:36 that day."
+      }
+    ]
+  },
+  "tail cover": {
+    "name": "Tail cover",
+    "about": "The white back of the body, with the power switch and the hole for the charging plug.",
+    "parts": [
+      "trunk_tail"
+    ],
+    "versions": [
+      {
+        "version": "v1",
+        "date": "2026-12-28 23:16",
+        "commit": "30d7718",
+        "state": "replaced",
+        "what": "With the switch in a small hump on top and a slot for charging. The battery parts sat on it."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 11:36",
+        "commit": "801340e",
+        "state": "replaced",
+        "what": "Slides off without any wires, because battery, switch and charging jack stay in the body. A round rim for the charging jack."
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-29 22:21",
+        "commit": "e8761c3",
+        "state": "in use",
+        "what": "A dish around the power switch, so that a fingertip reaches it instead of a fingernail."
+      }
+    ]
+  },
+  "inner frame": {
+    "name": "Inner frame",
+    "about": "The black frame inside the body that holds the servos of hips and neck and carries the legs.",
+    "parts": [
+      "trunk_bottom",
+      "trunk_top_front",
+      "trunk_top_back",
+      "neck_plate"
+    ],
+    "versions": [
+      {
+        "version": "stock",
+        "date": "2026-12-28 23:16",
+        "commit": "30d7718",
+        "state": "in use",
+        "what": "Three parts from Jaime Machuca's mods for Open Duck Mini v2, with four screw holes of ours for the battery cradle since `801340e`."
+      },
+      {
+        "version": "v1",
+        "date": "2026-12-29 19:15",
+        "commit": "41e8b7d",
+        "state": "being worked on",
+        "what": "The first one of our own: hip carrier, front deck, neck plate and back cage. Screws can be reached, and the power board has its place. In the 3D model behind `--frame new`."
+      }
+    ]
+  },
+  "battery cradle": {
+    "name": "Battery cradle",
+    "about": "Holds the battery, the charging jack and the power switch in the body.",
+    "parts": [
+      "battery_cradle",
+      "battery_bar"
+    ],
+    "versions": [
+      {
+        "version": "v1",
+        "date": "2026-12-29 11:36",
+        "commit": "801340e",
+        "state": "in use",
+        "what": "One printed cradle for all three, so that the tail comes off without wires. It hangs from the inner frame on four long screws."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 17:09",
+        "commit": "238fd54",
+        "state": "being worked on",
+        "what": "Feet on its side walls, and a fork behind the battery that can't pinch its wires. Fits only inner frame v1."
+      }
+    ]
+  },
+  "hips": {
+    "name": "Hips",
+    "about": "Everything between the body and the thigh: bracket and hip blocks. Both have their own history below.",
+    "parts": [
+      "*_hip_bracket",
+      "*_hip_upper",
+      "*_hip_lower"
+    ],
+    "versions": [
+      {
+        "version": "stock",
+        "date": "2026-12-28 19:09",
+        "commit": "f77c96f",
+        "state": "replaced",
+        "what": "The published hips."
+      },
+      {
+        "version": "v1",
+        "date": "2026-12-28 23:16",
+        "commit": "30d7718",
+        "state": "replaced",
+        "what": "The published parts, with a black frame of our own around them."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 21:06",
+        "commit": "5d2ce97",
+        "state": "replaced",
+        "what": "Hip bracket v1. The black frame is now part of the bracket. With hip blocks v1."
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-29 22:21",
+        "commit": "e8761c3",
+        "state": "in use",
+        "what": "Hip blocks v2, with hip bracket v1.1."
+      }
+    ]
+  },
+  "hip bracket": {
+    "name": "Hip bracket",
+    "about": "The thick black part between the servo that leans the leg and the one that swings it.",
+    "parts": [
+      "*_hip_bracket"
+    ],
+    "versions": [
+      {
+        "version": "stock",
+        "date": "2026-12-28 19:09",
+        "commit": "f77c96f",
+        "state": "replaced",
+        "what": "The published bracket. Calculated in carbon nylon, it holds about half of what a fall puts on it."
+      },
+      {
+        "version": "v1",
+        "date": "2026-12-29 21:06",
+        "commit": "5d2ce97",
+        "state": "replaced",
+        "what": "Our own, one thick part of solid carbon nylon. It holds about twice as much, and the cable has a real way through. Two bent aluminum sheets were only calculated: lighter, but a fall would bend them for good."
+      },
+      {
+        "version": "v1.1",
+        "date": "2026-12-29 21:35",
+        "commit": "6e13b1b",
+        "state": "in use",
+        "what": "A fuller middle in its arms, and one dot on the right one, two on the left one, to tell them apart."
+      }
+    ]
+  },
+  "hip blocks": {
+    "name": "Hip blocks",
+    "about": "The upper and the lower block around the servo that leans the leg.",
+    "parts": [
+      "*_hip_upper",
+      "*_hip_lower"
+    ],
+    "versions": [
+      {
+        "version": "stock",
+        "date": "2026-12-28 19:09",
+        "commit": "f77c96f",
+        "state": "replaced",
+        "what": "The published blocks. They came as close as 0.1 mm to the body when the leg turned."
+      },
+      {
+        "version": "v1",
+        "date": "2026-12-29 20:15",
+        "commit": "cf6b2b9",
+        "state": "replaced",
+        "what": "The published blocks with slanted corners, so they stay 1.2 mm away from the body, and with two screws sunk in that rubbed on the bracket."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 22:21",
+        "commit": "e8761c3",
+        "state": "in use",
+        "what": "A lower block of our own that holds the servo in front and behind. The published one hung on two small tabs, and every step pried at two thin screws. The upper block is still the one from v1."
+      }
+    ]
+  },
+  "legs": {
+    "name": "Legs",
+    "about": "Thighs and lower legs with their covers. Hips and feet have their own histories.",
+    "parts": [
+      "*_thigh_shell",
+      "*_hip_cap",
+      "*_knee_cap",
+      "*_thigh_*_plate",
+      "*_thigh_spacer",
+      "*_hip_pad",
+      "*_knee_pad_*",
+      "*_shin_plate",
+      "*_shin_inner_plate",
+      "*_shin_spacer",
+      "*_shin_guard"
+    ],
+    "versions": [
+      {
+        "version": "stock",
+        "date": "2026-12-28 19:09",
+        "commit": "f77c96f",
+        "state": "replaced",
+        "what": "The published legs, without covers."
+      },
+      {
+        "version": "v1",
+        "date": "2026-12-28 23:16",
+        "commit": "30d7718",
+        "state": "replaced",
+        "what": "White covers of our own over the published frame, with shin plates from Jaime Machuca's mods."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 16:37",
+        "commit": "d380561",
+        "state": "replaced",
+        "what": "Lower legs of our own in carbon nylon, and the left leg mirrors the right one. Until then nothing joined the foot to the ankle."
+      },
+      {
+        "version": "v2.1",
+        "date": "2026-12-29 19:00",
+        "commit": "9da0801",
+        "state": "replaced",
+        "what": "The shin guard laps over the thigh cover, so no wire shows at the knee.",
+        "approved": {
+          "date": "2026-12-29 19:31",
+          "commit": "ec3a6fd",
+          "note": "The look: black arms carry the feet, round black caps on the ankles, and the left leg mirrors the right one."
+        }
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-29 21:06",
+        "commit": "5d2ce97",
+        "state": "replaced",
+        "what": "Thigh plates of our own too, with soft pads where the swing of hip and knee ends, and one cable to the ankle instead of two."
+      },
+      {
+        "version": "v3.1",
+        "date": "2026-12-29 21:45",
+        "commit": "4255069",
+        "state": "in use",
+        "what": "The shin plate's edge is tilted, so that it lands flat on the soft pads in a fall. In the simulator since 22:36 that day."
+      }
+    ]
+  },
+  "thigh cover": {
+    "name": "Thigh cover",
+    "about": "The white armor of the upper leg with its two round caps.",
+    "parts": [
+      "*_thigh_shell",
+      "*_hip_cap",
+      "*_knee_cap"
+    ],
+    "versions": [
+      {
+        "version": "v1",
+        "date": "2026-12-28 23:16",
+        "commit": "30d7718",
+        "state": "replaced",
+        "what": "The first one. It rubbed on the body when he turned."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 11:36",
+        "commit": "801340e",
+        "state": "replaced",
+        "what": "Its open side slopes back, so that it clears the body."
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-29 18:14",
+        "commit": "faf045f",
+        "state": "replaced",
+        "what": "A smaller round cap at the hip, and caps, screws and lines all on the flat face. 3 mm to the body, and more room for the shin plates.",
+        "approved": {
+          "date": "2026-12-29 18:30",
+          "commit": "bb0b5c3"
+        }
+      },
+      {
+        "version": "v4",
+        "date": "2026-12-29 18:36",
+        "commit": "95b1d20",
+        "state": "replaced",
+        "what": "A round lip at the knee closes the gap over the wires. The line above it is gone."
+      },
+      {
+        "version": "v4.1",
+        "date": "2026-12-29 20:34",
+        "commit": "5766d78",
+        "state": "in use",
+        "what": "The caps are screwed on from inside (`b14c757`), and the rear edge is 0.8 mm higher, so that the stretched leg never lands on it."
+      }
+    ]
+  },
+  "shin plates": {
+    "name": "Shin plates",
+    "about": "The two black plates that join the knee to the ankle.",
+    "parts": [
+      "*_shin_plate",
+      "*_shin_inner_plate"
+    ],
+    "versions": [
+      {
+        "version": "stock",
+        "date": "2026-12-28 23:16",
+        "commit": "30d7718",
+        "state": "replaced",
+        "what": "The published inner plates, and outer ones from Jaime Machuca's mods."
+      },
+      {
+        "version": "v1",
+        "date": "2026-12-29 15:53",
+        "commit": "01266c0",
+        "state": "replaced",
+        "what": "Our own pair in carbon nylon, because ASA would tire."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 17:40",
+        "commit": "9176c27",
+        "state": "tried, not used",
+        "what": "The inner plate cut from aluminum. It weighs 5 g less and holds about as much, but needs one more part. Its drawing stays as a fallback."
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-29 19:34",
+        "commit": "1643279",
+        "state": "replaced",
+        "what": "Straight edges like the rest of the body, and sunk screw heads in the outer plate, so that nothing rubs the cable."
+      },
+      {
+        "version": "v3.1",
+        "date": "2026-12-29 21:45",
+        "commit": "4255069",
+        "state": "in use",
+        "what": "More air at the outer plate's corner, and the inner plate's edges land flat on the soft pads at the end of the knee's travel."
+      }
+    ]
+  },
+  "feet": {
+    "name": "Feet",
+    "about": "Foot plate, two arms, sole and covers.",
+    "parts": [
+      "*_foot_*",
+      "*_toe_cap",
+      "*_ankle_cap",
+      "*_sole"
+    ],
+    "versions": [
+      {
+        "version": "stock",
+        "date": "2026-12-28 19:09",
+        "commit": "f77c96f",
+        "state": "replaced",
+        "what": "The published feet."
+      },
+      {
+        "version": "v1",
+        "date": "2026-12-28 23:16",
+        "commit": "30d7718",
+        "state": "replaced",
+        "what": "White covers and black toes over the published feet. Nothing joined them to the ankle."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 16:08",
+        "commit": "3b86aa7",
+        "state": "replaced",
+        "what": "Feet of our own: a stiff plate, two black arms on the ankle servo, white covers and a round cap on the ankle."
+      },
+      {
+        "version": "v2.1",
+        "date": "2026-12-29 17:25",
+        "commit": "6d9ca5c",
+        "state": "replaced",
+        "what": "The foot sits 6 mm further forward (`b1b2f25`), which helps him get up with the heavier head. The heel is closed.",
+        "approved": {
+          "date": "2026-12-29 19:31",
+          "commit": "ec3a6fd",
+          "note": "The look: black arms carry the feet, round black caps on the ankles, and the left leg mirrors the right one."
+        }
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-29 20:02",
+        "commit": "b6128d5",
+        "state": "replaced",
+        "what": "Sole v1, and lighter covers."
+      },
+      {
+        "version": "v3.1",
+        "date": "2026-12-29 21:16",
+        "commit": "9c79125",
+        "state": "in use",
+        "what": "Sole v1.1, and one length of screw for both arms."
+      }
+    ]
+  },
+  "sole": {
+    "name": "Sole",
+    "about": "The soft bottom of the foot.",
+    "parts": [
+      "*_sole"
+    ],
+    "versions": [
+      {
+        "version": "stock",
+        "date": "2026-12-28 19:09",
+        "commit": "f77c96f",
+        "state": "replaced",
+        "what": "The published sole."
+      },
+      {
+        "version": "v1",
+        "date": "2026-12-29 20:02",
+        "commit": "b6128d5",
+        "state": "replaced",
+        "what": "Our own, hollow, with three thin bent ribs of soft plastic. It gives way by 3 mm in a hard step, so that the servos' gears get softer hits. Same size and outline as the published one."
+      },
+      {
+        "version": "v1.1",
+        "date": "2026-12-29 21:16",
+        "commit": "9c79125",
+        "state": "in use",
+        "what": "Its screws sit deeper, so that their heads never meet the floor."
+      }
+    ]
+  },
+  "wiring": {
+    "name": "Wiring",
+    "about": "What is joined to what, and the way of every cable. The picture of it is on the front page of the repo.",
+    "parts": [
+      "wire"
+    ],
+    "versions": [
+      {
+        "version": "v1",
+        "date": "2026-12-29 15:11",
+        "commit": "d270da9",
+        "state": "replaced",
+        "what": "Loose parts: fuse, connectors, servo adapter and capacitors, each on its own wires. Each leg got its power from both ends."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 17:57",
+        "commit": "4601290",
+        "state": "replaced",
+        "what": "Everything runs to our own power board. Still one chain for each leg, fed from both ends."
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-29 20:55",
+        "commit": "03cc25c",
+        "state": "replaced",
+        "what": "Two cables for each leg, one for the three hip servos and one for knee and ankle, with nothing fed from both ends. A loose end would go unnoticed there, and one cable fewer has to bend at hip and knee."
+      },
+      {
+        "version": "v3.1",
+        "date": "2026-12-29 21:31",
+        "commit": "555aea8",
+        "state": "replaced",
+        "what": "The cables to hips and knees run past everything solid, with a loose loop at every joint of the hip."
+      },
+      {
+        "version": "v3.2",
+        "date": "2026-12-29 22:41",
+        "commit": "1e6fe0b",
+        "state": "in use",
+        "what": "Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug."
+      }
+    ]
+  },
+  "power board": {
+    "name": "Power board",
+    "about": "One small board in place of most loose wiring. Drawn, but not ordered. Its own drawing still says revision 1.",
+    "parts": [
+      "power_board"
+    ],
+    "versions": [
+      {
+        "version": "v1",
+        "date": "2026-12-29 16:20",
+        "commit": "84daf6b",
+        "state": "replaced",
+        "what": "The circuit. Its shape and the places of its parts followed 48 minutes later (`1b385a1`)."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 20:01",
+        "commit": "5c9f524",
+        "state": "replaced",
+        "what": "After the first review: a slower start for the servos, a fuse for each servo cable, a timer that notices a frozen program, and the first full layout."
+      },
+      {
+        "version": "v2.1",
+        "date": "2026-12-29 20:57",
+        "commit": "10668ce",
+        "state": "in use",
+        "what": "After the second review: one capacitor back to 47 nF, a ground wire for the neck and other parts to buy if some are sold out."
+      }
+    ]
+  },
+  "walk": {
+    "name": "Walk",
+    "about": "The trained program that moves the legs, `training/walk.onnx`.",
+    "parts": [],
+    "versions": [
+      {
+        "version": "stock",
+        "date": "2026-12-28 19:09",
+        "commit": "f77c96f",
+        "state": "replaced",
+        "what": "The walk published with Open Duck Mini v2. On our body it reached 0.10 m/s."
+      },
+      {
+        "version": "v1",
+        "date": "2026-12-29 02:19",
+        "commit": "80cd6d5",
+        "state": "replaced",
+        "what": "Our own, trained on our own body and for 12 V servos. It leaves the head free to look around. Up to 0.5 m/s in simulation, but he swayed 18 degrees from side to side and stepped hard."
+      },
+      {
+        "version": "v1.1",
+        "date": "2026-12-29 18:57",
+        "commit": "3717438",
+        "state": "replaced",
+        "what": "The same training, but it never aims at a joint's end stop, to spare the gears. The servos were held to 80 % of their force since `0a62a98`."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 22:36",
+        "commit": "45a3916",
+        "state": "in use",
+        "what": "Trained for the robot as it was drawn that evening (3.1 kg) and with the measured servo. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often."
+      }
+    ]
+  },
+  "get-up": {
+    "name": "Get-up",
+    "about": "The trained program that puts him back on his feet after a fall, `training/getup.onnx`.",
+    "parts": [],
+    "versions": [
+      {
+        "version": "v1",
+        "date": "2026-12-29 11:36",
+        "commit": "801340e",
+        "state": "replaced",
+        "what": "The first one. In simulation it got up from all 500 test falls, in about 2 seconds. He props himself on his forehead and swings up."
+      },
+      {
+        "version": "v1.1",
+        "date": "2026-12-29 17:08",
+        "commit": "0a62a98",
+        "state": "replaced",
+        "what": "The same training with 60 % of the servos' force. It works as often as with 80 % and takes at most 8 A instead of 12."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 22:36",
+        "commit": "45a3916",
+        "state": "in use",
+        "what": "Trained for the robot as it was drawn that evening, with the measured servo, and gentler: hard knocks, jerks and loads on the gears cost more. It keeps to the rules for how far head and legs may bend."
+      }
+    ]
+  },
+  "head steadying": {
+    "name": "Head steadying",
+    "about": "How the neck keeps the head calm while he walks, `robot/steady.py`.",
+    "parts": [],
+    "versions": [
+      {
+        "version": "v1",
+        "date": "2026-12-29 13:57",
+        "commit": "e1b0372",
+        "state": "tried, not used",
+        "what": "A simple test in the simulator that kept the head level. It cut the sway from 19 to about 3 degrees and never ran on the robot's own program."
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-29 18:20",
+        "commit": "7f3f81a",
+        "state": "replaced",
+        "what": "One short formula for the robot and the simulator, made to keep the head as level as possible."
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-29 19:40",
+        "commit": "6e1b16c",
+        "state": "replaced",
+        "what": "The head leans with the body, about 40 % as far, and never the other way, because that looks odd."
+      },
+      {
+        "version": "v3.1",
+        "date": "2026-12-29 20:50",
+        "commit": "9ddcfc1",
+        "state": "replaced",
+        "what": "He notices when his head leans less than it should, and eases off by himself."
+      },
+      {
+        "version": "v4",
+        "date": "2026-12-29 22:19",
+        "commit": "7a2fb03",
+        "state": "in use",
+        "what": "Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone."
+      }
+    ]
+  }
+}

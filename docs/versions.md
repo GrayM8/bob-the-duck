@@ -1,0 +1,266 @@
+# Versions
+
+<!-- Written by versions.py from versions.json. Don't edit this page: use the commands in versions.py. -->
+
+Everything here has a number. **Say "head v3", never "the old head".** v2.1 is a small change to v2 that nobody would notice. "Stock" is what we took from Open Duck Mini v2 and from mods other people made for it.
+
+Nothing is built yet. "In use" means: it is what the 3D model, the simulator and the robot's program use now. Dates are when the change was made, from git, in US Central time.
+
+## In use now
+
+| | Version | Since | What changed last |
+|---|---|---|---|
+| [Head](#head) | **v4.1** | Dec 29, 2026, 20:35 | Looks the same as v4. A stiffer hood, a thin slit in the back closed, and the lamp's real silver cone with a plastic floor behind it. In the simulator since 22:36 that day. |
+| [Face](#face) | **v6** | Dec 29, 2026, 18:24 | The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out. |
+| [Neck](#neck) | **v2** | Dec 29, 2026, 16:52 | The cover is in two halves that go on last, over the plugs and screws, with one screw each. The plates under it are the published ones, with one hole more for that screw. |
+| [Neck links](#neck-links) | **stock** | Dec 28, 2026, 19:09 | The published parts, unchanged. |
+| [Body](#body) | **v3.2** | Dec 29, 2026, 22:21 | Tail cover v3, the rest as in v3.1. In the simulator since 22:36 that day. |
+| [Tail cover](#tail-cover) | **v3** | Dec 29, 2026, 22:21 | A dish around the power switch, so that a fingertip reaches it instead of a fingernail. |
+| [Inner frame](#inner-frame) | **stock** | Dec 28, 2026, 23:16 | Three parts from Jaime Machuca's mods for Open Duck Mini v2, with four screw holes of ours for the battery cradle since `801340e`. |
+| [Battery cradle](#battery-cradle) | **v1** | Dec 29, 2026, 11:36 | One printed cradle for all three, so that the tail comes off without wires. It hangs from the inner frame on four long screws. |
+| [Hips](#hips) | **v3** | Dec 29, 2026, 22:21 | Hip blocks v2, with hip bracket v1.1. |
+| [Hip bracket](#hip-bracket) | **v1.1** | Dec 29, 2026, 21:35 | A fuller middle in its arms, and one dot on the right one, two on the left one, to tell them apart. |
+| [Hip blocks](#hip-blocks) | **v2** | Dec 29, 2026, 22:21 | A lower block of our own that holds the servo in front and behind. The published one hung on two small tabs, and every step pried at two thin screws. The upper block is still the one from v1. |
+| [Legs](#legs) | **v3.1** | Dec 29, 2026, 21:45 | The shin plate's edge is tilted, so that it lands flat on the soft pads in a fall. In the simulator since 22:36 that day. |
+| [Thigh cover](#thigh-cover) | **v4.1** | Dec 29, 2026, 20:34 | The caps are screwed on from inside (`b14c757`), and the rear edge is 0.8 mm higher, so that the stretched leg never lands on it. |
+| [Shin plates](#shin-plates) | **v3.1** | Dec 29, 2026, 21:45 | More air at the outer plate's corner, and the inner plate's edges land flat on the soft pads at the end of the knee's travel. |
+| [Feet](#feet) | **v3.1** | Dec 29, 2026, 21:16 | Sole v1.1, and one length of screw for both arms. |
+| [Sole](#sole) | **v1.1** | Dec 29, 2026, 21:16 | Its screws sit deeper, so that their heads never meet the floor. |
+| [Wiring](#wiring) | **v3.2** | Dec 29, 2026, 22:41 | Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug. |
+| [Power board](#power-board) | **v2.1** | Dec 29, 2026, 20:57 | After the second review: one capacitor back to 47 nF, a ground wire for the neck and other parts to buy if some are sold out. |
+| [Walk](#walk) | **v2** | Dec 29, 2026, 22:36 | Trained for the robot as it was drawn that evening (3.1 kg) and with the measured servo. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
+| [Get-up](#get-up) | **v2** | Dec 29, 2026, 22:36 | Trained for the robot as it was drawn that evening, with the measured servo, and gentler: hard knocks, jerks and loads on the gears cost more. It keeps to the rules for how far head and legs may bend. |
+| [Head steadying](#head-steadying) | **v4** | Dec 29, 2026, 22:19 | Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone. |
+
+Being worked on: inner frame v1, battery cradle v2.
+
+## Head
+
+The whole head: covers, inside, and the parts that hold the electronics. The face has its own history below.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v4.1 | Dec 29, 2026, 20:35, [`8355bdc`](https://github.com/GrayM8/bob-the-duck/commit/8355bdc) | **in use** | Looks the same as v4. A stiffer hood, a thin slit in the back closed, and the lamp's real silver cone with a plastic floor behind it. In the simulator since 22:36 that day. |
+| v4 | Dec 29, 2026, 18:24, [`43eeffa`](https://github.com/GrayM8/bob-the-duck/commit/43eeffa) | replaced | The depth camera looks 15 degrees down, so he sees the floor from half a meter ahead. The eyes sit 3 mm further forward. In the 3D model since that evening. **Approved** Dec 29, 2026, 19:24 ([`89b92c8`](https://github.com/GrayM8/bob-the-duck/commit/89b92c8)): Its look, with the lower window and the eyes further forward. |
+| v3 | Dec 29, 2026, 17:59, [`79f2b64`](https://github.com/GrayM8/bob-the-duck/commit/79f2b64) | replaced | 10 mm shorter than v2, with a thinner speaker (2 watts instead of 5) and without the small distance sensor. About 710 g. |
+| v2 | Dec 29, 2026, 15:30, [`3660393`](https://github.com/GrayM8/bob-the-duck/commit/3660393) | replaced | Drawn from scratch as real parts with walls and screws, and with face v4. Room for round screens as eyes, the D421 depth camera and a Raspberry Pi 5. 15 mm longer, 4 mm taller and about 300 g heavier than v1. **Approved** Dec 29, 2026, 16:48 ([`6322b11`](https://github.com/GrayM8/bob-the-duck/commit/6322b11)): With the wish to get back to the size of v1. |
+| v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | The first head of our own: off-white and black armor, with round lenses for eyes. Only covers, with guessed sizes for cameras and boards. |
+| stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published Open Duck Mini v2 head. We only had it in the simulator. |
+
+## Face
+
+The front plate with eyes, cameras and lamp.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v6 | Dec 29, 2026, 18:24, [`43eeffa`](https://github.com/GrayM8/bob-the-duck/commit/43eeffa) | **in use** | The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out. **Approved** Dec 29, 2026, 19:24 ([`89b92c8`](https://github.com/GrayM8/bob-the-duck/commit/89b92c8)): Its look, with the lower window and the eyes further forward. |
+| v5 | Dec 29, 2026, 17:59, [`79f2b64`](https://github.com/GrayM8/bob-the-duck/commit/79f2b64) | replaced | Without the small distance sensor. Lamp and camera moved to the middle. |
+| v4 | Dec 29, 2026, 15:05, [`565275b`](https://github.com/GrayM8/bob-the-duck/commit/565275b) | replaced | "Calm", picked from three proposals (`d061c57`; the commit doesn't say who picked it): all off-white, close to v1, with lamp, camera and sensors in a tidy grid between the eyes. |
+| v3 | Dec 29, 2026, 15:05, [`565275b`](https://github.com/GrayM8/bob-the-duck/commit/565275b) | tried, not used | "Duck", one of three proposals for head v2: a small beak under a dark middle. |
+| v2 | Dec 29, 2026, 15:05, [`565275b`](https://github.com/GrayM8/bob-the-duck/commit/565275b) | tried, not used | "Visor", one of three proposals for head v2: everything behind one dark plate. |
+| v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | The face of head v1: two round eyes in deep rings, a slot for the small distance sensor and a hole for the camera. |
+
+## Neck
+
+The black cover around the neck, and the two plates under it that carry the head.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v2 | Dec 29, 2026, 16:52, [`c19902e`](https://github.com/GrayM8/bob-the-duck/commit/c19902e) | **in use** | The cover is in two halves that go on last, over the plugs and screws, with one screw each. The plates under it are the published ones, with one hole more for that screw. **Approved** Dec 29, 2026, 18:30 ([`bb0b5c3`](https://github.com/GrayM8/bob-the-duck/commit/bb0b5c3)). |
+| v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | A black cover of our own, in one piece. |
+| stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published neck, open, without a cover. |
+
+## Neck links
+
+The three parts between the neck plates and the head: they join the servos that nod, turn and tilt it.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | **in use** | The published parts, unchanged. |
+
+## Body
+
+The covers of the body: chest, middle, belly, tail and neck collar.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v3.2 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | **in use** | Tail cover v3, the rest as in v3.1. In the simulator since 22:36 that day. |
+| v3.1 | Dec 29, 2026, 21:41, [`9200352`](https://github.com/GrayM8/bob-the-duck/commit/9200352) | replaced | A rounded notch beside each hip, where the knee's cable rises when the leg leans out. |
+| v3 | Dec 29, 2026, 18:14, [`faf045f`](https://github.com/GrayM8/bob-the-duck/commit/faf045f) | replaced | 3 mm of room for the legs at every angle the hips may turn to: a wider opening in front, a belly that leans in further, lower humps over the hips. The only body since 19:41 that day. **Approved** Dec 29, 2026, 18:30 ([`bb0b5c3`](https://github.com/GrayM8/bob-the-duck/commit/bb0b5c3)). |
+| v2 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | replaced | Slimmer at the hips, so that the thighs no longer rub it. The tail comes off without any wires on it. |
+| v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | Closed armor of our own in off-white and black. |
+| stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published body, only in the simulator. |
+
+## Tail cover
+
+The white back of the body, with the power switch and the hole for the charging plug.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v3 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | **in use** | A dish around the power switch, so that a fingertip reaches it instead of a fingernail. |
+| v2 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | replaced | Slides off without any wires, because battery, switch and charging jack stay in the body. A round rim for the charging jack. |
+| v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | With the switch in a small hump on top and a slot for charging. The battery parts sat on it. |
+
+## Inner frame
+
+The black frame inside the body that holds the servos of hips and neck and carries the legs.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v1 | Dec 29, 2026, 19:15, [`41e8b7d`](https://github.com/GrayM8/bob-the-duck/commit/41e8b7d) | being worked on | The first one of our own: hip carrier, front deck, neck plate and back cage. Screws can be reached, and the power board has its place. In the 3D model behind `--frame new`. |
+| stock | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | **in use** | Three parts from Jaime Machuca's mods for Open Duck Mini v2, with four screw holes of ours for the battery cradle since `801340e`. |
+
+## Battery cradle
+
+Holds the battery, the charging jack and the power switch in the body.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v2 | Dec 29, 2026, 17:09, [`238fd54`](https://github.com/GrayM8/bob-the-duck/commit/238fd54) | being worked on | Feet on its side walls, and a fork behind the battery that can't pinch its wires. Fits only inner frame v1. |
+| v1 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | **in use** | One printed cradle for all three, so that the tail comes off without wires. It hangs from the inner frame on four long screws. |
+
+## Hips
+
+Everything between the body and the thigh: bracket and hip blocks. Both have their own history below.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v3 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | **in use** | Hip blocks v2, with hip bracket v1.1. |
+| v2 | Dec 29, 2026, 21:06, [`5d2ce97`](https://github.com/GrayM8/bob-the-duck/commit/5d2ce97) | replaced | Hip bracket v1. The black frame is now part of the bracket. With hip blocks v1. |
+| v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | The published parts, with a black frame of our own around them. |
+| stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published hips. |
+
+## Hip bracket
+
+The thick black part between the servo that leans the leg and the one that swings it.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v1.1 | Dec 29, 2026, 21:35, [`6e13b1b`](https://github.com/GrayM8/bob-the-duck/commit/6e13b1b) | **in use** | A fuller middle in its arms, and one dot on the right one, two on the left one, to tell them apart. |
+| v1 | Dec 29, 2026, 21:06, [`5d2ce97`](https://github.com/GrayM8/bob-the-duck/commit/5d2ce97) | replaced | Our own, one thick part of solid carbon nylon. It holds about twice as much, and the cable has a real way through. Two bent aluminum sheets were only calculated: lighter, but a fall would bend them for good. |
+| stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published bracket. Calculated in carbon nylon, it holds about half of what a fall puts on it. |
+
+## Hip blocks
+
+The upper and the lower block around the servo that leans the leg.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v2 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | **in use** | A lower block of our own that holds the servo in front and behind. The published one hung on two small tabs, and every step pried at two thin screws. The upper block is still the one from v1. |
+| v1 | Dec 29, 2026, 20:15, [`cf6b2b9`](https://github.com/GrayM8/bob-the-duck/commit/cf6b2b9) | replaced | The published blocks with slanted corners, so they stay 1.2 mm away from the body, and with two screws sunk in that rubbed on the bracket. |
+| stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published blocks. They came as close as 0.1 mm to the body when the leg turned. |
+
+## Legs
+
+Thighs and lower legs with their covers. Hips and feet have their own histories.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v3.1 | Dec 29, 2026, 21:45, [`4255069`](https://github.com/GrayM8/bob-the-duck/commit/4255069) | **in use** | The shin plate's edge is tilted, so that it lands flat on the soft pads in a fall. In the simulator since 22:36 that day. |
+| v3 | Dec 29, 2026, 21:06, [`5d2ce97`](https://github.com/GrayM8/bob-the-duck/commit/5d2ce97) | replaced | Thigh plates of our own too, with soft pads where the swing of hip and knee ends, and one cable to the ankle instead of two. |
+| v2.1 | Dec 29, 2026, 19:00, [`9da0801`](https://github.com/GrayM8/bob-the-duck/commit/9da0801) | replaced | The shin guard laps over the thigh cover, so no wire shows at the knee. **Approved** Dec 29, 2026, 19:31 ([`ec3a6fd`](https://github.com/GrayM8/bob-the-duck/commit/ec3a6fd)): The look: black arms carry the feet, round black caps on the ankles, and the left leg mirrors the right one. |
+| v2 | Dec 29, 2026, 16:37, [`d380561`](https://github.com/GrayM8/bob-the-duck/commit/d380561) | replaced | Lower legs of our own in carbon nylon, and the left leg mirrors the right one. Until then nothing joined the foot to the ankle. |
+| v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | White covers of our own over the published frame, with shin plates from Jaime Machuca's mods. |
+| stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published legs, without covers. |
+
+## Thigh cover
+
+The white armor of the upper leg with its two round caps.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v4.1 | Dec 29, 2026, 20:34, [`5766d78`](https://github.com/GrayM8/bob-the-duck/commit/5766d78) | **in use** | The caps are screwed on from inside (`b14c757`), and the rear edge is 0.8 mm higher, so that the stretched leg never lands on it. |
+| v4 | Dec 29, 2026, 18:36, [`95b1d20`](https://github.com/GrayM8/bob-the-duck/commit/95b1d20) | replaced | A round lip at the knee closes the gap over the wires. The line above it is gone. |
+| v3 | Dec 29, 2026, 18:14, [`faf045f`](https://github.com/GrayM8/bob-the-duck/commit/faf045f) | replaced | A smaller round cap at the hip, and caps, screws and lines all on the flat face. 3 mm to the body, and more room for the shin plates. **Approved** Dec 29, 2026, 18:30 ([`bb0b5c3`](https://github.com/GrayM8/bob-the-duck/commit/bb0b5c3)). |
+| v2 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | replaced | Its open side slopes back, so that it clears the body. |
+| v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | The first one. It rubbed on the body when he turned. |
+
+## Shin plates
+
+The two black plates that join the knee to the ankle.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v3.1 | Dec 29, 2026, 21:45, [`4255069`](https://github.com/GrayM8/bob-the-duck/commit/4255069) | **in use** | More air at the outer plate's corner, and the inner plate's edges land flat on the soft pads at the end of the knee's travel. |
+| v3 | Dec 29, 2026, 19:34, [`1643279`](https://github.com/GrayM8/bob-the-duck/commit/1643279) | replaced | Straight edges like the rest of the body, and sunk screw heads in the outer plate, so that nothing rubs the cable. |
+| v2 | Dec 29, 2026, 17:40, [`9176c27`](https://github.com/GrayM8/bob-the-duck/commit/9176c27) | tried, not used | The inner plate cut from aluminum. It weighs 5 g less and holds about as much, but needs one more part. Its drawing stays as a fallback. |
+| v1 | Dec 29, 2026, 15:53, [`01266c0`](https://github.com/GrayM8/bob-the-duck/commit/01266c0) | replaced | Our own pair in carbon nylon, because ASA would tire. |
+| stock | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | The published inner plates, and outer ones from Jaime Machuca's mods. |
+
+## Feet
+
+Foot plate, two arms, sole and covers.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v3.1 | Dec 29, 2026, 21:16, [`9c79125`](https://github.com/GrayM8/bob-the-duck/commit/9c79125) | **in use** | Sole v1.1, and one length of screw for both arms. |
+| v3 | Dec 29, 2026, 20:02, [`b6128d5`](https://github.com/GrayM8/bob-the-duck/commit/b6128d5) | replaced | Sole v1, and lighter covers. |
+| v2.1 | Dec 29, 2026, 17:25, [`6d9ca5c`](https://github.com/GrayM8/bob-the-duck/commit/6d9ca5c) | replaced | The foot sits 6 mm further forward (`b1b2f25`), which helps him get up with the heavier head. The heel is closed. **Approved** Dec 29, 2026, 19:31 ([`ec3a6fd`](https://github.com/GrayM8/bob-the-duck/commit/ec3a6fd)): The look: black arms carry the feet, round black caps on the ankles, and the left leg mirrors the right one. |
+| v2 | Dec 29, 2026, 16:08, [`3b86aa7`](https://github.com/GrayM8/bob-the-duck/commit/3b86aa7) | replaced | Feet of our own: a stiff plate, two black arms on the ankle servo, white covers and a round cap on the ankle. |
+| v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | White covers and black toes over the published feet. Nothing joined them to the ankle. |
+| stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published feet. |
+
+## Sole
+
+The soft bottom of the foot.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v1.1 | Dec 29, 2026, 21:16, [`9c79125`](https://github.com/GrayM8/bob-the-duck/commit/9c79125) | **in use** | Its screws sit deeper, so that their heads never meet the floor. |
+| v1 | Dec 29, 2026, 20:02, [`b6128d5`](https://github.com/GrayM8/bob-the-duck/commit/b6128d5) | replaced | Our own, hollow, with three thin bent ribs of soft plastic. It gives way by 3 mm in a hard step, so that the servos' gears get softer hits. Same size and outline as the published one. |
+| stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published sole. |
+
+## Wiring
+
+What is joined to what, and the way of every cable. The picture of it is on the front page of the repo.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v3.2 | Dec 29, 2026, 22:41, [`1e6fe0b`](https://github.com/GrayM8/bob-the-duck/commit/1e6fe0b) | **in use** | Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug. |
+| v3.1 | Dec 29, 2026, 21:31, [`555aea8`](https://github.com/GrayM8/bob-the-duck/commit/555aea8) | replaced | The cables to hips and knees run past everything solid, with a loose loop at every joint of the hip. |
+| v3 | Dec 29, 2026, 20:55, [`03cc25c`](https://github.com/GrayM8/bob-the-duck/commit/03cc25c) | replaced | Two cables for each leg, one for the three hip servos and one for knee and ankle, with nothing fed from both ends. A loose end would go unnoticed there, and one cable fewer has to bend at hip and knee. |
+| v2 | Dec 29, 2026, 17:57, [`4601290`](https://github.com/GrayM8/bob-the-duck/commit/4601290) | replaced | Everything runs to our own power board. Still one chain for each leg, fed from both ends. |
+| v1 | Dec 29, 2026, 15:11, [`d270da9`](https://github.com/GrayM8/bob-the-duck/commit/d270da9) | replaced | Loose parts: fuse, connectors, servo adapter and capacitors, each on its own wires. Each leg got its power from both ends. |
+
+## Power board
+
+One small board in place of most loose wiring. Drawn, but not ordered. Its own drawing still says revision 1.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v2.1 | Dec 29, 2026, 20:57, [`10668ce`](https://github.com/GrayM8/bob-the-duck/commit/10668ce) | **in use** | After the second review: one capacitor back to 47 nF, a ground wire for the neck and other parts to buy if some are sold out. |
+| v2 | Dec 29, 2026, 20:01, [`5c9f524`](https://github.com/GrayM8/bob-the-duck/commit/5c9f524) | replaced | After the first review: a slower start for the servos, a fuse for each servo cable, a timer that notices a frozen program, and the first full layout. |
+| v1 | Dec 29, 2026, 16:20, [`84daf6b`](https://github.com/GrayM8/bob-the-duck/commit/84daf6b) | replaced | The circuit. Its shape and the places of its parts followed 48 minutes later (`1b385a1`). |
+
+## Walk
+
+The trained program that moves the legs, `training/walk.onnx`.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v2 | Dec 29, 2026, 22:36, [`45a3916`](https://github.com/GrayM8/bob-the-duck/commit/45a3916) | **in use** | Trained for the robot as it was drawn that evening (3.1 kg) and with the measured servo. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
+| v1.1 | Dec 29, 2026, 18:57, [`3717438`](https://github.com/GrayM8/bob-the-duck/commit/3717438) | replaced | The same training, but it never aims at a joint's end stop, to spare the gears. The servos were held to 80 % of their force since `0a62a98`. |
+| v1 | Dec 29, 2026, 02:19, [`80cd6d5`](https://github.com/GrayM8/bob-the-duck/commit/80cd6d5) | replaced | Our own, trained on our own body and for 12 V servos. It leaves the head free to look around. Up to 0.5 m/s in simulation, but he swayed 18 degrees from side to side and stepped hard. |
+| stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The walk published with Open Duck Mini v2. On our body it reached 0.10 m/s. |
+
+## Get-up
+
+The trained program that puts him back on his feet after a fall, `training/getup.onnx`.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v2 | Dec 29, 2026, 22:36, [`45a3916`](https://github.com/GrayM8/bob-the-duck/commit/45a3916) | **in use** | Trained for the robot as it was drawn that evening, with the measured servo, and gentler: hard knocks, jerks and loads on the gears cost more. It keeps to the rules for how far head and legs may bend. |
+| v1.1 | Dec 29, 2026, 17:08, [`0a62a98`](https://github.com/GrayM8/bob-the-duck/commit/0a62a98) | replaced | The same training with 60 % of the servos' force. It works as often as with 80 % and takes at most 8 A instead of 12. |
+| v1 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | replaced | The first one. In simulation it got up from all 500 test falls, in about 2 seconds. He props himself on his forehead and swings up. |
+
+## Head steadying
+
+How the neck keeps the head calm while he walks, `robot/steady.py`.
+
+| Version | Made | State | What changed and why |
+|---|---|---|---|
+| v4 | Dec 29, 2026, 22:19, [`7a2fb03`](https://github.com/GrayM8/bob-the-duck/commit/7a2fb03) | **in use** | Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone. |
+| v3.1 | Dec 29, 2026, 20:50, [`9ddcfc1`](https://github.com/GrayM8/bob-the-duck/commit/9ddcfc1) | replaced | He notices when his head leans less than it should, and eases off by himself. |
+| v3 | Dec 29, 2026, 19:40, [`6e1b16c`](https://github.com/GrayM8/bob-the-duck/commit/6e1b16c) | replaced | The head leans with the body, about 40 % as far, and never the other way, because that looks odd. |
+| v2 | Dec 29, 2026, 18:20, [`7f3f81a`](https://github.com/GrayM8/bob-the-duck/commit/7f3f81a) | replaced | One short formula for the robot and the simulator, made to keep the head as level as possible. |
+| v1 | Dec 29, 2026, 13:57, [`e1b0372`](https://github.com/GrayM8/bob-the-duck/commit/e1b0372) | tried, not used | A simple test in the simulator that kept the head level. It cut the sway from 19 to about 3 degrees and never ran on the robot's own program. |
