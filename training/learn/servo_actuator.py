@@ -82,6 +82,7 @@ class ServoActuator(XmlActuator):
         self.aim = torch.zeros(robots, joints, device=device)
         self.fresh = torch.ones(robots, 1, dtype=torch.bool, device=device)
         self.none = torch.zeros(robots, mj_model.nv, device=device)
+        self.load = torch.zeros(robots, joints, device=device)
 
     def reset(self, env_ids=None):
         super().reset(env_ids)
@@ -111,6 +112,7 @@ class ServoActuator(XmlActuator):
         inertia = tensor(self.model.dof_armature)[:, dofs]
         spinning = inertia * tensor(data.qacc)[:, dofs]
         load = (spinning - motor + servo.drag * speed - rubbing).clamp(-6, 6)
+        self.load = load  # N·m, for the training to keep it low
         friction = tensor(self.model.dof_frictionloss)
         friction[:, dofs] = self.rough * servo.held_back(load, speed)
         return force

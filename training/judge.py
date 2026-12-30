@@ -3,7 +3,7 @@
     uv run judge.py walk                     # speed, drift, servo heat, battery current, shoves
     uv run judge.py walk new.onnx --grip 0.3 # another policy, on a slippery floor
     uv run judge.py walk --stall 1.91 --no-load 5.45 --rated 0.7 --heavier 30
-    uv run judge.py walk --head 200 --foot 6 # with the next head and feet, see next_robot()
+    uv run judge.py walk --head 200 --foot 6 --legs   # with the next head and feet, see next_robot()
     uv run judge.py walk --still-neck        # without the neck countering the body's sway
     uv run judge.py walk --limit 80 --weight 10 --delay 20   # weaker, heavier, slower to feel
     uv run judge.py getup                    # from drops and shoves, and what the head takes
@@ -38,12 +38,16 @@ COMMANDS = {  # forward and sideways m/s, turn rad/s
     "forward 0.25": (0.25, 0, 0),
     "forward 0.35": (0.35, 0, 0),
     "forward 0.50": (0.5, 0, 0),
+    "backward 0.10": (-0.1, 0, 0),
     "backward 0.20": (-0.2, 0, 0),
+    "left 0.08": (0, 0.08, 0),
     "left 0.15": (0, 0.15, 0),
     "right 0.15": (0, -0.15, 0),
+    "turn left 0.5": (0, 0, 0.5),
     "turning left": (0, 0, 1.0),
     "turning right": (0, 0, -1.0),
     "curving left": (0.25, 0, 0.7),
+    "stop and go": (0.25, 0, 0),  # walks for a second, stands for a second
 }
 SHOVES = (0.3, 0.4, 0.5, 0.6)  # m/s
 FLOORS = [("rug edge", mm) for mm in (8, 12, 16)] + [("uneven", mm) for mm in (10, 15, 20)]
@@ -68,6 +72,7 @@ class Setup:
     heavier: float = 0.0  # percent added to our printed shells
     head: float = 0.0  # grams added in the head
     foot: float = 0.0  # mm the feet sit further forward
+    legs: bool = False  # our own lower legs and feet instead of the published ones
     inertia: float = 0.0  # percent added to what the servos' own motors and gears weigh in turning
     grip: float | None = None
     limit: float | None = None  # percent of its force a servo may use
@@ -82,6 +87,7 @@ class Setup:
     volts: float | None = None  # of the battery without load, only for the measured servo
     p: int | None = None  # the legs' position gain, only for the measured servo
     friction: float = 1.0  # times the measured friction
+    hard: float | None = None  # s the floor takes to stop a foot, 0.02 if left out
 
 
 class TestBob(Bob):
@@ -125,7 +131,7 @@ def lay_floor(spec: mujoco.MjSpec, floor: tuple[str, int] | None):
 
 @cache  # once for each process
 def robot_for(setup: Setup) -> TestBob:
-    robot = next_robot(setup.head, setup.foot)
+    robot = next_robot(setup.head, setup.foot, setup.legs)
     servo = robot["servo"]
     servo["stall_torque"] = setup.stall or servo["stall_torque"]
     servo["no_load_speed"] = setup.no_load or servo["no_load_speed"]
@@ -142,6 +148,8 @@ def robot_for(setup: Setup) -> TestBob:
     model.body_mass[:] *= 1 + setup.weight / 100
     model.body_inertia[:] *= 1 + setup.weight / 100
     model.dof_armature[:] *= 1 + setup.inertia / 100
+    if setup.hard:
+        model.geom_solref[:, 0] = setup.hard
     bob = TestBob(model, Path(setup.walk), Path(setup.getup) if setup.getup else None, robot)
     mujoco.mj_setConst(model, bob.data)
     bob.LATE = round(setup.delay / 1000 / SIM_DT)
@@ -206,19 +214,28 @@ def run_all(job, tries: list, workers: int) -> list:
 # --- Walking
 
 
+def strain(robot: Bob) -> np.ndarray:
+    """N·m that the gears of each leg servo carry. Only the measured servo knows."""
+    legs = robot.ctrl[[JOINTS.index(joint) for joint in LEGS]]
+    return np.abs(robot.servos.load[legs]) if robot.servos else np.zeros(len(LEGS))
+
+
 def walk(task) -> dict:
-    """Stand for a second, then follow a command. Measured from 2 s to 12 s."""
-    setup, command = task
+    """Stand for a second, then follow one of COMMANDS. Measured from 2 s to 12 s."""
+    setup, name = task
     robot = robot_for(setup)
     robot.reset()
-    torques, amps, feet, heights, pushes, rolls, headings = [], [], [], [], [], [], []
+    torques, amps, pushes, strains = [], [], [], []
+    feet, heights, rolls, headings = [], [], [], []
     moved, turned, lean, rubbing = np.zeros(2), 0.0, 1.0, 0
     for i in range(600):
-        if i == 50:
-            robot.drive(*command)
+        if i == 50 or (name == "stop and go" and i % 100 == 50):
+            robot.drive(*COMMANDS[name])
+        elif name == "stop and go" and i % 100 == 0:
+            robot.drive()
         before, heading = robot.position, robot.heading
         now = [
-            (torque(robot), battery_current(robot), robot.data.qfrc_constraint[2])
+            (torque(robot), battery_current(robot), robot.data.qfrc_constraint[2], strain(robot))
             for _ in steps(robot)
         ]
         if robot.fallen:
@@ -230,7 +247,8 @@ def walk(task) -> dict:
         moved += [step @ ahead, step @ [-ahead[1], ahead[0]]]
         turned += (robot.heading - heading + pi) % (2 * pi) - pi
         lean = min(lean, robot.upright)
-        for all_of, one_of in zip((torques, amps, pushes), zip(*now, strict=True), strict=True):
+        lists = (torques, amps, pushes, strains)
+        for all_of, one_of in zip(lists, zip(*now, strict=True), strict=True):
             all_of += one_of
         feet.append(sum(robot.feet_down()))
         heights.append(clearance(robot))
@@ -240,6 +258,7 @@ def walk(task) -> dict:
         contacts = robot.data.contact.geom[: robot.data.ncon]
         rubbing += bool((contacts != robot.floor).all(1).any())
     window = round(0.1 / SIM_DT)
+    above = np.array(strains) > 3
     cycle = round(robot.STEP_PERIOD / TICK)
     cycles = np.array(heights[: len(heights) // cycle * cycle]).reshape(-1, cycle, 2)
     headings = np.unwrap(headings)
@@ -258,6 +277,8 @@ def walk(task) -> dict:
         "one foot": np.mean(np.array(feet) == 1),
         "lift": cycles.max(1).mean(0).min() * 1000,
         "knock": np.quantile(pushes, 0.995) / (robot.model.body_mass.sum() * 9.81),
+        "strain": np.max(strains),
+        "hits": 6 * int((above[1:] & ~above[:-1]).sum()),
         "rubbing": rubbing / len(feet),
     }
 
@@ -294,13 +315,15 @@ def crosses(task) -> bool:
 
 
 def judge_walk(setup: Setup, rated: float, workers: int):
-    results = run_all(walk, [(setup, command) for command in COMMANDS.values()], workers)
+    results = run_all(walk, [(setup, name) for name in COMMANDS], workers)
     legs = [joint.removeprefix("left_") for joint in JOINTS if joint.startswith("left_")]
     print("Lean is the most it tips over. Roll and swing: how far the body sways left and right and")
     print("turns around its course with every step. Knock is the hardest push of the floor.")
+    print("Gears: the most a leg servo's gears carry, and how often a minute they carry over 3 N·m,")
+    print("which wears them out. Only the measured servo tells.")
     print("Heat: torque squared against what a servo can hold for long, averaged. Above 1 is too hot.")
-    print(f"{'':14}  forward sideways    turn  lean  roll swing  battery, top  one foot  lift knock  heat of the hotter side")
-    print(f"{'':14}      m/s      m/s   rad/s   deg   deg   deg        A             down    mm  x weight", end="")
+    print(f"{'':14}  forward sideways    turn  lean  roll swing  battery, top  one foot  lift knock  gears, hits  heat of the hotter side")
+    print(f"{'':14}      m/s      m/s   rad/s   deg   deg   deg        A             down    mm  x weight  N·m  per min", end="")
     print("".join(f"{joint:>10}" for joint in legs))
     for name, r in zip(COMMANDS, results, strict=True):
         if "fell" in r:
@@ -310,7 +333,7 @@ def judge_walk(setup: Setup, rated: float, workers: int):
         hotter = [max(heat[JOINTS.index(f"{side}_{j}")] for side in ("left", "right")) for j in legs]
         print(
             f"{name:14} {r['forward']:+8.3f} {r['sideways']:+8.3f} {r['turn']:+7.2f} {r['lean']:5.0f}"
-            f" {r['roll']:5.1f} {r['swing']:5.1f} {r['amps']:7.1f} {r['top amps']:5.1f} {r['one foot']:9.0%} {r['lift']:5.0f} {r['knock']:5.1f}   "
+            f" {r['roll']:5.1f} {r['swing']:5.1f} {r['amps']:7.1f} {r['top amps']:5.1f} {r['one foot']:9.0%} {r['lift']:5.0f} {r['knock']:5.1f} {r['strain']:7.1f} {r['hits']:5}   "
             + "".join(f"{h:10.2f}" for h in hotter)
             + (f"   own parts touch {r['rubbing']:.0%} of the time" if r["rubbing"] else "")
         )
@@ -596,6 +619,8 @@ def main():
     parser.add_argument("--servo", choices=["datasheet", "measured"], help="which model of the servo")
     parser.add_argument("--volts", type=float, help="of the battery without load, 11.1 if left out")
     parser.add_argument("--p", type=int, help="the legs' position gain in the servos, register 21")
+    parser.add_argument("--hard", type=float, help="s the floor takes to stop a foot, 0.02 if left out")
+    parser.add_argument("--legs", action="store_true", help="with our own lower legs and feet")
     parser.add_argument("--friction", type=float, default=1, help="times the friction of the measured servo")
     parser.add_argument("--tries", type=int, default=120, help="how many get-ups")
     parser.add_argument("--seed", type=int, default=0)
@@ -629,6 +654,8 @@ def main():
         volts=args.volts,
         p=args.p,
         friction=args.friction,
+        hard=args.hard,
+        legs=args.legs,
     )
     servo = our_robot()["servo"]
     if (setup.servo or servo["model"]) == "measured":

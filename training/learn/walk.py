@@ -20,7 +20,7 @@ from mjlab.envs.mdp import dr
 from mjlab.envs.mdp.actions import JointPositionActionCfg
 from mjlab.managers.command_manager import CommandTerm, CommandTermCfg
 from mjlab.managers.curriculum_manager import CurriculumTermCfg
-from mjlab.managers.event_manager import EventTermCfg
+from mjlab.managers.event_manager import EventTermCfg, requires_model_fields
 from mjlab.managers.metrics_manager import MetricsTermCfg
 from mjlab.managers.observation_manager import ObservationGroupCfg, ObservationTermCfg
 from mjlab.managers.reward_manager import RewardTermCfg
@@ -51,6 +51,7 @@ STANCE = 0.55  # share of a step cycle that each foot is on the ground
 FOOT_LIFT = 0.028  # m
 MORE_IN_HEAD = (100, 200, 350)  # g, at least, most likely and at most: see next_robot()
 GRIP = (0.3, 1.0)  # of the floor, from slippery to rubbery
+HARD = (0.010, 0.022)  # s, how fast the floor stops a foot: gives way by about 4 to 8 mm in a drop
 RUGS = 12  # around every robot, somewhere else for each
 RUG_THICK = (0.002, 0.015)  # m
 RUG_SIZE = (0.05, 1.2)  # m long and wide, so some are more like a door sill
@@ -370,6 +371,22 @@ def hard_steps(env, weight, gentle):
     return (push / weight - gentle).clamp(0, 5)
 
 
+def strained_gears(env, fine):
+    """How far the gears are loaded beyond what they can take again and again, in N·m."""
+    strain = env.heat_meter.read_strain()
+    env.extras["log"]["Metrics/strained_above_3"] = (strain > 3).float().sum(dim=1).mean()
+    return (strain - fine).clamp(min=0).sum(dim=1)
+
+
+@requires_model_fields("geom_solref")
+def hard_floor(env, env_ids, asset_cfg, seconds):
+    """Floors and soles are softer for some robots than for others."""
+    ids = env.scene[asset_cfg.name].indexing.geom_ids[asset_cfg.geom_ids]
+    low, high = seconds
+    stop = low + (high - low) * torch.rand(env.num_envs, 1, device=env.device)
+    env.sim.model.geom_solref[:, ids, 0] = stop.expand(-1, len(ids))
+
+
 def feet_touch(env):
     return (env.scene["feet_touch"].data.found > 0).float().sum(dim=1)
 
@@ -394,6 +411,10 @@ class HeatMeter:
             self.damping = servo["stall_torque"] / servo["no_load_speed"]
             self.rated = servo["rated_torque"]
         self.total, self.count = torch.zeros(env.num_envs, len(ids), device=env.device), 0
+        self.servos = self.robot.actuators[0]
+        names = getattr(self.servos, "_target_names", [])
+        self.legs = [i for i, name in enumerate(names) if name in LEGS]
+        self.strain = torch.zeros(env.num_envs, len(LEGS), device=env.device)
         env.heat_meter = self
 
     def __call__(self, env, servo):
@@ -402,6 +423,8 @@ class HeatMeter:
         heat = (torque / self.rated).square()
         self.total += heat
         self.count += 1
+        if hasattr(self.servos, "load"):  # only the measured servo knows
+            self.strain = self.strain.maximum(self.servos.load[:, self.legs].abs())
         return heat.sum(dim=1)
 
     def read(self):
@@ -409,6 +432,11 @@ class HeatMeter:
         heat = self.total / max(self.count, 1)
         self.total, self.count = torch.zeros_like(self.total), 0
         return heat
+
+    def read_strain(self):
+        """The most N·m the gears of each leg servo carried since this was last read."""
+        strain, self.strain = self.strain, torch.zeros_like(self.strain)
+        return strain
 
 
 class ServoHeat:
@@ -629,6 +657,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
             weight=-0.5,
             params={"weight": model.body_subtreemass[0] * 9.81, "gentle": 1.5},
         ),
+        "strained_gears": RewardTermCfg(func=strained_gears, weight=-2.0, params={"fine": 2.5}),
         "feet_touch": RewardTermCfg(func=feet_touch, weight=-2.0),
         "joint_limits": RewardTermCfg(
             func=mdp.joint_pos_limits, weight=-5.0, params={"asset_cfg": legs}
@@ -698,6 +727,9 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
                 "operation": "abs",
                 "ranges": {0: (-1.8, 1.8), 1: (-1.8, 1.8)},
             },
+        ),
+        "floor_hardness": EventTermCfg(
+            func=hard_floor, mode="startup", params={"asset_cfg": sole_geoms, "seconds": HARD}
         ),
         "weights": EventTermCfg(
             func=dr.pseudo_inertia,

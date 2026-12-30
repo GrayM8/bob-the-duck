@@ -108,8 +108,8 @@ LIMITS = {
 # (hardware/model/leg_room.py measures it). In degrees:
 #   a foot may turn up to 24, less what the leg leans out,
 #   and outward up to 65, less what the thigh is swung back,
-#   and knee and ankle together may bend up to 130, or the toes reach the thigh cover.
-TURN_AND_LEAN, TURN_AND_SWING, KNEE_AND_ANKLE = 24, 65, 130
+#   and knee and ankle together may bend up to 128, or the toes reach the thigh cover.
+TURN_AND_LEAN, TURN_AND_SWING, KNEE_AND_ANKLE = 24, 65, 128
 
 
 def most_turn(lean_out: float, back: float) -> tuple[float, float]:
@@ -166,11 +166,16 @@ def our_robot() -> dict:
     return robot
 
 
-def next_robot(head=200.0, feet=6.0) -> dict:
+def next_robot(head=200.0, feet=6.0, legs=True) -> dict:
     """Our robot with what is designed but not in our_robot.toml yet: a head that weighs about
-    200 g more, and feet that sit 6 mm further forward under the ankles. The walk and the
-    get-up are trained for this one."""
+    200 g more, feet that sit 6 mm further forward under the ankles, and our own lower legs and
+    feet, which are 79 g heavier on each side. The walk and the get-up are trained for this one."""
     robot = our_robot()
+    if legs:  # weights from hardware/model/new_legs.py, places estimated
+        for side, y in (("left", 90), ("right", -90)):
+            foot = {"on": f"{side}_foot", "grams": 47, "size": [80, 30, 10], "at": [-31, y, -176]}
+            shin = {"on": f"{side}_shin", "grams": 32, "size": [20, 30, 60], "at": [-35, y, -118]}
+            robot["part"] += [{"name": f"new {part['on']}"} | part for part in (foot, shin)]
     if head:
         # Placed so that the middle of the head ends up where new_head.py puts it.
         lump = {"name": "more in the head", "on": "head", "grams": head, "size": [150, 110, 50]}
@@ -254,7 +259,7 @@ def add_parts(spec: mujoco.MjSpec, parts: list[dict]):
     """Put in the electronics. They only show through the openings in the face."""
     place = place_on(spec)
     for part in parts:
-        link = {"body": "trunk_assembly", "head": "head_assembly"}[part["on"]]
+        link = {"body": "trunk_assembly"}.get(part["on"]) or SOLID[part["on"]]
         place(link, part["name"], part["at"]).add_geom(
             type=mujoco.mjtGeom.mjGEOM_BOX,
             size=np.array(part["size"]) / 2000,
