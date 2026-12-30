@@ -16,8 +16,8 @@ There is none yet. The first will be v0.1.0.
 
 | | Version | Since | What changed last |
 |---|---|---|---|
-| [Head](#head) | **v4.5** | Dec 30, 2026, 06:58 | Looks the same as v4.4. A little board of its own holds what would have hung loose in the 5 V wires, a second one guards the computer's pins, and all power wires have a real way with places to tie them down. The bridges in front of the lever connectors now let a tie go round the wires, which v4.4's couldn't. |
-| [Face](#face) | **v6** | Dec 29, 2026, 18:24 | The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out. |
+| [Head](#head) | **v4.6** | Dec 30, 2026, 07:46 | Looks the same as v4.5. Thicker inside where hard falls crack it first: in the hood's lower front corners, beside the antennas, and round the two screws in the back's roof. The antenna servos' horns turn with 0.7 mm of air instead of 0.4, and the building steps say how speaker and servos fit past each other. |
+| [Face](#face) | **v6.1** | Dec 30, 2026, 07:46 | Looks the same as v6. The lip in front of the headlamp's reflector stays 0.4 mm off it instead of 0.1, so that a reflector a little too long isn't pushed onto the LED. |
 | [Neck](#neck) | **v4** | Dec 30, 2026, 06:07 | Neck links v2, and a dent inside the left half of the cover for a screw head. |
 | [Neck links](#neck-links) | **v2** | Dec 30, 2026, 06:07 | Our own neck plates and head servo holder join the links, so no published part is left in the neck. The turn and tilt link now has a print file of its own: it stands on a foot that is cut off afterward. |
 | [Body](#body) | **v3.6** | Dec 30, 2026, 06:21 | Battery cradle v3.2. |
@@ -49,7 +49,8 @@ The whole head: covers, inside, and the parts that hold the electronics. The fac
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.5 | Dec 30, 2026, 06:58 | **in use** | Looks the same as v4.4. A little board of its own holds what would have hung loose in the 5 V wires, a second one guards the computer's pins, and all power wires have a real way with places to tie them down. The bridges in front of the lever connectors now let a tie go round the wires, which v4.4's couldn't. |
+| v4.6 | Dec 30, 2026, 07:46 | **in use** | Looks the same as v4.5. Thicker inside where hard falls crack it first: in the hood's lower front corners, beside the antennas, and round the two screws in the back's roof. The antenna servos' horns turn with 0.7 mm of air instead of 0.4, and the building steps say how speaker and servos fit past each other. |
+| v4.5 | Dec 30, 2026, 06:58, [`eb9d4d4`](https://github.com/GrayM8/bob-the-duck/commit/eb9d4d4) | replaced | Looks the same as v4.4. A little board of its own holds what would have hung loose in the 5 V wires, a second one guards the computer's pins, and all power wires have a real way with places to tie them down. The bridges in front of the lever connectors now let a tie go round the wires, which v4.4's couldn't. |
 | v4.4 | Dec 30, 2026, 00:17, [`de3eb32`](https://github.com/GrayM8/bob-the-duck/commit/de3eb32) | replaced | Looks the same as v4.3. The 5 V regulator is screwed to a mount of its own with air round it, the wires get places to be tied down, and the deck arches over the neck's upper link. |
 | v4.3 | Dec 29, 2026, 23:33, [`8bef684`](https://github.com/GrayM8/bob-the-duck/commit/8bef684) | replaced | The two screws in the back of the roof sit in plain round holes and show, silver like the others, instead of half covered. Soft foam rings keep the eyes' glass off its hard rim. **Approved** Dec 29, 2026, 23:33, [`8bef684`](https://github.com/GrayM8/bob-the-duck/commit/8bef684): The two silver roof screws, picked over white plugs. |
 | v4.2 | Dec 29, 2026, 22:40, [`f38013e`](https://github.com/GrayM8/bob-the-duck/commit/f38013e) | replaced | Looks the same as v4.1, but without the two small screws beside each antenna. Soft washers under the hood and the back, solid front corners, and smaller antenna servos that hang inside, with a place for their adapter and the 5 V connectors. 22 g heavier. |
@@ -70,7 +71,8 @@ The front plate with eyes, cameras and lamp.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v6 | Dec 29, 2026, 18:24, [`43eeffa`](https://github.com/GrayM8/bob-the-duck/commit/43eeffa) | **in use** | The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out. **Approved** Dec 29, 2026, 19:24, [`89b92c8`](https://github.com/GrayM8/bob-the-duck/commit/89b92c8): Its look, with the lower window and the eyes further forward. |
+| v6.1 | Dec 30, 2026, 07:46 | **in use** | Looks the same as v6. The lip in front of the headlamp's reflector stays 0.4 mm off it instead of 0.1, so that a reflector a little too long isn't pushed onto the LED. |
+| v6 | Dec 29, 2026, 18:24, [`43eeffa`](https://github.com/GrayM8/bob-the-duck/commit/43eeffa) | replaced | The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out. **Approved** Dec 29, 2026, 19:24, [`89b92c8`](https://github.com/GrayM8/bob-the-duck/commit/89b92c8): Its look, with the lower window and the eyes further forward. |
 | v5 | Dec 29, 2026, 17:59, [`79f2b64`](https://github.com/GrayM8/bob-the-duck/commit/79f2b64) | replaced | Without the small distance sensor. Lamp and camera moved to the middle. |
 | v4 | Dec 29, 2026, 15:05, [`565275b`](https://github.com/GrayM8/bob-the-duck/commit/565275b) | replaced | "Calm", picked by the owner from three proposals (`d061c57`): all off-white, close to v1, with lamp, camera and sensors in a tidy grid between the eyes. |
 | v3 | Dec 29, 2026, 15:05, [`565275b`](https://github.com/GrayM8/bob-the-duck/commit/565275b) | tried, not used | "Duck", one of three proposals for head v2: a small beak under a dark middle. |
@@ -285,7 +287,7 @@ What is joined to what, and the way of every cable. The picture of it is on the 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v5.1 | Dec 30, 2026, 06:58 | **in use** | All power wires in the head have real ways too, 13 of them, from the regulator to everything that needs 5 V. USB cables, ribbons and signals in the head come next. |
+| v5.1 | Dec 30, 2026, 06:58, [`eb9d4d4`](https://github.com/GrayM8/bob-the-duck/commit/eb9d4d4) | **in use** | All power wires in the head have real ways too, 13 of them, from the regulator to everything that needs 5 V. USB cables, ribbons and signals in the head come next. |
 | v5 | Dec 30, 2026, 05:49, [`7290155`](https://github.com/GrayM8/bob-the-duck/commit/7290155) | replaced | Every wire in the body has a real way around the parts, to power board v3.3 with its own plugs, and one list names all connections of the robot. The two thin cables up the neck and the wires in the head come next. |
 | v4 | Dec 30, 2026, 02:15, [`5b82d75`](https://github.com/GrayM8/bob-the-duck/commit/5b82d75) | replaced | The neck's wires have real ways: clear of every part however neck and head move, with one flat loop in the tray for turning. The cables to the nod, turn and tilt servos are made to length. |
 | v3.2 | Dec 29, 2026, 22:41, [`1e6fe0b`](https://github.com/GrayM8/bob-the-duck/commit/1e6fe0b) | replaced | Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug. |

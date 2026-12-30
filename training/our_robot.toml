@@ -210,6 +210,13 @@ layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
+name = "head_cowl"
+on = "head_assembly"
+grams = 70.1
+layer = "shell"
+color = "#e6e5e0"
+
+[[printed]]
 name = "head_tray"
 on = "head_assembly"
 grams = 74.0
@@ -547,8 +554,8 @@ at = [14.7, 0.0, 196.6]
 
 [section.head_assembly]
 name = "head"
-grams = 729.2
-at = [31.0, -2.4, 205.8]
+grams = 729.9
+at = [30.8, -2.4, 205.8]
 
 [section.left_antenna_holder]
 name = "left antenna"
