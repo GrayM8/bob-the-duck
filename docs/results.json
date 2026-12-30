@@ -3481,6 +3481,16 @@
      "measured": false,
      "passed": true,
      "note": "Made with the command below."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "never, over 85 edges",
+     "measured": false,
+     "passed": true,
+     "note": "Again with the turn at edges, on the robot of December 30."
     }
    ]
   },
@@ -3553,7 +3563,8 @@
      "got": "3 to 45 of 100 falls",
      "measured": false,
      "note": "The first number with the filament maker's strengths, the second with careful ones. Most cracks are shorter than 1 cm.",
-     "from": "hardware/model/LOADS.md#the-new-head"
+     "from": "hardware/model/LOADS.md#the-new-head",
+     "commit": "86eb3de"
     }
    ]
   },
@@ -3621,6 +3632,23 @@
      "note": "The cable to the turn servo, with thin strands of 0.05 mm. The seven thin wires that still come in there would last shorter. A flat cable is being looked at.",
      "from": "hardware/model/bending_wire.md",
      "commit": "ac271ef"
+    }
+   ]
+  },
+  "wander-edges": {
+   "group": "wandering",
+   "name": "Turns back at rugs and door sills",
+   "what": "48 homes with rugs and door sills of 8 mm, 3.2 hours, with a person walking about. How often he doesn't get over the edge and steps back.",
+   "run": "cd robot && uv run judge_wander.py --with depth --homes 48 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "at 7 of 353",
+     "measured": false,
+     "from": "robot/README.md"
     }
    ]
   }
