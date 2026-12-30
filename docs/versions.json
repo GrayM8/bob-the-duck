@@ -821,8 +821,14 @@
         "version": "v3",
         "date": "2026-12-29 23:04",
         "commit": "2fc7d15",
+        "state": "replaced",
+        "what": "A simple one with ready-made parts that can be soldered at home. Circuit, layout, price and tests written down."
+      },
+      {
+        "version": "v3.1",
+        "date": "2026-12-30 01:35",
         "state": "being worked on",
-        "what": "A simple one with ready-made parts that can be soldered at home, for about $55, or $63 with its main switch. Circuit, layout, price and tests are written down and pass KiCad's checks. The 3D model still shows v2.1."
+        "what": "The timer listens to what the computer sends and no longer to the servos' wire, where servos without power might have drowned out the first message. The key's contacts may be shaken open for a moment. About $56, or $65 with its main switch. The 3D model still shows v2.1."
       }
     ]
   },

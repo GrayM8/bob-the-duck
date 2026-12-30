@@ -2,7 +2,7 @@
 
 US dollars, without sales tax. **Nothing has been ordered.** Prices in *italics* are guesses. "Search result" means that a web search showed the shop's price; the shop's own page wasn't opened, because most refuse automated reading. This page is made by `python design.py`.
 
-**About $55 for one robot, or $63 with the main switch board (Pololu 2815).** Guesses make up $19 of it, and $12 of that is the boards.
+**About $56 for one robot, or $65 with the main switch board (Pololu 2815).** Guesses make up $19 of it, and $12 of that is the boards.
 
 ## Buying the bare boards
 
@@ -36,17 +36,17 @@ What others paid JLCPCB in 2026: $9.59 for ten small boards without any import f
 | 1 | Small diode: onsemi or Vishay [1N4148](https://www.vishay.com/en/product/81857/) | D5 | *0.10* | *0.10* | *guess* |
 | 1 | Capacitor 330 uF 25 V, 8 x 11.5 mm: Panasonic [EEU-FR1E331](https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1E331). Or: any 330 uF, 25 V, 8 mm wide and at most 12 tall, for switching supplies | C2 | *0.50* | *0.50* | *guess* |
 | 1 | Capacitor 220 uF 25 V, 6.3 x 11.2 mm: Panasonic [EEU-FR1E221](https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead/models/EEUFR1E221). Or: any 220 uF, 25 V, 6.3 mm wide, for switching supplies | C1 | *0.40* | *0.40* | *guess* |
+| 2 | Capacitor 47 uF 25 V, 5 x 11 mm: Panasonic [ECA-1EM470](https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead). Or: any 47 uF, 25 V or more, 5 mm wide and at most 11.5 tall | C9 C5 | *0.25* | *0.50* | *guess* |
 | 1 | Ceramic capacitor 4.7 uF 25 V, legs 5 mm apart: TDK [FG28X5R1E475KRT06](https://product.tdk.com/en/search/capacitor/ceramic/lead-mlcc/list). Or: 4.7 uF film or ceramic, 25 V. No electrolytic: it would make the time vary | C8 | *0.45* | *0.45* | *guess* |
-| 2 | Ceramic capacitor 1 uF 50 V, legs 5 mm apart: TDK [FG28X7R1H105KRT06](https://product.tdk.com/en/search/capacitor/ceramic/lead-mlcc/list). Or: any 1 uF 50 V X7R with legs | C5 C4 | *0.35* | *0.70* | *guess* |
+| 1 | Ceramic capacitor 1 uF 50 V, legs 5 mm apart: TDK [FG28X7R1H105KRT06](https://product.tdk.com/en/search/capacitor/ceramic/lead-mlcc/list). Or: any 1 uF 50 V X7R with legs | C4 | *0.35* | *0.35* | *guess* |
 | 2 | Ceramic capacitor, legs 5 mm apart: 100 nF 50 V X7R | C6 C3 | *0.15* | *0.30* | *guess* |
 | 1 | Ceramic capacitor, legs 5 mm apart: 47 pF 50 V C0G | C7 | *0.15* | *0.15* | *guess* |
 | 1 | Light, 3 mm: 3 mm, green | D4 | *0.15* | *0.15* | *guess* |
 | 5 | Small body, 6.3 mm long: 330 ohm 1/2 W metal film | R3 R4 R5 R6 R7 | *0.15* | *0.75* | *guess* |
 | 1 | Resistor: 100 ohm 1/4 W 1 percent | R20 | *0.08* | *0.08* | *guess* |
-| 1 | Resistor: 1 k 1/4 W 1 percent | R10 | *0.08* | *0.08* | *guess* |
-| 1 | Resistor: 2.2 k 1/4 W 1 percent | R8 | *0.08* | *0.08* | *guess* |
+| 2 | Resistor: 2.2 k 1/4 W 1 percent | R8 R21 | *0.08* | *0.16* | *guess* |
 | 1 | Resistor: 3.3 k 1/4 W 1 percent | R9 | *0.08* | *0.08* | *guess* |
-| 2 | Resistor: 4.7 k 1/4 W 1 percent | R19 R16 | *0.08* | *0.16* | *guess* |
+| 3 | Resistor: 4.7 k 1/4 W 1 percent | R19 R10 R16 | *0.08* | *0.24* | *guess* |
 | 2 | Resistor: 10 k 1/4 W 1 percent | R18 R14 | *0.08* | *0.16* | *guess* |
 | 2 | Resistor: 100 k 1/4 W 1 percent | R11 R13 | *0.08* | *0.16* | *guess* |
 | 2 | Resistor: 220 k 1/4 W 1 percent | R12 R15 | *0.08* | *0.16* | *guess* |
@@ -54,13 +54,16 @@ What others paid JLCPCB in 2026: $9.59 for ten small boards without any import f
 | 6 | Servo socket, 3 pins 2.5 mm apart: Molex [22-03-5035](https://www.molex.com/en-us/products/part-detail/22035035) | J9 J3 J4 J5 J6 J7 | 0.21 | 1.26 | search result, Dec 29, 2026 |
 | 1 | Micro-Fit socket, 4 pins, lying down, locks: Molex [43045-0400](https://www.molex.com/en-us/products/part-detail/430450400) | J2 | 1.15 | 1.15 | our list of Dec 29, 2026 |
 | 1 | Micro-Fit socket, 6 pins, lying down, locks: Molex [43045-0600](https://www.molex.com/en-us/products/part-detail/430450600) | J8 | 1.65 | 1.65 | our list of Dec 29, 2026 |
+| 1 | Socket, 2 pins 2 mm apart: JST [B2B-PH-K-S(LF)(SN)](https://www.digikey.com/en/products/detail/jst-sales-america-inc/B2B-PH-K-S-LF-SN/926611) | J12 | 0.10 | 0.10 | search result, Dec 30, 2026 |
 | 1 | Battery wires with the robot's half of the plug: made by you: XT30U-M on 120 mm of 18 AWG | J1 | 1.80 | 1.80 | our list of Dec 29, 2026 |
 | 1 | Five bare boards with the slow shipping: JLCPCB [2 layers, 84 x 44 mm, 1.6 mm, 1 oz](https://jlcpcb.com/). Or: OSH Park: three boards for $28.64, shipping free, no duty |  | *12.00* | *12.00* | *guess* |
 | 1 | Joins the computer's USB to the servos' data wire: Waveshare [Bus Servo Adapter (A)](https://www.waveshare.com/bus-servo-adapter-a.htm) |  | 4.99 | 4.99 | maker's page, Dec 29, 2026 |
+| 1 | Plug with 100 mm of wire for J12: Adafruit [261](https://www.adafruit.com/product/261) |  | 0.75 | 0.75 | maker's page in a search result, Dec 30, 2026 |
+| 1 | Lengthen it to the adapter's TX and GND pins: 2 jumper wires with a socket at one end, 200 mm |  | *0.30* | *0.30* | *guess* |
 | 1 | Joins the 2815 to the board: pins, 2 x 6, and 100 mm of bare 1 mm copper wire |  | *0.60* | *0.60* | *guess* |
 | 1 | Shipping the parts: DigiKey [UPS Ground](https://www.digikey.com/en/help/same-day-shipping) |  | 6.99 | 6.99 | shop's page, Dec 30, 2026 |
 | 1 | Hold the battery wires and Q1: cable tie 2.5 mm, nylon screw M3 x 8 with nut |  | *0.50* | *0.50* | *guess* |
-| | | **All** | | **$63.14** | |
+| | | **All** | | **$64.52** | |
 
 Can be left out: the 3 spare fuses ($2.88), the light "SERVOS ON" with its resistor ($0.23). Tools aren't counted: a soldering iron with solder (about *$40*), a meter (about *$20*).
 

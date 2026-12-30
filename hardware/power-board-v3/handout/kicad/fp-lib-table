@@ -8,6 +8,13 @@
 		(descr "")
 	)
 	(lib
+		(name "Connector_JST")
+		(type "KiCad")
+		(uri "${KIPRJMOD}/footprints/Connector_JST.pretty")
+		(options "")
+		(descr "")
+	)
+	(lib
 		(name "Connector_Molex")
 		(type "KiCad")
 		(uri "${KIPRJMOD}/footprints/Connector_Molex.pretty")
