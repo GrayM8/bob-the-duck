@@ -20,7 +20,7 @@ uv run strength.py --today --stock --material ASA,PA-CF      every part we have 
 It prints a margin for each case, the weakest spot, how far the part bends and the pull on every screw, and saves a picture. A part is good when every line says OK. If you move a screw, move it in `frame_parts.py` too. The first run needs `uv run design.py` in `hardware/body/design`.
 
 ## The short answer
-- **Shell: ASA. Frame: nylon with carbon fiber (PA612-CF15). Soles: TPU 95A.** Not PLA: it is almost gone at 60 °C, and the servos get that hot.
+- **Shell: ASA. Frame: nylon with carbon fiber (PA612-CF15). Soles: hollow, of soft TPU (85A).** Not PLA: it is almost gone at 60 °C, and the servos get that hot.
 - **For the leg plates, ordinary walking decides, not falls.** They are bent hard at every step, 7,200 times an hour, and ASA tires. A solid 6 mm left shin plate in ASA has less than half of what it needs. In carbon nylon it passes every case.
 - **For the trunk, falls decide.** `trunk_bottom` just passes in ASA and has 1.7 times what it needs in carbon nylon.
 
