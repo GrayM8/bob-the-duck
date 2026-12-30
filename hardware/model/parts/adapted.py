@@ -8,6 +8,7 @@ from functools import partial
 import numpy as np
 
 from core import Body, Part, Shape
+from parts.plastics import NYLON, PLA, WEIGHT
 from parts.printed import BLACK, OPEN_DUCK, STOCK
 from parts.printed import _design as design
 from parts.printed import SOURCES as DESIGNED
@@ -43,7 +44,7 @@ def _bodies(change, file, at, *more) -> list[Body]:
     return [Body(file, (solid.vert_properties[:, :3].astype(float), solid.tri_verts.astype(int)), BLACK)]
 
 
-def _part(id: str, name: str, purpose: str, grams: float, note: str, change, file: str, at, *more, material="PLA") -> Part:
+def _part(id: str, name: str, purpose: str, grams: float, note: str, change, file: str, at, *more, material: str) -> Part:
     return Part(id=id, name=name, kind="printed", layer="frame", purpose=purpose, bodies=partial(_bodies, change, file, at, *more), grams=grams, material=material,
                 shape=Shape("maker file", OPEN_DUCK, 0.2, f"The published Open Duck Mini v2 part, changed: {note} Weight estimated from its volume."))  # fmt: skip
 
@@ -56,8 +57,8 @@ def _with_cover_hole(solid, side: str):
 
 def neck_plate(side: str) -> Part:
     """Changed: a hole for a brass insert, which the screw of the neck cover goes into."""
-    return _part(f"neck_{side}_plate_drilled", f"{side.capitalize()} neck plate", "One of two arms that carry the head from the body.", {"left": 6.0, "right": 5.6}[side],
-                 "a hole for the insert that holds the neck cover.", _with_cover_hole, f"neck_{side}_sheet", (-19, 0.1, 64.89), side)  # fmt: skip
+    return _part(f"neck_{side}_plate_drilled", f"{side.capitalize()} neck plate", "One of two arms that carry the head from the body.", round({"left": 6.0, "right": 5.6}[side] * WEIGHT[NYLON] / PLA, 1),
+                 "a hole for the insert that holds the neck cover.", _with_cover_hole, f"neck_{side}_sheet", (-19, 0.1, 64.89), side, material=NYLON)  # fmt: skip
 
 
 # ---------------------------------------------------------------- upper hip block
@@ -81,4 +82,4 @@ def _with_cut_corners(solid, side: str):
 def hip_upper(side: str) -> Part:
     """Changed: its corners are cut off at a slant, so it stays 1.2 mm away from the body when the leg turns. It was 0.1 mm."""
     return _part(f"{side}_hip_upper_cut", f"{side.capitalize()} upper hip block", "Hangs the leg from the servo that turns it.", 9.3,
-                 "slanted corners, so it doesn't touch the body when the leg turns.", _with_cut_corners, "roll_motor_top", (-19, 0 if side == "left" else -70, 64.99), side, material="carbon nylon (PA612-CF15)")  # fmt: skip
+                 "slanted corners, so it doesn't touch the body when the leg turns.", _with_cut_corners, "roll_motor_top", (-19, 0 if side == "left" else -70, 64.99), side, material=NYLON)  # fmt: skip

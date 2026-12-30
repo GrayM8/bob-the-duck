@@ -127,8 +127,8 @@ at = [20.0, 45.0, 195.0]
 
 [section.trunk_assembly]
 name = "trunk"
-grams = 1016.6
-at = [-50.1, -0.1, 45.1]
+grams = 977.2
+at = [-50.7, -0.2, 45.3]
 
 [section.hip_roll_assembly]
 name = "left hip"
@@ -152,13 +152,13 @@ at = [-20.6, -75.5, 0.1]
 
 [section.knee_and_ankle_assembly]
 name = "left thigh"
-grams = 183.2
-at = [-34.0, 96.7, -38.0]
+grams = 173.6
+at = [-34.1, 96.4, -38.5]
 
 [section.knee_and_ankle_assembly_3]
 name = "right thigh"
-grams = 183.2
-at = [-34.0, -96.7, -38.0]
+grams = 173.6
+at = [-34.1, -96.4, -38.5]
 
 [section.knee_and_ankle_assembly_2]
 name = "left shin"
@@ -182,8 +182,8 @@ at = [-23.1, -91.1, -174.6]
 
 [section.neck_pitch_assembly]
 name = "neck lower"
-grams = 109.0
-at = [1.6, -0.2, 131.1]
+grams = 102.9
+at = [1.5, -0.2, 131.6]
 
 [section.head_pitch_to_yaw]
 name = "neck upper"
@@ -197,8 +197,8 @@ at = [14.7, 0.0, 196.6]
 
 [section.head_assembly]
 name = "head"
-grams = 706.8
-at = [30.3, -2.9, 206.1]
+grams = 704.8
+at = [30.2, -3.0, 206.1]
 
 [section.left_antenna_holder]
 name = "left antenna"

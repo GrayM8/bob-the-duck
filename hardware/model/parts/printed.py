@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from core import Body, Part, Shape
+from parts.plastics import ASA, PLA, WEIGHT
 
 BODY = Path(__file__).parents[2] / "body"
 DESIGN = BODY / "design"
@@ -73,7 +74,7 @@ def _stock(file: str, color: str, finish: str) -> list[Body]:
     return [Body(file, (np.array(mesh.vertices) * 1000, np.array(mesh.faces)), color, finish)]
 
 
-# What body.toml doesn't have, because the simulated robot still wears our first body. In grams, worked out as export.py does it
+# What body.toml doesn't have, because the simulated robot still wears our first body. In grams of PLA, worked out as export.py does it
 GRAMS = {"neck_yoke_left": 15.0, "neck_yoke_right": 15.0}
 
 
@@ -92,12 +93,12 @@ def ours(id: str, name: str, purpose: str) -> Part:
         purpose=purpose,
         bodies=partial(_ours, id),
         shape=Shape("maker file", tolerance=0.2, note="Our own design, so this is the exact shape. Prints come out about 0.2 mm off."),
-        grams=GRAMS.get(id) or _weights()[id]["grams"],
-        material="TPU" if "toe_cap" in id else "PLA",
+        grams=round((GRAMS.get(id) or _weights()[id]["grams"]) * WEIGHT[ASA] / PLA, 1),
+        material=ASA,
     )
 
 
-def stock(id: str, file: str, name: str, purpose: str, grams: float, material="PLA", color=BLACK, finish="plastic") -> Part:
+def stock(id: str, file: str, name: str, purpose: str, grams: float, material: str, color=BLACK, finish="plastic") -> Part:
     """A printed part of the published robot, in the coordinates of its own file."""
     return Part(
         id=id,

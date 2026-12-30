@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from core import Body, Part, Shape
+from parts import plastics
 
 FRAME = Path(__file__).parents[2] / "body" / "frame"
 DESIGN = FRAME.parent / "design"
@@ -14,7 +15,7 @@ STOCK = Path(__file__).parents[3] / "training" / "open_duck"
 SOURCES = (*(FRAME / f"{name}.py" for name in ("outline", "hips", "thighs", "legs", "feet")), DESIGN / "design.py", DESIGN / "frame_spec.py")
 
 WHITE, BLACK = "#e6e5e0", "#17181a"  # the design's two filaments
-NYLON, ASA, TPU, SOFT_TPU = ("carbon nylon (PA612-CF15)", 1.03), ("ASA", 1.07), ("TPU", 1.21), ("soft TPU (85A)", 1.2)  # and grams per cubic centimeter
+NYLON, ASA, TPU, SOFT_TPU = ((name, plastics.WEIGHT[name]) for name in (plastics.NYLON, plastics.ASA, plastics.TPU, plastics.SOFT_TPU))  # and grams per cubic centimeter
 
 # name: what to call it, what it is for, plastic, color, cubic centimeters. test_new_legs.py keeps the last one honest.
 PARTS = {
