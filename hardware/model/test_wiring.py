@@ -139,3 +139,12 @@ def test_a_wire_that_lies_still_isnt_bent_too_sharply(cables, name):
     one = cables.WAYS[name]
     known = hip_cables.read(cables.FILE)[name]
     assert tightest(np.array(known["points"][0])) > (4 * one.d if cables is head_cables else 5.9 if one.half > 1.5 else 3.2)  # mm
+
+
+def test_the_list_counts_the_wires_that_are_drawn():
+    """It reads their number from what a cable carries, and once counted "on and off for the lamp" as two."""
+    import head_wires
+
+    for wire in head_wires.wires():
+        if "flat cable" not in wire.gauge:
+            assert wiring.many(wire) == (round(wire.flat[0] / wire.flat[1]) if wire.flat else 1), f"{wire.name} carries {wire.carries}"
