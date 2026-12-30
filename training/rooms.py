@@ -230,11 +230,11 @@ def cable(rng):
 
 
 def make_home(
-    number: int, tape: bool = False, dark: bool = False, sun: bool = False, thick: float = 0.0
+    number: int, tape: bool = False, dark: bool = False, sun: bool = False, rugs: float = 0.0
 ) -> Home:
     """Home number `number`, always the same one. tape puts a strip across the glass door,
     dark makes everything black or shiny, sun puts patches of light on the floor in which a
-    depth camera sees nothing, and thick makes all rugs this high."""
+    depth camera sees nothing, and rugs makes all of them this high."""
     rng = np.random.default_rng([number, 2026])
     home = Home()
     living, sleeping = rng.uniform(3.6, 4.6), rng.uniform(2.9, 3.4)
@@ -320,8 +320,8 @@ def make_home(
 
     # Flat things, wherever they fall
     parts, _ = rug(rng)
-    if thick:
-        parts = [replace(parts[0], at=(0, 0, thick / 2), half=(*parts[0].half[:2], thick / 2))]
+    if rugs:
+        parts = [replace(parts[0], at=(0, 0, rugs / 2), half=(*parts[0].half[:2], rugs / 2))]
     home.put(parts, rng.uniform(west + 1.2, -1.0), rng.uniform(-0.6, 0.6), rng.normal(0, 0.1))
     home.put(cable(rng), rng.uniform(west + 0.5, -0.5), north, -np.pi / 2)
     home.put(cable(rng), east, rng.uniform(south + 0.5, north - 0.5), np.pi)
@@ -337,7 +337,7 @@ def make_home(
             if dark:
                 home.things = [replace(t, stuff=DARK.get(t.stuff, t.stuff)) for t in home.things]
             return home
-    return make_home(number + 100_000, tape, dark, sun, thick)  # no open floor left, so take another
+    return make_home(number + 100_000, tape, dark, sun, rugs)  # no open floor left, so take another
 
 
 # --- Things to fall off. The robot stands at height 0 and the floor is further down.

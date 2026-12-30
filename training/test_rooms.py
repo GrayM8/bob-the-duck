@@ -9,6 +9,11 @@ def test_every_home_has_what_is_hard_for_the_robot():
         assert home.things == rooms.make_home(number).things
         kinds = {thing.kind for thing in home.things}
         assert {"wall corner", "doorway", "glass door", "sofa", "bed", "rug", "cable"} <= kinds
+        rug, again = (
+            next(thing for thing in one.things if thing.kind == "rug")
+            for one in (home, rooms.make_home(number, rugs=0.01))
+        )
+        assert 0.006 <= 2 * rug.half[2] <= 0.012 and again.half[2] == again.at[2] == 0.005
         x, y, _ = home.start
         assert home.free(x, y, 0.3, 0.3, 0)
     assert rooms.make_home(1).things != rooms.make_home(2).things
