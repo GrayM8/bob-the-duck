@@ -881,7 +881,15 @@ def holds(kept: dict, robot: str, body: dict) -> bool:
     return any(one.get("robot") == robot and close(one.get("body", {}), body) for one in (kept, *kept.get("also", [])))
 
 
-ALIKE = 1.15  # two recordings of the same robot differ by up to so much in the 99% values
+# What compare() looks at, and from how many times harder on the loads have to be recorded again. Between two halves of one
+# recording, falls differ by up to 7%. The hardest get-ups differ by up to 41%, because they hang on a few that go badly
+ALIKE = {"ordinary steps, middle": ("steps", 0, 1.1), "getting up, middle": ("getup", 0, 1.2), "getting up, 99%": ("getup", 1, 1.4), "falls, 99%": ("fall", 1, 1.1)}
+
+
+def harder(now: dict, before: dict) -> dict:
+    """How many times harder every joint is bent, in each row of ALIKE."""
+    joints = [name for name, row in before["fall"].items() if isinstance(row, dict) and "Nm" in row]
+    return {joint: [now[case][joint]["Nm"][k] / before[case][joint]["Nm"][k] for case, k, _ in ALIKE.values()] for joint in joints}
 
 
 def compare(robot: str, body: dict, workers: int) -> bool:
@@ -893,18 +901,17 @@ def compare(robot: str, body: dict, workers: int) -> bool:
     some = {n for n, kind in enumerate(kinds) if kind not in ("shove", "fall", "drop")} | set(falls[: len(falls) * 2 // 5])
     simulate(PHYSICAL, out / "runs", workers, some=some, **MANY)
     kept = json.loads((MODEL / "loads.json").read_text(encoding="utf-8"))
-    now, before, most = summary(*saved(PHYSICAL, out / "runs")), kept["summary"], 0.0
-    print("\nBending now / in loads.json: the middle of ordinary steps, 99% of getting up and falling")
-    for joint in (name for name, row in now["fall"].items() if "Nm" in row):
-        ratio = [now[case][joint]["Nm"][k] / before[case][joint]["Nm"][k] for case, k in (("steps", 0), ("getup", 1), ("fall", 1))]
-        most = max(most, *ratio)
-        print(f"{joint:12}" + "".join(f"{x:7.2f}" for x in ratio))
-    if most > ALIKE:
-        print(f"up to {most:.2f} times harder, so the loads have to be recorded again: uv run measure_loads.py record")
+    times = harder(summary(*saved(PHYSICAL, out / "runs")), kept["summary"])
+    print("\nBending now / in loads.json: " + "; ".join(f"{name} (up to {limit} is alike)" for name, (*_, limit) in ALIKE.items()))
+    for joint, row in times.items():
+        print(f"{joint:12}" + "".join(f"{x:7.2f}" for x in row))
+    if any(x > limit for row in times.values() for x, (*_, limit) in zip(row, ALIKE.values(), strict=True)):
+        print("Harder, so the loads have to be recorded again: uv run measure_loads.py record")
         return False
-    kept["also"] = [*kept.get("also", []), dict(robot=robot, body=body, harder=round(most, 2))]
+    most = {name: round(max(column), 2) for name, column in zip(ALIKE, zip(*times.values()))}
+    kept["also"] = [*kept.get("also", []), dict(robot=robot, body=body, harder=most)]
     save(kept)
-    print(f"at most {most:.2f} times harder, so loads.json counts for this robot too")
+    print("Alike, so loads.json counts for this robot too")
     return True
 
 

@@ -23,7 +23,9 @@ How it works:
    every place where the head can land. Then they are put together: faces only push, screws pull too, washers give.
 3. That says how far each landing place gives, alone and together with its neighbors. The simulation has these springs too.
 4. training/head_landings.py knocks the robot over, with the head landing on these springs.
-5. The hardest moments of each fall go back onto the solved head. If any spot of any part is over its strength, it cracks.
+5. The hardest moments of each fall go back onto the solved head. If a place of any part is over its strength, it cracks
+   there. How large that place is says more than whether there is one: at a sharp inner corner a single point is over its
+   strength long before anything can be seen. So what counts is a place of 5 mm and more, corner to corner.
 """
 
 import argparse
@@ -42,6 +44,7 @@ import strength as S  # noqa: E402  (first, because it sets the number of thread
 
 import numpy as np  # noqa: E402
 import trimesh  # noqa: E402
+from scipy.sparse.csgraph import connected_components  # noqa: E402
 from scipy.spatial import cKDTree  # noqa: E402
 
 HERE = Path(__file__).parent
@@ -77,7 +80,10 @@ STRENGTHS = {
     "maker's numbers": ALL_MAKER,
     "careful, hood in PolyMax PC": {"hood": PC},
     "maker's, hood in PolyMax PC": {**ALL_MAKER, "hood": PC_MAKER},
+    "careful, hood and back in PC": {"hood": PC, "back": PC},
+    "maker's, hood and back in PC": {**ALL_MAKER, "hood": PC_MAKER, "back": PC_MAKER},
 }
+CRACK = 5  # mm, from where on a place over its strength counts as a crack
 
 
 # ------------------------------------------------------------------ how the parts touch
@@ -296,6 +302,18 @@ class Head:
                 out[name][x] = float(u.max()), part.P[u.argmax()].round(1).tolist()
         return out
 
+    def crack(self, result: dict, part: str, strength: str) -> float:
+        """How large the largest place of this part is that is over its strength, in mm from corner to corner."""
+        a, c = STRENGTHS[strength].get(part, (1, 1))
+        along, across = (u[0] for u in self.part[part].use(result["on"][part]))
+        over = np.maximum(along / a, across / c) > 1
+        points = self.part[part].P[over & ~self.false[part]]
+        if len(points) < 2:
+            return 0.0
+        tree = cKDTree(points)
+        n, place = connected_components(tree.sparse_distance_matrix(tree, 2.5), directed=False)  # the mesh is up to 2 mm wide there
+        return max(float(np.linalg.norm(np.ptp(points[place == k], axis=0))) for k in range(n))
+
     def springs(self) -> dict:
         """mm that every landing place gives for 1 N on itself and on each other place, at 120 N."""
         ways = {name: S.unit(USUAL.get(name, -np.array(out))) for name, (_, _, out) in LANDINGS.items()}
@@ -357,8 +375,10 @@ def _hardest(moments: list) -> dict:
                 most[name] = {p: max(most[name][p], round(used[p][0], 3)) for p in used}
                 if name not in best or used[part][0] > best[name]["used"]:
                     best[name] = dict(used=used[part][0], part=part, at=used[part][1], landing=hardest, push=push, forces=forces)
-    for name in best:
-        best[name]["all"] = most[name]
+    for name, b in best.items():
+        b["all"] = most[name]
+        result = _head.push(b["forces"]) if b["used"] > 1 else None
+        b["mm"] = {part: round(_head.crack(result, part, name), 1) if result and most[name][part] > 1 else 0.0 for part in _head.names}
     if missed < 100 or missed < max((b["push"] for b in best.values()), default=0):
         missed = 0
     return dict(best=best, missed=missed)
@@ -375,21 +395,23 @@ def show(head: Head, judged: dict, rug: bool, pictures: bool) -> dict:
     result = dict(floor="rug" if rug else "hard floor")
     for phase, events in judged.items():
         n = len(events)
-        print(f"\n{n} {'falls' if phase == 'fall' else 'get-ups'} onto a {result['floor']}\n\n| Strength | Middle, margin | 1 in 10, margin | Cracks something |\n|---|---|---|---|")
+        print(f"\n{n} {'falls' if phase == 'fall' else 'get-ups'} onto a {result['floor']}\n\n| Strength | Middle, margin | 1 in 10, margin | A crack of {CRACK} mm or more | of 10 mm or more | A point over its strength |\n|---|---|---|---|---|---|")
         for name in STRENGTHS:
             used = np.array([e["best"][name]["used"] if e["best"] else 1e-3 for e in events])
-            row = dict(middle=1 / np.percentile(used, 50), bad=1 / np.percentile(used, 90), cracks=float((used > 1).mean()), events=n)
+            long = np.array([max(e["best"][name]["mm"].values()) if e["best"] else 0.0 for e in events])
+            row = dict(middle=1 / np.percentile(used, 50), bad=1 / np.percentile(used, 90), cracks=(long >= CRACK).mean(), cm=(long >= 10).mean(), point=(used > 1).mean(), events=n)
             result[f"{phase}, {name}"] = {k: round(float(v), 3) for k, v in row.items()}
-            print(f"| {name} | {row['middle']:.2f} | {row['bad']:.2f} | {row['cracks']:.0%} |")
+            print(f"| {name} | {row['middle']:.2f} | {row['bad']:.2f} | {row['cracks']:.0%} | {row['cm']:.0%} | {row['point']:.0%} |")
         careful = [e["best"]["careful numbers"] for e in events if e["best"]]
-        broken = [b for b in careful if b["used"] > 1]
-        second = sum(sum(u > 1 for u in b["all"].values()) > 1 for b in broken)
-        print(f"\nCareful numbers: in {second} of the {len(broken)} that crack something, a second part is over its limit too.\n\n| Part | Goes first | Is over its limit | By the maker's numbers |\n|---|---|---|---|")
         maker = [e["best"]["maker's numbers"] for e in events if e["best"]]
+        broken = [b for b in careful if max(b["mm"].values()) >= CRACK]
+        second = sum(sum(x >= CRACK for x in b["mm"].values()) > 1 for b in broken)
+        print(f"\nCareful numbers: in {second} of the {len(broken)} that crack something, a second part cracks too.\n\n| Part | Cracks, of {n} | Its cracks, mm: middle, longest | By the maker's numbers |\n|---|---|---|---|")
         for part in head.names:
-            row = [sum(b["part"] == part for b in broken), sum(b["all"][part] > 1 for b in careful), sum(b["all"][part] > 1 for b in maker)]
+            long = [b["mm"][part] for b in careful if b["mm"][part] >= CRACK]
+            row = [len(long), round(float(np.median(long or [0]))), round(max(long, default=0)), sum(b["mm"][part] >= CRACK for b in maker)]
             result[f"{phase}, {part}"] = row
-            print(f"| {part} | {row[0]} | {row[1]} | {row[2]} |")
+            print(f"| {part} | {row[0]} | {row[1]}, {row[2]} | {row[3]} |")
         spots = Counter((b["part"], *(int(20 * round(x / 20)) for x in np.abs(b["at"]) * [np.sign(b["at"][0]) or 1, 1, 1])) for b in broken)
         print("\nWhere, within about 10 mm, left and right together: " + "; ".join(f"{part} {tuple(at)} {k} times" for (part, *at), k in spots.most_common(8)))
         print(f"In {sum(e['missed'] > 0 for e in events)} of {n} the hardest hit was at a place that isn't judged.")
