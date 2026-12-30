@@ -41,15 +41,15 @@ def _dots(points: np.ndarray, faces: np.ndarray, step: float) -> np.ndarray:
 class Field:
     """How far it is to the nearest solid, in mm, on a grid from low to high in the robot's frame."""
 
-    def __init__(self, robot: Robot, body: str, low, high, skip=(), step: float = 0.5, count: int = 24, still: bool = False):
-        """body: whose view it is. skip: parts to leave out. count: of random poses. still: leave out what moves past it."""
+    def __init__(self, robot: Robot, body: str, low, high, skip=(), step: float = 0.5, count: int = 24, moving=None):
+        """body: whose view it is. skip: parts to leave out. count: of random poses. moving: which other bodies count, wherever they get to. All of them if left out."""
         self.low, self.step = np.array(low, float), step
         self.high = np.array(high, float)
         taken = np.zeros(np.ceil((self.high - self.low) / step).astype(int) + 1, bool)
         named = {name: [joint["name"] for joint in check.chain(body, name)] for name in {item.on for item in robot.items}}
         moves = {name: self._moves(body, name, joints_between, count) for name, joints_between in named.items()}
         for item in robot.items:
-            if item.id in skip or item.part.kind == "wire" or (still and named[item.on]):
+            if item.id in skip or item.part.kind == "wire" or (named[item.on] and moving is not None and item.on not in moving):
                 continue
             for mesh in shapes.build(item.part).bodies:
                 corners = shapes.put(item, mesh.corners)
