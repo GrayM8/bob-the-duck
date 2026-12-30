@@ -22,6 +22,7 @@ UPPER, LOWER = 212.75 + RAISE, 176.25 + RAISE        # faces of the turn servo's
 LEFT, RIGHT = 18.9, -17.6                   # faces of the nod servo's two horns
 THIN, SEAT, THICK = 2.4, 3.6, 4.0            # plastic under the heads of the horns' screws: M3 x 5 in the thin left cheek, M3 x 8 at the tilt servo's horn, M3 x 6 elsewhere. Any less, and a screw could reach the servo's case
 CLEAR = 1.0                                 # room round everything that turns past the link
+UNDER_ROOF = 16.7                           # radius of the room for the nod servo's corners, which reach 16.0. The roof above is thinnest there, and in a fall he'd break there first
 BACK, FLOOR = 27.0, 25.0                    # how far from the turn axis the post's back is, and the floor of the wires' way in it
 TURN = 108.9                                # how far the head turns each way
 SIDES = 23.0                                # how far out the two cheeks reach. The neck's plates and cover turn past at 24
@@ -142,7 +143,7 @@ def neck_head_link():
     # a gusset in the corner between the left cheek and the wall
     s += prism("side", [(-13, 159), (-13, 147.6), (-18, 149.4), (-23, 155), (-25, 159)], 16, LEFT)
     # the nod servo, nodding 45 degrees each way: nothing nearer than its corners reach, nor below the lines of its long sides. Then its narrower label on the left
-    for half, r, side in ((12.36, 16.4 + CLEAR, 16.7), (7, 11.6, beside)):
+    for half, r, side in ((12.36, UNDER_ROOF, 16.7), (7, 11.6, beside)):
         q = (half + .9) * math.sqrt(2)
         s -= rod(2 * r, (x, RIGHT - 1, NOD), (x, side, NOD)) + prism("side", [(x - q / 2, NOD + q / 2), (x + q / 2, NOD + q / 2), (x + 60, NOD - 60 + q), (x - 60, NOD - 60 + q)], RIGHT - 1, side)
     s -= rod(22.6, (x, 10, NOD), (x, LEFT, NOD))   # its driving horn

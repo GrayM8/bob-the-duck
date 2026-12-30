@@ -8,11 +8,11 @@ Our own frame for the robot's body, and the links between the servos in his neck
 | Front deck, `trunk_top_front` | `trunk_top_front.py` | Holds both hip turn servos and the neck servo | Carbon nylon | 67 g |
 | Neck plate, `neck_plate` | `trunk_top_front.py` | Closes the neck servo's pocket and ties its two posts together | Carbon nylon | 6 g |
 | Servo board's holder, `adapter_holder` | `adapter_holder.py` | Carries the servo board upright in front of the neck plate | **ASA only** | 3 g |
-| Back cage, `trunk_top_back` | `trunk_top_back.py` | Carries the battery cradle, the motion sensor and the power board, and shields the board from below | **ASA only** | 40 g |
+| Back cage, `trunk_top_back` | `trunk_top_back.py` | Carries the battery cradle, the motion sensor and the power board, and shields the board from below | **ASA only** | 48 g |
 | Battery cradle, `battery_cradle` | `battery_cradle.py` | Battery, charging jack and power button | **ASA only** | 52 g |
 | Power button, `button_key`, `button_housing` and `light_bar` | `power_button.py` | The key, what guides it, and the bead in the slit of light | ASA, the bead in clear PETG | 5 g |
 | Battery bar, `battery_bar` | `battery_cradle.py` | A fork behind the battery that keeps it in | Carbon nylon | 7 g |
-| Nod and turn link, `neck_head_link` | `neck_links.py` | A post that carries the whole head, on a box round the nod servo | Carbon nylon | 36 g |
+| Nod and turn link, `neck_head_link` | `neck_links.py` | A post that carries the whole head, on a box round the nod servo | Carbon nylon | 37 g |
 | Nod cheek, `nod_cheek` | `neck_links.py` | Its right side. Comes off for the nod servo | Carbon nylon | 4 g |
 | Turn and tilt link, `head_neck_link` | `neck_links.py` | Holds the turn servo in front and the tilt servo's horn | Carbon nylon | 16 g |
 | Head yoke, `head_yoke` | `neck_links.py` | A ring round the post to the bearing at the back of the head | Carbon nylon | 20 g |
@@ -78,10 +78,10 @@ Worked out with [`strength.py`](../../model/strength.py) against the loads in [L
 |---|---|---|
 | Hip carrier | 2.7 | passes |
 | Front deck and neck plate | 1.7 | passes |
-| Back cage | 1.3 | **just short,** at its two lower front corners, where it's screwed under the front deck. This is for the cage hanging on its four screws alone. Calculated as one piece with the deck they hold more than 1.8. Then one spot gives less, 1.1 at the edge where the two are joined at the upper screws. Real screws don't join them like that, and the cage alone holds 1.7 there |
+| Back cage | 1.4 to 1.7 | passes with its screws tight. In a fall on his tail the battery pulls the cage straight backward, away from the deck. 1.7 is with the four screws tight, 1.4 if they only hold loosely. The weakest spot is right behind the insert in each foot, so tighten the two rear screws of the hip carrier well |
 | Battery cradle | 1.6 | passes |
 | Battery bar, by hand | 2 | passes |
-| Nod and turn link with its cheek | 1.5 | passes |
+| Nod and turn link with its cheek | 1.6 | passes |
 | Turn and tilt link with the head yoke | 1.3 | **just short,** and we leave it at that. In a fall harder than any of the 400, the plastic breaks first at the turn servo's lower left screw, then at the tilt servo's lower horn screws. The head then hangs loose on this link and has to be taken apart: a new link is 16 g of carbon nylon. Screws 2 mm longer would only bring 1.4 and be one more kind |
 
 The wire tray carries nothing but wires.
