@@ -434,7 +434,10 @@ def speaker_holder(parts, shape, inner):
     return shape
 
 
-SERVO_FACE, HORN_FACE = 62.5, 65.5  # the antenna servo's front and its horn's, from the middle
+# The antenna servo's mount. For another servo, change these and its place in layout().
+SERVO_FACE, HORN_FACE = 62.5, 65.5  # its front and its horn's, from the middle of the head
+SERVO_HOLES = [(-7.7, 8), (-7.7, -8), (22.3, 8), (22.3, -8)]  # its M2 screws, from the axis: forward and up
+HORN_HOLES = 6  # how far the horn's M2 screws are from the axis
 
 
 def antenna(parts, shape, side, s, inner):
@@ -444,7 +447,7 @@ def antenna(parts, shape, side, s, inner):
     out = np.array([0, s, 0])
     boss = ring("side", (x, wall - 2.4, z), [(9.4, 0), (13.6, 0), (13.6, 4.1), (9.4, 4.1)])
     shape = fuse(shape, boss if s > 0 else mirror_y(boss)) - disc("side", (x, z), 9.4, lo, hi)
-    for k, (dx, dz) in enumerate(((-7.7, 8), (-7.7, -8), (22.3, 8), (22.3, -8))):
+    for k, (dx, dz) in enumerate(SERVO_HOLES):
         spot = x + dx, z + dz
         y = half_width(spot[0]) - STEP
         spacer = disc("side", spot, 2.9, *sorted((s * (SERVO_FACE + 0.1), s * 80))) - disc("side", (x, z), 9.4, lo, hi)
@@ -462,7 +465,7 @@ def antenna(parts, shape, side, s, inner):
     hub = fuse(hub if s > 0 else mirror_y(hub), rod(point(3), point(24), 4.2)) - disc("side", (x, z), 2.6, *sorted((s * 60, s * (HORN_FACE + 1.5))))
     for k, turn in enumerate((0, 180, 270)):  # the horn's own holes; the fourth is under the rod
         a = math.radians(turn)
-        spot = (x + 6 * math.cos(a), s * (y + 9.5), z + 6 * math.sin(a))
+        spot = (x + HORN_HOLES * math.cos(a), s * (y + 9.5), z + HORN_HOLES * math.sin(a))
         deep = y + 9.5 - HORN_FACE - 3  # down to 3 mm above the horn
         hub = hub - at(spot, out) * Pos(0, 0, -20) * Cylinder(rules.CLEARANCE["M2"] / 2, 60) - at(spot, out) * Pos(0, 0, 10 - deep / 2) * Cylinder(2.05, deep + 20)
         parts.screw(f"horn_{side}_{k}", spot, out, 6, deep, "M2", "socket", f"{side}_antenna")
@@ -520,7 +523,7 @@ def deck(parts):
     rails = [fuse(box(10.5, 81.5, *sorted((s * 21.5, s * 46)), low, low + 3.4), box(10.5, 39.7, *sorted((s * 21.5, s * 27)), low, z1)) for s in (1, -1)]
     shape = fuse(box(10.5, 39.7, -23, 23, z0, z1), *rails) - box(17, 35, -16, 16, 200, 240)
     for x, y in MOUNT_EARS:
-        shape = fuse(shape, Pos(x, y, (low + z1 + 1.3) / 2) * Cylinder(4.2, z1 + 1.3 - low), Pos(x, y, low + 5.2) * Cone(7.6, 4.2, 3.6))
+        shape = fuse(shape, Pos(x, y, (low + z1 + 1.3) / 2) * Cylinder(4.2, z1 + 1.3 - low), Pos(x, y, low + 5.2) * Cone(7.6, 4.2, 3.6) & box(0, 100, -33, 33, low, 240))  # clear of the microphones' ribbon
     for x, y in ROOF_SCREWS:
         shape = fuse(shape, Pos(x, y, (low + 250) / 2) * Cylinder(4.6, 250 - low) & HELM(-2.7))
     # the ring lies on four soft pads, and two pins keep it in place

@@ -21,14 +21,14 @@ Print the cradle standing on its back plate, without supports.
 
 ## The new head in numbers
 
-227 mm long, 196 wide and 70 tall without the antennas: x from -103.8 to 123 and z from 170 to 240, in mm from the base point with the robot standing straight-legged. About 703 g with everything on the head's joint, and its middle is at (29, -4, 207):
+227 mm long, 196 wide and 70 tall without the antennas: x from -103.8 to 123 and z from 170 to 240, in mm from the base point with the robot standing straight-legged. About 701 g with everything on the head's joint, and its middle is at (29, -4, 207):
 
 | | g |
 |---|---|
 | printed parts, in ASA | 287 |
 | electronics, with the antenna servos and a 1 mm heat plate | 265 |
 | tilt servo, its holder and the bearing | 86 |
-| screws and nuts | 33 |
+| screws and nuts | 32 |
 | threaded inserts and wires, estimated | 32 |
 
 Boxes that match its outside, in the form `training/learn/getup.py` uses: middle, full size, degrees tipped forward. They are 1 mm off on average, and at most 5 mm too far out and 7 mm too far in.
@@ -81,6 +81,8 @@ The rest needs no supports. Carbon nylon means Polymaker Fiberon PA612-CF15: abo
 6. Foot onto the ankle's horns, four screws with washers on each side. Then ankle cap and shin guard.
 
 **To change an ankle servo,** take off ankle cap and shin guard, undo the foot's eight horn screws and the four small ones, unplug it and slide it down. The leg stays on the robot.
+
+The depth camera is tilted 15 degrees down behind the flat face (`LOOK_DOWN` in `design/new_head.py`). Standing with the head level, it sees the floor from about 0.47 m on and up to 10 degrees above level. More doesn't fit without making the head bigger: the plugs on the eyes' backs are in the way. The color camera stays level: it sees the floor from about 0.56 m on, and a standing person's face from about 1.9 m away.
 
 ## How far the new head may move
 

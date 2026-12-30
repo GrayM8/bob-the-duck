@@ -36,6 +36,7 @@ FRAME = ("head_bearing", "head_servo_mount", "head_roll")
 CLOSE = 1.0  # mm, between a bought part and anything it isn't fixed to
 POSES = dict(head_yaw=np.linspace(-108.9, 108.9, 9), head_pitch=np.linspace(-45, 45, 9), head_roll=np.linspace(-30, 30, 7))
 ANTENNA = -60, 60  # degrees an antenna may turn back and forward
+NOT_USED = {("left_antenna_servo", "plug a"), ("right_antenna_servo", "plug b")}  # the upper plug of each: the speaker is in its way, and the lower one is the same
 
 
 def allowed(neck, nod, tilt):
@@ -277,7 +278,7 @@ def views(new):
     for item in [*new_head.layout(), tilt]:
         id = item.id
         for room in shapes.build(item.part).rooms if id != "heat_plate" else []:
-            if not any(word in room.name for word in LOOKS) or id == "speaker":
+            if not any(word in room.name for word in LOOKS) or id == "speaker" or (id, room.name) in NOT_USED:
                 continue
             space = check.Solid(id, [room], item)
             blocked = []
