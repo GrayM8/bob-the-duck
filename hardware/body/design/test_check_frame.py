@@ -13,7 +13,7 @@
 The blocks here are not designs. They are as crude as the rules allow, to show that the rules can be met at all.
 """
 import os, sys, tempfile
-from multiprocessing import get_context
+from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
 from build123d import Cylinder, Plane, Polygon, Pos, Rot, Shell, export_step, extrude, mirror
@@ -175,7 +175,7 @@ def run(name):
 if __name__ == "__main__":
     words = [a for a in sys.argv[1:] if a != "--new"]; now = [] if "--new" in sys.argv else ["the parts we have now"]
     names = [n for n in [*now, "a STEP file from the command line", *TESTS] if all(w in n for w in words)]; wrong = 0
-    # "spawn", because on Linux the usual way copies the CAD library half awake, and it hangs
-    with get_context("spawn").Pool(min(int(os.environ.get("JOBS", 7)), len(names))) as pool:   # JOBS=2 leaves room for other work
+    c.Robot()  # stops here and says why if design.py hasn't placed the robot yet; in the pool it would wait for ever
+    with Pool(min(int(os.environ.get("JOBS", 7)), len(names))) as pool:   # JOBS=2 leaves room for other work
         for name, good, lines in pool.imap(run, names): wrong += not good; print(f"{'ok  ' if good else 'WRONG'} {name}", *[f"\n       {x[:230]}" for x in lines], sep="", flush=True)
     print(f"\n{len(names) - wrong} of {len(names)} tests did what they should"); sys.exit(1 if wrong else 0)

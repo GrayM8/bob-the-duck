@@ -13,7 +13,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -24,6 +24,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run design.py --no-pictures --no-check # places the robot that the parts are checked against
+        if: contains(matrix.test, 'frame')
       - run: uv run ${{ matrix.test }}
         env:
           JOBS: 4
