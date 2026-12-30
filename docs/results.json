@@ -2009,6 +2009,16 @@
      "passed": true,
      "from": "hardware/power-board-v3/README.md#numbers",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "power board v3.3"
+     ],
+     "got": "it opens within 2 ms, and the main fuse uses up 7 % at most",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/power-board-v3/README.md#numbers"
     }
    ]
   },
@@ -2029,6 +2039,16 @@
      "passed": true,
      "from": "hardware/power-board-v3/README.md#numbers",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "power board v3.3"
+     ],
+     "got": "it opens within 5 s, with the switch Q1 at 57 °C",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/power-board-v3/README.md#numbers"
     }
    ]
   },
@@ -2049,6 +2069,16 @@
      "passed": true,
      "from": "hardware/power-board-v3/README.md#numbers",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "power board v3.3"
+     ],
+     "got": "122 °C after walking, 147 °C at most",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/power-board-v3/README.md#numbers"
     }
    ]
   },
@@ -2067,6 +2097,15 @@
      "measured": false,
      "from": "hardware/power-board-v3/README.md#numbers",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "power board v3.3"
+     ],
+     "got": "under 0.05 V",
+     "measured": false,
+     "from": "hardware/power-board-v3/README.md#numbers"
     }
    ]
   },
@@ -2193,7 +2232,7 @@
    "name": "The board's timer on the breadboard",
    "what": "Whether the timer that cuts the servos' power works as drawn, before any board is ordered.",
    "goal": "the light stays on with the messages, goes out 0.3 to 0.7 s after the last one, and goes out when the 9 V are gone although messages go on",
-   "how": "Build U2 with U3 and their small parts on the breadboard, with a light on U2's pin 13. The 9 V block feeds U3. Send messages, stop them, send them again, then take the 9 V off.",
+   "how": "Build U2 with U3 and their small parts on the breadboard, with a light on U2's pin 13. The 9 V block feeds U3. The messages come from the computer's pin 32, or from a USB serial cable with 3.3 V. Send them, stop, send them again, then take the 9 V off. Start the computer once too: the light may blink once then.",
    "from": "hardware/power-board-v3/README.md#tests",
    "results": []
   },
@@ -2261,6 +2300,15 @@
    "how": "First the 12.6 V charger, then a 9 V block in series with it, then the charger backward.",
    "from": "hardware/power-board-v3/README.md#tests",
    "results": []
+  },
+  "guard-board": {
+   "group": "bench",
+   "name": "The guard for the computer's pins",
+   "what": "The small board alone, before it goes onto the computer. A 9 V block between both of its wires and ground.",
+   "goal": "under 3 V at its contacts for pins 32 and 33",
+   "how": "Measure each contact against ground. 9 V there: a diode or the 100 ohm is missing or the wrong way round. Then it must not go onto the computer.",
+   "results": [],
+   "from": "hardware/power-board-v3/README.md#tests"
   },
   "switch-on": {
    "group": "bench",
@@ -2360,6 +2408,44 @@
    "how": "Compare our 2 W speaker with the 5 W one that the board's maker sells.",
    "from": "docs/decisions.md",
    "results": []
+  },
+  "long-wire": {
+   "group": "power",
+   "name": "The long wire from the head",
+   "what": "How much of the time from a bit's edge to its middle is left at the servo adapter, at 1 Mbit/s.",
+   "goal": "at least half of the 0.5 microseconds (suggested)",
+   "run": "cd hardware/power-board-v3 && uv run simulate.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "power board v3.3"
+     ],
+     "got": "0.45 of 0.5 microseconds",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/power-board-v3/README.md#numbers"
+    }
+   ]
+  },
+  "pin-guard": {
+   "group": "power",
+   "name": "The servo adapter breaks",
+   "what": "It puts the battery's 12.6 V on both wires that lead to the computer. This is what arrives at the computer's pins.",
+   "goal": "3.8 V at most, what they stand",
+   "run": "cd hardware/power-board-v3 && uv run simulate.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "power board v3.3"
+     ],
+     "got": "3.75 V, for as long as it lasts",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/power-board-v3/README.md#12-v-must-never-reach-the-heads-computer"
+    }
+   ]
   }
  }
 }

@@ -16,12 +16,12 @@
 | [Wandering](#wandering) | 7 | 1 | **1** | 5 |
 | [Strength of the parts](#strength-of-the-parts) | 16 | 10 | **4** | 2 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 6 | 2 | **4** | 0 |
-| [Power and battery](#power-and-battery) | 11 | 7 | 0 | 4 |
+| [Power and battery](#power-and-battery) | 13 | 9 | 0 | 4 |
 | [Sole](#sole) | 1 | 1 | 0 | 0 |
 | [The servo in the simulation](#the-servo-in-the-simulation) | 1 | 0 | 0 | 1 |
 | [Seeing and hearing](#seeing-and-hearing) | 2 | 0 | 0 | 2 |
 
-On real parts: **0 of 21** tests done. [The list](#to-do-on-the-real-parts) says in which order.
+On real parts: **0 of 22** tests done. [The list](#to-do-on-the-real-parts) says in which order.
 
 ## What falls short now
 
@@ -571,10 +571,12 @@ Currents, fuses, heat, and how long the battery lasts.
 | **Ground at the third hip servo.** How far a strong current lifts it. Too far, and the servos' answers get misread. With worn plugs. | under 0.6 V | **0.45 V**<br>passes<br>0.27 V with good plugs. | Walk v2, get-up v3, wiring v3.2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board/README.md#order-of-tests) |
 | **Ground at the ankle's servo.** The same for the cable to knee and ankle. | under 0.6 V | **0.30 V**<br>passes | Walk v2, get-up v3, wiring v3.2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board/README.md#order-of-tests) |
 | **Ground at the last neck servo.** The same for the neck, with its second ground wire. | under 0.6 V | **0.16 V**<br>passes<br>0.56 V without that wire. | Walk v2, get-up v3, wiring v3.2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board/README.md#order-of-tests) |
-| **A servo cable gets shorted.** Its own fuse has to open, and the main fuse has to stay whole. | only the cable's fuse opens | **it opens within 2 ms, and the main fuse uses up 7 % at most**<br>passes | Power board v3.2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board-v3/README.md#numbers) |
-| **All servos stuck.** Each pulls as hard as it can, 12 A or more in all. | the main fuse opens before anything gets too hot | **it opens within 5 s, with the switch Q1 at 57 °C**<br>passes | Power board v3.2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board-v3/README.md#numbers) |
-| **Switched on into a short.** How hot the switch Q1 gets inside. | under 175 °C, its limit | **122 °C after walking, 147 °C at most**<br>passes | Power board v3.2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board-v3/README.md#numbers) |
-| **Volts lost on the board.** In its copper, at 7 A. | none set | **under 0.05 V** | Power board v3.2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board-v3/README.md#numbers) |
+| **A servo cable gets shorted.** Its own fuse has to open, and the main fuse has to stay whole. | only the cable's fuse opens | **it opens within 2 ms, and the main fuse uses up 7 % at most**<br>passes | Power board v3.3<br>Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md#numbers) |
+| **All servos stuck.** Each pulls as hard as it can, 12 A or more in all. | the main fuse opens before anything gets too hot | **it opens within 5 s, with the switch Q1 at 57 °C**<br>passes | Power board v3.3<br>Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md#numbers) |
+| **Switched on into a short.** How hot the switch Q1 gets inside. | under 175 °C, its limit | **122 °C after walking, 147 °C at most**<br>passes | Power board v3.3<br>Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md#numbers) |
+| **Volts lost on the board.** In its copper, at 7 A. | none set | **under 0.05 V** | Power board v3.3<br>Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md#numbers) |
+| **The long wire from the head.** How much of the time from a bit's edge to its middle is left at the servo adapter, at 1 Mbit/s. | at least half of the 0.5 microseconds (suggested) | **0.45 of 0.5 microseconds**<br>passes | Power board v3.3<br>Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md#numbers) |
+| **The servo adapter breaks.** It puts the battery's 12.6 V on both wires that lead to the computer. This is what arrives at the computer's pins. | 3.8 V at most, what they stand | **3.75 V, for as long as it lasts**<br>passes | Power board v3.3<br>Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md#12-v-must-never-reach-the-heads-computer) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -585,6 +587,34 @@ Currents, fuses, heat, and how long the battery lasts.
 | Walk v2, get-up v3 | 1.5 hours |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | Walk v1.1, get-up v1.1 | 1.7 hours |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 
+**A servo cable gets shorted** (goal: only the cable's fuse opens)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Power board v3.3 | it opens within 2 ms, and the main fuse uses up 7 % at most | passes | Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md#numbers) |
+| Power board v3.2 | it opens within 2 ms, and the main fuse uses up 7 % at most | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board-v3/README.md#numbers) |
+
+**All servos stuck** (goal: the main fuse opens before anything gets too hot)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Power board v3.3 | it opens within 5 s, with the switch Q1 at 57 °C | passes | Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md#numbers) |
+| Power board v3.2 | it opens within 5 s, with the switch Q1 at 57 °C | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board-v3/README.md#numbers) |
+
+**Switched on into a short** (goal: under 175 °C, its limit)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Power board v3.3 | 122 °C after walking, 147 °C at most | passes | Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md#numbers) |
+| Power board v3.2 | 122 °C after walking, 147 °C at most | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board-v3/README.md#numbers) |
+
+**Volts lost on the board** (goal: none set)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Power board v3.3 | under 0.05 V |  | Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md#numbers) |
+| Power board v3.2 | under 0.05 V |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board-v3/README.md#numbers) |
+
 **To run them again,** from the top folder:
 
 ```
@@ -592,7 +622,7 @@ Currents, fuses, heat, and how long the battery lasts.
 cd training && uv run currents.py
 # Ground at the third hip servo; Ground at the ankle's servo; Ground at the last neck servo
 cd training && uv run python ../hardware/power-board/ground_rise.py
-# A servo cable gets shorted; All servos stuck; Switched on into a short
+# A servo cable gets shorted; All servos stuck; Switched on into a short; The long wire from the head; The servo adapter breaks
 cd hardware/power-board-v3 && uv run simulate.py
 # Volts lost on the board
 cd hardware/power-board-v3 && uv run drops.py
@@ -686,23 +716,24 @@ Whoever does one adds what came out: `python docs/results.py add its-short-name 
 | 8 | **One shin plate on a real knee servo.** Whether it tires.<br>`shin-plate` | no white lines at the screws and edges after a night |  |
 | 9 | **The finished board without servos.** A car bulb, 12 V and 21 W, sits in the battery's plus wire.<br>`board-shorts` | the bulb stays dark, the head has 12 V with the key in, and the servos' light comes and goes with the messages |  |
 | 10 | **The charging side.** Whether wrong chargers are blocked. The bulb goes where the battery goes.<br>`charger-side` | the bulb lights up only with the 12.6 V charger alone, and stays fully dark otherwise |  |
-| 11 | **Switch on with all servos.** All 14 servos, limp, on the real battery.<br>`switch-on` | 20 of 20 starts, and the main fuse stays whole |  |
-| 12 | **10,000 messages to the servos.** Over the three thin wires through the neck, to all 14 servos at 1 Mbit/s. Once at rest, and once while the neck moves and he walks on a stand.<br>`messages` | fewer than 1 wrong answer in 10,000 |  |
-| 13 | **100,000 readings of the motion sensor.** Over its long cable at 400 kHz, while the neck moves and the servos work.<br>`motion-sensor` | not one error |  |
-| 14 | **How far the ground rises.** At the last servo of a hip's, a knee's and the neck's cable. Before his first steps.<br>`ground` | under 0.3 V with 2 A on the table, and never over 0.4 V while he walks, or 0.6 V with a foot held |  |
-| 15 | **The program freezes.** He hangs on a strap and holds a pose. The program stops for 2 s while somebody bends a knee.<br>`freeze` | the servos' light goes out, and nothing jerks when it comes back |  |
-| 16 | **Currents on the real battery.** While he walks and gets up on a stand.<br>`real-current` | never above 7.5 A for a second, nor above 9 A for 0.1 s |  |
-| 17 | **Heat with the shell closed.** The fuse F1, the switch Q1, the main switch U1 and the diode D2.<br>`board-heat` | under 70 °C after walking and under 100 °C while charging |  |
-| 18 | **Letting go in a fall.** The servos lose their force about 0.13 s before he would count as fallen.<br>`letting-go` | all joints are limp before he hits the floor, and he gets up again afterward (suggested) |  |
-| 19 | **Stops at a table's edge.** With the real depth camera, and with a hand under him.<br>`table-edge` | he stops 10 to 20 cm before the edge, every time |  |
-| 20 | **How busy the computer is.** Sending the camera's video while it finds the floor and controls the walk.<br>`computer-load` | the walk's control never comes late (suggested) |  |
-| 21 | **Hearing while he speaks.** The hearing board was tuned for a bigger speaker than ours.<br>`echo` | he understands somebody 2 m away while he speaks (suggested) |  |
+| 11 | **The guard for the computer's pins.** The small board alone, before it goes onto the computer. A 9 V block between both of its wires and ground.<br>`guard-board` | under 3 V at its contacts for pins 32 and 33 |  |
+| 12 | **Switch on with all servos.** All 14 servos, limp, on the real battery.<br>`switch-on` | 20 of 20 starts, and the main fuse stays whole |  |
+| 13 | **10,000 messages to the servos.** Over the three thin wires through the neck, to all 14 servos at 1 Mbit/s. Once at rest, and once while the neck moves and he walks on a stand.<br>`messages` | fewer than 1 wrong answer in 10,000 |  |
+| 14 | **100,000 readings of the motion sensor.** Over its long cable at 400 kHz, while the neck moves and the servos work.<br>`motion-sensor` | not one error |  |
+| 15 | **How far the ground rises.** At the last servo of a hip's, a knee's and the neck's cable. Before his first steps.<br>`ground` | under 0.3 V with 2 A on the table, and never over 0.4 V while he walks, or 0.6 V with a foot held |  |
+| 16 | **The program freezes.** He hangs on a strap and holds a pose. The program stops for 2 s while somebody bends a knee.<br>`freeze` | the servos' light goes out, and nothing jerks when it comes back |  |
+| 17 | **Currents on the real battery.** While he walks and gets up on a stand.<br>`real-current` | never above 7.5 A for a second, nor above 9 A for 0.1 s |  |
+| 18 | **Heat with the shell closed.** The fuse F1, the switch Q1, the main switch U1 and the diode D2.<br>`board-heat` | under 70 °C after walking and under 100 °C while charging |  |
+| 19 | **Letting go in a fall.** The servos lose their force about 0.13 s before he would count as fallen.<br>`letting-go` | all joints are limp before he hits the floor, and he gets up again afterward (suggested) |  |
+| 20 | **Stops at a table's edge.** With the real depth camera, and with a hand under him.<br>`table-edge` | he stops 10 to 20 cm before the edge, every time |  |
+| 21 | **How busy the computer is.** Sending the camera's video while it finds the floor and controls the walk.<br>`computer-load` | the walk's control never comes late (suggested) |  |
+| 22 | **Hearing while he speaks.** The hearing board was tuned for a bigger speaker than ours.<br>`echo` | he understands somebody 2 m away while he speaks (suggested) |  |
 
 <details><summary>How to do each of them</summary>
 
 1. **One servo.** Half an hour with one servo, its adapter, the 12 V supply, a printed arm, two weights and a watt meter that counts Ah. The program asks for each step and prints its numbers next to ours. Program: `cd training && uv run --with pyserial bench.py COM5`. [More about it](../training/README.md#to-measure-on-a-real-servo).
 2. **One sole on the bathroom scale.** Print one sole in TPU 85A, lay it on a bathroom scale, press it down with a board and measure how far it gives. Too hard: make its ribs and walls thinner. [More about it](../hardware/body/README.md#how-a-lower-leg-works).
-3. **The board's timer on the breadboard.** Build U2 with U3 and their small parts on the breadboard, with a light on U2's pin 13. The 9 V block feeds U3. Send messages, stop them, send them again, then take the 9 V off. [More about it](../hardware/power-board-v3/README.md#tests).
+3. **The board's timer on the breadboard.** Build U2 with U3 and their small parts on the breadboard, with a light on U2's pin 13. The 9 V block feeds U3. The messages come from the computer's pin 32, or from a USB serial cable with 3.3 V. Send them, stop, send them again, then take the 9 V off. Start the computer once too: the light may blink once then. [More about it](../hardware/power-board-v3/README.md#tests).
 4. **What the gears take.** Bolt down a steel block that stops the arm, and wear glasses. Half an hour, and the servo is worn out after it. It decides how much he may walk backward and turn on the spot. Program: `cd training && uv run --with pyserial bench.py COM5 --sacrifice`. [More about it](../training/README.md#what-breaks-the-gears).
 5. **Holes and gaps on the printer.** Print the fit test, 18 g, and try screws, inserts, a bearing and a servo in it. Program: `cd hardware/model && uv run python fit_test.py`. [More about it](../hardware/model/FIT_TEST.md).
 6. **How strong the layers are.** Hang weight on each bar until it breaks, and note the weight and the length it hung on. [More about it](../hardware/model/LOADS.md#what-only-a-test-can-settle).
@@ -710,16 +741,17 @@ Whoever does one adds what came out: `python docs/results.py add its-short-name 
 8. **One shin plate on a real knee servo.** Clamp it below, hang 4.5 N·m on it, then let the servo run back and forth against a spring overnight. [More about it](../hardware/model/LOADS.md#what-only-a-test-can-settle).
 9. **The finished board without servos.** Key in, then messages, then stop them. Then take one of the key's two wires off, and the other: each has to turn the servos' light off. [More about it](../hardware/power-board-v3/README.md#tests).
 10. **The charging side.** First the 12.6 V charger, then a 9 V block in series with it, then the charger backward. [More about it](../hardware/power-board-v3/README.md#tests).
-11. **Switch on with all servos.** Switch on 20 times. [More about it](../hardware/power-board-v3/README.md#tests).
-12. **10,000 messages to the servos.** Let the program send and count. If only the moving neck makes errors, the wires there have to change. If not, each leg gets an adapter of its own. [More about it](../hardware/power-board-v3/README.md#tests).
-13. **100,000 readings of the motion sensor.** Let the program read and count. Otherwise the sensor changes to its other way of talking, SPI, with two more wires. [More about it](../hardware/power-board-v3/README.md#tests).
-14. **How far the ground rises.** On the table with a 5.6 ohm, 50 W resistor in the last servo's free socket, 5 seconds at a time. Then with a scope while he walks. [More about it](../hardware/power-board/README.md#order-of-tests).
-15. **The program freezes.** Use `kill -STOP`, then `-CONT`. [More about it](../hardware/power-board-v3/README.md#tests).
-16. **Currents on the real battery.** The meter on 10 A in the battery's wire, next to the servos' own readings. More than that: a 10 A fuse, and a lower limit in the program. [More about it](../hardware/power-board-v3/README.md#tests).
-17. **Heat with the shell closed.** 10 minutes of walking, then an hour of charging, and measure right after with the thermometer without contact. [More about it](../hardware/power-board-v3/README.md#tests).
-18. **Letting go in a fall.** First on the bench, then on a strap over something soft. [More about it](../robot/README.md#who-decides).
-19. **Stops at a table's edge.** Switch on On a table and drive at the edge, on a dull table first, then on a dark and shiny floor below. [More about it](../robot/README.md#not-falling-off-things).
-20. **How busy the computer is.** Let him walk about with somebody watching the video, and log how long each round of the control takes. [More about it](../docs/decisions.md).
-21. **Hearing while he speaks.** Compare our 2 W speaker with the 5 W one that the board's maker sells. [More about it](../docs/decisions.md).
+11. **The guard for the computer's pins.** Measure each contact against ground. 9 V there: a diode or the 100 ohm is missing or the wrong way round. Then it must not go onto the computer. [More about it](../hardware/power-board-v3/README.md#tests).
+12. **Switch on with all servos.** Switch on 20 times. [More about it](../hardware/power-board-v3/README.md#tests).
+13. **10,000 messages to the servos.** Let the program send and count. If only the moving neck makes errors, the wires there have to change. If not, each leg gets an adapter of its own. [More about it](../hardware/power-board-v3/README.md#tests).
+14. **100,000 readings of the motion sensor.** Let the program read and count. Otherwise the sensor changes to its other way of talking, SPI, with two more wires. [More about it](../hardware/power-board-v3/README.md#tests).
+15. **How far the ground rises.** On the table with a 5.6 ohm, 50 W resistor in the last servo's free socket, 5 seconds at a time. Then with a scope while he walks. [More about it](../hardware/power-board/README.md#order-of-tests).
+16. **The program freezes.** Use `kill -STOP`, then `-CONT`. [More about it](../hardware/power-board-v3/README.md#tests).
+17. **Currents on the real battery.** The meter on 10 A in the battery's wire, next to the servos' own readings. More than that: a 10 A fuse, and a lower limit in the program. [More about it](../hardware/power-board-v3/README.md#tests).
+18. **Heat with the shell closed.** 10 minutes of walking, then an hour of charging, and measure right after with the thermometer without contact. [More about it](../hardware/power-board-v3/README.md#tests).
+19. **Letting go in a fall.** First on the bench, then on a strap over something soft. [More about it](../robot/README.md#who-decides).
+20. **Stops at a table's edge.** Switch on On a table and drive at the edge, on a dull table first, then on a dark and shiny floor below. [More about it](../robot/README.md#not-falling-off-things).
+21. **How busy the computer is.** Let him walk about with somebody watching the video, and log how long each round of the control takes. [More about it](../docs/decisions.md).
+22. **Hearing while he speaks.** Compare our 2 W speaker with the 5 W one that the board's maker sells. [More about it](../docs/decisions.md).
 
 </details>
