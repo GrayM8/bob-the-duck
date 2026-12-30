@@ -43,7 +43,8 @@ class Wander:
     WAYS = np.radians(np.arange(-180, 180, 5))
     AS_FAR = 1.5  # it doesn't plan further than this
     BLOCK = 0.3  # size of the squares it counts its own visits in
-    BACK_OFF, BACK = 1.3, 0.10  # s and m/s
+    BACK_OFF, BACK = 0.10, 0.10  # m it steps back after a bump, and m/s
+    GIVE_UP = 4.0  # s it tries to, or until something is there too. Then it turns where it stands.
     ROOM_TO_TURN = 0.22  # its back and feet reach 0.16 while it turns
     STANDS = 0.12  # what it bumps into is at least 0.17 from its middle
     AFTER = 0.3  # m that have to be free after a curve
@@ -61,6 +62,7 @@ class Wander:
         self.spin = 0  # 1 turning left on the spot, -1 right, 0 not
         self.stood = None  # where it was when it last got somewhere, and when: x, y, time
         self.backing = 0.0  # s left
+        self.from_here = (0.0, 0.0)  # where it began to step back
         self.back = np.zeros(3)  # and how it walks meanwhile
         self.waiting = 0.0  # s left
         self.patience = 0.0  # s it won't wait again
@@ -83,7 +85,9 @@ class Wander:
         if bump is not None and self.backing <= 0 and self.walk[0] > 0:
             self.feel(x, y, facing, bump)
         if self.backing > 0:
-            self.backing -= passed
+            gone = math.dist((x, y), self.from_here) >= self.BACK_OFF
+            held = bump is not None and self.back[0] * math.cos(bump) + self.back[1] * math.sin(bump) > 0
+            self.backing = 0.0 if gone or held else self.backing - passed
             self.doing = "backing off"
             self.walk = self.back
         elif self.now >= self.next_thought:
@@ -100,11 +104,11 @@ class Wander:
             self.felt.append((x + 0.17 * c - side * s, y + 0.17 * s + side * c, self.now))
         self.felt = self.felt[-100:]
         behind = np.abs(turn_between(way + math.pi, self.WAYS)).argmin()
-        far = 0.15 + self.BACK * self.BACK_OFF + 0.05
+        far = 0.15 + self.BACK_OFF + 0.05
         out, beside = np.meshgrid(np.arange(0.05, far, 0.04), (-0.1, 0.0, 0.1))
         known = self.map.seen(x - c * out - s * beside, y - s * out + c * beside)
         room = self.look_along(x, y)[0][behind] > far and known.mean() > 0.9
-        self.backing = self.BACK_OFF if room else 0.2
+        self.backing, self.from_here = self.GIVE_UP if room else 0.2, (x, y)
         self.back = np.array([-self.BACK * math.cos(bump), -self.BACK * math.sin(bump), 0.0])
         self.way = None
 

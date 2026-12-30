@@ -111,6 +111,25 @@ def test_steps_back_from_where_it_was_felt_if_it_knows_the_floor_there():
         assert np.arctan2(y, x) == pytest.approx(bump)
 
 
+def test_steps_back_until_it_has_really_got_away():
+    def seconds_back(speed, blocked=None):
+        wander = Wander(Nearby())
+        drive(wander, flat_floor())
+        for x in np.arange(-0.5, 0.05, 0.05):
+            for y in (-0.3, 0.0, 0.3):
+                wander.map.stand(x, y)
+        wander.step(HERE, 0.0, 0.02)
+        for i in range(500):
+            wander.step(np.array([-speed * i * 0.02, 0, 0]), blocked if i > 50 else None, 0.02)
+            if wander.doing != "backing off":
+                return i * 0.02
+
+    assert seconds_back(0.1) == pytest.approx(1.0, abs=0.1)
+    assert seconds_back(0.05) == pytest.approx(2.0, abs=0.1)
+    assert seconds_back(0.0) == pytest.approx(4.0, abs=0.1)  # then it tries something else
+    assert seconds_back(0.0, blocked=np.pi) == pytest.approx(1.0, abs=0.1)
+
+
 def test_gets_away_when_it_ends_up_where_it_felt_something():
     wander = Wander(Nearby())
     drive(wander, flat_floor())

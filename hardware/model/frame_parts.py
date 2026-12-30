@@ -130,7 +130,6 @@ def m3(at, out): return Screw(at, out, 1.7, 2.75)
 def washer(at, out): return Screw(at, out, 1.7, 3.5)   # M3 on a 7 mm washer
 def on_horn(x, y, z, out): return [washer((x + a, y, z + b), out) for a, b in ((7, 0), (-7, 0), (0, 7), (0, -7))]
 def insert(at, out): return Thread(at, out, 2.1, 5.7)
-def tight(at, out): return Glue(at, out, 5.5)   # the faces round an M3 screw that presses them together harder than any load pulls them apart
 def pa2(points, out): return [Screw(p, out, 1.25, 1.9, 4.0, 6e4) for p in points]
 
 def shin(face, out, servo_y, servo_z, end):
@@ -172,12 +171,12 @@ NEW = {
          "trunk_bottom": [*(insert((13, y, 44.79), Z) for y in (17.5, -17.5)), *(insert((-49, y, 48.89), Z) for y in (15.5, -15.5)), Contact((13, 0, 44.79), Z, (4.6, 22, 1)), Contact((-48, 0, 44.79), Z, (6, 20, 1)), Contact((-18, 0, 44.79), Z, (22, 13.6, 1))],
          "battery_cradle": [m3((x, y, 50), Z) for x in (-101, -73) for y in (29.5, -29.5)]},
         {**HIPS, "neck_pitch": On("neck_pitch", "parent", "both"), "battery_cradle": On("payload", "parent"), "trunk_bottom": BEARINGS}, Print(up=X, walls=5, infill=1), mesh=(5, 1.3), second=BACK_CAGE),
-    # The back cage of trunk_top by itself. Grown together with the deck it would look too strong: the battery's pull in a fall bends it just
-    # there, at the root of its two feet. That pull is 290 N at most, and four screws tightened to about 500 N each hold twice that by friction
-    # alone, so the faces round them stay together. With loose screws it would hold a third less
+    # The back cage of trunk_top by itself, held by its screws and pushed where it touches the front deck. Grown together with the deck it
+    # would look too strong: the battery's pull in a fall bends it just there, at the root of its two feet. Tight screws don't help: each
+    # foot has to take about 300 N sideways, and friction holds a third of that at most
     "trunk_top_back": FramePart("trunk_top_back",
         {"battery_cradle": [m3((x, y, 50), Z) for x in (-101, -73) for y in (29.5, -29.5)],
-         "trunk_top_front": [*(tight((-49, y, 48.89), Z) for y in (15.5, -15.5)), *(tight((-59.11, y, 76.5), neg(X)) for y in (12.5, -12.5)), Contact((-52, 0, 48.89), Z, (8, 20, 1)), Contact((-59.11, 0, 65), neg(X), (1, 60, 26))]},
+         "trunk_top_front": [*(insert((-49, y, 48.89), Z) for y in (15.5, -15.5)), *(m3((-59.11, y, 76.5), neg(X)) for y in (12.5, -12.5)), Contact((-52, 0, 48.89), Z, (8, 20, 1)), Contact((-59.11, 0, 65), neg(X), (1, 60, 26))]},
         {"battery_cradle": On("payload", "parent"), "trunk_top_front": REST}, Print(up=X, walls=5), mesh=(3, .9)),
     "battery_cradle": FramePart("battery_cradle",
         {"trunk_top_back": [t for x in (-101, -73) for y in (29.5, -29.5) for t in (insert((x, y, 47.77), neg(Z)), Contact((x, y, 47.77), neg(Z), (4.7, 4.5, 1)))],

@@ -3,7 +3,7 @@
     uv run judge_wander.py                       # the depth camera, with and without the small one
     uv run judge_wander.py --with depth --homes 10 --minutes 2
     uv run judge_wander.py --set speed=0.3 down=25    # try other settings
-    uv run judge_wander.py --with depth --sole v2.1   # count hard hits on the gears, 3 times slower
+    uv run judge_wander.py --with depth --sole v2.1   # count hard hits on the gears, much slower
 
 It drives through the same rules and speed limits as somebody at the web page.
 """
@@ -39,7 +39,7 @@ SETS = {
     "blind": [],  # only feels bumps
 }
 # It may walk over these, so touching them is no bump.
-FLAT = ("rug", "cable", "sunlight", "ground")
+FLAT = ("rug", "sill", "cable", "sunlight", "ground")
 AGAIN = 3.0  # s without touching before the same kind of thing counts as a new bump
 STUCK = 20.0, 0.15  # s in which it got no further than this many m
 HARD_HIT = 3.0  # N·m on a leg servo's gears, which wears them out
@@ -59,6 +59,7 @@ class Trial:
     stroll: bool = False  # the person walks about
     sun: bool = False  # bright patches on the floor in which the camera sees nothing
     rugs: float = 0.0  # mm that rugs are thick, 0 for all kinds
+    sills: float = 0.0  # mm that the sill in the doorway is high, 0 for none
     guard: bool = True  # whether edges.py keeps it from walking off things
     sole: str | None = None  # a version in training/sole.py instead of MuJoCo's floor
     settings: Settings = Settings()
@@ -86,7 +87,7 @@ class Wandering:
     def __init__(self, trial: Trial, home: rooms.Home | None = None):
         self.trial = trial
         self.home = home or rooms.make_home(
-            trial.home, trial.tape, trial.dark, trial.sun, trial.rugs / 1000
+            trial.home, trial.tape, trial.dark, trial.sun, trial.rugs / 1000, trial.sills / 1000
         )
         self.person = None
         if trial.stroll and self.home.standing:
@@ -124,6 +125,8 @@ class Wandering:
         self.path, self.stuck, self.stuck_since = [], 0, None
         self.now, self.was_down = 0.0, False
         self.spent, self.hits = Counter(), Counter()  # s and hard hits, by what it was doing
+        self.hangs, self.hanging = [], False  # when it got nowhere although it touched nothing
+        self.crossed, self.on_it = 0, False  # how often it stepped onto a rug or a sill
         self.over = False  # which of its gears carry more than HARD_HIT
 
     def tick(self):
@@ -185,7 +188,7 @@ class Wandering:
     def rug_height(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
         """How high the floor is at these places, in mm, for the soft soles."""
         high = 0.0 * x
-        for rug in (thing for thing in self.home.things if thing.kind == "rug"):
+        for rug in (thing for thing in self.home.things if thing.kind in ("rug", "sill")):
             c, s = math.cos(rug.turn), math.sin(rug.turn)
             dx, dy = x - rug.at[0], y - rug.at[1]
             on = (abs(c * dx + s * dy) < rug.half[0]) & (abs(c * dy - s * dx) < rug.half[1])
@@ -239,6 +242,21 @@ class Wandering:
         self.bumps.append(bump)
         return bump
 
+    def edge(self) -> tuple[str, float]:
+        """The rug or sill whose edge is nearest, and how far its middle is from that, in m.
+        Less than 0 when it stands on it."""
+        x, y = self.bob.position[:2]
+        nearest = "open floor", math.inf
+        for thing in self.home.things:
+            if thing.kind in ("rug", "sill"):
+                c, s = math.cos(thing.turn), math.sin(thing.turn)
+                dx, dy = x - thing.at[0], y - thing.at[1]
+                along, beside = abs(c * dx + s * dy), abs(c * dy - s * dx)
+                beyond = max(along - thing.half[0], beside - thing.half[1])
+                if abs(beyond) < abs(nearest[1]):
+                    nearest = thing.kind, beyond
+        return nearest
+
     def near(self) -> str:
         """What it touches as it falls, or else what stands nearest: the likely cause."""
         if self.touching:
@@ -255,6 +273,13 @@ class Wandering:
             self.senses.last = bob.position[:2], bob.heading
             self.down_for = 0.0
         self.path.append((*bob.position[:2], bob.heading))
+        near, beyond = self.edge()
+        blocked = self.control.blocked.way is not None
+        if blocked and not self.hanging and not self.touching:
+            self.hangs.append((self.now, near if abs(beyond) < 0.2 else "open floor"))
+        self.hanging = blocked
+        self.crossed += (beyond < 0) and not self.on_it
+        self.on_it = beyond < 0
         many = round(STUCK[0] / TICK)
         if len(self.path) > many and len(self.path) % 50 == 0:
             recent = np.array(self.path[-many::25])[:, :2]
@@ -319,6 +344,8 @@ def run(trial: Trial) -> dict:
         "falls": one.falls,
         "rescues": one.rescues,
         "stuck": one.stuck,
+        "hangs": one.hangs,
+        "crossed": int(one.crossed),
         "spent": one.spent,
         "hits": one.hits,
         "walked": float(np.hypot(*np.diff(np.array(one.path)[::25, :2], axis=0).T).sum()),
@@ -363,6 +390,7 @@ def report(name: str, results: list[dict]):
     show("bumps into the glass door in 10 min", rate(results, bumps(glass)))
     show("falls in 10 min", rate(results, lambda one: len(one["falls"])))
     show("times stuck in 10 min", rate(results, lambda one: one["stuck"]))
+    show("hangs in 10 min, touching nothing", rate(results, lambda one: len(one["hangs"])))
     pushes = [bump["push"] for one in results for bump in one["bumps"]] or [0]
     print(f"  how hard, middle and worst        {np.median(pushes):7.0f} N {max(pushes):.0f} N")
     print(f"  average speed                     {speed:7.2f} m/s")
@@ -371,6 +399,9 @@ def report(name: str, results: list[dict]):
     print("  what it bumped into:", ", ".join(f"{k} {n}" for k, n in kinds.most_common()))
     causes = Counter(near for one in results for _, near in one["falls"])
     print("  what it fell near:", ", ".join(f"{k} {n}" for k, n in causes.most_common()) or "-")
+    spots = Counter(near for one in results for _, near in one["hangs"])
+    print("  what it hung near:", ", ".join(f"{k} {n}" for k, n in spots.most_common()) or "-")
+    print("  rugs and sills it stepped onto:", sum(one["crossed"] for one in results))
     show("hard hits on the gears in 10 min", rate(results, lambda one: sum(one["hits"].values())))
     spent = sum((Counter(one["spent"]) for one in results), Counter())
     hits = sum((Counter(one["hits"]) for one in results), Counter())
@@ -389,7 +420,7 @@ def main():
     parser.add_argument("--first", type=int, default=0, help="number of the first home")
     parser.add_argument("--minutes", type=float, default=5, help="in each home")
     parser.add_argument("--set", nargs="+", default=[], metavar="NAME=VALUE",
-                        help="settings of the wandering, or stroll, dark, tape, down and measured")
+                        help="settings of the wandering, or stroll, dark, tape, rugs, sills, down and measured")
     parser.add_argument("--rate", type=int, help="pictures a second from the depth camera")
     parser.add_argument("--no-glass", action="store_true",
                         help="let the small sensor look through glass even head-on")

@@ -259,11 +259,11 @@ Judged on 30 December with the loads above, printed solid. The number is how man
 
 | Part | Plastic | Ordinary step, needs 1.3 | Hardest of walking, 2 | Getting up, 2 | Blocked servo, 1.5 | Fall, 1.5 | 10 cm drop, a wish |
 |---|---|---|---|---|---|---|---|
+| Back cage v1.4, `trunk_top_back` | ASA | 7.83 | 16.1 | 2.27 | - | **1.11** | 4.08 |
 | Battery cradle v3, `battery_cradle` | ASA | 21.2 | 28.6 | 4.06 | - | **1.37** | 9.15 |
 | Turn link v1.2, `turn_link` | PA612-CF15 | 11.6 | 10.8 | 2.56 | 4.39 | **1.51** | 2.09 |
 | Hip bracket v1.2, `left_hip_bracket` | PA612-CF15 | 1.96 | 2.16 | **2.02** | 2.04 | 1.56 | 1.04 |
 | Nod link v1.2, `nod_link` | PA612-CF15 | 7.22 | 6.64 | 2.35 | 2.33 | **1.55** | 2.30 |
-| Back cage v1.4, `trunk_top_back` | ASA | 9.23 | 18.1 | 2.98 | - | **1.63** | 4.62 |
 | Front deck and neck plate v1.4, `trunk_top` | PA612-CF15 | 5.43 | 7.08 | 2.26 | 2.17 | **1.65** | 2.29 |
 | Inner thigh plate, `right_thigh_inner_plate` | PA612-CF15 | 2.75 | 4.83 | 2.69 | 5.82 | **1.69** | 1.48 |
 | Outer shin plate, `right_shin_plate` | PA612-CF15 | 2.94 | 5.56 | 4.40 | 3.58 | **1.79** | 1.68 |
@@ -276,9 +276,10 @@ Judged on 30 December with the loads above, printed solid. The number is how man
 | Outer foot arm, `right_foot_outer_arm` | PA612-CF15 | 13.8 | 15.9 | **6.11** | 7.25 | 5.48 | 5.79 |
 | Bearing holder in the head, `bearing_mount` | ASA | 59.0 | 57.1 | 12.1 | 14.5 | **7.94** | 11.9 |
 
-- **Everything passes except the battery cradle.** In 1 of 439 falls its slot beside the battery's stops is over its limit, and v3.1 with thicker side walls is on its way. The turn link is right at its limit: counted one by one, 1 of 439 falls is just below 1.5.
+- **Two parts are short, both only in the hardest falls, and both are being changed:** the back cage right behind the inserts in its two feet, where the battery pulls it off the deck, and the battery cradle at the slot beside the battery's stops. Of 439 falls, 1 is too hard for the cradle.
+- The turn link is right at its limit: counted one by one, 1 of 439 falls is just below 1.5.
 - **The hip bracket has nothing to spare** where its rear arm meets the wall, (-36.8, 50.2, 7.3): walking, getting up and falling all bend it there.
-- The back cage counts with tight screws. With loose ones it holds 1.1 in the hardest fall. Its battery pulls it off the deck with up to 290 N.
+- Tight screws don't save the back cage. Each foot has to take about 300 N sideways, and the friction of one tight screw holds a third of that at most.
 - Two recordings of the same robot differ by up to 30% in the hardest moment, so don't read much into the second digit.
 
 ## How far to trust strength.py

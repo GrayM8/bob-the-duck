@@ -1002,6 +1002,18 @@
      "note": "160 without the guard. Being pushed over an edge isn't in this.",
      "from": "robot/README.md#not-falling-off-things",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "2 of 240",
+     "measured": false,
+     "passed": false,
+     "note": "Both after a shove, which nothing here can stop. 158 without the guard.",
+     "from": "robot/README.md#not-falling-off-things",
+     "commit": "67f2330"
     }
    ]
   },
@@ -1176,6 +1188,17 @@
      "note": "All but one were the person's shoe or leg. Blind he bumps into things 42 times in 10 minutes.",
      "from": "robot/README.md#wandering",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "20 times in 6 hours, in 72 homes",
+     "measured": false,
+     "note": "14 times the person's shoe or leg, 6 times a black bed frame as high as his head, which the camera hardly sees. He turns in curves now.",
+     "from": "robot/README.md#wandering",
+     "commit": "67f2330"
     }
    ]
   },
@@ -1204,6 +1227,16 @@
      "measured": false,
      "from": "robot/README.md#wandering",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "44 times in 6 hours, in 32 of 72 homes",
+     "measured": false,
+     "from": "robot/README.md#wandering",
+     "commit": "67f2330"
     }
    ]
   },
@@ -1263,6 +1296,16 @@
      "measured": false,
      "from": "robot/README.md#wandering",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "twice in 6 hours, in 72 homes",
+     "measured": false,
+     "from": "robot/README.md#wandering",
+     "commit": "67f2330"
     }
    ]
   },
@@ -1295,6 +1338,17 @@
      "note": "He was put down on a 12 mm rug there and had to step off it.",
      "from": "robot/README.md#wandering",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "never, in 6 hours in 72 homes",
+     "measured": false,
+     "passed": true,
+     "from": "robot/README.md#wandering",
+     "commit": "67f2330"
     }
    ]
   },
@@ -1323,6 +1377,16 @@
      "measured": false,
      "from": "robot/README.md#wandering",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "72 %",
+     "measured": false,
+     "from": "robot/README.md#wandering",
+     "commit": "67f2330"
     }
    ]
   },
@@ -1464,10 +1528,10 @@
       "get-up v3",
       "sole v2.1"
      ],
-     "got": "1.63",
+     "got": "1.11",
      "measured": false,
-     "passed": true,
-     "note": "With its screws tight. With loose ones it holds 1.1.",
+     "passed": false,
+     "note": "The battery pulls at its two feet. The screws there move in v1.5.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
@@ -2582,6 +2646,17 @@
      "measured": false,
      "from": "robot/README.md#wandering",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "25 bumps with the nod, 37 without",
+     "measured": false,
+     "note": "Now in 96 homes, 8 hours each. That can still be chance, but the nod costs nothing, so it stays.",
+     "from": "robot/README.md#wandering",
+     "commit": "67f2330"
     }
    ]
   },
@@ -3140,6 +3215,47 @@
      "got": "shoves 525 with it and 523 without, floors 191 and 185",
      "measured": false,
      "note": "Differences that small are luck."
+    }
+   ]
+  },
+  "gears-wandering": {
+   "group": "wandering",
+   "name": "Hits on the gears while wandering",
+   "what": "How often a minute the gears carry more than 3 N·m, on the springs of the soft sole.",
+   "goal": "under 50 a minute",
+   "run": "cd robot && uv run judge_wander.py --with depth --homes 24 --first 500 --minutes 2.5 --set stroll=1 --sole v2.1",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "sole v2.1"
+     ],
+     "got": "286 a minute",
+     "measured": false,
+     "passed": false,
+     "note": "291 when he only turns on the spot. Straight ahead it is already about 270.",
+     "from": "robot/README.md#wandering",
+     "commit": "67f2330"
+    }
+   ]
+  },
+  "wander-hangs": {
+   "group": "wandering",
+   "name": "Hangs at rugs and door sills",
+   "what": "20 homes with rugs and door sills of 8 mm, 40 minutes. He stands there although nothing is in his way.",
+   "goal": "never",
+   "run": "cd robot && uv run judge_wander.py --with depth --homes 20 --first 900 --minutes 2 --set rugs=8 sills=8",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "never, over 95 edges",
+     "measured": false,
+     "passed": true,
+     "note": "Made with the command below."
     }
    ]
   }

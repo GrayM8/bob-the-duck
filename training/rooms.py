@@ -230,11 +230,13 @@ def cable(rng):
 
 
 def make_home(
-    number: int, tape: bool = False, dark: bool = False, sun: bool = False, rugs: float = 0.0
+    number: int, tape: bool = False, dark: bool = False, sun: bool = False, rugs: float = 0.0,
+    sills: float = 0.0,
 ) -> Home:
     """Home number `number`, always the same one. tape puts a strip across the glass door,
     dark makes everything black or shiny, sun puts patches of light on the floor in which a
-    depth camera sees nothing, and rugs makes all of them this high."""
+    depth camera sees nothing, rugs makes all of them this high, and sills puts a hard one this
+    high into the doorway."""
     rng = np.random.default_rng([number, 2026])
     home = Home()
     living, sleeping = rng.uniform(3.6, 4.6), rng.uniform(2.9, 3.4)
@@ -265,12 +267,12 @@ def make_home(
 
     # The wall between the rooms, with the doorway, and a pillar in a corner.
     door = rng.uniform(0.7, 0.9)
-    side = rng.uniform(south + 0.4, north - 0.4 - door)
-    wall(-0.05, 0.05, south, side, "doorway")
-    wall(-0.05, 0.05, side + door, north, "doorway")
+    beside = rng.uniform(south + 0.4, north - 0.4 - door)
+    wall(-0.05, 0.05, south, beside, "doorway")
+    wall(-0.05, 0.05, beside + door, north, "doorway")
     deep_x, deep_y = rng.uniform(0.3, 0.6, 2)
     wall(west, west + deep_x, north - deep_y, north, "wall corner")
-    home.footprints.append((0, side + door / 2, 0.45, door / 2, 0.0))  # keep the doorway free
+    home.footprints.append((0, beside + door / 2, 0.45, door / 2, 0.0))  # keep the doorway free
     home.footprints.append((hinge + glass / 2, south + 0.2, glass / 2, 0.2, 0.0))
 
     def place(piece, x_range, y_range, turns, gap=0.05):
@@ -325,6 +327,9 @@ def make_home(
     home.put(parts, rng.uniform(west + 1.2, -1.0), rng.uniform(-0.6, 0.6), rng.normal(0, 0.1))
     home.put(cable(rng), rng.uniform(west + 0.5, -0.5), north, -np.pi / 2)
     home.put(cable(rng), east, rng.uniform(south + 0.5, north - 0.5), np.pi)
+    if sills:
+        at, half = (0, beside + door / 2, sills / 2), (0.03, door / 2, sills / 2)
+        home.things.append(Thing("sill", BOX, "light wood", at, half))
     if sun:  # through the glass door, and through a window in the bedroom
         for x, y in ((hinge + glass / 2, south + 0.9), (sleeping / 2, 0)):
             patch = Thing("sunlight", BOX, "nothing back", (0, 0, 0.0005), (0.25, 0.5, 0.0005))
@@ -337,7 +342,7 @@ def make_home(
             if dark:
                 home.things = [replace(t, stuff=DARK.get(t.stuff, t.stuff)) for t in home.things]
             return home
-    return make_home(number + 100_000, tape, dark, sun, rugs)  # no open floor left, so take another
+    return make_home(number + 100_000, tape, dark, sun, rugs, sills)  # no open floor left, so take another
 
 
 # --- Things to fall off. The robot stands at height 0 and the floor is further down.
