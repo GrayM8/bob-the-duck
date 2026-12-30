@@ -21,7 +21,7 @@ import design_rules as rules  # noqa: E402
 import legs  # noqa: E402
 import numpy as np  # noqa: E402
 from build123d import Axis, Box, Cylinder, Plane, Polyline, Pos, Rot, export_step, extrude, make_face, revolve  # noqa: E402
-from outline import flipped, octagon, plate, rod, rounded  # noqa: E402
+from outline import flipped, octagon, plate, rod, rounded, wedge  # noqa: E402
 from parts.printed import _design  # noqa: E402
 
 D = _design()  # the shell's own drawing tools, from design.py
@@ -197,7 +197,7 @@ def turned(profile, start):
 
 GUARD_SIDE = [(-11, -95), (-11, -138), (-20, -156), (-46, -156), (-58.5, -138.8), (-58.5, -95)]
 GUARD_IN, GUARD_OUT = 118.5, 120.9  # y of its outer wall
-GUARD_TOP = [(-60, 30, 0), (-60, -50.5, 0), (-9, -33.5, 0), (9, -33.5, 0), (60, -50.5, 0), (60, 30, 0)]  # above this it is cut off, in three straight edges that clear the thigh cover at every angle
+GUARD_TOP = [(-60, 30, 0), (-60, -39, 0), (-14.4, -39, 0), (-9, -33.5, 0), (9, -33.5, 0), (14.4, -39, 0), (14.4, 30, 0)]  # above this its outer wall is cut off: one straight edge with cut corners
 
 
 def shin_guard():
@@ -206,7 +206,7 @@ def shin_guard():
     hull = Hull(side=GUARD_SIDE, top=[(100, 66), (100, g), (-160, g), (-160, 66)], front=[(66, -60), (66, -200), (g, -200), (g, -60)], extra=chamfer_ring(GUARD_SIDE, g, 9.7), bevel=2, mid=(-35, 93, -125))
     shape = hull.layer(-WALL, 0) - block(-200, -13.5, 0, 70, -300, 200) - block(-51.1, -19, 0, 115.2, -300, 200) - block(-47.6, -22.5, 0, GUARD_IN, -300, 200) - block(-200, 200, 0, 66.1, -300, 200)
     shape -= block(-200, -40, 0, 111.6, -300, 200)  # behind, only the facet that goes round the plate's edge
-    shape = shape - block(-200, 200, 0, 200, -100, 0) - block(-30, 200, 0, GUARD_IN, -200, -133.5)
+    shape = shape - wedge(-200, 200, [(60, -101.4), (125, -101.4 - 65 * T15), (125, 0), (60, 0)]) - block(-30, 200, 0, GUARD_IN, -200, -133.5)
     # and it ends in one straight cut, clear of the heel when the foot points down
     shape -= plate([(-70, -129.5, 0), (-59.5, -129.5, 0), (-47.5, -145.5, 0), (-47.5, -170, 0), (-70, -170, 0)], 100, 130)
     face = -legs.OUTER + legs.OUT_THICK

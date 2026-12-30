@@ -57,7 +57,7 @@ Lower legs, feet and the head's bearing holder, drawn in `frame/`. **Not switche
 ### How a lower leg works
 - The left leg is the mirror image of the right one. For that, the left knee and ankle servos sit turned half round, and turn the other way. The robot's software finds that in [`shared/servos.json`](../../shared/servos.json).
 - The black parts carry the robot. The white ones and the round cap only cover, so a cracked cover doesn't stop him.
-- **The wires** to the ankle go from the knee servo's front socket backward round the knee in a loop of 48 mm, down a channel in the outer shin plate, and into the ankle servo. A cable tie holds them in the channel. Nothing pulls as the knee bends. From the side they show nowhere but in a slit of 0.6 mm above the ankle cap. From the front and from behind you can see the last centimeter before the ankle's plugs, and a little at the edge of the thigh cover: wrap both cables in black cloth tape there. The way is 105 mm long from plug to plug and the cable from the box is 150: shorten it.
+- **The wires:** two servo cables go to the ankle, one from the knee servo and one straight from the power board. At the knee they lie on top of each other in a loose loop of 46 mm, then side by side in a channel in the outer shin plate, where a cable tie holds them, and turn into the ankle servo's two plugs. A test sends both cables, at their full size, past every part of thigh and shin over the knee's whole travel: they go through nothing. Next to the knee's plug and at the thigh cover's edge, 1.5 to 1.8 mm stay between them and what moves. The heads of the knee's outer screws lie below the plate's face, because the cables pass right over them. A little wire may show. From plug to plug the way is 104 mm: make the cable 110 mm long, because the 150 mm one from the box would hang out.
 - **Horn height** is the one size nobody has measured. The free horn slides 0.9 mm on its shaft, and that covers the sizes we found. If it doesn't, only the spacer has to be printed again, in another length, or a shim goes under the free horn's plate and arm.
 
 ### Printing
@@ -71,7 +71,7 @@ Lower legs, feet and the head's bearing holder, drawn in `frame/`. **Not switche
 | Toe cap | Black TPU | On its rear face | 6 g |
 | `bearing_mount`, once | Black ASA, 100% infill | On its back, the bearing's hole up | 9 g |
 
-The rest needs no supports. Carbon nylon means Polymaker Fiberon PA612-CF15: about 160 g for both legs, from a 1 kg spool for about $50. It takes a hardened nozzle, a dry box and 16 hours in an oven at 100 degrees C afterwards. LOADS.md has the details. The rest of the spool is for the trunk's frame, which needs it too.
+The rest needs no supports. Print the outer shin plate from `shin_plate_for_printing.step`: a skin of one layer closes its four horn holes, so their seats come out clean. Break it with a screw. Carbon nylon means Polymaker Fiberon PA612-CF15: about 160 g for both legs, from a 1 kg spool for about $50. It takes a hardened nozzle, a dry box and 16 hours in an oven at 100 degrees C afterwards. LOADS.md has the details. The rest of the spool is for the trunk's frame, which needs it too.
 
 ### Building a leg
 1. Press in the brass inserts: four in the spacer, eight in the foot plate, three in the foot cover.

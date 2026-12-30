@@ -36,6 +36,7 @@ ROOM = 0.2  # beside the servo
 THICK = 5.4
 GRIP = THICK - 0.5  # under the horn screws' washers, so M3 x 8 reaches 2.6 into a horn
 OUT_THICK = 6.0  # the outer plate
+SKIN = 0.2  # one printed layer
 SUNK = 3.4  # under its horn screws' washers: M3 x 6 reaches 2.1, as deep as the free horn's thread, and the heads lie below the face, so the wires can't rub on them
 WASHER = 7.6  # width of the washers' seats
 GRIP_CASE = 2.65  # under the heads of the servo's own 2 x 6 screws
@@ -70,7 +71,7 @@ def screw_holes(spots, seat, head=rules.BUTTON["M3"].d + rules.HEAD_ROOM, thick=
     return sum((rod(u, w, rules.CLEARANCE["M3"], -20, 20) + rod(u, w, head, seat, thick + 20) for u, w in spots[1:]), rod(*spots[0], rules.CLEARANCE["M3"], -20, 20) + rod(*spots[0], head, seat, thick + 20))
 
 
-def outer():
+def outer(for_printing=False):
     """On the free horn. An eight-sided head on a narrow neck, because the knee servo's two plugs swing past it. All
     its edges are straight, at 45 degrees where they turn, like the rest of the body."""
     step = -OUTER + SERVO - spec.LAND
@@ -82,9 +83,16 @@ def outer():
     h = WAY / 2
     shape -= plate([(h, -13, 0), (h, -46, 6), (h + 3, BOTTOM - 1, 0), (-h - 3, BOTTOM - 1, 0), (-h, -46, 6), (-h, -18, 6), (-h - 4.5, -13, 0)], WAY_FLOOR, OUT_THICK + 1)
     for w in (STRAP,):
-        shape -= both(lambda s: box(*sorted((s * (h + 0.3), s * (h + 2.2))), -9, 9, w - 1.7, w + 1.7))
+        shape -= both(lambda s: box(*sorted((s * (h - 0.5), s * (h + 2.2))), -9, 9, w - 1.7, w + 1.7))
     shape -= screw_holes(HORN, SUNK, WASHER) + screw_holes(TIES, 4.4) + case_screws(step, 32.75)
-    shape -= rod(0, 0, 8.2, -1, 3)  # the end of the servo's rear shaft and its screw
+    for u, w in HORN:  # the washers' seats are open to the sides: the wall left there would be thinner than paper
+        out = [side * 8 for side in (u / 7, w / 7)]
+        if w >= 0:
+            shape -= box(*sorted((u - WASHER / 2 * abs(w / 7), u + out[0] + WASHER / 2 * abs(w / 7))), SUNK, OUT_THICK + 1, *sorted((w - WASHER / 2 * abs(u / 7), w + out[1] + WASHER / 2 * abs(u / 7))))
+    if for_printing:  # a skin of one layer closes each horn hole, so the seat over it needs no support. A screw breaks it
+        for u, w in HORN:
+            shape += rod(u, w, 5, SUNK - SKIN, SUNK)
+    shape -= rod(0, 0, 8.2, -1, OUT_THICK + 1)  # the end of the servo's rear shaft and its screw
     for u, w in GUARD:
         shape -= rod(u, w, rules.PILOT_TAPPING["M2"], OUT_THICK - 5, OUT_THICK + 1)
     return shape
@@ -151,8 +159,9 @@ def shim(thick=0.4):
 
 
 def spare():
-    """Parts for later: the aluminum version of the inner plate, and a shim. The left metal plate is the right one turned over."""
-    right = {"shin_metal_plate": place(metal_plate(), INNER, 1), "shin_metal_pad": place(metal_pad(), INNER, 1)}
+    """What isn't on the robot: the outer plate as it goes to the printer, the aluminum version of the inner plate, and a
+    shim. The left metal plate is the right one turned over."""
+    right = {"shin_plate_for_printing": place(outer(for_printing=True), OUTER, -1), "shin_metal_plate": place(metal_plate(), INNER, 1), "shin_metal_pad": place(metal_pad(), INNER, 1)}
     return {"horn_shim": shim()} | {f"right_{name}": solid for name, solid in right.items()} | {f"left_{name}": flipped(solid) for name, solid in right.items()}
 
 

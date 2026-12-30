@@ -49,7 +49,7 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 | C1-4 | trunk_top_back | x -73 and -101, y ±20.5, z 47.77 | -z | M3 x 16 | 7 to 11 | Inserts in the battery cradle |
 | board | trunk_top_back | x -66.05 and -103.05, y ±14, z 58.79 | -z | M2.5 x 6 | | Pilot holes in our part |
 | sensor | trunk_top_back | x -76.94 and -97.26, y ±10.16, z 44.79 | +z | M2.5 x 6 | | Pilot holes in our part, or slots with nuts |
-| KR1-4 | right_shin_plate | 14 circle round x -35.06, z -78.72: ±7 in x, ±7 in z. y -109.35 | +y | M3 x 8, 0.5 washer | 5.3 to 6.0 with the washer | Knee servo's free horn |
+| KR1-4 | right_shin_plate | 14 circle round x -35.06, z -78.72: ±7 in x, ±7 in z. y -109.35 | +y | M3 x 6, 0.5 washer | 3.3 to 4.0 with the washer, heads below the face: the ankle's cables pass over them | Knee servo's free horn |
 | KRi1-4 | right_shin_inner_plate | Same circle, y -72.15 | -y | M3 x 8, 0.5 washer | 4.5 to 6.0 with the washer | Knee servo's drive horn |
 | SR1-2, SRi1-2 | both plates | x -27.06 and -43.06, z -99.05 | into the spacer | M3 x 10 | 3 to 5.5 | Inserts in right_shin_spacer, 37.2 long |
 | ARc, d | right_shin_plate | x -24.81 and -45.31, y -107.3, z -124.62 | +y | PA2 x 6 | 2.2 to 3.0 | Ankle servo, rear side |

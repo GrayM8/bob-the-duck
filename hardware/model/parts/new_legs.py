@@ -18,10 +18,10 @@ NYLON, ASA, TPU = ("carbon nylon (PA612-CF15)", 1.03), ("ASA", 1.07), ("TPU", 1.
 
 # name: what to call it, what it is for, plastic, color, cubic centimeters. test_new_legs.py keeps the last one honest.
 PARTS = {
-    "shin_plate": ("Outer shin plate", "Joins the knee to the ankle servo on the outside, and guides the ankle's wires.", NYLON, BLACK, 11.0),
+    "shin_plate": ("Outer shin plate", "Joins the knee to the ankle servo on the outside, and guides the ankle's wires.", NYLON, BLACK, 10.8),
     "shin_inner_plate": ("Inner shin plate", "Takes the knee's force to the ankle servo.", NYLON, BLACK, 14.3),
     "shin_spacer": ("Shin spacer", "Keeps the two shin plates apart. Its length fits the leg to the servo's horns.", NYLON, BLACK, 8.4),
-    "shin_guard": ("Shin guard", "The white armor of the lower leg. It also covers the ankle's wires.", ASA, WHITE, 5.6),
+    "shin_guard": ("Shin guard", "The white armor of the lower leg. It also covers the ankle's wires.", ASA, WHITE, 4.8),
     "foot_plate": ("Foot plate", "The stiff base of the foot.", NYLON, BLACK, 24.5),
     "foot_outer_arm": ("Outer foot arm", "Joins the foot to the ankle servo's free horn.", NYLON, BLACK, 8.5),
     "foot_inner_arm": ("Inner foot arm", "Takes the ankle's force to the foot.", NYLON, BLACK, 11.7),
