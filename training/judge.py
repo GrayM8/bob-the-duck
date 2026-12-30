@@ -50,7 +50,10 @@ COMMANDS = {  # forward and sideways m/s, turn rad/s
     "stop and go": (0.25, 0, 0),  # walks for a second, stands for a second
 }
 SHOVES = (0.3, 0.4, 0.5, 0.6)  # m/s
+FAST = (0.25, 0.35, 0.5)  # m/s
 FLOORS = [("rug edge", mm) for mm in (8, 12, 16)] + [("uneven", mm) for mm in (10, 15, 20)]
+# Floor, m/s and degrees the nose points down. He wanders with it 13 degrees down.
+RUGS_FASTER = [(("rug edge", 10), v, nod) for v in (0.35, 0.5) for nod in (0, 13)]
 
 # To estimate the battery current. Servo: Feetech STS3215-C018 datasheet, at 12 V.
 STALL_TORQUE, STALL_CURRENT, NO_LOAD_SPEED = 2.94, 2.7, 4.72  # N·m, A, rad/s
@@ -302,16 +305,31 @@ def survives(task) -> bool:
 
 def crosses(task) -> bool:
     """Walks over a floor that isn't flat, starting at some moment, and gets there."""
-    setup, angle, moment = task
+    setup, speed, nod, angle, moment = task
     robot = robot_for(setup)
     robot.reset()
     for i in range(30 + moment + 600):
         if i >= 30 + moment:
-            robot.drive(0.25, 0, np.clip(2 * (angle - robot.heading), -0.6, 0.6))
+            robot.drive(speed, 0, np.clip(2 * (angle - robot.heading), -0.6, 0.6))
+        robot.head_pose[1] = -np.radians(nod) * min(i / 30, 1)
         robot.tick()
         if robot.fallen:
             return False
     return bool(robot.position[0] > 1.5)
+
+
+def curves(task) -> bool:
+    """Walks and turns hard at the same time for 12 s, starting at some moment."""
+    setup, speed, turn, moment = task
+    robot = robot_for(setup)
+    robot.reset()
+    for i in range(30 + moment + 600):
+        if i == 30 + moment:
+            robot.drive(speed, 0, turn)
+        robot.tick()
+        if robot.fallen:
+            return False
+    return True
 
 
 def judge_walk(setup: Setup, rated: float, workers: int):
@@ -347,12 +365,18 @@ def judge_walk(setup: Setup, rated: float, workers: int):
     print(", ".join(f"{speed} m/s: {stood[speed]} of {each}" for speed in SHOVES) + ")")
 
     starts = list(product((-0.2, 0, 0.2), range(0, 32, 4)))
-    tries = [(replace(setup, floor=floor), *start) for floor in FLOORS for start in starts]
-    done = Counter()
-    for (on, *_), ok in zip(tries, run_all(crosses, tries, workers), strict=True):
-        done[on.floor] += ok
-    print(f"Crossed at 0.25 m/s, of {len(starts)}: ", end="")
-    print(", ".join(f"{kind} {mm} mm: {done[kind, mm]}" for kind, mm in FLOORS))
+    ways = [(floor, 0.25, 0) for floor in FLOORS] + RUGS_FASTER
+    tries = [(replace(setup, floor=f), v, nod, *start) for f, v, nod in ways for start in starts]
+    done = np.reshape(run_all(crosses, tries, workers), (len(ways), len(starts))).sum(1)
+    print(f"Crossed, of {len(starts)} tries each:")
+    for ((kind, mm), speed, nod), count in zip(ways, done, strict=True):
+        print(f"  {kind} {mm} mm at {speed} m/s" + (f", nose {nod} degrees down" if nod else ""), count)
+
+    starts = list(product((-1.2, 1.2), range(0, 32, 4)))
+    tries = [(setup, speed, *start) for speed in FAST for start in starts]
+    done = np.reshape(run_all(curves, tries, workers), (len(FAST), len(starts))).sum(1)
+    print(f"Still up after 12 s of turning at 1.2 rad/s, of {len(starts)}: ", end="")
+    print(", ".join(f"{speed} m/s: {count}" for speed, count in zip(FAST, done, strict=True)))
 
 
 # --- Getting up
