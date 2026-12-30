@@ -628,7 +628,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 | **Inner shin plate.** Takes the knee's force down to the ankle. | 1.5 or more, in times what the hardest load needs | **3.03**<br>passes<br>In a fall. Getting up decides: 3.52 of 2. | Shin plates v3.1, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | **Outer shin plate.** Joins knee and ankle on the outside. | 1.5 or more, in times what the hardest load needs | **1.79**<br>passes<br>In a fall. | Shin plates v3.1, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | **Foot plate and foot arms.** Carry him at every step. | 1.5 or more, in times what the hardest load needs | **2.99**<br>passes<br>The foot plate in a fall. The arms hold 4.2 and more. | Feet v3.4, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Is the strength program right?.** Against a held beam and a plate with a hole from the textbook, and against bearing rings and bars calculated by hand. | none set | **within 4 % for the beam, 5 % for the plate**<br>The program itself, with no part of him. One maker's printed bars broke where it says or later. No print of ours has been tried. | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/model/LOADS.md#how-far-to-trust-strengthpy) |
+| **Is the strength program right?.** Against a held beam and a plate with a hole from the textbook, and against bearing rings and bars calculated by hand. | none set | **within 5 % of the textbook, on coarse and fine meshes**<br>A hole, a shoulder and a beam on a screw, each on three meshes. Before, a coarse mesh made a sharp corner look 24 % stronger, and next to a screw the answer changed by up to 15 % with the mesh. | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#how-far-to-trust-strengthpy) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -770,6 +770,13 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 | Feet v3.4, walk v2, get-up v3, sole v2.1 | 2.99 | passes<br>The foot plate in a fall. The arms hold 4.2 and more. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Feet v3.1 | 1.80, 1.84 and 1.99 | passes | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | Feet v2.1 | 1.53, 1.84 and 1.99 | passes | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/9454859/docs/decisions.md) |
+
+**Is the strength program right?** (goal: none set)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+|  | within 5 % of the textbook, on coarse and fine meshes | A hole, a shoulder and a beam on a screw, each on three meshes. Before, a coarse mesh made a sharp corner look 24 % stronger, and next to a screw the answer changed by up to 15 % with the mesh. | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#how-far-to-trust-strengthpy) |
+|  | within 4 % for the beam, 5 % for the plate | The program itself, with no part of him. One maker's printed bars broke where it says or later. No print of ours has been tried. | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/model/LOADS.md#how-far-to-trust-strengthpy) |
 
 **To run them again,** from the top folder:
 

@@ -256,7 +256,7 @@ Holes, bosses and gaps are in [`design_rules.py`](design_rules.py). What they ho
 Largest pulls, in falls: `trunk_bottom`'s four screws up to 320 N and 180 N sideways each, `bearing_mount`'s two up to 100 N and 130 N. The left knee's horn screws take up to 630 N sideways each in a 20 cm drop, the two into the leg spacer 570 N.
 
 ## Our parts, weakest first
-> **These numbers are being judged again** since 30 December, 09:30, so don't count on "passes" yet: the strength program looked too coarsely, so parts could come out up to about a quarter too strong. First result: the turn link holds 1.42 times the hardest fall, not 1.51, and needs 1.5.
+> **These numbers are being judged again** since 30 December, 09:30, so don't count on "passes" yet: the strength program looked too coarsely, so parts could come out up to about a quarter too strong. The table below still has the older numbers. In the hardest fall, where 1.5 is needed, the corrected program finds 1.32 for the left neck plate, 1.42 for the turn link and 1.48 each for the nod link and the front deck, which are too weak, and 1.54 for the back cage, 1.56 for the right neck plate and 1.62 for the inner thigh plate.
 
 Judged on 30 December with the loads above, printed solid. The number is how many times the load the part holds, in the hardest single moment of all runs. Bold is the case that decides.
 
@@ -287,13 +287,15 @@ Judged on 30 December with the loads above, printed solid. The number is how man
 - **The hip bracket works at its limit in everyday life too,** and not just in rare falls: walking, getting up and falling all bend its rear arm where it meets the wall, (-36.8, 51.6, 9.2). The hardest of 381 get-ups brings it to 1.997.
 - The turn link is right at its limit: counted one by one, 1 of 439 falls is just below 1.5.
 - Tight screws don't make the back cage stronger. Each foot has to take about 300 N sideways, and the friction of one tight screw holds a third of that at most.
-- Two recordings of the same robot differ by up to 30% in the hardest moment, so don't read much into the second digit.
+- Two recordings of the same robot differ by up to 30% in the hardest moment, and two meshes of the same part by up to 5%, so don't read much into the second digit.
 
 ## How far to trust strength.py
 | Test | Result |
 |---|---|
 | A held beam, against the textbook | Bends and stress within 4% |
-| A plate with a hole, on two meshes | Within 5% of the formula |
+| A plate with a hole and a bar with a shoulder, each on three meshes from 6 to 1.6 mm | Within 5% of the formulas |
+| A beam on a screw, on three meshes | Bends as the textbook says, within 5%. Right beside the screw's head all three agree within 3%, an eighth above the plain formula, which knows no head |
+| A sharp corner on a coarse mesh | Looked 24% stronger than it is. So the program now makes the mesh fine by itself wherever a part comes near its limit, and then it's within 5% of a mesh that is fine everywhere |
 | An L on two screws that can lift and pry, against CalculiX, another solver | Screw pull and corner stress within 8%. The usual sum by hand gives half the pull |
 | [Polymaker's printed ASA bars](https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf) | They broke at 73 MPa in bending and 44 in tension. The tool says broken in between, so it errs on the safe side |
 | A 1.2 mm thin shin plate | Caught |

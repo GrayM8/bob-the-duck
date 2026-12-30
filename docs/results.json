@@ -2351,6 +2351,14 @@
      "note": "The program itself, with no part of him. One maker's printed bars broke where it says or later. No print of ours has been tried.",
      "from": "hardware/model/LOADS.md#how-far-to-trust-strengthpy",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [],
+     "got": "within 5 % of the textbook, on coarse and fine meshes",
+     "measured": false,
+     "note": "A hole, a shoulder and a beam on a screw, each on three meshes. Before, a coarse mesh made a sharp corner look 24 % stronger, and next to a screw the answer changed by up to 15 % with the mesh.",
+     "from": "hardware/model/LOADS.md#how-far-to-trust-strengthpy"
     }
    ]
   },

@@ -16,7 +16,8 @@
 3. It judges each of them against every load.
 
 Stop it whenever you like. It saves the recording once a minute and every part when it is done, and starts again from
-there. With 4 processors the recording takes one to two hours, and a part one to five minutes.
+there. With 4 processors the recording takes one to two hours, and a part two to fifteen minutes:
+one that comes near its limit is solved again with a finer mesh there.
 """
 
 import argparse
