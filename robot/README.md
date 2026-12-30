@@ -91,8 +91,8 @@ In the simulator, driven in eight ways on small and large tables, beds, steps an
 |---|---|
 | Without the guard | 150 of 240 |
 | With it | 0 of 240 |
-| With it, when nothing comes back to the camera from below | 2 of 280, both after a shove |
-| The same, with **On a table** switched on | 0 of 280 |
+| With it, when nothing comes back to the camera from below | 8 of 400 |
+| The same, with **On a table** switched on | 2 of 400, both after a shove |
 
 **What it costs at home:** driven at full speed through 27 furnished homes for 54 minutes, it stood still for nothing once, for 0.3 s. It slowed down 19 times in 10 minutes, mostly for less than 0.1 s, 0.4% of the time in all. The reason is always floor it hasn't seen yet, mostly close beside its feet when it turns. With everything black or shiny and patches of sunlight on the floor it was 53 times and 7% of the time, nearly all of it at the sunlight. There it creeps on once it sees that there is floor behind it.
 
@@ -100,7 +100,7 @@ In the simulator, driven in eight ways on small and large tables, beds, steps an
 
 - **A dark, shiny floor below an edge.** The camera gets nothing back from there, and that looks the same as a black spot on the floor. So switch on **On a table** before it walks on anything raised, and stay close.
 - **On a glossy black table,** or one hardly larger than itself, it mostly refuses to walk.
-- **All of this is simulated.** How badly the real camera sees dark and shiny floor is a guess. Try it first with a hand under the robot.
+- **All of this is simulated,** with the walk of December 29, 2026. A new walk stops and steps back differently, so run `judge_edges.py` again for it. How badly the real camera sees dark and shiny floor is a guess. Try it first with a hand under the robot.
 
 ## Wandering
 
@@ -122,10 +122,10 @@ How it works:
 - Black and shiny things leave gaps in the camera's picture. A gap that starts above floor it does see counts as something standing there.
 - When it still walks into something, it feels that: its body leans forward and its neck is pressed back. It steps back and stays away from that spot for five minutes.
 
-(All numbers from here to the end of this section are being checked again, because the simulated camera mixed up some materials.) In 48 homes it had never seen, with a person walking about, it bumped into something once in about 20 minutes, nearly always brushing the person's shoes with its foot, and never fell. That held with all furniture black or shiny. The version with the edge guard and the speed limits did as well in 24 more homes, but fell once in 96 minutes, at a glass door. Blind it bumps more than 50 times in 10 minutes. Two things turned out to matter:
+In 36 homes it had never seen, with a person walking about, it bumped into something other than glass 17 times in 9 hours: 3 hours as they are, 3 with everything black or shiny, and 3 with tape on the glass doors. All but one of those were the person's shoe or leg. It never fell and got stuck 3 times. In homes as they are it got to 75% of the floor. Blind it bumps into things 42 times in 10 minutes. Two things matter:
 
-- **It has to see the floor near its feet.** The camera sits in the head 15 degrees down, and while wandering the head nods 13 more. Early on, before the robot looked down by itself where it was unsure, 12 degrees in all got it stuck nine times as often as 20. Now the exact angle matters little: 0 to 18 degrees of nod, and short looks down, all came out within chance of each other in 64 minutes each.
-- **Glass is invisible to the camera.** A door with a frame at the bottom is no problem. Into glass that goes down to the floor it walks at walking speed, feels it, steps back and turns away, about twice in 10 minutes in homes with such a door. A strip of tape or stickers 12 to 30 cm above the floor stops that.
+- **It has to see the floor near its feet.** The camera sits in the head 15 degrees down, and while wandering the head nods 13 more. How much exactly seems to matter little between 0 and 18, but that was compared before a mistake in the simulated camera was fixed, so take it as a hint.
+- **Glass is invisible to the camera.** A door with a frame at the bottom is no problem. Into glass that goes down to the floor it walks at walking speed, feels it, steps back and turns away. That happened 22 times in the 3 hours without tape, in 14 of the 36 homes. With a strip of tape or stickers 12 to 30 cm above the floor it never did.
 
 A small distance sensor (VL53L8CX) next to the camera made no difference that could be measured, not even at the glass door: it only sees glass it faces squarely. The simulated floor is flat and dry, there is no sunlight, and how badly the camera sees black things is a guess, so check all of this on the real robot.
 
