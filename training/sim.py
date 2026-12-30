@@ -525,6 +525,14 @@ class Duck:
         """Knock the body to a new speed, in m/s, as if somebody pushed it."""
         self.data.qvel[:2] += [forward, sideways]
 
+    def push_at(self, body: int, place: np.ndarray, force: np.ndarray):
+        """Pushes one body with so many N at this place in the world, until the next call for it.
+
+        On its own, xfrc_applied pushes at the body's middle of mass. That can be far from the
+        place: for "base", which weighs nothing itself, it is 17 cm above the hips."""
+        self.data.xfrc_applied[body, :3] = force
+        self.data.xfrc_applied[body, 3:] = np.cross(place - self.data.xipos[body], force)
+
     @property
     def position(self) -> np.ndarray:
         return self.data.body("base").xpos.copy()

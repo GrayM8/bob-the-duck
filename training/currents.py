@@ -95,8 +95,9 @@ def scene(task) -> dict | None:
         for _ in range(4 * 50 * STEPS_PER_TICK):
             if bob.data.time * 1000 % 20 < 1000 * SIM_DT:
                 bob.think()
-            pull = (spot - bob.data.xpos[held])[:2] * newtons
-            bob.data.xfrc_applied[held, :2] = np.clip(pull, -60, 60)
+            at = bob.data.xpos[held].copy()
+            pull = np.clip((spot - at) * newtons, -60, 60) * [1, 1, 0]
+            bob.push_at(held, at, pull)
             bob.step()
         bob.data.xfrc_applied[:] = 0
         return recorder.stop() | {"ok": not bob.fallen}
