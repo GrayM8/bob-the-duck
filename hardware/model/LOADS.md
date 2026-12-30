@@ -196,6 +196,7 @@ How it was judged, on 30 December: `uv run head_falls.py`. Five separate parts w
 | **Head v4.10 at its true weight, get-up v4** | **56%** (31%) | **13%** (0%) | | |
 | v4.10 with hood and back in PolyMax PC | 21% (9%) | 4% (0%) | | |
 | v4.10 with 33 g less inside | 46% (28%) | 11% (1%) | | |
+| The next head, with a lighter deck, face carrier and floor, 25 g less | 43% (21%) | 8% (3%) | | |
 | Head v4.6, white covers in ASA | 39% (25%) | 7% (2%) | | |
 | v4.6 with hood and back in PolyMax PC | 14% (7%) | 2% (0%) | | |
 | Head v4.4, before its covers got thicker inside | 58% (40%) | 40% (0%) | 9% (6%) | 0% |
@@ -211,6 +212,7 @@ How it was judged, on 30 December: `uv run head_falls.py`. Five separate parts w
 - **What helped is a little plastic at the right places.** Softer washers, sliding covers and another way to fall change nothing: each time the floor pushes just as hard.
 - **What v4.6 has more, all inside, about 7 g:** the hood's lower front corners are filled behind the face, where a gap left only 2.5 mm of plastic. The back is 0.8 mm thicker round the antenna rings and 1.2 mm under the two long screws.
 - **The heavier head is why v4.10 cracks more often than v4.6, not its shape.** In the falls of v4.6 its covers would crack in 7 to 40 of 100, practically as before. 33 g less bring back about half of the difference.
+- **A crack in the deck is at one of its two front posts,** where a screw holds the roof. Nothing with electronics hangs on those posts, and the roof still has three screws then.
 - **What a crack is:** the calculation shows how large the place is where the plastic is over its strength, so where a crack starts. It doesn't show how far it runs. Across the layers this ASA takes [6.7 kJ/m²](https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf) to tear. The head stores about 1 J in a typical fall, and even if all of it went into one crack, that would be 5 cm in a 3 mm wall.
 - **An older version of this page said 54% and 28%.** It counted every tiny point at a sharp inner corner that is over its strength. Counted like that it's 76% and 53% now, for v4.4, with a head that is 19% heavier than then: the floor pushes with 310 instead of 230 N in the middle.
 - Wood, tile and concrete all count as the hard floor. The rug is a guess: 5 mm that give way at 20 N per mm, then flat.
@@ -312,6 +314,7 @@ Judged on 30 December with the loads above, printed solid. The number is how man
 
 - **The back cage has the least reserve.** It breaks first right behind the inserts in its two feet, where the battery pulls it off the deck. In v1.4 it held 1.11 there.
 - **The hip bracket carries the most in everyday life too,** and not just in rare falls. In v1.3 the pull went round the hollow corner on top of its rear arm, beside the servo's plugs, and tore at the layers there: 1.88 when he gets up, too little. With a rounder corner v1.4 holds 2.15.
+- **The battery stays in.** The bar behind it, 7 g of carbon nylon, holds 2.9 times the 220 N with which the battery pushes backward in the hardest of all falls, and 2.15 times if it pressed only on the bar's middle. The cradle around it holds 1.73.
 - **In the neck, falls decide,** because the whole head hangs on it. Before v2.2 its parts held only 1.1 to 1.5 of the 1.5 they need. The servo's free horn turns without holding anything, so all that twists the head goes through the driving one. The calculation counts that right since v2.2.
 - Tight screws don't make the back cage stronger. Each foot has to take about 300 N sideways, and the friction of one tight screw holds a third of that at most.
 - Two recordings of the same robot differ by up to 30% in the hardest moment, and two meshes of the same part by up to 5%, so don't read much into the second digit.
