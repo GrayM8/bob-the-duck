@@ -32,9 +32,10 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `wire_check.py` | Finds wires that go through a part, in many poses. The wires that still do are listed in `test_wire_check.py`, and that list may only get shorter |
 | `hip_cables.py` | Finds the ways of the cables through the hips again, after a change to the body cover, the hip bracket or the thigh |
 | `neck_cables.py` | The same for the wires through the neck and into the head, after a change to the neck, the front deck or the head's floor |
+| `head_wires.py`, `head_cables.py` | Every wire that begins and ends in the head, and the ways that `uv run head_cables.py` finds for them. Run it again after a change to the head |
+| `head_board.png`, `pin_guard.png` | How to solder the head's two little boards. `board_drawings.py` draws them from `parts/head_board.py` and `parts/pin_guard.py`, and a test checks both circuits |
 | `bundle.py` | Where each wire lies in the flat bundle that goes up the neck, and its way in the tray that lets the head turn |
 | `board_cables.py` | Finds the ways of the wires that lie still inside the body, one round the other, after a change to the power board, the covers or the frame |
-| `head_cables.py` | The same for the wires in the head |
 | `one_body.py`, `lead_wire.py` | What these use: how a wire finds its way, and what shape a loose or flat one takes |
 | `cut.py` | Draws a true-to-scale cut through the robot, or around one part, with overlaps in pink |
 | `picture.py` | A picture of any parts and wires from any side, with others left out or half clear. For showing how something sits behind a cover |

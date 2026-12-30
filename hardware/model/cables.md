@@ -38,8 +38,21 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 | Neck, second ground wire | Power board | Blank plug | 1 x 22 AWG | 590 mm | 22 AWG wire, soldered | 22 AWG wire |
 | Regulator, plus (two wires) | Power board | 5 volt regulator | 2 x 22 AWG | 520 mm | Micro-Fit 3.0, 4 pins | two solder holes 1.02 mm, 2.54 apart |
 | Regulator, minus (two wires) | Power board | 5 volt regulator | 2 x 22 AWG | 510 mm | Micro-Fit 3.0, 4 pins | two solder holes 1.02 mm, 2.54 apart |
+| Regulator to computer, 5 V | 5 volt regulator | Raspberry Pi 5 with fan | 1 x 22 AWG | 270 mm | solder hole 1.02 mm | 2 crimped contacts in the 2 x 7 housing over pins 1 to 14 |
+| Regulator to computer, ground | 5 volt regulator | Raspberry Pi 5 with fan | 1 x 22 AWG | 280 mm | solder hole 1.02 mm | 2 crimped contacts in the 2 x 7 housing over pins 1 to 14 |
+| Regulator to lever connector, 5 V | 5 volt regulator | Head's 5 V connector | 1 x 22 AWG | 300 mm | solder hole 1.02 mm | bare wire, 11 mm, 24 to 12 AWG |
+| Regulator to lever connector, ground | 5 volt regulator | Head's ground connector | 1 x 22 AWG | 260 mm | solder hole 1.02 mm | bare wire, 11 mm, 24 to 12 AWG |
+| Hearing board, 5 V | Head's 5 V connector | Hearing and voice board | 1 x 24 AWG | 100 mm | bare wire, 11 mm, 24 to 12 AWG | wire in the plug, PH2.0 |
+| Hearing board, ground | Head's ground connector | Hearing and voice board | 1 x 24 AWG | 160 mm | bare wire, 11 mm, 24 to 12 AWG | wire in the plug, PH2.0 |
+| Head's little board, 5 V | Head's 5 V connector | Head's little board | 1 x 22 AWG | 130 mm | bare wire, 11 mm, 24 to 12 AWG | solder hole 1.0 mm |
+| Head's little board, ground | Head's ground connector | Head's little board | 1 x 22 AWG | 190 mm | bare wire, 11 mm, 24 to 12 AWG | solder hole 1.0 mm |
+| Antennas' servo board, 5 V | Head's little board | Antennas' servo board | 1 x 22 AWG | 70 mm | solder hole 1.0 mm | screw terminal |
+| Antennas' servo board, ground | Head's little board | Antennas' servo board | 1 x 22 AWG | 80 mm | solder hole 1.0 mm | screw terminal |
+| Left eye | Head's little board | Left eye screen | 3 x 28 AWG | 90 mm | 3 solder holes 1.0 mm | SH1.0 12-pin |
+| Right eye | Head's little board | Right eye screen | 3 x 28 AWG | 180 mm | 3 solder holes 1.0 mm | SH1.0 12-pin |
+| Headlamp | Head's little board | Headlamp | 2 x 26 AWG | 130 mm | the lamp's plug, JST PH | 2 wires, soldered flat onto the star |
 
-Wire in all, without anything spare: 0.2 m of 18 AWG, 9.6 m of 22 AWG, 0.5 m of 24 AWG, 0.4 m of 26 AWG.
+Wire in all, without anything spare: 0.2 m of 18 AWG, 11.2 m of 22 AWG, 0.7 m of 24 AWG, 0.7 m of 26 AWG, 0.8 m of 28 AWG.
 
 ## What to watch for
 
@@ -73,6 +86,19 @@ Wire in all, without anything spare: 0.2 m of 18 AWG, 9.6 m of 22 AWG, 0.5 m of 
 - **Neck, second ground wire:** carries ground. Soldered to the board. At the other end one contact in the blank plug, held by a drop of hot glue.
 - **Regulator, plus (two wires):** carries 11.1 V. Lies in the flat bundle up the neck. Both pairs share one locking plug at the board. The regulator sits beside the computer, so its 5 volts don't sag on a long wire.
 - **Regulator, minus (two wires):** carries ground. Lies in the flat bundle up the neck. Both pairs share one locking plug at the board. The regulator sits beside the computer, so its 5 volts don't sag on a long wire.
+- **Regulator to computer, 5 V:** carries 5 V. Goes up in front of the bar over the regulator and along the right rail of the deck, then round the computer's front edge to its pins. Solder two pieces of the same wire, both 25 mm long, to its end, one for each pin. Like that both pins carry the same. Put a tie round both wires behind the computer, so they can't swing.
+- **Regulator to computer, ground:** carries ground. Goes up in front of the bar over the regulator and along the right rail of the deck, then round the computer's front edge to its pins. Solder two pieces of the same wire, both 25 mm long, to its end, one for each pin. Like that both pins carry the same. Put a tie round both wires behind the computer, so they can't swing.
+- **Regulator to lever connector, 5 V:** carries 5 V. Goes up in front of the bar over the regulator, along the right rail of the deck and down in front.
+- **Regulator to lever connector, ground:** carries ground. Goes up in front of the bar over the regulator, along the right rail of the deck and down in front.
+- **Hearing board, 5 V:** carries 5 V. 24 AWG with a thin cover, such as UL1061: the plug points down, and only a thin wire can turn between it and the floor. In the green terminal of this board 5 V would do nothing: it wants 12 V. That terminal stays empty.
+- **Hearing board, ground:** carries ground. 24 AWG with a thin cover, such as UL1061: the plug points down, and only a thin wire can turn between it and the floor. In the green terminal of this board 5 V would do nothing: it wants 12 V. That terminal stays empty.
+- **Head's little board, 5 V:** carries 5 V. For the eyes, the lamp and the antennas.
+- **Head's little board, ground:** carries ground. For the eyes, the lamp and the antennas.
+- **Antennas' servo board, 5 V:** carries 5 V. After the fuse. The board says 9 to 12.6 V, but it only passes this voltage on to the servos, and they want 5 V.
+- **Antennas' servo board, ground:** carries ground. After the fuse. The board says 9 to 12.6 V, but it only passes this voltage on to the servos, and they want 5 V.
+- **Left eye:** carries 5 V, ground and eye data. Three thin wires side by side. A cable with this plug comes with the eye: keep the wires of pins 1 (ground), 2 (5 V) and 12 (data), and pull the other nine out of the plug. If it is too short, solder on wire of 28 AWG, the thickest that fits this plug.
+- **Right eye:** carries 5 V, ground and eye data. Three thin wires side by side. A cable with this plug comes with the eye: keep the wires of pins 1 (ground), 2 (5 V) and 12 (data), and pull the other nine out of the plug. If it is too short, solder on wire of 28 AWG, the thickest that fits this plug.
+- **Headlamp:** carries lamp plus and lamp minus. A bought plug with two wires, soldered to the lamp. The solder may stand up 2 mm at most, or it touches the reflector's metal coat.
 
 ## Not in the 3D model yet
 
@@ -80,13 +106,6 @@ Wire in all, without anything spare: 0.2 m of 18 AWG, 9.6 m of 22 AWG, 0.5 m of 
 |---|---|---|---|---|
 | Computer, over a small guard on its pins | Servo board | 3 x 30 AWG | about 670 mm | Its way up the neck, on top of the regulator's wires, is still being worked out. |
 | Motion sensor | Computer | 4 x 30 AWG | about 610 mm | Its way up the neck, on top of the regulator's wires, is still being worked out. |
-| 5 V regulator, first hole | Computer's pins 2, 4, 6 and 14 | 22 AWG | about 100 mm | Its way through the head is not drawn yet. |
-| 5 V regulator, second hole | 5 V split | 22 AWG | to measure | Its way through the head is not drawn yet. |
-| 5 V split | Hearing board | 24 AWG | to measure | Its way through the head is not drawn yet. |
-| 5 V split, over a 1N5817 diode | Left eye | 24 AWG | to measure | Its way through the head is not drawn yet. |
-| 5 V split, over a 1N5817 diode | Right eye | 24 AWG | to measure | Its way through the head is not drawn yet. |
-| 5 V split, over 5.6 ohm | Headlamp and its transistor | 24 AWG | to measure | Its way through the head is not drawn yet. |
-| 5 V split, over a resettable fuse 60R110XU | Antennas' servo board, 470 uF across its terminal | 22 AWG | to measure | Its way through the head is not drawn yet. |
 | Computer | Antennas' servo board | USB cable | to measure | Its way through the head is not drawn yet. |
 | Antennas' servo board | Left antenna servo | its own cable | to measure | Its way through the head is not drawn yet. |
 | Antennas' servo board | Right antenna servo | its own cable, made longer | to measure | Its way through the head is not drawn yet. |
@@ -95,6 +114,6 @@ Wire in all, without anything spare: 0.2 m of 18 AWG, 9.6 m of 22 AWG, 0.5 m of 
 | Computer | Hearing board | USB cable | to measure | Its way through the head is not drawn yet. |
 | Hearing board | Microphone ring | its ribbon | to measure | Its way through the head is not drawn yet. |
 | Hearing board | Speaker | its own wire, 65 mm, made longer | to measure | Its way through the head is not drawn yet. |
-| Computer's pin 8 | Both eyes, one wire that splits | 30 AWG | to measure | Its way through the head is not drawn yet. |
-| Computer's pin 12 | Headlamp's transistor | 30 AWG | to measure | Its way through the head is not drawn yet. |
+| Computer's pin 8 | Head's little board, for both eyes | 28 AWG | to measure | Its way through the head is not drawn yet. |
+| Computer's pin 12 | Head's little board, the lamp's switch | 28 AWG | to measure | Its way through the head is not drawn yet. |
 | Computer's fan socket | Cooler's fan | its own cable | to measure | Its way through the head is not drawn yet. |

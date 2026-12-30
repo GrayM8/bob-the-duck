@@ -164,9 +164,7 @@ def _cooler_bodies():
 
 
 def _pi5_rooms(cooler=True):
-    x, y = _pi(32.5, 52.5)
-    rooms = [
-        Room("header plug: a flat 40-wire cable, 15 mm above the board", box(x - 27.5, x + 27.5, y - 3.2, y + 3.2, 2.5, 15)),
+    rooms = [  # what goes onto the pins is drawn: pin_plug() and pin_guard.py
         Room("right-angle USB-A plugs", _pi_box(88, 106, 21.76, 54.29, 0.4, 16.4)),
         Room("camera cable, bending away", _pi_box(46.8, 56.8, 0.7, 16.2, 4.1, 12)),
         Room("memory card on its way out", _pi_box(-16, -1, 22.6, 33.6, -3.0, -1.41)),
@@ -185,8 +183,9 @@ def _pi_ports(pin1, usb_y, camera_x):
     return (
         Port("header", (x, y, 8.5), (0, 0, 1), "2 x 20 pins, 2.54 mm", PI_PINS),
         # Where the wires come out of the housings on some of its pins, 14 mm long
+        *[Port(name, (x + column * 2.54, y + 2.54, 17), (0, 0, 1), f"{len(pins)} crimped contact{'s' * (len(pins) > 1)} in the 2 x 7 housing over pins 1 to 14", tuple(PI_PINS[n - 1] for n in pins))
+          for name, column, pins in (("5 V pins", 0.5, (2, 4)), ("ground pins", 4, (6, 14)), ("eyes' pin", 3, (8,)), ("lamp's pin", 5, (12,)))],
         Port("sensor pins", (x + 1.75 * 2.54, y, 17), (0, 0, 1), "crimped contacts in a 2 x 7 housing over pins 1 to 14", tuple(PI_PINS[n - 1] for n in (1, 3, 5, 9)), row=(1, 0, 0)),
-        Port("servo pins", (x + 15.7 * 2.54, y + 1.27, 17), (0, 0, 1), "crimped contacts in a 2 x 2 housing over pins 31 to 34", tuple(PI_PINS[n - 1] for n in (32, 33, 34)), row=(1, 0, 0)),
         *[Port(f"usb {i + 1}", (45.5, v - 28, z), (1, 0, 0), "USB-A") for i, (v, z) in enumerate((v, z) for v in usb_y for z in (4.4, 12.0))],
         *[Port(f"camera {i}", (*_pi(v, 8.4), 4.1), (0, 0, 1), "ribbon, 22-pin 0.5 mm") for i, v in enumerate(camera_x)],
         Port("usb-c power", (*_pi(11.2, -1.3), 1.6), (0, -1, 0), "USB-C, not used: power comes in through the header"),
@@ -221,6 +220,25 @@ def raspberry_pi_5(cooler=True):
         holes=tuple(Hole((x, y, 0), (0, 0, 1), 2.7, "M2.5 clearance") for x, y in PI_HOLES),
         rooms=lambda: _pi5_rooms(cooler),
     )
+
+
+PIN_PLUG = 7, 14.0  # columns and mm tall
+
+
+@cache
+def pin_plug():
+    """The housing over the computer's pins 1 to 14. Origin: the middle of its open end, z away from the computer."""
+    columns, tall = PIN_PLUG
+    wide = columns * 2.54 + 0.2
+    spots = [((i - (columns - 1) / 2) * 2.54, s) for i in range(columns) for s in (1, -1)]
+    windows = [box(x - 0.8, x + 0.8, s * 2.54 - 0.4, s * 2.54 + 0.4, 5.0, 9.0) for x, s in spots]
+    holes = [box(x - 0.5, x + 0.5, s * 1.27 - 0.5, s * 1.27 + 0.5, -1, 7) for x, s in spots]  # the computer's pins go in there
+    return Part(
+        "pin_plug", "Plug on pins 1 to 14", "bought", "electronics", "Brings 5 V to the computer and connects the motion sensor, both eyes and the lamp's switch. One housing for all, so that nothing can sit one pin off.",
+        lambda: [Body("housing", box(-wide / 2, wide / 2, -2.54, 2.54, 0, tall) - windows - holes, BLACK)],
+        Shape("maker drawing", "https://www.harwin.com/products/M20-1070700", 0.2, "17.98 x 5.08 x 14 mm, as shops list it. The windows are guessed."),
+        1.5, maker="Harwin M20-1070700", price=0.42, link="https://www.digikey.com/en/products/detail/harwin-inc/M20-1070700/3724361",
+    )  # fmt: skip
 
 
 # ---------------------------------------------------------------- camera
@@ -368,9 +386,11 @@ def ears_board():
         ports=(
             Port("usb-c", (-1.3, y0 - 1.33, 1.6), (0, -1, 0), "USB-C"),
             Port("usb", (-20.6, y0 + 0.3, 2.9), (0, -1, 0), "PH2.0 4-pin, locking", ("5 V", "D-", "D+", "GND")),
+            # 4 mm inside the plug, where the wires are still straight. It sticks out 2 mm, and behind it they may bend. Which end is 5 V is printed on the board
+            *[Port(f"usb {pin}", (-20.6 + x, y0 + 2.0, 2.9), (0, -1, 0), "wire in the plug, PH2.0", (pin,)) for pin, x in (("5 V", -3), ("GND", 3))],
             Port("speaker", (-20.9, y1 - 3.0, 6), (0, 0, 1), "PH2.0 2-pin"),
             Port("microphones", (0, y1, 1), (0, 1, 0), "ribbon, 24-pin 0.5 mm"),
-            Port("power", (17.8, y1, 4), (0, 1, 0), "screw terminal, 5 or 12 V"),
+            Port("power", (17.8, y1, 4), (0, 1, 0), "screw terminal, 12 V only, stays empty"),
         ),
         holes=tuple(Hole((x, y, 0), (0, 0, 1), 3.3, "M3 clearance") for x in (-31.25, 31.25) for y in (-22.1, 22.1)),
         rooms=lambda: [
@@ -552,7 +572,7 @@ def headlamp():
         maker="Adafruit 518",
         price=3.95,
         link="https://www.adafruit.com/product/518",
-        ports=(Port("wires", (6.1, 3.5, 0.1), (0, 0, 1), "2 wires, soldered on", ("+", "-")),),
+        ports=(Port("wires", (6.1, -5.0, 0.8), (0, -1, 0), "2 wires, soldered flat onto the star", ("+", "-"), row=(1, 0, 0)),),  # they leave downward, and nothing may stand up more than 2 mm
     )
 
 

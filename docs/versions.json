@@ -96,8 +96,14 @@
         "version": "v4.4",
         "date": "2026-12-30 00:17",
         "commit": "de3eb32",
-        "state": "in use",
+        "state": "replaced",
         "what": "Looks the same as v4.3. The 5 V regulator is screwed to a mount of its own with air round it, the wires get places to be tied down, and the deck arches over the neck's upper link."
+      },
+      {
+        "version": "v4.5",
+        "date": "2026-12-30 06:58",
+        "state": "in use",
+        "what": "Looks the same as v4.4. A little board of its own holds what would have hung loose in the 5 V wires, a second one guards the computer's pins, and all power wires have a real way with places to tie them down. The bridges in front of the lever connectors now let a tie go round the wires, which v4.4's couldn't."
       }
     ]
   },
@@ -219,7 +225,8 @@
         "version": "v4",
         "date": "2026-12-30 06:07",
         "state": "in use",
-        "what": "Neck links v2, and a dent inside the left half of the cover for a screw head."
+        "what": "Neck links v2, and a dent inside the left half of the cover for a screw head.",
+        "commit": "ec3c47b"
       }
     ]
   },
@@ -267,7 +274,8 @@
         "version": "v2",
         "date": "2026-12-30 06:07",
         "state": "in use",
-        "what": "Our own neck plates and head servo holder join the links, so no published part is left in the neck. The turn and tilt link now has a print file of its own: it stands on a foot that is cut off afterward."
+        "what": "Our own neck plates and head servo holder join the links, so no published part is left in the neck. The turn and tilt link now has a print file of its own: it stands on a foot that is cut off afterward.",
+        "commit": "ec3c47b"
       }
     ]
   },
@@ -357,7 +365,8 @@
         "version": "v3.6",
         "date": "2026-12-30 06:21",
         "state": "in use",
-        "what": "Battery cradle v3.2."
+        "what": "Battery cradle v3.2.",
+        "commit": "cfabed2"
       }
     ]
   },
@@ -500,7 +509,8 @@
         "version": "v3.2",
         "date": "2026-12-30 06:21",
         "state": "in use",
-        "what": "The bar's grip is round behind like the bar itself, because the thicker wall of v3.1 cut into its corner."
+        "what": "The bar's grip is round behind like the bar itself, because the thicker wall of v3.1 cut into its corner.",
+        "commit": "cfabed2"
       }
     ]
   },
@@ -552,7 +562,8 @@
         "version": "v4",
         "date": "2026-12-30 06:07",
         "state": "in use",
-        "what": "Hip blocks v3. No published part is left in the hips."
+        "what": "Hip blocks v3. No published part is left in the hips.",
+        "commit": "ec3c47b"
       }
     ]
   },
@@ -633,7 +644,8 @@
         "version": "v3",
         "date": "2026-12-30 06:07",
         "state": "in use",
-        "what": "An upper block of our own, a cap on the servo that leans the leg. It holds 3.3 times the hardest of 439 falls."
+        "what": "An upper block of our own, a cap on the servo that leans the leg. It holds 3.3 times the hardest of 439 falls.",
+        "commit": "ec3c47b"
       }
     ]
   },
@@ -998,9 +1010,15 @@
       {
         "version": "v5",
         "date": "2026-12-30 05:49",
-        "state": "in use",
+        "state": "replaced",
         "what": "Every wire in the body has a real way around the parts, to power board v3.3 with its own plugs, and one list names all connections of the robot. The two thin cables up the neck and the wires in the head come next.",
         "commit": "7290155"
+      },
+      {
+        "version": "v5.1",
+        "date": "2026-12-30 06:58",
+        "state": "in use",
+        "what": "All power wires in the head have real ways too, 13 of them, from the regulator to everything that needs 5 V. USB cables, ribbons and signals in the head come next."
       }
     ]
   },

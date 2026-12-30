@@ -1,6 +1,6 @@
 # The head: antenna servos and 5 volts
 
-Two open points, solved with bought parts. No second board of our own is needed. Nothing here has been tried.
+Two open points, solved with bought parts and two little boards, soldered by hand on half a hole board each. Nothing here has been tried.
 
 ## Antenna servos: take the Feetech SCS0009
 
@@ -37,11 +37,12 @@ If the head should not change: keep the XL330 and wait for stock.
 | [Waveshare Bus Servo Adapter (A)](https://www.waveshare.com/bus-servo-adapter-a.htm) and a short cable from USB-A to its USB plug | 1 | 4.99 + *5* |
 | Blank plug: Molex 50-37-5033, empty, for the last neck servo's free socket | 1 | [0.13](https://www.digikey.com/en/products/detail/molex/0050375033/280419) |
 | WAGO 221-415 lever connector | 2 | 1.13 |
-| Resettable fuse, Littelfuse 60R110XU | 1 | *0.80* |
-| Capacitor, 470 uF, 10 V | 1 | *0.40* |
+| Resettable fuse, Littelfuse RUEF110 | 1 | *0.60* |
+| Capacitor, 470 uF, 10 V | 1 | *0.70* |
 | Diode 1N5817, one for each eye | 2 | 0.39 |
-| Socket housings with crimp contacts for the Pi's pins: 2 x 7 for 1 to 14, and 2 x 2 for 31 to 34 | 1 each | *2* |
-| **In all, without wire** | | **about 34.50** |
+| Pin guard: 2 diodes BAT85, resistors 100 ohm, 470 ohm and 1 k, socket with 2 x 10 holes | 1 | *2* |
+| Plug with crimp contacts for the Pi's pins 1 to 14, 2 x 7 | 1 | *1.50* |
+| **In all, without wire** | | **about 36** |
 
 *Italic = my guess or a price seen in a search.* Two XL330 alone would be $55.
 
@@ -55,21 +56,28 @@ Pololu D36V50F5, 5.5 A. All in amps at 5 V.
 | Depth camera | 0.3 | 0.35 | the Pi's USB |
 | Hearing board and speaker | 0.25 | 0.8 | its own 5 V plug |
 | Two eyes | 0.2 | 0.3 | a 1N5817 diode each |
-| Headlamp | 0 | 0.32 | transistor and 5.6 ohm |
-| Two antenna servos, blocked | 0.05 | 1.6 | fuse, adapter's screw terminal |
+| Headlamp | 0 | 0.32 | transistor and 5.6 ohm, 2 W |
+| Pin guard's 100 ohm | 0.03 | 0.03 | the Pi's 3.3 V |
+| Two antenna servos, blocked | 0.05 | 1.6 | fuse, servo board's screw terminal |
 | **All** | **1.8** | **5.2** | |
 
 It fits even with both antennas blocked. With XL330s it would be 6.5 A and wouldn't. With the force limit, the antennas stay under 0.8 A.
 
-**How the wires split.** The regulator has two 5 V holes, 1.0 mm wide, so 20 AWG is the thickest that fits. 22 AWG is enough and spares us an order at another shop.
-1. **First hole: only the Pi**, 22 AWG, 100 mm, split at the end into pins 2 and 4. At 2.2 A it loses 23 mV.
-2. **Second hole: everything else**, 22 AWG to a pair of WAGO 221-415 lever connectors, one for 5 V and one for ground. From there 24 AWG to the hearing board, the eyes and the lamp, and 22 AWG to the antennas.
+**How the wires split.** The regulator has two 5 V holes, 1.0 mm wide, so 20 AWG is the thickest that fits. We take 22 AWG: it is enough, and the rest of the robot uses it too.
+1. **First hole: only the Pi**, 22 AWG, 240 mm. Each wire ends in two short, equally long pieces, one for each contact: pins 2 and 4, and pins 6 and 14. At 2.2 A it loses about 55 mV there and back.
+2. **Second hole: everything else**, 22 AWG, 270 mm, to a pair of WAGO 221-415 lever connectors, one for 5 V and one for ground. From there 24 AWG to the hearing board and 22 AWG to the head's little board.
+
+**The head's little board** holds what would otherwise hang loose in the wires: the antennas' fuse and capacitor, a diode for each eye, the lamp's resistor and transistor. [How to solder it](../../model/head_board.png). From it 22 AWG go to the antennas' servo board, three wires of 28 AWG to each eye (the thickest its plug takes) and a plug to the lamp.
+
+**The hearing board** takes 5 V only through its 4-pin JST plug or its USB-C. The green terminal wants 12 V and stays empty. So one plug carries 5 V and ground from the lever connectors, and the two data wires and ground of the Pi's USB cable. The 5 V wire of that cable is cut off: the Pi and the regulator must not feed each other there. Seeed says it needs no 5 V from USB to be found.
 
 **So the Pi's 5 V stays up.** It slows down below 4.63 V.
-- The antennas' branch goes through a resettable fuse, Littelfuse 60R110XU (holds 1.1 A, opens at 2.2 A), then a 470 uF, 10 V capacitor at the adapter. A short there can't hold the 5 V down for longer than a few seconds.
+- The antennas' branch goes through a resettable fuse, Littelfuse RUEF110 (holds 1.1 A, opens at 2.2 A, 0.07 to 0.17 ohm), then a 470 uF, 10 V capacitor. A short there can't hold the 5 V down for longer than a few seconds.
 - The speaker shares no wire with the Pi, only the regulator.
 - Set `PSU_MAX_CURRENT=5000` once, or the Pi limits its USB sockets to 0.6 A in all. Never power it through its own USB-C at the same time.
 
-**Plugs that can't be swapped.** The Pi's pins 1 to 14 (5 V, ground, sensor cable, eyes, lamp) go into one 2 x 7 housing at the end of the pin row, so nothing can shift by a pin. The servos' three wires go into a 2 x 2 housing on pins 31 to 34, where a shifted plug meets no power. [robot/pins.toml](../../../robot/pins.toml) lists every pin. The hearing board and the eyes have plugs of their own shape. The lamp is soldered. The antennas' 5 V sits in a screw terminal.
+**Plugs that can't be swapped.** The Pi's pins 1 to 14 (5 V, ground, sensor cable, eyes, lamp) go into one 2 x 7 housing at the end of the pin row, so nothing can shift by a pin. [robot/pins.toml](../../../robot/pins.toml) lists every pin. The hearing board, the eyes and the lamp have plugs of their own shape. The antennas' 5 V sits in a screw terminal.
+
+**The pin guard** sits on pins 17 to 36. The servos' data comes up the neck there, and a crushed cable could bring 12.6 V. The Pi's pins stand 3.8 V. So there are 470 ohm in the wire to pin 32, 1 k in the one to pin 33, a BAT85 diode from each of these pins to 3.3 V, and 100 ohm from 3.3 V to ground. Both wires at 12.6 V bring 28 mA, and the 100 ohm take 33. [How to solder it](../../model/pin_guard.png).
 
 **To measure:** everything on, both antennas held still by hand, speaker loud. `vcgencmd get_throttled` must stay 0, and the 5 V at the Pi's pins above 4.8 V.

@@ -36,7 +36,7 @@ import design_rules as rules  # noqa: E402
 import shapes  # noqa: E402
 from core import Body, Item, turned  # noqa: E402
 from parts import motion  # noqa: E402
-from parts.head_shell import ADAPTER, ANTENNA, BEARING_TOP, CAMERA, COMPUTER, DEPTH, EYE, LAMP, LOOK_DOWN, REFLECTOR, REGULATOR, RING, SERVO_FACE, SPEAKER, SPIN, WAGOS  # noqa: E402
+from parts.head_shell import ADAPTER, ANTENNA, BEARING_TOP, CAMERA, COMPUTER, DEPTH, EYE, HEAD_BOARD, LAMP, LOOK_DOWN, REFLECTOR, REGULATOR, RING, SERVO_FACE, SPEAKER, SPIN, WAGOS  # noqa: E402
 from parts.printed import _design  # noqa: E402
 from robot import head_bought  # noqa: E402
 
@@ -269,7 +269,8 @@ MOUNT_EARS = [(x, s * 27.4) for x in (46, 76) for s in (1, -1)]  # the four hole
 EAR_TOP, EAR_SEAT = 223.8, 220.3  # of those holes: their upper end, and where a screw's head sits below. ../frame/head_holder.py has the same
 ROOF_SCREWS = [(x, s * 38) for x in (27, 76.5) for s in (1, -1)]  # hood to deck
 SHOWN = 2.6  # mm from the roof down to the seat of these screws: the head's top is level with the roof at the hole's low edge
-RAIL_TIES = [(14, 34), (62, 39)]  # x, y: where the wires are tied to the deck's rails, the same on both sides
+RAIL_TIES = [(14, 34, 0, 6.8), (62, 39, 0, 6.8), (14, -30.6, 0, 4.5), (41.5, -39.5, -45, 4.8)]  # x, y: where wires are tied to the deck's rails, which way they run there, and mm between the slots.
+# The regulator's four lie on the right rail
 BEARING_SCREWS = [(-45.3, s * 23.5) for s in (1, -1)]  # back to bearing holder
 SIDE_SCREWS = [(22, 195)]  # hood to floor, from the side: x, z
 LOW_SCREWS = [(88, s * 79) for s in (1, -1)]  # hood to floor, from below: there the hood's rim turns in, and a post on the floor would lock it
@@ -511,13 +512,23 @@ def tray(parts):
             a = y + s * 15.1
             spring = [(a, 171), (a + s * 1.2, 171), (a + s * 1.2, z + 9.6), (a, z + 9.6), (a - s * 0.5, z + 8.9), (a, z + 8.4)]
             floor = fuse(floor, prism("front", spring, x - 7, x + 7))
-        # a small bridge in front of it: a cable tie goes under it and round the wires
-        floor = fuse(floor, box(x + 22, x + 27, y - 8.3, y + 8.3, 171, z + 4.5)) - box(x + 21, x + 28, y - 6.5, y + 6.5, z - 0.6, z + 2)
+        # a small bridge in front of it, each wire before its own hole: a cable tie goes under it from side to side and round all of them
+        floor = fuse(floor, box(x + 21.5, x + 27.5, y - 11.9, y + 11.9, 171, z + 3)) - box(x + 23, x + 26, y - 13, y + 13, z - 0.7, z + 1.2)
     x, y, z = ADAPTER  # two posts behind the antennas' adapter: a screw in each of its lower corners, and nothing behind its solder pins
     for k, dx in enumerate((-14, 14)):
         inside = HELM(-1) if dx > 0 else FLAT(-STEP - 1)  # the wall slopes in at the bottom, and the posts must end in it
         floor = fuse(floor, box(x + dx - 3.5, x + dx + 3.5, y + 0.1, y + 5.5, 171, z - 14.5) & inside) - at((x + dx, y + 0.1, z - 18.5), -Y) * rules.pilot_hole("M2.5", 5, up=(0, 1))
         parts.screw(f"adapter_{k}", (x + dx, y - 1.6, z - 18.5), -Y, 6, 0, "M2.5", "socket")
+    x, y, z = HEAD_BOARD  # the same for the little board along the left wall, by the two screw holes at its lower edge
+    for k, dx in enumerate((-17.6, 17.6)):
+        post = box(x + dx - 3.2, x + dx + 3.2, y + 1.6, y + 9, 171, z - 10.1) & HELM(-1)
+        post = post - (box(0, 200, 0, 200, SPLIT - 0.75, 300) - HELM(-3.7))  # above the seam the hood's wall is there, so it stays 1 mm off that
+        floor = fuse(floor, post) - at((x + dx, y + 1.6, z - 12.6), -Y) * rules.pilot_hole("M2", 5, up=(0, 1))
+        parts.screw(f"board_{k}", (x + dx, y, z - 12.6), -Y, 6, 0, "M2", "socket")
+    # a pad under the computer's lower USB sockets for the two thin cables that come up the neck. Its inner edge is round, because
+    # they move there when the head tilts. The tie goes round it through a tunnel, so nothing shows from below
+    edge = [(-60 + 1.5 * math.sin(a), 173.3 + 1.5 * math.cos(a)) for a in np.linspace(0, math.pi / 2, 7)]
+    floor = fuse(floor, prism("front", [(-67, 171.5), (-67, 174.8), *edge, (-58.5, 171.5)], -18.6, -10) & FLAT(-STEP - 1)) - box(-20, -8, -64.5, -61.5, 172.0, 173.6)
     # the regulator gets hot, so only three small feet at its screws touch it. The posts stand 2.5 mm behind the board, and
     # the inner one starts beside the neck's hole and leans over it. They end at x -34: from there on the neck's wires swing
     x, y, z = REGULATOR
@@ -526,11 +537,16 @@ def tray(parts):
     tall = box(x + 2.5, x + 6.1, outer - 3, outer + 3, 171, z + 13.5)
     # between them a shelf under the wires, with two slots for a 2.5 mm cable tie: it takes every pull off the solder joints
     shelf = box(x + 2.5, x + 7.7, outer, inner, z - 14.7, z - 12) - tie_slots(x + 5.1, y, 180, 195) - box(x + 2, x + 3.1, y - 7.6, y + 7.6, z - 12.8, z)  # lower at the edge, clear of the solder
-    floor = fuse(floor, lean, box(x + 2.5, x + 6.1, inner - 3, inner + 3, z - 16, z - 7.5), tall & FLAT(-STEP - 1), shelf)
-    # a mast beside the board: the 5 V wires go up along its inner side, and a groove keeps their tie in place
+    floor = fuse(floor, lean, box(x + 2.5, x + 6.1, inner - 2.6, inner + 3, z - 16, z - 7.5), tall & FLAT(-STEP - 1), shelf)
+    # a mast beside the board, and a crossbar from it to the outer post: the board's four wires go up in front of its nose,
+    # two before two, and their tie goes through the slots beside the nose
     root = prism("front", [(inner, z - 16), (inner + 3, z - 16), (inner + 6.6, z - 12), (inner + 6.6, z - 10), (inner, z - 10)], x + 2.5, x + 6.1)
-    mast = box(x + 2.5, x + 6.1, inner + 2.9, inner + 6.6, z - 11, z + 7) - box(x + 2, x + 3, -90, 0, z + 2, z + 4.9) - box(x + 5.6, x + 7, -90, 0, z + 2, z + 4.9)
-    floor = fuse(floor, root, mast)
+    mast = box(x + 2.5, x + 6.1, inner + 2.9, inner + 6.6, z - 11, z + 13.5)
+    bar = box(x + 2.5, x + 6.9, outer - 3, inner + 6.6, z + 6.5, z + 13.5) & FLAT(-STEP - 1)
+    middle = y + 7.95  # between the four wires, clear of the neck's two that swing beside them
+    nose = prism("side", [(x + 6, z + 6.5), (x + 7.6, z + 6.5), (x + 11.1, z + 9), (x + 11.1, z + 13.5), (x + 6, z + 13.5)], middle - 2.65, middle + 2.65)
+    floor = fuse(floor, root, mast, bar, nose) - [box(x, x + 12, *sorted((middle + s * 2.7, middle + s * 4.3)), z + 9, z + 12) for s in (1, -1)]
+    floor = floor - box(x + 2, x + 9, y + 2.7, y + 7.5, z - 12.6, z - 11.5)  # the lower two come out just above the shelf
     for k, (across, up) in enumerate(((inner, -10.55), (outer, -10.55), (outer, 10.55))):
         foot = at((x, across, z + up), -X)
         floor = fuse(floor, foot * Pos(0, 0, -2) * Cylinder(2.6, 4)) - foot * rules.pilot_hole("M2", 5, up=(0, 1))
@@ -538,11 +554,13 @@ def tray(parts):
     # two air slots in the chin, for the depth camera's heat plate behind it
     ribs = [box(90, 130, y - 1, y + 1, 170, 183) & HELM(-1.2) for y in (-14, 0, 14)]  # behind them, so the printer never has to bridge far
     floor = floor - [box(90, 130, -w, w, z, z + 1.8) - ribs for w, z in ((26, 177.2), (22, 173.6))]
+    # behind the middle rib a low block for the wires that cross from one side to the other, with a tunnel for their tie
+    floor = fuse(floor, box(89.6, 99.2, -3.2, 3.2, 171.5, 177)) - box(88, 101, -1.5, 1.5, 173.2, 175)
     # an oval hole with a flared edge: the neck stays clear in all poses that head_may() in hardware/model/joints.py allows
     a, b = NECK_OPENING
     turns = np.linspace(0, 2 * math.pi, 64, endpoint=False)
     hole = [prism("top", [((a + g) * math.cos(t), (b + g) * math.sin(t)) for t in turns], z0, z1) for g, z0, z1 in ((0, 150, 178), (0.9, 150, 171.8), (1.8, 150, 171.2), (2.7, 150, 170.6), (3.6, 150, 170.05))]
-    parts.put("head_tray", floor - hole - box(59.5, 73.5, 48.5, 58, 171.6, 176) - (box(-30, -9, -90, -60, 174.5, 187) & FLAT(-STEP - 1.9)), BLACK)  # and room for the hearing board's wires and the computer's USB plugs
+    parts.put("head_tray", floor - hole - box(59.5, 73.5, 48.5, 60.8, 171, 176) - box(73, 89, 52.0, 60.8, 171, 176) - (box(-30, -9, -90, -60, 174.5, 187) & FLAT(-STEP - 1.9)), BLACK)  # and room for the hearing board's wires and the computer's USB plugs
 
 
 # ---------------------------------------------------------------- the deck under the roof
@@ -580,8 +598,9 @@ def deck(parts):
         parts.screw(f"deck_{k}", (x, y, EAR_SEAT), -Z, 8, 0)
     for x, y in ROOF_SCREWS:
         shape = shape - at((x, y, roof(x) - 2.6 - SOFT), Z) * rules.insert_pocket("M3")
-    for x, y in RAIL_TIES:
-        shape = shape - tie_slots(x, y, 200, low + 3.5) - tie_slots(x, -y, 200, low + 3.5)
+    for x, y, way, apart in RAIL_TIES:
+        shape = shape - [Pos(x, y, 0) * Rot(0, 0, way) * slot for slot in tie_slots(0, 0, 200, low + 3.5, apart)]
+    shape = shape - (box(44, 66, -46.1, -42.6, low, low + 3.5) - Pos(55, -42.6, low) * Rot(0, 90, 0) * Cylinder(3.4, 40))  # round, where those four go over the right rail's edge
     parts.put("head_deck", shape, BLACK)
 
 

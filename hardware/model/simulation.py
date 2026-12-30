@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 import check
+import head_wires
 import shapes
 import wiring
 from core import Robot
@@ -83,7 +84,7 @@ def sections(model: Robot) -> dict[str, dict]:
         corners = shapes.put(item, shapes.build(item.part).corners)
         grams[item.on] += item.part.grams
         sums[item.on] += item.part.grams * (corners.min(0) + corners.max(0)) / 2
-    items, in_stand_ins = {item.id: item for item in model.items}, {wire.id for wire in wiring.wires()}
+    items, in_stand_ins = {item.id: item for item in model.items}, {wire.id for wire in [*wiring.wires(), *head_wires.wires()]}
     for wire in model.wires:
         if not wire.part and wire.id in in_stand_ins:
             continue

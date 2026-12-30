@@ -23,7 +23,7 @@ from core import Robot, Wire
 from wire_shape import STEPS, curve, places
 
 PLUG = 9.0  # mm from a socket that belong to its plug
-BESIDE = {"button_on": "button_switch", "button_on_2": "button_switch", "neck_ground": "head_roll_servo"}  # ends right beside this part, so it may touch it there
+BESIDE = {"button_on": "button_switch", "button_on_2": "button_switch", "neck_ground": "head_roll_servo", "computer_5v": "pin_plug", "computer_ground": "pin_plug"}  # ends in or right beside this part, so it may touch it there
 EDGE = 0.1  # mm. Less than this could be either way
 
 
