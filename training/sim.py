@@ -600,7 +600,6 @@ class Bob(Duck):
         self.targets = stand.copy()
         self.live = np.ones(len(JOINTS))  # 0 for a servo without power
         self.stand = stand
-        self.leveler = Steady(self.LEVEL) if self.LEVEL else None
         self.start("walking")
 
     def start(self, doing: str):
@@ -612,8 +611,7 @@ class Bob(Duck):
         self.time = 0.0
         self.steady = 0.0  # s
         self.seen = None
-        if self.leveler:
-            self.leveler.reset()
+        self.leveler = Steady(self.LEVEL) if self.LEVEL else None
         self.push()
 
     def push(self):
@@ -646,7 +644,6 @@ class Bob(Duck):
         walking = self.doing == "walking"
         joints = self.legs if walking else slice(None)
         turning, down, angles, speeds = self.sense()
-        self.tilting = speeds[self.head[3]]
         now = [turning, down, (angles - self.stand)[joints], speeds[joints], self.action]
         if walking:
             moving = np.linalg.norm(self.command[:2]) > 0.03 or abs(self.command[2]) > 0.1
@@ -673,7 +670,7 @@ class Bob(Duck):
             if self.leveler:
                 turning, down = self.seen[-1][:2]
                 self.targets[self.head] = self.leveler.step(
-                    self.head_pose, down, turning, self.command[2], self.tilting
+                    self.head_pose, down, turning, self.command[2]
                 )
         elif self.doing == "getting up":
             self.action = self.getup.run(None, {"obs": self.observe()[None]})[0][0]

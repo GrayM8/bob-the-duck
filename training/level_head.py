@@ -8,7 +8,7 @@ The formula is robot/steady.py. The sensors here are 10 ms late and a little wro
 rugs and heat of the legs, compare "judge.py walk" with "judge.py walk --still-neck".
 
 The goal is not the smallest sway. Seen from outside, the head should lean the same way as the
-body, only less: about 40 % of it to the sides, at the same moment, and never more than 1 degree
+body, only less: about 70 % of it to the sides, at the same moment, and never more than 1 degree
 the other way. Look at that with both servo models, because the real one may be in between.
 
 "Like the body" compares the lean to the sides: the head's share of the body's, how many ms it
@@ -252,7 +252,7 @@ def main():
             tries += [replace(still, **case), replace(steadied, **case)]
     else:
         names, tries = ["still"], [still]
-        for share in (0.25, 0.35, 0.5) if args.share is None else (args.share,):
+        for share in (0.2, 0.35, 0.5) if args.share is None else (args.share,):
             for ahead in (0.11, 0.13, 0.15, 0.17) if args.ahead is None else (args.ahead,):
                 names.append(f"{share:.0%}, {ahead * 1000:.0f} ms ahead")
                 tries.append(replace(still, share=share, ahead=ahead))

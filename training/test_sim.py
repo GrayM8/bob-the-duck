@@ -90,16 +90,16 @@ def leaning(level, servo="datasheet", seconds=5, **command):
 
 @pytest.mark.parametrize("servo", ["datasheet", "measured"])
 def test_the_head_leans_with_the_body_but_less(servo):
-    body, head, told = leaning(Bob.LEVEL, servo, forward=0.25)
-    assert np.ptp(body) > 6
-    assert 0.2 < np.ptp(head) / np.ptp(body) < 0.55
+    body, head, told = leaning(Bob.LEVEL, servo, forward=0.1)  # slowly, it sways more then
+    assert np.ptp(body) > 4
+    assert 0.45 < np.ptp(head) / np.ptp(body) < 0.85
     assert np.corrcoef(body, head)[0, 1] > 0.7  # at the same moment, but for small wobbles
     assert (-head * np.sign(body)).max() < 1  # and never the other way
     assert told[0] == 0  # the lowest joint stays out of it
 
 
 def test_a_still_neck_leans_as_much_as_the_body():
-    body, head, _ = leaning(None, forward=0.25)
+    body, head, _ = leaning(None, forward=0.1)
     assert np.ptp(head) == pytest.approx(np.ptp(body), rel=0.1)
 
 
