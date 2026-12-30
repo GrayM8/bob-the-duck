@@ -172,8 +172,69 @@ def test_leaves_its_head_alone_without_one_of_its_servos(robot):
     assert not robot.read().problem and robot.duck.targets[robot.duck.head[2]] < -0.5
 
 
-@pytest.mark.parametrize("plug, says", [("neck", "neck plug"), ("power", "power")])
+def pushes_untold(duck) -> bool:
+    """A servo that lost its settings with its power, and pushes before it got them again."""
+    return bool((duck.data.actuator_force[duck.ctrl] != 0)[~duck.board.settled].any())
+
+
+def test_a_servo_fed_by_its_data_wire_counts_as_missing(robot):
+    robot.board.through_data = True
+    run(robot, 0.5)
+    robot.board.pulled.add("left knee")
+    run(robot, 0.3)
+    assert "fuse F4" in robot.read().problem and robot.duck.limp
+    robot.board.through_data = False
+    robot.board.pulled.clear()
+    run(robot, 14)
+    assert robot.read().doing == "standing" and not robot.read().problem
+
+
+def test_warns_of_a_bad_plug_and_walks_on(robot):
+    robot.board.lost = {"left_ankle": 0.8}
+    run(robot, 20.2)  # it compares over 10 s, and may have begun before
+    assert "left ankle" in robot.read().warning and not robot.read().problem
+    robot.drive(0.25, 0, 0)
+    run(robot, 1.5)
+    assert robot.read().doing == "walking" and robot.read().warning
+    robot.board.lost = {}
+    robot.drive(0, 0, 0)
+    run(robot, 20.2)
+    assert not robot.read().warning
+
+
+def test_a_short_pause_of_the_program_changes_nothing(robot):
+    robot.drive(0.25, 0, 0)
+    run(robot, 1.5)
+    robot.duck.hangs = 0.1
+    for _ in range(150):
+        run(robot, 0.02)
+        assert robot.duck.doing == "walking" and not robot.read().problem
+
+
+@pytest.mark.parametrize("pause", [0.3, 1.0])
+def test_a_program_that_hung_starts_his_servos_anew(robot, pause):
+    robot.drive(0.25, 0, 0)
+    run(robot, 1.5)
+    robot.duck.hangs = pause
+    run(robot, pause + 0.04)
+    assert "hung" in robot.read().problem
+    run(robot, 0.6)
+    assert not robot.board.live.any()  # the board has taken their power away
+    waited = fastest = 0.0
+    while robot.duck.doing != "getting up":
+        run(robot, 0.02)
+        waited += 0.02
+        assert waited < 8 and not pushes_untold(robot.duck)
+        if robot.duck.do.force:
+            fastest = max(fastest, np.abs(robot.duck.data.qvel[robot.duck.qvel]).max())
+    assert fastest < 0.8  # rad/s: until he gets up, nothing jerks
+    run(robot, 12)
+    assert robot.read().doing == "walking" and not robot.read().problem
+
+
+@pytest.mark.parametrize("plug, says", [("neck", "neck plug"), ("power", "power"), ("program", "hung")])
 def test_main_can_pull_a_plug(monkeypatch, plug, says):
+    monkeypatch.setattr(SimulatedRobot, "HANGS", 0.3)
     monkeypatch.setattr(SimulatedRobot, "PULLED", (0.5, 1.2))
     robot = SimulatedRobot(pull=plug)
     run(robot, 0.4)

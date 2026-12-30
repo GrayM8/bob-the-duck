@@ -202,6 +202,7 @@ class Server:
             "camera": self.video.on,
             "watching": len(self.video.tracks),
             "problem": state.problem,
+            "warning": state.warning,
             **self.control.report(page, now),
         }
 

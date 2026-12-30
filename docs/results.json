@@ -3258,6 +3258,24 @@
      "note": "Made with the command below."
     }
    ]
+  },
+  "program-hangs": {
+   "group": "power",
+   "name": "His program hangs for a moment",
+   "what": "300 pauses of 0.1 to 3 s at any moment, also between two messages and while the servos wake up, with every kind of power board.",
+   "goal": "no servo ever pushes before it has its settings",
+   "run": "cd robot && uv run pytest test_servo_watch.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [],
+     "got": "none did",
+     "measured": false,
+     "passed": true,
+     "note": "With pretend servos. Pauses up to 0.2 s change nothing, after longer ones all servos start anew. Test 6 of the power board shows it on real ones.",
+     "from": "robot/README.md"
+    }
+   ]
   }
  }
 }

@@ -17,7 +17,7 @@
 | [Wandering](#wandering) | 9 | 3 | **1** | 5 |
 | [Strength of the parts](#strength-of-the-parts) | 17 | 13 | **2** | 2 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 6 | 2 | **4** | 0 |
-| [Power and battery](#power-and-battery) | 13 | 9 | 0 | 4 |
+| [Power and battery](#power-and-battery) | 14 | 10 | 0 | 4 |
 | [Sole](#sole) | 1 | 1 | 0 | 0 |
 | [The servo in the simulation](#the-servo-in-the-simulation) | 1 | 0 | 0 | 1 |
 | [Seeing and hearing](#seeing-and-hearing) | 2 | 0 | 0 | 2 |
@@ -788,6 +788,7 @@ Currents, fuses, heat, and how long the battery lasts.
 | **Volts lost on the board.** In its copper, at 7 A. | none set | **under 0.05 V** | Power board v3.3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1cf0d59/hardware/power-board-v3/README.md#numbers) |
 | **The long wire from the head.** How much of the time from a bit's edge to its middle is left at the servo adapter, at 1 Mbit/s. | at least half of the 0.5 microseconds (suggested) | **0.45 of 0.5 microseconds**<br>passes | Power board v3.3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1cf0d59/hardware/power-board-v3/README.md#numbers) |
 | **The servo adapter breaks.** It puts the battery's 12.6 V on both wires that lead to the computer. This is what arrives at the computer's pins. | 3.8 V at most, what they stand | **3.75 V, for as long as it lasts**<br>passes | Power board v3.3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1cf0d59/hardware/power-board-v3/README.md#12-v-must-never-reach-the-heads-computer) |
+| **His program hangs for a moment.** 300 pauses of 0.1 to 3 s at any moment, also between two messages and while the servos wake up, with every kind of power board. | no servo ever pushes before it has its settings | **none did**<br>passes<br>With pretend servos. Pauses up to 0.2 s change nothing, after longer ones all servos start anew. Test 6 of the power board shows it on real ones. | Calculated [Dec 30, 2026](../robot/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -837,6 +838,8 @@ cd training && uv run python ../hardware/power-board/ground_rise.py
 cd hardware/power-board-v3 && uv run simulate.py
 # Volts lost on the board
 cd hardware/power-board-v3 && uv run drops.py
+# His program hangs for a moment
+cd robot && uv run pytest test_servo_watch.py
 ```
 
 </details>
