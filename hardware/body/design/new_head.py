@@ -509,7 +509,8 @@ def tray(parts):
             floor = fuse(floor, prism("front", spring, x - 7, x + 7))
     x, y, z = ADAPTER  # two posts behind the antennas' adapter: a screw in each of its lower corners, and nothing behind its solder pins
     for k, dx in enumerate((-14, 14)):
-        floor = fuse(floor, box(x + dx - 3.5, x + dx + 3.5, y + 0.1, y + 5.5, 171, z - 14.5)) - at((x + dx, y + 0.1, z - 18.5), -Y) * rules.pilot_hole("M2.5", 5, up=(0, 1))
+        inside = HELM(-1) if dx > 0 else FLAT(-STEP - 1)  # the wall slopes in at the bottom, and the posts must end in it
+        floor = fuse(floor, box(x + dx - 3.5, x + dx + 3.5, y + 0.1, y + 5.5, 171, z - 14.5) & inside) - at((x + dx, y + 0.1, z - 18.5), -Y) * rules.pilot_hole("M2.5", 5, up=(0, 1))
         parts.screw(f"adapter_{k}", (x + dx, y - 1.6, z - 18.5), -Y, 6, 0, "M2.5", "socket")
     # two air slots in the chin, for the depth camera's heat plate behind it
     ribs = [box(90, 130, y - 1, y + 1, 170, 183) & HELM(-1.2) for y in (-14, 0, 14)]  # behind them, so the printer never has to bridge far

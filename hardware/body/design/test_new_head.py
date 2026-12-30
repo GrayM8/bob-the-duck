@@ -54,6 +54,23 @@ def test_only_the_openings_we_drew_go_through_the_walls(solids):
     assert Counter(hole[:2] for hole in found) == {(name, what): n for name, whats in OPENINGS.items() for what, n in whats.items()}
 
 
+def past_the_outside(solids):
+    """What sticks out of the head: part, place and by how many mm. Only the antennas' rings may."""
+    found = []
+    for name in ("head_hood", "head_cowl", "head_tray"):
+        for points, _ in solids[name].pieces:
+            for hull, behind in ((new_head.HELM, False), (new_head.FLAT, True)):  # back and floor sit in a little behind the hood
+                mine = points[(points[:, 0] < new_head.ROOF - 4.5) == behind]
+                out = np.max([mine @ n - k for n, k in hull.pl], axis=0) + (new_head.STEP if behind else 0)
+                ring = np.hypot(mine[:, 0] - new_head.ANTENNA[0], mine[:, 2] - new_head.ANTENNA[1]) < 14 if name == "head_cowl" else np.zeros(len(mine), bool)
+                found += [(name, p.round(1).tolist(), round(float(d), 2)) for p, d in zip(mine[(out > 0.05) & ~ring], out[(out > 0.05) & ~ring])]
+    return found
+
+
+def test_nothing_sticks_out_of_the_head(solids):
+    assert past_the_outside(solids) == []
+
+
 def test_a_thin_slit_is_found(solids):
     """A room cut too deep from the inside once left a slit 0.4 mm wide in the roof, which only a picture showed."""
     slit = Manifold.cube((0.3, 6, 60), True).translate((-12, -51, 225))
