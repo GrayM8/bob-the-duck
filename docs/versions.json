@@ -317,7 +317,8 @@
         "version": "v3.4",
         "date": "2026-12-30 04:28",
         "state": "in use",
-        "what": "Tail cover v4.1 with power button v1.1."
+        "what": "Tail cover v4.1 with power button v1.1.",
+        "commit": "3b7956f"
       }
     ]
   },
@@ -360,7 +361,8 @@
         "version": "v4.1",
         "date": "2026-12-30 04:28",
         "state": "in use",
-        "what": "0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before."
+        "what": "0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before.",
+        "commit": "3b7956f"
       }
     ]
   },
@@ -1044,8 +1046,14 @@
         "version": "v4",
         "date": "2026-12-29 22:19",
         "commit": "7a2fb03",
-        "state": "in use",
+        "state": "replaced",
         "what": "Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone."
+      },
+      {
+        "version": "v4.1",
+        "date": "2026-12-30 04:39",
+        "state": "in use",
+        "what": "It also takes out a lean forward or back that stays, within about 2 seconds, so that he looks straight ahead however the walk holds his body. With walk v2 that is up to 5 degrees, when he walks backward. Against the sway it works as in v4."
       }
     ]
   },
@@ -1074,7 +1082,8 @@
         "version": "v1.1",
         "date": "2026-12-30 04:28",
         "state": "in use",
-        "what": "The housing sits 0.2 mm further in and the LED has more room in its hole, so that parts that come out a little too big still fit."
+        "what": "The housing sits 0.2 mm further in and the LED has more room in its hole, so that parts that come out a little too big still fit.",
+        "commit": "3b7956f"
       }
     ]
   }

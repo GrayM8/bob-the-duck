@@ -88,6 +88,16 @@ def test_lets_go_when_it_falls():
     assert steady(look, down, np.ones(3), 0.3) == pytest.approx(look)
 
 
+def test_looks_ahead_when_the_body_always_leans_back():
+    keeper = Steady()
+    back, turning = felt(0, np.radians(-6))[1], np.zeros(3)
+    nods = [np.degrees(keeper.step(AHEAD, back, turning, asked=0.0)[1]) for _ in range(round(10 / TICK))]
+    assert nods[-1] == pytest.approx(-6, abs=0.2)  # down again
+    assert np.abs(np.diff(nods)).max() < 0.15  # slowly, so that nobody sees it
+    keeper.reset()
+    assert abs(keeper.step(AHEAD, back, turning, asked=0.0)[1]) < np.radians(0.1)
+
+
 def test_starts_gently_and_follows_a_turn():
     down, turning = felt(np.radians(8), 0)[1], np.array([0, 0, 1.0])
     keeper = Steady(Settings(1, 1, 1, 0.1))

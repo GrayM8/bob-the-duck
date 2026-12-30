@@ -1,7 +1,8 @@
 """Keeps the head calm while the body sways under it.
 
 The head leans the same way as the body, only less, and never the other way, which looks odd. For
-that the neck turns against the body's lean, around whatever direction somebody wants to look in. It
+that the neck turns against the body's lean, around whatever direction somebody wants to look in. A
+lean forward or back that stays, because the walk holds the body that way, it takes out fully but slowly. It
 is a plain formula, once every 20 ms: from which way is down, how fast the body turns and the
 wanted neck angles to the neck angles for the servos. Servos and sensors are late, so it aims
 for where the body will be a moment later.
@@ -34,14 +35,15 @@ class Settings:
     nod: float = 0.2  # leaning forward and back
     turn: float = 0.0  # swinging around its course with every step. Ours hardly does
     ahead: float = 0.15  # s
+    lasting: float = 1.0  # leaning forward or back all the time, as every walk does a little
 
 
-def steady(look, down, turning, swung, want=Settings(), xp=np):
+def steady(look, down, turning, swung, want=Settings(), xp=np, leans=0.0):
     """The neck angles for the servos: neck, nod, turn and tilt.
 
     look: the wanted ones, in the same order. down: which way is down, seen from the body, 1 long.
     turning: how fast the body turns, in rad/s, from the gyro. swung: how far it will have swung
-    to the left of its course."""
+    to the left of its course. leans: how far it leans forward on average, as the sine."""
     neck, nod, turn, tilt = (look[..., i] for i in range(4))
     # How far the body leans to the right and forward, a moment from now.
     right = want.ahead * turning[..., 0] - down[..., 1]
@@ -54,7 +56,7 @@ def steady(look, down, turning, swung, want=Settings(), xp=np):
     lean, ahead, aside = neck + nod, xp.cos(turn), xp.sin(turn)
     right = want.tilt * standing * right
     more_tilt = right * xp.cos(lean) * ahead / xp.clip(ahead, 0.5, None) ** 2
-    more_nod = want.nod * standing * forward - more_tilt * aside
+    more_nod = standing * (want.nod * forward + want.lasting * (1 - want.nod) * leans) - more_tilt * aside
     more_turn = right * xp.sin(lean) - want.turn * standing * swung
 
     # Never further than the shells allow. The wanted look comes first, then the tilt, then the nod.
@@ -76,11 +78,13 @@ def ease(change, low, high, xp):
 
 
 class Steady:
-    """Remembers what the formula can't see: which way the body has swung, since the motion
-    sensor only feels turning. Call reset() whenever something else moves the neck."""
+    """Remembers what the formula can't see: how the body leans on average, and which way it has swung, since
+    the motion sensor only feels turning. Call reset() whenever something else moves the neck."""
 
     COURSE = 0.5  # s, slower swings than this count as a change of course
     START = 0.5  # s until it counters fully
+    LASTING = 2.0  # s, a lean forward or back that stays longer than this counts as the walk's own
+    MOST = 0.2  # and up to this much of it, as the sine: 12 degrees
 
     def __init__(self, want=Settings(), xp=np):
         self.want, self.xp = want, xp
@@ -88,13 +92,15 @@ class Steady:
 
     def reset(self):
         self.swung = 0.0
+        self.leans = 0.0
         self.on = 0.0
 
     def step(self, look, down, turning, asked):
         """asked: how fast the body is meant to turn left, in rad/s."""
         extra = turning[..., 2] - asked
         self.swung = (self.swung + extra * TICK) * (1 - TICK / self.COURSE)
+        self.leans = self.leans + (self.xp.clip(down[..., 0], -self.MOST, self.MOST) - self.leans) * TICK / self.LASTING
         self.on = min(self.on + TICK / self.START, 1.0)
         soon = self.swung + self.want.ahead * extra
-        neck = steady(look, down, turning, soon, self.want, self.xp)
+        neck = steady(look, down, turning, soon, self.want, self.xp, self.leans)
         return look + self.on * (neck - look)
