@@ -1,0 +1,100 @@
+# Every cable of Bob
+
+Written by `uv run wiring.py` from the 3D model, so don't change it by hand. Nothing here is built yet: cut a wire only after laying a string along its real way.
+
+Color of the real wires: not decided yet. The lengths have room for the bends and 12 mm to strip at each end.
+
+## To cut and crimp
+
+| Cable | From | To | Wires | Cut to | First end | Second end |
+|---|---|---|---|---|---|---|
+| Battery to its plug, plus | Battery pack | Battery plug, battery's half | 1 x 22 AWG | its own, about 80 mm | bare wire 22 AWG | solder cup |
+| Battery to its plug, minus | Battery pack | Battery plug, battery's half | 1 x 22 AWG | its own, about 80 mm | bare wire 22 AWG | solder cup |
+| Plug to power board, plus | Battery plug, robot's half | Power board | 1 x 18 AWG | 120 mm | solder cup | 18 AWG wire, soldered |
+| Plug to power board, minus | Battery plug, robot's half | Power board | 1 x 18 AWG | 130 mm | solder cup | 18 AWG wire, soldered |
+| Charging jack, plus | Charging jack | Power board | 1 x 22 AWG | 110 mm | solder tag 2.8 mm | Micro-Fit 3.0, 6 pins |
+| Charging jack, minus | Charging jack | Power board | 1 x 22 AWG | 110 mm | solder tag 2.8 mm | Micro-Fit 3.0, 6 pins |
+| Power button, supply | Power board | Button's little board | 1 x 24 AWG | 80 mm | Micro-Fit 3.0, 6 pins | solder hole 1.0 mm |
+| Power button, main switch | Button's little board | Power board | 1 x 24 AWG | 80 mm | solder hole 1.0 mm | Micro-Fit 3.0, 6 pins |
+| Power button, timer | Button's little board | Power board | 1 x 24 AWG | 110 mm | solder hole 1.0 mm | Micro-Fit 3.0, 6 pins |
+| Power button, light | Power board | Button's little board | 1 x 24 AWG | 80 mm | Micro-Fit 3.0, 6 pins | solder hole 1.0 mm |
+| Power button, ground | Button's little board | Power board | 1 x 24 AWG | 100 mm | solder hole 1.0 mm | Micro-Fit 3.0, 6 pins |
+| Servo board, data | Servo board | Power board | 3 x 22 AWG | 180 mm | Molex 5264 3-pin | JST PH, 4 pins |
+| Servo board, what the computer sends | Servo board | Power board | 2 x 26 AWG | 210 mm | 2.54 mm pins | JST PH, 2 pins |
+| Cable to the left leg | Power board | Left hip turn servo | 3 x 22 AWG | 90 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the left knee | Power board | Left knee servo | 3 x 22 AWG | 360 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the left hip side servo | Left hip turn servo | Left hip side servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the left hip swing servo | Left hip side servo | Left hip swing servo | 3 x 22 AWG | 120 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the left ankle servo | Left knee servo | Left ankle servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the right leg | Power board | Right hip turn servo | 3 x 22 AWG | 90 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the right knee | Power board | Right knee servo | 3 x 22 AWG | 360 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the right hip side servo | Right hip turn servo | Right hip side servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the right hip swing servo | Right hip side servo | Right hip swing servo | 3 x 22 AWG | 120 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the right ankle servo | Right knee servo | Right ankle servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the neck | Power board | Neck servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the head nod servo | Neck servo | Head nod servo | 3 x 22 AWG | 130 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the head turn servo | Head nod servo | Head turn servo | 3 x 22 AWG | 630 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the head tilt servo | Head turn servo | Head tilt servo | 3 x 22 AWG | 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Neck, second ground wire | Power board | Blank plug | 1 x 22 AWG | 590 mm | 22 AWG wire, soldered | 22 AWG wire |
+| Regulator, plus (two wires) | Power board | 5 volt regulator | 2 x 22 AWG | 520 mm | Micro-Fit 3.0, 4 pins | two solder holes 1.02 mm, 2.54 apart |
+| Regulator, minus (two wires) | Power board | 5 volt regulator | 2 x 22 AWG | 510 mm | Micro-Fit 3.0, 4 pins | two solder holes 1.02 mm, 2.54 apart |
+
+Wire in all, without anything spare: 0.2 m of 18 AWG, 9.6 m of 22 AWG, 0.5 m of 24 AWG, 0.4 m of 26 AWG.
+
+## What to watch for
+
+- **Battery to its plug, plus:** carries 11.1 V. The battery's own wire. About 80 mm and 22 AWG in our notes: measure it.
+- **Battery to its plug, minus:** carries ground. The battery's own wire. About 80 mm and 22 AWG in our notes: measure it.
+- **Plug to power board, plus:** carries 11.1 V. Soldered to the board, with the robot's half of the plug on its end. Keep it this short: nothing before the fuse protects it.
+- **Plug to power board, minus:** carries ground. Soldered to the board, with the robot's half of the plug on its end. Keep it this short: nothing before the fuse protects it.
+- **Charging jack, plus:** carries 11.1 V. On the tail's locking plug. Charging works while he is switched off.
+- **Charging jack, minus:** carries ground. On the tail's locking plug. Crimp it into one contact together with the button's ground wire.
+- **Power button, supply:** carries signal. On the tail's locking plug. It only carries a few thousandths of an ampere. Solder it to the little board behind the key.
+- **Power button, main switch:** carries signal. On the tail's locking plug. It only carries a few thousandths of an ampere. Solder it to the little board behind the key.
+- **Power button, timer:** carries signal. On the tail's locking plug. It only carries a few thousandths of an ampere. Solder it to the little board behind the key.
+- **Power button, light:** carries signal. On the tail's locking plug. It only carries a few thousandths of an ampere. Solder it to the little board behind the key.
+- **Power button, ground:** carries ground. On the tail's locking plug. It only carries a few thousandths of an ampere. Solder it to the little board behind the key.
+- **Servo board, data:** carries 11.1 V, ground and servo data. Plug with four wires for the power board (Adafruit 3955), the fourth cut short, and a servo plug crimped onto the other end. Its 11.1 V only feeds the servo board: at most 0.1 A, and only while the servos have power.
+- **Servo board, what the computer sends:** carries signal and ground. Plug with two wires for the board (Adafruit 261), lengthened. Join its two wires into the sending wire and the ground of servo_link, close to the servo board's plug.
+- **Cable to the left leg:** carries 11.1 V, ground and servo data. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
+- **Cable to the left knee:** carries 11.1 V, ground and servo data. Feeds the knee and, through it, the ankle. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. If it breaks or comes loose, both go limp and he falls, so tie it down close to both plugs.
+- **Cable to the left hip side servo:** carries 11.1 V, ground and servo data. 
+- **Cable to the left hip swing servo:** carries 11.1 V, ground and servo data. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
+- **Cable to the left ankle servo:** carries 11.1 V, ground and servo data. 
+- **Cable to the right leg:** carries 11.1 V, ground and servo data. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
+- **Cable to the right knee:** carries 11.1 V, ground and servo data. Feeds the knee and, through it, the ankle. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. If it breaks or comes loose, both go limp and he falls, so tie it down close to both plugs.
+- **Cable to the right hip side servo:** carries 11.1 V, ground and servo data. 
+- **Cable to the right hip swing servo:** carries 11.1 V, ground and servo data. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
+- **Cable to the right ankle servo:** carries 11.1 V, ground and servo data. 
+- **Cable to the neck:** carries 11.1 V, ground and servo data. A servo's own 15 cm cable, not cut.
+- **Cable to the head nod servo:** carries 11.1 V, ground and servo data. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
+- **Cable to the head turn servo:** carries 11.1 V, ground and servo data. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is too short for the way. It goes down to the front deck and from there up again with the head's other wires. Straight up from the nod servo, it would get pinched when he nods.
+- **Cable to the head tilt servo:** carries 11.1 V, ground and servo data. Make it from fine-stranded 22 AWG silicone wire and two servo plugs. A servo's own 15 cm cable is longer than the way, and the rest would hang about where parts move.
+- **Neck, second ground wire:** carries ground. Soldered to the board. At the other end one contact in the blank plug, held by a drop of hot glue.
+- **Regulator, plus (two wires):** carries 11.1 V. Lies in the flat bundle up the neck. Both pairs share one locking plug at the board. The regulator sits beside the computer, so its 5 volts don't sag on a long wire.
+- **Regulator, minus (two wires):** carries ground. Lies in the flat bundle up the neck. Both pairs share one locking plug at the board. The regulator sits beside the computer, so its 5 volts don't sag on a long wire.
+
+## Not in the 3D model yet
+
+| From | To | Wire | Length | Why |
+|---|---|---|---|---|
+| Computer, over a small guard on its pins | Servo board | 3 x 30 AWG | about 670 mm | Its way up the neck, on top of the regulator's wires, is still being worked out. |
+| Motion sensor | Computer | 4 x 30 AWG | about 610 mm | Its way up the neck, on top of the regulator's wires, is still being worked out. |
+| 5 V regulator, first hole | Computer's pins 2, 4, 6 and 14 | 22 AWG | about 100 mm | Its way through the head is not drawn yet. |
+| 5 V regulator, second hole | 5 V split | 22 AWG | to measure | Its way through the head is not drawn yet. |
+| 5 V split | Hearing board | 24 AWG | to measure | Its way through the head is not drawn yet. |
+| 5 V split, over a 1N5817 diode | Left eye | 24 AWG | to measure | Its way through the head is not drawn yet. |
+| 5 V split, over a 1N5817 diode | Right eye | 24 AWG | to measure | Its way through the head is not drawn yet. |
+| 5 V split, over 5.6 ohm | Headlamp and its transistor | 24 AWG | to measure | Its way through the head is not drawn yet. |
+| 5 V split, over a resettable fuse 60R110XU | Antennas' servo board, 470 uF across its terminal | 22 AWG | to measure | Its way through the head is not drawn yet. |
+| Computer | Antennas' servo board | USB cable | to measure | Its way through the head is not drawn yet. |
+| Antennas' servo board | Left antenna servo | its own cable | to measure | Its way through the head is not drawn yet. |
+| Antennas' servo board | Right antenna servo | its own cable, made longer | to measure | Its way through the head is not drawn yet. |
+| Computer | Depth camera | USB cable | to measure | Its way through the head is not drawn yet. |
+| Computer | Color camera | its ribbon | to measure | Its way through the head is not drawn yet. |
+| Computer | Hearing board | USB cable | to measure | Its way through the head is not drawn yet. |
+| Hearing board | Microphone ring | its ribbon | to measure | Its way through the head is not drawn yet. |
+| Hearing board | Speaker | its own wire, 65 mm, made longer | to measure | Its way through the head is not drawn yet. |
+| Computer's pin 8 | Both eyes, one wire that splits | 30 AWG | to measure | Its way through the head is not drawn yet. |
+| Computer's pin 12 | Headlamp's transistor | 30 AWG | to measure | Its way through the head is not drawn yet. |
+| Computer's fan socket | Cooler's fan | its own cable | to measure | Its way through the head is not drawn yet. |

@@ -61,9 +61,9 @@ Pololu D36V50F5, 5.5 A. All in amps at 5 V.
 
 It fits even with both antennas blocked. With XL330s it would be 6.5 A and wouldn't. With the force limit, the antennas stay under 0.8 A.
 
-**How the wires split.** The regulator has two 5 V holes, 1.0 mm wide, so 20 AWG is the thickest that fits.
-1. **First hole: only the Pi**, 20 AWG, 100 mm, split at the end into pins 2 and 4. At 2.2 A it loses 15 mV.
-2. **Second hole: everything else**, 20 AWG to a pair of WAGO 221-415 lever connectors, one for 5 V and one for ground. From there 24 AWG to the hearing board, the eyes and the lamp, and 22 AWG to the antennas.
+**How the wires split.** The regulator has two 5 V holes, 1.0 mm wide, so 20 AWG is the thickest that fits. 22 AWG is enough and spares us an order at another shop.
+1. **First hole: only the Pi**, 22 AWG, 100 mm, split at the end into pins 2 and 4. At 2.2 A it loses 23 mV.
+2. **Second hole: everything else**, 22 AWG to a pair of WAGO 221-415 lever connectors, one for 5 V and one for ground. From there 24 AWG to the hearing board, the eyes and the lamp, and 22 AWG to the antennas.
 
 **So the Pi's 5 V stays up.** It slows down below 4.63 V.
 - The antennas' branch goes through a resettable fuse, Littelfuse 60R110XU (holds 1.1 A, opens at 2.2 A), then a 470 uF, 10 V capacitor at the adapter. A short there can't hold the 5 V down for longer than a few seconds.

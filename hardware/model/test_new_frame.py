@@ -81,9 +81,9 @@ def test_the_weights_match_the_shapes():
 
 
 def test_no_carbon_near_the_power_board(solid):
-    """Carbon fiber conducts."""
+    """Carbon fiber conducts. The board's copper starts 0.5 mm inside its edge, and its screws leave it 0.2 mm of play."""
     assert trunk.PARTS["trunk_top_back"].material == trunk.ASA
-    assert solid("trunk_top_front").min_gap(solid("power_board"), 6) > 5
+    assert solid("trunk_top_front").min_gap(solid("power_board"), 6) > 2.2
 
 
 def turned_about(at, axis, degrees):

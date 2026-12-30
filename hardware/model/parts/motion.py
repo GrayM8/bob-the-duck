@@ -328,14 +328,21 @@ SERVO_PLUG = Part(
 
 def blank_plug_bodies():
     x, y = SOCKETS[0]
-    return [Body("empty plug", Location((x, y, -FACE), PLUG_TURN["servo"], Extrinsic.XYZ) * servo_plug(), "#e8b84a")]
+    channel = rod(x, y - 2.5, 1.75, -FACE - 3, -FACE - .2)  # where the ground wire goes in to its contact
+    return [Body("empty plug", Location((x, y, -FACE), PLUG_TURN["servo"], Extrinsic.XYZ) * servo_plug() - channel, "#e8b84a")]
+
+
+def blank_plug_ports():
+    """Where the ground wire sits in it: GND is the pin at the lower y. It may bend from 3 mm on out of here, still inside the plug's housing."""
+    x, y = SOCKETS[0]
+    return (Port("ground", (x, y - 2.5, -FACE), (0, 0, -1), "22 AWG wire", ("GND",)),)
 
 
 BLANK_PLUG = Part(
     id="blank_plug", name="Blank plug", kind="bought", layer="wire",
     purpose="Closes a servo's free socket, so nobody can join its 12 volts to the antennas' 5 volts. One contact in it brings the neck a second ground wire. Same origin as the servo, in its socket a.",
     bodies=blank_plug_bodies, grams=.3, maker="Molex 50-37-5033, with a contact for the ground wire only, held by a drop of hot glue", price=.13,
-    link="https://www.digikey.com/en/products/detail/molex/0050375033/280419", material="nylon", shape=Shape("maker drawing", MOLEX, .1, "Molex's own drawing. Its color is only for the pictures: it comes in white."),
+    link="https://www.digikey.com/en/products/detail/molex/0050375033/280419", material="nylon", ports=blank_plug_ports(), shape=Shape("maker drawing", MOLEX, .1, "Molex's own drawing. Its color is only for the pictures: it comes in white."),
 )
 
 
@@ -427,6 +434,17 @@ def adapter_rooms():
                     Room("screwdriver on the terminal", box(-3.7, 4.0, -15.5, -11.7, TOP + 8.6, TOP + 60))]
 
 
+def adapter_blank_bodies():
+    x, y = ADAPTER_SOCKETS[1]
+    return [Body("empty plug", Pos(x, y, TOP + SOCKET_TALL) * servo_plug(), "#e8b84a")]
+
+
+ADAPTER_BLANK = Part(
+    id="adapter_blank_plug", name="Empty plug", kind="bought", layer="wire",
+    purpose="Closes the servo board's second socket, so no leg's or neck's cable can be plugged in there. Same origin as the servo board.",
+    bodies=adapter_blank_bodies, grams=.3, maker="Molex 50-37-5033, empty, held by a drop of hot glue", price=.13,
+    link=BLANK_PLUG.link, material="nylon", shape=BLANK_PLUG.shape,
+)
 SERVO_ADAPTER = Part(
     id="servo_adapter", name="Servo board", kind="bought", layer="electronics", purpose="Lets the computer talk to all the servos over three thin wires.",
     bodies=adapter_bodies, grams=16, maker="Waveshare Bus Servo Adapter (A)", link="https://www.waveshare.com/bus-servo-adapter-a.htm",
@@ -549,4 +567,4 @@ SCS0009_HORN_PART = Part(
     holes=tuple(Hole((x, y, SCS0009_HORN), (0, 0, 1), 1.6, "M2 x 6 screw through 3.2 mm of plastic, drilled by us") for x, y in SCS0009_DRILLED),
 )
 
-PARTS = [STS3215, DRIVE_HORN, FREE_HORN, SERVO_CABLE, SERVO_PLUG, BLANK_PLUG, SERVO_ADAPTER, IMU, STS3250, ST3235, WAGO_5, SCS0009, SCS0009_HORN_PART]
+PARTS = [STS3215, DRIVE_HORN, FREE_HORN, SERVO_CABLE, SERVO_PLUG, BLANK_PLUG, ADAPTER_BLANK, SERVO_ADAPTER, IMU, STS3250, ST3235, WAGO_5, SCS0009, SCS0009_HORN_PART]

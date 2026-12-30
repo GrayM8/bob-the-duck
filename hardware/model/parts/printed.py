@@ -30,6 +30,7 @@ DRAWN_BY = {
 
 # What may stand in the room a part needs: the tail is off whenever somebody changes the fuse or one of these two plugs.
 FINE_IN = {("power_board", room): ("trunk_tail",) for room in ("tail plug and its latch", "head plug and its latch", "fingers on the fuse")}
+FINE_IN |= {("servo_adapter", "servo plug 2"): ("adapter_blank_plug",)}  # that is the plug
 # The hip turn servos are plugged in with the neck upright. Bent forward by more than 30 degrees, its cover stands over the plugs, but doesn't touch them: test_hips.py
 FINE_IN |= {("left_hip_yaw_servo", "plug a"): ("neck_yoke_left",), ("right_hip_yaw_servo", "plug b"): ("neck_yoke_right",)}
 

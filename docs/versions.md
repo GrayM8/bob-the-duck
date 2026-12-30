@@ -32,14 +32,12 @@ There is none yet. The first will be v0.1.0.
 | [Shin plates](#shin-plates) | **v3.1** | Dec 29, 2026, 21:45 | More air at the outer plate's corner, and the inner plate's edges land flat on the soft pads at the end of the knee's travel. |
 | [Feet](#feet) | **v3.4** | Dec 30, 2026, 02:06 | The toe caps are of the soles' softer plastic, so one spool does for both. The shape stays. |
 | [Sole](#sole) | **v2.1** | Dec 30, 2026, 01:55 | Thicker outer ribs, 0.8 instead of 0.5 mm, because v2 gave way too easily: 89 N at 3 mm instead of 62. They are also easier to print. Outside it looks the same. Calculated, none printed yet. |
-| [Wiring](#wiring) | **v4** | Dec 30, 2026, 02:15 | The neck's wires have real ways: clear of every part however neck and head move, with one flat loop in the tray for turning. The cables to the nod, turn and tilt servos are made to length. |
-| [Power board](#power-board) | none yet |  |  |
+| [Wiring](#wiring) | **v5** | Dec 30, 2026, 04:34 | Every wire in the body has a real way around the parts, to power board v3.3 with its own plugs, and one list names all connections of the robot. The two thin cables up the neck and the wires in the head come next. |
+| [Power board](#power-board) | **v3.3** | Dec 30, 2026, 03:33 | The servo adapter's socket is another kind now, so no servo cable can be plugged in there by mistake. And a guard on the computer's pins keeps 12 V away from it if the adapter breaks. |
 | [Walk](#walk) | **v2** | Dec 29, 2026, 22:36 | Trained again with the measured servo and with our own head, legs and feet, though still for a robot 370 g lighter than drawn. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
 | [Get-up](#get-up) | **v3** | Dec 29, 2026, 23:05 | The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1. |
 | [Head steadying](#head-steadying) | **v4.1** | Dec 30, 2026, 04:39 | It also takes out a lean forward or back that stays, within about 2 seconds, so that he looks straight ahead however the walk holds his body. With walk v2 that is up to 5 degrees, when he walks backward. Against the sway it works as in v4. |
 | [Power button](#power-button) | **v1.1** | Dec 30, 2026, 04:28 | The housing sits 0.2 mm further in and the LED has more room in its hole, so that parts that come out a little too big still fit. |
-
-Being worked on: power board v3.3.
 
 ## Head
 
@@ -100,7 +98,7 @@ The three parts between the neck plates and the head: they join the servos that 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.1 | Dec 30, 2026, 04:47 | **in use** | The roof over the nod servo is up to 1 mm thicker, where the nod link would have broken first. It holds 1.6 times the hardest of 400 falls, before it was 1.4. |
+| v1.1 | Dec 30, 2026, 04:47, [`a70ea7b`](https://github.com/GrayM8/bob-the-duck/commit/a70ea7b) | **in use** | The roof over the nod servo is up to 1 mm thicker, where the nod link would have broken first. It holds 1.6 times the hardest of 400 falls, before it was 1.4. |
 | v1 | Dec 30, 2026, 01:37, [`5962c77`](https://github.com/GrayM8/bob-the-duck/commit/5962c77) | replaced | Drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray for the head's wires. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, 1.3 times at one small screw. The holder of the tilt servo is still the published one. |
 | stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published parts, unchanged. |
 
@@ -141,7 +139,7 @@ The black frame inside the body that holds the servos of hips and neck and carri
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.2 | Dec 30, 2026, 04:47 | **in use** | The back cage has higher feet that run into its shelf without a step, and wedges beside them. In a fall on the tail the battery pulls at them: they hold 1.4 to 1.7 times the hardest of 400 falls, before it was 1.0 to 1.2. 8 g heavier. |
+| v1.2 | Dec 30, 2026, 04:47, [`a70ea7b`](https://github.com/GrayM8/bob-the-duck/commit/a70ea7b) | **in use** | The back cage has higher feet that run into its shelf without a step, and wedges beside them. In a fall on the tail the battery pulls at them: they hold 1.4 to 1.7 times the hardest of 400 falls, before it was 1.0 to 1.2. 8 g heavier. |
 | v1.1 | Dec 30, 2026, 02:36, [`5962c77`](https://github.com/GrayM8/bob-the-duck/commit/5962c77) | replaced | A holder of its own for the servo board, upright in front of the neck plate, and three small screw holes for it in that plate. |
 | v1 | Dec 29, 2026, 19:15, [`41e8b7d`](https://github.com/GrayM8/bob-the-duck/commit/41e8b7d) | replaced | The first one of our own: hip carrier, front deck, neck plate and back cage, drawn from scratch. Every screw can be reached, no part needs supports, and the power board and the legs' cables have their places. It holds more than 1.5 times the hardest of 400 falls, except at the back cage's lower front corners, where we calculate 1.3. |
 | stock | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | Three parts from Jaime Machuca's mods for Open Duck Mini v2, with four screw holes of ours for the battery cradle since `801340e`. |
@@ -270,7 +268,8 @@ What is joined to what, and the way of every cable. The picture of it is on the 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4 | Dec 30, 2026, 02:15, [`5b82d75`](https://github.com/GrayM8/bob-the-duck/commit/5b82d75) | **in use** | The neck's wires have real ways: clear of every part however neck and head move, with one flat loop in the tray for turning. The cables to the nod, turn and tilt servos are made to length. |
+| v5 | Dec 30, 2026, 04:34 | **in use** | Every wire in the body has a real way around the parts, to power board v3.3 with its own plugs, and one list names all connections of the robot. The two thin cables up the neck and the wires in the head come next. |
+| v4 | Dec 30, 2026, 02:15, [`5b82d75`](https://github.com/GrayM8/bob-the-duck/commit/5b82d75) | replaced | The neck's wires have real ways: clear of every part however neck and head move, with one flat loop in the tray for turning. The cables to the nod, turn and tilt servos are made to length. |
 | v3.2 | Dec 29, 2026, 22:41, [`1e6fe0b`](https://github.com/GrayM8/bob-the-duck/commit/1e6fe0b) | replaced | Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug. |
 | v3.1 | Dec 29, 2026, 21:31, [`555aea8`](https://github.com/GrayM8/bob-the-duck/commit/555aea8) | replaced | The cables to hips and knees run past everything solid, with a loose loop at every joint of the hip. |
 | v3 | Dec 29, 2026, 20:55, [`03cc25c`](https://github.com/GrayM8/bob-the-duck/commit/03cc25c) | replaced | Two cables for each leg, one for the three hip servos and one for knee and ankle, with nothing fed from both ends. A loose end would go unnoticed there, and one cable fewer has to bend at hip and knee. |
@@ -283,7 +282,7 @@ One small board in place of most loose wiring. Nothing is ordered.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.3 | Dec 30, 2026, 03:33, [`61fb4bc`](https://github.com/GrayM8/bob-the-duck/commit/61fb4bc) | being worked on | The servo adapter's socket is another kind now, so no servo cable can be plugged in there by mistake. And a guard on the computer's pins keeps 12 V away from it if the adapter breaks. The 3D model still shows v2.1. |
+| v3.3 | Dec 30, 2026, 03:33, [`61fb4bc`](https://github.com/GrayM8/bob-the-duck/commit/61fb4bc) | **in use** | The servo adapter's socket is another kind now, so no servo cable can be plugged in there by mistake. And a guard on the computer's pins keeps 12 V away from it if the adapter breaks. |
 | v3.2 | Dec 30, 2026, 03:14, [`61fb4bc`](https://github.com/GrayM8/bob-the-duck/commit/61fb4bc) | replaced | The servo adapter listens to the computer over three thin wires, because a USB cable doesn't fit through the neck. So its socket gets 12 V, through a small fuse of its own and behind the servos' switch. Nothing has to be soldered on the adapter any more. |
 | v3.1 | Dec 30, 2026, 01:35, [`2d4bec9`](https://github.com/GrayM8/bob-the-duck/commit/2d4bec9) | replaced | The timer listens to what the computer sends and no longer to the servos' wire, where servos without power might have drowned out the first message. The key's contacts may be shaken open for a moment. The servos' power comes on more slowly, so that a shorted cable heats its switch less. About $56, or $65 with its main switch. |
 | v3 | Dec 29, 2026, 23:04, [`2fc7d15`](https://github.com/GrayM8/bob-the-duck/commit/2fc7d15) | replaced | A simple one with ready-made parts that can be soldered at home. Circuit, layout, price and tests written down. |
@@ -320,7 +319,7 @@ How the neck keeps the head calm while he walks, `robot/steady.py`.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.1 | Dec 30, 2026, 04:39 | **in use** | It also takes out a lean forward or back that stays, within about 2 seconds, so that he looks straight ahead however the walk holds his body. With walk v2 that is up to 5 degrees, when he walks backward. Against the sway it works as in v4. |
+| v4.1 | Dec 30, 2026, 04:39, [`804e475`](https://github.com/GrayM8/bob-the-duck/commit/804e475) | **in use** | It also takes out a lean forward or back that stays, within about 2 seconds, so that he looks straight ahead however the walk holds his body. With walk v2 that is up to 5 degrees, when he walks backward. Against the sway it works as in v4. |
 | v4 | Dec 29, 2026, 22:19, [`7a2fb03`](https://github.com/GrayM8/bob-the-duck/commit/7a2fb03) | replaced | Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone. |
 | v3.1 | Dec 29, 2026, 20:50, [`9ddcfc1`](https://github.com/GrayM8/bob-the-duck/commit/9ddcfc1) | replaced | He notices when his head leans less than it should, and eases off by himself. |
 | v3 | Dec 29, 2026, 19:40, [`6e1b16c`](https://github.com/GrayM8/bob-the-duck/commit/6e1b16c) | replaced | The head leans with the body, about 40 % as far, and never the other way, because that looks odd. |

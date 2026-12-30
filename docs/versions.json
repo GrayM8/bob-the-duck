@@ -247,7 +247,8 @@
         "version": "v1.1",
         "date": "2026-12-30 04:47",
         "state": "in use",
-        "what": "The roof over the nod servo is up to 1 mm thicker, where the nod link would have broken first. It holds 1.6 times the hardest of 400 falls, before it was 1.4."
+        "what": "The roof over the nod servo is up to 1 mm thicker, where the nod link would have broken first. It holds 1.6 times the hardest of 400 falls, before it was 1.4.",
+        "commit": "a70ea7b"
       }
     ]
   },
@@ -408,7 +409,8 @@
         "version": "v1.2",
         "date": "2026-12-30 04:47",
         "state": "in use",
-        "what": "The back cage has higher feet that run into its shelf without a step, and wedges beside them. In a fall on the tail the battery pulls at them: they hold 1.4 to 1.7 times the hardest of 400 falls, before it was 1.0 to 1.2. 8 g heavier."
+        "what": "The back cage has higher feet that run into its shelf without a step, and wedges beside them. In a fall on the tail the battery pulls at them: they hold 1.4 to 1.7 times the hardest of 400 falls, before it was 1.0 to 1.2. 8 g heavier.",
+        "commit": "a70ea7b"
       }
     ]
   },
@@ -883,9 +885,15 @@
       {
         "version": "v4",
         "date": "2026-12-30 02:15",
-        "state": "in use",
+        "state": "replaced",
         "what": "The neck's wires have real ways: clear of every part however neck and head move, with one flat loop in the tray for turning. The cables to the nod, turn and tilt servos are made to length.",
         "commit": "5b82d75"
+      },
+      {
+        "version": "v5",
+        "date": "2026-12-30 04:34",
+        "state": "in use",
+        "what": "Every wire in the body has a real way around the parts, to power board v3.3 with its own plugs, and one list names all connections of the robot. The two thin cables up the neck and the wires in the head come next."
       }
     ]
   },
@@ -941,8 +949,8 @@
       {
         "version": "v3.3",
         "date": "2026-12-30 03:33",
-        "state": "being worked on",
-        "what": "The servo adapter's socket is another kind now, so no servo cable can be plugged in there by mistake. And a guard on the computer's pins keeps 12 V away from it if the adapter breaks. The 3D model still shows v2.1.",
+        "state": "in use",
+        "what": "The servo adapter's socket is another kind now, so no servo cable can be plugged in there by mistake. And a guard on the computer's pins keeps 12 V away from it if the adapter breaks.",
         "commit": "61fb4bc"
       }
     ]
@@ -1071,7 +1079,8 @@
         "version": "v4.1",
         "date": "2026-12-30 04:39",
         "state": "in use",
-        "what": "It also takes out a lean forward or back that stays, within about 2 seconds, so that he looks straight ahead however the walk holds his body. With walk v2 that is up to 5 degrees, when he walks backward. Against the sway it works as in v4."
+        "what": "It also takes out a lean forward or back that stays, within about 2 seconds, so that he looks straight ahead however the walk holds his body. With walk v2 that is up to 5 degrees, when he walks backward. Against the sway it works as in v4.",
+        "commit": "804e475"
       }
     ]
   },

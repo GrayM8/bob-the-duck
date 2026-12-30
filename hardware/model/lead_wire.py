@@ -1,4 +1,4 @@
-"""Finds a real way for a wire past everything solid: tools for whoever leads the wires. The ways found go into wiring_ways.py.
+"""Finds a real way for a wire past everything solid: tools for whoever leads the wires. board_cables.py, hip_cables.py and neck_cables.py use them.
 
 A Field says how far each place is from the nearest solid, as one moving body sees it. Whatever moves past that body
 counts wherever it gets to. find() gives the shortest way that keeps some room, and rod() bends a strand of a given

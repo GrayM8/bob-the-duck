@@ -127,17 +127,17 @@ at = [20.0, 45.0, 195.0]
 
 [section.trunk_assembly]
 name = "trunk"
-grams = 985.3
-at = [-50.9, -0.1, 45.4]
+grams = 1001.6
+at = [-51.3, -0.2, 46.3]
 
 [section.hip_roll_assembly]
 name = "left hip"
-grams = 83.1
+grams = 83.0
 at = [-19.5, 35.2, 15.3]
 
 [section.hip_roll_assembly_2]
 name = "right hip"
-grams = 83.1
+grams = 83.0
 at = [-19.5, -35.2, 15.3]
 
 [section.left_roll_to_pitch_assembly]

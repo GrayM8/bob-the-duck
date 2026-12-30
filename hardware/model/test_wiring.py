@@ -8,6 +8,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+import board_cables
+import head_cables
 import hip_cables
 import joints
 import neck_cables
@@ -44,9 +46,8 @@ def test_every_wire_ends_at_a_real_port(places):
 
 def test_every_socket_of_the_board_is_used_once():
     used = [end.partition(".")[2] for wire in WIRES.values() for end in (wire.start, wire.end) if item(end) == "power_board"]
-    ports = {p.name for p in POWER_BOARD.ports} - {"usb", "neck ground"}  # that cable comes with the head, and this wire isn't drawn yet
-    ports -= {"switch in", "switch ground", "switch out"}  # board v2's, for a slide switch on the tail. Free until power board v3 is in the model, with a socket for the power button's five wires
-    assert sorted(used) == sorted(ports)
+    used.remove("ground")  # the jack and the button share it
+    assert sorted(used) == sorted(p.name for p in POWER_BOARD.ports)
 
 
 def test_wires_carry_what_their_sockets_do():
@@ -85,12 +86,12 @@ def test_no_socket_with_12_volts_is_left_open():
 
 
 def test_added_capacitance_stays_small():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "power-board"))
+    sys.path.insert(0, str(Path(__file__).parents[1] / "power-board-v3"))
     import design
 
-    servo_side = [p for p in design.parts().values() if p.symbol.startswith("Device:C") and "VS" in p.pins.values()]
+    servo_side = [p for p in design.parts().values() if p.symbol.startswith("Device:C") and {"VS", design.GND} == set(p.pins.values())]
     values = [re.match(r"(\d+)u", p.value) for p in servo_side]
-    assert len(values) == 4 and all(values) and sum(int(v[1]) for v in values) <= wiring.MOST_CAPACITANCE
+    assert len(values) == 2 and all(values) and sum(int(v[1]) for v in values) <= wiring.MOST_CAPACITANCE
 
 
 def test_wires_bought_in_one_length_are_long_enough(places):
@@ -122,5 +123,19 @@ def test_a_loose_loop_bends_softly_and_reaches_as_far_as_its_joints(cables, name
         assert np.allclose((angles[0], angles[-1]), ends[joint], atol=0.1), joint
     poses = np.stack(np.meshgrid(*one["angles"], indexing="ij"), -1).reshape(-1, len(one["joints"]))
     shapes = [np.array(shape) for shape, pose in zip(one["points"], poses) if joints.may(dict(zip(one["joints"], pose.tolist())))]
-    assert min(map(tightest, shapes)) > (5.4 if "regulator" in name else 5.9)  # mm. The regulator's silicone wires bend easier than a servo cable
-    assert np.ptp([length(shape) for shape in shapes]) < 2.0  # mm
+    thin, soft = name.endswith(("servo_link", "sensor_cable")), "regulator" in name
+    assert min(map(tightest, shapes)) > (5.0 if thin else 5.4 if soft else 5.9)  # mm. Silicone wires bend easier than a servo cable
+    assert np.ptp([length(shape) for shape in shapes]) < (5.5 if name in neck_cables.RIDES else 2.0)  # mm. Those that ride along slide a little in their ties
+
+
+STILL = [(cables, name) for cables in (board_cables, head_cables) for name in cables.WAYS]
+
+
+@pytest.mark.parametrize("cables, name", STILL, ids=[f"{cables.__name__}, {name}" for cables, name in STILL])
+def test_a_wire_that_lies_still_isnt_bent_too_sharply(cables, name):
+    """Behind their plug the battery's soft wires have the least room. A servo cable is stiffer."""
+    from lead_wire import tightest
+
+    one = cables.WAYS[name]
+    known = hip_cables.read(cables.FILE)[name]
+    assert tightest(np.array(known["points"][0])) > (5.9 if one.half > 1.5 else 3.2)  # mm

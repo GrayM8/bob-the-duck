@@ -132,6 +132,10 @@ each = 1
 model = ["power_switch"] # Pololu 2815, on the power board's own list
 of = "power_board"
 each = 1
+[[with]]
+model = ["adapter_blank_plug"] # on the power board's own list too
+of = "power_board"
+each = 1
 
 # ---------------------------------------------------------------- servos
 [[part]]

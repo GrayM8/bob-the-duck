@@ -9,6 +9,7 @@ from fnmatch import fnmatchcase
 
 import numpy as np
 
+import connections
 import hip_cables
 import neck_cables
 import joints
@@ -258,6 +259,7 @@ def body() -> list[Item]:
         Item("neck_plate", trunk.PARTS["neck_plate"], "trunk", "body", pull=FRONT, order=19, may_touch=("trunk_top_front", "neck_pitch_servo")),
         Item("adapter_holder", trunk.PARTS["adapter_holder"], "trunk", "body", pull=FRONT, order=17, may_touch=("neck_plate",)),
         Item("servo_adapter", motion.SERVO_ADAPTER, "trunk", "body", (31, 0, 60), turn_for(LEFT, UP), FRONT, 15, may_touch=("adapter_holder",)),
+        Item("adapter_blank_plug", motion.ADAPTER_BLANK, "trunk", "body", (31, 0, 60), turn_for(LEFT, UP), UP, 1, held_by=("servo_adapter",), may_touch=("servo_adapter",), rides="servo_adapter"),
         Item("trunk_top_front", trunk.PARTS["trunk_top_front"], "trunk", "body", pull=(-0.707, 0, 0.707), order=21, may_touch=("trunk_top_back", "trunk_bottom")),
         Item("trunk_bottom", trunk.PARTS["trunk_bottom"], "trunk", "body", pull=(0.707, 0, -0.707), order=22, may_touch=("trunk_top_front", "left_hip_bearing", "right_hip_bearing")),
         Item("left_hip_bearing", replace(hardware.bearing(), name="Left hip bearing"), "trunk", "body", (-19, 35, -20.39), pull=DOWN, order=23, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "left_hip_lower")),
@@ -353,7 +355,7 @@ def wires(items: list[Item]) -> list[Wire]:
             made = wiring.MADE.get(two.partition("_")[2] if "hip" in two else two)
             found.append(
                 Wire(f"{two}_cable", f"Cable to the {known[two].part.name.lower()}", f"{one}.{start}", f"{two}.{end}", way or sweep(known[one], start, known[two], end),
-                     flat=(4.6, 1.5), color="#c5202a", carries="11.1 V, ground and servo data", gauge="22 AWG",
+                     flat=(4.6, 1.5), color=connections.color(f"{two}_cable"), carries="11.1 V, ground and servo data", gauge="22 AWG",
                      part=None if made else motion.SERVO_CABLE, long=None if made else 150, decided=False, note=made or "")
             )  # fmt: skip
     return found
@@ -399,8 +401,8 @@ STEPS = [
     Step("Neck cover", "Lay the flat bundle into the middle, where the cover has its notch, and the nod servo's two cables into the groove inside the right half. Bring the halves together from the left and the right, so the tongues of the left one slide under the right one, and put in one screw on each side. From now on, keep the neck upright whenever you plug or unplug a hip turn servo: bent far forward, the cover is in the way.", ("neck_yoke_*", "neck_cover_screw_*"), "2 mm hex key"),
     Step("Legs onto the hips", "Screw the hip brackets to the horns of the hip side servos, front and back. Plug the swing servo's cable into the side servo. Lead the knee's cable over the bracket's roof and tie it down twice there: 9.5 cm stay loose between the roof and the thigh plate, and 10 cm between the roof and the tie inside the body. Then a drop of hot glue on every plug in hips and knees, so that none shakes loose. After every 50 hours of walking, check both brackets for cracks.", ("*_hip_roll_*horn_screw_*", "*_hip_pitch_servo_cable"), "2.5 mm hex key"),
     Step("Feet onto the ankles", "Slide each foot up over the ankle's horns and screw it to them from both sides, with a washer under each screw. Then put on the ankle caps. To change an ankle servo, undo the same screws.", ("*_ankle_*horn_screw_*", "*_ankle_*horn_washer_*", "*_ankle_cap", "*_ankle_cap_screw_*"), "2 mm hex key, small Phillips screwdriver"),
-    Step("Servo board", "Screw its holder to the neck plate, then the board to the holder, with its two servo sockets at the top. Both yellow caps must sit on A, or the computer can't talk to the servos.",
-         ("adapter_holder", "adapter_holder_screw_*", "servo_adapter", "servo_adapter_screw_*"), "Small Phillips screwdriver, 2 mm hex key"),
+    Step("Servo board", "Screw its holder to the neck plate, then the board to the holder, with its two servo sockets at the top. Both yellow caps must sit on A, or the computer can't talk to the servos. Close its servo socket next to the three pins with the empty plug and a drop of hot glue.",
+         ("adapter_holder", "adapter_holder_screw_*", "servo_adapter", "servo_adapter_screw_*", "adapter_blank_plug"), "Small Phillips screwdriver, 2 mm hex key"),
     Step("Motion sensor", "Screw it under the back cage and push its cable up through the slot in front of it. It must not wobble, or the robot has a wrong idea of which way is up.", ("motion_sensor", "motion_sensor_screw_*"), "2 mm hex key"),
     Step("Power button", "Solder the switch and the LED to the little board, both flat on it. The LED's long leg goes to the wire for the light. Solder on the five wires, on the back. "
          "Print the housing and the key first and try them: the key has to fall through the housing by its own weight until its rim stops it. Sand it if it doesn't. Push the key in from behind, then the board, until the key snaps onto the switch. "
@@ -409,7 +411,8 @@ STEPS = [
     Step("Charging jack", "Solder the jack's wires first. Push it through the cradle's back plate from the inside and tighten its nut outside. Tie its wires and the button's to the fin under the seat, through its window. All of them end in one plug.", ("charging_jack", "jack_washer", "jack_nut"), "Soldering iron, small wrench", "cradle"),
     Step("Battery cradle", "Hang it under the rear deck with four long screws from above.", ("cradle_screw_*", "body_wiring"), "2.5 mm hex key"),
     Step("Power board and its wires", "Make the cables in the list of `uv run wiring.py`, which also says how long to cut each wire. Test the board on the bench first, as its README says, and take its fuse out until everything else is checked. "
-         "Lay the battery's two wires into the notch at the back of the shield, set the board on its four posts and screw it down. Count the screws: none may stay behind under the board.",
+         "Set the board on its four posts, the battery's two wires to the back, and screw it down. Count the screws: none may stay behind under the board. "
+         "The servo board needs its drop of solder first, see the power board's README. Plug its two cables into it and into the power board, and tie them to the upper bar of its holder.",
          ("power_board", "power_board_screw_*", "battery_plug_*", *(wire.id for wire in wiring.wires() if not wire.id.startswith("regulator_"))), "Soldering iron, wire stripper, crimping pliers, 2.5 mm hex key"),
     Step("Head deck", "Lay the microphone ring on its two pins and screw the computer and the hearing board to the deck. Then screw the deck to the holder of the tilt servo, from below.", ("head_deck", "microphone_ring", "computer", "ears_board", "head_screw_computer_*", "head_screw_ears_*", "head_screw_deck_*"), "2 and 2.5 mm hex keys"),
     Step("Head's power", "On the bench: screw the antennas' servo board to its two posts on the head's floor and press the two lever connectors into their springs, one for 5 V and one for ground. Screw the regulator to its three feet, its round cans to the back: they and the screws can be reached when the back is off. It gets hot, so nothing but these feet may touch it. Put all their wires in now, while they are easy to reach: from the regulator on to the hearing board's plug, both eyes' plugs, the lamp and the screw terminal of the servo board. The 5 V to that terminal goes through its small resettable fuse, and the capacitor sits across the terminal with its striped side on ground. The lamp is soldered to its wires and hangs on them until the face is built: leave them about 200 mm long.", ("head_tray", "regulator", "antenna_adapter", "head_screw_adapter_*", "head_screw_regulator_*", "split_*"), "1.5 and 2 mm hex keys, screwdriver", "head's floor"),

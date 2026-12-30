@@ -25,11 +25,12 @@ INSIDE = 1.9  # mm: the wires are straight for this long inside a plug's housing
 TURNS = (-20.1, -13.0, -6.0, 0.0, 6.0, 13.0, 20.1)  # degrees, for turning and leaning
 SWINGS = tuple(range(-70, 11, 5)) + (12,)
 TURN, LEAN, SWING = "left_hip_yaw", "left_hip_roll", "left_hip_pitch"
-Z, Y, ROUND = (0, 0, 1), (0, 1, 0), (0, 0.7, 0.7)  # ways a flat cable's thin side faces. ROUND: flat on the wall it goes over, on top and behind
+X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)  # ways a flat cable's thin side faces
+ROUND, SLOPE = (0, 0.7, 0.7), (-0.7, 0.7, 0)  # flat on the wall it goes over, on top and behind; and flat on the slope at the fin's edge
 
 # Where cables are tied down, and which way they run there
-LEAN_TIE = (-64, 39, 52), (0, 0, -1)  # on the trunk
-KNEE_TIE = (-70, 44, 48), (0.365, 0.183, -0.913)  # on the trunk
+LEAN_TIE = (-65.7, 37.3, 52), (0, 0, -1)  # on the trunk: flat on the front of the back cage's fin
+KNEE_TIE = (-71.7, 39.7, 50.5), (0.25, 0.25, -0.935)  # on the trunk: flat on the slope at the fin's outer edge
 ROOF = ((-39, 83, 20.0), (0.545, 0.839, 0)), ((-28, 101.7, 20.0), (0, 1, 0))  # on the hip bracket
 THIGH = (-33, 117.4, -42), (0.5, 0, -0.866)  # on the outer thigh plate
 # Just inside the plugs' housings
@@ -68,7 +69,7 @@ class Loose:
     step: float = 1.0  # mm, how finely to look at the parts, and
     piece: float = 3.0  # at the cable
     room: float | tuple = ROOM  # or how much where: (share of its length, mm) pairs
-    beside: tuple[str, ...] = ()  # other loose bits it goes round
+    beside: tuple = ()  # other bits it goes round: a name, or a name and how far apart, in mm from middle to middle
     apart: float = APART
     ends: float = 0.5  # the room at both ends, where it is held
     count: int = 24  # poses of what moves past it
@@ -103,7 +104,7 @@ LOOPS = {
     "turn to lean": Loose(
         (TURN,), (TURNS,), "trunk", ("trunk", *LEAN_TIE), ("left_hip", *LEAN_IN), 54 + INSIDE,
         (("trunk", (), 0), ("left_hip", (), 0.3), ("trunk", ("left_bracket",), 0.5)),
-        ((-64, 39, 52), (-64, 39, 43), (-57, 37.5, 37), (-52, 36, 30), (-48.5, 32, 22), (-46.5, 30, 14), LEAN_IN[0]), piece=2.2),
+        ((-65.7, 37.3, 52), (-65, 37.5, 43), (-57, 37.5, 37), (-52, 36, 30), (-48.5, 32, 22), (-46.5, 30, 14), LEAN_IN[0]), piece=2.2),
     "lean to swing": Loose(
         (LEAN,), (TURNS,), "left_hip", ("left_hip", *LEAN_OUT), ("left_bracket", *SWING_IN), 72 + 2 * INSIDE,
         (("left_hip", (), 1.0), ("left_bracket", (), 0), ("left_hip", ("trunk",), 1.2), ("left_bracket", ("left_thigh", "left_shin"), 1.0)),
@@ -112,7 +113,7 @@ LOOPS = {
     "knee at the hip": Loose(
         (TURN, LEAN), (TURNS, TURNS), "trunk", ("trunk", *KNEE_TIE), ("left_bracket", *ROOF[0]), 100,
         (("trunk", (), 0.4), ("left_hip", (), 0.4), ("left_bracket", (), 0.8), ("left_bracket", ("left_thigh", "left_shin"), 0.6)),
-        ((-70, 44, 48), (-66, 46, 38), (-61, 49, 28), (-57, 55, 21), (-53, 64, 20), (-47, 75, 22), (-39, 83, 20)), beside=("turn to lean", "lean to swing")),
+        ((-71.7, 39.7, 50.5), (-68, 45, 38), (-61, 49, 28), (-57, 55, 21), (-53, 64, 20), (-47, 75, 22), (-39, 83, 20)), beside=("turn to lean", "lean to swing")),
     "knee at the thigh": Loose(
         (SWING,), (SWINGS,), "left_thigh", ("left_bracket", *ROOF[1]), ("left_thigh", *THIGH), 95,
         (("left_bracket", (), 0), ("left_thigh", (), 0), ("left_thigh", ("left_shin",), 0)),
@@ -122,9 +123,7 @@ LOOPS = {
 
 LEADS = {
     # Along a tie the way out is along the cable
-    "board to turn": Lead("trunk", "power_board.left hip", None, "left_hip_yaw_servo.a", None),
     "turn to tie": Lead("trunk", "left_hip_yaw_servo.b", None, LEAN_TIE[0], tuple(-way for way in LEAN_TIE[1])),
-    "board to tie": Lead("trunk", "power_board.left knee", None, KNEE_TIE[0], tuple(-way for way in KNEE_TIE[1])),
     "tie to knee": Lead("left_thigh", *THIGH, "left_knee_servo.b", None, ((-75, 95, -80), (-5, 130, -30)), ("left_shin",), 2.0),
 }
 
@@ -168,10 +167,11 @@ def solve(name: str, one: Loose, known: dict) -> dict:
         pose = dict(zip(one.joints, at))
         moved, found = joints.pose(pose), []
         for other in one.beside:
+            other, apart = (other, one.apart) if isinstance(other, str) else other
             shape = known[other]
             turn, shift = between(moved[one.on], moved[shape["on"]])
-            line = np.array(shape["points"][shape["angles"][0].index(pose[shape["joints"][0]])])
-            found.append((spread(line, int(length(line)) + 2) @ turn.T + shift, one.apart))
+            line = np.array(shape["points"][shape["angles"][0].index(pose[shape["joints"][0]]) if "joints" in shape else 0])
+            found.append((spread(line, int(length(line)) + 2) @ turn.T + shift, apart))
         return found
 
     flat = None
@@ -256,17 +256,17 @@ def get(name: str, side: str, first=0, last=0, thin=None, on=None) -> tuple:
 
 def tie(side: str, on: str, at: tuple, thin=None) -> list[tuple]:
     """The cable is straight for 3 mm on both sides of a tie, and flat on what it is tied to."""
-    found = []
+    found, flip = [], -1 if side == "right" else 1
     for far in (-3, 0, 3):
         x, y, z = (float(value) for value in np.array(at[0]) + far * np.array(at[1]) / np.linalg.norm(at[1]))
-        found.append((f"{side}_{on}" if on != "trunk" else on, (round(x, 2), round(-y if side == "right" else y, 2), round(z, 2)), *([thin] if thin else [])))
+        found.append((f"{side}_{on}" if on != "trunk" else on, (round(x, 2), round(flip * y, 2), round(z, 2)), *([(thin[0], flip * thin[1], thin[2])] if thin else [])))
     return found
 
 
 def to_the_knee(side: str) -> tuple:
-    """From the power board over the hip bracket's roof and down the outside of the thigh, under its cover."""
+    """From the fin on the back cage over the hip bracket's roof and down the outside of the thigh, under its cover."""
     first, second = ROOF
-    return (*get("board to tie", side, 1, 1), *tie(side, "trunk", KNEE_TIE), *get("knee at the hip", side, 2, 2), *tie(side, "bracket", first, Z), *tie(side, "bracket", second, Z),
+    return (*tie(side, "trunk", KNEE_TIE, SLOPE), *get("knee at the hip", side, 2, 2), *tie(side, "bracket", first, Z), *tie(side, "bracket", second, Z),
             *get("knee at the thigh", side, 2, 2), *tie(side, "thigh", THIGH, Y), *get("tie to knee", side, 1, 1))  # fmt: skip
 
 
@@ -274,7 +274,7 @@ def short(servo: str) -> tuple | None:
     """The way of the cable that ends in one of the hip's servos, from the servo before it. None for other servos."""
     side, _, name = servo.partition("_")
     if name == "hip_roll_servo":
-        return (*get("turn to tie", side, 1, 1), *tie(side, "trunk", LEAN_TIE), *get("turn to lean", side, 2))
+        return (*get("turn to tie", side, 1, 1), *tie(side, "trunk", LEAN_TIE, X), *get("turn to lean", side, 2))
     if name == "hip_pitch_servo":  # it lies flat in the slot of the bracket's wall. Behind it the three wires twist into the plug
         rest = np.array(read()["lean to swing"]["points"][TURNS.index(0.0)])
         wall = np.flatnonzero((rest[:, 1] > 55) & (rest[:, 2] > 9) & (rest[:, 0] > -30))
