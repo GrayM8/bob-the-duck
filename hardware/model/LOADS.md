@@ -185,7 +185,7 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 - **No thick pad on the brow.** This page used to ask for 5 to 6 mm of TPU there. That was wrong, see [The new head](#the-new-head).
 
 ## The new head
-**When he falls over onto a hard floor, one of the head's covers gets a crack in 13 to 56 of 100 falls, usually about 1 cm long.** That's head v4.10 at its true weight. With head v4.6 it was 7 to 39. The first number is with the filament maker's strengths, the second with our careful ones. On a rug it hardly ever happens. It starts in a front corner of the white hood or beside the antenna on the white back. Expect a hairline. A piece that breaks off is unlikely, but the calculation can't rule it out in the hardest falls: there the place over its strength is up to 4 cm long. The parts inside hold: by the careful numbers the black deck and the black floor each get a crack in 3 of 100 falls, by the maker's the deck in 1. We accept that: a cover costs $2 to $3.
+**When he falls over onto a hard floor, one of the head's covers gets a crack in 13 to 56 of 100 falls, usually about 1 cm long.** That's head v4.10 at its true weight. With head v4.6 it was 7 to 39. The first number is with the filament maker's strengths, the second with our careful ones. On a rug it hardly ever happens. It starts in a front corner of the white hood or beside the antenna on the white back. Expect a hairline. A piece that breaks off is unlikely, but the calculation can't rule it out in the hardest falls: there the place over its strength is up to 4 cm long. The parts inside hold: by the careful numbers the black deck and the black floor each get a crack in 3 of 100 falls, by the maker's the deck in 1. We accept that: a cover costs $2 to $3, and a new one is printed when one breaks.
 
 How it was judged, on 30 December: `uv run head_falls.py`. Five separate parts with real screws, faces that only push, every part with its layers as it is printed. 100 knocks with a shove of 0.6 to 1.6 m/s, of which 88 ended in a fall, and 89 with the heavier v4.10. Every place of the head that touches the floor gives as much as the calculated head does there. Careful = the strengths this page uses. Maker = the filament maker's own test bars, which are about 1.3 times stronger along and 1.8 times across the layers.
 
@@ -195,6 +195,7 @@ How it was judged, on 30 December: `uv run head_falls.py`. Five separate parts w
 |---|---|---|---|---|
 | **Head v4.10 at its true weight, get-up v4** | **56%** (31%) | **13%** (0%) | | |
 | v4.10 with hood and back in PolyMax PC | 21% (9%) | 4% (0%) | | |
+| v4.10 with 33 g less inside | 46% (28%) | 11% (1%) | | |
 | Head v4.6, white covers in ASA | 39% (25%) | 7% (2%) | | |
 | v4.6 with hood and back in PolyMax PC | 14% (7%) | 2% (0%) | | |
 | Head v4.4, before its covers got thicker inside | 58% (40%) | 40% (0%) | 9% (6%) | 0% |
@@ -209,6 +210,7 @@ How it was judged, on 30 December: `uv run head_falls.py`. Five separate parts w
 - **The rows of v4.4 are from a coarser mesh.** With that one v4.6 had 45% (15%) and 3% (1%) in the same falls, so the mesh changes little here, and the comparison holds.
 - **What helped is a little plastic at the right places.** Softer washers, sliding covers and another way to fall change nothing: each time the floor pushes just as hard.
 - **What v4.6 has more, all inside, about 7 g:** the hood's lower front corners are filled behind the face, where a gap left only 2.5 mm of plastic. The back is 0.8 mm thicker round the antenna rings and 1.2 mm under the two long screws.
+- **The heavier head is why v4.10 cracks more often than v4.6, not its shape.** In the falls of v4.6 its covers would crack in 7 to 40 of 100, practically as before. 33 g less bring back about half of the difference.
 - **What a crack is:** the calculation shows how large the place is where the plastic is over its strength, so where a crack starts. It doesn't show how far it runs. Across the layers this ASA takes [6.7 kJ/m²](https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf) to tear. The head stores about 1 J in a typical fall, and even if all of it went into one crack, that would be 5 cm in a 3 mm wall.
 - **An older version of this page said 54% and 28%.** It counted every tiny point at a sharp inner corner that is over its strength. Counted like that it's 76% and 53% now, for v4.4, with a head that is 19% heavier than then: the floor pushes with 310 instead of 230 N in the middle.
 - Wood, tile and concrete all count as the hard floor. The rug is a guess: 5 mm that give way at 20 N per mm, then flat.
@@ -217,17 +219,15 @@ How it was judged, on 30 December: `uv run head_falls.py`. Five separate parts w
 
 **How often does he fall at home?** In simulated homes walk v2 fell once in 60 homes, about 5 hours of wandering, when it was put down on a 12 mm rug, and walk v1.1 not once in 9 hours. So count on a crack once in 10 hours of wandering on hard floors at worst, probably far less often, and hardly ever on carpet.
 
-**Which part, in 88 falls on a hard floor:**
+**Which part, in 89 falls on a hard floor** (v4.10):
 
 | Part | Cracks, careful | Its cracks, middle and longest | Cracks, maker | To print again |
 |---|---|---|---|---|
-| Hood, white | 17 | 10 and 31 mm | 0 | 85 g of ASA, about $2.50 |
-| Back, white | 23 | 10 and 42 mm | 6 | 62 g, about $1.90 |
-| Deck, black, inside | 2 | 11 mm | 0 | 19 g, about $0.60 |
-| Floor, black | 2 | 9 and 10 mm | 0 | 61 g, about $1.80 |
+| Hood, white | 26 | 10 and 32 mm | 3 | 85 g of ASA, about $2.50 |
+| Back, white | 36 | 10 and 41 mm | 8 | 62 g, about $1.90 |
+| Deck, black, inside | 3 | 12 and 19 mm | 1 | 19 g, about $0.60 |
+| Floor, black | 3 | 7 and 11 mm | 0 | 61 g, about $1.80 |
 | Face with its carrier | 0 | | 0 | |
-
-**Print one spare hood and one spare back ahead,** about $4 of ASA.
 
 **The displays in the eyes** are what we know least about. In a typical fall on a hard floor they feel about 46 g for a hundredth of a second, in a bad one 61 g, in the hardest of 88 falls 102 g, and 12 g getting up. Small displays are usually tested with [30 g for 11 ms](https://www.elecrow.com/download/product/DLP33050B/5.0inch_Specification.pdf) or 60 g for 6 ms; ours has no published test. A test only says that they survive at least that much. **Foam under them doesn't help:** to feel less than 40 g, an eye would have to move about 14 mm on its foam in a typical fall and 30 mm in a hard one. Foam with less room makes it worse, up to 1.5 times, because the eye bounces on it. So screwed on firmly is right, and the thin foam ring in front only keeps the glass off hard edges. A [bench test](../../docs/results.md) with a spare one comes before the first real fall.
 
@@ -326,6 +326,7 @@ Judged on 30 December with the loads above, printed solid. The number is how man
 | An L on two screws that can lift and pry, against CalculiX, another solver | Screw pull and corner stress within 8%. The usual sum by hand gives half the pull |
 | [Polymaker's printed ASA bars](https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf) | They broke at 73 MPa in bending and 44 in tension. The tool says broken in between, so it errs on the safe side |
 | A 1.2 mm thin shin plate | Caught |
+| A beam under a stop that it touches at once, halfway or never | The stop takes what the textbook says, within 5% |
 | A bearing pushed 1 mm off the middle of its wall, against the usual cosine and straight-line pressure by hand | Within 10 and 15% |
 | Three bearing rings with 0.4 mm steps in height, against bending by hand | Within 12% in the arm. The peak changes less than 20% a step |
 
