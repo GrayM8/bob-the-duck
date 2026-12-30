@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from rooms import BOX, Home, Thing
+from rooms import BOX, STUFF, Home, Thing, make_home
 from sensors import DepthCamera, ToF, World
 
 AHEAD = np.eye(3)
@@ -80,3 +80,14 @@ def test_a_black_leg_gives_far_fewer_points_than_a_wooden_one(rng):
         return (np.abs(reach - 1.0) < 0.05).sum()
 
     assert points("black metal") < 0.5 * points("light wood")
+
+
+def test_everything_has_its_own_material_also_when_a_person_walks_about():
+    home = next(home for home in map(make_home, range(20)) if home.standing)
+    world = World(home)
+    names = [world.model.geom(i).name for i in range(world.model.ngeom)]
+    assert names != ["floor", *(f"home {i}" for i in range(len(home.things)))]  # not in order
+    for i, thing in enumerate(home.things):
+        number = names.index(f"home {i}")
+        assert world.matte[number] == STUFF[thing.stuff].matte
+        assert world.width[number] == thing.width

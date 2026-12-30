@@ -55,10 +55,13 @@ class World:
         self.model = spec.compile()
         self.data = mujoco.MjData(self.model)
         mujoco.mj_forward(self.model, self.data)
-        stuff = [STUFF[FLOOR]] + [STUFF[thing.stuff] for thing in home.things]
+        # By name, because MuJoCo puts what can move, like the person, behind everything else.
+        things = {f"home {i}": thing for i, thing in enumerate(home.things)}
+        things = [things.get(self.model.geom(i).name) for i in range(self.model.ngeom)]
+        stuff = [STUFF[thing.stuff if thing else FLOOR] for thing in things]
         self.matte = np.array([one.matte for one in stuff])
         self.gloss = np.array([one.gloss for one in stuff])
-        self.width = np.array([FAR] + [thing.width for thing in home.things])
+        self.width = np.array([thing.width if thing else FAR for thing in things])
 
     def look(self, start: np.ndarray, ways: np.ndarray, glass: bool = False) -> Echo:
         """Follow rays from one point along these unit vectors, to the first thing behind
