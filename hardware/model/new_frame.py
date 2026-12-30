@@ -29,7 +29,7 @@ def places():
 def fit_into(items: list[Item]) -> list[Item]:
     """The robot's items with the new trunk frame instead of today's."""
     _, _, _, cradle = places()
-    gone = ("cradle_screw_", "cradle_insert_", "battery_bar_")
+    gone = ("cradle_screw_", "cradle_insert_", "battery_bar_", "left_hip_yaw_free_horn", "right_hip_yaw_free_horn")  # nothing hangs on these two horns, and there is no room for them under the closed roof
     items = [replace(i, part=trunk.PARTS[i.id]) if i.id in trunk.PARTS else i for i in items if not i.id.startswith(gone)]
     known = {i.id: i for i in items}
     deeper = cradle.JACK_PLATE - 3.0  # the plate round the charging jack is thinner than today's
@@ -67,7 +67,7 @@ def screws(items: dict[str, Item]) -> list[Item]:
         pocket = bolt.replace("_screw", "_insert")
         found.append(screw(bolt, part, items[through], head, out, (into, pocket) if face else (into,)))
         if face:
-            found.append(Item(pocket, hardware.insert("M3"), "trunk", "body", tidy(face), facing(out), items[into].pull, 30, (into,), (into, through, bolt)))
+            found.append(Item(pocket, hardware.insert("M3"), "trunk", "body", tidy(face), facing(out), items[into].pull, 30, (into,), (into, through, bolt, "trunk_top_front")))
 
     for x, y in carrier.FRONT_SCREWS:
         join("carrier", LONG, "trunk_bottom", "trunk_top_front", (x, y, carrier.FACE - carrier.FRONT_EAR), DOWN, (x, y, carrier.FACE))
@@ -96,7 +96,7 @@ STEPS = {
     "Neck servo": [],
     "Hip turn servos": [
         Step("Hip turn servos", "Put on only the driven horn, the toothed one. Slide each servo in from the front. Four of its own screws go in from below and two from above, at the back. Plug in the cables through the window in the roof. "
-             "The free horn goes on last, from the front, if you use it.", ("*_hip_yaw_servo", "*_hip_yaw_horn", "*_hip_yaw_free_horn", "*_hip_yaw_*center_screw", "*_hip_yaw_servo_screw_*"), "Small Phillips screwdriver", "body"),
+             "The second, free horn from the box stays off: nothing hangs on it.", ("*_hip_yaw_servo", "*_hip_yaw_horn", "*_hip_yaw_*center_screw", "*_hip_yaw_servo_screw_*"), "Small Phillips screwdriver", "body"),
         Step("Neck servo", "Put on its horns and push it into its pocket from the front. One screw from the left, one from the right, then the neck plate with six more of the same screws. "
              "To change this servo later, take the neck off its horns and undo these eight: the hips stay on.", ("neck_pitch_servo", "neck_pitch_horn", "neck_pitch_free_horn", "neck_pitch_*center_screw", "neck_pitch_servo_screw_*", "neck_plate", "neck_plate_screw_*"), "Small Phillips screwdriver", "body")],
     "Hip carrier": [
