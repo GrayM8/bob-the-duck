@@ -24,7 +24,7 @@ from sim import GETUP, JOINTS, WALK  # noqa: E402
 
 AWG22, AWG26 = 53e-6, 134e-6  # ohm for each mm
 HOP, KNEE, ANKLE = 150, 450, 110  # mm: a servo's own cable, board to knee, knee to ankle
-FAR_END = 550  # mm: board to ankle
+THIGH, FAR_END = 200, 550  # mm: third hip servo to knee, board to ankle
 TO_HIP, TO_NECK = 250, 450  # mm: an extra ground wire from the board to the third hip servo, to the last neck servo
 TRIES = 24
 CHAINS = {"hip": ("leg", [0, 1, 2]), "knee": ("leg", [3, 4]), "neck": ("neck", [0, 1, 2, 3]), "leg": ("leg", [0, 1, 2, 3, 4])}
@@ -46,6 +46,8 @@ def layouts(plug: float) -> dict:
         return [(i, i + 1, HOP * own + 2 * plug) for i in range(count)]
 
     spliced = [(0, 1, HOP * AWG26 + 2 * plug), (1, 2, HOP * AWG26 + 2 * plug), (2, 4, HOP * AWG26 + plug), (4, 3, plug), (0, 4, TO_HIP * AWG22)]
+    whole = chain(3, AWG26) + [(3, 4, THIGH * AWG22 + 2 * plug), (4, 5, ANKLE * AWG22 + 2 * plug)]
+    far_end = (0, 5, FAR_END * AWG22 + 2 * plug)
     return {
         "hip": {
             "as planned": chain(3, AWG26),
@@ -64,9 +66,9 @@ def layouts(plug: float) -> dict:
             "ground wire 26 AWG": chain(4, AWG26) + [(0, 4, TO_NECK * AWG26 + plug)],
         },
         "leg": {
-            "one chain, fed from both ends": chain(5, AWG26) + [(0, 5, FAR_END * AWG22 + 2 * plug)],
-            "the same, plug at the ankle loose": chain(5, AWG26),
-            "the same, plug at the hip loose": chain(5, AWG26)[1:] + [(0, 5, FAR_END * AWG22 + 2 * plug)],
+            "one chain, fed from both ends": whole + [far_end],
+            "the same, plug at the ankle loose": whole,
+            "the same, plug at the hip loose": whole[1:] + [far_end],
         },
     }
 
