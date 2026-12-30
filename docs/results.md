@@ -14,7 +14,7 @@
 | [Falls](#falls) | 7 | 3 | 0 | 4 |
 | [Edges and rugs](#edges-and-rugs) | 9 | 2 | **2** | 5 |
 | [Something in the way](#something-in-the-way) | 3 | 1 | 0 | 2 |
-| [Wandering](#wandering) | 9 | 3 | **1** | 5 |
+| [Wandering](#wandering) | 10 | 3 | **1** | 6 |
 | [Strength of the parts](#strength-of-the-parts) | 20 | 16 | **2** | 2 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 8 | 5 | **3** | 0 |
 | [Power and battery](#power-and-battery) | 15 | 11 | 0 | 4 |
@@ -311,7 +311,7 @@ What a fall does to him.
 | **Hardest hits on the gears in a fall.** How often a leg servo carries more than 6 N·m, in 70 falls while he walks. | none set | **2.2 a fall**<br>In 35 falls. 4.7 when he holds himself stiff and may aim right at the end stops of his joints, 3.9 when he only lets go. | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/README.md) |
 | **Shoves lost by letting go.** 288 shoves with and without letting go in a fall. How many he only survives without. | none | **none**<br>passes | Walk v2, get-up v3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/README.md) |
 | **A leg servo or cable loses its power.** How soon he falls at the soonest if he just walks on. He lets go of all joints after 0.2 s, so it has to take clearly longer. | 0.4 s or more | **0.62 s**<br>passes<br>Without a knee plug. With one dead knee 1.6 s. | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/power_board.toml) |
-| **Cracks in the head's covers.** In how many falls onto a hard floor one of the covers gets a crack of 5 mm or more. | none set | **3 to 45 of 100 falls**<br>The first number with the filament maker's strengths, the second with careful ones. Most cracks are shorter than 1 cm. | Head v4.6, walk v2, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#the-new-head) |
+| **Cracks in the head's covers.** In how many falls onto a hard floor one of the covers gets a crack of 5 mm or more. | none set | **3 to 45 of 100 falls**<br>The first number with the filament maker's strengths, the second with careful ones. Most cracks are shorter than 1 cm. | Head v4.6, walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/86eb3de/hardware/model/LOADS.md#the-new-head) |
 | **The same on a rug.** In how many falls onto a rug one of the head's covers gets a crack of 5 mm or more. | none set | **0 to 9 of 100 falls** | Head v4.4, walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/c18799d/hardware/model/LOADS.md#the-new-head) |
 
 <details><summary>Older results, and how to run these tests again</summary>
@@ -348,7 +348,7 @@ What a fall does to him.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Head v4.6, walk v2, sole v2.1 | 3 to 45 of 100 falls | The first number with the filament maker's strengths, the second with careful ones. Most cracks are shorter than 1 cm. | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#the-new-head) |
+| Head v4.6, walk v2, sole v2.1 | 3 to 45 of 100 falls | The first number with the filament maker's strengths, the second with careful ones. Most cracks are shorter than 1 cm. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/86eb3de/hardware/model/LOADS.md#the-new-head) |
 | Head v4.4, walk v2, sole v2.1 | 40 to 58 of 100 falls | The first number with the filament maker's strengths, the second with careful ones. The cracks are about 1 cm long. Older counts of 28 to 54 % took every tiny spot for a crack, and the head for far too stiff. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/c18799d/hardware/model/LOADS.md#the-new-head) |
 
 **To run them again,** from the top folder:
@@ -512,7 +512,8 @@ He walks through furnished homes by himself.
 | **How much of the floor he gets to.** In homes as they are, 5 minutes each. | none set | **72 %** | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 | **Stays off thick rugs by himself.** 17 homes with a 12 mm rug. | none set | **got onto it in 1 of 21**<br>Other homes than before. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1e2cf2d/robot/README.md) |
 | **Hits on the gears while wandering.** How often a minute the gears carry more than 3 N·m, on the springs of the soft sole. | under 50 a minute | **286 a minute**<br>**short**<br>291 when he only turns on the spot. Straight ahead it is already about 270. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
-| **Hangs at rugs and door sills.** 20 homes with rugs and door sills of 8 mm, 40 minutes. He stands there although nothing is in his way. | never | **never, over 95 edges**<br>passes<br>Made with the command below. | Walk v2<br>Calculated Dec 30, 2026 |
+| **Hangs at rugs and door sills.** 20 homes with rugs and door sills of 8 mm, 40 minutes. He stands there although nothing is in his way. | never | **never, over 85 edges**<br>passes<br>Again with the turn at edges, on the robot of December 30. | Walk v2<br>Calculated Dec 30, 2026 |
+| **Turns back at rugs and door sills.** 48 homes with rugs and door sills of 8 mm, 3.2 hours, with a person walking about. How often he doesn't get over the edge and steps back. | none set | **at 7 of 353** | Walk v2<br>Calculated [Dec 30, 2026](../robot/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -571,6 +572,13 @@ He walks through furnished homes by himself.
 | Walk v2 | got onto it in 1 of 21 | Other homes than before. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1e2cf2d/robot/README.md) |
 | Walk v2 | got onto it in 3 of 17 | 13 of 17 before a rug's edge counted as in the way. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#wandering) |
 
+**Hangs at rugs and door sills** (goal: never)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v2 | never, over 85 edges | passes<br>Again with the turn at edges, on the robot of December 30. | Calculated Dec 30, 2026 |
+| Walk v2 | never, over 95 edges | passes<br>Made with the command below. | Calculated Dec 30, 2026 |
+
 **To run them again,** from the top folder:
 
 ```
@@ -584,6 +592,8 @@ cd robot && uv run judge_rugs.py --wander 12 --homes 24
 cd robot && uv run judge_wander.py --with depth --homes 24 --first 500 --minutes 2.5 --set stroll=1 --sole v2.1
 # Hangs at rugs and door sills
 cd robot && uv run judge_wander.py --with depth --homes 20 --first 900 --minutes 2 --set rugs=8 sills=8
+# Turns back at rugs and door sills
+cd robot && uv run judge_wander.py --with depth --homes 48 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
 ```
 
 </details>

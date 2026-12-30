@@ -45,6 +45,14 @@ class Wander:
     BLOCK = 0.3  # size of the squares it counts its own visits in
     BACK_OFF, BACK = 0.10, 0.10  # m it steps back after a bump, and m/s
     GIVE_UP = 4.0  # s it tries to, or until something is there too. Then it turns where it stands.
+    # At the edge of a rug or a door sill both feet can hang when it meets it straight on. So it
+    # walks on turned a little to the right, then to the left, for so many s each. When that
+    # gets it this many m further, it is over. It hangs when it hasn't got one STEP further
+    # for so many s.
+    ASKEW, ASKEW_FOR, OVER = math.radians(20), 1.5, 0.06
+    ASIDE = 0.4  # m it needs to that side
+    STEP, HANGS = 0.03, 0.8
+    HELD = 1.5  # s. When the edge guard holds it back for so long, there is no way on
     ROOM_TO_TURN = 0.22  # its back and feet reach 0.16 while it turns
     STANDS = 0.12  # what it bumps into is at least 0.17 from its middle
     AFTER = 0.3  # m that have to be free after a curve
@@ -64,6 +72,10 @@ class Wander:
         self.backing = 0.0  # s left
         self.from_here = (0.0, 0.0)  # where it began to step back
         self.back = np.zeros(3)  # and how it walks meanwhile
+        self.tries = []  # to get over an edge: to which side, -1 is right. The first is under way
+        self.trying = 0.0  # s left of it
+        self.hung = (0.0, 0.0, 0.0)  # where, and which way it wanted to go
+        self.further = (0.0, 0.0, 0.0)  # where and when it last got a step further
         self.waiting = 0.0  # s left
         self.patience = 0.0  # s it won't wait again
         self.walk = np.zeros(3)
@@ -73,27 +85,93 @@ class Wander:
         """After a fall it doesn't know exactly where things are any more."""
         self.felt.clear()
         self.way, self.spin, self.stood, self.backing = None, 0, None, 0.0
+        self.tries.clear()
 
-    def step(self, at: np.ndarray, bump: float | None, passed: float) -> np.ndarray:
+    def step(self, at: np.ndarray, bump: float | None, passed: float, held=0.0) -> np.ndarray:
         """How to walk now: ahead and left in m/s, turning left in rad/s.
 
         bump: where something keeps it from walking on, in rad from straight ahead. blocked.py
-        and edges.py notice that. None is nowhere."""
+        notices that. None is nowhere.
+        held: for how many s the edge guard has held it back (edges.py). That comes first."""
         self.now += passed
         self.map.now = self.now
         x, y, facing = at
-        if bump is not None and self.backing <= 0 and self.walk[0] > 0:
+        if held > 0:
+            self.tries.clear()
+        elif not self.tries and self.hangs(x, y, facing, bump):
+            self.try_both_sides(x, y, facing)
+        if held > self.HELD:  # as good as a bump
+            bump = 0.0
+        if self.tries:
+            if self.get_over(x, y, facing, bump, passed):
+                return self.walk
+        elif bump is not None and self.backing <= 0 and self.walk[0] > 0:
             self.feel(x, y, facing, bump)
         if self.backing > 0:
             gone = math.dist((x, y), self.from_here) >= self.BACK_OFF
-            held = bump is not None and self.back[0] * math.cos(bump) + self.back[1] * math.sin(bump) > 0
-            self.backing = 0.0 if gone or held else self.backing - passed
+            behind = bump is not None and self.back[:2] @ (math.cos(bump), math.sin(bump)) > 0
+            self.backing = 0.0 if gone or behind else self.backing - passed
             self.doing = "backing off"
             self.walk = self.back
         elif self.now >= self.next_thought:
             self.next_thought = self.now + self.THINK
             self.think(x, y, facing)
         return self.walk
+
+    def hangs(self, x, y, facing, bump) -> bool:
+        """Whether it walks and hasn't got any further for a moment, with the edge of a rug or a
+        sill right under it. The frame of a glass door looks like a sill, but there its head
+        hits the glass before its feet get to the frame."""
+        from_x, from_y, since = self.further
+        c, s = math.cos(facing), math.sin(facing)
+        step = c * (x - from_x) + s * (y - from_y) > self.STEP  # it rocks back too, that's none
+        if step or self.doing not in ("walking", "curving"):
+            self.further = (x, y, self.now)
+            return False
+        if bump is None and self.now - since <= self.HANGS:
+            return False
+        ahead, left = np.meshgrid(np.arange(-0.08, 0.05, 0.02), np.arange(-0.10, 0.11, 0.02))
+        return self.map.rugs(x + c * ahead - s * left, y + s * ahead + c * left).sum() >= 12
+
+    def room(self, x, y, way) -> float:
+        """How far it can walk that way: no wall, no drop, and floor it has seen."""
+        free, known = self.look_along(x, y)
+        nearest = np.abs(turn_between(way, self.WAYS)).argmin()
+        return min(free[nearest], known[nearest])
+
+    def try_both_sides(self, x, y, facing):
+        """Starts to get over an edge, if the way on is free. It hardly gets sideways while it
+        turns, so a side is free when the way halfway to it is."""
+        if self.room(x, y, facing) > self.settings.enough:
+            for side in (-1, 1):
+                if self.room(x, y, facing + side * self.ASKEW / 2) > self.ASIDE:
+                    self.tries.append(side)
+            self.trying, self.hung = self.ASKEW_FOR, (x, y, facing)
+
+    def get_over(self, x, y, facing, bump, passed) -> bool:
+        """Walks at the edge askew, first to one side, then to the other. False when it is done:
+        it got over, or both didn't help, or something came in its way."""
+        self.doing = "getting over"
+        from_x, from_y, way = self.hung
+        over = (x - from_x) * math.cos(way) + (y - from_y) * math.sin(way) > self.OVER
+        self.trying -= passed
+        if self.trying <= 0:
+            self.tries = [] if over else self.tries[1:]
+            self.trying = self.ASKEW_FOR
+        if self.now >= self.next_thought:
+            self.next_thought = self.now + self.THINK
+            if self.room(x, y, facing) < self.settings.stop:
+                self.tries = []
+        if not self.tries:
+            if not over:
+                self.feel(x, y, facing, 0.0 if bump is None else bump)
+            return False
+        if bump is not None:  # blocked.py stops it until it has stood for a moment
+            self.walk = np.zeros(3)
+        else:
+            off = turn_between(facing, way + self.tries[0] * self.ASKEW)
+            self.walk = np.array([self.settings.speed, 0.0, np.clip(2 * off, -0.6, 0.6)])
+        return True
 
     def feel(self, x, y, facing, bump):
         """Something is there that it didn't see. Remember it and step back from it, if it

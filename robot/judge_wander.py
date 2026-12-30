@@ -127,6 +127,7 @@ class Wandering:
         self.spent, self.hits = Counter(), Counter()  # s and hard hits, by what it was doing
         self.hangs, self.hanging = [], False  # when it got nowhere although it touched nothing
         self.crossed, self.on_it = 0, False  # how often it stepped onto a rug or a sill
+        self.gave_up, self.was_doing = 0, ""  # how often it stepped back from one it hung at
         self.over = False  # which of its gears carry more than HARD_HIT
 
     def tick(self):
@@ -179,9 +180,7 @@ class Wandering:
         """How to walk, and how far up to look."""
         way = self.control.blocked.way
         bump = way - where[2] if way is not None else None
-        if self.edges.held > 1.5:  # as good as a bump: there is no way on here
-            bump = 0.0
-        return self.wander.step(where, bump, TICK), self.wander.head()
+        return self.wander.step(where, bump, TICK, self.edges.held), self.wander.head()
 
     # --- What really happens, which the robot doesn't know
 
@@ -278,6 +277,10 @@ class Wandering:
         if blocked and not self.hanging and not self.touching:
             self.hangs.append((self.now, near if abs(beyond) < 0.2 else "open floor"))
         self.hanging = blocked
+        doing, before = self.wander.doing, self.was_doing
+        if doing == "backing off" != before and abs(beyond) < 0.2 and not self.touching:
+            self.gave_up += 1
+        self.was_doing = doing
         self.crossed += (beyond < 0) and not self.on_it
         self.on_it = beyond < 0
         many = round(STUCK[0] / TICK)
@@ -346,6 +349,7 @@ def run(trial: Trial) -> dict:
         "stuck": one.stuck,
         "hangs": one.hangs,
         "crossed": int(one.crossed),
+        "gave up": one.gave_up,
         "spent": one.spent,
         "hits": one.hits,
         "walked": float(np.hypot(*np.diff(np.array(one.path)[::25, :2], axis=0).T).sum()),
@@ -401,7 +405,8 @@ def report(name: str, results: list[dict]):
     print("  what it fell near:", ", ".join(f"{k} {n}" for k, n in causes.most_common()) or "-")
     spots = Counter(near for one in results for _, near in one["hangs"])
     print("  what it hung near:", ", ".join(f"{k} {n}" for k, n in spots.most_common()) or "-")
-    print("  rugs and sills it stepped onto:", sum(one["crossed"] for one in results))
+    print("  rugs and sills it stepped onto:", sum(one["crossed"] for one in results),
+          "and where it turned back:", sum(one["gave up"] for one in results))
     show("hard hits on the gears in 10 min", rate(results, lambda one: sum(one["hits"].values())))
     spent = sum((Counter(one["spent"]) for one in results), Counter())
     hits = sum((Counter(one["hits"]) for one in results), Counter())

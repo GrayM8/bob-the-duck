@@ -139,6 +139,90 @@ def test_gets_away_when_it_ends_up_where_it_felt_something():
     assert wander.look_along(0.17, 0.0)[0].max() > 1
 
 
+def at_an_edge(edge=0.0, wall=2.0, drop=2.0) -> Wander:
+    """It walks ahead and an edge, a wall and a drop lie across its way, this far ahead."""
+    wander = Wander(Nearby())
+    nearby = wander.map
+    nearby.move_to(0, 0)
+    nearby.floor[:] = True
+    for layer, where in ((nearby.rug, edge), (nearby.there, wall), (nearby.drop, drop)):
+        ahead, beside = np.mgrid[where - 0.03:where + 0.04:0.02, -0.8:0.8:0.02].reshape(2, -1)
+        if where < 1:
+            layer[tuple(nearby.cells(np.stack([ahead, beside])) % nearby.MANY)] = 1
+    wander.walk, wander.way = np.array([0.25, 0, 0]), 0.0
+    return wander
+
+
+def hang(wander: Wander, seconds: float, **more) -> list:
+    """It turns as it is told, but its feet stay where they are. What it did, tick by tick."""
+    facing, did = 0.0, []
+    for _ in range(round(seconds / 0.02)):
+        walk = wander.step(np.array([0, 0, facing]), None, 0.02, **more)
+        facing += walk[2] * 0.02
+        did.append((wander.doing, np.degrees(facing)))
+    return did
+
+
+def test_walks_askew_when_it_hangs_at_an_edge():
+    wander = at_an_edge()
+    did = hang(wander, 4.5)
+    sides = [side for doing, side in did if doing == "getting over"]
+    assert len(sides) * 0.02 == pytest.approx(3.0, abs=0.1)
+    assert min(sides) == pytest.approx(-20, abs=3) and max(sides) == pytest.approx(15, abs=6)
+    assert np.argmin(sides) < np.argmax(sides)
+    assert did[-1][0] == "backing off" and wander.felt  # each side only once
+
+
+def test_rocking_at_the_edge_is_no_step_further():
+    wander = at_an_edge()
+    for i in range(50):
+        wander.step(np.array([0.025 * np.sin(i / 5), 0, 0]), None, 0.02)
+    assert wander.doing == "getting over"
+
+
+def test_walks_on_once_it_is_over_the_edge():
+    wander = at_an_edge()
+    hang(wander, 1.0)
+    assert wander.doing == "getting over"
+    for i in range(100):
+        wander.step(np.array([0.002 * i, 0, 0]), None, 0.02)
+    assert not wander.tries and not wander.felt and wander.doing in ("walking", "curving")
+
+
+def test_does_not_step_back_when_something_comes_in_its_way_behind_the_edge():
+    wander = at_an_edge(wall=0.6)
+    hang(wander, 1.0)
+    assert wander.doing == "getting over"
+    for i in range(40):
+        wander.step(np.array([0.009 * i, 0, 0]), None, 0.02)
+    assert not wander.tries and not wander.felt and wander.doing != "backing off"
+
+
+def test_a_bump_does_not_end_the_tries():
+    wander = at_an_edge()
+    hang(wander, 1.0)
+    assert not wander.step(HERE, 0.0, 0.02).any()  # blocked.py lets go when it stands
+    assert wander.step(HERE, None, 0.02)[0] > 0 and wander.doing == "getting over"
+
+
+@pytest.mark.parametrize("what", [{"edge": 0.15}, {"wall": 0.4}, {"drop": 0.4}])
+def test_does_not_push_at_glass_a_wall_or_a_drop(what):
+    wander = at_an_edge(**what)
+    assert "getting over" not in [doing for doing, _ in hang(wander, 1.5)]
+    wander.walk = np.array([0.25, 0, 0])
+    wander.step(HERE, 0.0, 0.02)
+    assert wander.felt and not wander.tries
+
+
+def test_the_edge_guard_ends_the_tries():
+    wander = at_an_edge()
+    hang(wander, 1.0)
+    assert wander.tries
+    wander.step(HERE, None, 0.02, held=0.02)
+    assert not wander.tries
+    assert "getting over" not in [doing for doing, _ in hang(wander, 1.5, held=0.5)]
+
+
 def test_waits_when_somebody_steps_in_front_of_it():
     wander = Wander(Nearby())
     assert drive(wander, flat_floor())[0] > 0.2
