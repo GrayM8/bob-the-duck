@@ -124,3 +124,22 @@ def test_blind_it_bumps_into_things_and_feels_it():
         wandering.tick()
         felt = max(felt, len(wandering.wander.felt))
     assert wandering.bumps and felt
+
+
+@pytest.mark.parametrize("thick, stays_off", [(0.008, False), (0.013, True)])
+def test_a_thick_rug_is_in_the_way_but_not_when_it_stands_on_it(thick, stays_off):
+    def rug_ahead(low, high):
+        """Floor at one height, and at another further than 0.65 m ahead."""
+        sight = flat_floor()
+        for height, there in ((low, False), (high, True)):
+            reach = (height - sight.start[2]) / np.minimum(sight.ways[:, 2], -1e-9)
+            ahead = (sight.start[0] + sight.ways[:, 0] * reach > 0.65) == there
+            sight.reach = np.where(ahead & (sight.ways[:, 2] < 0), reach, sight.reach)
+        return sight
+
+    for sight, in_the_way in ((rug_ahead(0, thick), stays_off), (rug_ahead(0, -thick), False)):
+        nearby = Nearby()
+        nearby.move_to(0, 0)
+        for _ in range(6):
+            nearby.add(sight)
+        assert (len(nearby.things(0, 0)[0]) > 0) == in_the_way

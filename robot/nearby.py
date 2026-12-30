@@ -60,6 +60,9 @@ class Nearby:
     # robot leans looks like a step, so gaps, drops and rugs only count up to there.
     LOWER = 0.03  # what is lower than this by more than the slack is no floor to walk onto
     RUG = 0.004  # m that the floor goes up or down within 8 cm at the edge of a rug
+    # Rugs this thick trip it, so their edge is in the way. The walk gets over 8 mm. Closer than
+    # NEAR the camera tells the two apart.
+    TRIPS, NEAR = 0.010, 0.8
     BEFORE = 0.55  # floor seen this close reaches back to the robot's own feet
     FEET = 0.16  # and this far around its middle it stands on it when somebody puts it down
     SOLES = 0.10  # but only this far when it is careful, or it could shuffle on over an edge
@@ -77,6 +80,7 @@ class Nearby:
         self.solid = np.zeros((self.MANY, self.MANY), bool)  # it measured something there
         self.tall = np.zeros((self.MANY, self.MANY), bool)  # and it was higher than TALL
         self.rug = np.zeros((self.MANY, self.MANY))  # like there, but the edge of a rug
+        self.trips = np.zeros((self.MANY, self.MANY))  # like there, but a thick rug begins
         self.blank = np.zeros((self.MANY, self.MANY))  # like there, but it sees nothing
         self.came = np.full((self.MANY, self.MANY), -1e9)  # when something moved in there
         self.now = 0.0
@@ -103,6 +107,7 @@ class Nearby:
                 for layer, empty in (
                     (self.there, 0), (self.drop, 0), (self.floor, False), (self.solid, False),
                     (self.came, -1e9), (self.tall, False), (self.rug, 0), (self.blank, 0),
+                    (self.trips, 0),
                 ):
                     if axis == 0:
                         layer[new] = empty
@@ -176,17 +181,26 @@ class Nearby:
 
     def find_rugs(self, square: np.ndarray, high: np.ndarray):
         """Small steps in the floor, by comparing the squares on both sides of each square.
-        Only within one picture, because the next one is a few mm higher or lower."""
+        Only within one picture, because the next one is a few mm higher or lower. A thick rug
+        is in the way when it goes up there, so it still gets down from one."""
         many = self.count(square)
         total = np.bincount(square, high, self.MANY**2 + 1)[:-1].reshape(many.shape)
         sure = (many >= 3) & ~self.solid
         mean = np.where(sure, total / np.maximum(many, 1), np.nan)
-        apart = [np.abs(np.roll(mean, 1, axis) - np.roll(mean, -1, axis)) for axis in (0, 1)]
-        known = np.isfinite(apart).any(axis=0)
-        step = np.fmax(*apart) > self.RUG
-        self.rug[step] += self.HIT
-        self.rug[known & ~step] -= self.GAP
-        np.clip(self.rug, 0, 1, out=self.rug)
+        up = np.array([np.roll(mean, -1, axis) - np.roll(mean, 1, axis) for axis in (0, 1)])
+        known = np.isfinite(up).any(axis=0)
+        step = np.fmax(*np.abs(up))
+        half = self.MANY // 2
+        x, y = (np.arange(self.MANY) - self.middle[:, None] + half) % self.MANY - half
+        near = np.hypot(x[:, None], y) * self.CELL < self.NEAR
+        away = np.nansum([up[0] * x[:, None], up[1] * y], axis=0) > 0
+        for layer, edge in (
+            (self.rug, step > self.RUG), (self.trips, (step > self.TRIPS) & near & away)
+        ):
+            layer[edge] += self.HIT
+            layer[known & ~edge] -= self.GAP
+            np.clip(layer, 0, 1, out=layer)
+        self.there[self.trips > self.SURE] = 1
 
     def up_to_the_feet(self, sight: Sight) -> np.ndarray:
         """The camera can't see the floor right in front of the feet. But where the closest

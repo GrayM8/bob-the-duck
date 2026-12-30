@@ -16,12 +16,12 @@ from sim import JOINTS, TICK
 
 MAKES = {"depth camera": DepthCamera, "small sensor": ToF}
 
-# When it walks into something it keeps pushing: its body leans forward and the head is
-# pressed back. Averaged over one left and one right step, neither happens on free floor.
+# When it walks into something it keeps pushing, and its head is pressed back. The servo at the
+# bottom of the neck feels that, averaged over one left and one right step. Measured with the
+# walk of December 29, 2026, so check it again for a new one.
 STEPS = round(0.5 / TICK)
-LEANING = 0.15  # rad. Walking freely it is 0.03, pushing against something about 0.16.
 AT_LEAST = round(0.3 / TICK)  # so long, because a rug's edge makes it stumble for a moment
-NECK = 0.02  # N·m in the servo at the bottom of the neck. Freely 0.16, pushing -0.21.
+NECK = 0.05  # N·m. Freely it is 0.18 and hardly ever under 0.1, pushing about 0.
 
 # Standing, its two knees carry at least 1.4 N·m. Held up in the air it is 0.1. While it
 # still tries to walk up there, this can't tell.
@@ -48,7 +48,7 @@ class Senses:
         # The head's angle is off by the play in the servos, and by how things are mounted.
         self.head_off = {name: rng.normal(0, math.radians(0.8), 2) for name in sensors}
         self.lean_off = np.zeros(2)  # and the lean the motion sensor reports wobbles
-        self.body = deque(maxlen=STEPS)  # how it leans, and the load on its neck
+        self.neck = deque(maxlen=STEPS)  # the load on it
         self.pressed = 0  # ticks since that began to look like pushing
         self.knees = deque(maxlen=round(0.4 / TICK))
         self.where = np.zeros(3)  # x, y and facing by its own count
@@ -70,10 +70,8 @@ class Senses:
         """The pictures that have arrived by now."""
         self.now += TICK
         self.moved()
-        neck = self.bob.data.actuator("neck_pitch").force[0]
-        self.body.append((-self.bob.sense()[1][0], neck))
-        lean, neck = np.mean(self.body, axis=0)
-        pressed = len(self.body) == STEPS and (lean > LEANING or neck < NECK)
+        self.neck.append(self.bob.data.actuator("neck_pitch").force[0])
+        pressed = len(self.neck) == STEPS and np.mean(self.neck) < NECK
         self.pressed = self.pressed + 1 if pressed else 0
         self.knees.append(np.abs(self.bob.data.actuator_force[self.bob.ctrl][KNEES]).sum())
         self.lean_off += -self.lean_off * TICK / 0.5 + self.rng.normal(0, math.radians(0.12), 2)
