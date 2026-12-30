@@ -1046,10 +1046,10 @@ link = "https://github.com/GrayM8/bob-the-duck/blob/main/hardware/power-board-v3
 
 [[part]]
 group = "Spares"
-name = "A second set of head covers: hood, floor and back"
-for = "They crack first in a hard fall."
-prints = ["head_hood", "head_tray", "head_cowl"]
-note = "Printed from the spools above, whose number already counts them."
+name = "A second hood and a second back of the head"
+for = "In a hard fall onto wood or tile, about every second time one of them gets a hairline crack about a centimeter long. Mostly it's the hood, in its lower front corner beside the chin. On carpet that hardly ever happens."
+prints = ["head_hood", "head_cowl"]
+note = "White ASA from the spool above, which has enough for both, so they cost nothing extra. He keeps working with a crack, so change the cover when it bothers you or gets longer. All of this is calculated: nobody has dropped a real head yet."
 
 # ---------------------------------------------------------------- tools
 [[part]]
