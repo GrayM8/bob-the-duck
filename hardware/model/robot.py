@@ -18,7 +18,7 @@ import new_frame
 import new_legs
 import new_neck
 import wiring
-from check import bend
+from check import bends
 from core import Item, Question, Robot, Step, Wire, turn_for, turned
 from parts import button_parts, hardware, head_board, motion, pin_guard, power, trunk
 from parts import head as head_parts
@@ -332,7 +332,7 @@ def sweep(a: Item, start: str, b: Item, end: str) -> tuple:
     (p, out), (q, back) = leave(a, start), leave(b, end)
     for reach in range(14, 90, 4):  # swing out just far enough for a gentle bend
         points = [(1 - t) ** 3 * p + 3 * (1 - t) ** 2 * t * (p + reach * out) + 3 * (1 - t) * t**2 * (q + reach * back) + t**3 * q for t in np.linspace(0, 1, 10)]
-        if bend(np.array([p - 8 * out, *points, q - 8 * back]))[0] > 9:
+        if bends(np.array([p - 8 * out, *points, q - 8 * back])).min() > 9:
             break
     return tuple(((a if i < 5 else b).on, tidy(point)) for i, point in enumerate(points))
 
@@ -466,9 +466,8 @@ def last_in_first_out(items: list[Item], plan: list[Step]) -> list[Item]:
 QUESTIONS = {
     "wires": Question(
         "Which wires still bend too sharply?",
-        "Every wire drawn so far has its own way past the parts. But some bend more sharply in the model than wire that thick should, "
-        "mostly between battery, power board, regulator and power button, and a little at the hips and in the neck. "
-        "Their lengths may still change, so don't cut them yet.",
+        "Only the regulator's two pairs of wires, where the head tilts beside the turn tray. A wider tray is on its way, and with it "
+        "the wires in the head and the neck may still change their lengths, so don't cut those yet. All others are final.",
     ),
     "free_horn": Question(
         "How far out do the servo's two horns sit?",
@@ -531,5 +530,6 @@ def robot() -> Robot:
     items = [*body(), *neck(), *head(), *leg("left"), *leg("right"), *servos()]
     items = in_color(with_screws(wiring.fit_into(items), new_legs, new_frame, new_neck))
     cables = new_legs.wires([*wires(items), *wiring.wires(), *head_wires.wires()], {item.id: item for item in items})
+    cables = [wiring.real_size(wire) for wire in cables]
     plan = steps([thing.id for thing in (*items, *cables)])
     return Robot(last_in_first_out(meet(items), plan), cables, plan, QUESTIONS)

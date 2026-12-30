@@ -12,8 +12,8 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 |---|---|---|---|---|---|---|
 | Battery to its plug, plus | Battery pack | Battery plug, battery's half | 1 x 22 AWG | its own, about 80 mm | bare wire 22 AWG | solder cup |
 | Battery to its plug, minus | Battery pack | Battery plug, battery's half | 1 x 22 AWG | its own, about 80 mm | bare wire 22 AWG | solder cup |
-| Plug to power board, plus | Battery plug, robot's half | Power board | 1 x 18 AWG | 120 mm | solder cup | 18 AWG wire, soldered |
-| Plug to power board, minus | Battery plug, robot's half | Power board | 1 x 18 AWG | 130 mm | solder cup | 18 AWG wire, soldered |
+| Plug to power board, plus | Battery plug, robot's half | Power board | 1 x 18 AWG | 90 mm | solder cup | 18 AWG wire, soldered |
+| Plug to power board, minus | Battery plug, robot's half | Power board | 1 x 18 AWG | 100 mm | solder cup | 18 AWG wire, soldered |
 | Charging jack, plus | Charging jack | Power board | 1 x 22 AWG | 110 mm | solder tag 2.8 mm | Micro-Fit 3.0, 6 pins |
 | Charging jack, minus | Charging jack | Power board | 1 x 22 AWG | 110 mm | solder tag 2.8 mm | Micro-Fit 3.0, 6 pins |
 | Power button, supply | Power board | Button's little board | 1 x 24 AWG | 80 mm | Micro-Fit 3.0, 6 pins | solder hole 1.0 mm |
@@ -22,16 +22,16 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 | Power button, light | Power board | Button's little board | 1 x 24 AWG | 80 mm | Micro-Fit 3.0, 6 pins | solder hole 1.0 mm |
 | Power button, ground | Button's little board | Power board | 1 x 24 AWG | 100 mm | solder hole 1.0 mm | Micro-Fit 3.0, 6 pins |
 | Servo board, data | Servo board | Power board | 3 x 22 AWG | 190 mm | Molex 5264 3-pin | JST PH, 4 pins |
-| Servo board, what the computer sends | Servo board | Power board | 2 x 26 AWG | 210 mm | 2.54 mm pins | JST PH, 2 pins |
+| Servo board, what the computer sends | Servo board | Power board | 2 x 26 AWG | 220 mm | 2.54 mm pins | JST PH, 2 pins |
 | Cable to the left leg | Power board | Left hip turn servo | 3 x 22 AWG fine | 90 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the left knee | Power board | Left knee servo | 3 x 22 AWG fine | 370 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the left hip side servo | Left hip turn servo | Left hip side servo | 3 x 22 AWG fine | 190 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the left hip swing servo | Left hip side servo | Left hip swing servo | 3 x 22 AWG fine | 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the left hip swing servo | Left hip side servo | Left hip swing servo | 3 x 22 AWG fine | 160 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the left ankle servo | Left knee servo | Left ankle servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the right leg | Power board | Right hip turn servo | 3 x 22 AWG fine | 90 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the right knee | Power board | Right knee servo | 3 x 22 AWG fine | 370 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the right hip side servo | Right hip turn servo | Right hip side servo | 3 x 22 AWG fine | 190 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the right hip swing servo | Right hip side servo | Right hip swing servo | 3 x 22 AWG fine | 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the right hip swing servo | Right hip side servo | Right hip swing servo | 3 x 22 AWG fine | 160 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the right ankle servo | Right knee servo | Right ankle servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the neck | Power board | Neck servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the head nod servo | Neck servo | Head nod servo | 3 x 22 AWG fine | 130 mm | Molex 5264 3-pin | Molex 5264 3-pin |
@@ -58,8 +58,8 @@ Wire in all, without anything spare: 0.2 m of 18 AWG, 2.4 m of 22 AWG, 10.2 m of
 
 ## What to watch for
 
-- **Battery to its plug, plus:** carries 11.1 V. The battery's own wire. About 80 mm and 22 AWG in our notes: measure it.
-- **Battery to its plug, minus:** carries ground. The battery's own wire. About 80 mm and 22 AWG in our notes: measure it.
+- **Battery to its plug, plus:** carries 11.1 V. The battery's own wire, about 80 mm and 22 AWG in our notes: measure it. Shorten it to 50 mm when you solder the plug on. Do one wire after the other, so that two bare ends can never touch: this battery has no switch.
+- **Battery to its plug, minus:** carries ground. The battery's own wire, about 80 mm and 22 AWG in our notes: measure it. Shorten it to 50 mm when you solder the plug on. Do one wire after the other, so that two bare ends can never touch: this battery has no switch.
 - **Plug to power board, plus:** carries 11.1 V. Soldered to the board, with the robot's half of the plug on its end. Keep it this short: nothing before the fuse protects it.
 - **Plug to power board, minus:** carries ground. Soldered to the board, with the robot's half of the plug on its end. Keep it this short: nothing before the fuse protects it.
 - **Charging jack, plus:** carries 11.1 V. On the tail's locking plug. Charging works while he is switched off.

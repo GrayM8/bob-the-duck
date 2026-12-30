@@ -32,7 +32,9 @@ NEAR = 1.0  # mm: closer than this is reported
 TOUCH = 0.05  # overlapping by less than this is only touching
 PRESS = 0.35  # how far parts that may touch can overlap: threads, press fits
 DRIVER = (4.0, 100.0)  # a screwdriver's width and length
-BEND = 4  # a wire's tightest bend, in times its thickness
+BEND = 4  # a wire's tightest bend where it moves, in times its thickness, from the European guide for flexible cables up to
+LYING = 3  # 8 mm, HD 516: https://nexans.fr/.rest/eservice/dam/v1/file/223982/RADIUS%20CURVES%20%20FOR%20%20FLEXIBLE%20%20RUBBER%20CABLES%20%20table%20HD516.pdf
+# LYING is for a bend that never moves. Makers of silicone wire ask for up to 6 there, but allow 3 for one bend at the wire's end.
 
 # How much room a plug needs beside and behind its port: across and along the way in.
 PLUGS = {
@@ -497,18 +499,14 @@ def thin_sides(wire: Wire, items: dict[str, Item], moved: dict) -> list[tuple[in
     return found + end(wire.end, number) + end(wire.end, number + 1)
 
 
-def bend(points: np.ndarray) -> tuple[float, np.ndarray]:
-    """The tightest bend of a line through these points: the circle through each three in a row."""
-    tightest, where = np.inf, points[0]
-    for a, b, c in zip(points, points[1:], points[2:]):
-        sides = np.linalg.norm(b - a), np.linalg.norm(c - b), np.linalg.norm(c - a)
-        area = np.linalg.norm(np.cross(b - a, c - a)) / 2
-        radius = np.inf if area < 1e-6 else np.prod(sides) / (4 * area)
-        if (b - a) @ (c - b) < 0:  # it doubles back
-            radius = min(radius, sides[0] / 2, sides[1] / 2)
-        if radius < tightest:
-            tightest, where = radius, b
-    return tightest, where
+def bends(points: np.ndarray) -> np.ndarray:
+    """How tightly a line through these points bends at each but the first and the last: the radius of the circle through three in a row."""
+    a, b, c = points[:-2], points[1:-1], points[2:]
+    one, two, across = (np.linalg.norm(side, axis=1) for side in (b - a, c - b, c - a))
+    area = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2
+    radius = np.where(area < 1e-6, np.inf, one * two * across / (4 * np.maximum(area, 1e-6)))
+    back = ((b - a) * (c - b)).sum(1) < 0  # it doubles back
+    return np.where(back, np.minimum(radius, np.minimum(one, two) / 2), radius)
 
 
 def length(points: np.ndarray) -> float:
@@ -524,16 +522,15 @@ def wires(robot: Robot) -> list[Clash]:
         used = {joint["name"]: joint for a, b in combinations(on, 2) for joint in chain(a, b)}
         thick = wire.flat[1] if wire.flat else wire.d
         more = {"wire": wire.id, "about": "" if wire.decided else "wires"}
-        sharpest, longest = (np.inf, None, {}), (0.0, None, {})
-        for pose in [{}, *(poses(list(used.values())) if used else [])]:
-            points = path(wire, items, pose)
-            radius, where = bend(points)
-            if radius < sharpest[0]:
-                sharpest = radius, where, pose
-            if length(points) > longest[0]:
-                longest = length(points), points[len(points) // 2], pose
-        if sharpest[0] < BEND * thick:
-            found.append(Clash(*ends, sharpest[0] - BEND * thick, tuple(sharpest[1]), f"{wire.name} bends to a {sharpest[0]:.0f} mm radius; it needs {BEND * thick:.0f}.", sharpest[2], **more))
+        tried = [{}, *(poses(list(used.values())) if used else [])]
+        lines = [path(wire, items, pose) for pose in tried]
+        radius = np.array([bends(points) for points in lines])
+        still = np.ptp(1 / radius, axis=0) < 0.005  # per mm: there it lies the same way in every pose
+        needs = np.where(still, LYING, BEND) * thick
+        pose, spot = np.unravel_index((radius / needs).argmin(), radius.shape)
+        if radius[pose, spot] < needs[spot]:
+            found.append(Clash(*ends, radius[pose, spot] - needs[spot], tuple(lines[pose][spot + 1]), f"{wire.name} bends to a {radius[pose, spot]:.1f} mm radius; it needs {needs[spot]:.1f}.", tried[pose], **more))
+        longest = max(((length(points), points[len(points) // 2], pose) for points, pose in zip(lines, tried)), key=lambda one: one[0])
         if wire.long and longest[0] > wire.long:
             found.append(Clash(*ends, wire.long - longest[0], tuple(longest[1]), f"{wire.name} is {longest[0] - wire.long:.0f} mm too short.", longest[2], **more))
     return found

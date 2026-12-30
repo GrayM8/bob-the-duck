@@ -32,6 +32,36 @@ def test_no_wire_goes_through_a_part_except_the_known_ones():
     assert not gone, "Well done, these are fixed. Take them out of KNOWN:\n" + "\n".join(gone)
 
 
+# Pairs of cables whose ways still go through each other, all in the neck and the head, where a wider turn tray is on its
+# way. It may only get shorter, like KNOWN
+CROSSED = {
+    ("head_yaw_servo_cable", "neck_ground"), ("head_yaw_servo_cable", "regulator_minus"), ("head_yaw_servo_cable", "regulator_plus"),
+    ("neck_ground", "regulator_minus"), ("neck_ground", "regulator_plus"), ("regulator_minus", "regulator_plus"), ("head_roll_servo_cable", "head_yaw_servo_cable"),
+}  # fmt: skip
+
+
+def test_no_wire_goes_through_another():
+    """They may lean on each other, for they are soft, but not by more than half a wire."""
+    plan = robot()
+    found = {one.wires: one for one in wire_check.crossings(plan, plan.wires, 32) if one.sure}
+    new = [str(one) for wires, one in found.items() if wires not in CROSSED]
+    assert not new, "These wires go through each other now, and didn't before:\n" + "\n".join(new)
+    assert not CROSSED - set(found), f"Well done. Take them out of CROSSED: {sorted(CROSSED - set(found))}"
+
+
+def test_two_wires_that_cross_are_told_from_two_that_only_touch():
+    """One along x, the other along y and higher by `up`."""
+    def ends(id, at, out):
+        return Item(id, Part(id, id, "printed", "frame", "", list, Shape("estimated"), 1, ports=(Port("p", (0, 0, 0), out),)), "trunk", "body", at)
+
+    def crossed(up):
+        items = [ends("a", (-40, 0, 0), (1, 0, 0)), ends("b", (40, 0, 0), (-1, 0, 0)), ends("c", (0, -40, up), (0, 1, 0)), ends("d", (0, 40, up), (0, -1, 0))]
+        wires = [Wire(id, id, start, end, (("trunk", at),), d=2) for id, start, end, at in (("one", "a.p", "b.p", (0, 0, 0)), ("two", "c.p", "d.p", (0, 0, up)))]
+        return [one.sure for one in wire_check.crossings(Robot(items, wires), wires, 1)]
+
+    assert crossed(0) == [True] and crossed(1.5) == [False] and crossed(2.2) == []
+
+
 def met(wall, wire: dict, on="trunk", way=((0, 0, 0),), thin=None, **more):
     """The hits of one wire along x, from a block at x -40 to one at x 40, with a wall between them."""
     def item(id, on, at=(0, 0, 0), ports=()):

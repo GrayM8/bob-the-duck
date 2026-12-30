@@ -43,14 +43,14 @@ WAYS = {
     "right_cable": Way("power_board.right hip", "right_hip_yaw_servo.b", 1.5, half=1.55, soft=6.3, by=((-62, -27, 99),)),  # not right over the socket for the servo board
     "board_plus": Way("battery_plug_male.plus", "power_board.battery plus", 2.3),
     "board_minus": Way("battery_plug_male.minus", "power_board.battery minus", 2.3),
-    "battery_plus": Way("battery.plus", "battery_plug_female.plus", 1.7, soft=5, long=62),  # the battery's own wires, about as long as they are
-    "battery_minus": Way("battery.minus", "battery_plug_female.minus", 1.7, soft=4.5, long=60, by=((-134, -14, 30),)),
+    "battery_minus": Way("battery.minus", "battery_plug_female.minus", 1.7),
+    "battery_plus": Way("battery.plus", "battery_plug_female.plus", 1.7),
     "regulator_minus": Way("power_board.head minus", d=1.7, half=0.85, soft=6.3, sides=(Z, Z), **_deck("regulator_minus")),
     "regulator_plus": Way("power_board.head plus", d=1.7, half=0.85, soft=6.3, sides=(Z, Z), **_deck("regulator_plus")),
     "neck_ground": Way("power_board.neck ground", d=1.7, **_deck("neck_ground")),
     "neck_cable": Way("power_board.neck", "neck_pitch_servo.b", 1.5, half=1.55, soft=6.6),
     "adapter_data": Way("servo_adapter.servo 1", "power_board.servo data", 1.5, half=1.55, soft=7.2, long=150),  # a bit longer than it has to be, for a wide bend into the board's low socket
-    "adapter_talk": Way("servo_adapter.serial", "power_board.talk", 1.3, half=0.65),
+    "adapter_talk": Way("servo_adapter.serial", "power_board.talk", 1.3, half=0.65, soft=5.6),
     "servo_link": Way("servo_adapter.serial", d=0.8, half=0.8, soft=6, sides=(None, Z), **_deck("servo_link")),  # these two go on up the neck, on top of the regulator's wires
     "sensor_cable": Way("motion_sensor.qwiic b", d=0.8, half=1.2, soft=6, long=78, sides=(Z, Z), **_deck("sensor_cable")),
     "jack_minus": Way("charging_jack.minus", "power_board.ground", 1.7),

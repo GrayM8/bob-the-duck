@@ -34,7 +34,7 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 | [Shin plates](#shin-plates) | **v3.1** | Dec 29, 2026, 21:45 | More air at the outer plate's corner, and the inner plate's edges land flat on the soft pads at the end of the knee's travel. |
 | [Feet](#feet) | **v3.4** | Dec 30, 2026, 02:06 | The toe caps are of the soles' softer plastic, so one spool does for both. The shape stays. |
 | [Sole](#sole) | **v2.1** | Dec 30, 2026, 01:55 | Thicker outer ribs, 0.8 instead of 0.5 mm, because v2 gave way too easily: 89 N at 3 mm instead of 62. They are also easier to print. Outside it looks the same. Calculated, none printed yet. |
-| [Wiring](#wiring) | **v5.2** | Dec 30, 2026, 07:30 | The cables through the hips and to the knees have loops that bend as little as possible at every step, made of wire with thin strands. By calculation they last at least 1,500 hours of walking. Before, the first broke after 2. |
+| [Wiring](#wiring) | **v5.3** | Dec 30, 2026, 11:08 | The battery's plug stands upright on the left, so that its wires bend softly and are half as long. The knee's cable passes under the hip swing servo's without pressing on it. Of 18 wires that bent too sharply, two are left, both in the head. A new check also finds wires that go through each other. |
 | [Power board](#power-board) | **v3.3** | Dec 30, 2026, 03:33 | The servo adapter's socket is another kind now, so no servo cable can be plugged in there by mistake. And a guard on the computer's pins keeps 12 V away from it if the adapter breaks. |
 | [Walk](#walk) | **v2** | Dec 29, 2026, 22:36 | Trained again with the measured servo and with our own head, legs and feet, though still for a robot 370 g lighter than drawn. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often. |
 | [Get-up](#get-up) | **v3** | Dec 29, 2026, 23:05 | The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1. |
@@ -177,7 +177,7 @@ Everything between the body and the thigh: bracket and hip blocks. Both have the
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.2 | Dec 30, 2026, 10:34 | **in use** | Hip bracket v1.4. |
+| v4.2 | Dec 30, 2026, 10:34, [`bb36439`](https://github.com/GrayM8/bob-the-duck/commit/bb36439) | **in use** | Hip bracket v1.4. |
 | v4.1 | Dec 30, 2026, 07:30, [`ac271ef`](https://github.com/GrayM8/bob-the-duck/commit/ac271ef) | replaced | Hip blocks v3.1 and hip bracket v1.3. |
 | v4 | Dec 30, 2026, 06:07, [`ec3c47b`](https://github.com/GrayM8/bob-the-duck/commit/ec3c47b) | replaced | Hip blocks v3. No published part is left in the hips. |
 | v3.1 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | replaced | Hip bracket v1.2 and hip blocks v2.1. |
@@ -192,7 +192,7 @@ The thick black part between the servo that leans the leg and the one that swing
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.4 | Dec 30, 2026, 10:34 | **in use** | About a tenth stronger, for 0.5 g more. The weakest place was the cutout for the hip side servo's plugs, where the arm's pull goes round a hollow corner and tears at the layers. That corner is much rounder now, with more plastic beside it. The thin web beside the lower screw of the hip swing servo got a foot. |
+| v1.4 | Dec 30, 2026, 10:34, [`bb36439`](https://github.com/GrayM8/bob-the-duck/commit/bb36439) | **in use** | About a tenth stronger, for 0.5 g more. The weakest place was the cutout for the hip side servo's plugs, where the arm's pull goes round a hollow corner and tears at the layers. That corner is much rounder now, with more plastic beside it. The thin web beside the lower screw of the hip swing servo got a foot. |
 | v1.3 | Dec 30, 2026, 07:30, [`ac271ef`](https://github.com/GrayM8/bob-the-duck/commit/ac271ef) | replaced | A clip behind the wall holds the swing servo's cable where it bends the least, and the second cable tie on the roof is turned by 50 degrees. Both let the cables last much longer. The cable's slot in the wall is closed again, and the rear arm is 0.5 mm thicker. |
 | v1.2 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | replaced | Stronger for getting up: the rear arm is 0.9 mm thicker where it meets the wall, and there is more plastic under and beside the three small screws that hold the swing servo. The slot for that servo's cable is 2 mm wider with round edges, because the cable moves there with every step. |
 | v1.1 | Dec 29, 2026, 21:35, [`6e13b1b`](https://github.com/GrayM8/bob-the-duck/commit/6e13b1b) | replaced | A fuller middle in its arms, and one dot on the right one, two on the left one, to tell them apart. |
@@ -297,7 +297,8 @@ What is joined to what, and the way of every cable. The picture of it is on the 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v5.2 | Dec 30, 2026, 07:30, [`ac271ef`](https://github.com/GrayM8/bob-the-duck/commit/ac271ef) | **in use** | The cables through the hips and to the knees have loops that bend as little as possible at every step, made of wire with thin strands. By calculation they last at least 1,500 hours of walking. Before, the first broke after 2. |
+| v5.3 | Dec 30, 2026, 11:08 | **in use** | The battery's plug stands upright on the left, so that its wires bend softly and are half as long. The knee's cable passes under the hip swing servo's without pressing on it. Of 18 wires that bent too sharply, two are left, both in the head. A new check also finds wires that go through each other. |
+| v5.2 | Dec 30, 2026, 07:30, [`ac271ef`](https://github.com/GrayM8/bob-the-duck/commit/ac271ef) | replaced | The cables through the hips and to the knees have loops that bend as little as possible at every step, made of wire with thin strands. By calculation they last at least 1,500 hours of walking. Before, the first broke after 2. |
 | v5.1 | Dec 30, 2026, 06:58, [`eb9d4d4`](https://github.com/GrayM8/bob-the-duck/commit/eb9d4d4) | replaced | All power wires in the head have real ways too, 13 of them, from the regulator to everything that needs 5 V. USB cables, ribbons and signals in the head come next. |
 | v5 | Dec 30, 2026, 05:49, [`7290155`](https://github.com/GrayM8/bob-the-duck/commit/7290155) | replaced | Every wire in the body has a real way around the parts, to power board v3.3 with its own plugs, and one list names all connections of the robot. The two thin cables up the neck and the wires in the head come next. |
 | v4 | Dec 30, 2026, 02:15, [`5b82d75`](https://github.com/GrayM8/bob-the-duck/commit/5b82d75) | replaced | The neck's wires have real ways: clear of every part however neck and head move, with one flat loop in the tray for turning. The cables to the nod, turn and tilt servos are made to length. |

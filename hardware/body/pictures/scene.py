@@ -163,7 +163,7 @@ def blank_eye(x: float, y: float, z: float, radius=18.15) -> bpy.types.Object:
 
 
 class Robot:
-    """Every part of the robot, to pose and look at. Leaves out the room kept for loose wires."""
+    """Every part of the robot, to pose and look at. The wires only come in with stand(wires=True)."""
 
     def __init__(self, model):
         self.mover = Mover(model)
@@ -206,12 +206,29 @@ class Robot:
         for thing, link, rest in self.parts:
             thing.matrix_world = moves[link] @ rest
 
-    def stand(self, model, **angles: float):
-        """Pose it on the floor with these joint angles, in rad."""
-        places = self.mover(straight(model, **{**sim.STAND, **angles}))
+    def stand(self, model, wires=False, **angles: float):
+        """Pose it on the floor with these joint angles, in rad. wires: draw them too, bent for this pose."""
+        angles = {**sim.STAND, **angles}
+        places = self.mover(straight(model, **angles))
+        if wires:
+            self.add_wires({name: math.degrees(angle) for name, angle in angles.items()}, places)
         self.pose(places)
         corners = (thing.matrix_world @ Vector(c) for thing, *_ in self.parts for c in thing.bound_box)
         self.pose(places, up=-min(corner.z for corner in corners))
+
+    def add_wires(self, degrees: dict[str, float], places: dict):
+        """hardware/model/ knows how the wires lie, so it draws them, as the body sees them. They only fit this one pose."""
+        clean = {name: value for name, value in os.environ.items() if name != "VIRTUAL_ENV"}
+        file = OUT / "wires.npz"
+        OUT.mkdir(exist_ok=True)
+        subprocess.run(["uv", "run", str(HERE / "bent_wires.py"), str(file), *(f"{name}={angle:.2f}" for name, angle in degrees.items())], cwd=MODEL, env=clean, check=True)
+        with np.load(file) as known:
+            for name in known.files:
+                if name.endswith(" points"):
+                    wire, number, color, _ = name.split(" ")
+                    thing = add(f"{wire} {number}", (known[name] / 1000).tolist(), known[name.replace(" points", " faces")].tolist(), material(color, "matte"))
+                    thing.data.shade_smooth()
+                    self.parts.append((thing, "trunk", Matrix()))
 
 
 # --- Floor, lights and camera

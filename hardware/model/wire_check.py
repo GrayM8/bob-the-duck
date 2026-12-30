@@ -25,6 +25,7 @@ from wire_shape import STEPS, curve, places
 PLUG = 9.0  # mm from a socket that belong to its plug
 BESIDE = {"button_on": "button_switch", "button_on_2": "button_switch", "neck_ground": "head_roll_servo", "computer_5v": "pin_plug", "computer_ground": "pin_plug"}  # ends in or right beside this part, so it may touch it there
 EDGE = 0.1  # mm. Less than this could be either way
+CLOSE = 0.4  # mm from one looked-at point of a wire to the next, where wires are held against wires
 
 
 # ---------------------------------------------------------------- poses
@@ -152,16 +153,22 @@ def hits(robot: Robot, wires: list[Wire], count: int = 64, room: float = 0.0, pa
 # ---------------------------------------------------------------- wires against wires
 @dataclass
 class Crossing:
-    """Two wires that are in the same place. Real ones push each other aside, so a little is fine where they have room."""
+    """Two wires that are in the same place. Real ones are soft and push each other aside, so a little is fine."""
 
     wires: tuple[str, str]
     deep: float  # mm
     at: np.ndarray
     pose: dict
+    thick: float = 1.4  # mm, the thinner one of the two
+
+    @property
+    def sure(self) -> bool:
+        """They don't only lean on each other: the way of one goes through the other."""
+        return self.deep > self.thick / 2
 
     def __str__(self):
         bent = {name: angle for name, angle in self.pose.items() if abs(angle) >= 1}
-        return f"{self.wires[0]} and {self.wires[1]} are {self.deep:.1f} mm inside each other at {np.round(self.at).astype(int).tolist()}{f', such as {check.told(bent)}' if bent else ''}"
+        return f"{self.wires[0]} and {self.wires[1]} {'go through' if self.sure else 'lean on'} each other, {self.deep:.1f} mm deep at {np.round(self.at).astype(int).tolist()}{f', such as {check.told(bent)}' if bent else ''}"
 
 
 def _laid(wires: list[Wire], items: dict, pose: dict):
@@ -171,9 +178,11 @@ def _laid(wires: list[Wire], items: dict, pose: dict):
         thick, sides = strands(wire)
         line = curve(check.path(wire, items, pose, moved))
         turned, middle, long = places(line, [(number * STEPS, side) for number, side in check.thin_sides(wire, items, moved)])
-        far = np.cumsum(long)
+        far = np.cumsum(long) - long / 2
+        spots = np.linspace(0, long.sum(), int(long.sum() / CLOSE) + 2)  # evenly, for a long straight piece has only few points of its own
         for side in sides:
-            yield wire, middle + side * turned[:, :, 0], thick, np.minimum(far, far[-1] - far)
+            points = np.vstack([line[:1], middle + side * turned[:, :, 0], line[-1:]])
+            yield wire, np.column_stack([np.interp(spots, np.r_[0, far, long.sum()], points[:, k]) for k in range(3)]), thick, np.minimum(spots, long.sum() - spots)
 
 
 def crossings(robot: Robot, wires: list[Wire], count: int = 64) -> list[Crossing]:
@@ -195,7 +204,7 @@ def crossings(robot: Robot, wires: list[Wire], count: int = 64) -> list[Crossing
                 break
             two = tuple(sorted((wires[cable[a[k]]].id, wires[cable[b[k]]].id)))
             if two not in found or deep[k] > found[two].deep:
-                found[two] = Crossing(two, float(deep[k]), points[a[k]], pose)
+                found[two] = Crossing(two, float(deep[k]), points[a[k]], pose, float(min(thick[a[k]], thick[b[k]])))
     return sorted(found.values(), key=lambda one: -one.deep)
 
 
@@ -257,12 +266,12 @@ def main():
         mine = sorted((hit for hit in found if hit.wire == wire.id), key=lambda hit: (not hit.through, -len(hit.poses)))
         for hit in mine:
             print(hit)
-    if not args.only:
-        for one in crossings(plan, wires, args.poses):
-            print(one)
+    through = [] if args.only else crossings(plan, wires, args.poses)
+    for one in through:
+        print(one)
     bad = {hit.wire for hit in found}
     print(f"{len(bad)} of {len(wires)} wires go into a part somewhere: {len(found)} pairs, {sum(hit.through for hit in found)} of them with the wire's middle. {len(poses(args.poses))} poses.")
-    raise SystemExit(any(hit.sure for hit in found))
+    raise SystemExit(any(one.sure for one in (*found, *through)))
 
 
 if __name__ == "__main__":

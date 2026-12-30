@@ -183,6 +183,20 @@ def test_wires_that_bend_too_sharply_or_are_too_short():
     assert not wired((), d=2, long=95)
 
 
+def test_a_bend_that_moves_has_to_be_wider_than_one_that_lies_still():
+    def around(radius, on):
+        """From a block on the trunk a quarter turn upward to one on another body, for a wire 2 mm thick."""
+        turn = np.linspace(0, np.pi / 2, 7)
+        points = np.stack([20 + radius * np.sin(turn), 0 * turn, radius - radius * np.cos(turn)], 1)
+        a = Item("a", cube(10, ports=(Port("out", (5, 0, 0), (1, 0, 0)),)), "trunk", "body")
+        b = Item("b", cube(10, id="b", ports=(Port("in", (0, 0, -5), (0, 0, -1)),)), on, "body", at=(20 + radius, 0, 60))
+        return [clash.note for clash in look(a, b, wires=[Wire("w", "Wire", "a.out", "b.in", tuple(("trunk" if k < 3 else on, tuple(point)) for k, point in enumerate(points)), d=2)]) if "radius" in clash.note]
+
+    assert not around(7, "trunk")
+    assert "needs 6.0" in around(5, "trunk")[0]
+    assert "needs 8.0" in around(7, "left_hip")[0]
+
+
 def test_an_open_question_is_asked_instead_of_called_a_clash():
     horn, plate = cube(10, id="horn"), cube(10, id="plate")
 

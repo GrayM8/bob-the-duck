@@ -612,7 +612,8 @@
         "version": "v4.2",
         "date": "2026-12-30 10:34",
         "state": "in use",
-        "what": "Hip bracket v1.4."
+        "what": "Hip bracket v1.4.",
+        "commit": "bb36439"
       }
     ]
   },
@@ -662,7 +663,8 @@
         "version": "v1.4",
         "date": "2026-12-30 10:34",
         "state": "in use",
-        "what": "About a tenth stronger, for 0.5 g more. The weakest place was the cutout for the hip side servo's plugs, where the arm's pull goes round a hollow corner and tears at the layers. That corner is much rounder now, with more plastic beside it. The thin web beside the lower screw of the hip swing servo got a foot."
+        "what": "About a tenth stronger, for 0.5 g more. The weakest place was the cutout for the hip side servo's plugs, where the arm's pull goes round a hollow corner and tears at the layers. That corner is much rounder now, with more plastic beside it. The thin web beside the lower screw of the hip swing servo got a foot.",
+        "commit": "bb36439"
       }
     ]
   },
@@ -1093,9 +1095,15 @@
       {
         "version": "v5.2",
         "date": "2026-12-30 07:30",
-        "state": "in use",
+        "state": "replaced",
         "what": "The cables through the hips and to the knees have loops that bend as little as possible at every step, made of wire with thin strands. By calculation they last at least 1,500 hours of walking. Before, the first broke after 2.",
         "commit": "ac271ef"
+      },
+      {
+        "version": "v5.3",
+        "date": "2026-12-30 11:08",
+        "state": "in use",
+        "what": "The battery's plug stands upright on the left, so that its wires bend softly and are half as long. The knee's cable passes under the hip swing servo's without pressing on it. Of 18 wires that bent too sharply, two are left, both in the head. A new check also finds wires that go through each other."
       }
     ]
   },
