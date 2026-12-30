@@ -100,7 +100,7 @@ Trunk, neck, legs, feet and the head's bearing holder, drawn in `frame/`. The [3
   | 10 cm drop, a wish | 1.5 | **4.60** | 0.50 | **2.54** |
   | 20 cm drop, a wish | 1 | **2.99** | 0.25 | **1.88** |
 
-- **Check both hip brackets for cracks after every 50 hours of walking,** first at the rear arm, where it meets the wall, and at the screws of the hip swing servo. Take the thigh covers off for that.
+- **Check both hip brackets for cracks after every 50 hours of walking,** first in the hollow corner on top of the rear arm, beside the hip side servo's plugs, then at the screws of the hip swing servo, above all the upper rear one. Take the thigh covers off for that.
 
 ### How a lower leg works
 - The left leg is the mirror image of the right one. For that, the left knee and ankle servos sit turned half round, and turn the other way. The robot's software finds that in [`shared/servos.json`](../../shared/servos.json).

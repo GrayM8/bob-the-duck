@@ -19,7 +19,7 @@ NYLON, ASA, TPU, SOFT_TPU = ((name, plastics.WEIGHT[name]) for name in (plastics
 
 # name: what to call it, what it is for, plastic, color, cubic centimeters. test_new_legs.py keeps the last one honest.
 PARTS = {
-    "hip_bracket": ("Hip bracket", "Joins the servo that leans the leg to the one that swings it.", NYLON, BLACK, 57.0),
+    "hip_bracket": ("Hip bracket", "Joins the servo that leans the leg to the one that swings it.", NYLON, BLACK, 57.6),
     "hip_lower": ("Lower hip block", "Holds the leg in the hip bearing, and the lower end of the servo that leans it.", NYLON, BLACK, 10.3),
     "thigh_outer_plate": ("Outer thigh plate", "Takes the leg's force from the hip swing servo, and carries the thigh cover.", NYLON, BLACK, 14.7),
     "thigh_inner_plate": ("Inner thigh plate", "Joins the hip to the knee servo on the inside.", NYLON, BLACK, 13.6),
