@@ -709,8 +709,15 @@
       {
         "version": "v3.3",
         "date": "2026-12-30 01:55",
+        "state": "replaced",
+        "what": "With sole v2.1, the rest as in v3.2.",
+        "commit": "d65348a"
+      },
+      {
+        "version": "v3.4",
+        "date": "2026-12-30 02:06",
         "state": "in use",
-        "what": "With sole v2.1, the rest as in v3.2."
+        "what": "The toe caps are of the soles' softer plastic, so one spool does for both. The shape stays."
       }
     ]
   },
@@ -753,7 +760,8 @@
         "version": "v2.1",
         "date": "2026-12-30 01:55",
         "state": "in use",
-        "what": "Thicker outer ribs, 0.8 instead of 0.5 mm, because v2 gave way too easily: 89 N at 3 mm instead of 62. They are also easier to print. Outside it looks the same. Calculated, none printed yet."
+        "what": "Thicker outer ribs, 0.8 instead of 0.5 mm, because v2 gave way too easily: 89 N at 3 mm instead of 62. They are also easier to print. Outside it looks the same. Calculated, none printed yet.",
+        "commit": "d65348a"
       }
     ]
   },
