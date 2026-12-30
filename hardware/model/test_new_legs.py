@@ -88,20 +88,48 @@ def test_the_loop_at_the_knee_stays_soft_and_under_the_cover():
         assert np.linalg.norm(points[-1] - mouth) < 0.7, knee
 
 
-def test_nothing_is_in_the_way_of_the_loop(items):
-    """In the room the loop needs there is no plastic or screw, whatever the knee does. A round slab, as wide as the
-    servo cable's outer edge can reach and as high as two layers of wire."""
+def cable_at(name, knee):
+    """The middle line of one of the ankle's cables at a knee angle, in (u, w, h) as the thigh sees it: the loose loop bent
+    as it really bends, the rest turned with the shin."""
+    import wires
+
+    a = np.radians(knee)
+    turn = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
+    flat = wires.loop(knee)
+    return np.array([[*(flat[k] if k <= wires.PIECES else turn @ point[:2]), point[2]] for k, (_, point) in enumerate(wires.cable(name))]), turn
+
+
+@pytest.mark.parametrize("side", ["right", "left"])
+def test_the_ankles_cables_never_go_through_anything(items, side):
+    """Both cables, as wide and as thick as they are, against every solid of thigh and shin over the knee's whole travel."""
     import check
     import manifold3d
 
     import wires
 
-    for side, s in (("right", -1), ("left", 1)):
-        x, _, z = joints.above(f"{side}_shin")[-1]["joint"]["at"]
-        disc = manifold3d.Manifold.cylinder(3.4, wires.REACH + 2.2, wires.REACH + 2.2, 90, True).rotate((90, 0, 0)).translate((x, s * wires.LEVEL, z))
-        solids = [check.Solid(item.id, shapes.build(item.part).bodies, item) for item in items.values() if item.on in (f"{side}_shin", f"{side}_thigh") and item.part.kind != "wire"]
-        hits = [(solid.id, round(depth, 2)) for solid, depth, _ in check.in_the_way(disc, solids) if depth > 0.15]
-        assert not hits
+    s = -1 if side == "right" else 1
+    x, _, z = joints.above(f"{side}_shin")[-1]["joint"]["at"]
+    solids = {on: [check.Solid(item.id, shapes.build(item.part).bodies, item) for item in items.values() if item.on == f"{side}_{on}" and item.part.kind != "wire"] for on in ("thigh", "shin")}
+    hits = set()
+    for knee in range(-42, 91, 12):
+        for name in wires.LANES:
+            line, turn = cable_at(name, knee)
+            ahead = np.gradient(line, axis=0)
+            ahead /= np.linalg.norm(ahead, axis=1)[:, None]
+            across = np.cross(ahead, [0, 0, 1.0])
+            long = np.linalg.norm(across, axis=1)[:, None]
+            across = np.where(long > 0.2, across / np.maximum(long, 1e-9), [1.0, 0, 0])
+            up = np.cross(across, ahead)
+            rims = np.stack([line + i * across * 2.2 + j * up * 0.7 for i in (-1, 1) for j in (-1, 1)], 1)  # 4.6 x 1.5, less a hair
+            for on in ("thigh", "shin"):
+                seen = rims.copy()
+                if on == "shin":
+                    seen[..., :2] = rims[..., :2] @ turn
+                places = np.stack([x + seen[..., 0], s * seen[..., 2], z + seen[..., 1]], -1)
+                for k in range(2, len(places) - 3):  # not inside the plugs
+                    piece = manifold3d.Manifold.hull_points(places[k : k + 2].reshape(-1, 3))
+                    hits |= {(on, solid.id, name, knee, k, round(depth, 2)) for solid, depth, _ in check.in_the_way(piece, solids[on]) if depth > 0.15 and "plug" not in solid.id}
+    assert not hits, sorted(hits, key=lambda hit: -hit[-1])[:8]
 
 
 def test_every_part_is_one_piece():
