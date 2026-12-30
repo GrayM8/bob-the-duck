@@ -591,6 +591,7 @@ class Bob(Duck):
         self.command = np.zeros(3)  # forward, sideways, turn
         self.hold = False  # True keeps it from getting up, even halfway
         self.stand = stand
+        self.leveler = Steady(self.LEVEL) if self.LEVEL else None
         self.start("walking")
 
     def start(self, doing: str):
@@ -602,7 +603,8 @@ class Bob(Duck):
         self.time = 0.0
         self.steady = 0.0  # s
         self.seen = None
-        self.leveler = Steady(self.LEVEL) if self.LEVEL else None
+        if self.leveler:
+            self.leveler.reset()
         share = {"walking": 1.0, "falling": 0.0}.get(doing, self.GETUP_FORCE)
         if self.servos:
             self.servos.share = share
@@ -625,6 +627,7 @@ class Bob(Duck):
         walking = self.doing == "walking"
         joints = self.legs if walking else slice(None)
         turning, down, angles, speeds = self.sense()
+        self.tilting = speeds[self.head[3]]
         now = [turning, down, (angles - self.stand)[joints], speeds[joints], self.action]
         if walking:
             moving = np.linalg.norm(self.command[:2]) > 0.03 or abs(self.command[2]) > 0.1
@@ -649,7 +652,7 @@ class Bob(Duck):
             if self.leveler:
                 turning, down = self.seen[-1][:2]
                 self.targets[self.head] = self.leveler.step(
-                    self.head_pose, down, turning, self.command[2]
+                    self.head_pose, down, turning, self.command[2], self.tilting
                 )
         elif self.doing == "getting up":
             self.action = self.getup.run(None, {"obs": self.observe()[None]})[0][0]

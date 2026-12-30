@@ -88,6 +88,31 @@ def test_lets_go_when_it_falls():
     assert steady(look, down, np.ones(3), 0.3) == pytest.approx(look)
 
 
+def share_left(want, listens):
+    """How much of the body's lean the head shows in the end, below 0 if it leans the other way.
+    The body sways 8 degrees to each side twice a second, and the neck follows 60 ms late."""
+    keeper, tilts = Steady(want), [0.0] * 5
+    rhythm, most, products = 4 * np.pi, np.radians(8), []
+    for i in range(round(30 / TICK)):
+        lean, rolling = most * np.sin(rhythm * i * TICK), most * rhythm * np.cos(rhythm * i * TICK)
+        tilting = (tilts[-3] - tilts[-4]) / TICK if listens else None
+        sent = keeper.step(AHEAD, felt(lean, 0)[1], np.array([rolling, 0, 0]), 0.0, tilting)
+        products.append((lean * (lean - tilts[-3]), lean**2))
+        tilts.append(sent[3])
+    return np.divide(*np.sum(products[-250:], axis=0))
+
+
+def test_eases_off_when_the_head_would_lean_the_other_way():
+    too_much = Settings(tilt=0.6)
+    assert share_left(too_much, listens=False) < -0.1
+    assert share_left(too_much, listens=True) == pytest.approx(Settings.keep, abs=0.08)
+
+
+def test_never_counters_more_than_it_was_told():
+    little = Settings(tilt=0.1)
+    assert share_left(little, listens=True) == pytest.approx(share_left(little, listens=False))
+
+
 def test_starts_gently_and_follows_a_turn():
     down, turning = felt(np.radians(8), 0)[1], np.array([0, 0, 1.0])
     keeper = Steady(Settings(1, 1, 1, 0.1))

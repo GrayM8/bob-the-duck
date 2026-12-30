@@ -34,6 +34,7 @@ class Settings:
     nod: float = 0.35  # leaning forward and back
     turn: float = 0.0  # swinging around its course with every step. Ours hardly does
     ahead: float = 0.15  # s
+    keep: float = 0.38  # of the body's leaning to the sides, that the head should at least show
 
 
 def steady(look, down, turning, swung, want=Settings(), xp=np):
@@ -77,24 +78,40 @@ def ease(change, low, high, xp):
 
 class Steady:
     """Remembers what the formula can't see: which way the body has swung, since the motion
-    sensor only feels turning. Call reset() whenever something else moves the neck."""
+    sensor only feels turning, and how well the neck follows. Call reset() whenever something
+    else moves the neck."""
 
     COURSE = 0.5  # s, slower swings than this count as a change of course
     START = 0.5  # s until it counters fully
 
     def __init__(self, want=Settings(), xp=np):
         self.want, self.xp = want, xp
+        self.eased = 1.0  # how much of the shares it uses
+        self.rolling = 0.0  # how strongly the body sways, (rad/s)²
         self.reset()
 
     def reset(self):
         self.swung = 0.0
         self.on = 0.0
 
-    def step(self, look, down, turning, asked):
-        """asked: how fast the body is meant to turn left, in rad/s."""
+    def step(self, look, down, turning, asked, tilting=None):
+        """asked: how fast the body is meant to turn left, in rad/s. tilting: how fast the tilt
+        joint really turns, also in rad/s. With that it eases off by itself where needed."""
+        if tilting is not None:
+            self.listen(look, turning[..., 0], tilting)
         extra = turning[..., 2] - asked
         self.swung = (self.swung + extra * TICK) * (1 - TICK / self.COURSE)
         self.on = min(self.on + TICK / self.START, 1.0)
         soon = self.swung + self.want.ahead * extra
         neck = steady(look, down, turning, soon, self.want, self.xp)
-        return look + self.on * (neck - look)
+        return look + self.on * self.eased * (neck - look)
+
+    def listen(self, look, rolling, tilting):
+        """If the servos are quicker than we think, the head leans too little, or even the other
+        way. The robot can feel that: the head sways as the body does, less what the neck does.
+        So within some seconds it eases off until the head leans enough again."""
+        xp = self.xp
+        own = rolling - tilting * xp.cos(look[..., 0] + look[..., 1]) * xp.cos(look[..., 2])
+        self.rolling = self.rolling + (rolling**2 - self.rolling) * TICK / 2
+        missing = (own - self.want.keep * rolling) * rolling / (self.rolling + 0.02)
+        self.eased = xp.clip(self.eased + 0.15 * TICK * missing, 0.4, 1.0)

@@ -92,7 +92,7 @@ def leaning(level, servo="datasheet", seconds=5, **command):
 def test_the_head_leans_with_the_body_but_less(servo):
     body, head, told = leaning(Bob.LEVEL, servo, forward=0.25)
     assert np.ptp(body) > 6
-    assert 0.1 < np.ptp(head) / np.ptp(body) < 0.55
+    assert 0.2 < np.ptp(head) / np.ptp(body) < 0.55
     assert np.corrcoef(body, head)[0, 1] > 0.7  # at the same moment, but for small wobbles
     assert (-head * np.sign(body)).max() < 1  # and never the other way
     assert told[0] == 0  # the lowest joint stays out of it
