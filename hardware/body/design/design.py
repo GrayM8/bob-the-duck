@@ -225,8 +225,10 @@ def trunk():
     front = fuse(front, TRUNK.skin(CP, -1, 1.8)); front = screws(TRUNK, front, "front", [(-35, 53), (35, 53), (-29.5, 77), (29.5, 77)], 20, 100, depth=-.5)
     IN = Region("front", [(-60, 6.8), (-60, 0), (60, 0), (60, 6.8), (46, 6.8), (30, 36), (-30, 36), (-46, 6.8)], front_x, 100)
     front = front - TRUNK.skin(IN, -5, 5); lv = fuse(TRUNK.skin(IN, -2.8, 0, -.8), TRUNK.skin(IN, -4.4, -2.7, 3) & box(26.6, 300, -46, 46, 8, 60))
-    for k in range(3): lv = lv - Region("front", rectp(-25 - k * 4, 25 + k * 4, 26 - k * 8, 29.4 - k * 8), 20, 100)(0)
-    pan = fuse(pan, lv, TRUNK.skin(Region("front", rectp(-50, 50, 0, 38), 26, 100), -7.6, -5.8) & box(front_x + 2, 100, -50, 50, 0, 60), box(front_x + 2, 100, -46, 46, 1, 3) & TRUNK(-1))
+    for k in range(3):   # slots that rise by 45 degrees toward the inside, so that they print without support and nobody sees in
+        at = lambda z, x: (70 - (92 - z) * T15 + x, z - x)   # x mm out from the wall's outside, along the slope
+        lv = lv - Region("side", [at(29.4 - k * 8, 9), at(29.4 - k * 8, -9), at(26 - k * 8, -9), at(26 - k * 8, 9)], -25 - k * 4, 25 + k * 4)(0)
+    pan = fuse(pan, lv, TRUNK.skin(Region("front", rectp(-50, 50, 1, 38), 26, 100), -7.6, -5.8) & box(front_x + 2, 100, -50, 50, 1, 60), box(front_x + 2, 100, -50, 50, 1, 3) & TRUNK(-1))
     put("pan_front", "trunk", pan, DARK); put("pan_rear", "trunk", rear, DARK)
     for s in (1, -1):
         lo, hi = sorted((s * 20, s * 90)); R = lambda pts: Region("side", pts, lo, hi)

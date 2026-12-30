@@ -17,6 +17,7 @@ import csv
 import io
 import json
 import re
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -72,6 +73,12 @@ def model_files(folder: Path) -> dict:
     return about
 
 
+def print_files(folder: Path):
+    """A STEP file of every printed part, turned the way it goes onto the printer, all in one zip."""
+    run(["uv", "run", "--locked", "printing.py", "--files"], cwd=MODEL)
+    shutil.make_archive(str(folder / "print-files"), "zip", MODEL / "_out" / "print")
+
+
 def parts_list(about: dict) -> str:
     """One line for each kind of part, for any spreadsheet."""
     lines, wires = {}, [wire for wire in about["wires"] if wire["price"] is not None]
@@ -125,6 +132,7 @@ def notes(data: dict, one: dict, about: dict, shown: list[str], commit: str) -> 
         "", "## Files", "",
         "- `robot.glb`: the whole robot in 3D, for any viewer of glTF files",
         "- `parts.csv`: every part, how many of it, its weight, price and where to buy it. It opens in any spreadsheet",
+        f"- `print-files.zip`: a STEP file for every printed part, turned the way it goes onto the printer, in one folder for each filament. [PRINTING.md]({versions.REPO}/blob/{one['version']}/hardware/model/PRINTING.md) says how to print them",
         "", f"Every version and what changed in it: [docs/versions.md]({versions.REPO}/blob/{one['version']}/docs/versions.md)",
     ]  # fmt: skip
     return "\n".join(lines) + "\n"
@@ -132,6 +140,7 @@ def notes(data: dict, one: dict, about: dict, shown: list[str], commit: str) -> 
 
 def write(folder: Path, data: dict, one: dict, named: list[str], commit: str):
     about = model_files(folder)
+    print_files(folder)
     (folder / "parts.csv").write_text(parts_list(about), encoding="utf-8-sig", newline="")
     (folder / "notes.md").write_text(notes(data, one, about, pictures(data, named), commit), encoding="utf-8", newline="\n")
 
@@ -185,7 +194,7 @@ def publish(one: dict, data: dict, named: list[str], repo: str):
     else:
         git("tag", "-a", tag, commit, "-m", f"Bob {tag}: {one['what']}")
     git("push", "--quiet", "origin", f"refs/tags/{tag}")
-    url = gh("release", "create", tag, "-R", repo, "--verify-tag", "--title", f"Bob {tag}", "--notes-file", str(folder / "notes.md"), str(folder / "robot.glb"), str(folder / "parts.csv"))
+    url = gh("release", "create", tag, "-R", repo, "--verify-tag", "--title", f"Bob {tag}", "--notes-file", str(folder / "notes.md"), str(folder / "robot.glb"), str(folder / "parts.csv"), str(folder / "print-files.zip"))
     say(f"Bob {tag} is out: {url}")
 
 

@@ -88,7 +88,7 @@ elif "/check-runs?" in words[1]:
 elif words[:2] == ["release", "view"]:
     sys.exit(0 if words[2] in state["releases"] else 1)
 elif words[:2] == ["release", "create"]:
-    state["releases"][words[2]] = {"notes": Path(option("--notes-file")).read_text(encoding="utf-8"), "files": [Path(word).name for word in words[-2:]]}
+    state["releases"][words[2]] = {"notes": Path(option("--notes-file")).read_text(encoding="utf-8"), "files": [Path(word).name for word in words[words.index("--notes-file") + 2 :]]}
     print(f"https://example.com/me/robot/releases/tag/{words[2]}")
 elif words[1].endswith("/branches/main"):
     print("{}")

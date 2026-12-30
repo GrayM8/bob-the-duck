@@ -23,7 +23,7 @@ TESTS = {
 }
 EVERYTHING = [".github/**", "tools/which_tests.py"]  # how the tests themselves are run
 NOTHING = ["**.md", "hardware/body/pictures/**", "training/learn/**"]  # no test here reads these
-BUT = ["hardware/model/FIT_TEST.md"]  # except this one
+BUT = ["hardware/model/FIT_TEST.md", "hardware/model/PRINTING.md"]  # except these
 
 
 def fits(file: str, patterns: list[str]) -> bool:

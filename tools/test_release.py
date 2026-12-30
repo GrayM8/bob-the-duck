@@ -47,6 +47,7 @@ def desk(tmp_path, monkeypatch):
         return ABOUT
 
     monkeypatch.setattr(release, "model_files", model_files)
+    monkeypatch.setattr(release, "print_files", lambda folder: (folder / "print-files.zip").write_bytes(b"PK"))
     return desk
 
 
@@ -59,7 +60,7 @@ def test_from_what_is_in_use_to_a_release(desk, monkeypatch, capsys):
     desk.set(events=["running", "passed"], main=["in_progress", "success"])
     make(monkeypatch, WHAT)
     out = desk.get("releases")["v0.1.0"]
-    assert out["files"] == ["robot.glb", "parts.csv"]
+    assert out["files"] == ["robot.glb", "parts.csv", "print-files.zip"]
     head = release.versions.in_use(release.versions.load()["head"])["version"]
     assert f"| Head | {head} |" in out["notes"] and "2 open: 1 times something overlaps" in out["notes"] and "Nothing of this robot is printed" in out["notes"]
     commit = desk.git("rev-parse", "main", at=desk.get("origin"))
@@ -128,7 +129,7 @@ def test_not_with_commits_of_my_own(desk, monkeypatch):
 def test_only_showing_it_changes_nothing(desk, monkeypatch):
     make(monkeypatch, WHAT, "--try")
     folder = desk.work / "tools" / "_out" / "v0.1.0"
-    assert sorted(file.name for file in folder.iterdir()) == ["notes.md", "parts.csv", "robot.glb", "versions.md"]
+    assert sorted(file.name for file in folder.iterdir()) == ["notes.md", "parts.csv", "print-files.zip", "robot.glb", "versions.md"]
     assert desk.git("status", "--porcelain") == "" and desk.get("calls") == []
 
 

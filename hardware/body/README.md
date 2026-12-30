@@ -121,17 +121,7 @@ Trunk, neck, legs, feet and the head's bearing holder, drawn in `frame/`. The [3
 
 ### Printing
 
-| Part, for each leg | Plastic | Way up | Weight |
-|---|---|---|---|
-| Both shin plates, both foot arms | Carbon nylon, 100% infill | Lying on their outer face | 11, 15, 9 and 12 g |
-| Spacer, foot plate | Carbon nylon, 100% infill | Lying flat, ribs up | 9 and 25 g |
-| Shin guard, ankle cap | ASA, white and black | On their outer face | 4 and 4 g |
-| Foot cover | White ASA | Standing on its heel, with a thin support under the front edge of the opening | 14 g |
-| Toe cap | Black soft TPU, 85A, like the sole | On its rear face | 5 g |
-| Sole | Black soft TPU, 85A | Upside down, its flat side on the bed. Its bottom then bridges 7 mm from rib to rib. The outer ribs are two lines wide, the middle one and the walls one line: let the slicer vary the width of lines | 7 g |
-| `bearing_mount`, once | Black ASA, 100% infill | On its back, the bearing's hole up | 9 g |
-
-The rest needs no supports. Print the outer shin plate from `shin_plate_for_printing.step`: a skin of one layer closes its four horn holes, so their seats come out clean. Break it with a screw. Carbon nylon means Polymaker Fiberon PA612-CF15: about 160 g for both legs, from a 1 kg spool for about $50. It takes a hardened nozzle, a dry box and 16 hours in an oven at 100 degrees C afterwards. LOADS.md has the details. The rest of the spool is for the trunk's frame, which needs it too.
+[PRINTING.md](../model/PRINTING.md) has every part in one table: which way up, its supports, time and weight. The sole's bottom bridges 7 mm from rib to rib. Carbon nylon means Polymaker Fiberon PA612-CF15: about 160 g for both legs, from a 1 kg spool for about $50. It takes a hardened nozzle, a dry box and 16 hours in an oven at 100 degrees C afterwards. LOADS.md has the details. The rest of the spool is for the trunk's frame, which needs it too.
 
 ### Building a leg
 **Left or right?** Hip bracket, thigh plates, foot plate, foot arms, foot cover and ankle cap look nearly alike but fit only one side. On a face that ends up hidden, right parts have one small dot and left ones two. Spacer, sole and toe cap fit either foot.

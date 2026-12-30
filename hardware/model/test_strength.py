@@ -218,6 +218,14 @@ def test_quick_tries_and_pictures(tmp_path):
     assert C.picture(full, [dict(at=places.at[k], share=used[0], way=way, words="bend")], tmp_path / "close.png", 20).stat().st_size > 10000
 
 
+def test_layers_laid_another_way(tmp_path):
+    """print_ways.py turns the stresses of a solved part. For a plastic that gives the same in all directions this must be the answer of solving it anew."""
+    from print_ways import turned
+    path, holds = bracket(tmp_path / "bracket.brep"); push = {"push": np.r_[-40, 0, 0, np.cross((0, 15, 38), (-40, 0, 0))]}; weak = replace(SAME, across=20, shear=15); before, after = (0, 0, 1), (0, 1, 1)
+    one, two = (S.Part(path, holds, weak, S.Print(up=up, infill=1), 2.5, .8) for up in (before, after)); f = one.hold(push)["f"]; new = np.maximum(*two.use(f)); old = np.maximum(*one.use(f)); one.S = turned(one.S, before, after)
+    assert np.maximum(*one.use(f)) == pytest.approx(new, abs=float(.02 * new.max())) and abs(old.max() / new.max() - 1) > .05
+
+
 def shin(path, thick):
     """The plainest left shin plate that fits the screws of today's leg: a slab with a step for the ankle servo."""
     def draw(o):
