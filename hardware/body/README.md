@@ -123,7 +123,7 @@ Legs, feet and the head's bearing holder, drawn in `frame/`. The [3D model](../m
 | Spacer, foot plate | Carbon nylon, 100% infill | Lying flat, ribs up | 9 and 25 g |
 | Shin guard, ankle cap | ASA, white and black | On their outer face | 4 and 4 g |
 | Foot cover | White ASA | Standing on its heel, with a thin support under the front edge of the opening | 14 g |
-| Toe cap | Black TPU | On its rear face | 5 g |
+| Toe cap | Black soft TPU, 85A, like the sole | On its rear face | 5 g |
 | Sole | Black soft TPU, 85A | Upside down, its flat side on the bed. Its bottom then bridges 7 mm from rib to rib. The outer ribs are two lines wide, the middle one and the walls one line: let the slicer vary the width of lines | 7 g |
 | `bearing_mount`, once | Black ASA, 100% infill | On its back, the bearing's hole up | 9 g |
 

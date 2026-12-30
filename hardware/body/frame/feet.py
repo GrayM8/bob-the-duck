@@ -225,7 +225,8 @@ def foot_cover():
 
 
 def toe_cap():
-    """The soft tip. Its shelf sits on two studs of the plate, under the cover's lip, so it needs no screw."""
+    """The soft tip, of the sole's TPU (85A). Its shelf sits on two studs of the plate, under the cover's lip, so it needs no
+    screw. Pushed in by 8 mm, it meets the plate."""
     shape = HULL.layer(-WALL, 0) & block(TOE + 0.5, 300, -300, 300, RIM, 0)
     shape += HULL(-1) & block(TOE + 0.5, 300, -300, 300, STEP + 0.1, STEP + 2.0)
     for x, y in TOE_STUDS:

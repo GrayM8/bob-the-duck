@@ -31,7 +31,7 @@ PARTS = {
     "foot_outer_arm": ("Outer foot arm", "Joins the foot to the ankle servo's free horn.", NYLON, BLACK, 8.5),
     "foot_inner_arm": ("Inner foot arm", "Takes the ankle's force to the foot.", NYLON, BLACK, 11.7),
     "foot_shell": ("Foot cover", "The white top of the foot. It carries nothing.", ASA, WHITE, 13.2),
-    "toe_cap": ("Toe cap", "The soft black tip of the foot.", TPU, BLACK, 4.1),
+    "toe_cap": ("Toe cap", "The soft black tip of the foot.", SOFT_TPU, BLACK, 4.1),
     "sole": ("Sole", "Soft ribs that give way by 3 to 4 mm when the foot lands.", SOFT_TPU, BLACK, 5.9),
     "ankle_cap": ("Ankle cap", "Covers the ankle servo's plugs, and the cable where it turns up to the shin.", ASA, BLACK, 3.7),
 }  # fmt: skip
