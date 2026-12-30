@@ -76,7 +76,22 @@ uv run main.py --table
 
 Not covered: being pushed over an edge, and stepping down on purpose. `uv run judge_edges.py` drives it around on things to fall off, with and without the guard, and `--homes` counts how often it stops for nothing.
 
-EDGE NUMBERS
+In the simulator, driven in eight ways on small and large tables, beds, steps and stairs, by somebody who doesn't watch where it goes:
+
+| | Fell off |
+|---|---|
+| Without the guard | 160 of 240 |
+| With it | 1 of 240, after a shove |
+| With it, when nothing comes back to the camera from below | 13 of 280 |
+| The same, with **On a table** switched on | 4 of 280, all after a shove |
+
+**What it costs at home:** driven at full speed through 27 furnished homes for 54 minutes, it never stood still for nothing. It hesitated 37 times in 10 minutes, mostly for less than 0.1 s, 1.3% of the time in all. The reason is always floor it hasn't seen yet, mostly next to a rug or close beside its feet when it turns. With everything black or shiny and sunlight on the floor it was the same.
+
+**What is left to worry about:**
+
+- **A dark, shiny floor below an edge.** The camera gets nothing back from there, and that looks the same as a black spot on the floor. So switch on **On a table** before it walks on anything raised, and stay close.
+- **On a glossy black table,** or one hardly larger than itself, it mostly refuses to walk.
+- **All of this is simulated.** How badly the real camera sees dark and shiny floor is a guess. Try it first with a hand under the robot.
 
 ## Wandering
 
@@ -98,7 +113,7 @@ How it works:
 - Black and shiny things leave gaps in the camera's picture. A gap that starts above floor it does see counts as something standing there.
 - When it still walks into something, it feels that: its body leans forward and its neck is pressed back. It steps back and stays away from that spot for five minutes.
 
-In 48 homes it had never seen, with a person walking about, it bumped into something once in about 20 minutes, nearly always brushing the person's shoes with its foot, and never fell. That held with all furniture black or shiny. Blind it bumps more than 50 times in 10 minutes. Two things turned out to matter:
+In 48 homes it had never seen, with a person walking about, it bumped into something once in about 20 minutes, nearly always brushing the person's shoes with its foot, and never fell. That held with all furniture black or shiny. The version with the edge guard and the speed limits did as well in 24 more homes, but fell once in 96 minutes, at a glass door. Blind it bumps more than 50 times in 10 minutes. Two things turned out to matter:
 
 - **It has to see the floor near its feet.** The camera sits in the head 15 degrees down, and while wandering the head nods 13 more. Early on, before the robot looked down by itself where it was unsure, 12 degrees in all got it stuck nine times as often as 20. Now the exact angle matters little: 0 to 18 degrees of nod, and short looks down, all came out within chance of each other in 64 minutes each.
 - **Glass is invisible to the camera.** A door with a frame at the bottom is no problem. Into glass that goes down to the floor it walks at walking speed, feels it, steps back and turns away, about twice in 10 minutes in homes with such a door. A strip of tape or stickers 12 to 30 cm above the floor stops that.
