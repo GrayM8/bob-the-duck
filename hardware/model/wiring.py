@@ -3,17 +3,22 @@
     uv run wiring.py          prints the list of wires to cut
 
 Battery -> plug -> power board -> servos, head, slide switch and charging jack. wiring.png shows all of it. The board
-(hardware/power-board/) holds the fuse, the electronic switches, the capacitors, the servos' data circuit and the
+(hardware/power-board/) holds the fuses, the electronic switches, the capacitors, the servos' data circuit and the
 battery monitor. Rules that shape it:
 - Each leg gets power at both ends. Otherwise the ankle's ground rises up to 0.8 V while walking, and its answers
   could be misread.
 - All five servo sockets are the same, so a cable in the wrong one does no harm. Every data wire has a 330 ohm resistor
   on the board: if a ground wire comes loose, 12 V can reach the data line, and the resistor keeps that to 23 mA.
+- Each servo socket has its own slow 4 A fuse, for a crushed cable that leaks too little for the board's main switch.
 - The head has two wires each way. If one comes loose, its current doesn't look for another way through the thin cables.
 - The slide switch only carries a signal, so its wires and the jack's share one thin cable.
+- In the head, the computer gets 5 V over wires of its own. All else shares a second pair, so a stuck antenna or a loud
+  speaker can't pull the computer's voltage down. HEAD lists them. Why: ../power-board/review/head-5v.md.
+- The antenna servos run on 5 V and have the same plug as the 12 V ones, which would kill them. So both sockets of their
+  adapter are in use, and the free socket of the last neck servo gets a blank plug.
 
 The fuse and the battery are enough only because the software limits the servos' force: 60 percent while getting up,
-80 percent always. If it ever doesn't, the board cuts the servos' power before the fuse melts.
+80 percent always. If it ever doesn't, the board cuts the servos' power: above 12 A after 0.1 s, before the fuse melts.
 
 Places are in robot coordinates at rest. Only ideas so far: nothing here has a mount yet.
 The ways of the wires were found with the robot standing still. The ones that cross joints, to the ankles and up
@@ -103,6 +108,19 @@ def wires() -> list[Wire]:
     ]  # fmt: skip
 
 
+# The head's own wires, not in the model yet: from, to, thickness, about how long in mm (None: when its parts have places)
+HEAD = [
+    ("Regulator, first 5 V hole and ground", "Pi's pins 2 and 4, ground 6 and 9", "20 AWG", 100),
+    ("Regulator, second 5 V hole and ground", "5 V split: two WAGO 221-415", "20 AWG", None),
+    ("5 V split", "Hearing board's 5 V plug", "24 AWG", None),
+    ("5 V split, a 1N5817 diode for each", "Left and right eye", "24 AWG", None),
+    ("5 V split, 5.6 ohm", "Headlamp and its transistor", "24 AWG", None),
+    ("5 V split, resettable fuse 60R110XU", "Antenna adapter's screw terminal, 470 uF across it", "22 AWG", None),
+    ("Pi's last USB socket", "Antenna adapter", "USB cable", None),
+    ("Antenna adapter", "Left and right antenna servo, a socket each", "their own cables", None),
+]
+
+
 # ---------------------------------------------------------------- lengths
 def longest(wire: Wire, places: dict[str, Item]) -> float:
     """The longest the way gets as the joints between its ends move, in mm. places: every item by its id."""
@@ -143,6 +161,9 @@ def main():
     print()
     for (gauge, carries), long in total.items():
         print(f"{gauge:14} {carries:29} {long / 1000:.2f} m")
+    print("\nIn the head, not in the sums above")
+    for start, end, gauge, long in HEAD:
+        print(f"{gauge:16} {f'{long} mm' if long else 'to measure':10}  {start} -> {end}")
 
 
 if __name__ == "__main__":
