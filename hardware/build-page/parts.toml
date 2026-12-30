@@ -1332,6 +1332,19 @@ how = "page"
 
 [[part]]
 group = "Tools"
+name = "Adafruit 4473, USB cable, A to C, 1 foot"
+for = "Joins the depth camera to any ordinary computer for its first test. It carries data, not every such cable does."
+count = 1
+first = { count = 1, test = "camera" }
+packs = [[1, 3.95]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/4473"
+read = 2026-12-30
+how = "page"
+note = "A cable you have already does as well, if your phone shows its files on the computer with it."
+
+[[part]]
+group = "Tools"
 name = "Raspberry Pi 27 W USB-C power supply, black, US plug"
 for = "Runs the computer on the table, for the camera's second test and for setting it up. In the robot the computer gets its 5 V from the regulator."
 count = 1

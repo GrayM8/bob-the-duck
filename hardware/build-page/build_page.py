@@ -15,14 +15,18 @@ from datetime import date
 from html import escape
 from pathlib import Path
 
+import labels
 import shopping
 from shopping import HERE, MODEL, Robot, Row, load, rows, spent_at, totals
 
 sys.path.insert(0, str(MODEL.parents[1] / "docs"))
 import versions  # noqa: E402
 
+import connections  # noqa: E402
+
 OUT = HERE / "_out" / "index.html"
 REPO = "https://github.com/GrayM8/bob-the-duck"
+PDF = REPO + "/blob/main/hardware/build-page/cable_labels.pdf"
 NFPA = "https://www.nfpa.org/-/media/Project/Storefront/Catalog/Files/Safety-tip-sheets/LithiumIonBatterySafetyTips.pdf?rev=2af71e80158942d99e59dcd8f96ab632"
 FEMA = "https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/batteries/"
 EPA = "https://www.epa.gov/recycle/used-lithium-ion-batteries"
@@ -238,6 +242,10 @@ def the_wiring() -> str:
     return f'<figure><img src="data:image/webp;base64,{data}" width="{picture.width}" height="{picture.height}" alt="Bob\'s wiring: battery, power board, legs, neck and head"></figure>'
 
 
+def the_labels(robot) -> str:
+    return "\n".join(f'<tr><td class="no">{one.number}</td><td class="cable">{escape(one.cable)}</td><td>{escape(one.ends[0])}</td><td>{escape(one.ends[1])}</td></tr>' for one in labels.labels(robot))
+
+
 def the_questions(robot) -> str:
     return "\n".join(f"<li><b>{escape(one.ask)}</b> {escape(one.why)}</li>" for one in robot.questions.values())
 
@@ -246,12 +254,24 @@ def the_questions(robot) -> str:
 
 
 def state() -> str:
-    """Which robot this is about."""
+    """Which robot this is about: the newest version, and whether his drawings have changed since its tag."""
     robots = versions.robots(versions.load())
-    made = subprocess.run(["git", "log", "-1", "--format=%cs"], cwd=HERE, capture_output=True, text=True).stdout.strip()
-    made = made and day(date.fromisoformat(made))
-    name = f"Bob v{robots[-1]['version'].removeprefix('v')} or later" if robots else "Bob before his first version"
-    return f"{name}, as drawn on {made}" if made else name
+    if not robots:
+        return "Bob before his first version"
+    version = robots[-1]["version"]
+    no_robot = [f":(top,exclude,glob){files}" for files in ("**/*.md", "**/test_*.py", "hardware/build-page/**")]  # texts, tests and this page
+    same = subprocess.run(["git", "diff", "--quiet", version, "--", "hardware", *no_robot], cwd=HERE.parents[1], capture_output=True).returncode == 0
+    return f"Bob {version}" if same else f"Bob {version} with later changes"
+
+
+def missing_labels() -> str:
+    left = sum(bool(one.open) for one in connections.ALL)
+    return f"{left} more cables, most of them in the head, get their labels when they are drawn." if left else ""
+
+
+def coming() -> str:
+    """What the list can't be sure of yet, as long as the 3D model misses cables."""
+    return "The head's USB cables, ribbons and small wires are still being worked out and may add a few dollars. " if any(one.open for one in connections.ALL) else ""
 
 
 def page(robot: Robot | None = None) -> str:
@@ -266,7 +286,7 @@ def page(robot: Robot | None = None) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bob the Duck build sheet</title>
-<meta name="claude:search" content="Build sheet for Bob the Duck, a small two-legged companion robot: what to test before ordering, every part to buy with count, price, shop link and the day the price was read, the shops with shipping, the build steps with the version of each part, a wiring picture and battery safety. Also called a parts list or bill of materials.">
+<meta name="claude:search" content="Build sheet for Bob the Duck, a small two-legged companion robot: what to test before ordering, every part to buy with count, price, shop link and the day the price was read, the shops with shipping, labels for both ends of every cable, the build steps with the version of each part, a wiring picture and battery safety. Also called a parts list or bill of materials.">
 <link rel="icon" href="data:,">
 <style>
 {css}</style>
@@ -275,9 +295,9 @@ def page(robot: Robot | None = None) -> str:
 <header class="band strip"><div class="wrap head">
 <div>
 <h1>Bob the Duck build sheet</h1>
-<p class="now">Nothing has to be bought yet.</p>
-<p class="lede">{NUMBERS[len(load()["test"])]} tests come first, for {about(said["first"])}. They show whether the servos, the wire for the moving cables, the soles, the power board and the depth camera work as planned, before the big orders.</p>
-<p class="lede">{escape(state())}. The list and the steps come from his 3D model.</p>
+<p class="now">{escape(state())}</p>
+<p class="lede">Nothing has to be bought yet. {NUMBERS[len(load()["test"])]} tests come first, for {about(said["first"])}. They show whether the servos, the wire for the moving cables, the soles, the power board and the depth camera work as planned, before the big orders.</p>
+<p class="lede">{coming()}The list and the steps come from his 3D model.</p>
 </div>
 <dl class="figs">
 <div><dt>Everything for one robot</dt><dd>{about(said["robot"])}</dd></div>
@@ -343,13 +363,25 @@ def page(robot: Robot | None = None) -> str:
 <p class="small">{link(REPO + "/blob/main/hardware/model/wiring.png", "The picture in full size")}</p>
 </div></section>
 
-<section class="band" id="build"><div class="wrap">
+<section class="band" id="labels"><div class="wrap">
+<h2>Label both ends of every cable</h2>
+<p class="sub">Do it before a cable goes in. All servo sockets look alike, and the program can't notice two cables that are swapped. {link(PDF, "Print the labels at actual size")}, or write them by hand: each end gets the cable's number and where it goes. J1 to J12 are on the power board, and right and left are his own. {link(REPO + "/blob/main/hardware/model/cables.md", "How long to cut each cable")}</p>
+<table class="labels">
+<thead><tr><th></th><th>Cable</th><th>One end</th><th>Other end</th></tr></thead>
+<tbody>
+{the_labels(robot.model)}
+</tbody>
+</table>
+{f'<p class="small">{missing_labels()}</p>' if missing_labels() else ""}
+</div></section>
+
+<section class="band zone" id="build"><div class="wrap">
 <h2>How he goes together</h2>
-<p class="sub">In this order, or something will be in the way. Each step names the versions of its parts. {link(REPO + "/blob/main/docs/versions.md", "What changed in each version")}</p>
+<p class="sub">Make and {link("#labels", "label the cables")} first. Then in this order, or something will be in the way. Each step names the versions of its parts. {link(REPO + "/blob/main/docs/versions.md", "What changed in each version")}</p>
 {the_steps(robot.model)}
 </div></section>
 
-<section class="band zone" id="open"><div class="wrap">
+<section class="band" id="open"><div class="wrap">
 <h2>Not known yet</h2>
 <ul class="plain">
 {the_questions(robot.model)}

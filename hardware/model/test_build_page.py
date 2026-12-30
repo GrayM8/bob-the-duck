@@ -5,6 +5,7 @@ import sys
 from collections import Counter
 from dataclasses import replace
 from datetime import date
+from html import escape
 from pathlib import Path
 
 import pytest
@@ -155,3 +156,16 @@ def test_a_new_price_is_written_with_its_day():
     text = '[[part]]\nname = "A"\npacks = [[1, 2.00]]\nread = 2026-12-29\nhow = "search"\n\n[[part]]\nname = "B"\npacks = [[1, 2.00]]\nread = 2026-12-29\nhow = "page"\n'
     new = prices.write(text, {"name": "A", "packs": [[1, 2.0]]}, [2.5], date(2026, 12, 30))
     assert new == text.replace('[[1, 2.00]]\nread = 2026-12-29\nhow = "search"', '[[1, 2.50]]\nread = 2026-12-30\nhow = "page"')
+
+
+def test_every_cable_has_two_labels(robot, page):
+    """Two cables may only share a label where they share a pin or a clip."""
+    import labels
+
+    some = labels.labels(robot.model)
+    assert [one.number for one in some] == list(range(1, len(robot.model.wires) + 1))
+    servo = [end for one in some for end in one.ends if "servo, " in end and end.endswith(" socket") and "servo socket" not in end or end[:2] in ("J3", "J4", "J5", "J6", "J7")]
+    assert len(set(servo)) == len(servo) == 2 * 14, "two servo cables have the same label"
+    assert {"J4, left knee", "Left knee servo, rear socket"} == set(next(one.ends for one in some if one.cable == "Cable to the left knee"))
+    assert all(escape(end) in page for one in some for end in one.ends)
+    assert f"({labels.mark(some)})".encode() in labels.SHEET.read_bytes(), "run `uv run ../build-page/labels.py` and commit cable_labels.pdf"
