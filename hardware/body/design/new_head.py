@@ -36,7 +36,7 @@ import design_rules as rules  # noqa: E402
 import shapes  # noqa: E402
 from core import Body, Item, turned  # noqa: E402
 from parts import motion  # noqa: E402
-from parts.head_shell import ADAPTER, ANTENNA, BEARING_TOP, CAMERA, COMPUTER, DEPTH, EYE, HEAD_BOARD, LAMP, LOOK_DOWN, REFLECTOR, REGULATOR, RING, SERVO_FACE, SPEAKER, SPIN, WAGOS  # noqa: E402
+from parts.head_shell import ADAPTER, ANTENNA, BEARING_TOP, CAMERA, COMPUTER, DEPTH, EARS, EYE, HEAD_BOARD, LAMP, LOOK_DOWN, REFLECTOR, REGULATOR, RING, SERVO_FACE, SPEAKER, SPIN, WAGOS  # noqa: E402
 from parts.printed import _design  # noqa: E402
 from robot import head_bought  # noqa: E402
 
@@ -401,7 +401,9 @@ def back(parts):
         shape = shape - at(place, out) * rules.screw_hole("M3", 8, "button", 0.8)
         parts.screw(f"back_{side}", place, out, 8, 0.8)
         shape = antenna(parts, shape, side, s, inner)
-    parts.put("head_cowl", shape & box(-300, ROOF + 8, -300, 300, SPLIT - 0.5, 400), WHITE)
+    x, y, z = ADAPTER  # a dimple for the tip of the rear screw that holds the antennas' board
+    dimple = at((x - 14, y + 4.9, z - 18.5), -Y) * Cylinder(2.5, 2)
+    parts.put("head_cowl", (shape & box(-300, ROOF + 8, -300, 300, SPLIT - 0.5, 400)) - dimple, WHITE)
 
 
 def thicker():
@@ -519,7 +521,7 @@ def tray(parts):
         floor = floor - box(x - 5, x + 5, *sorted((math.copysign(74.4, y), math.copysign(99, y))), SPLIT - 0.75, 210)  # the hood's own post
         floor = fuse(floor, Pos(x, y, 176.1) * Cylinder(5.4, 12.2) & HELM(0), Pos(x, y, 181.5) * Cylinder(4.5, 3)) - at((x, y, 172), -Z) * rules.screw_hole("M3", 20, "button", LOW_SEAT - 172)
     # the lower front corners of the computer and the hearing board; screws in the deck hold their upper edges
-    for y0, y1, edge, x0, x1 in ((-52, -50.6, 176.0, 73.2, 77.2), (48.3, 49.8, 178.7, 75, 80)):
+    for y0, y1, edge, x0, x1 in ((-52, -50.6, 176.0, 73.2, 77.2), (EARS[1] - 1.5, EARS[1], 178.7, EARS[0] + 29, EARS[0] + 34)):
         floor = fuse(floor, box(x0, x1, y0 - (2.2 if y0 < 0 else 1.8), y1 + (1.8 if y0 < 0 else 2.2), 171, edge + 2.2)) - box(x0 - 1, x1 + 1, y0 - 0.15, y1 + 0.15, edge - 0.2, edge + 5)
     for x, y, z in WAGOS:  # each lever connector snaps in between two thin springs with a nose, against a stop behind it
         floor = fuse(floor, box(x - 10.8, x - 9.5, y - 12, y + 12, 171, z + 5))
@@ -532,8 +534,14 @@ def tray(parts):
     x, y, z = ADAPTER  # two posts behind the antennas' adapter: a screw in each of its lower corners, and nothing behind its solder pins
     for k, dx in enumerate((-14, 14)):
         inside = HELM(-1) if dx > 0 else FLAT(-STEP - 1)  # the wall slopes in at the bottom, and the posts must end in it
-        floor = fuse(floor, box(x + dx - 3.5, x + dx + 3.5, y + 0.1, y + 5.5, 171, z - 14.5) & inside) - at((x + dx, y + 0.1, z - 18.5), -Y) * rules.pilot_hole("M2.5", 5, up=(0, 1))
+        post = box(x + dx - 3.5, x + dx + 3.5, y + 0.1, y + 5.5, 171, z - 14.5) & inside
+        if dx < 0:
+            post = post - (box(-100, 0, 0, 200, SPLIT - 0.75, 300) - HELM(-5.7))  # above the seam the back's wall is there, so it stays 1 mm off that
+        floor = fuse(floor, post) - at((x + dx, y + 0.1, z - 18.5), -Y) * rules.pilot_hole("M2.5", 5, up=(0, 1))
         parts.screw(f"adapter_{k}", (x + dx, y - 1.6, z - 18.5), -Y, 6, 0, "M2.5", "socket")
+    # two low blocks along the left wall for the three USB cables, each with a tunnel for a tie
+    for x, y0, y1, inside in ((0, 60.9, 69.3, FLAT(-STEP - 1)), (52, 62.6, 72.4, HELM(-1))):
+        floor = fuse(floor, box(x - 3.5, x + 3.5, y0, y1, 171.5, 177) & inside) - (box(x - 1.5, x + 1.5, y0 - 5, y1 + 5, 173.4, 175.2) & inside)
     x, y, z = HEAD_BOARD  # the same for the little board along the left wall, by the two screw holes at its lower edge
     for k, dx in enumerate((-17.6, 17.6)):
         post = box(x + dx - 3.2, x + dx + 3.2, y + 1.6, y + 9, 171, z - 10.1) & HELM(-1)
@@ -575,7 +583,8 @@ def tray(parts):
     a, b = NECK_OPENING
     turns = np.linspace(0, 2 * math.pi, 64, endpoint=False)
     hole = [prism("top", [((a + g) * math.cos(t), (b + g) * math.sin(t)) for t in turns], z0, z1) for g, z0, z1 in ((0, 150, 178), (0.9, 150, 171.8), (1.8, 150, 171.2), (2.7, 150, 170.6), (3.6, 150, 170.05))]
-    parts.put("head_tray", floor - hole - box(59.5, 73.5, 48.5, 60.8, 171, 176) - box(73, 89, 52.0, 60.8, 171, 176) - (box(-30, -9, -90, -60, 174.5, 187) & FLAT(-STEP - 1.9)), BLACK)  # and room for the hearing board's wires and the computer's USB plugs
+    ex, ey, _ = EARS
+    parts.put("head_tray", floor - hole - ((box(ex + 12, ex + 27.5, ey - 1.3, ey + 13, 171, 176) + box(ex + 27, ex + 43, ey + 2.2, ey + 11, 171, 176)) & HELM(-1)) - (box(-30, -9, -90, -60, 174.5, 187) & FLAT(-STEP - 1.9)), BLACK)  # and room for the hearing board's wires and the computer's USB plugs
 
 
 # ---------------------------------------------------------------- the deck under the roof
@@ -605,9 +614,10 @@ def deck(parts):
     for x in (COMPUTER[0] - 19, COMPUTER[0] + 39):
         shape = fuse(shape, box(x - 4, x + 4, -50.4, -42, low, 232.5) - box(x - 9, x + 9, -51, -48.6, low - 1, 225.9)) - at((x, -50.4, 228.5), -Y) * rules.insert_pocket("M2.5")  # clear of the cooler's pins
         parts.screw(f"computer_{round(x)}", (x, -52, 228.5), -Y, 6, 0, "M2.5", "socket")
-    for x in (14.8, 77.2):
-        shape = fuse(shape, box(x - 4.3, x + 4.3, 42, 48.1, low, 230.8)) - at((x, 48.1, 226.9), Y) * rules.insert_pocket("M3")
-        parts.screw(f"ears_{round(x)}", (x, 49.8, 226.9), Y, 6, 0)
+    for name, x in ((15, EARS[0] - 31.2), (77, EARS[0] + 31.2)):
+        face = EARS[1] - 1.7
+        shape = fuse(shape, box(x - 4.3, x + 4.3, 42, face, low, 230.8)) - at((x, face, 226.9), Y) * rules.insert_pocket("M3")
+        parts.screw(f"ears_{name}", (x, EARS[1], 226.9), Y, 6, 0)
     for k, (x, y) in enumerate(MOUNT_EARS):
         shape = shape - at((x, y, EAR_TOP), -Z) * rules.insert_pocket("M3", 6.5)
         parts.screw(f"deck_{k}", (x, y, EAR_SEAT), -Z, 8, 0)

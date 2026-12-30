@@ -36,7 +36,7 @@ def test_no_wire_goes_through_a_part_except_the_known_ones():
 # way. It may only get shorter, like KNOWN
 CROSSED = {
     ("head_yaw_servo_cable", "neck_ground"), ("head_yaw_servo_cable", "regulator_minus"), ("head_yaw_servo_cable", "regulator_plus"),
-    ("neck_ground", "regulator_minus"), ("neck_ground", "regulator_plus"), ("regulator_minus", "regulator_plus"), ("head_roll_servo_cable", "head_yaw_servo_cable"),
+    ("neck_ground", "regulator_minus"), ("neck_ground", "regulator_plus"), ("regulator_minus", "regulator_plus"),
 }  # fmt: skip
 
 

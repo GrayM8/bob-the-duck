@@ -44,17 +44,21 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 | Regulator to computer, ground | 5 volt regulator | Raspberry Pi 5 with fan | 1 x 22 AWG | 280 mm | solder hole 1.02 mm | 2 crimped contacts in the 2 x 7 housing over pins 1 to 14 |
 | Regulator to lever connector, 5 V | 5 volt regulator | Head's 5 V connector | 1 x 22 AWG | 300 mm | solder hole 1.02 mm | bare wire, 11 mm, 24 to 12 AWG |
 | Regulator to lever connector, ground | 5 volt regulator | Head's ground connector | 1 x 22 AWG | 260 mm | solder hole 1.02 mm | bare wire, 11 mm, 24 to 12 AWG |
-| Hearing board, 5 V | Head's 5 V connector | Hearing and voice board | 1 x 24 AWG | 100 mm | bare wire, 11 mm, 24 to 12 AWG | wire in the plug, PH2.0 |
+| Hearing board, 5 V | Head's 5 V connector | Hearing and voice board | 1 x 24 AWG | 110 mm | bare wire, 11 mm, 24 to 12 AWG | wire in the plug, PH2.0 |
 | Hearing board, ground | Head's ground connector | Hearing and voice board | 1 x 24 AWG | 160 mm | bare wire, 11 mm, 24 to 12 AWG | wire in the plug, PH2.0 |
-| Head's little board, 5 V | Head's 5 V connector | Head's little board | 1 x 22 AWG | 130 mm | bare wire, 11 mm, 24 to 12 AWG | solder hole 1.0 mm |
+| Head's little board, 5 V | Head's 5 V connector | Head's little board | 1 x 22 AWG | 150 mm | bare wire, 11 mm, 24 to 12 AWG | solder hole 1.0 mm |
 | Head's little board, ground | Head's ground connector | Head's little board | 1 x 22 AWG | 190 mm | bare wire, 11 mm, 24 to 12 AWG | solder hole 1.0 mm |
 | Antennas' servo board, 5 V | Head's little board | Antennas' servo board | 1 x 22 AWG | 70 mm | solder hole 1.0 mm | screw terminal |
-| Antennas' servo board, ground | Head's little board | Antennas' servo board | 1 x 22 AWG | 80 mm | solder hole 1.0 mm | screw terminal |
+| Antennas' servo board, ground | Head's little board | Antennas' servo board | 1 x 22 AWG | 90 mm | solder hole 1.0 mm | screw terminal |
 | Left eye | Head's little board | Left eye screen | 3 x 28 AWG | 90 mm | 3 solder holes 1.0 mm | SH1.0 12-pin |
 | Right eye | Head's little board | Right eye screen | 3 x 28 AWG | 180 mm | 3 solder holes 1.0 mm | SH1.0 12-pin |
-| Headlamp | Head's little board | Headlamp | 2 x 26 AWG | 130 mm | the lamp's plug, JST PH | 2 wires, soldered flat onto the star |
+| Headlamp | Head's little board | Headlamp | 2 x 26 AWG | 140 mm | the lamp's plug, JST PH | 2 wires, soldered flat onto the star |
+| Antennas' USB cable | USB plug of the antennas' cable | Antennas' USB plug | 1 x thin USB 2 cable | 360 mm | 4 solder joints | molded on |
+| Depth camera's USB cable | USB plug of the depth camera's cable | Depth camera's USB plug | 1 x thin USB 2 cable | 360 mm | 4 solder joints | molded on |
+| Hearing board's USB cable | USB plug of the hearing board's cable | Hearing and voice board | 2 x thin USB 2 cable without its jacket | 300 mm | 4 solder joints | PH2.0 4-pin, locking |
+| Microphones' flat cable | Microphone ring | Hearing and voice board | 1 x flat cable, 50 mm | its own, about 50 mm | ribbon, 24-pin 0.5 mm | ribbon, 24-pin 0.5 mm |
 
-Wire in all, without anything spare: 0.2 m of 18 AWG, 2.4 m of 22 AWG, 10.2 m of 22 AWG fine, 0.7 m of 24 AWG, 0.7 m of 26 AWG, 0.8 m of 28 AWG.
+Wire in all, without anything spare: 0.2 m of 18 AWG, 2.4 m of 22 AWG, 10.2 m of 22 AWG fine, 0.7 m of 24 AWG, 0.7 m of 26 AWG, 0.8 m of 28 AWG, 0.7 m of thin USB 2 cable, 0.6 m of thin USB 2 cable without its jacket.
 
 ## What to watch for
 
@@ -101,6 +105,10 @@ Wire in all, without anything spare: 0.2 m of 18 AWG, 2.4 m of 22 AWG, 10.2 m of
 - **Left eye:** carries 5 V, ground and eye data. Three thin wires side by side. A cable with this plug comes with the eye: keep the wires of pins 1 (ground), 2 (5 V) and 12 (data), and pull the other nine out of the plug. If it is too short, solder on wire of 28 AWG, the thickest that fits this plug.
 - **Right eye:** carries 5 V, ground and eye data. Three thin wires side by side. A cable with this plug comes with the eye: keep the wires of pins 1 (ground), 2 (5 V) and 12 (data), and pull the other nine out of the plug. If it is too short, solder on wire of 28 AWG, the thickest that fits this plug.
 - **Headlamp:** carries lamp plus and lamp minus. A bought plug with two wires, soldered to the lamp. The solder may stand up 2 mm at most, or it touches the reflector's metal coat.
+- **Antennas' USB cable:** carries USB 2. Bought with its USB-C plug, the other end cut off. Solder the low USB-A plug onto the four wires, as ../power-board/review/head-5v.md says.
+- **Depth camera's USB cable:** carries USB 2. Bought with its USB-C plug, the other end cut off. Solder the low USB-A plug onto the four wires, as ../power-board/review/head-5v.md says. Drawn as thick as the USB 3 cable that the camera may need one day. Plug it into the computer before the back goes on.
+- **Hearing board's USB cable:** carries USB data and ground. What is left of the antennas' cable, with its jacket and shield taken off. The white and green wires go to the two middle contacts of the locking plug and stay twisted up to there. The black one is soldered onto the ground wire 3 cm before the plug. The red one is cut off at both ends: the regulator feeds this board, and its 5 V must not meet the computer's.
+- **Microphones' flat cable:** carries the four microphones. 24 contacts, 0.5 mm apart. The one in the box is 200 mm long, too much for the 25 mm between the two boards. Look at it first: a short one has to have its contacts on the same sides.
 
 ## Not in the 3D model yet
 
@@ -108,13 +116,9 @@ Wire in all, without anything spare: 0.2 m of 18 AWG, 2.4 m of 22 AWG, 10.2 m of
 |---|---|---|---|---|
 | Computer, over a small guard on its pins | Servo board | 3 x 30 AWG | about 670 mm | Its way up the neck, on top of the regulator's wires, is still being worked out. |
 | Motion sensor | Computer | 4 x 30 AWG | about 610 mm | Its way up the neck, on top of the regulator's wires, is still being worked out. |
-| Computer | Antennas' servo board | USB cable | to measure | Its way through the head is not drawn yet. |
 | Antennas' servo board | Left antenna servo | its own cable | to measure | Its way through the head is not drawn yet. |
 | Antennas' servo board | Right antenna servo | its own cable, made longer | to measure | Its way through the head is not drawn yet. |
-| Computer | Depth camera | USB cable | to measure | Its way through the head is not drawn yet. |
 | Computer | Color camera | its ribbon | to measure | Its way through the head is not drawn yet. |
-| Computer | Hearing board | USB cable | to measure | Its way through the head is not drawn yet. |
-| Hearing board | Microphone ring | its ribbon | to measure | Its way through the head is not drawn yet. |
 | Hearing board | Speaker | its own wire, 65 mm, made longer | to measure | Its way through the head is not drawn yet. |
 | Computer's pin 8 | Head's little board, for both eyes | 28 AWG | to measure | Its way through the head is not drawn yet. |
 | Computer's pin 12 | Head's little board, the lamp's switch | 28 AWG | to measure | Its way through the head is not drawn yet. |

@@ -133,9 +133,9 @@ STILL = [(cables, name) for cables in (board_cables, head_cables) for name in ca
 
 @pytest.mark.parametrize("cables, name", STILL, ids=[f"{cables.__name__}, {name}" for cables, name in STILL])
 def test_a_wire_that_lies_still_isnt_bent_too_sharply(cables, name):
-    """Behind their plug the battery's soft wires have the least room. A servo cable is stiffer."""
+    """In the head each keeps 4 times its own thickness. In the body the battery's soft wires have the least room, behind their plug, and a servo cable is stiffer."""
     from lead_wire import tightest
 
     one = cables.WAYS[name]
     known = hip_cables.read(cables.FILE)[name]
-    assert tightest(np.array(known["points"][0])) > (5.9 if one.half > 1.5 else 3.2)  # mm
+    assert tightest(np.array(known["points"][0])) > (4 * one.d if cables is head_cables else 5.9 if one.half > 1.5 else 3.2)  # mm

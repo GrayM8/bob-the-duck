@@ -74,7 +74,7 @@ name = "ears board"
 on = "head"
 grams = 20
 size = [70.5, 10.2, 54.2]
-at = [46.0, 53.4, 203.8]
+at = [51.7, 60.4, 203.8]
 
 [[part]]
 name = "microphone ring"
@@ -219,14 +219,14 @@ color = "#e6e5e0"
 [[printed]]
 name = "head_tray"
 on = "head_assembly"
-grams = 74.0
+grams = 74.1
 layer = "shell"
 color = "#17181a"
 
 [[printed]]
 name = "head_deck"
 on = "head_assembly"
-grams = 16.4
+grams = 17.0
 layer = "frame"
 color = "#17181a"
 
@@ -549,13 +549,13 @@ at = [-3.1, -0.5, 179.8]
 
 [section.neck_yaw_assembly]
 name = "neck yaw"
-grams = 118.4
-at = [14.7, 0.0, 196.6]
+grams = 118.3
+at = [14.6, 0.1, 196.6]
 
 [section.head_assembly]
 name = "head"
-grams = 729.9
-at = [30.8, -2.4, 205.8]
+grams = 744.6
+at = [31.1, -2.1, 205.7]
 
 [section.left_antenna_holder]
 name = "left antenna"

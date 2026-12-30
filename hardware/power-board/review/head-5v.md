@@ -80,4 +80,33 @@ It fits even with both antennas blocked. With XL330s it would be 6.5 A and would
 
 **The pin guard** sits on pins 17 to 36. The servos' data comes up the neck there, and a crushed cable could bring 12.6 V. The Pi's pins stand 3.8 V. So there are 470 ohm in the wire to pin 32, 1 k in the one to pin 33, a BAT85 diode from each of these pins to 3.3 V, and 100 ohm from 3.3 V to ground. Both wires at 12.6 V bring 28 mA, and the 100 ohm take 33. [How to solder it](../../model/pin_guard.png).
 
+## The three USB cables
+
+All three are thin USB 2 cables, the depth camera's too. Our program takes 480 x 270 at 15 pictures a second, about 4 MB/s.
+
+**Not certain yet: whether the depth camera, a RealSense D421, works over USB 2.** The [data sheet of its family](https://www.realsenseai.com/wp-content/uploads/2026/03/RealSense-D400-Series-Datasheet-Mar-2026.pdf) gives up to 60 of these pictures a second over USB 2 for the D410 to D435, but says that the D436 can't do USB 2 at all. The [D421's own](https://www.realsenseai.com/wp-content/uploads/2026/02/D421-Datasheet-v1.4.pdf) doesn't mention it. So it gets [tested](../../../docs/results.md#to-do-on-the-real-parts) in two steps before the head is printed: first at any computer with a bought cable that isn't cut yet, then at the robot's own with the cable made here.
+
+**Why not bought cables:** behind the computer's sockets there are 28 mm up to the regulator. A straight plug and the first bend of its cable need almost 50, and an angled plug runs into the regulator's wires, the roof or the shell. So each cable gets a bare plug, soldered on by hand, and leaves it sideways: it lies across the solder tails. That stands out 12 mm and needs no bend behind it.
+
+| To | The other end | Bought as |
+|---|---|---|
+| Antennas' servo board | its own straight USB-C plug | [4XEM 4XUSBCUSB2A3](https://cdn.shopify.com/s/files/1/0729/6876/5722/files/4XUSBCUSB2A3_DATA_SHEET.pdf), USB-A to C, 91 cm, 3.5 mm thick, USB 2. Cut off the USB-A end |
+| Depth camera | its own angled USB-C plug | [StarTech USB2AC1MR](https://www.markertek.com/Attachments/Specifications/STARTECH/USB2AC1MR-Specifications.pdf), USB-A to angled C, 1 m, USB 2. Cut off the USB-A end |
+| Hearing board | its locking plug, only data and ground | what is left of the first cable |
+
+**How they run:** up behind the computer, to the left behind the deck, down to the floor and along the left wall. The depth camera's comes to its plug from the left. The antennas' goes past its board, turns up in front and comes back to its plug. The shorter way under the deck is taken: the neck's wire tray swings through there. Four ties hold them, two through the small holes in the bearing holder and two round the low blocks on the floor. [cables.md](../../model/cables.md) has the lengths.
+
+**Plan B, if the camera needs USB 3:** the same kind of cable with nine wires instead of four. Nothing printed changes, and the computer stays where it is.
+- Cable: [Newnex U3S7AS1CR5-010](https://newnex.com/documents/U3S7AS1CR5-010.PDF), 1 m, 3.2 mm thick. Its 30 cm version costs $39 and is too short. Its angled USB-C plug is bigger, 34.5 x 15.5 x 6.5 mm, and the room for that is kept free. The camera's cable is drawn 3.5 mm thick, so this one fits its way.
+- Plug at the computer: a bare one with nine contacts, such as [L-com USBCN3-A](https://www.l-com.com/usb-type-a-3.0-connector-male-plug-solder-type-single-usbcn3-a), $4.25. We haven't seen its length. The low USB 2 plug takes 10 of the 28 mm.
+- It has to go into one of the two blue sockets. We think they are the pair farther from the pins, but Raspberry Pi's drawing doesn't say.
+- The risk: nine joints by hand at 5 Gbit/s. Keep each twisted pair twisted up to its joint, and run the same test for an hour.
+
+The bare plugs are [Adafruit 1827](https://www.adafruit.com/product/1827). Solder red to pin 1, white to 2, green to 3 and black to 4, but measure first which wire is which: not every maker keeps to these colors. Keep the white and green wires twisted up to the last centimeter, and the cables away from the regulator's coil. Then a drop of hot glue over the joints and shrink tube over everything.
+
+## The two flat cables
+
+- **Color camera:** Raspberry Pi's cable with 15 contacts at the camera and 22 at the computer, 200 mm. The one in the camera's box is 150 mm and doesn't reach. Look at the camera's socket before ordering: if it has 22 contacts, the cable needs 22 at both ends. Its way isn't settled: the first one we found, 171 mm long, runs through two of the neck's moving cables. Whatever way it gets, a fold is made once and then left alone.
+- **Microphones:** 24 contacts, 0.5 mm apart, 50 mm long. The one in the box is 200 mm long, and there is no room to put the rest away. Buy the short one after a look at that one: the contacts have to be on the same sides.
+
 **To measure:** everything on, both antennas held still by hand, speaker loud. `vcgencmd get_throttled` must stay 0, and the 5 V at the Pi's pins above 4.8 V.

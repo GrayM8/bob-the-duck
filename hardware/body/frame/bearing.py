@@ -15,7 +15,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "design"), str(HERE.parents[1] / "m
 
 import design_rules as rules  # noqa: E402
 import frame_spec as spec  # noqa: E402
-from build123d import Axis, Cone, Cylinder, Plane, Pos, Rot, chamfer, export_step, extrude  # noqa: E402
+from build123d import Axis, Box, Cone, Cylinder, Plane, Pos, Rot, chamfer, export_step, extrude  # noqa: E402
 from outline import rounded  # noqa: E402
 
 SEAT = next(seat for seat in spec.SEATS if seat.part == "bearing_mount")
@@ -28,6 +28,7 @@ TOP = 214.6  # where the posts of the head's back rest
 WALL = 4.0  # round the bearing
 INSERT = rules.INSERT["M3"]
 DEEP = 8.6  # of the holes for the inserts: the screws reach 7.6 down
+TIES = [(s * 18.0, 205.0) for s in (1, -1)]  # y, z of two holes for 2.5 mm cable ties: they hold the USB cables against the front
 
 
 def along(d, x0, x1):
@@ -43,10 +44,14 @@ def bearing_mount():
     face = Plane((BACK, 0, Z), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
     shape = extrude(face * rounded([(a, b, r) for a, b, r in outline]), FRONT - BACK)
     shape = chamfer(shape.edges().group_by(Axis.X)[0], 0.6)  # the first layers spread a little
+    front = [e for e in shape.edges().filter_by(Axis.Z) if e.center().X > FRONT - 0.1 and abs(e.center().Y) > ear - 0.1]
+    shape = chamfer(front, 2.0)  # the USB cables turn round these edges
     shape -= along(OPENING, BACK - 1, FRONT) + along(BORE, X, FRONT + 1)
     shape -= Pos(FRONT - 0.4, Y, Z) * Rot(0, 90, 0) * Cone(BORE / 2, BORE / 2 + 0.8, 0.8)  # leads the bearing in
     for x, y in SCREWS:
         shape -= Pos(x, y, TOP - DEEP / 2) * Cylinder(INSERT.hole / 2, DEEP)
+    for y, z in TIES:  # each goes over the top, and in a groove down the back: the speaker is close there
+        shape -= Pos(0, y, z) * Box(200, 3.2, 1.8) + Pos(BACK, y, (z + TOP) / 2) * Box(2.6, 3.2, TOP - z + 1)
     return shape
 
 

@@ -57,7 +57,6 @@ CLOSE: tuple[Close, ...] = (
     Close("head_servo_mount", "neck_blank_plug", 0.75, "The plug sits in the servo that the holder is screwed to. Neither moves."),
     Close("wire_tray", "neck_head_link", 0.95, "The tray turns round the link's post with the head's yoke, whose bearing and servo keep it in the middle."),
     Close("wire_tray", "nod_cheek", 0.95, "The same: the cheek is screwed to the link."),
-    Close("wire_tray", "ears_board", 0.75, "Only with the head tilted by 21 degrees. The tray's lower corner is cut off for this, and if the tray is 0.2 mm too big, 0.55 mm are left."),
     Close("wire_tray", "neck_yoke_*", 0.75, "Only with the head nodded all the way. If both are 0.2 mm too big, they still miss each other by 0.35 mm."),
     # ---- head: all but the antennas is screwed to the same deck, floor and carrier, so nothing here moves against anything else.
     # The hood sits on soft washers that give about 0.2 mm in a fall

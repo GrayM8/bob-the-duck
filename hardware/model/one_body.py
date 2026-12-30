@@ -137,6 +137,33 @@ def _all_pieces(name: str, pieces: list[Way], room: Room) -> list[tuple]:
     return [_piece(name, piece, room) for piece in pieces]
 
 
+def _fold(one: Way) -> tuple | None:
+    """A flat cable that turns square to the side between two places is folded there. Drawn as a small round corner in its own plane."""
+    if not one.half or isinstance(one.start, str) or isinstance(one.end, str) or None in one.sides:
+        return None
+    a, b, out, on, thin = (np.array(v, float) for v in (one.start, one.end, one.out, [-x for x in one.into], one.sides[0]))
+    size = out @ (b - a)
+    if abs(out @ on) > 0.01 or abs(thin @ np.array(one.sides[1], float)) < 0.99 or np.linalg.norm(a + size * (out + on) - b) > 0.01:
+        return None
+    turn = np.linspace(0, np.pi / 2, 7)[:, None]
+    return a + size * (np.sin(turn) * out + (1 - np.cos(turn)) * on), np.tile(thin, (7, 1)), size, 9.0, size * np.pi / 2
+
+
+def _corner(a, out, b, into, soft):
+    """Straight on, one round corner, straight again: the plainest way, where the lines out of both ends meet. None if the bend would be too tight."""
+    (along, back), *_ = np.linalg.lstsq(np.stack([out, -into], axis=1), b - a, rcond=None)
+    meet, turn = a + along * out, np.arccos(np.clip(-out @ into, -1, 1))
+    cut = soft * np.tan(turn / 2)  # from where they meet to where the bend begins
+    if np.linalg.norm(meet - b - back * into) > 0.05 or not 0.1 < turn < 3 or min(along, back) < cut:
+        return None
+    side = (into @ out) * out - into
+    angles = np.linspace(0, turn, max(4, round(soft * turn) + 1))[:, None]
+    bend = meet - cut * out + soft * (np.sin(angles) * out + (1 - np.cos(angles)) * side / np.linalg.norm(side))
+    straight = [np.linspace(*ends, max(2, round(np.linalg.norm(ends[1] - ends[0])) + 1)) for ends in ((a, bend[0]), (bend[-1], b))]
+    line = np.vstack([straight[0], bend[1:-1], straight[1]])
+    return line[np.r_[True, np.linalg.norm(np.diff(line, axis=0), axis=1) > 0.01]]
+
+
 def _swing(a, out, b, into):
     """A smooth curve from a to b that leaves both the way it should."""
     t, reach = np.linspace(0, 1, 40)[:, None], 1.2 * np.linalg.norm(b - a)
@@ -145,6 +172,8 @@ def _swing(a, out, b, into):
 
 def _piece(name: str, one: Way, room: Room) -> tuple:
     """The best of a few tries, from much room to little: its points and thin sides, tightest bend, least room and length."""
+    if fold := _fold(one):
+        return fold
     from check import length
     from lead_wire import find, rod, spread, tightest, twist
 
@@ -155,6 +184,12 @@ def _piece(name: str, one: Way, room: Room) -> tuple:
     every = 1.0  # mm between its points
     piece, view = room.part([a, b, *one.by]), [(room.field, np.eye(3), np.zeros(3), 0.0)]
     least = one.d / 2 + AIR + 0.1
+    if not one.by and (line := _corner(a, out, b, into, soft)) is not None and len(line) > 7:
+        thin, free = twist(room.field, line, one.half, first if first is not None else _across(out), last if last is not None else _across(into)) if one.half else (None, float(room.field.at(line)[3:-3].min()))
+        share = free / (one.d / 2 + AIR)
+        best = 1 + min(share, 1), line, thin, tightest(line), free - one.d / 2, length(line) + sum(straight)
+        if share > 0.93:
+            return best[1:]
     for wide in (None, 4.5, 3.5, 2.7, 2.0, 1.5, 1.1, 0.8):
         if wide is None:  # first a simple swing from one end to the other
             guess = _swing(a, out, b, into)
