@@ -23,6 +23,8 @@ import time
 import types
 from pathlib import Path
 
+import which_tests
+
 GH = shlex.split(os.environ.get("SHIP_GH", "gh"))  # the tests put a stand-in here
 EVERY = float(os.environ.get("SHIP_EVERY", 15))  # seconds between two looks at the tests
 LONGEST = 40 * 60  # seconds that --wait waits
@@ -47,6 +49,12 @@ def git(*words: str, **more) -> str:
 
 def gh(*words: str, **more) -> str:
     return run([*GH, *words], **more).stdout.strip()
+
+
+def steady_output():
+    """A test's words may have letters that a Windows window can't show."""
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
 
 
 def say(*words):
@@ -247,6 +255,20 @@ def behind(sent: dict) -> list[str]:
     return sorted(file for file in since(MAIN) & since(sent["pushed"]) if not file.endswith(".md"))
 
 
+def landed(sent: dict, before: str) -> list[str]:
+    """One line for each change that came to main since then and has to do with mine."""
+    files = lambda start, end: git("diff", "--name-only", "--no-renames", start, end).splitlines()
+    mine, said = files(sent["main"], sent["pushed"]), []
+    for commit in git("log", "--reverse", "--format=%H", f"{before}..{MAIN}").splitlines():
+        theirs = files(f"{commit}^", commit)
+        same = [file for file in theirs if file in mine and file not in VERSIONS]
+        tests = [name for name in which_tests.TESTS if name in which_tests.needed(theirs) & which_tests.needed(mine)]
+        if same or tests:
+            what = f"the same files as yours ({', '.join(same[:3])}{' and more' if len(same) > 3 else ''})" if same else f"other files, but the same tests as yours ({', '.join(tests)})"
+            said.append(f'"{git("show", "-s", "--format=%s", commit)}" came to main meanwhile. It touches {what}. There is nothing you have to do.')
+    return said
+
+
 def settle(sent: dict, seen: dict):
     """It is in: brings my branch to main, keeps what I did since, and removes the pull request's branch."""
     merged = seen["mergeCommit"]["oid"]
@@ -267,10 +289,14 @@ def settle(sent: dict, seen: dict):
 
 def follow(sent: dict, wait: bool) -> bool:
     """Looks how it is doing, once or until it is in. True when it is in."""
-    start, told = time.time(), False
+    start, told, main = time.time(), False, git("rev-parse", MAIN)
     while True:
         git("fetch", "--quiet", "origin", "main")
         seen = look(sent)
+        if seen["state"] == "OPEN" and main != git("rev-parse", MAIN):
+            for line in landed(sent, main):
+                say(line)
+            main = git("rev-parse", MAIN)
         if seen["state"] == "MERGED":
             settle(sent, seen)
             return True
@@ -330,7 +356,7 @@ def main():
     if args.title and not args.text:
         parser.error('it takes a title and a text: python tools/ship.py "Title" "What changed and why."')
 
-    sys.stdout.reconfigure(errors="replace")  # a test's words may have letters that a Windows window can't show
+    steady_output()
     os.chdir(git("rev-parse", "--show-toplevel"))
     git("fetch", "--quiet", "origin", "main")
     sent = last()

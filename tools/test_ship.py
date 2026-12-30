@@ -26,7 +26,7 @@ class Desk:
         self.git("config", "commit.gpgsign", "false")
         self.git("config", "core.autocrlf", "false")
         self.git("checkout", "-q", "-B", "main")
-        self.set(origin=str(folder / "origin"), calls=[], number=0, events=[], result="running", rules=False)
+        self.set(origin=str(folder / "origin"), calls=[], number=0, events=[], result="running", rules=False, main=["success"], releases={})
         self.commit({"hood.txt": "high\n", "notes.md": "one\ntwo\n"}, "Start")
         self.git("push", "-q", "origin", "main")
         self.git("checkout", "-q", "-b", "helper")
@@ -144,6 +144,14 @@ def test_main_changes_another_place_in_the_same_file(desk):
     code, said = desk.ship(TITLE, TEXT, "--wait")
     assert code == 0 and "testing again" in said, said
     assert "two\n" in desk.on_main("long.txt") and desk.on_main("long.txt").endswith("nineteen")
+
+
+def test_it_says_what_else_came_to_main_meanwhile(desk):
+    desk.commit({"robot/mine.py": "1\n"}, "Mine")
+    desk.set(events=["running", {"robot/theirs.py": "2\n"}, {"README.md": "Hello\n"}, "running", "passed"])
+    code, said = desk.ship(TITLE, TEXT, "--wait")
+    assert code == 0 and said.count("came to main meanwhile") == 1, said
+    assert '"Somebody else\'s change" came to main meanwhile. It touches other files, but the same tests as yours (simulation, driving).' in said
 
 
 def test_two_people_add_a_version_at_the_same_time(desk):

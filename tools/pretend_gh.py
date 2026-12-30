@@ -83,6 +83,13 @@ elif words[1].endswith("/logs"):
     print("2026-12-30T06:00:00.0Z E   assert 3 == 4\n2026-12-30T06:00:00.1Z ##[error]Process completed with exit code 1.\n2026-12-30T06:00:01.0Z Post job cleanup")
 elif words[1].endswith("/rules/branches/main"):
     print(json.dumps([{"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "All tests"}]}}] if state["rules"] else []))
+elif "/check-runs?" in words[1]:
+    print(state["main"].pop(0) if len(state["main"]) > 1 else state["main"][0])
+elif words[:2] == ["release", "view"]:
+    sys.exit(0 if words[2] in state["releases"] else 1)
+elif words[:2] == ["release", "create"]:
+    state["releases"][words[2]] = {"notes": Path(option("--notes-file")).read_text(encoding="utf-8"), "files": [Path(word).name for word in words[-2:]]}
+    print(f"https://example.com/me/robot/releases/tag/{words[2]}")
 elif words[1].endswith("/branches/main"):
     print("{}")
 else:
