@@ -2,8 +2,8 @@
 # requires-python = ">=3.11,<3.15"
 # dependencies = ["brotli==1.2.0", "fonttools==4.63.0"]
 # ///
-"""Puts the two fonts back into the build page, with only the letters it uses. Run it when check.py
-says a letter is missing.
+"""Writes the two fonts of the build page into fonts.css, with only the letters it uses. Run it when check.py
+says a letter is missing, and build_page.py again after it.
 
     uv run fonts.py Inter.ttf SpaceGrotesk.ttf
 
@@ -22,7 +22,8 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-PAGE = Path(__file__).parent / "index.html"
+FACES = Path(__file__).parent / "fonts.css"
+PAGE = Path(__file__).parent / "_out" / "index.html"  # what build_page.py made
 FONTS = (  # name, and what the page uses of it
     ("Inter", {"opsz": 14, "wght": (400, 600)}),
     ("Space Grotesk", {"wght": (600, 700)}),
@@ -53,17 +54,17 @@ def small(file: str, limits: dict, letters: str) -> tuple[bytes, set[str]]:
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    page = PAGE.read_text(encoding="utf-8")
+    page, faces = PAGE.read_text(encoding="utf-8"), FACES.read_text(encoding="utf-8")
     words = re.sub(r"base64,[^)]+", "", page)
     letters = "".join(sorted(c for c in set(html.unescape(words)) | set(map(chr, range(32, 127))) if c.isprintable() or c == "\u00a0"))
     for (name, limits), file in zip(FONTS, sys.argv[1:], strict=True):
         data, missing = small(file, limits, letters)
         place = rf'(font-family:"{name}";[^}}]*?base64,)[^)]+'
-        page, count = re.subn(place, lambda m: m[1] + base64.b64encode(data).decode(), page, count=1)
+        faces, count = re.subn(place, lambda m: m[1] + base64.b64encode(data).decode(), faces, count=1)
         if not count:
-            sys.exit(f"The page has no place for {name}.")
+            sys.exit(f"fonts.css has no place for {name}.")
         print(f"{name}: {len(data) / 1000:.0f} kB" + (f", but it has no {' '.join(sorted(missing))}" if missing else ""))
-    PAGE.write_text(page, encoding="utf-8", newline="\n")
+    FACES.write_text(faces, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

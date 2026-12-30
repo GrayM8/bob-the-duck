@@ -10,6 +10,10 @@ A small walking robot, based on the look of [Open Duck Mini v2](https://github.c
 
 Drawn from the robot's own model by `hardware/model/wiring_picture.py`, so it stays up to date. Nothing in it is built yet.
 
+## What to buy
+
+Nothing yet. Three small tests come before the big orders. The [build sheet](hardware/build-page/) says which, lists every part with its price, shop and the day of the price, and has the build steps. It is made from the 3D model, so it fits the robot as he is drawn now.
+
 ## Versions
 
 Every part and program has a number, listed in [docs/versions.md](docs/versions.md) with what is in use now and what changed when. Always say "head v3", never "the old head". A change that deserves one brings it along: `python docs/versions.py add head "What changed and why." --state "in use"`, in the same pull request.
@@ -40,7 +44,7 @@ It opens the pull request, waits for the tests, which takes up to six minutes, s
 | `server/` | Runs off the robot: agent, speech, music, navigation planning, memory |
 | `shared/` | What both sides must agree on: messages, joint names, limits, robot model |
 | `training/` | Simulation and walking policies |
-| `hardware/` | 3D files, wiring, parts list, build page |
+| `hardware/` | 3D files, wiring, parts list, build sheet |
 | `tools/` | Getting changes into `main`, releases, setup, calibration, bench tests, deploying to the robot |
 | `docs/` | Decisions, versions and notes |
 

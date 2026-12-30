@@ -1,7 +1,19 @@
-# The build page
+# The build sheet
 
-`index.html` is the whole page: where every part and wire goes, the power steps and the parts checklist. Edit it by hand. These help with the rest:
+What to test first, what to buy and how Bob goes together, on one page. Nobody keeps it up to date by hand: counts, plastic, wire lengths, build steps and versions come from the [3D model](../model/), and prices from `parts.toml`. So the finished page isn't in the repo. Make it like this:
 
-- `uv run check.py`: finds overlaps, wrong totals, broken links and missing letters, tries the ticks and the keyboard, and takes pictures. Run it after every change.
-- `draw.py`: redraws the robot from the [3D model](../model/). Run it from there: `uv run ../build-page/draw.py`
-- `uv run fonts.py Inter.ttf SpaceGrotesk.ttf`: puts letters the page didn't use before into its fonts
+```
+cd hardware/model
+uv run ../build-page/build_page.py        # writes hardware/build-page/_out/index.html
+```
+
+| File | What it does |
+|---|---|
+| `parts.toml` | What to buy: where, for how much, and on which day somebody looked. Also the shops, and what has to be tested first |
+| `shopping.py` | Works out how many of each, the cheapest packs, shipping and the sums. On its own it prints them as text |
+| `prices.py` | `python prices.py` looks at the shops' pages again and says what has changed, `--write` puts that into `parts.toml`. Some shops don't let programs read their prices. Those keep their old day |
+| `build_page.py`, `page.css`, `page.js` | The page |
+| `check.py` | `uv run check.py` tries the finished page on small and big screens and takes pictures. Run it after changing how the page looks |
+| `fonts.py`, `fonts.css` | The page's two fonts, cut down to the letters it uses. `check.py` says when one is missing |
+
+**A new part in the 3D model** shows up on the page by itself, under "Not on the list yet", until it has a row in `parts.toml`. Nothing gets bought at Amazon, and a part comes from a shop we use already if it can: each shop ships its own parcel.

@@ -16,7 +16,7 @@ MODEL = ["hardware/model/**", "hardware/body/**", "hardware/power-board/*", "doc
 
 TESTS = {
     "body": ["hardware/body/**", "hardware/model/**", *SIMULATOR],
-    "model": [*MODEL, "shared/**"],
+    "model": [*MODEL, "shared/**", "hardware/build-page/**", "hardware/power-board-v3/design.py"],
     "viewer": ["hardware/viewer/**", *MODEL],
     "simulation": ["training/**", "robot/*", "shared/**", "hardware/model/**", "hardware/body/**", "hardware/power-board/*"],
     "driving": ["robot/**", "shared/**", "training/**", "hardware/body/**"],
