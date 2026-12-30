@@ -20,7 +20,7 @@ import numpy as np
 import check
 import joints
 import shapes
-from core import Item, Part, Robot, Wire, turned
+from core import Item, Loop, Part, Robot, Wire, turned
 from robot import FRAMES, LEGS, robot
 
 CLASHES = shapes.OUT / "clashes.json"  # what check.py found, and for which robot
@@ -192,12 +192,20 @@ def part_entry(item: Item) -> dict:
 def wire_entry(wire: Wire, items: dict[str, Item]) -> dict:
     points = check.way_points(wire, items)
     needed = check.length(np.array([place for _, place in points]))
+    loops, number = [], 2
+    for point in wire.via:
+        if isinstance(point, Loop):
+            loops.append({"joint": point.joint, "first": number, "angles": [angle for angle, _ in point.shapes], "points": [[rounded(at, 1) for at in shape] for _, shape in point.shapes]})
+        number += len(point.shapes[0][1]) if isinstance(point, Loop) else 1
+    still = {body: (np.eye(3), np.zeros(3)) for body, _ in points}
     return {
         "id": wire.id,
         "name": wire.name,
         "from": wire.start,
         "to": wire.end,
         "path": [[on, *rounded(place, 1)] for on, place in points],
+        "loops": loops,
+        "thin": [[k, *rounded(side, 2)] for k, side in check.thin_sides(wire, items, still)],
         "d": wire.d,
         "flat": wire.flat,
         "color": wire.color,

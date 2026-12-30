@@ -44,7 +44,12 @@ export type Wire = {
   name: string;
   from: string;
   to: string;
+  /** Each point with the body it moves with. */
   path: [string, number, number, number][];
+  /** Loose bits at joints: points from number `first` on have other places at each of these angles. */
+  loops?: { joint: string; first: number; angles: number[]; points: [number, number, number][][] }[];
+  /** Which way a flat cable's thin side faces, at some of the points. In between it twists evenly. */
+  thin?: [number, number, number, number][];
   d: number;
   flat: [number, number] | null;
   color: string;

@@ -69,13 +69,13 @@ def test_no_wire_goes_through_a_part_except_the_known_ones():
     assert not gone, "Well done, these are fixed. Take them out of KNOWN:\n" + "\n".join(gone)
 
 
-def met(wall, wire: dict, on="trunk", way=((0, 0, 0),), **more):
+def met(wall, wire: dict, on="trunk", way=((0, 0, 0),), thin=None, **more):
     """The hits of one wire along x, from a block at x -40 to one at x 40, with a wall between them."""
     def item(id, on, at=(0, 0, 0), ports=()):
         return Item(id, Part(id, id, "printed", "frame", "", list, Shape("estimated"), 1, ports=ports), on, "body", at)
 
     items = [*(item(id, on, (-45 * s, 0, 0), (Port("p", (5 * s, 0, 0), (s, 0, 0)),)) for id, s in (("a", 1), ("b", -1))), item("wall", "trunk")]
-    robot = Robot(items, [Wire("w", "w", "a.p", "b.p", tuple((on, at) for at in way), **wire)])
+    robot = Robot(items, [Wire("w", "w", "a.p", "b.p", tuple((on, at, thin) if thin else (on, at) for at in way), **wire)])
     shapes = {"wall": wall}  # built here, because the cache in shapes.py goes by a part's name
     parts = [check.Solid(item.id, [mesh_of(item.id, shapes.get(item.id, Box(10, 10, 10)), "#fff")], item) for item in items]
     return {hit.part: hit for hit in wire_check.hits(robot, robot.wires, 1, parts=parts, **more)}
@@ -123,3 +123,10 @@ def test_a_wire_on_the_head_is_tried_while_the_head_moves():
 def test_the_soft_line_goes_through_every_point():
     points = np.array([(0, 0, 0), (10, 0, 0), (10, 10, 0), (0, 10, 5)], float)
     assert np.allclose(wire_shape.curve(points)[:: wire_shape.STEPS], points)
+
+
+def test_a_flat_cable_twists_to_where_its_thin_side_should_face():
+    """It starts flat (thin side up) and is laid on edge in the middle: there it needs a tall gap, not a wide one."""
+    wall, way = Box(3, 60, 60) - Box(9, 2.2, 5.4), ((-6, 0, 0), (0, 0, 0), (6, 0, 0))
+    assert met(wall, FLAT, way=way)["wall"].sure
+    assert not met(wall, FLAT, way=way, thin=(0, 1, 0))

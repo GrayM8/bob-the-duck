@@ -54,7 +54,7 @@ def main():
     if full:
         legs = args.legs or "today"
         duck = full_model.bob(legs)
-        film = Film(duck.model, args.film, full_model.shows(legs)) if args.film else None
+        film = Film(duck.model, args.film, full_model.shows(legs), duck.wires) if args.film else None
         print(f"\nBob with his {full_model.shows(legs)}")
     else:
         duck = Duck() if args.stock else Bob()
@@ -106,6 +106,10 @@ def main():
                 duck.reset()
                 drive[:] = 0
                 down_for = 0.0
+            if full:
+                with viewer.lock():
+                    viewer.user_scn.ngeom = 0
+                    duck.wires.draw(viewer.user_scn, duck.data, steps=1)
             viewer.sync(state_only=True)
             if film:
                 cam = viewer.cam

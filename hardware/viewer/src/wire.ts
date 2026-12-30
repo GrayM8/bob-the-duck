@@ -5,9 +5,18 @@ import type { Wire } from "./format.ts";
 
 const PER_SPAN = 9;
 
+/** Takes the way up along the wire without twisting it. */
+function carry(up: Vector3, along: Vector3, first: boolean) {
+  if (first) up.set(0, 0, 1).addScaledVector(along, -along.z);
+  if (first && up.lengthSq() < 0.05) up.set(1, 0, 0).addScaledVector(along, -along.x);
+  up.addScaledVector(along, -up.dot(along)).normalize();
+}
+
 export class Tube {
   readonly geometry = new BufferGeometry();
   readonly points: Vector3[];
+  /** Where it is known which way a flat cable's thin side faces: the number of the point, and that way. */
+  readonly thin: { at: number; side: Vector3 }[];
   private readonly rings: number;
   private readonly sides: number;
   private readonly ring: { x: number; y: number; nx: number; ny: number }[];
@@ -17,6 +26,7 @@ export class Tube {
 
   constructor(wire: Wire) {
     this.points = wire.path.map(() => new Vector3());
+    this.thin = (wire.thin ?? []).map(([at]) => ({ at, side: new Vector3() }));
     this.slopes = wire.path.map(() => new Vector3());
     this.rings = (wire.path.length - 1) * PER_SPAN + 1;
     const [wide, thick] = wire.flat ?? [wire.d, wire.d];
@@ -76,7 +86,34 @@ export class Tube {
     return into;
   }
 
-  /** Call after moving `points`. */
+  /** How far the cable is twisted at each ring, in radians, so that its thin side faces the way `thin` says. */
+  private twists(): number[] {
+    const { thin, rings } = this;
+    const at = new Vector3(), last = new Vector3(), along = new Vector3(), up = new Vector3(), across = new Vector3();
+    const far: number[] = [], known: { far: number; angle: number }[] = [];
+    let next = 0;
+    for (let i = 0; i < rings; i++) {
+      this.spot(i / (rings - 1), at, along);
+      far.push(i ? far[i - 1]! + at.distanceTo(last) : 0);
+      last.copy(at);
+      carry(up, along, i === 0);
+      across.crossVectors(up, along);
+      for (; next < thin.length && thin[next]!.at * PER_SPAN <= i; next++) {
+        const { side } = thin[next]!, angle = Math.atan2(side.dot(across), side.dot(up));
+        const before = known.at(-1)?.angle ?? 0; // both faces are the same, so half a turn doesn't count
+        known.push({ far: far[i]!, angle: angle + Math.PI * Math.round((before - angle) / Math.PI) });
+      }
+    }
+    let k = 0;
+    return far.map((here) => {
+      while (k < known.length - 1 && known[k + 1]!.far < here) k++;
+      const a = known[k]!, b = known[k + 1] ?? a;
+      const share = b.far > a.far ? Math.min(1, Math.max(0, (here - a.far) / (b.far - a.far))) : 0;
+      return a.angle + share * (b.angle - a.angle);
+    });
+  }
+
+  /** Call after moving `points` and turning `thin`. */
   update() {
     const { points, slopes, rings, sides, ring, place, normal } = this;
     points.forEach((point, i) => {
@@ -86,16 +123,17 @@ export class Tube {
       const long = slope.length();
       if (long > 0) slope.multiplyScalar(Math.min(near, long / 2) / long);
     });
-    const at = new Vector3(), along = new Vector3(), up = new Vector3(), across = new Vector3();
+    const at = new Vector3(), along = new Vector3(), straight = new Vector3(), up = new Vector3(), across = new Vector3();
+    const twists = this.thin.length ? this.twists() : null;
     const put = (k: number, x: number, y: number, nx: number, ny: number) => {
       place.setXYZ(k, at.x + across.x * x + up.x * y, at.y + across.y * x + up.y * y, at.z + across.z * x + up.z * y);
       normal.setXYZ(k, across.x * nx + up.x * ny, across.y * nx + up.y * ny, across.z * nx + up.z * ny);
     };
     for (let i = 0; i < rings; i++) {
       this.spot(i / (rings - 1), at, along);
-      if (i === 0) up.set(0, 0, 1).addScaledVector(along, -along.z);
-      if (i === 0 && up.lengthSq() < 0.05) up.set(1, 0, 0).addScaledVector(along, -along.x);
-      up.addScaledVector(along, -up.dot(along)).normalize();
+      carry(straight, along, i === 0);
+      up.copy(straight);
+      if (twists) up.applyAxisAngle(along, -twists[i]!);
       across.crossVectors(up, along);
       ring.forEach(({ x, y, nx, ny }, k) => put(i * sides + k, x, y, nx, ny));
       if (i === 0 || i === rings - 1) {

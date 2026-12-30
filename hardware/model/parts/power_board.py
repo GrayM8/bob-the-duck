@@ -159,8 +159,8 @@ def rooms():
 def ports():
     found = []
     for ref, name in SERVOS.items():
-        (x, y), _ = servo_place(ref)
-        found.append(Port(name, (x, y, motion.SOCKET_TALL), (0, 0, 1), "Molex 5264 3-pin", motion.PLUG_PINS))
+        (x, y), turn = servo_place(ref)
+        found.append(Port(name, (x, y, motion.SOCKET_TALL), (0, 0, 1), "Molex 5264 3-pin", motion.PLUG_PINS, row=(round(cos(radians(turn))), round(sin(radians(turn))), 0)))
     for i, name in enumerate(TAIL):  # pins 1 to 3 below, 4 to 6 above
         x, y = local("J8", 3 * (i % 3), -8.97)
         found.append(Port(name, (round(x, 3), round(y, 3), 2.5 + 3 * (i // 3)), (-1, 0, 0), "Micro-Fit 3.0, 6 pins", (str(i + 1),)))

@@ -58,13 +58,36 @@ def test_every_part_is_where_the_3d_model_has_it(full, drawn):
         assert np.max(found, 0) == pytest.approx(high, abs=0.1), name
 
 
-def test_every_wire_follows_its_path(full, drawn):
+def test_every_wire_is_drawn_from_plug_to_plug(full, drawn):
     data = straight(full)
-    assert full.ntendon == len(drawn["wires"])
+    scene = mujoco.MjvScene(full, 20_000)
+    full_model.Wires(full, full_model.export()).draw(scene, data, steps=1)
+    pieces = iter(scene.geoms[: scene.ngeom])
     for wire in drawn["wires"]:
-        for i, (_, *at) in enumerate(wire["path"]):
-            found = (data.site(f"{wire['id']} {i}").xpos - data.body("base").xpos) * 1000
-            assert found == pytest.approx(at, abs=0.1), wire["id"]
+        path = np.array([at for _, *at in wire["path"]])
+        for before, after in zip(path, path[1:]):  # one straight piece between each two points
+            piece = next(pieces)
+            assert (piece.pos - data.body("base").xpos) * 1000 == pytest.approx((before + after) / 2, abs=0.1), wire["id"]
+            assert piece.rgba[:3] == pytest.approx([int(wire["color"][i : i + 2], 16) / 255 for i in (1, 3, 5)], abs=0.01)
+    assert next(pieces, None) is None
+
+
+def test_the_loop_at_the_knee_bends_with_it(tmp_path):
+    """Its first point stays on the thigh, and its last one follows the shin."""
+    duck = full_model.bob("new")
+    wire = next(wire for wire in duck.wires.wires if wire["loops"])
+    ((joint, first, angles, shapes),) = wire["loops"]
+    drawn = []
+    for angle in (0, 60):
+        duck.data.qpos[joint] = np.radians(angle)
+        mujoco.mj_forward(duck.model, duck.data)
+        scene = mujoco.MjvScene(duck.model, 20_000)
+        duck.wires.wires = [wire]
+        duck.wires.draw(scene, duck.data, steps=1)
+        drawn.append(np.array([geom.pos.copy() for geom in scene.geoms[: scene.ngeom]]))
+    moved = np.linalg.norm(drawn[1] - drawn[0], axis=1) * 1000
+    long = np.linalg.norm(np.diff(drawn[1], axis=0), axis=1).max() * 1000
+    assert moved[first - 1] < 0.5 and moved[-1] > 20 and long < 15
 
 
 def test_covers_go_see_through_and_off_and_nothing_else_does(full):

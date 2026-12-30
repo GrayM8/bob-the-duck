@@ -268,8 +268,19 @@ export class Robot {
     const [first, last] = this.ends.get(id)!;
     const end = tube.points.length - 1;
     tube.points.forEach((point, k) => {
-      const [body, x, y, z] = wire.path[k]!;
-      point.set(x, y, z).applyMatrix4(this.places.get(body)!);
+      const [, x, y, z] = wire.path[k]!;
+      point.set(x, y, z);
+    });
+    for (const { joint, first, angles, points } of wire.loops ?? []) {
+      const angle = Math.min(angles.at(-1)!, Math.max(angles[0]!, this.angles[joint] ?? 0));
+      const next = Math.max(1, angles.findIndex((known) => known >= angle));
+      const share = (angle - angles[next - 1]!) / (angles[next]! - angles[next - 1]!);
+      points[next]!.forEach((there, k) => tube.points[first + k]!.set(...points[next - 1]![k]!).lerp(way.set(...there), share));
+    }
+    tube.points.forEach((point, k) => point.applyMatrix4(this.places.get(wire.path[k]![0])!));
+    tube.thin.forEach(({ at, side }, k) => {
+      const [, x, y, z] = wire.thin![k]!;
+      side.set(x, y, z).transformDirection(this.places.get(wire.path[at]![0])!);
     });
     const pulled = (view: PartView | undefined, body: string, into: Vector3) => {
       if (!view) return this.areaShift(area, into);

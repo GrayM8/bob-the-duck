@@ -71,6 +71,7 @@ class Port:
     out: Vec
     plug: str = ""  # such as "SH1.0 12-pin" or "solder hole 1 mm"
     pins: tuple[str, ...] = ()
+    row: Vec | None = None  # along the row of pins, so a flat cable starts with its wide side that way
 
 
 @dataclass(frozen=True)
@@ -144,6 +145,7 @@ class Loop:
     joint: str  # such as "left_knee"
     on: str  # the moving body its points are fixed to, in the robot frame like those of a wire
     shapes: tuple[tuple[float, tuple[Vec, ...]], ...]  # the joint's angle in degrees, rising, and the points there
+    thin: Vec | None = None  # the way a flat cable's thin side faces all along it
 
 
 @dataclass(frozen=True)
@@ -154,7 +156,9 @@ class Wire:
     name: str
     start: str  # "item id.port name"
     end: str
-    via: tuple[tuple[str, Vec] | Loop, ...] = ()  # points along the way: the moving body each is fixed to, in the robot frame
+    # Points along the way: the moving body each is fixed to, and its place in the robot frame. A third entry says which
+    # way a flat cable's thin side faces there. In between it twists evenly.
+    via: tuple[tuple[str, Vec] | tuple[str, Vec, Vec] | Loop, ...] = ()
     d: float = 1.5  # outside diameter; flat cables use `flat`
     flat: tuple[float, float] | None = None  # width and thickness
     color: str = "#222222"

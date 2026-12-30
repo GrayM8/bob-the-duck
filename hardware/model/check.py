@@ -452,6 +452,29 @@ def way_points(wire: Wire, items: dict[str, Item], pose: dict | None = None) -> 
     return [*end(wire.start), *middle, *reversed(end(wire.end))]
 
 
+def thin_sides(wire: Wire, items: dict[str, Item], moved: dict) -> list[tuple[int, np.ndarray]]:
+    """Where it is known which way a flat cable's thin side faces: the number of the point, and that way."""
+    if not wire.flat:
+        return []
+
+    def end(name, number):
+        item_id, _, port_name = name.partition(".")
+        item = items[item_id]
+        port = next(port for port in item.part.ports if port.name == port_name)
+        return [(number, moved[item.on][0] @ turned(item.turn) @ np.cross(port.out, port.row))] if port.row else []
+
+    found, number = end(wire.start, 0) + end(wire.start, 1), 2
+    for point in wire.via:
+        if isinstance(point, Loop):
+            count = len(point.shapes[0][1])
+            found += [(number + k, moved[point.on][0] @ point.thin) for k in range(count)] if point.thin else []
+            number += count
+        else:
+            found += [(number, moved[point[0]][0] @ point[2])] if len(point) > 2 else []
+            number += 1
+    return found + end(wire.end, number) + end(wire.end, number + 1)
+
+
 def bend(points: np.ndarray) -> tuple[float, np.ndarray]:
     """The tightest bend of a line through these points: the circle through each three in a row."""
     tightest, where = np.inf, points[0]

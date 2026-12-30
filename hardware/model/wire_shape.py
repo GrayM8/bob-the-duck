@@ -26,10 +26,11 @@ def curve(points: np.ndarray, steps: int = STEPS) -> np.ndarray:
     return np.vstack([line.reshape(-1, 3), points[-1:]])
 
 
-def places(line: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def places(line: np.ndarray, thin=()) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Of each short bit between two points: how it is turned (x across, y through the thin side, z along), its middle and its length.
 
-    A flat cable turns with its way, as in the viewer."""
+    thin: (number of the point, the way a flat cable's thin side faces there), in order. In between it twists evenly;
+    without any it turns with its way. The viewer does the same."""
     step = np.diff(line, axis=0)
     long = np.linalg.norm(step, axis=1)
     along = step / np.maximum(long, 1e-9)[:, None]
@@ -41,4 +42,17 @@ def places(line: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         up = up - way * (up @ way)
         up /= np.linalg.norm(up)
         turns.append(np.column_stack([np.cross(up, way), up, way]))
-    return np.array(turns), (line[:-1] + line[1:]) / 2, long
+    turns = np.array(turns)
+    if len(thin):
+        far, spots, angles = np.r_[0, np.cumsum(long)], [], []
+        for number, side in thin:
+            across, up = turns[min(number, len(turns) - 1)].T[:2]
+            angle = np.arctan2(side @ across, side @ up)
+            last = angles[-1] if angles else 0.0  # both faces are the same, so half a turn doesn't count
+            angles.append(angle + np.pi * np.round((last - angle) / np.pi))
+            spots.append(far[number])
+        twist = np.interp((far[:-1] + far[1:]) / 2, spots, angles)[:, None]
+        across, up = turns[:, :, 0].copy(), turns[:, :, 1].copy()
+        turns[:, :, 0] = np.cos(twist) * across - np.sin(twist) * up
+        turns[:, :, 1] = np.cos(twist) * up + np.sin(twist) * across
+    return turns, (line[:-1] + line[1:]) / 2, long

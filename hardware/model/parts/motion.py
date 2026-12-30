@@ -210,7 +210,7 @@ def servo_bodies(number="3215", metal=False):
 
 def servo_ports():
     """Seen from the back with the shaft up, the pins are data, 12 V, GND from left to right: GND is at the lower y."""
-    return tuple(Port(name, (x, y, -FACE), (0, 0, -1), "Molex 5264 3-pin", PLUG_PINS) for name, (x, y) in zip(("a", "b"), SOCKETS))
+    return tuple(Port(name, (x, y, -FACE), (0, 0, -1), "Molex 5264 3-pin", PLUG_PINS, row=(0, 1, 0)) for name, (x, y) in zip(("a", "b"), SOCKETS))
 
 
 def servo_rooms():

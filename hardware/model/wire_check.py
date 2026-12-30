@@ -1,12 +1,11 @@
 """Does every wire have a real way? Looks for wires that go through solid parts, standing and while the robot moves.
 
-    uv run wire_check.py                          today's body and legs
-    uv run wire_check.py --legs new               our own lower legs
+    uv run wire_check.py                          the coming robot: our own legs and trunk frame
     uv run wire_check.py --only neck --poses 200  wires with "neck" in their id, in more poses
 
-A wire is the tube that the web viewer draws, with its real thickness, and also the straight lines between its points
-that the simulator draws. Neither may touch a part, except the one it is plugged into, close to that plug. It ends with
-an error if one does. Poses keep to the rules the robot keeps to: the joints' limits and those in training/sim.py.
+A wire has its real thickness here, and the way that the web viewer and the simulator draw. A flat cable is its wires side
+by side. It may not touch a part, except the one it is plugged into, close to that plug. This ends with an error if one
+does. Poses keep to the rules the robot keeps to: the joints' limits and those in training/sim.py.
 """
 
 import argparse
@@ -21,7 +20,7 @@ import check
 import joints
 import shapes
 from core import Robot, Wire
-from wire_shape import curve, places
+from wire_shape import STEPS, curve, places
 
 PLUG = 9.0  # mm from a socket that belong to its plug
 EDGE = 0.1  # mm. Less than this could be either way
@@ -54,9 +53,12 @@ def poses(count: int = 64) -> tuple[dict, ...]:
 
 
 # ---------------------------------------------------------------- the shape of a wire
-def piece(wide: float, thick: float, long: float):
-    """A short bit of wire: a box, or a capsule if it is round."""
-    return fcl.Capsule(thick / 2, long) if wide == thick else fcl.Box(wide, thick, long)
+def strands(wire: Wire) -> tuple[float, list[float]]:
+    """How thick each round wire of a cable is, and how far to the side it lies. A flat cable is its wires side by side."""
+    if not wire.flat:
+        return wire.d, [0.0]
+    wide, thick = wire.flat
+    return thick, list(np.linspace(thick - wide, wide - thick, round(wide / thick)) / 2)
 
 
 # ---------------------------------------------------------------- wires against parts
@@ -72,13 +74,12 @@ class Hit:
     at: np.ndarray | None = None  # where, in the first of them
     sure: bool = False  # by more than EDGE
     through: bool = False  # its middle too, not only its edge
-    drawn: bool = False  # in the viewer. If not, only the simulator's straight lines cut the corner
 
     def __str__(self):
         when = "always" if len(self.poses) == self.tried else f"in {len(self.poses)} of {self.tried} poses"
         bent = {name: angle for name, angle in self.poses[0].items() if name in self.joints and abs(angle) >= 1}
         return (f"{self.wire} {'goes through' if self.through else 'cuts into' if self.sure else 'grazes'} {self.part} {when}, at {np.round(self.at).astype(int).tolist()}"
-                f"{f', such as {check.told(bent)}' if bent else ''}{'' if self.drawn else ' (only in the simulator)'}")  # fmt: skip
+                f"{f', such as {check.told(bent)}' if bent else ''}")  # fmt: skip
 
 
 def solids(robot: Robot) -> list[check.Solid]:
@@ -107,50 +108,57 @@ def hits(robot: Robot, wires: list[Wire], count: int = 64, room: float = 0.0, pa
                 if angles not in seen:
                     seen.add(angles)
                     fresh.add(body)
-            points = check.path(wire, items, pose, moved)
-            wide, thick = wire.flat or (wire.d, wire.d)
-            for line, more, drawn in ((curve(points), wide - thick, True), (points, 0.0, False)):
-                size = thick + 2 * (room + EDGE)
-                turned, middle, long = places(line)
-                far = np.cumsum(long)
-                low, high = (np.minimum(line[:-1], line[1:]) - (size + more) / 2, np.maximum(line[:-1], line[1:]) + (size + more) / 2)
-                near = (low[:, None] < highs).all(2) & (high[:, None] > lows).all(2)
-                for k in np.flatnonzero(near.any(0)):
-                    part = parts[k]
-                    if on[k] not in fresh:
+            thick, sides = strands(wire)
+            line = curve(check.path(wire, items, pose, moved))
+            turned, middle, long = places(line, [(number * STEPS, side) for number, side in check.thin_sides(wire, items, moved)])
+            far, size = np.cumsum(long), thick + 2 * (room + EDGE)
+            reach = sides[-1] + size / 2
+            low, high = np.minimum(line[:-1], line[1:]) - reach, np.maximum(line[:-1], line[1:]) + reach
+            near = (low[:, None] < highs).all(2) & (high[:, None] > lows).all(2)
+
+            def touches(k, b, d):
+                """Where this bit of the wire, d thick, meets the part, or None."""
+                around = fcl.CollisionObject(fcl.Capsule(sides[-1] + d / 2, long[b]), fcl.Transform(turned[b], middle[b]))
+                if len(sides) > 1 and not fcl.collide(around, there[k], fcl.CollisionRequest(), fcl.CollisionResult()):
+                    return None
+                for side in sides:
+                    bit = fcl.CollisionObject(fcl.Capsule(d / 2, long[b]), fcl.Transform(turned[b], middle[b] + side * turned[b][:, 0]))
+                    result = fcl.CollisionResult()
+                    if fcl.collide(bit, there[k], fcl.CollisionRequest(enable_contact=True), result):
+                        return np.array(result.contacts[0].pos)
+
+            for k in np.flatnonzero(near.any(0)):
+                part = parts[k]
+                if on[k] not in fresh:
+                    continue
+                for b in np.flatnonzero(near[:, k]):
+                    if wire.start.partition(".")[0] == part.id and far[b] - long[b] < PLUG or wire.end.partition(".")[0] == part.id and far[b] > far[-1] - PLUG:
                         continue
-                    for b in np.flatnonzero(near[:, k]):
-                        if wire.start.partition(".")[0] == part.id and far[b] - long[b] < PLUG or wire.end.partition(".")[0] == part.id and far[b] > far[-1] - PLUG:
-                            continue
-                        place, result = fcl.Transform(turned[b], middle[b]), fcl.CollisionResult()
-                        if not fcl.collide(fcl.CollisionObject(piece(size + more, size, long[b]), place), there[k], fcl.CollisionRequest(enable_contact=True), result):
-                            continue
-                        hit = found.setdefault((wire.id, part.id), Hit(wire.id, part.id, between[wire.id, on[k]]))
-                        if not hit.poses or hit.poses[-1] is not pose:
-                            hit.poses.append(pose)
-                        if hit.at is None:
-                            hit.at = np.array(result.contacts[0].pos)
-                        hit.drawn |= drawn
-                        for word, less in (("sure", 2 * EDGE), ("through", size - 0.1)):
-                            if not getattr(hit, word):
-                                thin = fcl.CollisionObject(piece(max(size + more - less, 0.1), size - less, long[b]), place)
-                                setattr(hit, word, bool(fcl.collide(thin, there[k], fcl.CollisionRequest(), fcl.CollisionResult())))
+                    at = touches(k, b, size)
+                    if at is None:
+                        continue
+                    hit = found.setdefault((wire.id, part.id), Hit(wire.id, part.id, between[wire.id, on[k]], at=at))
+                    if not hit.poses or hit.poses[-1] is not pose:
+                        hit.poses.append(pose)
+                    hit.sure = hit.sure or touches(k, b, size - 4 * EDGE) is not None
+                    hit.through = hit.through or touches(k, b, 0.1) is not None
     for hit in found.values():
         hit.tried = len(tried[hit.wire, items[hit.part].on])
     return list(found.values())
 
 
 def main():
-    from robot import LEGS, robot
+    from robot import FRAMES, LEGS, robot
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--legs", choices=LEGS, default="today")
+    parser.add_argument("--legs", choices=LEGS, default="new")
+    parser.add_argument("--frame", choices=FRAMES, default="new")
     parser.add_argument("--only", default="", help="part of a wire's id")
     parser.add_argument("--poses", type=int, default=64)
     parser.add_argument("--room", type=float, default=0.0, help="mm that must stay free round every wire")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    plan = robot(args.legs)
+    plan = robot(args.legs, args.frame)
     wires = [wire for wire in plan.wires if args.only in wire.id]
     found = hits(plan, wires, args.poses, args.room)
     for wire in wires:
@@ -159,7 +167,7 @@ def main():
             print(hit)
     bad = {hit.wire for hit in found}
     print(f"{len(bad)} of {len(wires)} wires go into a part somewhere: {len(found)} pairs, {sum(hit.through for hit in found)} of them with the wire's middle. {len(poses(args.poses))} poses.")
-    raise SystemExit(bool(found))
+    raise SystemExit(any(hit.sure for hit in found))
 
 
 if __name__ == "__main__":

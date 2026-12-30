@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from core import Item, Step, Vec, Wire, turn_for, turned
+from core import Item, Loop, Step, Vec, Wire, turn_for, turned
 from parts import hardware, new_legs
 from screws import facing, tidy
 
@@ -169,8 +169,8 @@ def horn_screws(items: dict[str, Item], horn: str, holes: list[tuple[np.ndarray,
 
 
 def wires(today: list[Wire], items: dict[str, Item]) -> list[Wire]:
-    """Today's wires with the ankles' ones on their way through our lower legs (hardware/body/frame/wires.py). The loop
-    is drawn for a straight knee. How it moves is checked in test_new_legs.py, because check.py can't bend a loose loop."""
+    """Today's wires with the ankles' ones on their way through our lower legs (hardware/body/frame/wires.py), with the
+    loose loop at the knee for every 6 degrees it bends."""
     sys.path.append(str(new_legs.FRAME))
     import wires as path
 
@@ -178,6 +178,15 @@ def wires(today: list[Wire], items: dict[str, Item]) -> list[Wire]:
         """Which of a servo's two sockets is the front one, or the rear one."""
         ports = sorted((port for port in items[servo].part.ports), key=lambda port: (turned(items[servo].turn) @ port.at)[0])
         return f"{servo}.{ports[-1 if ahead else 0].name}"
+
+    def at_knee(side, name, first):
+        """The loose loop at the knee, as the thigh sees it, from its point number `first`."""
+        whole = np.array([point for _, point in path.cable(name)])[: path.PIECES + 1]
+        shapes = []
+        for angle in range(-42, 91, 6):
+            whole[:, :2] = path.loop(angle)
+            shapes.append((float(angle), tuple(tidy((X + u, (-1 if side == "right" else 1) * h, KNEE + w)) for u, w, h in whole[first::2])))
+        return Loop(f"{side}_knee", f"{side}_thigh", tuple(shapes), thin=(0, 1, 0))
 
     changed = []
     for wire in today:
@@ -187,13 +196,14 @@ def wires(today: list[Wire], items: dict[str, Item]) -> list[Wire]:
             continue
         s, servo = -1 if side == "right" else 1, f"{side}_ankle_servo"
         short = rest == "ankle_servo_cable"
-        points = [(f"{side}_{on}", tidy((X + u, s * h, KNEE + w))) for on, (u, w, h) in path.cable("servo cable" if short else "second cable")]
+        name = "servo cable" if short else "second cable"
+        shin = [(f"{side}_{on}", tidy((X + u, s * h, KNEE + w)), *([(0, 1, 0)] if w > -59 else [])) for on, (u, w, h) in path.cable(name)][path.PIECES + 1 : -3]
         if short:
-            changed.append(replace(wire, start=front(f"{side}_knee_servo"), end=front(servo, False), via=tuple(points[3:-3])))
+            changed.append(replace(wire, start=front(f"{side}_knee_servo"), end=front(servo, False), via=(at_knee(side, name, 4), *shin)))
         else:  # down to the hip as before, then under the thigh cover from behind and above
             before = tuple(point for point in wire.via if point[0] == "trunk" or point[0].endswith("bracket"))
             over = tuple((f"{side}_thigh", tidy((x, s * y, z))) for x, y, z in ((-60, 70, -24), (-62, 90, -31), (-57, 108, -37), (-48, 116, -45), (-38, 117.4, -52), (-31, 117.5, -58)))
-            changed.append(replace(wire, end=front(servo), via=before + over + tuple(points[6:-3])))
+            changed.append(replace(wire, end=front(servo), via=(*before, *over, at_knee(side, name, 6), *shin)))
     return changed
 
 

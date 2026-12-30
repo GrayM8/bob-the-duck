@@ -28,8 +28,8 @@ MOVES = "1 0 0 0, 1.2 0 0 0 0 0 0.6 0.2, 1.2 0 0 0 0 0 -0.5 -0.15, 4 0.25 0 0, 3
 class Film:
     """Remembers how the robot stood at every tick, and draws it all at the end."""
 
-    def __init__(self, model: mujoco.MjModel, file: Path, shows: str):
-        self.model, self.ticks = model, []
+    def __init__(self, model: mujoco.MjModel, file: Path, shows: str, wires: full_model.Wires | None = None):
+        self.model, self.ticks, self.wires = model, [], wires
         self.file = file.with_stem("-".join([file.stem, *shows.replace("'", "").replace(",", "").split()]))
 
     def note(self, data: mujoco.MjData, around: float, up=-8.0, away=0.78, covers=1.0):
@@ -44,7 +44,7 @@ class Film:
         video = write_frames(str(self.file), SIZE, fps=round(1 / TICK), quality=8, macro_block_size=8)
         video.send(None)
         at = self.ticks[0][0][:2]
-        with mujoco.Renderer(model, SIZE[1], SIZE[0]) as renderer:
+        with mujoco.Renderer(model, SIZE[1], SIZE[0], max_geom=20_000) as renderer:
             for pose, (camera.azimuth, camera.elevation, camera.distance), covers in self.ticks:
                 data.qpos[:] = pose
                 mujoco.mj_forward(model, data)
@@ -52,6 +52,8 @@ class Film:
                 camera.lookat[:] = [*at, 0.22]
                 full_model.set_covers(model, option, covers)
                 renderer.update_scene(data, camera, option)
+                if self.wires:
+                    self.wires.draw(renderer.scene, data)
                 video.send(np.ascontiguousarray(renderer.render()))
         video.close()
         print(f"Saved {self.file}")
@@ -66,7 +68,7 @@ def main():
     args = parser.parse_args()
 
     bob = full_model.bob(args.legs)
-    film = Film(bob.model, args.file, full_model.shows(args.legs))
+    film = Film(bob.model, args.file, full_model.shows(args.legs), bob.wires)
     moves = [[float(number) for number in move.split()] for move in args.moves.split(",")]
     ticks = [move for move in moves for _ in range(round(move[0] / TICK))]
     for i, (_, forward, sideways, turn, *head) in enumerate(ticks):
