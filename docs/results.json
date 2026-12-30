@@ -538,6 +538,32 @@
      "note": "Without one of the neck he then walked on in 240 of 240 tries.",
      "from": "robot/power_board.toml",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "never fell in 90 tries",
+     "measured": false,
+     "passed": true,
+     "note": "While he stood. Told to walk on without the neck's lowest servo he fell in 6 of 15, so now he only stands without it.",
+     "from": "robot/power_board.toml",
+     "run": "cd robot && uv run judge_servos.py neck_pitch head_pitch head_yaw head_roll left_hip_yaw left_hip_roll --sole v2.1 --tries 5"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "get-up v3"
+     ],
+     "got": "never fell in 480 tries",
+     "measured": false,
+     "passed": true,
+     "note": "Without any other servo or a whole plug he let go at once in 660 of 660 tries, and always stood again once it was back.",
+     "from": "robot/power_board.toml"
     }
    ]
   },
@@ -1324,7 +1350,8 @@
      "measured": false,
      "note": "Other homes than before.",
      "from": "robot/README.md",
-     "run": "cd robot && uv run judge_rugs.py --wander 12 --homes 24"
+     "run": "cd robot && uv run judge_rugs.py --wander 12 --homes 24",
+     "commit": "1e2cf2d"
     }
    ]
   },
@@ -2598,6 +2625,17 @@
      "note": "0.10 s with a nearly empty battery and sensors that are 20 ms late.",
      "from": "robot/README.md",
      "commit": "4a4715d"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "sole v2.1"
+     ],
+     "got": "0.12 s before",
+     "measured": false,
+     "note": "300 shoves. 0.10 s with a nearly empty battery and late sensors.",
+     "run": "cd training && uv run judge_safety.py fall --sole v2.1 --tries 0.5"
     }
    ]
   },
@@ -2617,6 +2655,18 @@
      "measured": false,
      "passed": true,
      "note": "Counted by training/judge_safety.py. With a nearly empty battery and late sensors 0 of 352."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "sole v2.1"
+     ],
+     "got": "0 of 153",
+     "measured": false,
+     "passed": true,
+     "note": "0 of 137 with a nearly empty battery and late sensors.",
+     "run": "cd training && uv run judge_safety.py fall --sole v2.1 --tries 0.5"
     }
    ]
   },
@@ -2637,6 +2687,19 @@
      "note": "7.6 when he holds himself stiff and may aim right at the end stops of his joints, 5.6 when he only lets go.",
      "from": "robot/README.md",
      "commit": "4a4715d"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "2.2 a fall",
+     "measured": false,
+     "note": "In 35 falls. 4.7 when he holds himself stiff and may aim right at the end stops of his joints, 3.9 when he only lets go.",
+     "from": "robot/README.md",
+     "run": "cd training && uv run judge_safety.py gears --sole v2.1 --tries 0.5"
     }
    ]
   },
@@ -2680,6 +2743,20 @@
      "note": "Without a knee plug. With one dead knee 1.4 s.",
      "from": "robot/power_board.toml",
      "commit": "4a4715d"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "0.62 s",
+     "measured": false,
+     "passed": true,
+     "note": "Without a knee plug. With one dead knee 1.6 s.",
+     "from": "robot/power_board.toml",
+     "run": "cd training && uv run judge_safety.py power --sole v2.1 --tries 0.5"
     }
    ]
   },
@@ -2797,7 +2874,8 @@
      ],
      "got": "2 of 72 at 0.25 m/s, 7 of 72 at 0.30",
      "measured": false,
-     "from": "robot/README.md"
+     "from": "robot/README.md",
+     "commit": "1e2cf2d"
     }
    ]
   },
@@ -2814,7 +2892,8 @@
      ],
      "got": "3 to 6 cm",
      "measured": false,
-     "from": "robot/README.md"
+     "from": "robot/README.md",
+     "commit": "1e2cf2d"
     }
    ]
   },

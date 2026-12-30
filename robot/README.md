@@ -50,7 +50,7 @@ The page only says where the controls are. Everything that keeps the robot safe 
 - Commands that come out of order, or that answer news older than 0.5 s, don't count.
 - **Stop** beats everything, and anybody watching may press it. It lasts until the driver presses Carry on. While the robot is down, it also keeps it from getting up.
 - One page drives and the others watch. Taking over takes one press, and stops the robot first.
-- In a fall it takes the force out of its servos, about 0.12 s before it would count as fallen, so that its legs give way instead of passing the hit on to their gears (`falling.py`). In simulation with walk v2 that takes a quarter off the hardest hits (above 6 N·m). Staying 3 degrees away from the joints' end stops helps far more: with both it is 1.5 a fall instead of 7.6. Neither costs a shove: he survives 282 of 288 with and without. **Not connected to real servos yet: try it on the bench before the robot first walks.**
+- In a fall it takes the force out of its servos, about 0.12 s before it would count as fallen, so that its legs give way instead of passing the hit on to their gears (`falling.py`). In simulation with walk v2 that takes a quarter off the hardest hits (above 6 N·m). Staying 3 degrees away from the joints' end stops helps far more: with both it is 1.5 a fall instead of 7.6, and 2.2 instead of 4.7 on springs like sole v2.1. Neither costs a shove: he survives 282 of 288 with and without. **Not connected to real servos yet: try it on the bench before the robot first walks.**
 - When it wants to walk and gets nowhere, because something is in its way or holds it, it stands and says so, see [below](#when-something-is-in-the-way).
 - When a servo hasn't answered for 0.2 s, the page says which one is missing and which plug to check (`servo_watch.py`). What the robot does depends on which one:
 
@@ -87,6 +87,7 @@ Simulated with **walk v2** and the measured servo (`uv run judge_blocked.py`), 2
 
 - Where it didn't get stuck, it slid along the wall, or walked around the caught foot.
 - It mostly notices 1.3 to 1.7 s after touching. Sooner isn't possible without many stops for nothing: the edge of a rug holds it up for up to a second as well.
+- Other limits aren't better (`uv run judge_blocked.py --compare`): with 40 % instead of 30 it would notice 15 % more often, but stop for nothing 1.7 times as often at rugs and sills.
 
 | Nothing in its way, 30 minutes each | Stops for nothing |
 |---|---|
