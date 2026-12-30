@@ -26,7 +26,7 @@ import pickle
 import sys
 import time
 from dataclasses import asdict, dataclass, replace
-from multiprocessing import Pool
+from multiprocessing import get_context
 from pathlib import Path
 
 import mujoco
@@ -60,9 +60,9 @@ class Setup:
 
 
 REPO = Setup("repo")
-# The hollow soft sole, mm and N. Up to 3 mm it is the table in hardware/body/README.md. Further down its ribs
-# lie on each other, and how hard it is there is a guess: only drops and hard landings get that far.
-SOLE = ((0, 0), (0.5, 31), (1, 50), (2, 72), (3, 95), (4, 150), (5, 300), (6, 900), (16, 10900))
+# Sole v2, hollow and soft, mm and N: the numbers in hardware/body/README.md. From 5 mm on its ribs lie on each
+# other. How hard it is then is a guess, but only drops and hard landings get that far.
+SOLE = ((0, 0), (0.5, 31), (1, 50), (2, 72), (3, 95), (4, 120), (4.75, 200), (5.25, 500), (15.25, 20500))
 # N/m where a shell meets the floor, from strength.py: 1e5 to 1e6 depending on the spot. The joints' give is
 # from strength.py too: a leg plate holds its horn with 210 to 340 N·m/rad about the joint and a pair of plates
 # with 400 to 980 sideways, there is a pair on both sides of every joint, and the gears give as well. LOADS.md
@@ -581,7 +581,7 @@ def simulate(setup: Setup, folder: Path, workers: int, minutes: float | None = N
     print(f"{setup.name}: {len(todo)} runs, {len(todo) - len(left)} of them saved already", flush=True)
     start = saved = time.time()
     new = []
-    with Pool(min(workers, max(len(left), 1))) as pool:
+    with get_context("spawn").Pool(min(workers, max(len(left), 1))) as pool:
         for i, result in enumerate(pool.imap_unordered(numbered, left), 1):
             new.append(result)
             late = minutes and time.time() - start > 60 * minutes
