@@ -262,7 +262,7 @@ One small board in place of most loose wiring. Nothing is ordered.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3 | Dec 29, 2026, 23:04, [`2fc7d15`](https://github.com/GrayM8/bob-the-duck/commit/2fc7d15) | being worked on | A simple one with ready-made parts that can be soldered at home, for $60 or less. Decided, not drawn yet. |
+| v3 | Dec 29, 2026, 23:04, [`2fc7d15`](https://github.com/GrayM8/bob-the-duck/commit/2fc7d15) | being worked on | A simple one with ready-made parts that can be soldered at home, for about $55, or $63 with its main switch. Circuit, layout, price and tests are written down and pass KiCad's checks. The 3D model still shows v2.1. |
 | v2.1 | Dec 29, 2026, 20:57, [`10668ce`](https://github.com/GrayM8/bob-the-duck/commit/10668ce) | tried, not used | After the second review: one capacitor back to 47 nF, a ground wire for the neck and other parts to buy if some are sold out. Shelved on December 29 because two boards would cost about $455 (`2fc7d15`). The 3D model still shows it. |
 | v2 | Dec 29, 2026, 20:01, [`5c9f524`](https://github.com/GrayM8/bob-the-duck/commit/5c9f524) | replaced | After the first review: a slower start for the servos, a fuse for each servo cable, a timer that notices a frozen program, and the first full layout. |
 | v1 | Dec 29, 2026, 16:20, [`84daf6b`](https://github.com/GrayM8/bob-the-duck/commit/84daf6b) | replaced | The circuit. Its shape and the places of its parts followed 48 minutes later (`1b385a1`). |

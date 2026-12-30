@@ -1,28 +1,26 @@
-# What the robot's program must do with our own power board (hardware/power-board/). Skip one of the first four and
-# the board looks dead or doesn't protect. Not tried yet: there is no board so far.
+# What the robot's program must do with power board v3 (hardware/power-board-v3/) and the bought servo adapter on it.
+# Not tried yet: there is no board so far.
 #
-# The board shows up as a normal USB serial port (FTDI FT231X, 0403:6015). Two of the port's control wires are the
-# servos' power switch: DTR on and RTS off means on. Every other mix, a closed port, a crash or a pulled cable means off.
+# The adapter shows up as a normal USB serial port, /dev/ttyACM0 (chip CH343P). The board listens on the servos' data wire:
+# it gives them power while there are messages on it, and takes it away after 0.3 to 0.65 s of silence. That is all.
+# There is no wire that switches the power, and none that says whether it is on.
 
 [switch_on]
-order = ["open the port", "clear RTS", "send a ping every 0.1 s until CTS goes off"]
-within = 1.0  # s. The first ping starts the board's timer, then the servos' supply rises for 0.1 to 0.3 s. Later than this: say so and stop
-why = "Opening a port sets DTR and RTS together, on Linux and in pyserial, so the servos stay off until RTS is cleared."
+order = ["open the port with 1,000,000 baud", "send a ping to servo after servo, one every 0.05 s, until one answers"]
+within = 1.0  # s. The first ping starts the board's timer, 0.07 s later the servos' supply rises for 0.04 to 0.09 s, then the servos start. Later than this: say so and stop
+why = "Send nothing but pings until then: a servo without power takes current through its data wire."
 
 [servos_have_power]
-wire = "CTS"
-means = "off = the servos have power"  # the board pulls the wire up while they don't
-look = "before every message"
-flow_control = false
-why = "It reads the wrong way round. Hardware flow control would wait for it for ever. Without power send nothing but those pings: a servo without power takes current through its data wire."
+means = "at least one servo has answered in the last 0.2 s"
+why = "The board can't tell. If all 14 are silent, it is the power, the adapter's cable or the USB cable."
 
 [power_came_back]
-# The board gives the power back by itself: after a frozen program goes on, after the battery sagged below 6.3 V, after its
-# plug was out. Rule: Bob never jerks. The servos have forgotten their settings, and one that hears a goal may turn its
-# motor on by itself, with full force.
-when = "CTS says no power and the program didn't switch it off"
+# The board gives the power back by itself with the first message after a silence. Rule: Bob never jerks. The servos have
+# forgotten their settings, and one that hears a goal may turn its motor on by itself, with full force.
+when = "all 14 servos were silent for 0.2 s, or the program itself was late: more than 0.25 s since its last message, by a clock that never jumps (time.monotonic)"
+look = "at that clock before every message, not only once in a round. Too late means: don't send it"
 steps = [
-  "set RTS at once and send nothing for 1 s: the board's switch cools down and forgets a short",
+  "send nothing at all for 1 s: then the power is surely off, and the board's switch cools down",
   "switch_on as at the start. Then the first message to every servo is force off: register 40 = 0",
   "write and read back servo_settings.toml, but with torque_limit = start_force",
   "read every joint until none has moved more than 1 degree for 0.3 s and all are inside the joints' range. Two readings aren't enough: 20 ms apart, a joint that swings at 50 degrees a second would pass",
@@ -32,21 +30,29 @@ steps = [
 start_force = 100  # torque_limit, thousandths of the full voltage. A guess: enough to feel, too little to hit
 raise_over = 2.0  # s
 slowly = 2.0  # rad/s at most, until he stands. In simulation he got up 24 of 24 times with it, but only 11 of 24 with 0.5
-code = "robot/servo_watch.py. The simulated robot shows it: uv run main.py --pull power"
-why = "The very first switch-on goes the same way. A program that wakes up in the middle of a round can't do harm: the supply takes 0.09 s or more to rise, and the program looks at CTS again after 0.02 s."
+code = "robot/servo_watch.py. The simulated robot shows it: uv run main.py --pull power. Not in it yet: looking at the clock before every message"
+why = "The very first switch-on goes the same way. A program that froze for a second and carries on would otherwise send goals to servos that have just got their power back."
 
 [keep_talking]
-at_least_every = 0.4  # s. The board switches the servos off after 0.5 to 0.9 s of silence
+at_least_every = 0.2  # s. The board waits 0.3 s in the worst case
 from = "the control loop itself, never a helper thread"
 why = "A frozen program goes silent, and the servos let go. A helper thread would keep them on while the loop hangs."
 
-[latency]
-latency_timer = 1  # ms, set by a udev rule. FTDI's driver waits up to 16 ms with an answer otherwise
-why = "50 rounds in a second leave 20 ms for each."
-
 [stop]
-do = "set RTS"
-why = "Cuts the servos' power within a few ms. Bob falls down: use it only for a real emergency or once he sits."
+do = "tell all servos force off (register 40 = 0), then send nothing. The power goes 0.3 to 0.65 s later"
+why = "Bob falls down: use it only for a real emergency or once he sits."
+not_covered = "A program that goes wild and keeps talking keeps the power on. Then only the key on his back helps, or the battery's plug. So he hangs on a strap or stands on a stand in all first tests, with somebody's hand at the key."
+
+[too_much_current]
+sum = "current (register 69) x duty (register 60), added up over all 14 servos"  # they probably report the motor's current: at half voltage twice what the battery gives. Check it once on the bench, see hardware/power-board-v3/README.md
+stuck_above = 6.0  # A, for 2 s without a break: all servos limp, and say why
+warm_above = 3.5  # A, the mean of the last 60 s: sit down and rest for 2 minutes
+why = "The main fuse is slow just above its 7.5 A. In simulation he needs 3.8 A for 1 s while getting up and 1.6 A in the mean while walking, a quarter more with a nearly empty battery. All servos stuck take 12 A or more. At 3.5 A the board's switches reach about 80 C in 45 C air, by calculation."
+instead_of = "a leak alarm: this board doesn't measure the battery's current, so it can't compare."
+
+[battery]
+volts = "register 62 of a servo that holds still, the highest of all 14, mean over 10 s"
+why = "The board doesn't measure the battery. Between battery and servo about 0.1 V gets lost at 2 A, so the reading is a bit low, which is the safe side."
 
 [bad_answers]
 count = "for each leg and the neck, over 10 s"
@@ -63,13 +69,8 @@ stand_again = "only after all 14 answer and servo_settings.toml has been written
 code = "robot/servo_watch.py. The simulated robot shows it: uv run main.py --pull \"left knee\""
 why = "Each cable feeds its servos alone. In simulation he always falls within 2 s without a knee plug, 13 of 20 times without a hip plug or with one dead knee, and never within 4 s with only a hip's turn or lean, or the neck, dead. 0.2 s is ten rounds in a row, so a few bad answers don't drop him. He never leaned past 60 degrees sooner than 0.8 s, so he is still upright when he lets go. That leaves 0.05 hits above 6 N m on the gears per fall with a dead knee, against 2 if he just carries on."
 checked = "robot/judge_servos.py, December 29, 2026, in simulation: each servo and plug 60 times, while he stood, walked and turned. Without a servo of the neck or a hip's turn or lean he never fell, and he walked on 240 of 240 times without one of the neck. Without anything else he always let go at once, and he always stood again once it was back."
+blown_fuse = "A whole plug goes silent at once: three servos of a hip, two of a knee, or the four of the neck. The page names them and says to check that plug. If the plug is fine, its 4 A fuse on the board is blown: F3 left hip, F4 left knee, F5 right hip, F6 right knee, F7 neck. A fuse blows for a reason, so look for a damaged cable first"
 not_covered = "A servo that lost only its data wire still has power, and stays stiff where it was."
-
-[leak]
-compare = "battery current from the INA226 (I2C address 0x40, shunt 2 milliohm) with the servos' sum plus the head's"
-servos_sum = "current (register 69) x duty (register 60), added up over all servos"  # they probably report the motor's current: at half voltage twice what the battery gives. First check one servo against the INA226
-stop_above = 2.5  # A of difference, for 2 s. A guess until it has been measured on the robot
-why = "Finds a damaged cable before the fuses do. They need more than 4 A."
 
 [watchdog]
 systemd = "WatchdogSec=1, fed by the control loop"

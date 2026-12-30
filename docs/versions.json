@@ -822,7 +822,7 @@
         "date": "2026-12-29 23:04",
         "commit": "2fc7d15",
         "state": "being worked on",
-        "what": "A simple one with ready-made parts that can be soldered at home, for $60 or less. Decided, not drawn yet."
+        "what": "A simple one with ready-made parts that can be soldered at home, for about $55, or $63 with its main switch. Circuit, layout, price and tests are written down and pass KiCad's checks. The 3D model still shows v2.1."
       }
     ]
   },

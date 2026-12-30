@@ -1,5 +1,7 @@
 # What it costs
 
+> This is the shelved board v2.1. What board v3 costs: [prices.md](../../power-board-v3/prices.md).
+
 US dollars, from public price pages read on December 29, 2026, without an account. 4 layers, 1 oz copper outside, 0.5 oz inside, 50 x 40 mm, parts on both sides. Nothing has been ordered. *Italic = my guess.* Sales tax not included.
 
 | | 2 boards | 5 boards |

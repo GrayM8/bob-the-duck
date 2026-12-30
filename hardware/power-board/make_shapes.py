@@ -63,17 +63,22 @@ def wires():
 
 SHAPES = {"Molex_43045-0600": lying_socket(3), "Molex_43045-0400": lying_socket(2), "Molex_22-03-5035": servo_socket(), "SO-8_flat": transistor(), "MINI_fuse_10A": fuse(), "Battery_lead": wires()}
 
-if __name__ == "__main__":
-    OUT.mkdir(exist_ok=True)
-    for name, bodies in SHAPES.items():
+
+def save(shapes, folder):
+    folder.mkdir(exist_ok=True)
+    for name, bodies in shapes.items():
         solids = []
         for i, (solid, color) in enumerate(bodies):
             solid = Compound(solid.solids())
             solid.color, solid.label = Color(color), f"{name} {i + 1}"
             solids.append(solid)
-        file = OUT / f"{name}.step"
+        file = folder / f"{name}.step"
         export_step(Compound(label=name, children=solids), str(file))
         text = file.read_text(encoding="utf8")
         start, end = text.index("FILE_NAME("), text.index(";", text.index("FILE_NAME("))
         file.write_text(f"{text[:start]}FILE_NAME('{name}','',(''),(''),'','','')" + text[end:], encoding="utf8", newline="\n")  # no date and no computer in it
         print(file.name, file.stat().st_size // 1000, "kB")
+
+
+if __name__ == "__main__":
+    save(SHAPES, OUT)
