@@ -39,7 +39,7 @@ It prints a margin for each case, the weakest spot, how far the part bends and t
 - **For the leg plates, ordinary walking decides, not falls.** They are bent hard at every step, 7,200 times an hour, and ASA tires. A solid 6 mm left shin plate in ASA has less than half of what it needs. In carbon nylon it passes every case.
 - **For the trunk, falls decide.** `trunk_bottom` just passes in ASA and has 1.7 times what it needs in carbon nylon.
 
-**On 30 December all our frame parts were judged** with newly recorded loads: [Our parts, weakest first](#our-parts-weakest-first). Since then the simulated robot has got the shapes of its real printed parts. A quarter of the runs again showed no difference: falls bend the joints 0.95 to 1.04 times as hard.
+**On 30 December all our frame parts were judged** with newly recorded loads: [Our parts, weakest first](#our-parts-weakest-first). Since then the simulated robot has got the shapes of its real printed parts, and after that head v4.6 and hip bracket v1.3. Both times a quarter of the runs again, with walk v2, showed no difference: falls bend the joints 0.95 to 1.06 times as hard.
 
 ## Loads
 766 simulated runs with the robot as it was on 30 December: walk v2, get-up v3, sole v2.1, 3.2 kg, servos that let go in a fall, and a head that gives like the calculated one. 52 walks in all directions, 200 shoves, 400 falls with 381 get-ups, 100 drops. Force in N, then bending and twisting together in N·m, at the drive horn. The ordinary step is the middle of all walks, the rest are the 99% values. `loads.json` has the worst moments in full.
