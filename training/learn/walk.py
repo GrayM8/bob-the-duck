@@ -32,15 +32,17 @@ from mjlab.sensor import ContactMatch, ContactSensorCfg
 from mjlab.sim import MujocoCfg, SimulationCfg
 from mjlab.tasks.registry import register_mjlab_task
 from mjlab.tasks.velocity import mdp as walking
-from mjlab.tasks.velocity.mdp import UniformVelocityCommandCfg
+from mjlab.tasks.velocity.mdp import UniformVelocityCommand, UniformVelocityCommandCfg
 from mjlab.tasks.velocity.rl import VelocityOnPolicyRunner
 from mjlab.terrains import TerrainEntityCfg
 from mjlab.utils.noise import UniformNoiseCfg as Noise
 from mjlab.viewer import ViewerConfig
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+sys.path.append(str(Path(__file__).parent.parent.parent / "robot"))
 from servo import Servo, measured
 from servo_actuator import ServoActuatorCfg, own_friction
+from steady import Settings, Steady
 from sim import HEAD, JOINTS, LEGS, STAND, STAND_HEIGHT, STEP_PERIOD
 from sim import keep_head, next_robot, robot_spec
 
@@ -49,7 +51,13 @@ STANCE = 0.55  # share of a step cycle that each foot is on the ground
 FOOT_LIFT = 0.028  # m
 MORE_IN_HEAD = (100, 200, 350)  # g, at least, most likely and at most: see next_robot()
 GRIP = (0.3, 1.0)  # of the floor, from slippery to rubbery
+RUGS = 12  # around every robot, somewhere else for each
+RUG_THICK = (0.002, 0.015)  # m
+RUG_SIZE = (0.05, 1.2)  # m long and wide, so some are more like a door sill
 LATE = {"delay_max_lag": 1, "delay_update_period": 100}  # sensors: 0 or 20 ms, for 2 s at a time
+# How much of the body's sway the neck counters and how many s ahead, see robot/steady.py, and
+# how many robots don't do it, so that the walk copes with any setting.
+STEADY, EARLY, NOT_STEADY = (0.3, 0.9), (0.06, 0.16), 0.2
 HEAD_RANGE = {
     "neck_pitch": (-0.3, 0.55),
     "head_pitch": (-0.7, 0.7),
@@ -64,7 +72,7 @@ SPEEDS = [
     (600, {"lin_vel_x": (-0.25, 0.50), "lin_vel_y": (-0.20, 0.20), "ang_vel_z": (-1.5, 1.5)}),
 ]
 SHOVES = [(0, 0.3), (500, 0.4), (900, 0.5)]  # m/s forward and sideways, at most
-HEAT_COUNTS = [(0, 0.03), (400, 0.10), (800, 0.20)]  # learn to walk first, then to save the servos
+HEAT_COUNTS = [(0, 0.05), (400, 0.15), (800, 0.30)]  # learn to walk first, then to save the servos
 STEPS_PER_ITERATION = 24
 
 
@@ -141,11 +149,47 @@ def combined_weights(model: mujoco.MjModel) -> dict:
     return lumps
 
 
+def lay_rugs(spec: mujoco.MjSpec):
+    """Boxes in the floor of every robot's own world. The events below move and size them."""
+    for i in range(RUGS):
+        spec.body("terrain").add_geom(
+            name=f"rug_{i}",
+            type=mujoco.mjtGeom.mjGEOM_BOX,
+            size=[0.3, 0.3, RUG_THICK[1]],
+            pos=[i + 1, 0, 0],
+        )
+
+
 # --- Commands
 
 
+class Drive(UniformVelocityCommand):
+    """Where to walk. People mostly drive in one direction at a time, and often slowly, so
+    these come up more often than chance would have it."""
+
+    def _resample_command(self, env_ids):
+        super()._resample_command(env_ids)
+        n, device = len(env_ids), self.device
+        kind = torch.rand(n, device=device)
+        only = torch.ones(n, 3, device=device)
+        only[kind < 0.55] = torch.tensor([0.0, 0.0, 1.0], device=device)  # only turn
+        only[kind < 0.47] = torch.tensor([0.0, 1.0, 0.0], device=device)  # only sideways
+        only[kind < 0.40] = torch.tensor([1.0, 0.0, 0.0], device=device)  # only ahead or back
+        slow = torch.where(torch.rand(n, 1, device=device) < 0.2, 0.3, 1.0)
+        self.vel_command_b[env_ids] *= only * slow
+
+
+@dataclass(kw_only=True)
+class DriveCfg(UniformVelocityCommandCfg):
+    def build(self, env):
+        return Drive(self, env)
+
+
 class HeadPose(CommandTerm):
-    """Moves the head around at random, so the walk learns to cope with any head pose."""
+    """Moves the head around at random, so the walk learns to cope with any head pose.
+
+    For most robots the neck also counters the body's sway around that pose, as on the real one,
+    some more and some less. The walk only gets to see the pose that was asked for."""
 
     def __init__(self, cfg, env):
         super().__init__(cfg, env)
@@ -160,9 +204,27 @@ class HeadPose(CommandTerm):
         self.now = torch.zeros_like(self.goal)
         self.speed = torch.ones(self.num_envs, 1, device=self.device)
 
+        def draw(low, high):
+            return low + (high - low) * torch.rand(self.num_envs, device=self.device)
+
+        share = draw(*STEADY) * (draw(0, 1) >= NOT_STEADY)
+        self.steady = Steady(Settings(share, share, share, draw(*EARLY)), torch)
+        self.steady.swung = torch.zeros(self.num_envs, device=self.device)
+        self.sent = torch.zeros_like(self.goal)
+        self.late = draw(0, 1).unsqueeze(1) < 0.5  # by one tick
+        self.felt = self.feel()
+
     @property
     def command(self):
         return self.now
+
+    def feel(self):
+        data = self.robot.data
+        return data.projected_gravity_b.clone(), data.root_link_ang_vel_b.clone()
+
+    def reset(self, env_ids):
+        self.steady.swung[env_ids] = 0.0
+        return super().reset(env_ids)
 
     def _update_metrics(self):
         pass
@@ -181,7 +243,15 @@ class HeadPose(CommandTerm):
         else:
             step = self.speed * self._env.step_dt
             self.now += torch.clamp(self.goal - self.now, -step, step)
-        self.robot.set_joint_position_target(self.now, joint_ids=self.joints)
+        before, self.felt = self.felt, self.feel()
+        down, turning = (
+            torch.where(self.late, old, new) for old, new in zip(before, self.felt, strict=True)
+        )
+        down = down + 0.02 * torch.randn_like(down)
+        turning = turning + 0.05 * torch.randn_like(turning)
+        asked = self._env.command_manager.get_command("twist")[:, 2]
+        self.sent = self.steady.step(self.now, down, turning, asked)
+        self.robot.set_joint_position_target(self.sent, joint_ids=self.joints)
 
 
 @dataclass(kw_only=True)
@@ -283,6 +353,21 @@ def flat_feet(env, asset_cfg):
 def feet_force(env):
     """How hard each foot presses on the floor."""
     return env.scene["feet"].data.force[..., 2].abs().log1p()
+
+
+def wobble(env, turns):
+    """How fast the body sways and nods, and swings left and right around its course. The last
+    one counts some times more: the neck can do less about it."""
+    turning = env.scene["robot"].data.root_link_ang_vel_b
+    swings = turning[:, 2] - env.command_manager.get_command("twist")[:, 2]
+    return turning[:, :2].square().sum(dim=1) + turns * swings.square()
+
+
+def hard_steps(env, weight, gentle):
+    """How far the push of the floor goes above some times the robot's weight, within a tick.
+    Hard steps are loud, and wear out the gears."""
+    push = env.scene["feet"].data.force_history[..., 2].abs().sum(dim=1).amax(dim=1)
+    return (push / weight - gentle).clamp(0, 5)
 
 
 def feet_touch(env):
@@ -449,6 +534,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
         "robot", site_names=("left_sole", "right_sole"), preserve_order=True
     )
     sole_geoms = SceneEntityCfg("robot", geom_names=(".*_sole", ".*_shell"))
+    rugs = SceneEntityCfg("terrain", geom_names=("rug_.*",))
 
     seen = {
         "gyro": ObservationTermCfg(
@@ -523,14 +609,10 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
             },
         ),
         "servo_heat": RewardTermCfg(
-            func=ServoHeat, weight=-HEAT_COUNTS[0][1], params={"counts": {"ankle": 2.0}, "easy_speed": 0.25}
+            func=ServoHeat, weight=-HEAT_COUNTS[0][1], params={"counts": {"knee": 1.5}, "easy_speed": 0.25}
         ),
         "jerky": RewardTermCfg(func=mdp.action_rate_l2, weight=-0.05),
-        "wobble": RewardTermCfg(
-            func=walking.body_angular_velocity_penalty,
-            weight=-0.05,
-            params={"asset_cfg": SceneEntityCfg("robot", body_names=("base",))},
-        ),
+        "wobble": RewardTermCfg(func=wobble, weight=-0.15, params={"turns": 4.0}),
         "flat_feet": RewardTermCfg(func=flat_feet, weight=-2.0, params={"asset_cfg": soles}),
         "slipping": RewardTermCfg(
             func=walking.feet_slip,
@@ -542,8 +624,10 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
                 "asset_cfg": soles,
             },
         ),
-        "stomping": RewardTermCfg(
-            func=walking.soft_landing, weight=-0.01, params={"sensor_name": "feet"}
+        "hard_steps": RewardTermCfg(
+            func=hard_steps,
+            weight=-0.5,
+            params={"weight": model.body_subtreemass[0] * 9.81, "gentle": 1.5},
         ),
         "feet_touch": RewardTermCfg(func=feet_touch, weight=-2.0),
         "joint_limits": RewardTermCfg(
@@ -558,7 +642,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
         "place": EventTermCfg(
             func=mdp.reset_root_state_uniform,
             mode="reset",
-            params={"pose_range": {"z": (0.0, 0.01), "yaw": (-3.14, 3.14)}, "velocity_range": {}},
+            params={"pose_range": {"z": (0.0, 0.02), "yaw": (-3.14, 3.14)}, "velocity_range": {}},
         ),
         "pose": EventTermCfg(
             func=mdp.reset_joints_by_offset,
@@ -591,6 +675,28 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
                 "operation": "abs",
                 "ranges": GRIP,
                 "shared_random": True,
+            },
+        ),
+        "rug_sizes": EventTermCfg(
+            func=dr.geom_size,
+            mode="startup",
+            params={
+                "asset_cfg": rugs,
+                "operation": "abs",
+                "ranges": {
+                    0: (RUG_SIZE[0] / 2, RUG_SIZE[1] / 2),
+                    1: (RUG_SIZE[0] / 2, RUG_SIZE[1] / 2),
+                    2: RUG_THICK,  # half of it is below the floor
+                },
+            },
+        ),
+        "rug_places": EventTermCfg(
+            func=dr.geom_pos,
+            mode="startup",
+            params={
+                "asset_cfg": rugs,
+                "operation": "abs",
+                "ranges": {0: (-1.8, 1.8), 1: (-1.8, 1.8)},
             },
         ),
         "weights": EventTermCfg(
@@ -664,7 +770,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
     # Up to 20 ms for a command to reach the servos.
     actuator = XmlActuatorCfg(target_names_expr=(".*",), delay_max_lag=4)
     if measured(robot):  # it makes every battery and servo a little different by itself
-        actuator = ServoActuatorCfg(target_names_expr=(".*",), delay_max_lag=4, robot=robot)
+        actuator = ServoActuatorCfg(target_names_expr=(".*",), delay_max_lag=4, robot=robot, volts=(9.6, 12.6))
         for name in ("servo_stiffness", "battery", "servo_friction"):
             events.pop(name)
         events["servo_inertia"].params["ranges"] = (0.85, 1.2)
@@ -697,6 +803,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
                     fields=("found", "force"),
                     reduce="netforce",
                     track_air_time=True,
+                    history_length=4,
                 ),
                 ContactSensorCfg(
                     name="feet_touch",
@@ -706,6 +813,8 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
                 ),
             ),
             num_envs=8192,
+            env_spacing=0.0,  # every robot has a world of its own, so all can start on the rugs
+            spec_fn=lay_rugs,
             extent=2.0,
         ),
         observations={
@@ -718,12 +827,12 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
             )
         },
         commands={
-            "twist": UniformVelocityCommandCfg(
+            "twist": DriveCfg(
                 entity_name="robot",
                 resampling_time_range=(3.0, 8.0),
                 rel_standing_envs=0.15,
                 rel_heading_envs=0.0,
-                rel_forward_envs=0.25,
+                rel_forward_envs=0.0,
                 ranges=UniformVelocityCommandCfg.Ranges(**SPEEDS[0][1]),
             ),
             "head": HeadPoseCfg(resampling_time_range=(1.0, 5.0)),
@@ -777,7 +886,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
             elevation=-10.0,
         ),
         sim=SimulationCfg(
-            njmax=200,
+            njmax=300,
             mujoco=MujocoCfg(timestep=0.005, iterations=10, ls_iterations=20),
         ),
         decimation=4,

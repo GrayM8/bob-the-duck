@@ -60,11 +60,11 @@ BOXES = {
         ([-34, 0, 84], [199, 120, 19], -0.7),
         ([0, 0, 104], [102, 76, 22], 0.0),
     ],
-    "head": [  # the next one, from hardware/body/design/new_head.py
-        ([6, 0, 216], [241, 106, 5], -8.1),
-        ([-95, 0, 197], [6, 133, 34], -3.7),
-        ([98, 0, 206], [29, 188, 40], 8.0),
-        ([51, 0, 207], [116, 151, 70], -1.2),
+    "head": [  # the next one, from hardware/body/README.md
+        ([90, 0, 208], [53, 159, 58], 11.9),
+        ([-86, 0, 195], [1, 135, 35], -8.7),
+        ([87, 0, 202], [44, 191, 31], -0.2),
+        ([-56, 0, 218], [103, 105, 4], -23.9),
     ],
     "left_thigh": [
         ([-37, 92, -21], [34, 44, 138], 9.3),
@@ -478,8 +478,11 @@ def task(robot: dict, play=False):
         "self_touch": RewardTermCfg(func=self_touch, weight=-0.1),
     }
 
-    # The rest of what varies between robots is the same as for the walk.
-    cfg.events.pop("pose")
+    # The rest of what varies between robots is the same as for the walk. No rugs: the poses it
+    # starts from come from robots that fell on a flat floor.
+    cfg.scene.spec_fn = None
+    for name in ("pose", "rug_sizes", "rug_places"):
+        cfg.events.pop(name)
     cfg.events["place"] = EventTermCfg(
         func=Fallen, mode="reset", params={"xml": xml, "count": 64 if play else 12000}
     )

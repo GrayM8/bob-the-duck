@@ -170,7 +170,7 @@ def next_robot(head=200.0, feet=6.0) -> dict:
     if head:
         # Placed so that the middle of the head ends up where new_head.py puts it.
         lump = {"name": "more in the head", "on": "head", "grams": head, "size": [150, 110, 50]}
-        robot["part"].append(lump | {"at": [19, -12, 210]})
+        robot["part"].append(lump | {"at": [25, -17, 208]})
     robot["feet_forward"] = feet
     return robot
 
