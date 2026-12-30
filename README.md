@@ -12,7 +12,15 @@ Drawn from the robot's own model by `hardware/model/wiring_picture.py`, so it st
 
 ## Versions
 
-Every part and program has a number, listed in [docs/versions.md](docs/versions.md) with what is in use now and what changed when. Always say "head v3", never "the old head". After pushing a change that deserves one: `python docs/versions.py add head "What changed and why." --state "in use"`.
+Every part and program has a number, listed in [docs/versions.md](docs/versions.md) with what is in use now and what changed when. Always say "head v3", never "the old head". A change that deserves one brings it along: `python docs/versions.py add head "What changed and why." --state "in use"`, in the same pull request.
+
+## How a change gets in
+
+Every change comes to `main` through a pull request, which goes in by itself once its tests have passed. Nobody has to look at it first. Commit, then:
+
+    python tools/ship.py "What changes, in one line" "What and why, in a sentence or two." --wait
+
+It opens the pull request, waits for the tests, which takes up to six minutes, says what failed if something did, and brings your branch up to date afterward. `main` gets each one as a single commit. [`tools/which_tests.py`](tools/which_tests.py) says which tests a change starts, and the check "All tests" sums them up.
 
 ## Layout
 
