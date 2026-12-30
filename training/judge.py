@@ -52,6 +52,8 @@ COMMANDS = {  # forward and sideways m/s, turn rad/s
     "curving left": (0.25, 0, 0.7),
     "stop and go": (0.25, 0, 0),  # walks for a second, stands for a second
 }
+# Things that lie or stand across his way: how long their tiles are in m, and how many of them they fill.
+STRIPS = {"rug": (0.2, 4), "sill": (0.06, 1), "wall": (0.1, 1)}
 SHOVES = (0.3, 0.4, 0.5, 0.6)  # m/s
 FAST = (0.25, 0.35, 0.5)  # m/s
 FLOORS = [("rug edge", mm) for mm in (6, 8, 12)] + [("uneven", mm) for mm in (10, 15, 20)]
@@ -127,6 +129,11 @@ class TestBob(Bob):
 def heights(floor: tuple[str, int]) -> np.ndarray:
     """In mm, for every tile of lay_floor()."""
     kind, most = floor
+    if kind in STRIPS:
+        long, tiles = STRIPS[kind]
+        high = np.zeros((round(3 / long), 1))
+        high[:tiles] = most
+        return high
     return np.random.default_rng(0).uniform(1, most, (30, 20)) if kind == "uneven" else np.array([[float(most)]])
 
 
@@ -145,6 +152,8 @@ def lay_floor(spec: mujoco.MjSpec, floor: tuple[str, int] | None):
     long, wide = 3 / len(high), 2 / len(high[0])
     for i, row in enumerate(high):
         for j, mm in enumerate(row):
+            if not mm:
+                continue
             spec.worldbody.add_geom(
                 type=mujoco.mjtGeom.mjGEOM_BOX,
                 size=[long / 2, wide / 2, mm / 2000],
