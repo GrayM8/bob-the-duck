@@ -50,7 +50,7 @@ def half():
     s += box(END, -62, 0, INSIDE + 1, under, over) + box(END, FACE, INSIDE, OUTSIDE, under, BEAM)
     # ears for the upper screws. They start in front of the power board, sloping up from the shield
     ear = prism("top", [(-74.5, INSIDE + 1), (-74.5, INSIDE), (-65, 7.5), (FACE, 7.5), (FACE, INSIDE + 1)], under, 80.4)
-    s += ear - prism("side", [(END, 77.2), (-65.2, 77.2), (-61.2, 81.2), (END, 81.2)], 0, 30) - box(END, -61.5, INSIDE, 30, BEAM, 90)
+    s += ear - prism("side", [(END, BEAM), (-65.2, BEAM), (-60.4, 81.2), (END, 81.2)], 0, 30) - box(END, -65.2, INSIDE, 30, BEAM, 90)
     # wide roots where the feet leave the shelf
     return s + (prism("top", [(-67, 12), (-67, 6), (GAP, 6), (-50, 11.6), (-50, 12)], FLOOR + .2, 53) & prism("side", [(-66, FLOOR), (-66, hi - .2), (-64, 53), (-50, 53), (-50, FLOOR)], 0, 20))
 
