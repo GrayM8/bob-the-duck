@@ -167,13 +167,20 @@
         "version": "v2",
         "date": "2026-12-29 16:52",
         "commit": "c19902e",
-        "state": "in use",
+        "state": "replaced",
         "what": "The cover is in two halves that go on last, over the plugs and screws, with one screw each. The plates under it are the published ones, with one hole more for that screw.",
         "approved": {
           "date": "2026-12-29 18:30",
           "commit": "bb0b5c3"
         },
         "picture": "neck-v2.jpg"
+      },
+      {
+        "version": "v3",
+        "date": "2026-12-29 23:02",
+        "commit": "c3acdaa",
+        "state": "in use",
+        "what": "The cover is open behind, in the middle, up to 125 mm above the hips' axis, so that the head's wires get in without a pinch. Its edges are round there, and the two rear vents sit higher."
       }
     ]
   },

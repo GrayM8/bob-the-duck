@@ -12,7 +12,7 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 |---|---|---|---|
 | [Head](#head) | **v4.1** | Dec 29, 2026, 20:35 | Looks the same as v4. A stiffer hood, a thin slit in the back closed, and the lamp's real silver cone with a plastic floor behind it. In the simulator since 22:36 that day. |
 | [Face](#face) | **v6** | Dec 29, 2026, 18:24 | The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out. |
-| [Neck](#neck) | **v2** | Dec 29, 2026, 16:52 | The cover is in two halves that go on last, over the plugs and screws, with one screw each. The plates under it are the published ones, with one hole more for that screw. |
+| [Neck](#neck) | **v3** | Dec 29, 2026, 23:02 | The cover is open behind, in the middle, up to 125 mm above the hips' axis, so that the head's wires get in without a pinch. Its edges are round there, and the two rear vents sit higher. |
 | [Neck links](#neck-links) | **stock** | Dec 28, 2026, 19:09 | The published parts, unchanged. |
 | [Body](#body) | **v3.2** | Dec 29, 2026, 22:21 | Tail cover v3, the rest as in v3.1. In the simulator since 22:36 that day. |
 | [Tail cover](#tail-cover) | **v3** | Dec 29, 2026, 22:21 | A dish around the power switch, so that a fingertip reaches it instead of a fingernail. |
@@ -78,7 +78,8 @@ The black cover around the neck, and the two plates under it that carry the head
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v2 | Dec 29, 2026, 16:52, [`c19902e`](https://github.com/GrayM8/bob-the-duck/commit/c19902e) | **in use** | The cover is in two halves that go on last, over the plugs and screws, with one screw each. The plates under it are the published ones, with one hole more for that screw. **Approved** Dec 29, 2026, 18:30 ([`bb0b5c3`](https://github.com/GrayM8/bob-the-duck/commit/bb0b5c3)). |
+| v3 | Dec 29, 2026, 23:02, [`c3acdaa`](https://github.com/GrayM8/bob-the-duck/commit/c3acdaa) | **in use** | The cover is open behind, in the middle, up to 125 mm above the hips' axis, so that the head's wires get in without a pinch. Its edges are round there, and the two rear vents sit higher. |
+| v2 | Dec 29, 2026, 16:52, [`c19902e`](https://github.com/GrayM8/bob-the-duck/commit/c19902e) | replaced | The cover is in two halves that go on last, over the plugs and screws, with one screw each. The plates under it are the published ones, with one hole more for that screw. **Approved** Dec 29, 2026, 18:30 ([`bb0b5c3`](https://github.com/GrayM8/bob-the-duck/commit/bb0b5c3)). |
 | v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | A black cover of our own, in one piece. |
 | stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published neck, open, without a cover. |
 
