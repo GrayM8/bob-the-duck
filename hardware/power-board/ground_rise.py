@@ -1,4 +1,4 @@
-"""How far each servo's ground rises above the board's while Bob walks, falls and gets up, and what the cables carry.
+"""How far each servo's ground rises above the board's while Bob walks, gets stuck, falls and gets up, and what the cables carry.
 
     cd training && uv run python ../hardware/power-board/ground_rise.py
 
@@ -64,10 +64,10 @@ def layouts(plug: float) -> dict:
 
 def play() -> dict[str, dict[str, list[np.ndarray]]]:
     """What each servo of a leg and of the neck takes, in A, 500 times a second."""
-    setup = {"servo": "measured", "volts": 12.6, "head": 200, "foot": 6}
+    setup = {"servo": "measured", "volts": 12.6}
     walking, rising = Setup(str(WALK), str(GETUP), **setup), Setup(str(WALK), str(GETUP), **setup | {"limit": 80}, getup_limit=60)
     tasks = {name: [(walking, "walk", COMMANDS[name])] for name in ("forward 0.25", "forward 0.50", "turning left")}
-    tasks |= {kind: list(zip(repeat(walking), repeat(kind), range(TRIES))) for kind in ("foot caught", "shoved over")}
+    tasks |= {kind: list(zip(repeat(walking), repeat(kind), range(TRIES))) for kind in ("at furniture", "foot caught", "shoved over")}
     tasks["getup"] = list(zip(repeat(rising), repeat("getup"), range(TRIES)))
     ids = {part: [JOINTS.index(joint) for joint in joints] for part, joints in currents.CHAINS.items()}
     with ProcessPoolExecutor(4) as pool:
