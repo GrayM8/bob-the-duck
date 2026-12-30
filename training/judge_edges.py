@@ -1,7 +1,7 @@
 """Does he get over rugs and door sills, and does he set off when he is told to? Two things a walk can be bad at although
 its speeds, gears and shoves look fine.
 
-    uv run judge_edges.py                              # the walk in use, on MuJoCo's soft floor, about 2 minutes
+    uv run judge_edges.py                              # the walk in use, on MuJoCo's soft floor, about 4 minutes
     uv run judge_edges.py a.onnx b.onnx --sole v2      # others, on springs like the drawn sole: 9 times slower
 
 Every try is one call with one task, so that another program can use its own pool: gets_over() and sets_off_from().
@@ -27,6 +27,8 @@ WAYS = {  # to set off: ahead and left in m/s, turning left in rad/s
     "right 0.10": (0, -0.1, 0), "turning left 0.5": (0, 0, 0.5), "turning right 0.5": (0, 0, -0.5),
 }
 BEFORE = {"stood": (0, 0, 0), "walked": (0.25, 0, 0), "turned": (0, 0, 0.8), "walked into a wall": (0.25, 0, 0)}
+# No two robots are alike, and a walk may set off well with only one of them: friction in the gears matters most.
+BODIES = ({}, {"friction": 1.3}, {"weight": 3, "volts": 10.5}, {"friction": 0.8, "volts": 12.4})
 FROM_A_WALL = ("back 0.10", "turning left 0.5", "turning right 0.5")
 
 
@@ -57,8 +59,8 @@ def gets_over(task) -> tuple[bool, float]:
 
 
 def sets_off_from(task) -> float:
-    """From standing: s until he went 5 cm, or turned 10 degrees, the way he was told. NEVER: not within 5 s, or he fell."""
-    setup, way, before, moment = task
+    """From a pause of so many ticks: s until he went 5 cm, or turned 10 degrees, the way he was told. NEVER: not within 5 s, or he fell."""
+    setup, way, before, moment, pause = task
     bob = robot_for(replace(setup, floor=("wall", 300) if "wall" in before else None))
     bob.reset()
     for tick in range(125 + 4 * moment):
@@ -66,7 +68,7 @@ def sets_off_from(task) -> float:
             bob.drive(*BEFORE[before])
         bob.tick()
     bob.drive()
-    for _ in range(15 + moment):
+    for _ in range(pause):
         bob.tick()
     ahead, left, turn = WAYS[way]
     start, facing, turned = bob.position[:2].copy(), bob.heading, 0.0
@@ -97,8 +99,8 @@ def edges(setup: Setup, pool) -> dict:
 def starts(setup: Setup, pool) -> dict:
     """For each of WAYS and BEFORE: how long he needs to set off, in s."""
     kinds = [(way, before) for before in BEFORE for way in WAYS if "wall" not in before or way in FROM_A_WALL]
-    moments = range(0, 24, 3)
-    found = pool.map(sets_off_from, [(setup, *kind, moment) for kind in kinds for moment in moments], chunksize=2)
+    tries = [(replace(setup, **body), 7 * i + 2 * j, pause) for i, body in enumerate(BODIES) for j, pause in enumerate((0, 8, 25))]
+    found = pool.map(sets_off_from, [(one, *kind, moment, pause) for kind in kinds for one, moment, pause in tries], chunksize=3)
     return dict(zip(kinds, np.array(list(found)).reshape(len(kinds), -1), strict=True))
 
 

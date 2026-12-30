@@ -20,9 +20,14 @@ def test_every_judge_starts(name):
     assert callable(importlib.import_module(name).main)
 
 
-def test_stands_and_walks_on_without_a_neck_servo():
-    found = judge_servos.one((HIS_OWN, "neck_pitch", "walking", 0))
+def test_stands_and_walks_on_without_a_head_servo():
+    found = judge_servos.one((HIS_OWN, "head_pitch", "walking", 0))
     assert found["up"] and found["walks on"] and found["well again"] and not found["limp"]
+
+
+def test_only_stands_without_the_necks_lowest_servo():
+    found = judge_servos.one((HIS_OWN, "neck_pitch", "walking", 0))
+    assert found["up"] and "walks on" not in found and found["well again"] and not found["limp"]
 
 
 def test_lets_go_without_a_knee():

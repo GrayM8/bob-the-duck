@@ -56,8 +56,8 @@ The page only says where the controls are. Everything that keeps the robot safe 
 
   | Missing | The robot |
   |---|---|
-  | One servo of the neck | Stops and stands. After **Carry on** it walks again, but its head stays as it is |
-  | One hip's turn or lean | Stops and stands. It won't walk before that servo is back |
+  | The head's nod, turn or tilt | Stops and stands. After **Carry on** it walks again, but its head stays as it is |
+  | One hip's turn or lean, or the neck's lowest servo | Stops and stands. It won't walk before that servo is back |
   | A hip's swing, a knee, an ankle, two servos or a whole plug | Lets go of all joints and sinks down |
 
   A single servo that comes back is woken up alone, while the robot stands. If it tips over meanwhile, it lets go like in any fall.
