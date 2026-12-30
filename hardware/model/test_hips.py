@@ -5,10 +5,12 @@ import sys
 import fcl
 import numpy as np
 import pytest
+from build123d import Box, Pos
 
 import check
 import joints
 import shapes
+from parts import motion
 from robot import robot
 
 sys.path.append(str(joints.TRAINING))
@@ -85,3 +87,18 @@ def test_the_lower_hip_block_holds_the_servo_in_front_and_behind():
         assert len([id for id in parts[block.id].held_by if "servo_screw" in id]) == 4
         for way in (0.3, -0.3):  # mm forward or back until it bites
             assert check.overlap(servo.whole, block.whole, (np.eye(3), np.array([way, 0, 0])))[0] > 0.2, (side, way)
+
+
+@pytest.mark.parametrize("side, socket", [("left", "plug a"), ("right", "plug b")])
+def test_the_neck_cover_never_touches_the_plugs_of_the_turn_servos(side, socket):
+    """check.py lets it into the room for pulling them out, which takes an upright neck. The plug itself needs air at every angle."""
+    items = {item.id: item for item in robot().items}
+    servo, cover = items[f"{side}_hip_yaw_servo"], items[f"neck_yoke_{side}"]
+    room = next(room for room in shapes.build(servo.part).rooms if room.name == socket)
+    low, high = room.corners.min(0), room.corners.max(0)
+    low[2] = high[2] - motion.PLUG_OUT - 1  # as far as it sticks out when it is in, and 1 mm for its wires
+    plug = check.Solid("plug", [shapes.mesh_of("plug", Pos(*(low + high) / 2) * Box(*(high - low)), "#fff")], servo)
+    cover = check.Solid(cover.id, shapes.build(cover.part).bodies, cover)
+    for neck in np.linspace(*np.degrees(sim.LIMITS["neck_pitch"]), 12):
+        places = joints.pose({"neck_pitch": neck})
+        assert check.gap(plug, cover, check.between(places["trunk"], places[cover.item.on]))[0] > 2, neck
