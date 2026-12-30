@@ -141,6 +141,7 @@ HEAD = {
     "ears": ("ears_board", "head_deck"),
     "deck": ("head_servo_mount", "head_deck"),
     "adapter": ("antenna_adapter", "head_tray"),
+    "regulator": ("regulator", "head_tray"),
     "eye_left": ("left_eye", "face_carrier"),
     "eye_right": ("right_eye", "face_carrier"),
     "camera": ("face_carrier", "camera"),

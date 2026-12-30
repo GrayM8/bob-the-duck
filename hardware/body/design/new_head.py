@@ -36,7 +36,7 @@ import design_rules as rules  # noqa: E402
 import shapes  # noqa: E402
 from core import Body, Item, turned  # noqa: E402
 from parts import motion  # noqa: E402
-from parts.head_shell import ADAPTER, ANTENNA, BEARING_TOP, CAMERA, COMPUTER, DEPTH, EYE, LAMP, LOOK_DOWN, REFLECTOR, RING, SERVO_FACE, SPEAKER, SPIN, WAGOS  # noqa: E402
+from parts.head_shell import ADAPTER, ANTENNA, BEARING_TOP, CAMERA, COMPUTER, DEPTH, EYE, LAMP, LOOK_DOWN, REFLECTOR, REGULATOR, RING, SERVO_FACE, SPEAKER, SPIN, WAGOS  # noqa: E402
 from parts.printed import _design  # noqa: E402
 from robot import head_bought  # noqa: E402
 
@@ -515,6 +515,19 @@ def tray(parts):
         inside = HELM(-1) if dx > 0 else FLAT(-STEP - 1)  # the wall slopes in at the bottom, and the posts must end in it
         floor = fuse(floor, box(x + dx - 3.5, x + dx + 3.5, y + 0.1, y + 5.5, 171, z - 14.5) & inside) - at((x + dx, y + 0.1, z - 18.5), -Y) * rules.pilot_hole("M2.5", 5, up=(0, 1))
         parts.screw(f"adapter_{k}", (x + dx, y - 1.6, z - 18.5), -Y, 6, 0, "M2.5", "socket")
+    # the regulator gets hot, so only three small feet at its screws touch it. The posts stand 2.5 mm behind the board, and
+    # the inner one starts beside the neck's hole and leans over it. They end at x -34: from there on the neck's wires swing
+    x, y, z = REGULATOR
+    x, outer, inner = x + 1.6, y - 10.55, y + 10.55
+    lean = prism("front", [(inner - 14.5, 171), (inner - 7.5, 171), (inner + 3, z - 16), (inner - 3, z - 16)], x + 2.5, x + 6.1)
+    tall = box(x + 2.5, x + 6.1, outer - 3, outer + 3, 171, z + 13.5)
+    # between them a shelf under the wires, with two slots for a 2.5 mm cable tie: it takes every pull off the solder joints
+    shelf = box(x + 2.5, x + 7.7, outer, inner, z - 14.7, z - 11.7) - [box(x + 3.7, x + 6.5, *sorted((y + s * 3.4, y + s * 5.0)), 180, 195) for s in (1, -1)]
+    floor = fuse(floor, lean, box(x + 2.5, x + 6.1, inner - 3, inner + 3, z - 16, z - 7.5), tall & FLAT(-STEP - 1), shelf)
+    for k, (across, up) in enumerate(((inner, -10.55), (outer, -10.55), (outer, 10.55))):
+        foot = at((x, across, z + up), -X)
+        floor = fuse(floor, foot * Pos(0, 0, -2) * Cylinder(2.6, 4)) - foot * rules.pilot_hole("M2", 5, up=(0, 1))
+        parts.screw(f"regulator_{k}", (x - 1.6, across, z + up), -X, 6, 0, "M2", "socket")
     # two air slots in the chin, for the depth camera's heat plate behind it
     ribs = [box(90, 130, y - 1, y + 1, 170, 183) & HELM(-1.2) for y in (-14, 0, 14)]  # behind them, so the printer never has to bridge far
     floor = floor - [box(90, 130, -w, w, z, z + 1.8) - ribs for w, z in ((26, 177.2), (22, 173.6))]
@@ -531,6 +544,9 @@ def deck(parts):
     low, z0, z1 = EAR_TOP, 226.4, 230.0  # two flat side rails, and a bridge above the neck, which reaches 224 at the very end of its travel
     rails = [fuse(box(10.5, 81.5, *sorted((s * 21.5, s * 46)), low, low + 3.4), box(10.5, 39.7, *sorted((s * 21.5, s * 27)), low, z1)) for s in (1, -1)]
     shape = fuse(box(10.5, 39.7, -23, 23, z0, z1), *rails) - box(17, 35, -16, 16, 200, 240)
+    # the rear of the bridge arches up by 2.5 mm: when the head is tilted and turned all the way, the neck's upper link passes under it
+    arch = [prism("front", [(-a, z), (a, z), (a - 3, z + 2.5), (-a + 3, z + 2.5)], 10.5, 17) for a, z in ((17, z1), (16, z0))]
+    shape = fuse(shape, arch[0]) - arch[1]
     for x, y in MOUNT_EARS:
         shape = fuse(shape, Pos(x, y, (low + z1 + 1.3) / 2) * Cylinder(4.2, z1 + 1.3 - low), Pos(x, y, low + 5.2) * Cone(7.6, 4.2, 3.6) & box(0, 100, -33, 33, low, 240))  # clear of the microphones' ribbon
     for x, y in ROOF_SCREWS:
@@ -544,6 +560,7 @@ def deck(parts):
         shape = fuse(shape, Pos(x, y, (low + 1 + RING[2] - 1) / 2) * Cylinder(3.3, RING[2] - 2 - low))
     for x, y in ((43.8, -31.25), (16.7, 15.6)):
         shape = fuse(shape, Pos(x, y, RING[2] - 1) * Cylinder(1.45, 4.6))
+    shape = shape - box(9, 17, -13, 13, 200, z0 + 2.5)
     # upper edge of the computer (M2.5) and of the hearing board (M3)
     for x in (COMPUTER[0] - 19, COMPUTER[0] + 39):
         shape = fuse(shape, box(x - 4, x + 4, -50.4, -42, low, 232.5) - box(x - 9, x + 9, -51, -48.6, low - 1, 225.9)) - at((x, -50.4, 228.5), -Y) * rules.insert_pocket("M2.5")  # clear of the cooler's pins

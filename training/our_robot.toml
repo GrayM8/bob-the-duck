@@ -60,7 +60,7 @@ name = "regulator"
 on = "head"
 grams = 7
 size = [9.5, 25.4, 25.4]
-at = [-43.1, -54.0, 200.0]
+at = [-43.1, -52.0, 200.0]
 
 [[part]]
 name = "speaker"
@@ -197,8 +197,8 @@ at = [13.7, -0.2, 191.7]
 
 [section.head_assembly]
 name = "head"
-grams = 705.2
-at = [30.7, -2.9, 205.5]
+grams = 707.6
+at = [30.5, -2.9, 206.1]
 
 [section.left_antenna_holder]
 name = "left antenna"
