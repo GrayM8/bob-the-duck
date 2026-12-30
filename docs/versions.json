@@ -309,9 +309,15 @@
       {
         "version": "v3.3",
         "date": "2026-12-30 02:55",
-        "state": "in use",
+        "state": "replaced",
         "what": "Tail cover v4 with the power button, the rest as in v3.2.",
         "commit": "580c5f3"
+      },
+      {
+        "version": "v3.4",
+        "date": "2026-12-30 04:28",
+        "state": "in use",
+        "what": "Tail cover v4.1 with power button v1.1."
       }
     ]
   },
@@ -346,9 +352,15 @@
       {
         "version": "v4",
         "date": "2026-12-30 02:55",
-        "state": "in use",
+        "state": "replaced",
         "what": "Smooth, without the dish: only the key of the power button and its slit of light look out.",
         "commit": "580c5f3"
+      },
+      {
+        "version": "v4.1",
+        "date": "2026-12-30 04:28",
+        "state": "in use",
+        "what": "0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before."
       }
     ]
   },
@@ -909,13 +921,15 @@
         "version": "v3.2",
         "date": "2026-12-30 03:14",
         "state": "replaced",
-        "what": "The servo adapter listens to the computer over three thin wires, because a USB cable doesn't fit through the neck. So its socket gets 12 V, through a small fuse of its own and behind the servos' switch. Nothing has to be soldered on the adapter any more."
+        "what": "The servo adapter listens to the computer over three thin wires, because a USB cable doesn't fit through the neck. So its socket gets 12 V, through a small fuse of its own and behind the servos' switch. Nothing has to be soldered on the adapter any more.",
+        "commit": "61fb4bc"
       },
       {
         "version": "v3.3",
         "date": "2026-12-30 03:33",
         "state": "being worked on",
-        "what": "The servo adapter's socket is another kind now, so no servo cable can be plugged in there by mistake. And a guard on the computer's pins keeps 12 V away from it if the adapter breaks. The 3D model still shows v2.1."
+        "what": "The servo adapter's socket is another kind now, so no servo cable can be plugged in there by mistake. And a guard on the computer's pins keeps 12 V away from it if the adapter breaks. The 3D model still shows v2.1.",
+        "commit": "61fb4bc"
       }
     ]
   },
@@ -1046,7 +1060,7 @@
       {
         "version": "v1",
         "date": "2026-12-30 02:55",
-        "state": "in use",
+        "state": "replaced",
         "what": "A small black key, 11 x 7 mm with cut corners, flush with the back while he is on, and a slit of light over it. It stays in when pressed, sits in its own guide, and can't fall out.",
         "picture": "power-button-v1.jpg",
         "approved": {
@@ -1055,6 +1069,12 @@
           "note": "The look."
         },
         "commit": "580c5f3"
+      },
+      {
+        "version": "v1.1",
+        "date": "2026-12-30 04:28",
+        "state": "in use",
+        "what": "The housing sits 0.2 mm further in and the LED has more room in its hole, so that parts that come out a little too big still fit."
       }
     ]
   }

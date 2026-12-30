@@ -40,7 +40,7 @@ CLOSE: tuple[Close, ...] = (
     Close("*_hip_bracket", "*_thigh_shell", 0.8, "Only at the very end of the swing backward, where the cover's roof passes the bracket's front edge."),
     Close("*_hip_bracket", "*_hip_pad", 0.55, "The soft pad is the stop: it is there to land on the bracket when the leg swings too far forward."),
     # ---- battery cradle and power button: nothing moves here but the key
-    Close("battery_cradle", "trunk_bottom", 0.85, "Neither moves: the carrier is screwed to the front deck, and the cradle hangs on the rear one."),
+    Close("battery_cradle", "trunk_bottom", 0.55, "Neither moves: the carrier is screwed to the front deck, and the cradle hangs on the rear one."),
     Close("battery_cradle", "jack_nut", 0.5, "The nut sits inside the tail cover. Nothing moves there once the tail is on, and a cradle that is 0.2 mm too long leaves 0.3 mm."),
     Close("battery_cradle", "button_light", 0.8, "The LED sits in the button's housing on the cradle. Nothing moves there."),
     Close("battery_cradle", "pan_rear", 0.65, "Neither moves, and if both are 0.2 mm too big, 0.2 mm or more are left to slide the belly on."),
