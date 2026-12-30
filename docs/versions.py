@@ -14,6 +14,11 @@ commit is taken, or the one after --commit.
     python docs/versions.py add "wheel" "First one." --state tried --new --parts "*_wheel"   # something without a history so far
     python docs/versions.py                                     # only writes the page again
 
+The whole robot has versions too, "Bob v0.1.0": each is one fixed set of the versions in use, checked together. tools/release.py
+makes them, with a tag and a release on GitHub. The first number is 0 until the first one is printed, and after that goes up for
+a robot that has to be built anew in large parts. The middle one goes up when something bigger changed, such as a new head, walk
+or frame, and the last one for small things that nobody would notice from outside.
+
 Did somebody else add a version at the same time? tools/ship.py puts both in, and gives yours the next number if you both took
 the same. If git finds a conflict while you rebase: take theirs with `git checkout --ours docs/versions.json`, run your line
 again, then `git add docs` and `git rebase --continue`. If it is only in versions.md, `python docs/versions.py` is enough.
@@ -32,13 +37,25 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 DATA, PAGE, PICTURES = HERE / "versions.json", HERE / "versions.md", HERE / "versions"
-COMMIT = "https://github.com/GrayM8/bob-the-duck/commit/"
+REPO = "https://github.com/GrayM8/bob-the-duck"
+ROBOT = "robot"  # its versions are in the same file, next to the parts and programs
+STEPS = ("small", "bigger", "printed", "anew")
 STATES = ("in use", "being worked on", "tried, not used", "replaced")
 VAGUE = re.compile(r"\b(the|our|his) (old|new|previous|current)\b", re.IGNORECASE)
 
 
 def load() -> dict:
     return json.loads(DATA.read_text(encoding="utf-8"))
+
+
+def things(data: dict) -> dict:
+    """The parts and programs, without the versions of the whole robot."""
+    return {name: thing for name, thing in data.items() if name != ROBOT}
+
+
+def robots(data: dict) -> list[dict]:
+    """The versions of the whole robot, oldest first."""
+    return data.get(ROBOT, {"versions": []})["versions"]
 
 
 def number(version: str) -> tuple[int, int]:
@@ -56,7 +73,7 @@ def in_use(thing: dict) -> dict | None:
 def of(part: str, trial: bool = False) -> str:
     """The versions a part of the 3D model belongs to, such as "Head v4.1, face v6". trial: the one being worked on, if there is one."""
     found = []
-    for thing in load().values():
+    for thing in things(load()).values():
         if any(fnmatchcase(part, name) for name in thing["parts"]):
             working = [one for one in thing["versions"] if one["state"] == "being worked on"]
             shown = [one for one in thing["versions"] if one not in working]  # with none in use, the model still shows the last one
@@ -76,9 +93,29 @@ def wrong_words(what: str) -> str | None:
         return "Say what changed and why in one plain line of 10 to 400 letters, with a period at the end."
 
 
+def robot_problems(data: dict) -> list[str]:
+    found, before = [], None
+    for one in robots(data):
+        here = f"{one['version']} of the robot: "
+        if not re.fullmatch(r"v\d+\.\d+\.\d+", one["version"]):
+            found.append(here + "it is called something like v0.2.1.")
+        elif one["version"] not in (robot_numbers(before).values() if before else ["v0.1.0"]):
+            found.append(here + f"it can't come after {before or 'nothing'}.")
+        before = one["version"]
+        if wrong_words(one["what"]):
+            found.append(here + wrong_words(one["what"]))
+        for name, version in one["parts"].items():
+            if version not in [had["version"] for had in data.get(name, {"versions": []})["versions"]]:
+                found.append(here + f"there is no {name} {version}.")
+        datetime.strptime(one["date"], "%Y-%m-%d %H:%M")
+    if [one["state"] for one in robots(data)] != ["replaced"] * (len(robots(data)) - 1) + ["in use"] * bool(robots(data)):
+        found.append("The newest version of the robot is in use, and all others are replaced.")
+    return found
+
+
 def problems(data: dict) -> list[str]:
-    found = []
-    for name, thing in data.items():
+    found = robot_problems(data)
+    for name, thing in things(data).items():
         versions = [one["version"] for one in thing["versions"]]
         for one in thing["versions"]:
             here = f"{name} {one['version']}: "
@@ -116,11 +153,17 @@ Everything here has a number. **Say "head v3", never "the old head".** v2.1 is a
 
 Nothing is built yet. "In use" means: it is what the 3D model, the simulator and the robot's program use now. Dates are when the change was made, from git, in US Central time.
 
+## The whole robot
+
+"Bob v0.2.1" is one fixed set of the versions further down, checked together. The first number stays 0 until the first one is printed: that is v1.0.0. Later it goes up for a robot that has to be built anew in large parts. The middle number goes up when something bigger changed, such as the head, the walk or the frame, and the last one for small things nobody would notice from outside.
+
+"""
+
+NOW = """
 ## In use now
 
 | | Version | Since | What changed last |
-|---|---|---|---|
-"""
+|---|---|---|---|"""
 
 
 def day(date: str) -> str:
@@ -130,15 +173,34 @@ def day(date: str) -> str:
 
 def made(one: dict) -> str:
     """When, and the commit once it is known: a change only gets its number when it is on main."""
-    return day(one["date"]) + (f", [`{one['commit']}`]({COMMIT}{one['commit']})" if "commit" in one else "")
+    return day(one["date"]) + (f", [`{one['commit']}`]({REPO}/commit/{one['commit']})" if "commit" in one else "")
 
 
 def anchor(name: str) -> str:
     return "#" + name.lower().replace(" ", "-")
 
 
+def differences(before: dict, now: dict) -> list[str]:
+    """What is different between the parts of two robots: "head v4.1 to v4.4"."""
+    found = [f"{name} {before[name]} to {now[name]}" if name in before else f"{name} {now[name]}, first one" for name in now if now[name] != before.get(name)]
+    return found + [f"no {name} any more" for name in before if name not in now]
+
+
+def robot_table(data: dict) -> list[str]:
+    known = robots(data)
+    if not known:
+        return ["There is none yet. The first will be v0.1.0."]
+    lines = ["| Version | Made | What it is | Changed since the one before |", "|---|---|---|---|"]
+    for one, before in reversed(list(zip(known, [None, *known]))):
+        name = f"[{one['version']}]({REPO}/releases/tag/{one['version']})"
+        changed = ", ".join(differences(before["parts"], one["parts"])) if before else "the first one"
+        lines.append(f"| {f'**{name}**' if one['state'] == 'in use' else name} | {made(one)} | {one['what']} | {changed} |")
+    return lines
+
+
 def page(data: dict) -> str:
-    lines = [TOP.rstrip("\n")]
+    lines = [TOP.rstrip("\n"), "", *robot_table(data), NOW]
+    data = things(data)
     for thing in data.values():
         one = in_use(thing)
         now = (f"**{one['version']}**", day(one["date"]), one["what"]) if one else ("none yet", "", "")
@@ -206,7 +268,7 @@ def when_and_where(commit: str | None) -> dict:
 
 def fill_in(data: dict):
     """Looks up the commits of entries that have come to main since they were written."""
-    for one in (one for thing in data.values() for one in thing["versions"] if "commit" not in one):
+    for one in (one for thing in data.values() for one in thing["versions"] if "commit" not in one):  # the robot's too
         words = json.dumps(one["what"], ensure_ascii=False)
         found = git("log", "origin/main", "--reverse", "--abbrev=7", "--format=%h", f"-S{words}", "--", DATA.name).split()
         if found:
@@ -214,7 +276,7 @@ def fill_in(data: dict):
 
 
 def find(data: dict, name: str) -> str:
-    name = name.strip().lower()
+    name, data = name.strip().lower(), things(data)
     if name not in data:
         near = get_close_matches(name, data, 1, 0.5)
         sys.exit(f'There is no "{name}". ' + (f'Did you mean "{near[0]}"? ' if near else "") + f"There are: {', '.join(data)}. For something else add --new.")
@@ -243,10 +305,45 @@ def next_version(thing: dict, small: bool) -> str:
     return f"v{big}.{max((least for b, least in known if b == big), default=0) + 1}"
 
 
+def robot_numbers(last: str) -> dict[str, str]:
+    """What can come after a version of the robot."""
+    first, middle, least = map(int, last[1:].split("."))
+    more = {"anew": f"v{first + 1}.0.0"} if first else {"printed": "v1.0.0"}
+    return {"small": f"v{first}.{middle}.{least + 1}", "bigger": f"v{first}.{middle + 1}.0"} | more
+
+
+def next_robot(data: dict, what: str, step: str | None = None) -> dict:
+    """The next version of the whole robot, out of everything that is in use now. Without a step: "bigger" if anything has a new
+    first number, and "small" if not."""
+    if wrong := wrong_words(what):
+        sys.exit(wrong)
+    parts = {name: in_use(thing)["version"] for name, thing in things(data).items() if in_use(thing)}
+    last = robots(data)[-1] if robots(data) else None
+    if last is None:
+        version = "v0.1.0"
+    else:
+        if parts == last["parts"] and step != "printed":
+            sys.exit(f"Nothing in use has changed since Bob {last['version']}.")
+        same = all(name in last["parts"] and number(last["parts"][name])[0] == number(now)[0] for name, now in parts.items()) and len(parts) == len(last["parts"])
+        can = robot_numbers(last["version"])
+        step = step or ("small" if same else "bigger")
+        if step not in can:
+            sys.exit(f'After Bob {last["version"]} the step can be: {", ".join(f"{name} ({then})" for name, then in can.items())}.')
+        version = can[step]
+        last["state"] = "replaced"
+    one = {"version": version, "date": f"{datetime.now():%Y-%m-%d %H:%M}", "state": "in use", "what": what, "parts": parts}
+    data.setdefault(ROBOT, {"versions": []})["versions"].append(one)
+    return one
+
+
 def merge(before: dict, main: dict, mine: dict) -> tuple[dict, list[str]]:
     """Main's list with what I changed since `before`. Where main took the number of one of mine, mine gets the next one."""
     both, said = copy.deepcopy(main), []
-    for name, thing in mine.items():
+    if len(robots(mine)) > len(robots(before)):
+        if len(robots(main)) > len(robots(before)):
+            sys.exit("Somebody else made a version of the robot at the same time. Take theirs, and make yours again if it still makes sense.")
+        both[ROBOT] = copy.deepcopy(mine[ROBOT])
+    for name, thing in things(mine).items():
         was = before.get(name, {"versions": []})
         there = both.setdefault(name, {**thing, "versions": []})
         there.update({key: thing[key] for key in ("name", "about", "parts") if thing[key] != was.get(key)})
@@ -273,7 +370,7 @@ def add(data: dict, args) -> str:
         sys.exit(wrong)
     if args.new:
         name = args.name.strip().lower()
-        if name in data:
+        if name in data or name == ROBOT:
             sys.exit(f'"{name}" is there already. Leave out --new.')
         data[name] = {"name": name[0].upper() + name[1:], "about": args.about or "", "parts": args.parts or [], "versions": []}
     else:
@@ -292,7 +389,7 @@ def add(data: dict, args) -> str:
         one["picture"] = args.picture
     thing["versions"].append(one)
     set_state(thing, one, args.state)
-    groups = [other for other in data if other != name and thing["parts"] and set(thing["parts"]) < set(data[other]["parts"])]
+    groups = [other for other in things(data) if other != name and thing["parts"] and set(thing["parts"]) < set(data[other]["parts"])]
     if groups:
         print(f'It is a part of the {groups[0]}, so say that there too: add "{groups[0]}" "With {name} {version}." --state "{args.state}" --small{' --commit ' + made['commit'] if 'commit' in made else ''}')
     return f"{name} {version}, {args.state}"
