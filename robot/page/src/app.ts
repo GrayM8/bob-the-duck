@@ -72,6 +72,11 @@ function walkOn() {
   held.why = "";
 }
 
+/** Tells it whether it stands on something it can fall off. */
+function onTable() {
+  if (link.state?.driver === "you") link.send({ type: "on_table", on: !link.state.on_table });
+}
+
 function take(take_over: boolean) {
   drives = true;
   link.send({ type: "take_control", take_over });
@@ -125,6 +130,8 @@ addEventListener("keydown", (event) => {
     keys.add(event.code);
   } else if (event.code === "KeyO") {
     lookAhead();
+  } else if (event.code === "KeyT" && !event.repeat) {
+    onTable();
   } else if (event.code === "Enter" && !(event.target instanceof HTMLButtonElement)) {
     go();
   }
@@ -138,6 +145,7 @@ at("stop").addEventListener("pointerdown", stop); // don't wait for the finger t
 at("stop").addEventListener("click", stop);
 at("main").addEventListener("click", go);
 at("walk-on").addEventListener("click", walkOn);
+at("on-table").addEventListener("click", onTable);
 at("facing").addEventListener("click", lookAhead);
 addEventListener("contextmenu", (event) => {
   if ((event as PointerEvent).pointerType !== "mouse") event.preventDefault(); // a resting thumb
@@ -210,6 +218,10 @@ function show() {
   say("lamp", lost ? "Camera may be on" : state.camera ? `Camera on${watching}` : "Camera off");
   at("lamp").classList.toggle("on", state.camera && !lost);
   at("simulated").hidden = !link.simulated;
+  const table = at<HTMLButtonElement>("on-table");
+  table.ariaPressed = `${state.on_table}`;
+  table.disabled = lost || state.driver !== "you";
+  table.hidden = table.disabled && !state.on_table;
   say("battery-name", link.simulated ? "Simulated battery" : "Battery");
   say("heat-name", link.simulated ? "Simulated heat" : "Hottest servo");
   faces(state.look_left, state.look_up);

@@ -51,6 +51,7 @@ class Trial:
     small_down: float = 15.0  # and the small sensor
     next: bool = True  # the robot with its next head and feet, which weigh more
     steady: bool = True  # the neck counters the sway of the body
+    measured: bool = False  # servos that move like real ones did, see training/servo.py
     tape: bool = False  # across the glass door
     dark: bool = False  # everything black or shiny
     stroll: bool = False  # the person walks about
@@ -99,7 +100,9 @@ class Wandering:
         for name in [] if trial.next else names:  # the next head has them already
             weight = {"name": f"{name} weight", "on": "head", "grams": GRAMS[name]}
             robot["part"].append(weight | {"size": [10, 95, 32], "at": [87, 0, 219]})
-        self.bob = bob = Bob(build_model(robot, furnish))
+        if trial.measured:
+            robot["servo"]["model"] = "measured"
+        self.bob = bob = Bob(build_model(robot, furnish), robot=robot)
         rooms.stand_at(bob, *self.home.start)
         self.world = World(self.home)
         self.senses = Senses(bob, self.world, names, trial.home, trial.options)

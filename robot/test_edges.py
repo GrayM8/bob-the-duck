@@ -7,7 +7,7 @@ import pytest
 from control import Control
 from edges import Edges
 from judge_edges import Edge, run_edge
-from nearby import Sight
+from nearby import Sight, wide_gaps
 from robot import State
 
 TICK = 0.02
@@ -41,10 +41,17 @@ def dark_patch(near: float, far: float) -> Sight:
     return sight
 
 
+def put_down() -> Edges:
+    """Somebody put it down here, and it is done looking around, but saw nothing."""
+    edges = Edges()
+    edges.limit(np.ones(3), HERE, TICK)
+    edges.first = None
+    return edges
+
+
 def known(*sights) -> Edges:
     """Done looking around, and this is what it saw, with free floor to its sides."""
-    edges = Edges()
-    edges.first = None
+    edges = put_down()
     for _ in range(4):
         for sight in (flat_floor(1.1), flat_floor(-1.1), *sights):
             edges.see(sight)
@@ -164,19 +171,37 @@ def test_finds_the_floor_again_after_it_got_it_wrong():
     assert len(edges.nearby.drops(0, 0)) == 0
 
 
-def test_forgets_floor_that_it_sees_nothing_of_any_more():
+def test_on_a_table_it_forgets_floor_that_it_sees_nothing_of_any_more():
     edges = known(flat_floor())
     there = np.array([0.7]), np.array([0.0])
-    assert not edges.nearby.footing(*there)[2].any()
     sight = edge_ahead(0.6, nothing=True)
     sight.blank = np.isnan(sight.reach)
-    for _ in range(6):
-        edges.see(sight)
-    assert edges.nearby.footing(*there)[2].all()
+    for on_table in (False, True):  # at home that would only make it hesitate
+        edges.on_table = on_table
+        for _ in range(6):
+            edges.see(sight)
+        assert edges.nearby.footing(*there)[2].all() == on_table
+
+
+def test_gets_careful_by_itself_once_it_sees_an_edge():
+    assert not known(flat_floor()).nearby.careful
+    edges = known(edge_ahead(0.6))
+    assert edges.nearby.careful
+    edges.forget()  # somebody carried it
+    edges.see(flat_floor())
+    assert not edges.nearby.careful
+
+
+def test_only_a_wide_gap_counts_as_missing_floor():
+    """Beside every chair leg the camera's picture has a narrow one."""
+    empty = np.zeros((2, 60), bool)
+    empty[0, 10:20] = empty[1, 10:40] = True
+    assert not wide_gaps(empty)[0].any()
+    assert wide_gaps(empty)[1, 20:30].all() and not wide_gaps(empty)[1, 40:].any()
 
 
 def test_does_not_shuffle_away_while_it_turns_on_unknown_floor():
-    edges = Edges()
-    edges.first = None
+    edges = put_down()
+    edges.nearby.careful = True
     turned = [limited(edges, 0, 0, 1.0, at=np.array([x, 0, 0]))[2] for x in (0, 0.02, 0.1)]
     assert turned == [1.0, 1.0, 0.0]

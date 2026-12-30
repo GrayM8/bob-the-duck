@@ -5,7 +5,7 @@ import { mainButton, notice, quality } from "../src/words.ts";
 
 const state: State = {
   type: "state", time: 1, doing: "standing", driver: "you", stopped: false, let_go_first: false,
-  held_back: "", speed: 0, tilt: 0, look_up: 0, look_left: 0, battery: 80,
+  held_back: "", on_table: false, speed: 0, tilt: 0, look_up: 0, look_left: 0, battery: 80,
   hottest: { joint: "left knee", celsius: 30 }, camera: true, watching: 1,
 };
 const fine = { state, lost: false, outdated: false, delay: 20, picture: 30, takenOver: false };

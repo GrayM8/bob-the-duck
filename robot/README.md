@@ -16,6 +16,7 @@ Open the address it prints and press **Drive**. The red book on the floor behind
 | Step sideways | Q and E | LB and RB | |
 | Look around | I J K L | Right stick | Touch the picture and push, or the right pad when the phone is on its side |
 | Look ahead again | O | Press the right stick | The little robot in the corner of the picture |
+| Say that it stands on a table | T | | The button in the picture |
 | **Stop** | Space bar | B | STOP |
 | Drive, or carry on after a stop | Enter | A | The round button |
 
@@ -70,6 +71,7 @@ uv run main.py --table
 - **Nothing looks behind it.** Walking backward it only goes onto floor it saw earlier or walked over. Right after it was put down, or after a fall, it doesn't step back at all until it has walked or turned a bit. And it can't notice anything that changed behind it since: a door that opened to the stairs, or a chair somebody pushed there.
 - **At a new place it looks at the floor first,** left, right and ahead, for about 4 s. That is after it was switched on, after a fall, and after somebody carried it. It notices being carried by the load on its knees, but only while it isn't trying to walk.
 - **When it doesn't see the floor ahead, it looks down there.** Black or shiny floor and bright sunlight can stay empty in the picture. When there is floor at the same height behind that, it goes on, slowly. When there isn't, it stays, because a real edge looks the same. On a glossy black table it doesn't walk at all.
+- **It is stricter on a table.** Once it has seen an edge nearby, or while the driver has **On a table** switched on (T), it no longer trusts floor that it saw earlier but gets nothing back from now. At home it doesn't do that, because it would hesitate at every black couch.
 - **The page says why it stopped,** and the driver can press **Walk on anyway** (Enter, or A on the controller). Then the guard is off for 5 s, at 0.15 m/s at most.
 
 Not covered: being pushed over an edge, and stepping down on purpose. `uv run judge_edges.py` drives it around on things to fall off, with and without the guard, and `--homes` counts how often it stops for nothing.
@@ -85,6 +87,8 @@ uv run judge_wander.py --homes 20 --minutes 5
 ```
 
 That lets it wander through 20 different furnished homes and counts what it bumps into, how hard, how often it falls or gets stuck, and how much of the floor it gets to. `--set stroll=1` lets the person in the home walk about, `--set dark=1` makes all furniture black or shiny, and `--with small` tries another sensor.
+
+Processor time on a Raspberry Pi 5: about a quarter to a half of one of its four cores, for the map, the edges and the wandering together. That is an estimate from the time on a PC and how much slower the Pi is in Geekbench. What the camera's own driver needs comes on top, and we found no figure for that.
 
 How it works:
 

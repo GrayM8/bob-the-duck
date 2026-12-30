@@ -33,6 +33,7 @@ class Edge(Trial):
     settings: Settings = Settings(nod=0.0)  # who drives wants to look ahead
     place: str = "table"
     how: str = "walk"
+    told: bool = False  # the driver said that it stands on a table
 
 
 def sticks(how: str, now: float, rng: np.random.Generator) -> tuple:
@@ -58,6 +59,7 @@ class OnEdge(Wandering):
 
     def __init__(self, trial: Edge):
         super().__init__(trial, rooms.make_edge(trial.place, trial.home, trial.dark))
+        self.edges.on_table = bool(trial.told)
         self.rng = np.random.default_rng([trial.home, 3])
         self.wish, self.until, self.shoved, self.off = np.zeros(3), 0.0, False, None
         self.lower = {self.bob.model.geom("floor").id} | {
@@ -130,6 +132,7 @@ class Driver(Wandering):
                       for spot in reachable(self.home)}
         self.way, self.stops, self.why, self.waited = [], [], "", 0.0
         self.rugs = 0.0  # s that it went slower because of one
+        self.careful = 0.0  # s that it took the floor for something it can fall off
 
     def drive(self, where):
         x, y = self.bob.position[:2]
@@ -170,6 +173,7 @@ class Driver(Wandering):
     def tick(self):
         super().tick()
         self.rugs += TICK * bool(self.edges.rug)
+        self.careful += TICK * self.edges.nearby.careful
         # How much slower it goes than the driver wants, because of the guard alone.
         why = self.edges.why if self.edges.why in ("edge", "unseen") else ""
         if why and not self.why:
@@ -195,7 +199,7 @@ def run_home(trial: Trial) -> dict:
         one.tick()
     path = np.array(one.path)[::25, :2]
     return {"home": trial.home, "minutes": trial.minutes, "stops": one.stops,
-            "guard": trial.guard, "falls": one.falls, "rugs": one.rugs,
+            "guard": trial.guard, "falls": one.falls, "rugs": one.rugs, "careful": one.careful,
             "walked": float(np.hypot(*np.diff(path, axis=0).T).sum())}
 
 

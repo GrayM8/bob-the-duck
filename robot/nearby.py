@@ -62,12 +62,15 @@ class Nearby:
     RUG = 0.004  # m that the floor goes up or down within 8 cm at the edge of a rug
     BEFORE = 0.55  # floor seen this close reaches back to the robot's own feet
     FEET = 0.16  # and this far around its middle it stands on it when somebody puts it down
-    SOLES = 0.10  # but later only this far, or it could shuffle on over an edge
+    SOLES = 0.10  # but only this far when it is careful, or it could shuffle on over an edge
 
     # Spots all over that circle, close enough together to hit every square in it
     UNDER = np.mgrid[-FEET : FEET + 0.01 : 0.03, -FEET : FEET + 0.01 : 0.03].reshape(2, -1)
 
     def __init__(self):
+        # Set this where it could fall off something. Then it believes less in floor that it
+        # doesn't see any more. At home that would only make it hesitate at black furniture.
+        self.careful = False
         self.there = np.zeros((self.MANY, self.MANY))  # 0 nothing to 1 certainly something
         self.floor = np.zeros((self.MANY, self.MANY), bool)  # seen, and it was free
         self.drop = np.zeros((self.MANY, self.MANY))  # like there, but where it goes down
@@ -159,7 +162,7 @@ class Nearby:
             some = (away[near] < self.CLOSE) & (np.abs(high) < 0.03)
             self.find_rugs(square[some], high[some])
             self.floor |= self.up_to_the_feet(sight)
-        if sight.blank is not None:
+        if self.careful and sight.blank is not None:
             # It may be a few cm off with where it saw floor before. So when nothing comes
             # back from there now, that doesn't count any more.
             ways = sight.ways[sight.blank & (sight.ways[:, 2] < -0.1)]
@@ -207,7 +210,7 @@ class Nearby:
     def stand(self, x: float, y: float, new: bool = False):
         """Where the robot stands there is floor, whether it has seen it or not. new is while
         it still stands where it was put down."""
-        far = self.FEET if new else self.SOLES
+        far = self.SOLES if self.careful and not new else self.FEET
         under = self.UNDER[:, np.hypot(*self.UNDER) <= far]
         cell = tuple(self.cells(under + [[x], [y]]) % self.MANY)
         self.floor[cell] |= self.drop[cell] <= self.SURE

@@ -167,6 +167,8 @@ class Server:
                 self.control.look_ahead(page)
             case "walk_on":
                 self.control.walk_on(page)
+            case "on_table":
+                self.control.on_table(page, message["on"])
             case "ping":
                 await page.send_json({"type": "pong", "sent": message["sent"]})
             case "watch":  # takes a while, and a stop must not have to wait for it

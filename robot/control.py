@@ -135,6 +135,13 @@ class Control:
             if page is self.driver and self.edges:
                 self.edges.walk_on()
 
+    def on_table(self, page, on: bool):
+        """The robot stands on something it can fall off. It stays careful until it is told
+        that it doesn't any more, also when it is carried in between."""
+        with self.lock:
+            if page is self.driver and self.edges:
+                self.edges.on_table = on
+
     # --- What the robot does with it
 
     def wish(self, source: str, walk, look, now: float):
@@ -225,6 +232,7 @@ class Control:
                 "stopped": self.stopped,
                 "let_go_first": bool(not wish.ready and np.abs(wish.walk).max() >= CENTRED),
                 "held_back": self.edges.why if self.edges else "",
+                "on_table": bool(self.edges and self.edges.on_table),
                 "look_up": round(float(up), 1),
                 "look_left": round(float(left), 1),
             }

@@ -318,3 +318,17 @@ def test_stops_at_the_edge_of_a_table_and_says_why(running, visit):
     anyway.click()
     wait_for(lambda: "walk_on" in visit.said)
     wait_for(lambda: server.robot.duck.position[2] < 0.6, 15)  # that is what it asked for
+
+
+def test_the_driver_can_say_that_it_stands_on_a_table(running, visit):
+    server = running(SimulatedRobot(on_table=True))
+    page = visit(server.url)
+    button = page.get_by_role("button", name="On a table")
+    expect(button).to_be_hidden()  # only the driver can say so
+    start_driving(page)
+    button.click()
+    expect(button).to_have_attribute("aria-pressed", "true")
+    assert server.server.control.edges.on_table
+    page.keyboard.press("t")
+    expect(button).to_have_attribute("aria-pressed", "false")
+    assert not server.server.control.edges.on_table

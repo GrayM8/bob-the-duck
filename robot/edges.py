@@ -41,10 +41,13 @@ class Edges:
     FAR_SIDE = 1.6  # m
     CREEP = 0.08  # m/s
 
+    EDGE = 8  # squares without floor on the map, then it is careful, see nearby.py
+
     ANYWAY = 5.0, 0.15  # s and m/s, when the driver says to walk on anyway
 
     def __init__(self, nearby: Nearby | None = None):
         self.nearby = nearby or Nearby()
+        self.on_table = False  # the driver says that it stands on something it can fall off
         self.forget()
 
     def forget(self):
@@ -61,6 +64,8 @@ class Edges:
     def see(self, sight: Sight):
         self.nearby.move_to(*sight.at[:2])
         self.nearby.add(sight)
+        edge = (self.nearby.drop > self.nearby.SURE).sum() >= self.EDGE
+        self.nearby.careful = self.on_table or edge
 
     def walk_on(self):
         """The driver knows better."""
