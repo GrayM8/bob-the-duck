@@ -160,6 +160,14 @@ SOLID = {
     "right_foot": "foot_assembly_2",
 }
 
+# The printed frame of the published robot. Ours is in printed/, written from the 3D model.
+PUBLISHED_FRAME = {
+    *("roll_motor_bottom", "roll_motor_top", "left_roll_to_pitch", "right_roll_to_pitch"),
+    *("leg_spacer", "left_knee_to_ankle_left_sheet", "left_knee_to_ankle_right_sheet"),
+    *("foot_bottom_pla", "neck_left_sheet", "neck_right_sheet", "head_pitch_to_yaw"),
+    *("head_yaw_to_roll", "head_roll_mount"),
+}
+
 # Fastest commands the policy was trained on: forward m/s, sideways m/s, turn rad/s.
 MAX_COMMAND = np.array([0.15, 0.2, 1.0])
 
@@ -201,9 +209,9 @@ def plastic(spec: mujoco.MjSpec, color: str) -> str:
     return color
 
 
-def swap_body(spec: mujoco.MjSpec, body: dict):
-    """Take off the stock robot's printed shells and put ours on."""
-    place = place_on(spec)
+def swap_body(spec: mujoco.MjSpec, robot: dict):
+    """Take off all that the stock robot has printed but the soles, and put our shell and frame on."""
+    body, place = robot["body"], place_on(spec)
     for name, link in body["link"].items():
         bare = spec.body(name)
         bare.mass, bare.ipos = link["mass"], link["center"]
@@ -211,26 +219,40 @@ def swap_body(spec: mujoco.MjSpec, body: dict):
         for geom in list(bare.geoms):
             if geom.meshname in link["replaces"]:
                 spec.delete(geom)
+    for geom in list(spec.geoms):
+        if geom.meshname in PUBLISHED_FRAME:
+            spec.delete(geom)
     drop_unused_meshes(spec)
 
-    # What is left of the stock robot is the frame, which we print in black.
+    # What is left of the stock robot are servos, horns, bearings and soles.
     for geom in spec.geoms:
         geom.material = plastic(spec, BLACK)
         geom.rgba = [0.5, 0.5, 0.5, 1]  # MuJoCo's "not set", so the material decides
 
-    for name, part in body["part"].items():
+    def put(name, file, on, grams, color, at=(0, 0, 0)):
         spec.add_mesh(
             name=name,
-            file=str(BODY / part["file"]),
+            file=str(file),
             scale=[0.001] * 3,
             inertia=mujoco.mjtMeshInertia.mjMESH_INERTIA_EXACT,
         )
-        place(part["on"], name).add_geom(
+        place(on, name, at).add_geom(
             type=mujoco.mjtGeom.mjGEOM_MESH,
             meshname=name,
-            mass=part["grams"] / 1000,
-            material=plastic(spec, part["color"]),
+            mass=grams / 1000,
+            material=plastic(spec, color),
         )
+
+    newer = {part["name"] for part in robot["printed"]}
+    for name, part in body["part"].items():
+        if part["file"].startswith("shell/") and name not in newer:
+            put(name, BODY / part["file"], part["on"], part["grams"], part["color"])
+    for part in robot["printed"]:
+        # The model has its feet where they belong. move_feet brings all that is on them there later.
+        on_foot = part["on"] in (SOLID["left_foot"], SOLID["right_foot"])
+        at = (-robot["feet_forward"], 0, 0) if on_foot else (0, 0, 0)
+        file = HERE / "printed" / f"{part['name']}.obj"
+        put(part["name"], file, part["on"], part["grams"], part["color"], at)
 
     for i, servo in enumerate(body["servos"]):
         place(servo["on"], f"servo {i}", servo["at"]).add_geom(
@@ -316,7 +338,7 @@ def robot_spec(robot: dict | None = None) -> mujoco.MjSpec:
     drop_unused_meshes(spec)
 
     if robot:
-        swap_body(spec, robot["body"])
+        swap_body(spec, robot)
         move_feet(spec, robot["feet_forward"])
         add_parts(spec, robot["part"])
         weigh(spec, robot["section"])
