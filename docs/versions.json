@@ -859,7 +859,11 @@
         "date": "2026-12-29 23:05",
         "commit": "3e58122",
         "state": "in use",
-        "what": "The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1."
+        "what": "The finished state of v2's training, with a calmer last part, so that he walks on afterward even with servos that react late: 200 of 200 in the hard test, against 46 of 100 before that part. About 2.4 seconds, 4.1 at worst. The head takes up to 182 N, against 235 with v1.",
+        "approved": {
+          "date": "2026-12-29 23:16",
+          "commit": "10cbea3"
+        }
       }
     ]
   },
