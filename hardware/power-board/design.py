@@ -98,7 +98,7 @@ PARTS = {
     "bulk": Bought(PANASONIC, "EEH-ZK1E331UP", "Hybrid capacitor 330 uF 25 V, 27 milliohm, 8 x 10.2 mm", 1.60, "Panasonic EEH-ZV1E331UV"),
     "shunt": Bought(BOURNS, "CRF1206-FZ-R002ELF", "Sensing resistor 2 milliohm 1 percent, 1 W, 1206", 0.67, "Stackpole CSNL1206FT2L00; Vishay WSLP12062L000FEA", "https://www.bourns.com/docs/product-datasheets/crf.pdf"),
     "ptc": Bought(BOURNS, "MF-NSMF012-2", "Self-resetting fuse 0.12 A, 30 V, 1206", 0.30, "Littelfuse 1206L012WR", "https://www.bourns.com/docs/product-datasheets/mfnsmf.pdf"),
-    "fuse_servo": Bought("Littelfuse", "0407004.WRA", "Slow chip fuse 4 A, 32 V, 1206", 0.45, "Bourns SF-1206S400-2; Littelfuse 0468004.NRHF", "https://www.littelfuse.com/products/fuses-overcurrent-protection/fuses/surface-mount-fuses/thin-film-chip-fuses/407/407004"),
+    "fuse_servo": Bought("Littelfuse", "0407004.WRA", "Slow chip fuse 4 A, 32 V, 1206", 0.45, "Littelfuse 0468004.NRHF, if its pulse rating is 4 A2s or more. Not Bourns SF-1206S400-2: a third of that", "https://www.littelfuse.com/products/fuses-overcurrent-protection/fuses/surface-mount-fuses/thin-film-chip-fuses/407/407004"),
     "bead": Bought(MURATA, "BLM18KG601SN1D", "Ferrite bead 600 ohm, 1.3 A, 0603", 0.12, "TDK MPZ1608S601ATA00", "https://www.murata.com/en-us/products/productdetail?partno=BLM18KG601SN1%23"),
     "c10u": Bought(SAMSUNG, "CL31B106KLHNNNE", "10 uF 35 V X7R 1206", 0.28, "Murata GRM31CR7YA106KA12L", "https://product.samsungsem.com/mlcc/CL31B106KLHNNN.do"),
     "c1u100": Bought(SAMSUNG, "CL31B105KCHNNNE", "1 uF 100 V X7R 1206", 0.18, "TDK C3216X7R2A105K160AA", "https://product.samsungsem.com/mlcc/CL31B105KCHNNN.do"),

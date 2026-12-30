@@ -157,6 +157,10 @@ def place(board, pins, ids):
         fp.Value().SetVisible(False)
         fp.Reference().SetTextSize(pcbnew.VECTOR2I(mm(0.7), mm(0.7))), fp.Reference().SetTextThickness(mm(0.12))
         fp.Reference().SetVisible(ref in copper.SHOWN)
+        if ref[:2] == "TP":  # their names would run into each other
+            for item in fp.GraphicalItems():
+                if isinstance(item, pcbnew.PCB_TEXT):
+                    item.SetTextSize(pcbnew.VECTOR2I(mm(0.5), mm(0.5))), item.SetTextThickness(mm(0.08)), item.SetPosition(at(x, y + 1.1))
         for pad in fp.Pads():
             if net := pins.get((ref, pad.GetNumber())):
                 pad.SetNet(nets[net])

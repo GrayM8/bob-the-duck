@@ -53,6 +53,7 @@ def efuse():
     p = Pattern("TI_RGE0024M", "TI RGE0024M, 24-pin QFN 4 x 4 mm with two pads underneath: 25 is IN, 26 is ground")
     p.label("Reference", "REF**", 0, -3.2, "F.SilkS")
     p.label("Value", "TI_RGE0024M", 0, 3.4, "F.Fab")
+    p.text("${REFERENCE}", 0, 0, "F.Fab")
     near = 3.825 / 2
     for i in range(6):
         along = -1.25 + 0.5 * i
@@ -80,8 +81,9 @@ def efuse():
 
 def lead():
     p = Pattern("Battery_lead", "Two 18 AWG wires. Push each up through its bare hole, then down into its pad, and solder", "through_hole")
-    p.label("Reference", "REF**", 0, -6.6, "F.Fab")
+    p.label("Reference", "REF**", 0, -6.6, "F.SilkS")
     p.label("Value", "Battery_lead", 0, 3, "F.Fab")
+    p.text("${REFERENCE}", 0, -1.9, "F.Fab")
     for number, x, sign in (("1", -3, "+"), ("2", 3, "-")):
         p.pad(number, x, -3.9, 3.8, 3.8, "roundrect" if number == "1" else "circle", 1.7, THROUGH, extra=[["roundrect_rratio", 0.15]] if number == "1" else [])
         p.pad("", x, 0, 2.8, 2.8, "circle", 2.8, THROUGH, "np_thru_hole")
@@ -97,6 +99,7 @@ def bridge():
     p.head[-1] = ["attr", "smd", "exclude_from_pos_files", "exclude_from_bom", "allow_soldermask_bridges"]
     p.label("Reference", "REF**", 0, -2.4, "F.SilkS")
     p.label("Value", "Bridge", 0, 2.4, "F.Fab")
+    p.text("${REFERENCE}", 0, 0, "F.Fab", 0.8)
     for number, y in (("1", -0.9), ("2", 0.9)):
         p.pad(number, 0, y, 2.2, 1.5, layers=("F.Cu", "F.Mask"))
     p.box(-1.25, -1.8, 1.25, 1.8, "F.CrtYd", 0.05)
