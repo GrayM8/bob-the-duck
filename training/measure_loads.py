@@ -6,6 +6,8 @@
                                                 like: it goes on where it was, unless the robot has changed
     uv run measure_loads.py write               turn the runs into hardware/model/loads.json
     uv run measure_loads.py fresh               does loads.json belong to the robot as it is now?
+    uv run measure_loads.py compare             after a small change: is the new robot loaded alike? Takes a quarter of
+                                                the runs. If so, loads.json goes on being used for it
     uv run measure_loads.py settings            how much the peaks depend on what we assume about stiffness
 
     --workers 4      how many processors it may use, 9 if not given
@@ -660,10 +662,11 @@ def numbered(job) -> tuple[int, dict]:
     return job[0], run(job[1])
 
 
-def simulate(setup: Setup, folder: Path, workers: int, minutes: float | None = None, **how) -> bool:
-    """Every run with these settings, saved about once a minute. It leaves out what is saved already. True if all are done."""
+def simulate(setup: Setup, folder: Path, workers: int, minutes: float | None = None, some=None, **how) -> bool:
+    """Every run with these settings, saved about once a minute. It leaves out what is saved already. True if all are done.
+    some: only these, as numbers in the list of jobs."""
     folder.mkdir(parents=True, exist_ok=True)
-    todo = list(enumerate(jobs(setup, **how)))
+    todo = [job for job in enumerate(jobs(setup, **how)) if some is None or job[0] in some]
     have = numbers(folder)
     left = [job for job in todo if job[0] not in have]
     print(f"{setup.name}: {len(todo)} runs, {len(todo) - len(left)} of them saved already", flush=True)
@@ -824,7 +827,7 @@ def write(out: Path):
         return [float(f"{x:.4g}") for x in row / np.tile(loads.SIX, len(ends))]
 
     robot, body = out.name.split("-")[0], json.loads((out / "body.json").read_text(encoding="utf-8"))
-    result = {"robot": robot, "body": body, "sections": {}, "shell": {}}
+    result = {"robot": robot, "also": [], "body": body, "sections": {}, "shell": {}}
     single = {"robot": robot, "sections": {}}
     for name, ends in loads.SECTIONS.items():
         for case, found in events.items():
@@ -860,27 +863,66 @@ def write(out: Path):
     result["summary"] = summary(about, runs)
     study = out / "settings.json"
     result["study"] = json.loads(study.read_text(encoding="utf-8")) if study.exists() else before.get("study", {})
-    text = json.dumps(result, separators=(",", ":"))
-    for key in ("body", "sections", "shell", "summary", "study", *loads.SECTIONS):
-        text = text.replace(f'"{key}":', f'\n"{key}":')
-    (MODEL / "loads.json").write_text(text + "\n", encoding="utf-8", newline="\n")
+    save(result)
     (MODEL / "_out").mkdir(exist_ok=True)
     (MODEL / "_out" / "one_by_one.json").write_text(json.dumps(single, separators=(",", ":")), encoding="utf-8")
-    print(f"loads.json: {len(text) / 1e3:.0f} KB from {len(runs)} runs")
+    print(f"loads.json is written from {len(runs)} runs")
+
+
+def save(result: dict):
+    text = json.dumps(result, separators=(",", ":"))
+    for key in ("also", "body", "sections", "shell", "summary", "study", *result["sections"]):
+        text = text.replace(f'"{key}":', f'\n"{key}":')
+    (MODEL / "loads.json").write_text(text + "\n", encoding="utf-8", newline="\n")
+
+
+def holds(kept: dict, robot: str, body: dict) -> bool:
+    """Were these loads recorded with this robot, or with one that compare() found to be loaded alike?"""
+    return any(one.get("robot") == robot and close(one.get("body", {}), body) for one in (kept, *kept.get("also", [])))
+
+
+ALIKE = 1.15  # two recordings of the same robot differ by up to so much in the 99% values
+
+
+def compare(robot: str, body: dict, workers: int) -> bool:
+    """The first walks and falls with the robot as it is now, against loads.json. If no joint is bent much harder, loads.json
+    counts for this robot too. The runs are the first ones of a full recording, which goes on from there if they aren't alike."""
+    out = folder_of(robot, body)
+    kinds = [job[1] for job in jobs(PHYSICAL, **MANY)]
+    falls = [n for n, kind in enumerate(kinds) if kind == "fall"]
+    some = {n for n, kind in enumerate(kinds) if kind not in ("shove", "fall", "drop")} | set(falls[: len(falls) * 2 // 5])
+    simulate(PHYSICAL, out / "runs", workers, some=some, **MANY)
+    kept = json.loads((MODEL / "loads.json").read_text(encoding="utf-8"))
+    now, before, most = summary(*saved(PHYSICAL, out / "runs")), kept["summary"], 0.0
+    print("\nBending now / in loads.json: the middle of ordinary steps, 99% of getting up and falling")
+    for joint in (name for name, row in now["fall"].items() if "Nm" in row):
+        ratio = [now[case][joint]["Nm"][k] / before[case][joint]["Nm"][k] for case, k in (("steps", 0), ("getup", 1), ("fall", 1))]
+        most = max(most, *ratio)
+        print(f"{joint:12}" + "".join(f"{x:7.2f}" for x in ratio))
+    if most > ALIKE:
+        print(f"up to {most:.2f} times harder, so the loads have to be recorded again: uv run measure_loads.py record")
+        return False
+    kept["also"] = [*kept.get("also", []), dict(robot=robot, body=body, harder=round(most, 2))]
+    save(kept)
+    print(f"at most {most:.2f} times harder, so loads.json counts for this robot too")
+    return True
 
 
 def main():
     parser = argparse.ArgumentParser(description="What every joint and printed part has to carry")
-    parser.add_argument("what", choices=("record", "write", "fresh", "settings"))
+    parser.add_argument("what", choices=("record", "write", "fresh", "compare", "settings"))
     parser.add_argument("--workers", type=int, default=9, help="how many processors it may use")
     parser.add_argument("--minutes", type=float, help="record: stop after this long, and go on next time")
     args = parser.parse_args()
     robot, body = fingerprint()
     if args.what == "fresh":
         kept = json.loads((MODEL / "loads.json").read_text(encoding="utf-8"))
-        same, alike = kept.get("robot") == robot, close(kept.get("body", {}), body)
-        print("loads.json " + ("still holds" if same and alike else "is for another robot: " + ("its parts or weights changed" if same else "its joints, servos, walk, sole or the simulation changed")))
-        sys.exit(not (same and alike))
+        same = robot in [one.get("robot") for one in (kept, *kept.get("also", []))]
+        why = "its parts or weights changed" if same else "its joints, servos, walk, sole or the simulation changed"
+        print("loads.json " + ("still holds" if holds(kept, robot, body) else f"is for another robot: {why}"))
+        sys.exit(not holds(kept, robot, body))
+    if args.what == "compare":
+        sys.exit(not compare(robot, body, args.workers))
     out = folder_of(robot, body)
     done = simulate(PHYSICAL, out / "runs", args.workers, args.minutes, **MANY) if args.what == "record" else True
     if args.what == "settings":

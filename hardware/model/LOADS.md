@@ -16,7 +16,7 @@ Where [FRAME.md](../body/design/FRAME.md) says something else about loads or pla
 uv run judge_frame.py
 ```
 
-If the robot, its walk or its sole has changed, this records the loads again. Parts that changed by less than 3 mm and sections by less than 5 g don't count for that. Then it draws every part of ours, checks it and prints a table with "passes" or "short". Stop it whenever you like, it goes on where it was. All of it takes two to three hours on 4 processors. `--minutes 10` stops by itself, `--same-loads trunk_top` checks one part with the loads we have, and `--table` shows what has been found so far.
+If the robot, its walk or its sole has changed, this records the loads again. Parts that changed by less than 3 mm and sections by less than 5 g don't count for that. After a small change, `uv run measure_loads.py compare` in `training/` finds out with a quarter of the runs whether the loads still hold. Then it draws every part of ours, checks it and prints a table with "passes" or "short". Stop it whenever you like, it goes on where it was. All of it takes two to three hours on 4 processors. `--minutes 10` stops by itself, `--same-loads trunk_top` checks one part with the loads we have, and `--table` shows what has been found so far.
 
 The verdict comes from the hardest moment of some 800 falls and get-ups, so one unlucky fall can make a part "short". `--count` also takes every fall, get-up and hard walk by itself and says how many are too hard for the part. That takes long: about a quarter of an hour for each part on 4 processors.
 
@@ -39,53 +39,43 @@ It prints a margin for each case, the weakest spot, how far the part bends and t
 - **For the leg plates, ordinary walking decides, not falls.** They are bent hard at every step, 7,200 times an hour, and ASA tires. A solid 6 mm left shin plate in ASA has less than half of what it needs. In carbon nylon it passes every case.
 - **For the trunk, falls decide.** `trunk_bottom` just passes in ASA and has 1.7 times what it needs in carbon nylon.
 
-**Still open on 29 December:** recording the loads again for the newer robot (see [Loads](#loads)), and the old plain blocks for `trunk_top_front` and `trunk_top_back`, whose rows below are from before the fix of the tool.
+**On 30 December all our frame parts were judged** with newly recorded loads: [Our parts, weakest first](#our-parts-weakest-first).
 
 ## Loads
-766 simulated runs with the new head (732 g) and 60% servo force for getting up: 52 walks in all directions, 200 shoves, 400 falls with 389 get-ups, 100 drops. Force in N, then bending and twisting together in N·m, at the drive horn. The ordinary step is the middle of all walks, the rest are the 99% values. `loads.json` has the worst moments in full.
+766 simulated runs with the robot as it was on 30 December: walk v2, get-up v3, sole v2.1, 3.2 kg, servos that let go in a fall, and a head that gives like the calculated one. 52 walks in all directions, 200 shoves, 400 falls with 381 get-ups, 100 drops. Force in N, then bending and twisting together in N·m, at the drive horn. The ordinary step is the middle of all walks, the rest are the 99% values. `loads.json` has the worst moments in full.
 
 | Joint | Ordinary step | Hardest of walking and shoves | Getting up | Falling | Dropped 10 cm | Dropped 20 cm |
 |---|---|---|---|---|---|---|
-| Hip yaw | 87, 2.6 | 114, 3.9 | 122, 5.1 | 392, 12.2 | 302, 7.3 | 390, 8.6 |
-| Hip roll | 90, 4.7 | 118, 6.2 | 128, 4.7 | 406, 10.4 | 311, 10.9 | 401, 14.6 |
-| Hip pitch | 93, 3.9 | 120, 5.9 | 137, 5.0 | 413, 17.7 | 319, 19.3 | 404, 26.8 |
-| Knee | 104, 4.7 | 143, 6.8 | 101, 5.5 | 226, 9.2 | 319, 15.9 | 426, 22.3 |
-| Ankle | 130, 3.8 | 203, 5.8 | 141, 4.3 | 321, 7.0 | 391, 10.0 | 508, 13.4 |
-| Neck pitch | 46, 3.7 | 56, 4.8 | 141, 8.9 | 202, 11.8 | 177, 9.8 | 274, 13.1 |
-| Head pitch | 42, 2.3 | 51, 2.9 | 148, 4.5 | 254, 7.6 | 160, 6.1 | 249, 8.4 |
-| Head yaw | 41, 1.0 | 50, 1.7 | 158, 9.4 | 271, 12.5 | 157, 8.5 | 244, 8.7 |
-| Head roll | 37, 1.4 | 45, 2.4 | 300, 8.3 | 381, 14.0 | 237, 9.4 | 330, 12.0 |
+| Hip yaw | 42, 2.2 | 106, 3.6 | 162, 6.3 | 403, 12.2 | 345, 10.4 | 452, 12.9 |
+| Hip roll | 44, 2.4 | 110, 5.0 | 170, 6.1 | 417, 10.2 | 357, 13.1 | 464, 17.5 |
+| Hip pitch | 46, 3.6 | 113, 6.1 | 176, 8.0 | 425, 18.0 | 372, 23.4 | 477, 30.5 |
+| Knee | 48, 3.7 | 116, 6.8 | 88, 7.1 | 195, 8.8 | 375, 20.3 | 490, 26.7 |
+| Ankle | 51, 2.1 | 126, 4.0 | 164, 4.4 | 228, 6.6 | 399, 14.1 | 527, 17.2 |
+| Neck pitch | 26, 1.6 | 61, 4.3 | 126, 7.5 | 213, 13.1 | 217, 12.3 | 318, 16.3 |
+| Head pitch | 24, 1.2 | 56, 2.9 | 135, 6.0 | 225, 9.1 | 197, 7.8 | 290, 10.2 |
+| Head yaw | 22, 0.8 | 53, 2.3 | 140, 7.7 | 230, 13.1 | 184, 8.7 | 273, 9.7 |
+| Head roll | 19, 0.7 | 46, 1.9 | 152, 7.7 | 254, 12.8 | 190, 9.2 | 238, 11.5 |
 
 - A blocked servo pushes with at most 3.09 N·m on a full battery (30 kg·cm at 12 V on its datasheet). A hard landing twists a joint several times harder than that, because the motor's spinning rotor is geared 345 to 1. Past some point the servo's gears give first. Nobody publishes where.
 - Peaks in the joints last 10 to 40 ms, on the shell 2 to 4 ms.
 - Walking is 7,200 steps an hour for each leg, so a million steps are about 140 hours.
-- **The table is from before the robot let go of its joints in a fall and before the 80% force limit.** 90 of the same falls and 40 of the same drops on the newer robot, at the 95% values: bending in a fall changes by -16 to +7%, in a drop hardly at all where it is largest. The force on the left hips grows by up to 22%, to what the right ones already had, and stays below the table. Getting up bends the neck about 40% less. So the table still holds, and is on the safe side for getting up. 
-- **Newer still: a calmer walk, the full new body and legs, and the soft sole.** The same 136 walks, shoves and drops on this robot and on the older one with the 80% limit, late on 29 December. Falls and getting up were not run. The bending changes by these factors:
-
-  | Bending at | Ordinary step | Hardest of walking and shoves | Dropped 10 cm | Dropped 20 cm |
-  |---|---|---|---|---|
-  | Hip yaw | 0.91 | 0.95 | 1.32 | 1.37 |
-  | Hip roll | 0.69 | 1.00 | 1.14 | 1.21 |
-  | Hip pitch | 1.06 | **1.33** | 1.13 | 1.20 |
-  | Knee | 0.96 | 0.94 | 1.21 | 1.18 |
-  | Ankle | 0.76 | 0.77 | 1.12 | 1.10 |
-  | Neck pitch | 0.56 | 0.78 | 1.24 | 1.24 |
-
-  The sole alone halves the floor's push in a step (151 to 75 N), but changes the bending at hip and knee by 7% at most there. In drops it adds up to 16%, because its ribs fold flat, and how hard they are then is a guess. It was the sole before its last change. **`loads.json` still holds the older robot and should be recorded again once walk, body and sole are settled.** A margin doesn't simply follow one of these numbers: the hip bracket's own margin went from 1.13 to 1.44 for steps, and from 0.88 to about 0.74 for the 20 cm drop.
+- **Against the older table** (29 December, older robot, hard sole): ordinary steps bend the joints 8 to 57% less, thanks to a calmer walk and the soft sole. Falls are about the same, -9 to +19%. Getting up bends hips and knees 25 to 60% more, and drops hips and ankles up to 49% more, partly because the sole's ribs fold flat.
+- **Two mistakes are fixed:** the simulation took the new head's thin antennas for steel rods, and the head for 3 to 12 times as stiff as it is. In falls that put up to 800 N into the neck's joints. Now it is 276 N at most. `test_nothing_thin_holds_him_up` in `training/test_sim.py` looks for the first kind.
 
 **The floor's push on the shell**, middle / 99% / worst, in N:
 
 | Part | Getting up | Falling |
 |---|---|---|
-| `head_hood` | 170 / 852 / 935, in 91% of get-ups | 509 / 1,550 / 2,010 |
-| Black corner pads | 138 / 515 / 533 | 287 / 1,210 / 1,220 |
-| Antenna hubs | 54 / 162 / 165 | 679 / 1,410 / 1,760 |
-| `trunk_tail` | 29 / 139 / 172 | 556 / 989 / 1,040 |
-| `head_cowl` | 168 / 266 / 325 | 275 / 697 / 761 |
-| Thigh shells | 41 / 130 / 138 | 225 / 486 / 506 |
+| `head_hood` | 45 / 450 / 713, in 99% of get-ups | 205 / 758 / 930 |
+| `pan_rear` | 93 / 342 / 356 | 631 / 1,100 / 1,130 |
+| `battery_latch` | 30 / 68 / 71 | 250 / 1,020 / 1,780 |
+| `trunk_tail` | 36 / 240 / 271 | 235 / 843 / 929 |
+| Hip caps | 46 / 135 / 239 | 227 / 592 / 594 |
+| Antenna hubs | 20 / 89 / 114 | 258 / 529 / 603 |
+| Thigh shells | 33 / 219 / 282 | 197 / 487 / 523 |
 
 ### How sure
-The loads depend on how much things give, and that is partly assumed. The same falls and walks again with other guesses, compared with the table:
+The loads depend on how much things give, and that is partly assumed. The same falls and walks again with other guesses, compared with each other. That was the older robot of 29 December:
 
 | Guess | Ordinary step | Getting up | Falling | Push on the hood in a fall |
 |---|---|---|---|---|
@@ -149,7 +139,7 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 | Hardest of walking, getting up | 12 | 6.6 | 25 | 12 |
 | Falls, 10 cm drop, blocked servo | 16 | 8.8 | 33 | 16 |
 
-> **Numbers from before 16:25 on 29 December were wrong for parts with a bearing.** `strength.py` put all of a bearing's push at one height and came out far too low. This table is redone with the fixed tool. `trunk_top_front` and `trunk_top_back` are still from before; they have no bearing, but their screw holes changed a little.
+> **Numbers from before 16:25 on 29 December were wrong for parts with a bearing.** `strength.py` put all of a bearing's push at one height and came out far too low. This table is redone with the fixed tool, except the two plain blocks `trunk_top_front` and `trunk_top_back`, which our own parts have replaced.
 
 **What the plainest blocks need,** from `strength.py`. The number is the worst margin divided by what that case needs: 1.0 is just enough.
 
@@ -264,17 +254,32 @@ Holes, bosses and gaps are in [`design_rules.py`](design_rules.py). What they ho
 
 Largest pulls, in falls: `trunk_bottom`'s four screws up to 320 N and 180 N sideways each, `bearing_mount`'s two up to 100 N and 130 N. The left knee's horn screws take up to 630 N sideways each in a 20 cm drop, the two into the leg spacer 570 N.
 
-## Today's parts, weakest first
+## Our parts, weakest first
+Judged on 30 December with the loads above, printed solid. The number is how many times the load the part holds, in the hardest single moment of all runs. Bold is the case that decides.
 
-Reaches = the worst margin divided by what that case needs, so 1.0 is just enough. 4 loops, 40% infill.
+| Part | Plastic | Ordinary step, needs 1.3 | Hardest of walking, 2 | Getting up, 2 | Blocked servo, 1.5 | Fall, 1.5 | 10 cm drop, a wish |
+|---|---|---|---|---|---|---|---|
+| Battery cradle v3, `battery_cradle` | ASA | 21.2 | 28.6 | 4.06 | - | **1.37** | 9.15 |
+| Turn link v1.2, `turn_link` | PA612-CF15 | 11.6 | 10.8 | 2.56 | 4.39 | **1.51** | 2.09 |
+| Hip bracket v1.2, `left_hip_bracket` | PA612-CF15 | 1.96 | 2.16 | **2.02** | 2.04 | 1.56 | 1.04 |
+| Nod link v1.2, `nod_link` | PA612-CF15 | 7.22 | 6.64 | 2.35 | 2.33 | **1.55** | 2.30 |
+| Back cage v1.4, `trunk_top_back` | ASA | 9.23 | 18.1 | 2.98 | - | **1.63** | 4.62 |
+| Front deck and neck plate v1.4, `trunk_top` | PA612-CF15 | 5.43 | 7.08 | 2.26 | 2.17 | **1.65** | 2.29 |
+| Inner thigh plate, `right_thigh_inner_plate` | PA612-CF15 | 2.75 | 4.83 | 2.69 | 5.82 | **1.69** | 1.48 |
+| Outer shin plate, `right_shin_plate` | PA612-CF15 | 2.94 | 5.56 | 4.40 | 3.58 | **1.79** | 1.68 |
+| Lower hip block v2.1, `left_hip_lower` | PA612-CF15 | 4.89 | 7.69 | 3.28 | 3.84 | **1.97** | 2.54 |
+| Inner shin plate, `right_shin_inner_plate` | PA612-CF15 | 3.04 | 3.66 | **3.52** | 6.46 | 3.03 | 1.43 |
+| Outer thigh plate, `right_thigh_outer_plate` | PA612-CF15 | 2.96 | 5.31 | 4.12 | 4.57 | **2.65** | 2.21 |
+| Hip carrier v1.4, `trunk_bottom` | PA612-CF15 | 5.15 | 10.4 | 4.74 | 5.00 | **2.82** | 3.83 |
+| Foot plate, `right_foot_plate` | PA612-CF15 | 4.22 | 5.63 | 4.66 | 3.41 | **2.99** | 1.45 |
+| Inner foot arm, `right_foot_inner_arm` | PA612-CF15 | 5.41 | 7.08 | 6.39 | 5.47 | **4.16** | 2.24 |
+| Outer foot arm, `right_foot_outer_arm` | PA612-CF15 | 13.8 | 15.9 | **6.11** | 7.25 | 5.48 | 5.79 |
+| Bearing holder in the head, `bearing_mount` | ASA | 59.0 | 57.1 | 12.1 | 14.5 | **7.94** | 11.9 |
 
-| Part | Reaches, in ASA | In PA612-CF15 | Decided by | Weakest in |
-|---|---|---|---|---|
-| `left_shin_plate` | 0.30 | 0.64 | 10 cm drop, then every step | Next to the driving horn's screws |
-| `trunk_bottom` | 0.61 | 1.03 | Falls | The foot of its column |
-| `bearing_mount` | 1.6 | 3.4 | Falls | Fine as it is |
-
-The other parts of the first frame were not judged with the fixed tool: our own frame parts replace most of them, see [hardware/body](../body/README.md).
+- **Everything passes except the battery cradle.** In 1 of 439 falls its slot beside the battery's stops is over its limit, and v3.1 with thicker side walls is on its way. The turn link is right at its limit: counted one by one, 1 of 439 falls is just below 1.5.
+- **The hip bracket has nothing to spare** where its rear arm meets the wall, (-36.8, 50.2, 7.3): walking, getting up and falling all bend it there.
+- The back cage counts with tight screws. With loose ones it holds 1.1 in the hardest fall. Its battery pulls it off the deck with up to 290 N.
+- Two recordings of the same robot differ by up to 30% in the hardest moment, so don't read much into the second digit.
 
 ## How far to trust strength.py
 | Test | Result |
