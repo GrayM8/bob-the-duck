@@ -522,7 +522,7 @@ def task(robot: dict, play=False):
     # The rest of what varies between robots is the same as for the walk. No rugs: the poses it
     # starts from come from robots that fell on a flat floor.
     cfg.scene.spec_fn = None
-    for name in ("pose", "rug_sizes", "rug_places", "rug_grip", "rug_softness", "no_rugs"):
+    for name in ("pose", "rug_sizes", "rug_places", "no_rugs"):
         cfg.events.pop(name)
     cfg.events["place"] = EventTermCfg(
         func=Fallen, mode="reset", params={"xml": xml, "count": 64 if play else 12000}

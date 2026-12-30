@@ -92,7 +92,11 @@ Our goal was less than 50 in every direction. Only walking ahead and in curves r
 
 With 10 % more weight the hits above 3 N·m come back while walking ahead, about 200 a minute, just above the limit. On the slippery floor there are about 550.
 
-**Rugs and uneven floors:** at 0.25 m/s it gets over the edge of an 8 mm rug in 24 of 24 tries, and over 12 mm in only 12 of 24 (the walk before: 17). At 0.35 m/s it is 20 of 24 with 10 mm. So 8 mm is safe, and the robot slows down to 0.25 m/s when the camera sees an edge.
+**Rugs and uneven floors:** at 0.25 m/s it gets over the edge of an 8 mm rug in 24 of 24 tries, and over 12 mm in only 12 of 24 (the walk before: 17). At 0.35 m/s it is 20 of 24 with 10 mm. So 8 mm is safe, and the robot slows down to 0.25 m/s when the camera sees an edge. Thick rugs get moved or marked as a place he doesn't go.
+
+Training this walk on, with the full weight, rugs up to 18 mm that are soft and hold on to the toes, and a higher lift of the feet (goal 42 mm instead of 34), didn't help within 100 iterations: 14 of 24 over 8 mm, 13 over 12 mm, and 276 shoves. We stopped at 220, so it isn't known whether more time would have changed that.
+
+**Current from the battery** (`currents.py`): 1.6 A while walking at 0.25 m/s, a fifth more than the walk before. Getting up takes up to 6.5 A over 0.1 s, about half of the 12 A at which the first power board would cut off.
 
 ## The servo
 
@@ -103,7 +107,7 @@ There are two models of it, and `model` in `our_robot.toml` picks one:
 
 What the measured one adds: the servo pushes with a share of the battery's voltage, so an empty battery makes it weaker and slower. Turning brakes its motor twice as much as we thought. Its gears rub more the more they carry, which helps to hold a leg up and hinders lifting it. And it heats up with the current in its motor, not with the force at its shaft.
 
-What that means for the battery, calculated for three 3.5 Ah cells and 6 W of electronics: about 2.5 hours standing, 1 h 50 walking at 0.25 m/s, 1 h 15 at top speed. More than half of what the servos take while standing is only for being switched on. The most they take is about 9 A for 0.1 s, when a foot gets caught or while getting up. `currents.py` has all of it. No current of a moving STS3215 has been published, so the test below comes first.
+What that means for the battery, calculated for three 3.5 Ah cells and 6 W of electronics: almost 3 hours standing and an hour and a half walking at 0.25 m/s. More than half of what the servos take while standing is only for being switched on. The most they take is 6.5 A over 0.1 s, while getting up. `currents.py` has all of it. No current of a moving STS3215 has been published, so the test below comes first.
 
 What it can't tell: how much its gears survive. Other people have broken some, see the [evidence](#what-breaks-the-gears).
 

@@ -48,16 +48,14 @@ from sim import keep_head, our_robot, robot_spec
 
 FEET = {"left": "foot_assembly", "right": "foot_assembly_2"}
 STANCE = 0.55  # share of a step cycle that each foot is on the ground
-FOOT_LIFT = 0.042  # m
+FOOT_LIFT = 0.034  # m
 MORE_IN_HEAD = (-100, 150)  # g the head may weigh less or more than in our_robot.toml
 GRIP = (0.3, 1.0)  # of the floor, from slippery to rubbery
 # s, how fast the floor stops a foot: from about twice to half as stiff as our soft sole.
 HARD = (0.010, 0.022)
 RUGS = 12  # around every robot, somewhere else for each
-RUG_THICK = (0.002, 0.018)  # m
-# From a thin mat to a fluffy rug that gives way by about 1 cm and holds on to the toes.
-RUG_SOFT, RUG_GRIP = (0.010, 0.034), (0.4, 1.3)
-NO_RUGS, FAST_ON_RUGS = 0.3, 0.35  # share of the robots without any, and m/s for the others
+RUG_THICK = (0.002, 0.015)  # m
+NO_RUGS, FAST_ON_RUGS = 0.4, 0.35  # share of the robots without any, and m/s for the others
 RUG_SIZE = (0.05, 1.2)  # m long and wide, so some are more like a door sill
 LATE = {"delay_max_lag": 1, "delay_update_period": 100}  # sensors: 0 or 20 ms, for 2 s at a time
 # How much of the body's sway the neck counters and how many s ahead, see robot/steady.py, and
@@ -164,7 +162,6 @@ def lay_rugs(spec: mujoco.MjSpec):
             type=mujoco.mjtGeom.mjGEOM_BOX,
             size=[0.3, 0.3, RUG_THICK[1]],
             pos=[i + 1, 0, 0],
-            priority=2,  # so its own grip and softness count, and not the sole's
         )
 
 
@@ -405,7 +402,7 @@ def strained_gears(env, fine):
 
 @requires_model_fields("geom_solref")
 def hard_floor(env, env_ids, asset_cfg, seconds):
-    """Floors, soles and rugs are softer for some robots than for others."""
+    """Floors and soles are softer for some robots than for others."""
     ids = env.scene[asset_cfg.name].indexing.geom_ids[asset_cfg.geom_ids]
     low, high = seconds
     stop = low + (high - low) * torch.rand(env.num_envs, 1, device=env.device)
@@ -778,16 +775,6 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
                 "operation": "abs",
                 "ranges": {0: (-1.8, 1.8), 1: (-1.8, 1.8)},
             },
-        ),
-        "rug_grip": EventTermCfg(
-            func=dr.geom_friction,
-            mode="startup",
-            params={
-                "asset_cfg": rugs, "operation": "abs", "ranges": RUG_GRIP, "shared_random": True
-            },
-        ),
-        "rug_softness": EventTermCfg(
-            func=hard_floor, mode="startup", params={"asset_cfg": rugs, "seconds": RUG_SOFT}
         ),
         "no_rugs": EventTermCfg(
             func=take_rugs_away, mode="startup", params={"asset_cfg": rugs, "share": NO_RUGS}

@@ -3,7 +3,7 @@
 Newest first. Parts and layouts are not final.
 
 ## 2026-12-29
-- **A new walk and a new get-up for the robot as it is drawn now,** with the new head, body and legs and the measured 12 V servos. He walks much calmer, steps softer, and walking ahead no longer hits the gears hard. The price: his top speed drops from 0.42 to 0.27 m/s, and he trips over thick rugs more often. Both in simulation on that same robot, with the 3D model's weights (3.1 kg in all):
+- **A new walk and a new get-up for the robot as it is drawn now,** with the new head, body and legs and the measured 12 V servos. He walks much calmer, steps softer, and walking ahead no longer hits the gears hard. The price: his top speed drops from 0.42 to 0.27 m/s, he trips over thick rugs more often, and walking takes a fifth more current. Both in simulation on that same robot, with the 3D model's weights (3.1 kg in all):
 
   | | Before | Now |
   |---|---|---|
@@ -15,6 +15,7 @@ Newest first. Parts and layouts are not final.
   | Turning on the spot at 0.8 rad/s | 282 to 366 | 132 to 216 |
   | Backward at 0.10 m/s | 396 | 438 |
   | Hottest joint at 0.25 m/s, against its long-term limit | 0.43 | 0.51 |
+  | Hours of walking at 0.25 m/s on one charge | 1.7 | 1.5 |
   | Gets over a rug's edge at 0.25 m/s, of 24: 8 mm / 12 mm | 24 / 17 | 24 / 12 |
   | Gets up after a fall, of 200, with weights, servos, floor and delays varied | 200 | 200 |
   | How long that takes, middle / at worst | 2.2 / 8.2 s | 2.4 / 4.1 s |
