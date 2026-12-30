@@ -18,10 +18,14 @@ Newest first. Parts and layouts are not final.
   | Gets over a rug's edge at 0.25 m/s, of 24: 8 mm / 12 mm | 24 / 17 | 24 / 12 |
 
   The full tables and what else was tried: [`training/`](../training/#how-the-walk-was-judged).
+- **Thick rugs are no-go zones.** He walks over rugs up to 8 mm. Thicker ones get moved or marked as places he stays out of, and the walk isn't trained for them any further. Marking places needs him to know where he is, which isn't built yet. Until then, somebody has to keep him off them.
 - **Slower limits for driving, to spare the gears:** 0.30 m/s ahead, 0.10 backward, 0.15 sideways, 0.8 rad/s turning, and 0.25 m/s at rugs and while wandering. Walking in a curve is much easier on the gears than turning on the spot or walking backward. Nobody knows how long the gears last with that. The test on a spare servo decides.
 - **The simulator takes its weights from the 3D model,** and a test fails when the two differ. Before, the walk was trained for a robot 370 g lighter than the drawn one.
 - **A power board of our own** in place of loose wiring, drawn but not ordered. First come two cheap tests and a look by an engineer. What it does, its price and how to walk without it: [`hardware/power-board/`](../hardware/power-board/).
-- **Two cables for each leg:** one for the three hip servos, one for knee and ankle, instead of one chain fed from both ends. One cable fewer has to bend at the hip and at the knee. The price: a broken cable now makes him fall, where he could have walked on before.
+- **Two cables for each leg:** one for the three hip servos, one for knee and ankle, instead of one chain fed from both ends. The price: a broken cable now makes him fall, where he could have walked on before. Why it stays that way:
+  - A loose end would go unnoticed, and he would walk on with half the supply. The ground at the worst servo then rises 0.36 to 0.69 V while walking and up to 0.96 V in a fall. Above 0.6 V messages can be misread. With two cables it is 0.22 and 0.41 V. (Calculated with the measured servo, 10 falls, worn contacts.)
+  - Two 4 A fuses side by side let 8 A into a crushed cable.
+  - One cable fewer has to bend at the hip and at the knee.
 - **Antenna servos Feetech SCS0009** with a $5 adapter, instead of ROBOTIS XL330: a third of the price, in stock, and they give way when someone bends an antenna. In the head the computer gets 5 V over its own wires, so nothing else can pull it down. [Why, and what to buy](../hardware/power-board/review/head-5v.md).
 - **Softer servos: position gain 20 instead of the factory's 32, and no D.** Tried in simulation from 8 to 32: 20 follows the walk nearly as closely, and the joints shake about 45 % less. The whole start-up routine is in [`robot/servo_settings.toml`](../robot/servo_settings.toml).
 - **A servo model from real recordings,** which the walk and the get-up are now trained with. It moves within 0.2 to 0.4 degrees of nine real 12 V servos, the old one was 1 to 5 off. Walking takes about half the current we thought, and today's walk warms the ankles most, to half of what they can take for long. See [`training/`](../training/#the-servo).
