@@ -185,15 +185,17 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 - **No thick pad on the brow.** This page used to ask for 5 to 6 mm of TPU there. That was wrong, see [The new head](#the-new-head).
 
 ## The new head
-**When he falls over onto a hard floor, one of the head's covers gets a crack in 7 to 39 of 100 falls, usually about 1 cm long.** The first number is with the filament maker's strengths, the second with our careful ones. On a rug it hardly ever happens. It starts in a front corner of the white hood or beside the antenna on the white back. Expect a hairline. A piece that breaks off is unlikely, but the calculation can't rule it out in the hardest falls: there the place over its strength is up to 4 cm long. The parts inside hold: by the careful numbers the black deck gets a crack in 2 of 100 falls, by the maker's never. We accept that: a cover costs $2 to $3.
+**When he falls over onto a hard floor, one of the head's covers gets a crack in 13 to 56 of 100 falls, usually about 1 cm long.** That's head v4.10 at its true weight. With head v4.6 it was 7 to 39. The first number is with the filament maker's strengths, the second with our careful ones. On a rug it hardly ever happens. It starts in a front corner of the white hood or beside the antenna on the white back. Expect a hairline. A piece that breaks off is unlikely, but the calculation can't rule it out in the hardest falls: there the place over its strength is up to 4 cm long. The parts inside hold: by the careful numbers the black deck and the black floor each get a crack in 3 of 100 falls, by the maker's the deck in 1. We accept that: a cover costs $2 to $3.
 
-How it was judged, on 30 December with head v4.6: `uv run head_falls.py`. Five separate parts with real screws, faces that only push, every part with its layers as it is printed. 100 knocks with a shove of 0.6 to 1.6 m/s, of which 88 ended in a fall. Every place of the head that touches the floor gives as much as the calculated head does there. Careful = the strengths this page uses. Maker = the filament maker's own test bars, which are about 1.3 times stronger along and 1.8 times across the layers.
+How it was judged, on 30 December: `uv run head_falls.py`. Five separate parts with real screws, faces that only push, every part with its layers as it is printed. 100 knocks with a shove of 0.6 to 1.6 m/s, of which 88 ended in a fall, and 89 with the heavier v4.10. Every place of the head that touches the floor gives as much as the calculated head does there. Careful = the strengths this page uses. Maker = the filament maker's own test bars, which are about 1.3 times stronger along and 1.8 times across the layers.
 
 **Falls in which something gets a crack of 5 mm or more** (in brackets: of 1 cm or more):
 
 | | Hard floor, careful | Hard floor, maker | Rug, careful | Rug, maker |
 |---|---|---|---|---|
-| **Head v4.6, white covers in ASA** | **39%** (25%) | **7%** (2%) | | |
+| **Head v4.10 at its true weight, get-up v4** | **56%** (31%) | **13%** (0%) | | |
+| v4.10 with hood and back in PolyMax PC | 21% (9%) | 4% (0%) | | |
+| Head v4.6, white covers in ASA | 39% (25%) | 7% (2%) | | |
 | v4.6 with hood and back in PolyMax PC | 14% (7%) | 2% (0%) | | |
 | Head v4.4, before its covers got thicker inside | 58% (40%) | 40% (0%) | 9% (6%) | 0% |
 | v4.4, hood in PolyMax PC | 57% (18%) | 27% (0%) | 6% (3%) | 0% |
@@ -265,7 +267,21 @@ Holes, bosses and gaps are in [`design_rules.py`](design_rules.py). What they ho
 Largest pulls, in falls: `trunk_bottom`'s four screws up to 320 N and 180 N sideways each, `bearing_mount`'s two up to 100 N and 130 N. The left knee's horn screws take up to 630 N sideways each in a 20 cm drop, the two into the leg spacer 570 N.
 
 ## Our parts, weakest first
-**Every part holds the loads recorded with head v4.4, but not yet everything that head v4.7 brings.** Neck and head weigh 1,088 g now, 24 g more than with head v4.6 and 57 g more than in the recording, and the first 139 get-ups with them are harder: the hood hits the floor with 75 N instead of 45 in the middle case, and hip bracket v1.4 holds only 1.69 of the 2 it needs. The neck's parts still hold, and falls and walking are as before. It is being looked into, together with a new get-up. The table below is for the recorded loads.
+**Every part holds the loads recorded with head v4.4 and get-up v3, and the second table below shows those.** Since then the head has become heavier and get-up v4 has come. So on 30 December the first 100 falls of that recording were calculated again with the robot as it is now: head v4.10, every printed part as heavy as a slicer counts it, neck and head together 1,107 g instead of 1,031. The number is the hardest single moment again:
+
+| Part | Getting up with v3 | Getting up with v4, needs 2 | Fall, 1.5 |
+|---|---|---|---|
+| Back cage v1.5 | 2.67 | 4.48 | **1.10** |
+| Turn link v2.2 | 2.36 | 4.18 | **1.55** |
+| Right neck plate v2.2 | 2.63 | 2.95 | **1.55** |
+| Nod link v2.2 | 2.68 | 2.69 | **1.58** |
+| Left neck plate v2.2 | 2.20 | 2.37 | **1.69** |
+| Hip bracket v1.4 | 2.11 | **2.23** | 1.77 |
+
+- **Get-up v4 is easier on every part.** It bends the joints 22% less in the middle case. With v3 the hip bracket had come down to 1.69 in one of 139 get-ups with head v4.7. With v4 none of 86 is below 2.
+- **The back cage is short in one of these 100 falls.** He lands hard on one side of his tail, and the battery behind the cage's feet turns its cradle sideways. That pulls at the corner beside the cradle. It wouldn't break, but it has less reserve than we want. The next hardest fall leaves 2.10. A stop that holds the rear of the cradle sideways would bring 1.7 to 1.8. One at the front makes it worse, because there it has no lever. The cage is being changed.
+- **A lighter head wouldn't cure that:** with 50 g less the cage holds 1.31, the neck about the same as now and the hip bracket 2.59 when he gets up.
+- A harder fall can still come: the full recording has four times as many. It is done again when head and wire tray are settled.
 
 This morning's first table was wrong: the program averaged the stress over too much plastic where its mesh was coarse, and next to screws its answer depended on the mesh. The corrected one found five parts too weak: hip bracket v1.3, both links and the left plate of the neck, and the front deck. They have become stronger since. [How far to trust it](#how-far-to-trust-strengthpy) says how the program is tested now.
 

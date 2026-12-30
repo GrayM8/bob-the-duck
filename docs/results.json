@@ -737,7 +737,8 @@
      "got": "200 of 200",
      "measured": false,
      "passed": true,
-     "from": "training/README.md#how-the-get-up-was-judged"
+     "from": "training/README.md#how-the-get-up-was-judged",
+     "commit": "a3130f7"
     }
    ]
   },
@@ -787,7 +788,8 @@
      ],
      "got": "2.7 s, 8.8 s at worst",
      "measured": false,
-     "from": "training/README.md#how-the-get-up-was-judged"
+     "from": "training/README.md#how-the-get-up-was-judged",
+     "commit": "a3130f7"
     }
    ]
   },
@@ -828,7 +830,8 @@
      ],
      "got": "196 N",
      "measured": false,
-     "from": "training/README.md#how-the-get-up-was-judged"
+     "from": "training/README.md#how-the-get-up-was-judged",
+     "commit": "a3130f7"
     }
    ]
   },
@@ -908,7 +911,8 @@
      "got": "187 of 200, 10.8 s at worst",
      "measured": false,
      "passed": false,
-     "from": "training/README.md#how-the-get-up-was-judged"
+     "from": "training/README.md#how-the-get-up-was-judged",
+     "commit": "a3130f7"
     },
     {
      "day": "2026-12-30",
@@ -921,7 +925,8 @@
      "got": "200 of 200, 9.6 s at worst",
      "measured": false,
      "passed": true,
-     "from": "training/README.md#how-the-get-up-was-judged"
+     "from": "training/README.md#how-the-get-up-was-judged",
+     "commit": "a3130f7"
     },
     {
      "day": "2026-12-30",
@@ -933,7 +938,8 @@
      "got": "196 of 200, 10.9 s at worst, with the head as heavy as a slicer counted",
      "measured": false,
      "passed": false,
-     "from": "training/README.md#how-the-get-up-was-judged"
+     "from": "training/README.md#how-the-get-up-was-judged",
+     "commit": "a3130f7"
     }
    ]
   },
@@ -1710,6 +1716,21 @@
      "note": "Just so. The battery pulls at its two feet.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "38f989e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "inner frame v1.6",
+      "head v4.10",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.10",
+     "measured": false,
+     "passed": false,
+     "note": "In one of 100 falls, with every part at its true weight. The next hardest leaves 2.10.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2281,6 +2302,21 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "6678865"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.4",
+      "head v4.10",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.23",
+     "measured": false,
+     "passed": true,
+     "note": "The hardest of 86 get-ups, with every part at its true weight. Get-up v3 comes to 2.11 on the same robot.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -4015,7 +4051,8 @@
      "got": "24 of 24",
      "measured": false,
      "passed": true,
-     "from": "robot/power_board.toml"
+     "from": "robot/power_board.toml",
+     "commit": "a3130f7"
     }
    ]
   },
@@ -4329,6 +4366,19 @@
      "note": "The first number with the filament maker's strengths, the second with careful ones. The same falls as before, on a finer mesh. Most cracks are about 1 cm long.",
      "from": "hardware/model/LOADS.md#the-new-head",
      "commit": "54e98ae"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.10",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "13 to 56 of 100 falls",
+     "measured": false,
+     "note": "The first number with the filament maker's strengths, the second with careful ones. With every part at its true weight. Most cracks are about 1 cm long.",
+     "from": "hardware/model/LOADS.md#the-new-head"
     }
    ]
   },
