@@ -280,11 +280,28 @@ def shin_guard():
     return shape
 
 
+# These look nearly alike left and right, but don't fit on the other foot. So a face that is hidden later gets one shallow
+# dot on the right part and two on the left one. Where a dot goes, moved sideways by d:
+DOTS = {
+    "foot_plate": lambda d: upright(SHIFT + 8 + d, 98, 2, SOLE - 1, SOLE + 0.4),
+    "foot_outer_arm": lambda d: across(8 + d, -184, 2, EDGE[1] - 1, EDGE[1] + 0.4),
+    "foot_inner_arm": lambda d: across(8 + d, -184, 2, EDGE[0] + 1, EDGE[0] - 0.4),
+    "foot_shell": lambda d: upright(COVER_BOLTS[2][0] - 9, COVER_BOLTS[2][1] + d, 2, DECK - 1, DECK + 0.5),
+    "ankle_cap": lambda d: across(d, Z, 2, CAP_TOP - 4, CAP_TOP - 2.5),
+}
+
+
+def dotted(name, solid, count):
+    for d in ((0,), (-1.7, 1.7))[count - 1] if name in DOTS else ():
+        solid -= DOTS[name](d)
+    return solid
+
+
 def parts():
     """Every part of both feet and the shin covers, in robot coordinates."""
     left = {"foot_plate": foot_plate(), "foot_outer_arm": arm(True), "foot_inner_arm": arm(False), "foot_shell": foot_cover(), "toe_cap": toe_cap(), "ankle_cap": ankle_cap(), "sole": sole(), "shin_guard": shin_guard()}
     left = {name: max(solid.solids(), key=lambda s: s.volume) for name, solid in left.items()}
-    return {f"left_{name}": solid for name, solid in left.items()} | {f"right_{name}": flipped(solid) for name, solid in left.items()}
+    return {f"left_{name}": dotted(name, solid, 2) for name, solid in left.items()} | {f"right_{name}": flipped(dotted(name, solid, 1)) for name, solid in left.items()}
 
 
 def main():

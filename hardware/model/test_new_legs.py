@@ -141,6 +141,15 @@ def test_every_part_is_one_piece():
         assert len(solid.solids()) == 1 and solid.is_valid, name
 
 
+def test_left_and_right_can_be_told_apart():
+    """One dot, 2 mm across and 0.4 deep, on the right part, and two on the left one."""
+    import feet
+
+    made = feet.parts()
+    for name in feet.DOTS:
+        assert made[f"right_{name}"].volume - made[f"left_{name}"].volume == pytest.approx(np.pi * 0.4, abs=0.15), name
+
+
 def test_weights_are_the_drawings(items):
     for side in ("left", "right"):
         for name, (_, _, _, _, volume) in drawn.PARTS.items():

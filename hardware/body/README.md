@@ -82,6 +82,8 @@ Lower legs, feet and the head's bearing holder, drawn in `frame/`. The [3D model
 The rest needs no supports. Print the outer shin plate from `shin_plate_for_printing.step`: a skin of one layer closes its four horn holes, so their seats come out clean. Break it with a screw. Carbon nylon means Polymaker Fiberon PA612-CF15: about 160 g for both legs, from a 1 kg spool for about $50. It takes a hardened nozzle, a dry box and 16 hours in an oven at 100 degrees C afterwards. LOADS.md has the details. The rest of the spool is for the trunk's frame, which needs it too.
 
 ### Building a leg
+**Left or right?** Foot plate, foot arms, foot cover and ankle cap look nearly alike but fit only one side. On a face that ends up hidden, right parts have one small dot and left ones two. Spacer, sole and toe cap fit either foot.
+
 1. Press in the brass inserts: four in the spacer, eight in the foot plate, three in the foot cover.
 2. Inner shin plate onto the knee's driving horn, with a washer under each screw. Spacer onto it. Plug the ankle's cable into the knee servo's front socket.
 3. Outer shin plate onto the free horn and the spacer.
