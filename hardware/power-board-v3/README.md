@@ -55,7 +55,7 @@ Worst first. Nothing here has been tested.
 
 ## Which servos are silent? A blown fuse
 
-A blown 4 A fuse silences a whole plug at once: three servos of a hip, two of a knee, or the four of the neck. The page then says, for example, "No answer from left knee and left ankle. Check the left knee plug on the power board." If the plug is fine, it's the fuse: F3 left hip, F4 left knee, F5 right hip, F6 right knee, F7 neck.
+A blown 4 A fuse silences a whole plug at once: three servos of a hip, two of a knee, or the four of the neck. The page then says, for example, "No answer from left knee and left ankle. Check the left knee plug on the power board. If it sits well, its fuse F4 has blown." The fuses: F3 left hip, F4 left knee, F5 right hip, F6 right knee, F7 neck.
 
 A fuse blows for a reason, so look for the damaged cable first. Then: battery out, heat one end, pull it up, then the other, and solder in one of the three spares. They lie flat and free on top for this.
 

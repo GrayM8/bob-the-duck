@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Messages",
   "description": "What the robot and a page that drives it say to each other, as JSON over one WebSocket.",
-  "version": 5,
+  "version": 6,
   "definitions": {
     "ToRobot": {
       "title": "ToRobot",
@@ -187,7 +187,7 @@
       "type": "object",
       "required": [
         "type", "time", "doing", "driver", "stopped", "let_go_first", "held_back", "on_table", "speed", "tilt",
-        "look_up", "look_left", "battery", "hottest", "camera", "watching", "problem"
+        "look_up", "look_left", "battery", "hottest", "camera", "watching", "problem", "warning"
       ],
       "properties": {
         "type": { "const": "state" },
@@ -218,7 +218,8 @@
         },
         "camera": { "description": "The camera is on.", "type": "boolean" },
         "watching": { "description": "How many pages get the video.", "type": "integer", "minimum": 0 },
-        "problem": { "description": "What is wrong with its servos and where to look, or empty. It stays limp until that is gone.", "type": "string" }
+        "problem": { "description": "What is wrong with its servos and where to look, or empty. It stays limp until that is gone.", "type": "string" },
+        "warning": { "description": "What is going bad and should be looked at soon, or empty. He carries on.", "type": "string" }
       },
       "additionalProperties": false
     },

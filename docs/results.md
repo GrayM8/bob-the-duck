@@ -17,7 +17,7 @@
 | [Wandering](#wandering) | 9 | 3 | **1** | 5 |
 | [Strength of the parts](#strength-of-the-parts) | 16 | 6 | **2** | 2 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 6 | 2 | **4** | 0 |
-| [Power and battery](#power-and-battery) | 13 | 9 | 0 | 4 |
+| [Power and battery](#power-and-battery) | 14 | 10 | 0 | 4 |
 | [Sole](#sole) | 1 | 1 | 0 | 0 |
 | [The servo in the simulation](#the-servo-in-the-simulation) | 1 | 0 | 0 | 1 |
 | [Seeing and hearing](#seeing-and-hearing) | 2 | 0 | 0 | 2 |
@@ -373,7 +373,7 @@ Rugs and door sills he has to get over, and tables and stairs he must not fall o
 | **Over the edge of an 8 mm rug.** 24 tries at 0.25 m/s. | none set | **24 of 24** | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **Over the edge of a 12 mm rug.** 24 tries at 0.25 m/s. Rugs this thick are no-go zones, so he doesn't need it. | none set | **12 of 24** | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **Rugs on a soft sole.** 8 mm in 48 tries and 12 mm in 24, on springs like the drawn sole. | none set | **42 of 48, and 11 of 24** | Walk v2, sole v1.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
-| **Falls off a table, a bed or a stair.** Driven in eight ways by somebody who doesn't watch, 240 tries. | never | **2 of 240**<br>**short**<br>Both after a shove, which nothing here can stop. 158 without the guard. | Walk v2<br>Calculated [Dec 30, 2026](../robot/README.md#not-falling-off-things) |
+| **Falls off a table, a bed or a stair.** Driven in eight ways by somebody who doesn't watch, 240 tries. | never | **2 of 240**<br>**short**<br>Both after a shove, which nothing here can stop. 158 without the guard. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#not-falling-off-things) |
 | **Falls off where the camera can't see the floor below.** Nothing comes back to the depth camera from below the edge, as with a dark, shiny floor. 200 tries. | never | **12 of 200**<br>**short**<br>8 of them after a shove. 6 with the setting "On a table", all after a shove. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#not-falling-off-things) |
 | **Stands still for nothing at home.** Driven at full speed through 27 furnished homes for 54 minutes. | never | **never**<br>passes<br>He slowed down 24 times in 10 minutes, mostly for less than 0.1 s. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#not-falling-off-things) |
 | **Hangs at rugs and door sills.** 48 tries each at 0.10 to 0.25 m/s, straight and slanted: how often he gets no further for 2 s. | no more often than walk v2, give or take 3 | **rugs of 6 and 8 mm 3 and 10 times, sills of 6 and 10 mm 3 and 15**<br>passes<br>Another run gave 4, 8, 4 and 13. | Walk v2<br>Calculated Dec 30, 2026 |
@@ -407,7 +407,7 @@ Rugs and door sills he has to get over, and tables and stairs he must not fall o
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2 | 2 of 240 | **short**<br>Both after a shove, which nothing here can stop. 158 without the guard. | Calculated [Dec 30, 2026](../robot/README.md#not-falling-off-things) |
+| Walk v2 | 2 of 240 | **short**<br>Both after a shove, which nothing here can stop. 158 without the guard. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#not-falling-off-things) |
 | Walk v2 | 0 of 240 | passes<br>160 without the guard. Being pushed over an edge isn't in this. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#not-falling-off-things) |
 | Walk v1.1 | 0 of 240 | passes<br>150 without the guard. | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/0f77320/robot/README.md) |
 | Walk v1.1 | 1 of 240 | **short**<br>After a shove. 160 without the guard. | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/dc26ffe/robot/README.md) |
@@ -492,14 +492,14 @@ He walks through furnished homes by himself.
 
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
-| **Bumps into things.** Furnished homes he had never seen, with a person walking about. Glass doors don't count here. | none set | **20 times in 6 hours, in 72 homes**<br>14 times the person's shoe or leg, 6 times a black bed frame as high as his head, which the camera hardly sees. He turns in curves now. | Walk v2<br>Calculated [Dec 30, 2026](../robot/README.md#wandering) |
-| **Walks into glass doors.** The camera can't see glass that goes down to the floor. | none set | **44 times in 6 hours, in 32 of 72 homes** | Walk v2<br>Calculated [Dec 30, 2026](../robot/README.md#wandering) |
+| **Bumps into things.** Furnished homes he had never seen, with a person walking about. Glass doors don't count here. | none set | **20 times in 6 hours, in 72 homes**<br>14 times the person's shoe or leg, 6 times a black bed frame as high as his head, which the camera hardly sees. He turns in curves now. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
+| **Walks into glass doors.** The camera can't see glass that goes down to the floor. | none set | **44 times in 6 hours, in 32 of 72 homes** | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 | **Glass doors with a strip of tape.** Tape or stickers 12 to 30 cm above the floor. | never | **never, in an hour in 12 homes**<br>passes | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#wandering) |
-| **Gets stuck.** The same homes. | none set | **twice in 6 hours, in 72 homes** | Walk v2<br>Calculated [Dec 30, 2026](../robot/README.md#wandering) |
-| **Falls while wandering.** The same homes. | never | **never, in 6 hours in 72 homes**<br>passes | Walk v2<br>Calculated [Dec 30, 2026](../robot/README.md#wandering) |
-| **How much of the floor he gets to.** In homes as they are, 5 minutes each. | none set | **72 %** | Walk v2<br>Calculated [Dec 30, 2026](../robot/README.md#wandering) |
+| **Gets stuck.** The same homes. | none set | **twice in 6 hours, in 72 homes** | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
+| **Falls while wandering.** The same homes. | never | **never, in 6 hours in 72 homes**<br>passes | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
+| **How much of the floor he gets to.** In homes as they are, 5 minutes each. | none set | **72 %** | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 | **Stays off thick rugs by himself.** 17 homes with a 12 mm rug. | none set | **got onto it in 1 of 21**<br>Other homes than before. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1e2cf2d/robot/README.md) |
-| **Hits on the gears while wandering.** How often a minute the gears carry more than 3 N·m, on the springs of the soft sole. | under 50 a minute | **286 a minute**<br>**short**<br>291 when he only turns on the spot. Straight ahead it is already about 270. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](../robot/README.md#wandering) |
+| **Hits on the gears while wandering.** How often a minute the gears carry more than 3 N·m, on the springs of the soft sole. | under 50 a minute | **286 a minute**<br>**short**<br>291 when he only turns on the spot. Straight ahead it is already about 270. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 | **Hangs at rugs and door sills.** 20 homes with rugs and door sills of 8 mm, 40 minutes. He stands there although nothing is in his way. | never | **never, over 95 edges**<br>passes<br>Made with the command below. | Walk v2<br>Calculated Dec 30, 2026 |
 
 <details><summary>Older results, and how to run these tests again</summary>
@@ -508,7 +508,7 @@ He walks through furnished homes by himself.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2 | 20 times in 6 hours, in 72 homes | 14 times the person's shoe or leg, 6 times a black bed frame as high as his head, which the camera hardly sees. He turns in curves now. | Calculated [Dec 30, 2026](../robot/README.md#wandering) |
+| Walk v2 | 20 times in 6 hours, in 72 homes | 14 times the person's shoe or leg, 6 times a black bed frame as high as his head, which the camera hardly sees. He turns in curves now. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 | Walk v2 | 21 times in 8 hours, in 60 homes | All but one were the person's shoe or leg. Blind he bumps into things 42 times in 10 minutes. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#wandering) |
 | Walk v1.1 | 17 times in 9 hours, in 36 homes |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/686ef5a/robot/README.md) |
 | Walk v1 | ~~once in about 20 minutes, in 48 homes~~ | No longer valid: the simulated camera mixed up some materials. | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/a252a6a/robot/README.md) |
@@ -517,7 +517,7 @@ He walks through furnished homes by himself.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2 | 44 times in 6 hours, in 32 of 72 homes |  | Calculated [Dec 30, 2026](../robot/README.md#wandering) |
+| Walk v2 | 44 times in 6 hours, in 32 of 72 homes |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 | Walk v2 | 49 times in 5 hours, in 28 of 60 homes |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#wandering) |
 | Walk v1.1 | 22 times in 3 hours, in 14 of 36 homes |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/686ef5a/robot/README.md) |
 
@@ -532,7 +532,7 @@ He walks through furnished homes by himself.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2 | twice in 6 hours, in 72 homes |  | Calculated [Dec 30, 2026](../robot/README.md#wandering) |
+| Walk v2 | twice in 6 hours, in 72 homes |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 | Walk v2 | 5 times in 8 hours |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#wandering) |
 | Walk v1.1 | 3 times in 9 hours |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/686ef5a/robot/README.md) |
 
@@ -540,7 +540,7 @@ He walks through furnished homes by himself.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2 | never, in 6 hours in 72 homes | passes | Calculated [Dec 30, 2026](../robot/README.md#wandering) |
+| Walk v2 | never, in 6 hours in 72 homes | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 | Walk v2 | in 1 of 60 homes | **short**<br>He was put down on a 12 mm rug there and had to step off it. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#wandering) |
 | Walk v1.1 | never, in 9 hours | passes | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/686ef5a/robot/README.md) |
 
@@ -548,7 +548,7 @@ He walks through furnished homes by himself.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2 | 72 % |  | Calculated [Dec 30, 2026](../robot/README.md#wandering) |
+| Walk v2 | 72 % |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 | Walk v2 | 71 % |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#wandering) |
 | Walk v1.1 | 75 % |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/686ef5a/robot/README.md) |
 
@@ -772,6 +772,7 @@ Currents, fuses, heat, and how long the battery lasts.
 | **Volts lost on the board.** In its copper, at 7 A. | none set | **under 0.05 V** | Power board v3.3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1cf0d59/hardware/power-board-v3/README.md#numbers) |
 | **The long wire from the head.** How much of the time from a bit's edge to its middle is left at the servo adapter, at 1 Mbit/s. | at least half of the 0.5 microseconds (suggested) | **0.45 of 0.5 microseconds**<br>passes | Power board v3.3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1cf0d59/hardware/power-board-v3/README.md#numbers) |
 | **The servo adapter breaks.** It puts the battery's 12.6 V on both wires that lead to the computer. This is what arrives at the computer's pins. | 3.8 V at most, what they stand | **3.75 V, for as long as it lasts**<br>passes | Power board v3.3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1cf0d59/hardware/power-board-v3/README.md#12-v-must-never-reach-the-heads-computer) |
+| **His program hangs for a moment.** 300 pauses of 0.1 to 3 s at any moment, also between two messages and while the servos wake up, with every kind of power board. | no servo ever pushes before it has its settings | **none did**<br>passes<br>With pretend servos. Pauses up to 0.2 s change nothing, after longer ones all servos start anew. Test 6 of the power board shows it on real ones. | Calculated [Dec 30, 2026](../robot/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -821,6 +822,8 @@ cd training && uv run python ../hardware/power-board/ground_rise.py
 cd hardware/power-board-v3 && uv run simulate.py
 # Volts lost on the board
 cd hardware/power-board-v3 && uv run drops.py
+# His program hangs for a moment
+cd robot && uv run pytest test_servo_watch.py
 ```
 
 </details>
@@ -878,7 +881,7 @@ Cameras, microphones and speaker.
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
 | **Is a second, small distance sensor worth it?.** Bumps while wandering with the depth camera alone and with the small sensor beside it, 480 minutes each. | none set | **15 bumps without it, 24 with it**<br>120 of the 480 minutes with walk v2, the rest with v1.1. Within chance of each other, so it was left out. Into glass doors: 54 and 70. | Walk v1.1, walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
-| **Does nodding further help him see the floor?.** Bumps while wandering in the same 24 homes, 2 hours each. | none set | **25 bumps with the nod, 37 without**<br>Now in 96 homes, 8 hours each. That can still be chance, but the nod costs nothing, so it stays. | Walk v2<br>Calculated [Dec 30, 2026](../robot/README.md#wandering) |
+| **Does nodding further help him see the floor?.** Bumps while wandering in the same 24 homes, 2 hours each. | none set | **25 bumps with the nod, 37 without**<br>Now in 96 homes, 8 hours each. That can still be chance, but the nod costs nothing, so it stays. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -886,7 +889,7 @@ Cameras, microphones and speaker.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2 | 25 bumps with the nod, 37 without | Now in 96 homes, 8 hours each. That can still be chance, but the nod costs nothing, so it stays. | Calculated [Dec 30, 2026](../robot/README.md#wandering) |
+| Walk v2 | 25 bumps with the nod, 37 without | Now in 96 homes, 8 hours each. That can still be chance, but the nod costs nothing, so it stays. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 | Walk v2 | 7 bumps with the nod, 9 without |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#wandering) |
 
 **To run them again,** from the top folder:

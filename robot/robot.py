@@ -24,6 +24,7 @@ class State:
     going: tuple | None = None  # m/s ahead and left, by its own steps, if it can tell
     lifted: bool = False  # nothing presses on its feet, so somebody carries it
     problem: str = ""  # with its servos, in words for whoever drives
+    warning: str = ""  # the same, but it needn't stop for it
     stay: bool = False  # because of that it may stand, but not walk
 
     @property

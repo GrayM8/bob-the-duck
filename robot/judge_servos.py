@@ -53,7 +53,7 @@ def one(task) -> dict:
     bob, rng = bob_with(*policies), np.random.default_rng(seed)
     bob.reset()
     bob.board.pulled.clear()
-    bob.watch.already_awake(bob.clock)
+    bob.watch.already_awake()
 
     def run(seconds, go=(0, 0, 0)):
         """Returns whether it stayed on its feet all the time."""

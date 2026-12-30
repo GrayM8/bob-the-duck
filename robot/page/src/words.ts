@@ -43,6 +43,7 @@ export function notice(now: Situation): string {
   if ((now.picture ?? 0) > FROZEN) return "The picture is frozen.";
   if ((now.delay ?? 0) > SLOW) return "The connection is too slow to drive.";
   if (state.battery < LOW_BATTERY) return "The battery is almost empty.";
+  if (state.warning) return state.warning;
   return "";
 }
 
