@@ -83,9 +83,9 @@ def arguments():
         "--table", action="store_true", help="start on a table, to see it stop at the edge"
     )
     parser.add_argument(
-        "--pull", choices=["power", *PLUGS, *SERVOS], metavar="PLUG",
+        "--pull", choices=["power", "program", *PLUGS, *SERVOS], metavar="PLUG",
         help="after 15 s this plug comes off for 10 s, to see the robot let go and wake up again: "
-        f"power, {', '.join(PLUGS)}, or a single servo like left hip yaw",
+        f"power, {', '.join(PLUGS)}, or a single servo like left hip yaw. program: it hangs for 1 s",
     )
     return parser.parse_args()
 

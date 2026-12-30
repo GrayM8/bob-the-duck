@@ -51,6 +51,9 @@ def cradle():
     for tall, y in ((47, SIDE), (39, -out)):
         s += prism("side", [(BACK, Z1), (BACK, tall), (-129, tall), (tall - 164, 35), (tall - 164, Z1)], y, y + WALL)
     s += both(prism("side", [(BACK, Z1), (BACK, Z1 + 7), (-126, Z1 + 7), (-120, Z1 + 1), (-120, Z1)], SIDE - 3.4, SIDE + .1))                      # and thicker inside, over the battery
+    # and thicker outside round the upper end of the bar's slot, where such a fall pulls the most
+    for side, high in ((1, 40), (-1, 38)):
+        s += prism("top", [(BACK, side * (out - .1)), (BACK, side * (out + 1.4)), (-126.4, side * (out + 1.4)), (-125, side * out), (-125, side * (out - .1))], 20, high)
     # feet: the side walls go on up, with a block round each insert
     web = prism("side", [(-126, Z1), (-126 + DECK - Z1, DECK), (-66, DECK), (-66, Z1)], SIDE, out)
     for x in {x for x, _ in CRADLE}:

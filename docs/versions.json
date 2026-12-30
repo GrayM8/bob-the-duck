@@ -342,9 +342,16 @@
       {
         "version": "v3.4",
         "date": "2026-12-30 04:28",
-        "state": "in use",
+        "state": "replaced",
         "what": "Tail cover v4.1 with power button v1.1.",
         "commit": "3b7956f"
+      },
+      {
+        "version": "v3.5",
+        "date": "2026-12-30 06:11",
+        "state": "in use",
+        "what": "Battery cradle v3.1.",
+        "commit": "529c660"
       }
     ]
   },
@@ -472,9 +479,16 @@
       {
         "version": "v3",
         "date": "2026-12-30 02:55",
-        "state": "in use",
+        "state": "replaced",
         "what": "A sloped seat for the power button instead of rails for a slide switch, a fin to tie the wires to, and thicker walls over the slot of the battery's bar.",
         "commit": "580c5f3"
+      },
+      {
+        "version": "v3.1",
+        "date": "2026-12-30 06:11",
+        "state": "in use",
+        "what": "Thicker side walls behind, outside round the upper end of the bar's slot, so that it holds a hard fall on the tail.",
+        "commit": "529c660"
       }
     ]
   },
@@ -607,7 +621,7 @@
         "version": "v3",
         "date": "2026-12-30 06:07",
         "state": "in use",
-        "what": "An upper block of our own, a cap on the servo that leans the leg. It holds 3.3 times the hardest of 227 falls."
+        "what": "An upper block of our own, a cap on the servo that leans the leg. It holds 3.3 times the hardest of 439 falls."
       }
     ]
   },

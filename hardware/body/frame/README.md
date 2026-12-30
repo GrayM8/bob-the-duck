@@ -78,18 +78,18 @@ No hip servo has two kinds of screws, on purpose. The two holes at the front of 
 
 ## How strong
 
-Worked out with [`strength.py`](../../model/strength.py) against the loads in [LOADS.md](../../model/LOADS.md), for a solid print, warm plastic and nylon that has taken up moisture. The number is how many times over the part holds the hardest moment of 400 simulated falls. It should be 1.5. All other cases, from ordinary steps to a drop from 20 cm, pass. The loads are those of walk v2, get-up v3 and sole v2. Back cage, everything in the neck and the upper hip blocks were calculated with the newest 227 falls, the other parts with older ones.
+Worked out with [`strength.py`](../../model/strength.py) against the loads in [LOADS.md](../../model/LOADS.md), for a solid print, warm plastic and nylon that has taken up moisture. The number is how many times over the part holds the hardest moment of 439 simulated falls. It should be 1.5. All other cases, from ordinary steps to a drop from 20 cm, pass. The loads are those of walk v2, get-up v3 and sole v2. The hip carrier was calculated with an older set of falls.
 
 | Part | Hard fall, needs 1.5 | |
 |---|---|---|
 | Hip carrier | 2.7 | passes |
-| Front deck and neck plate | 1.7 | passes |
-| Back cage | 1.2 | **just short.** In a fall on his tail the battery pulls the cage backward, away from the deck, with up to 380 N on each foot. The plastic would break first right behind the brass insert in a foot. Tight screws don't change much: pressed together, cage and deck hold only about 90 N of that by friction. As one piece they would hold 1.6 |
-| Battery cradle | 1.6 | passes |
+| Front deck and neck plate | 1.6 | passes |
+| Back cage | 1.1 | **short, and the next thing we change.** In a fall on his tail the battery pulls the cage backward, away from the deck, with up to 380 N on each foot. The plastic would break first right behind the brass insert in a foot. Tight screws don't change much: pressed together, cage and deck hold only about 90 N of that by friction. As one piece they would hold 1.6 |
+| Battery cradle | 1.7 | passes |
 | Battery bar, by hand | 2 | passes |
-| Nod and turn link with its cheek | 1.6 | passes |
-| Neck plates | 1.5 | passes. Weakest at the case screws of the nod servo, then at the neck servo's horn |
-| Head servo holder | 2.6 | passes |
+| Nod and turn link with its cheek | 1.5 | passes |
+| Neck plates | 1.5 | passes. Weakest beside the case screws of the nod servo, then at the neck servo's horn |
+| Head servo holder | 2.7 | passes |
 | Upper hip blocks | 3.3 | passes |
 | Turn and tilt link with the head yoke | 1.5 | passes, but only if the link is printed tilted, as above. Flat on its face it holds 1.2, because then the horn's screws pull its layers apart. In a harder fall the plastic breaks first at the tilt servo's lower horn screws. The head then hangs loose on this link and has to be taken apart: a new link is 16 g of carbon nylon |
 

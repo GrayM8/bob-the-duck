@@ -7,6 +7,7 @@ const state: State = {
   type: "state", time: 1, doing: "standing", driver: "you", stopped: false, let_go_first: false,
   held_back: "", on_table: false, speed: 0, tilt: 0, look_up: 0, look_left: 0, battery: 80,
   hottest: { joint: "left knee", celsius: 30 }, camera: true, watching: 1, problem: "",
+  warning: "",
 };
 const fine = { state, lost: false, outdated: false, delay: 20, picture: 30, takenOver: false };
 
@@ -30,6 +31,10 @@ test("says what matters most", () => {
   assert.match(notice({ ...fine, picture: undefined, missing: 9000 }), /No picture yet/);
   assert.match(notice({ ...fine, delay: 900 }), /too slow/);
   assert.match(notice({ ...fine, outdated: true }), /Reload/);
+  const worn = { ...state, warning: "Low voltage at left ankle." };
+  assert.match(notice({ ...fine, state: worn }), /left ankle/);
+  assert.match(notice({ ...fine, state: { ...worn, battery: 5 } }), /battery/);
+  assert.match(notice({ ...fine, state: { ...worn, problem: "No answer from head yaw." } }), /head yaw/);
 });
 
 test("Bob is a he", () => {

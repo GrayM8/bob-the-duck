@@ -204,7 +204,7 @@ def neck_cover() -> list[Item]:
         items += [
             Item(half, ours(half, f"{side.capitalize()} half of the neck cover", "Hides the neck's servos and closes the gap in the body at every angle."), "neck_lower", "neck", pull=out(side), order=2,
                  held_by=(bolt,), may_touch=("neck_yoke_left", "neck_yoke_right", plate, pocket), after=("neck_collar", "trunk_tail", "battery_latch", "trunk_front", "pan_front", "pan_rear", "trunk_mid")),
-            Item(bolt, hardware.screw("M3", 10, "button"), "neck_lower", "neck", (x, s * 26.6, z), way, out(side), 1, may_touch=(half, plate, pocket)),
+            Item(bolt, hardware.screw("M3", 8, "button"), "neck_lower", "neck", (x, s * 26.6, z), way, out(side), 1, may_touch=(half, plate, pocket)),
             Item(pocket, hardware.insert("M3"), "neck_lower", "neck", (x, face, z), way, out(side), 9, held_by=(plate,), may_touch=(half, plate, bolt)),
         ]  # fmt: skip
     return items

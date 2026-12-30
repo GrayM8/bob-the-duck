@@ -172,7 +172,8 @@ NEW = {
          "battery_cradle": [m3((x, y, 50), Z) for x in (-101, -73) for y in (29.5, -29.5)]},
         {**HIPS, "neck_pitch": On("neck_pitch", "parent", "both"), "battery_cradle": On("payload", "parent"), "trunk_bottom": BEARINGS}, Print(up=X, walls=5, infill=1), mesh=(5, 1.3), second=BACK_CAGE),
     # The back cage of trunk_top by itself, held by its screws and pushed where it touches the front deck. Grown together with the deck it
-    # would look too strong: the battery's pull in a fall bends it just there, at the root of its two feet
+    # would look too strong: the battery's pull in a fall bends it just there, at the root of its two feet. Tight screws don't help: each
+    # foot has to take about 300 N sideways, and friction holds a third of that at most
     "trunk_top_back": FramePart("trunk_top_back",
         {"battery_cradle": [m3((x, y, 50), Z) for x in (-101, -73) for y in (29.5, -29.5)],
          "trunk_top_front": [*(insert((-49, y, 48.89), Z) for y in (15.5, -15.5)), *(m3((-59.11, y, 76.5), neg(X)) for y in (12.5, -12.5)), Contact((-52, 0, 48.89), Z, (8, 20, 1)), Contact((-59.11, 0, 65), neg(X), (1, 60, 26))]},

@@ -18,7 +18,8 @@ why = "The board can't tell. If all 14 are silent, it is the power, one of the a
 [power_came_back]
 # The board gives the power back by itself with the first message after a silence. Rule: Bob never jerks. The servos have
 # forgotten their settings, and one that hears a goal may turn its motor on by itself, with full force.
-when = "all 14 servos were silent for 0.2 s, or the program itself was late: more than 0.25 s since its last message, by a clock that never jumps (time.monotonic)"
+when = "all 14 servos were silent for 0.2 s, or the program itself was late, by a clock that never jumps (time.monotonic)"
+late = 0.25  # s since its last message. The board waits 0.3 s in the worst case
 look = "at that clock before every message, not only once in a round. Too late means: don't send it"
 steps = [
   "send nothing at all for 1 s: then the power is surely off, and the board's switch cools down",
@@ -31,7 +32,7 @@ steps = [
 start_force = 100  # torque_limit, thousandths of the full voltage. A guess: enough to feel, too little to hit
 raise_over = 2.0  # s
 slowly = 2.0  # rad/s at most, until he stands. With walk v2 and get-up v3 in simulation he got up 24 of 24 times with it, 23 with 1.5, once with 1 and never with 0.5
-code = "robot/servo_watch.py. The simulated robot shows it: uv run main.py --pull power. Not in it yet: looking at the clock before every message"
+code = "robot/servo_watch.py. The simulated robot shows it: uv run main.py --pull power, or --pull program, which hangs for a second then"
 why = "The very first switch-on goes the same way. A program that froze for a second and carries on would otherwise send goals to servos that have just got their power back."
 
 [keep_talking]
@@ -70,8 +71,26 @@ stand_again = "only after all 14 answer and servo_settings.toml has been written
 code = "robot/servo_watch.py. The simulated robot shows it: uv run main.py --pull \"left knee\""
 why = "Each cable feeds its servos alone. Simulated with walk v2, on MuJoCo's floor and on springs like sole v2.1 together, if he just walked on: he always falls within 2 s without a knee plug, in 28 of 30 tries with a dead knee, 20 of 30 with a dead ankle and 13 of 30 without a hip plug. With only a hip's turn or lean dead he fell once in 60 tries, after 3.9 s. With the neck's lowest servo dead he fell only on sole v2.1, in 3 of 10 tries, after 3.2 s or later. 0.2 s is ten rounds in a row, so a few bad answers don't drop him. He never leaned past 60 degrees sooner than 0.54 s, so he is still upright when he lets go. With a dead knee that leaves 0.8 hits above 6 N m on the gears per fall, against 3.4 if he just carries on, and on sole v2.1 1.6 against 10. training/judge_safety.py power counts all that."
 checked = "robot/judge_servos.py with walk v2 and get-up v3, December 30, 2026, in simulation: each servo and plug 60 times, while he stood, walked and turned. Without a servo of the neck or a hip's turn or lean he never fell while he stood. Without anything else he always let go at once, and he always stood again once it was back. On springs like sole v2.1, 15 times each: the same, and he walked on 45 of 45 times without the head's nod, turn or tilt. Without the neck's lowest servo he fell in 6 of 15 when he walked on, so he doesn't any more."
-blown_fuse = "A whole plug goes silent at once: three servos of a hip, two of a knee, or the four of the neck. The page names them and says to check that plug. If the plug is fine, its 4 A fuse on the board is blown: F3 left hip, F4 left knee, F5 right hip, F6 right knee, F7 neck. A fuse blows for a reason, so look for a damaged cable first"
+blown_fuse = "A whole plug goes silent at once: three servos of a hip, two of a knee, or the four of the neck. The page names them, says to check that plug, and names its 4 A fuse on the board, which has blown if the plug is fine. A fuse blows for a reason, so look for a damaged cable first"
 not_covered = "A servo that lost only its data wire still has power, and stays stiff where it was."
+
+[fuses]  # on the power board, one for each servo plug
+"left hip" = "F3"
+"left knee" = "F4"
+"right hip" = "F5"
+"right knee" = "F6"
+neck = "F7"
+
+[low_volts]
+read = "register 62 of every servo, in the same answer as its angle (registers 56 to 63). It counts in steps of 0.1 V"
+gone_below = 3.0  # V under the highest of all 14: counts as silent. A guess, compare on the bench
+worn_below = 0.5  # V under the highest, in the mean over 10 s while he stands: a warning, never a stop. A guess, compare on the bench
+over = 10.0  # s
+battery_empty = 9.0  # V. The highest counts as at least this much, so all 14 can be too low as well
+name = "the whole cable if all its servos are low, otherwise the place from which on they are low"
+code = "robot/servo_watch.py"
+why = "A servo that lost its 12 V, for example behind a blown fuse, may live on through its data wire and still answer. Then it would report about 5 V. Nobody has tried it. The battery itself gives 9 to 12.6 V, and good servos should be a few tenths apart. At 1 A, 0.5 V less means a contact with half an ohm, and half a watt of heat in it. Limp servos show nothing, because hardly any current flows."
+not_covered = "Two servo cables swapped on the board: no servo can notice that. All five sockets give the same 12 V, and 1 A through another fuse and cable makes only 0.06 V. Then only the fuse's name on the page is wrong. A label on each cable helps."
 
 [watchdog]
 systemd = "WatchdogSec=1, fed by the control loop"

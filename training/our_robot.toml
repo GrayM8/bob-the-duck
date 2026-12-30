@@ -156,23 +156,23 @@ color = "#2a2c30"
 [[printed]]
 name = "trunk_bottom"
 on = "trunk_assembly"
-grams = 46.4
+grams = 45.9
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "neck_left_plate"
 on = "neck_pitch_assembly"
-grams = 5.0
+grams = 9.8
 layer = "frame"
-color = "#17181a"
+color = "#2a2c30"
 
 [[printed]]
 name = "neck_right_plate"
 on = "neck_pitch_assembly"
-grams = 4.7
+grams = 7.8
 layer = "frame"
-color = "#17181a"
+color = "#2a2c30"
 
 [[printed]]
 name = "head_yoke"
@@ -233,9 +233,9 @@ color = "#17181a"
 [[printed]]
 name = "head_servo_mount"
 on = "head_assembly"
-grams = 10.0
+grams = 18.0
 layer = "frame"
-color = "#17181a"
+color = "#2a2c30"
 
 [[printed]]
 name = "left_antenna_hub"
@@ -352,9 +352,9 @@ color = "#17181a"
 [[printed]]
 name = "left_hip_upper"
 on = "hip_roll_assembly"
-grams = 9.3
+grams = 9.2
 layer = "frame"
-color = "#17181a"
+color = "#2a2c30"
 
 [[printed]]
 name = "left_hip_lower"
@@ -464,9 +464,9 @@ color = "#17181a"
 [[printed]]
 name = "right_hip_upper"
 on = "hip_roll_assembly_2"
-grams = 9.3
+grams = 9.2
 layer = "frame"
-color = "#17181a"
+color = "#2a2c30"
 
 [[printed]]
 name = "right_hip_lower"
@@ -477,7 +477,7 @@ color = "#17181a"
 
 [section.trunk_assembly]
 name = "trunk"
-grams = 1002.9
+grams = 1003.3
 at = [-51.4, -0.2, 46.3]
 
 [section.hip_roll_assembly]
@@ -532,7 +532,7 @@ at = [-23.1, -91.1, -174.6]
 
 [section.neck_pitch_assembly]
 name = "neck lower"
-grams = 111.2
+grams = 111.1
 at = [1.5, 0.1, 129.8]
 
 [section.head_pitch_to_yaw]
@@ -547,7 +547,7 @@ at = [14.7, 0.0, 196.6]
 
 [section.head_assembly]
 name = "head"
-grams = 712.4
+grams = 712.3
 at = [30.6, -2.9, 206.1]
 
 [section.left_antenna_holder]

@@ -62,6 +62,8 @@ The page only says where the controls are. Everything that keeps the robot safe 
 
   A single servo that comes back is woken up alone, while the robot stands. If it tips over meanwhile, it lets go like in any fall.
 - When all servos get their power back, they stay limp until all 14 have their settings and lie still. Then they hold their place with a force that grows over 2 s, and it gets up slowly. `uv run main.py --pull "left knee"`, `--pull "head yaw"` or `--pull power` shows all this: after 15 s the plug comes off for 10 s. Without power for longer than 2 s it gives up until somebody presses Stop and Carry on. **Not connected to real servos yet either.**
+- When its own program hangs for more than 0.25 s, not one more message goes to the servos. The power board takes their power away then, and a program that simply carried on would send goals to servos that have lost their settings. So it looks at the clock before every single message, says nothing for a second, and wakes them all up as above. The robot sinks down and gets up again. `--pull program` shows it. Shorter pauses change nothing.
+- Every servo tells how many volts it gets. One that gets 3 V less than the best counts as missing. With 0.5 V less, over 10 s of standing, the page warns that a plug or a joint is going bad and names the place, and the robot carries on. Both numbers are guesses until somebody has compared 14 real servos. Two cables swapped on the power board can't be noticed like this, only the fuse's name would be wrong.
 - After a fall it gets up by itself and ignores the driver until it stands and the controls have been let go.
 - Speeds, and how fast they change, stay below what the walk can do, to [spare its gears](../training/#how-the-walk-was-judged). It goes slower still over the edge of a rug and while wandering. At a rug that matters: over 10 mm it fell in 2 of 72 tries at 0.25 m/s, and in 7 of 72 at 0.30 (`uv run judge_rugs.py --drive 10`). Those numbers are together at the top of the file.
 - When several things want to drive, the order is controller, app, voice, wandering. Only the app exists so far.
@@ -121,12 +123,12 @@ In the simulator, driven in eight ways on small and large tables, beds, steps an
 
 | | Fell off |
 |---|---|
-| Without the guard | 160 of 240 |
-| With it | 0 of 240 |
+| Without the guard | 158 of 240 |
+| With it | 2 of 240, both after a shove |
 | With it, when nothing comes back to the camera from below | 12 of 200, 8 of them after a shove |
 | The same, with **On a table** switched on | 6 of 200, all after a shove |
 
-**What it costs at home:** driven at full speed through 27 furnished homes for 54 minutes, it never stood still for nothing. It slowed down 24 times in 10 minutes, mostly for less than 0.1 s, 0.5% of the time in all. The reason is always floor it hasn't seen yet, mostly close beside its feet when it turns. With everything black or shiny and patches of sunlight on the floor it was 52 times and 4.5% of the time, and it still never stood still for nothing. Over the sunlight it creeps on once it sees that there is floor behind it.
+**What it costs at home:** driven at full speed through 27 furnished homes for 54 minutes, it never stood still for nothing. It slowed down 19 times in 10 minutes, mostly for less than 0.1 s, 0.3% of the time in all. The reason is always floor it hasn't seen yet, mostly close beside its feet when it turns. With everything black or shiny and patches of sunlight on the floor it was 52 times and 4.5% of the time, and it still never stood still for nothing. Over the sunlight it creeps on once it sees that there is floor behind it.
 
 **What is left to worry about:**
 
@@ -143,7 +145,7 @@ In the simulator, driven in eight ways on small and large tables, beds, steps an
 uv run judge_wander.py --homes 20 --minutes 5
 ```
 
-That lets it wander through 20 different furnished homes and counts what it bumps into, how hard, how often it falls or gets stuck, and how much of the floor it gets to. `--set stroll=1` lets the person in the home walk about, `--set dark=1` makes all furniture black or shiny, and `--with small` tries another sensor. It also counts hard hits on the leg servos' gears. For the real number add `--sole v2`, which takes three times as long.
+That lets it wander through 20 different furnished homes and counts what it bumps into, how hard, how often it falls or gets stuck, and how much of the floor it gets to. `--set stroll=1` lets the person in the home walk about, `--set dark=1` makes all furniture black or shiny, and `--with small` tries another sensor. `--set rugs=8 sills=8` makes all rugs and a sill in the doorway 8 mm high. It then counts how often the robot hangs there although nothing is in its way. It also counts hard hits on the leg servos' gears. For the stricter count add `--sole v2.1`, which takes several times as long.
 
 Processor time on a Raspberry Pi 5: about a quarter to a half of one of its four cores, for the map, the edges and the wandering together. That is an estimate from the time on a PC (`uv run processor_time.py`) and how much slower the Pi is in Geekbench. Run it on the Pi for the real number. What the camera's own driver needs comes on top, and we found no figure for that.
 
@@ -152,15 +154,15 @@ How it works:
 - The depth camera sees thousands of points. The robot finds the floor in them, and everything that sticks out of it by more than about 2 cm is in the way (rugs from about 1 cm, see below), up to its own height. Tables it walks under.
 - All of it goes into a small map of the nearest 2 m that stays put while the robot walks, so it remembers the chair leg that is now beside it.
 - Ten times a second it looks along every direction for the longest free way, and prefers where it hasn't been lately. Floor it hasn't seen doesn't count as free. When it isn't sure, it stops and looks around.
-- **It turns in a curve while it walks on,** when there is room, and on the spot only where it is tight. So it looks for another way as soon as this one is free for less than 1.3 m. In the same 72 homes for 6 hours each, that halved the hard hits on its gears (296 instead of 597 in 10 minutes, with walk v2 on the simulator's plain floor) and got it 10% further. It bumped into things about as often: 18 times against 14, which is within chance. Turning slower on the spot doesn't spare the gears, because a whole turn then takes longer and hits them at least as often.
+- **It turns in a curve while it walks on,** when there is room, and on the spot only where it is tight. So it looks for another way as soon as this one is free for less than 1.3 m. In the same 72 homes for 6 hours each, that got it 10% further, with about as many bumps: 18 against 14, which is within chance. It hardly spares the gears yet. On the simulator's plain floor it halved the hard hits, but on the springs of sole v2.1, which is the stricter test, there were only 2% fewer: 2856 instead of 2908 in 10 minutes. There walk v2 hits the gears about 270 times a minute straight ahead and in curves, and 385 times on the spot. So only a softer walk can change that.
 - Black and shiny things leave gaps in the camera's picture. A gap that starts above floor it does see counts as something standing there.
 - **Rugs:** it walks over thin ones, up to about 8 mm. From about 1 cm on, their edge is in the way, because the walk trips over it. In 17 homes with a rug of 12 mm it got onto it in 3, and in 13 before it had that rule. A later count in 21 other homes found one (`uv run judge_rugs.py --wander 12`). So move a thick rug or keep the robot out of that room. Somebody who drives can still walk onto any rug, only slower.
-- When it still walks into something, it notices that it gets nowhere, like with a driver (`blocked.py`). It steps back from the side where that thing is, if it knows that the floor there is free, and stays away from that spot for five minutes.
+- When it still walks into something, it notices that it gets nowhere, like with a driver (`blocked.py`). It steps back from the side where that thing is, if it knows that the floor there is free, until it has really gone 10 cm. When it can't get away within 4 s it turns where it stands. It stays away from that spot for five minutes.
 
-In 72 homes, with a person walking about, it bumped into something other than glass 18 times in 6 hours. Every time it was the person's shoe or leg, mostly brushed from the side. It got stuck 3 times, fell once, and got to 73% of the floor. Two older counts: 5 bumps in 2 hours with everything black or shiny (before it turned in curves), and 42 in 10 minutes when it is blind (with an older walk). Two things to know:
+In 72 homes, with a person walking about, it bumped into something other than glass 20 times in 6 hours. 14 times it was the person's shoe or leg, mostly brushed from the side, and 6 times a black bed frame just as high as its head, which the camera hardly sees. It got stuck twice, never fell, and got to 72% of the floor. Two older counts: 5 bumps in 2 hours with everything black or shiny (before it turned in curves), and 42 in 10 minutes when it is blind (with walk v1.1). Two things to know:
 
 - **It looks down.** The camera sits in the head 15 degrees down, and while wandering the head nods 13 more, to see what is close to its feet. Without the nod it bumped into things more often: 37 times against 25, in the same 96 homes for 8 hours each. That could still be chance, but the nod costs nothing.
-- **Glass is invisible to the camera.** A door with a frame at the bottom is no problem. Into glass that goes down to the floor it walks at walking speed, feels it, steps back and turns away. That happened 47 times in those 6 hours, in 30 of the 72 homes. With a strip of tape or stickers 12 to 30 cm above the floor it didn't happen once, in an hour in 12 homes where it had walked into the glass before.
+- **Glass is invisible to the camera.** A door with a frame at the bottom is no problem. Into glass that goes down to the floor it walks at walking speed, feels it, steps back and turns away. That happened 44 times in those 6 hours, in 32 of the 72 homes. With a strip of tape or stickers 12 to 30 cm above the floor it didn't happen once, in an hour in 12 homes where it had walked into the glass before.
 
 A small distance sensor (VL53L8CX) next to the camera made no difference that could be measured, not even at the glass door: it only sees glass it faces squarely. The simulated floor is flat and dry, there is no sunlight, and how badly the camera sees black things is a guess, so check all of this on the real robot.
 
