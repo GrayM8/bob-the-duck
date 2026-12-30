@@ -40,7 +40,7 @@ def blocks(file: Path):
     ax.set(xlim=(0, 100), ylim=(0, 37.5))
     ax.axis("off")
     ax.add_patch(FancyBboxPatch((14.5, 1), 66, 35.5, boxstyle="round,pad=0,rounding_size=1.5", fc=pale, ec=green, lw=1.4))
-    ax.text(15.8, 34.7, "power board v3.2", fontsize=9.5, color=green, weight="bold", va="center")
+    ax.text(15.8, 34.7, "power board v3.3", fontsize=9.5, color=green, weight="bold", va="center")
 
     def box(x, y, w, text, inside=True, h=4.8):
         ax.add_patch(FancyBboxPatch((x, y - h / 2), w, h, boxstyle="round,pad=0,rounding_size=0.6", fc="white" if inside else "#f4efe2", ec=ink, lw=1, zorder=3))
@@ -67,11 +67,11 @@ def blocks(file: Path):
 
 tools.blocks = blocks
 tools.PAGE = """
-<h1>Bob the Duck: power board v3.2, please review</h1>
-<p>Bob is a small two-legged walking robot, a hobby project. This board shares out his battery's power, protects against faults and lets the computer cut the servos' power. A beginner will solder it at home. <b>Nothing has been built or ordered yet.</b></p>
+<h1>Bob the Duck: power board v3.3, please review</h1>
+<p>Bob is a small two-legged walking robot, a hobby project. This board shares out his battery's power, protects against faults and lets the computer cut the servos. A beginner will solder it. <b>Nothing is built or ordered yet.</b></p>
 <h2>Numbers</h2>
 <table>
-<tr><td><b>Battery</b></td><td>3 lithium cells with their own protection, 9 to 12.6 V, about 0.2 ohm in all</td><td><b>Servos</b></td><td>14 Feetech STS3215, 12 V. Mean 1.6 A walking, 3.8 A for 1 s, 6.5 A for 0.1 s (simulated). All stuck: 12 to 19 A</td></tr>
+<tr><td><b>Battery</b></td><td>3 lithium cells with their own protection, 9 to 12.6 V, about 0.2 ohm in all</td><td><b>Servos</b></td><td>14 Feetech STS3215, 12 V. Walking 1.6 A, 3.8 A for 1 s, 6.5 A for 0.1 s (simulated). Stuck: 12 to 19 A</td></tr>
 <tr><td><b>Head</b></td><td>12 V to a 5 V converter, 2.7 A at most</td><td><b>Fuses</b></td><td>7.5 A MINI blade (I2t 68), 4 A fast for each socket (I2t 2.5)</td></tr>
 <tr><td><b>Charging</b></td><td>12.6 V, 2 A, through the same fuse and battery wires</td><td><b>Air inside</b></td><td>up to 45 &#176;C</td></tr>
 <tr><td><b>Board</b></td><td>84 x 44 x 1.6 mm, 2 layers, 1 oz, {parts} parts of {kinds} kinds, all with wire legs, all on top</td><td><b>Smallest</b></td><td>wire 0.35, gap 0.2, hole 0.4 mm</td></tr>
@@ -79,11 +79,12 @@ tools.PAGE = """
 PICTURE
 <h2>Questions, worst doubt first</h2>
 <ol>
-<li><b>Can Q1 (IRF4905) start this way?</b> Into a shorted cable we calculate 8 to 10 A at 11 V for 0.12 to 0.15 s, until the 4 A fuse opens. Its safe-area curve ends at 10 ms (30 A at 12 V). By its heat curve, 0.72 &#176;C/W, the chip gets 53 to 67 &#176;C warmer, starting from 55, at worst 80. Hot spots: 11 V x 0.72 &#176;C/W x 0.027 A/&#176;C (figure 3) = 0.2, well below 1. Normal start: 1.6 A at most.</li>
+<li><b>Can Q1 (IRF4905) start this way?</b> Into a shorted cable we calculate 8 to 10 A at 11 V for 0.12 to 0.15 s, until the 4 A fuse opens. Its safe-area curve ends at 10 ms (30 A at 12 V). By its heat curve, 0.72 &#176;C/W, the chip gets 53 to 67 &#176;C warmer, from 55, at worst 80. Hot spots: 11 V x 0.72 &#176;C/W x 0.027 A/&#176;C (figure 3) = 0.2, well below 1. Normal start: 1.6 A at most.</li>
 <li><b>Is the timer's input safe and sure?</b> U2 (CD74HCT123E) runs on 5 V and hears a 3.3 V output of the Raspberry Pi through R10 and C7. R21 keeps that output from feeding U2 while U3 is off: we get 0.9 V.</li>
 <li><b>The charger's guard:</b> 12.6 V must pass and 15 V must not, with D3 at only 50 uA. By our numbers it shuts between 12.8 and 14.7 V.</li>
-<li><b>Is cutting the servos in two ways enough?</b> The key's halves are separate: one works the 2815, the other feeds U3 and so the timer. A program that goes wild and keeps sending keeps them on.</li>
+<li><b>Is cutting the servos in two ways enough?</b> One half of the key works the 2815, the other feeds U3 and the timer. A wild program that keeps sending keeps them on.</li>
 <li><b>Will the data stay clean?</b> 1 Mbit/s over 60 cm of thin unshielded wire next to a servo cable, then one data wire for 14 servos, 330 ohm at each socket.</li>
+<li><b>Is the Pi safe if the adapter breaks?</b> At its pins: 470 ohm in TX, 1 k in RX, a BAT85 from each pin to 3.3 V, 100 ohm from there to ground. 12.6 V on both wires give 28 mA, and 3.75 V at the pins. 3.8 are allowed.</li>
 <li><b>What didn't we ask?</b></li>
 </ol>
 <h2>Files</h2>
@@ -95,7 +96,7 @@ PICTURE
 <p class="end">Simulations and test steps exist: ask if you want them. Symbols, pad patterns and shapes from KiCad's libraries are under CC-BY-SA 4.0.</p>
 """
 ours = tools.save
-tools.save = lambda pdf, file, title: ours(pdf, file, title.replace("Power board:", "Power board v3.2:").replace("power board,", "power board v3.2,"))
+tools.save = lambda pdf, file, title: ours(pdf, file, title.replace("Power board:", "Power board v3.3:").replace("power board,", "power board v3.3,"))
 
 if __name__ == "__main__":
     tools.main()

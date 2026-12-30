@@ -39,7 +39,7 @@ There is none yet. The first will be v0.1.0.
 | [Head steadying](#head-steadying) | **v4** | Dec 29, 2026, 22:19 | Only a little: the head leans about 70 % as far as the body. Walk v2 hardly sways, and more would look stiff. The easing off from v3.1 wasn't needed any more and is gone. |
 | [Power button](#power-button) | **v1** | Dec 30, 2026, 02:55 | A small black key, 11 x 7 mm with cut corners, flush with the back while he is on, and a slit of light over it. It stays in when pressed, sits in its own guide, and can't fall out. |
 
-Being worked on: power board v3.2.
+Being worked on: power board v3.3.
 
 ## Head
 
@@ -279,7 +279,8 @@ One small board in place of most loose wiring. Nothing is ordered.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.2 | Dec 30, 2026, 03:14 | being worked on | The servo adapter listens to the computer over three thin wires, because a USB cable doesn't fit through the neck. So its socket gets 12 V, through a small fuse of its own and behind the servos' switch. Nothing has to be soldered on the adapter any more. The 3D model still shows v2.1. |
+| v3.3 | Dec 30, 2026, 03:33 | being worked on | The servo adapter's socket is another kind now, so no servo cable can be plugged in there by mistake. And a guard on the computer's pins keeps 12 V away from it if the adapter breaks. The 3D model still shows v2.1. |
+| v3.2 | Dec 30, 2026, 03:14 | replaced | The servo adapter listens to the computer over three thin wires, because a USB cable doesn't fit through the neck. So its socket gets 12 V, through a small fuse of its own and behind the servos' switch. Nothing has to be soldered on the adapter any more. |
 | v3.1 | Dec 30, 2026, 01:35, [`2d4bec9`](https://github.com/GrayM8/bob-the-duck/commit/2d4bec9) | replaced | The timer listens to what the computer sends and no longer to the servos' wire, where servos without power might have drowned out the first message. The key's contacts may be shaken open for a moment. The servos' power comes on more slowly, so that a shorted cable heats its switch less. About $56, or $65 with its main switch. |
 | v3 | Dec 29, 2026, 23:04, [`2fc7d15`](https://github.com/GrayM8/bob-the-duck/commit/2fc7d15) | replaced | A simple one with ready-made parts that can be soldered at home. Circuit, layout, price and tests written down. |
 | v2.1 | Dec 29, 2026, 20:57, [`10668ce`](https://github.com/GrayM8/bob-the-duck/commit/10668ce) | tried, not used | After the second review: one capacitor back to 47 nF, a ground wire for the neck and other parts to buy if some are sold out. Shelved on December 29 because two boards would cost about $455 (`2fc7d15`). The 3D model still shows it. |

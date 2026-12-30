@@ -1,4 +1,4 @@
-# What the robot's program must do with power board v3.2 (hardware/power-board-v3/) and the bought servo adapter on it.
+# What the robot's program must do with power board v3.3 (hardware/power-board-v3/) and the bought servo adapter on it.
 # Not tried yet: there is no board so far.
 #
 # Three thin wires join the computer with the adapter: its serial port 4, /dev/ttyAMA4, on pins 32 (sends), 33 (hears) and
@@ -14,13 +14,6 @@ why = "Send nothing but pings until then: a servo without power takes current th
 [servos_have_power]
 means = "at least one servo has answered in the last 0.2 s"
 why = "The board can't tell. If all 14 are silent, it is the power, one of the adapter's two cables to the board, or the wires from the head. If they stay silent, stop sending: then the power is surely off."
-
-[wrong_socket]
-# The adapter's socket on the board looks like the servo sockets, but gives only 0.1 A for long.
-look = "once at every start, when all 14 answer and before any force: register 62, the volts of each servo, mean over 0.5 s"
-swapped = 0.2  # V that all servos of one plug measure less than the highest. A guess: three idle servos take 0.09 A through a fuse of 2.5 to 7.5 ohm
-do = "don't move. Say which plug it is, and that it may be in the socket marked ADAPTER. A worn plug looks the same"
-code = "not written yet"
 
 [power_came_back]
 # The board gives the power back by itself with the first message after a silence. Rule: Bob never jerks. The servos have

@@ -908,8 +908,14 @@
       {
         "version": "v3.2",
         "date": "2026-12-30 03:14",
+        "state": "replaced",
+        "what": "The servo adapter listens to the computer over three thin wires, because a USB cable doesn't fit through the neck. So its socket gets 12 V, through a small fuse of its own and behind the servos' switch. Nothing has to be soldered on the adapter any more."
+      },
+      {
+        "version": "v3.3",
+        "date": "2026-12-30 03:33",
         "state": "being worked on",
-        "what": "The servo adapter listens to the computer over three thin wires, because a USB cable doesn't fit through the neck. So its socket gets 12 V, through a small fuse of its own and behind the servos' switch. Nothing has to be soldered on the adapter any more. The 3D model still shows v2.1."
+        "what": "The servo adapter's socket is another kind now, so no servo cable can be plugged in there by mistake. And a guard on the computer's pins keeps 12 V away from it if the adapter breaks. The 3D model still shows v2.1."
       }
     ]
   },

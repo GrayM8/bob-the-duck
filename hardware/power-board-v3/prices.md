@@ -2,7 +2,7 @@
 
 US dollars, without sales tax. **Nothing has been ordered.** Prices in *italics* are guesses. "Search result" means that a web search showed the shop's price; the shop's own page wasn't opened, because most refuse automated reading. This page is made by `python design.py`.
 
-**About $56 for one robot, or $65 with the main switch board (Pololu 2815).** Guesses make up $20 of it, and $12 of that is the boards.
+**About $58 for one robot, or $67 with the main switch board (Pololu 2815).** Guesses make up $20 of it, and $12 of that is the boards.
 
 ## Buying the bare boards
 
@@ -52,19 +52,23 @@ What others paid JLCPCB in 2026: $9.59 for ten small boards without any import f
 | 2 | Resistor: 100 k 1/4 W 1 percent | R11 R13 | *0.08* | *0.16* | *guess* |
 | 1 | Resistor: 220 k 1/4 W 1 percent | R12 | *0.08* | *0.08* | *guess* |
 | 2 | Resistor: 1 M 1/4 W 1 percent | R17 R15 | *0.08* | *0.16* | *guess* |
-| 6 | Servo socket, 3 pins 2.5 mm apart: Molex [22-03-5035](https://www.molex.com/en-us/products/part-detail/22035035) | J9 J3 J4 J5 J6 J7 | 0.21 | 1.26 | search result, Dec 29, 2026 |
+| 5 | Servo socket, 3 pins 2.5 mm apart: Molex [22-03-5035](https://www.molex.com/en-us/products/part-detail/22035035) | J3 J4 J5 J6 J7 | 0.21 | 1.05 | search result, Dec 29, 2026 |
 | 1 | Micro-Fit socket, 4 pins, lying down, locks: Molex [43045-0400](https://www.molex.com/en-us/products/part-detail/430450400) | J2 | 1.15 | 1.15 | our list of Dec 29, 2026 |
 | 1 | Micro-Fit socket, 6 pins, lying down, locks: Molex [43045-0600](https://www.molex.com/en-us/products/part-detail/430450600) | J8 | 1.65 | 1.65 | our list of Dec 29, 2026 |
+| 1 | Socket, 4 pins 2 mm apart: JST [B4B-PH-K-S(LF)(SN)](https://www.digikey.com/en/products/detail/jst-sales-america-inc/B4B-PH-K-S-LF-SN/926613) | J9 | 0.20 | 0.20 | search result, Dec 30, 2026 |
 | 1 | Socket, 2 pins 2 mm apart: JST [B2B-PH-K-S(LF)(SN)](https://www.digikey.com/en/products/detail/jst-sales-america-inc/B2B-PH-K-S-LF-SN/926611) | J12 | 0.10 | 0.10 | search result, Dec 30, 2026 |
 | 1 | Battery wires with the robot's half of the plug: made by you: XT30U-M on 120 mm of 18 AWG | J1 | 1.80 | 1.80 | our list of Dec 29, 2026 |
 | 1 | Five bare boards with the slow shipping: JLCPCB [2 layers, 84 x 44 mm, 1.6 mm, 1 oz](https://jlcpcb.com/). Or: OSH Park: three boards for $28.64, shipping free, no duty |  | *12.00* | *12.00* | *guess* |
 | 1 | Joins the computer's serial port to the servos' data wire: Waveshare [Bus Servo Adapter (A)](https://www.waveshare.com/bus-servo-adapter-a.htm) |  | 4.99 | 4.99 | maker's page, Dec 29, 2026 |
+| 1 | Plug with four 200 mm wires for J9. Sold out there on that day, DigiKey has it too: Adafruit [3955](https://www.adafruit.com/product/3955) |  | 1.50 | 1.50 | maker's page, Dec 30, 2026 |
+| 1 | Servo plug for that cable's other end: Molex [50-37-5033 with 3 contacts](https://www.digikey.com/en/products/detail/molex/0050375033/280419) |  | *0.30* | *0.30* | *guess* |
+| 1 | Closes the adapter's second servo socket: Molex [50-37-5033, empty](https://www.digikey.com/en/products/detail/molex/0050375033/280419) |  | 0.13 | 0.13 | search result, Dec 29, 2026 |
 | 1 | Plug with 100 mm of wire for J12: Adafruit [261](https://www.adafruit.com/product/261) |  | 0.75 | 0.75 | maker's page in a search result, Dec 30, 2026 |
 | 1 | Lengthen it to the serial cable at the adapter: 2 thin silicone wires, 30 AWG, 200 mm |  | *0.30* | *0.30* | *guess* |
 | 1 | Joins the 2815 to the board: pins, 2 x 6, and 100 mm of bare 1 mm copper wire |  | *0.60* | *0.60* | *guess* |
 | 1 | Shipping the parts: DigiKey [UPS Ground](https://www.digikey.com/en/help/same-day-shipping) |  | 6.99 | 6.99 | shop's page, Dec 30, 2026 |
 | 1 | Hold the battery wires and Q1: cable tie 2.5 mm, nylon screw M3 x 8 with nut |  | *0.50* | *0.50* | *guess* |
-| | | **All** | | **$64.92** | |
+| | | **All** | | **$66.84** | |
 
 Can be left out: the 3 spare fuses ($2.88), the light "SERVOS ON" with its resistor ($0.23). Tools aren't counted: a soldering iron with solder (about *$40*), a meter (about *$20*).
 
