@@ -5,6 +5,11 @@
     uv run judge_wander.py --set speed=0.3 down=25    # try other settings
     uv run judge_wander.py --with depth --sole v2.1   # count hard hits on the gears, much slower
 
+Does a new walk get over the edges of rugs and sills as well as the one in use? Run this with
+--save old.json first, then with the new walk as training/walk.onnx and --against old.json:
+
+    uv run judge_wander.py --with depth --homes 48 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
+
 It drives through the same rules and speed limits as somebody at the web page.
 """
 
@@ -43,6 +48,7 @@ FLAT = ("rug", "sill", "cable", "sunlight", "ground")
 AGAIN = 3.0  # s without touching before the same kind of thing counts as a new bump
 STUCK = 20.0, 0.15  # s in which it got no further than this many m
 HARD_HIT = 3.0  # N·m on a leg servo's gears, which wears them out
+MORE = 1.5  # times as often as with the walk in use, a new one may turn back at an edge
 
 
 @dataclass(frozen=True)
@@ -415,6 +421,25 @@ def report(name: str, results: list[dict]):
               f"{hits[doing] / long * 60:4.0f} a minute, {hits[doing]:6} in all")
 
 
+def turned_back(results: list[dict]) -> tuple[int, int]:
+    """At how many edges of rugs and sills it turned back, and how many it came to."""
+    back = sum(one["gave up"] for one in results)
+    return back, back + sum(one["crossed"] for one in results)
+
+
+def as_good(new: list[dict], old: list[dict]) -> bool:
+    """Whether a new walk turns back at edges at most half again as often as the old one."""
+    if [(one["home"], one["minutes"], one["sensors"]) for one in new] != [
+        (one["home"], one["minutes"], one["sensors"]) for one in old
+    ]:
+        raise SystemExit("These runs can't be compared: they weren't in the same homes for as long.")
+    (back, edges), (old_back, old_edges) = turned_back(new), turned_back(old)
+    good = back * old_edges <= MORE * old_back * edges
+    print(f"\n  turned back at {back} of {edges} edges, before at {old_back} of {old_edges}:",
+          "good enough" if good else "too often")
+    return good
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -433,6 +458,8 @@ def main():
                         help="stand on springs like this version of the sole")
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--save", help="file to write everything to, as JSON")
+    parser.add_argument("--against", metavar="FILE",
+                        help="what --save wrote with the walk in use. Fails if it turns back at more edges")
     args = parser.parse_args()
 
     wander, other = {}, {}
@@ -452,6 +479,8 @@ def main():
         report(name, [one for one in results if one["sensors"] == name])
     if args.save:
         Path(args.save).write_text(json.dumps(results), encoding="utf-8")
+    if args.against and not as_good(results, json.loads(Path(args.against).read_text("utf-8"))):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
