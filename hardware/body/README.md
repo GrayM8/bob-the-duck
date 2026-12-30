@@ -34,7 +34,7 @@ Print the cradle standing on its back plate, without supports.
 
 **It gives a little in a fall.** Ten rubber washers, 9.2 mm wide and 2 mm thick, printed in TPU 95A, sit under the hood's eight screws and under the two long ones in the back. Tighten those only until the washers begin to give, with a drop of thread locker. The hood has solid blocks behind the face's lower corners, and the wall round each antenna ends 0.3 mm behind the antenna's hub, so the shell takes a blow there and not the servo's shaft. [LOADS.md](../model/LOADS.md) says how strong it is.
 
-**The antennas** turn on two small 5 V servos, Feetech SCS0009, which hang on posts inside, so no screw shows. Their adapter stands on the floor of the head at the left, and two lever connectors in front of the neck share out the 5 V. All three are wired up on the bench, before the floor goes on. Their limits are in [`robot/servo_settings.toml`](../../robot/servo_settings.toml).
+**The antennas** turn on two small 5 V servos, Feetech SCS0009, which hang on posts inside, so no screw shows. Their adapter stands on the floor of the head at the left, and two lever connectors, one on each side in front of the neck, share out the 5 V. All three are wired up on the bench, before the floor goes on. Their limits are in [`robot/servo_settings.toml`](../../robot/servo_settings.toml).
 
 Boxes that match its outside, in the form `training/learn/getup.py` uses: middle, full size, degrees tipped forward. They are 1 mm off on average, and at most 5 mm too far out and 7 mm too far in.
 
