@@ -38,6 +38,10 @@ Being worked on: inner frame v1, battery cradle v2, power board v3.
 
 The whole head: covers, inside, and the parts that hold the electronics. The face has its own history below.
 
+| v1 | v2 | v3 | v4 |
+|---|---|---|---|
+| ![Head v1](versions/head-v1.jpg) | ![Head v2](versions/head-v2.jpg) | ![Head v3](versions/head-v3.jpg) | ![Head v4](versions/head-v4.jpg) |
+
 | Version | Made | State | What changed and why |
 |---|---|---|---|
 | v4.1 | Dec 29, 2026, 20:35, [`8355bdc`](https://github.com/GrayM8/bob-the-duck/commit/8355bdc) | **in use** | Looks the same as v4. A stiffer hood, a thin slit in the back closed, and the lamp's real silver cone with a plastic floor behind it. In the simulator since 22:36 that day. |
@@ -51,6 +55,10 @@ The whole head: covers, inside, and the parts that hold the electronics. The fac
 
 The front plate with eyes, cameras and lamp.
 
+| v1 | v2 | v3 | v4 | v5 | v6 |
+|---|---|---|---|---|---|
+| ![Face v1](versions/face-v1.jpg) | ![Face v2](versions/face-v2.jpg) | ![Face v3](versions/face-v3.jpg) | ![Face v4](versions/face-v4.jpg) | ![Face v5](versions/face-v5.jpg) | ![Face v6](versions/face-v6.jpg) |
+
 | Version | Made | State | What changed and why |
 |---|---|---|---|
 | v6 | Dec 29, 2026, 18:24, [`43eeffa`](https://github.com/GrayM8/bob-the-duck/commit/43eeffa) | **in use** | The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out. **Approved** Dec 29, 2026, 19:24 ([`89b92c8`](https://github.com/GrayM8/bob-the-duck/commit/89b92c8)): Its look, with the lower window and the eyes further forward. |
@@ -63,6 +71,10 @@ The front plate with eyes, cameras and lamp.
 ## Neck
 
 The black cover around the neck, and the two plates under it that carry the head.
+
+| v1 | v2 |
+|---|---|
+| ![Neck v1](versions/neck-v1.jpg) | ![Neck v2](versions/neck-v2.jpg) |
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
@@ -81,6 +93,10 @@ The three parts between the neck plates and the head: they join the servos that 
 ## Body
 
 The covers of the body: chest, middle, belly, tail and neck collar.
+
+| v2 | v3 |
+|---|---|
+| ![Body v2](versions/body-v2.jpg) | ![Body v3](versions/body-v3.jpg) |
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
@@ -154,6 +170,10 @@ The upper and the lower block around the servo that leans the leg.
 
 Thighs and lower legs with their covers. Hips and feet have their own histories.
 
+| v1 | v2.1 |
+|---|---|
+| ![Legs v1](versions/legs-v1.jpg) | ![Legs v2.1](versions/legs-v2.1.jpg) |
+
 | Version | Made | State | What changed and why |
 |---|---|---|---|
 | v3.1 | Dec 29, 2026, 21:45, [`4255069`](https://github.com/GrayM8/bob-the-duck/commit/4255069) | **in use** | The shin plate's edge is tilted, so that it lands flat on the soft pads in a fall. In the simulator since 22:36 that day. |
@@ -166,6 +186,10 @@ Thighs and lower legs with their covers. Hips and feet have their own histories.
 ## Thigh cover
 
 The white armor of the upper leg with its two round caps.
+
+| v2 | v3 | v4 |
+|---|---|---|
+| ![Thigh cover v2](versions/thigh-cover-v2.jpg) | ![Thigh cover v3](versions/thigh-cover-v3.jpg) | ![Thigh cover v4](versions/thigh-cover-v4.jpg) |
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
@@ -190,6 +214,10 @@ The two black plates that join the knee to the ankle.
 ## Feet
 
 Foot plate, two arms, sole and covers.
+
+| v1 | v2.1 |
+|---|---|
+| ![Feet v1](versions/feet-v1.jpg) | ![Feet v2.1](versions/feet-v2.1.jpg) |
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|

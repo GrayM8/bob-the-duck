@@ -29,7 +29,8 @@
         "date": "2026-12-28 23:16",
         "commit": "30d7718",
         "state": "replaced",
-        "what": "The first head of our own: off-white and black armor, with round lenses for eyes. Only covers, with guessed sizes for cameras and boards."
+        "what": "The first head of our own: off-white and black armor, with round lenses for eyes. Only covers, with guessed sizes for cameras and boards.",
+        "picture": "head-v1.jpg"
       },
       {
         "version": "v2",
@@ -41,14 +42,16 @@
           "date": "2026-12-29 16:48",
           "commit": "6322b11",
           "note": "With the wish to get back to the size of v1."
-        }
+        },
+        "picture": "head-v2.jpg"
       },
       {
         "version": "v3",
         "date": "2026-12-29 17:59",
         "commit": "79f2b64",
         "state": "replaced",
-        "what": "10 mm shorter than v2, with a thinner speaker (2 watts instead of 5) and without the small distance sensor. About 710 g."
+        "what": "10 mm shorter than v2, with a thinner speaker (2 watts instead of 5) and without the small distance sensor. About 710 g.",
+        "picture": "head-v3.jpg"
       },
       {
         "version": "v4",
@@ -60,7 +63,8 @@
           "date": "2026-12-29 19:24",
           "commit": "89b92c8",
           "note": "Its look, with the lower window and the eyes further forward."
-        }
+        },
+        "picture": "head-v4.jpg"
       },
       {
         "version": "v4.1",
@@ -85,35 +89,40 @@
         "date": "2026-12-28 23:16",
         "commit": "30d7718",
         "state": "replaced",
-        "what": "The face of head v1: two round eyes in deep rings, a slot for the small distance sensor and a hole for the camera."
+        "what": "The face of head v1: two round eyes in deep rings, a slot for the small distance sensor and a hole for the camera.",
+        "picture": "face-v1.jpg"
       },
       {
         "version": "v2",
         "date": "2026-12-29 15:05",
         "commit": "565275b",
         "state": "tried, not used",
-        "what": "\"Visor\", one of three proposals for head v2: everything behind one dark plate."
+        "what": "\"Visor\", one of three proposals for head v2: everything behind one dark plate.",
+        "picture": "face-v2.jpg"
       },
       {
         "version": "v3",
         "date": "2026-12-29 15:05",
         "commit": "565275b",
         "state": "tried, not used",
-        "what": "\"Duck\", one of three proposals for head v2: a small beak under a dark middle."
+        "what": "\"Duck\", one of three proposals for head v2: a small beak under a dark middle.",
+        "picture": "face-v3.jpg"
       },
       {
         "version": "v4",
         "date": "2026-12-29 15:05",
         "commit": "565275b",
         "state": "replaced",
-        "what": "\"Calm\", picked from three proposals (`d061c57`; the commit doesn't say who picked it): all off-white, close to v1, with lamp, camera and sensors in a tidy grid between the eyes."
+        "what": "\"Calm\", picked from three proposals (`d061c57`; the commit doesn't say who picked it): all off-white, close to v1, with lamp, camera and sensors in a tidy grid between the eyes.",
+        "picture": "face-v4.jpg"
       },
       {
         "version": "v5",
         "date": "2026-12-29 17:59",
         "commit": "79f2b64",
         "state": "replaced",
-        "what": "Without the small distance sensor. Lamp and camera moved to the middle."
+        "what": "Without the small distance sensor. Lamp and camera moved to the middle.",
+        "picture": "face-v5.jpg"
       },
       {
         "version": "v6",
@@ -125,7 +134,8 @@
           "date": "2026-12-29 19:24",
           "commit": "89b92c8",
           "note": "Its look, with the lower window and the eyes further forward."
-        }
+        },
+        "picture": "face-v6.jpg"
       }
     ]
   },
@@ -150,7 +160,8 @@
         "date": "2026-12-28 23:16",
         "commit": "30d7718",
         "state": "replaced",
-        "what": "A black cover of our own, in one piece."
+        "what": "A black cover of our own, in one piece.",
+        "picture": "neck-v1.jpg"
       },
       {
         "version": "v2",
@@ -161,7 +172,8 @@
         "approved": {
           "date": "2026-12-29 18:30",
           "commit": "bb0b5c3"
-        }
+        },
+        "picture": "neck-v2.jpg"
       }
     ]
   },
@@ -215,7 +227,8 @@
         "date": "2026-12-29 11:36",
         "commit": "801340e",
         "state": "replaced",
-        "what": "Slimmer at the hips, so that the thighs no longer rub it. The tail comes off without any wires on it."
+        "what": "Slimmer at the hips, so that the thighs no longer rub it. The tail comes off without any wires on it.",
+        "picture": "body-v2.jpg"
       },
       {
         "version": "v3",
@@ -226,7 +239,8 @@
         "approved": {
           "date": "2026-12-29 18:30",
           "commit": "bb0b5c3"
-        }
+        },
+        "picture": "body-v3.jpg"
       },
       {
         "version": "v3.1",
@@ -453,7 +467,8 @@
         "date": "2026-12-28 23:16",
         "commit": "30d7718",
         "state": "replaced",
-        "what": "White covers of our own over the published frame, with shin plates from Jaime Machuca's mods."
+        "what": "White covers of our own over the published frame, with shin plates from Jaime Machuca's mods.",
+        "picture": "legs-v1.jpg"
       },
       {
         "version": "v2",
@@ -472,7 +487,8 @@
           "date": "2026-12-29 19:31",
           "commit": "ec3a6fd",
           "note": "The look: black arms carry the feet, round black caps on the ankles, and the left leg mirrors the right one."
-        }
+        },
+        "picture": "legs-v2.1.jpg"
       },
       {
         "version": "v3",
@@ -511,7 +527,8 @@
         "date": "2026-12-29 11:36",
         "commit": "801340e",
         "state": "replaced",
-        "what": "Its open side slopes back, so that it clears the body."
+        "what": "Its open side slopes back, so that it clears the body.",
+        "picture": "thigh-cover-v2.jpg"
       },
       {
         "version": "v3",
@@ -522,14 +539,16 @@
         "approved": {
           "date": "2026-12-29 18:30",
           "commit": "bb0b5c3"
-        }
+        },
+        "picture": "thigh-cover-v3.jpg"
       },
       {
         "version": "v4",
         "date": "2026-12-29 18:36",
         "commit": "95b1d20",
         "state": "replaced",
-        "what": "A round lip at the knee closes the gap over the wires. The line above it is gone."
+        "what": "A round lip at the knee closes the gap over the wires. The line above it is gone.",
+        "picture": "thigh-cover-v4.jpg"
       },
       {
         "version": "v4.1",
@@ -610,7 +629,8 @@
         "date": "2026-12-28 23:16",
         "commit": "30d7718",
         "state": "replaced",
-        "what": "White covers and black toes over the published feet. Nothing joined them to the ankle."
+        "what": "White covers and black toes over the published feet. Nothing joined them to the ankle.",
+        "picture": "feet-v1.jpg"
       },
       {
         "version": "v2",
@@ -629,7 +649,8 @@
           "date": "2026-12-29 19:31",
           "commit": "ec3a6fd",
           "note": "The look: black arms carry the feet, round black caps on the ankles, and the left leg mirrors the right one."
-        }
+        },
+        "picture": "feet-v2.1.jpg"
       },
       {
         "version": "v3",
