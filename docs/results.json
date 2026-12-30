@@ -1076,7 +1076,8 @@
      "got": "283 of 300",
      "measured": false,
      "note": "Counted again after the step counter changed. Mostly 1.3 to 1.7 s after touching.",
-     "from": "robot/README.md#when-something-is-in-the-way"
+     "from": "robot/README.md#when-something-is-in-the-way",
+     "commit": "4a4715d"
     }
    ]
   },
@@ -1105,7 +1106,8 @@
      "got": "0, 0, 0 and 9 times",
      "measured": false,
      "note": "Counted again after the step counter changed. Over 472 edges, and 20 times at 243 hard door sills of 10 mm.",
-     "from": "robot/README.md#when-something-is-in-the-way"
+     "from": "robot/README.md#when-something-is-in-the-way",
+     "commit": "4a4715d"
     }
    ]
   },
@@ -1312,6 +1314,17 @@
      "note": "13 of 17 before a rug's edge counted as in the way.",
      "from": "robot/README.md#wandering",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "got onto it in 1 of 21",
+     "measured": false,
+     "note": "Other homes than before.",
+     "from": "robot/README.md",
+     "run": "cd robot && uv run judge_rugs.py --wander 12 --homes 24"
     }
    ]
   },
@@ -2583,7 +2596,8 @@
      "got": "0.12 s before",
      "measured": false,
      "note": "0.10 s with a nearly empty battery and sensors that are 20 ms late.",
-     "from": "robot/README.md"
+     "from": "robot/README.md",
+     "commit": "4a4715d"
     }
    ]
   },
@@ -2621,7 +2635,8 @@
      "got": "1.5 a fall",
      "measured": false,
      "note": "7.6 when he holds himself stiff and may aim right at the end stops of his joints, 5.6 when he only lets go.",
-     "from": "robot/README.md"
+     "from": "robot/README.md",
+     "commit": "4a4715d"
     }
    ]
   },
@@ -2641,7 +2656,8 @@
      "got": "none",
      "measured": false,
      "passed": true,
-     "from": "robot/README.md"
+     "from": "robot/README.md",
+     "commit": "4a4715d"
     }
    ]
   },
@@ -2662,7 +2678,8 @@
      "measured": false,
      "passed": true,
      "note": "Without a knee plug. With one dead knee 1.4 s.",
-     "from": "robot/power_board.toml"
+     "from": "robot/power_board.toml",
+     "commit": "4a4715d"
     }
    ]
   },
@@ -2683,7 +2700,8 @@
      "measured": false,
      "passed": true,
      "note": "23 of 24 with 1.5 rad/s, once with 1.",
-     "from": "robot/power_board.toml"
+     "from": "robot/power_board.toml",
+     "commit": "4a4715d"
     }
    ]
   },
@@ -2701,7 +2719,8 @@
      "got": "0 against 240",
      "measured": false,
      "note": "The joints shake 38 % less with 20, and he survives 117 of 120 shoves against 113.",
-     "from": "robot/servo_settings.toml"
+     "from": "robot/servo_settings.toml",
+     "commit": "4a4715d"
     }
    ]
   },
@@ -2762,6 +2781,58 @@
      "measured": false,
      "passed": true,
      "note": "Backward in front of a wall."
+    }
+   ]
+  },
+  "rug-10-driven": {
+   "group": "edges and rugs",
+   "name": "Driven over the edge of a 10 mm rug",
+   "what": "How often he falls, 72 tries for each speed: straight ahead and in curves.",
+   "run": "cd robot && uv run judge_rugs.py --drive 10",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "2 of 72 at 0.25 m/s, 7 of 72 at 0.30",
+     "measured": false,
+     "from": "robot/README.md"
+    }
+   ]
+  },
+  "stopping": {
+   "group": "edges and rugs",
+   "name": "How far he walks on after he's told to stop",
+   "what": "From full speed, 24 tries.",
+   "run": "cd robot && uv run judge_stopping.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "3 to 6 cm",
+     "measured": false,
+     "from": "robot/README.md"
+    }
+   ]
+  },
+  "head-balance": {
+   "group": "head",
+   "name": "Does calming the head cost him his balance?",
+   "what": "576 hard shoves and 850 walks over thick rugs and uneven tiles, each with a calm head and with a still neck.",
+   "run": "cd training && uv run compare.py walk.onnx walk.onnx,level=None",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head steadying v4",
+      "walk v2"
+     ],
+     "got": "shoves 525 with it and 523 without, floors 191 and 185",
+     "measured": false,
+     "note": "Differences that small are luck."
     }
    ]
   }
