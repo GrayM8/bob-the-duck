@@ -462,6 +462,8 @@ MEET = {
     "*_thigh_inner_plate": "*_hip_pitch_free_horn *_thigh_spacer *_knee_servo",
     "*_shin_plate": "*_knee_horn *_knee_free_horn *_shin_spacer *_ankle_servo",
     "*_shin_inner_plate": "*_knee_horn *_knee_free_horn *_shin_spacer *_ankle_servo",
+    "*_knee_pad_back": "*_shin_inner_plate",  # the knee ends on these two, tested in test_new_legs.py
+    "*_knee_pad_front": "*_shin_inner_plate",
     "*_foot_shell": "*_ankle_horn *_ankle_free_horn *_toe_cap *_foot_plate *_sole",
     "*_foot_inner_arm": "*_ankle_horn",
     "*_foot_outer_arm": "*_ankle_free_horn",
