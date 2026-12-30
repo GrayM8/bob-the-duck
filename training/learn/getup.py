@@ -182,7 +182,8 @@ def drop(xml: str, count: int, seed=0) -> np.ndarray:
     spec = mujoco.MjSpec.from_string(xml)
     spec.worldbody.add_geom(type=mujoco.mjtGeom.mjGEOM_PLANE, size=[0, 0, 1])
     spec.option.timestep = 0.005
-    model = spec.compile()
+    model, limp_model = spec.compile(), spec.compile()
+    limp_model.actuator_gainprm[:] = limp_model.actuator_biasprm[:] = 0  # only brakes
     rng = np.random.default_rng(seed)
     joints = [model.joint(j).qposadr[0] for j in JOINTS]
     servos = [model.actuator(j).id for j in JOINTS]
@@ -190,9 +191,10 @@ def drop(xml: str, count: int, seed=0) -> np.ndarray:
     stand = np.array([STAND.get(j, 0.0) for j in JOINTS])
     prop = np.array([PROPPED.get(j, 0.0) for j in JOINTS])
 
-    # Half fall any way they like. A quarter land on their feet, and a quarter on their feet
-    # and forehead, more or less.
-    feet, forehead = np.arange(count) % 4 == 0, np.arange(count) % 4 == 1
+    # A quarter fall any way they like, a quarter land on their feet, and a quarter on their feet
+    # and forehead, more or less. The last quarter get shoved over while standing and let go, as
+    # Bob does in sim.py.
+    feet, forehead, limp = (np.arange(count) % 4 == i for i in range(3))
     qpos = np.tile(model.qpos0, (count, 1))
     qpos[:, 2] = np.where(feet | forehead, 0.2, 0.35)
     qpos[:, 3:7] = rng.normal(size=(count, 4))
@@ -205,15 +207,25 @@ def drop(xml: str, count: int, seed=0) -> np.ndarray:
     pose = np.where(forehead[:, None], prop, stand)
     targets = pose + how_far * (rng.uniform(low, high, (count, len(JOINTS))) - pose)
     qpos[:, joints] = pose
+    qpos[limp, 2] = STAND_HEIGHT + 0.01
+    qpos[limp, 3:7] = [1, 0, 0, 0]
+    qpos[np.ix_(limp, joints)] = np.clip(stand + rng.normal(0, 0.2, (limp.sum(), len(JOINTS))), low, high)
+    qvel = np.zeros((count, model.nv))
+    way, hard = rng.uniform(0, 2 * np.pi, count), rng.uniform(0.5, 1.8, count)
+    ahead, left = np.cos(way), np.sin(way)
+    push = np.stack([ahead, left, 0 * way, -3 * left, 3 * ahead, 0 * way], axis=1) * hard[:, None]
+    qvel[limp, :6] = push[limp]
 
     size = mujoco.mj_stateSize(model, mujoco.mjtState.mjSTATE_FULLPHYSICS)
     start = np.zeros((count, size))
     start[:, 1 : 1 + model.nq] = qpos
+    start[:, 1 + model.nq : 1 + model.nq + model.nv] = qvel
+    models = [limp_model if falls else model for falls in limp]
     ctrl = np.zeros((count, 1, model.nu))
     ctrl[:, 0, servos] = targets
     threads = [mujoco.MjData(model) for _ in range(8)]
     for _ in range(10):  # 2.5 s, in pieces to save memory
-        states, _ = rollout.rollout(model, threads, start, np.repeat(ctrl, 50, axis=1))
+        states, _ = rollout.rollout(models, threads, start, np.repeat(ctrl, 50, axis=1))
         start = states[:, -1]
     _, qpos, qvel = np.split(start, [1, 1 + model.nq], axis=1)
     return qpos[np.abs(qvel[:, : model.nv]).max(axis=1) < 0.3]
