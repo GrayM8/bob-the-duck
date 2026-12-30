@@ -8,10 +8,11 @@
 
     uv run test_check_frame.py            everything, a few minutes
     uv run test_check_frame.py shin       only the tests with "shin" in their name
+    uv run test_check_frame.py --new      all but the one that measures the parts we are replacing
 
 The blocks here are not designs. They are as crude as the rules allow, to show that the rules can be met at all.
 """
-import sys, tempfile
+import os, sys, tempfile
 from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
@@ -35,6 +36,7 @@ def trunk_bottom(bore=32.15, rim=-15.4, insert=(4.2, 7), notch=True, depth=0.0):
     for y in (35, -35):
         part -= rod((-19, y, -20.4 - depth), (-19, y, 0), bore) + rod((-19, y, -30), (-19, y, 0), 26)
         if notch: part -= Pos(-19, y, 0) * (Rot(0, 0, 165 if y > 0 else 195) * block((14, -11.5, -18.3), (30, 11.5, 0)))   # the hip bracket swings through here
+    part += block((8, -22.5, 38), (18, 22.5, 44.79)) + block((-54, -21, 39.4), (-44, 21, 44.79))   # ears for the four screws
     return screw_holes(part, "trunk_bottom", 5.4)
 
 
@@ -47,17 +49,22 @@ def trunk_top_front(roof=81.09, floor=48.89, neck=(16.2, -16.0), grip={"servo fr
         part -= rod((-19, y, 40), (-19, y, 46.1), 23.4) + block((-19, y - 11.7, 40), (0, y + 11.7, 46.1))   # room for the cone of the hip below
         for d in (10.25, -10.25): part -= block((-27.3, y + d - 2.4, 40), (0, y + d + 2.4, 46.74))   # and for the front screws' heads
         if slot: part -= block((-36.1, y - 10.1, 70), (-30.2, y + 10.1, 90))
+        part -= block((-60, 10 * np.sign(y), 48.89), (-42, 20.5 * np.sign(y), 58))   # the feet of trunk_top_back go in here
+        part += block((8, 13 * np.sign(y), 44.79), (18, 22 * np.sign(y), 54.6))
     return screw_holes(part, "trunk_top_front", grip, insert=insert)
 
 
-def trunk_top_back(pilot=2.15, stand=3.0, sensor=10.16, shelf=8.0):
-    part = block((-63.3, -14.5, 44.79), (-59.11, 14.5, 82)) + block((-109, -25.5, 55.79 - shelf), (-59.11, 25.5, 55.79))
-    for x, y, z in c.BOARD: part += rod((x, y, 52), (x, y, 55.79 + stand), 6)
+def trunk_top_back(post=79.5, hole=4.2, sensor=10.16, shelf=8.0):
+    part = block((-63.3, -17, 47.77), (-59.11, 17, 82)) + block((-109, -34, 55.79 - shelf), (-59.2, 34, 55.79))
+    posts = [s.at for s in c.SCREWS if s.id[0] == "P"]
+    for x, y, z in posts: part += rod((x, y, 52), (x, y, post), 7.4)
+    for y in (15.5, -15.5): part += block((-62, y - 4, 48.89), (-43, y + 4, 57))
     for x in (-76.94, -97.26):
         for y in (sensor, -sensor): part += rod((x, y, 44.79), (x, y, 50), 5.4)
     for s in c.SCREWS:
         if s.through == "trunk_top_back": at, way = np.array(s.at), np.array(s.way); g = 4.1 if s.id[0] == "J" else 8.02; part -= rod(at + way, at - way * (g + .01), 3.4); part -= rod(at - way * g, at - way * 75, 6.5)
-    for x, y, z in c.BOARD: part -= rod((x, y, z + 1), (x, y, z - 5.5), pilot)
+    for x, y, z in posts: part -= rod((x, y, z + 1), (x, y, z - 8), hole)
+    for y in (15.5, -15.5): part -= rod((-49, y, 48), (-49, y, 58), 4.2)
     for x in (-76.94, -97.26):
         for y in (sensor, -sensor): part -= rod((x, y, 44), (x, y, 50), 2.1)
     return part
@@ -136,11 +143,12 @@ TESTS = {
     "servo bays shut in front": (lambda: dict(trunk_top_front=F() + block((-8, 25, 44.79), (-5, 50, 85)) + block((-59, 48, 82), (-5, 50, 85))), {}, None, ("SERVO left yaw", "can't be put in")),
     "no way out for the plugs": (lambda: dict(trunk_top_front=F(slot=False)), {}, None, ("ROOM", "left yaw servo: its two plugs")),
     "a lip in the screwdriver's way": (lambda: dict(trunk_top_front=F() + block((9, 47, 44.79), (13, 50, 64)) + block((-13, 47, 44.79), (13, 50, 48))), {}, None, ("N-front-c", "driver runs into")),
-    "board stands too low": (lambda: dict(trunk_top_back=K(stand=1.5)), {}, None, ("BOARD", "no flat face")),
-    "board holes too wide": (lambda: dict(trunk_top_back=K(pilot=2.7)), {}, None, ("BOARD", "hole 2.70")),
+    "power board stands too low": (lambda: dict(trunk_top_back=K(post=78)), {}, None, ("P1 insert", "no flat face")),
+    "power board's insert holes too wide": (lambda: dict(trunk_top_back=K(hole=4.8)), {}, None, ("P1 insert", "4.80 mm wide")),
+    "a screw hole cut open under its head": (lambda: dict(trunk_top_front=F() - block((-53, 27, 82), (-42, 43.7, 90))), {}, None, ("YL-back-c", "cut open")),
     "sensor holes fit no board": (lambda: dict(trunk_top_back=K(sensor=9)), {}, None, ("SENSOR", "LSM6DSV16X")),
     "shelf 0.4 mm high": (lambda: dict(trunk_top_back=K(shelf=7.6)), {}, None, ("C1", "short of")),
-    "joint moved in one part only": (lambda: dict(trunk_bottom=B()), {"J1": [[10, 8, 44.79], [10, -8, 44.79], [-46, 6, 44.79], [-46, -6, 44.79]]}, None, ("J1.3", "no solid ring")),
+    "joint moved in one part only": (lambda: dict(trunk_bottom=B()), {"J1": [[13, 17.5, 44.79], [13, -17.5, 44.79], [-49, 13, 44.79], [-49, -13, 44.79]]}, None, ("J1.3", "no solid ring")),
     "two new parts overlap": (lambda: dict(trunk_bottom=B() + block((-30, -5, 44), (-10, 5, 46)), trunk_top_front=F()), {}, None, ("NEIGHBOUR", "inside trunk_top_front")),
 }
 OLD = [("trunk_bottom", "MOVING", "roll_to_pitch hits"), ("trunk_bottom", "NEIGHBOUR", "trunk_top_front"), ("trunk_top_front", "YL-front-a", "can't get a screwdriver in"), ("trunk_top_front", "N-front-c", "reaches 2.47"), ("trunk_top_front", "J2.3", "driver runs into"),
@@ -162,7 +170,8 @@ def run(name):
 
 
 if __name__ == "__main__":
-    names = [n for n in ["the parts we have now", "a STEP file from the command line", *TESTS] if all(a in n for a in sys.argv[1:])]; wrong = 0
-    with Pool(min(7, len(names))) as pool:
+    words = [a for a in sys.argv[1:] if a != "--new"]; now = [] if "--new" in sys.argv else ["the parts we have now"]
+    names = [n for n in [*now, "a STEP file from the command line", *TESTS] if all(w in n for w in words)]; wrong = 0
+    with Pool(min(int(os.environ.get("JOBS", 7)), len(names))) as pool:   # JOBS=2 leaves room for other work
         for name, good, lines in pool.imap(run, names): wrong += not good; print(f"{'ok  ' if good else 'WRONG'} {name}", *[f"\n       {x[:230]}" for x in lines], sep="", flush=True)
     print(f"\n{len(names) - wrong} of {len(names)} tests did what they should"); sys.exit(1 if wrong else 0)

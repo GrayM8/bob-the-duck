@@ -1,0 +1,58 @@
+"""Our own trunk frame: hip carrier, front deck with its neck plate, back cage, battery cradle and battery bar.
+
+hardware/body/frame/ draws them, in robot coordinates. Rounding their corners takes minutes, so the finished shapes are
+kept in its _out folder and drawn again only when a file there changes.
+"""
+
+import sys
+from functools import cache, partial
+from importlib import import_module
+from pathlib import Path
+
+from core import Body, Part, Shape
+
+FRAME = Path(__file__).parents[2] / "body" / "frame"
+NYLON, ASA = "PA612-CF", "ASA"
+WEIGHT = {NYLON: 1.03, ASA: 1.07}  # g/cm3
+COLOR = {NYLON: "#2a2c30", ASA: "#17181a"}
+DRAWN = {  # part: file that draws it, function
+    "trunk_bottom": ("trunk_bottom", "build"),
+    "trunk_top_front": ("trunk_top_front", "build"),
+    "neck_plate": ("trunk_top_front", "neck_plate"),
+    "trunk_top_back": ("trunk_top_back", "build"),
+    "battery_cradle": ("battery_cradle", "cradle"),
+    "battery_bar": ("battery_cradle", "bar"),
+}
+
+
+@cache
+def shape(name: str):
+    """The finished solid."""
+    from build123d import import_step
+
+    file, function = DRAWN[name]
+    step = FRAME / "_out" / f"{name}.step"
+    if not step.exists() or step.stat().st_mtime < max((FRAME / f"{f}.py").stat().st_mtime for f in ("trunk_shapes", "trunk_top_back", file)):
+        sys.path.append(str(FRAME))
+        import_module("trunk_shapes").save(name, getattr(import_module(file), function)())
+    return import_step(str(step)).solids()[0]
+
+
+def _printed(id: str, name: str, purpose: str, material: str, cm3: float) -> Part:
+    return Part(
+        id=f"{id}_new", name=name, kind="printed", layer="frame", purpose=purpose,
+        bodies=partial(lambda: [Body(id, shape(id), COLOR[material], "plastic")]),
+        shape=Shape("maker file", tolerance=0.2, note="Our own design, so this is the exact shape. Prints come out about 0.2 mm off."),
+        grams=round(cm3 * WEIGHT[material], 1), material=material,
+    )  # fmt: skip
+
+
+# The volumes are checked in test_trunk.py. The weight is for a solid print: every wall here is filled up by its loops.
+PARTS = {
+    "trunk_bottom": _printed("trunk_bottom", "Hip carrier", "The bottom of the body's frame. It holds the two bearings the legs hang from.", NYLON, 45.0),
+    "trunk_top_front": _printed("trunk_top_front", "Front deck", "The front half of the body's frame. It holds the neck servo and both hip turn servos.", ASA, 63.5),
+    "neck_plate": _printed("neck_plate", "Neck plate", "Closes the neck servo's pocket in front. Take it off to change that servo.", ASA, 4.4),
+    "trunk_top_back": _printed("trunk_top_back", "Back cage", "The back half of the body's frame. It carries the battery cradle, the motion sensor and the power board, and shields the board from below.", ASA, 35.7),
+    "battery_cradle": _printed("battery_cradle", "Battery cradle", "Holds the battery, the charging jack and the power switch, so the tail comes off without wires.", ASA, 47.3),
+    "battery_bar": _printed("battery_bar", "Battery bar", "A fork that goes across behind the battery, past its wires, and keeps it in.", ASA, 6.8),
+}

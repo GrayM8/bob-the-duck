@@ -1,5 +1,5 @@
 """Simple solids for the trunk parts, in robot coordinates: millimeters, x forward, y to the robot's left, z up."""
-import math, sys
+import math, os, sys
 from pathlib import Path
 from build123d import *
 from nanocct.BRepClass3d import BRepClass3d_SolidClassifier
@@ -76,6 +76,8 @@ def round_inside(shape, radius, places, tries=(1, .75, .5)):
     """Round the straight inner corners whose middle lies in one of the places (x0, x1, y0, y1, z0, z1): with this radius, or a smaller
     one where it doesn't fit. Prints the ones it can't round. Round holes and seats stay sharp, so heads and bearings sit flat."""
     solid = max(shape.solids(), key=lambda s: s.volume)
+    if "SHARP" in os.environ:   # for strength runs: far fewer elements, and a little on the safe side
+        return solid
     left, done = [], 0
     inside = lambda p: any(a <= p.X <= b and c <= p.Y <= d and e <= p.Z <= f for a, b, c, d, e, f in places)
     todo = [e @ .5 for e in inner_edges(solid) if e.geom_type == GeomType.LINE and inside(e @ .5)]

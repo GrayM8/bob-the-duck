@@ -38,16 +38,16 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 
 | Id | Part | Holes: center on the meeting face | Head to tip | Screw | Grip | Goes into |
 |---|---|---|---|---|---|---|
-| J1.1-4 | trunk_bottom to trunk_top_front | x 10 and -46, y ±8, z 44.79 | +z | M3 x 10 | 4 to 5.5 | Insert in trunk_top_front |
-| J2.1-4 | trunk_top_back to trunk_top_front | x -59.11, y ±8, z 64 and 78 | +x | M3 x 8 or 10 | 3 to 5.5 | Insert in trunk_top_front |
+| J1.1-2 | trunk_bottom to trunk_top_front | x 13, y ±17.5, z 44.79 | +z | M3 x 16 | 8.7 | Insert in trunk_top_front |
+| J1.3-4 | trunk_bottom, through trunk_top_front's floor (4.1), to trunk_top_back | x -49, y ±15.5, z 44.79 | +z | M3 x 16 | 4.6 + 4.1 | Insert in trunk_top_back's feet. These two hold all three parts together |
+| J2.1-2 | trunk_top_back to trunk_top_front | x -59.11, y ±12.5, z 76.5 | +x | M3 x 10 | 3 to 3.3: longer heads reach under the power board | Insert in trunk_top_front |
 | YL/YR-front-a, b | trunk_top_front | x -27.3, y ±(24.75, 45.25), z 48.99 | +z | PA2 x 6 | 2.2 to 2.35 | Yaw servo, drive side |
 | YL/YR-front-c, d | trunk_top_front | x -48.0, same y, z 48.99 | +z | PA2 x 6 | 2.2 to 3.0 | Yaw servo, drive side |
-| YL/YR-back-a, b | trunk_top_front | x -27.3, same y, z 80.99 | -z | PA2 x 6 | 2.5 to 3.0 | Yaw servo, rear side |
 | YL/YR-back-c, d | trunk_top_front | x -51.75, same y, z 80.99 | -z | PA2 x 6 | 2.0 to 3.0 | Yaw servo, rear side |
-| N-front-c, d | trunk_top_front | x 11.25 and -9.25, y 16.1, z 61.0 | -y | PA2 x 6 | 2.2 to 3.0 | Neck servo, drive side |
-| N-back-c, d | trunk_top_front | x 11.25 and -9.25, y -15.9, z 57.25 | +y | PA2 x 6 | 2.0 to 3.0 | Neck servo, rear side |
-| C1-4 | trunk_top_back | x -73 and -101, y ±20.5, z 47.77 | -z | M3 x 16 | 7 to 11 | Inserts in the battery cradle |
-| board | trunk_top_back | x -66.05 and -103.05, y ±14, z 58.79 | -z | M2.5 x 6 | | Pilot holes in our part |
+| N-front-c | trunk_top_front | x 11.25, y 16.1, z 61.0 | -y | PA2 x 6 | 2.2 to 3.0 | Neck servo, drive side |
+| N-back-c | trunk_top_front | x 11.25, y -15.9, z 57.25 | +y | PA2 x 6 | 2.0 to 3.0 | Neck servo, rear side |
+| C1-4 | trunk_top_back | x -73 and -101, y ±29.5, z 47.77 | -z | M3 x 16 | 7 to 11 | Inserts in the battery cradle |
+| P1-4 | trunk_top_back | x -69 and -102, y ±21.5, z 79.5 | -z | M3 x 10 | the board, 1.6 | Inserts in trunk_top_back. For the power board, or a plate with ready-made modules |
 | sensor | trunk_top_back | x -76.94 and -97.26, y ±10.16, z 44.79 | +z | M2.5 x 6 | | Pilot holes in our part, or slots with nuts |
 | KR1-4 | right_shin_plate | 14 circle round x -35.06, z -78.72: ±7 in x, ±7 in z. y -109.35 | +y | M3 x 6, 0.5 washer | 3.3 to 4.0 with the washer, heads below the face: the ankle's cables pass over them | Knee servo's free horn |
 | KRi1-4 | right_shin_inner_plate | Same circle, y -72.15 | -y | M3 x 8, 0.5 washer | 4.5 to 6.0 with the washer | Knee servo's drive horn |
@@ -63,24 +63,32 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 | Hip, left and right | trunk_bottom | x -19, y ±35, z -20.38 (-0.15, +0.05) | +z | Bore 5 deep or more, opening behind it 25 to 30 so only the outer ring is held, wall 2 |
 | Head roll | bearing_mount | x -48.0 to -46.2, y 0.1, z 193.85 | +x | Same |
 
-J1 and J2 join two of our own parts, so they can move if both sides agree: give the checker `--moved`. So can the boards.
+**Whole holes only:** the ring under every screw head has to be closed all the way round, 1.6 thick or more. On top of the yaw servos the raised rear cover slides through where holes a and b would be, so those two screws are left out: solved with six and with eight screws, the leg moves the same.
+
+**One length per servo:** every screw into a servo is the PA2 x 6 from its box. A longer one below would reach the gears.
+
+J1, J2 and C join our own parts, so they can move if both sides agree: give the checker `--moved`. So can the motion sensor and B.
 
 ## Part by part
-**trunk_bottom** carries the two hip bearings under the trunk. The bearings only take sideways push: 75 N walking, about 163 N in a fall, 60 below the J1 joint. So it is a stiff lever: 4.5 N m at J1 walking, about 10 in a fall.
-- The hip bracket swings very close to the bearing seat. `HIP_SWING` lists the free radius by height. Behind the bearing it is only 17.8 at the rim, less 0.5, so a full round wall can't fit there. Leave a notch in the rim, up to 90 degrees wide, above z -18.3. In front there is 19.1, outboard 21, toward the middle nothing.
+The three trunk parts are drawn: [`../frame/`](../frame/README.md). What they have to do:
+
+**trunk_bottom** carries the two hip bearings under the trunk. The bearings only take sideways push: 75 N walking, about 163 N in a fall, 60 below the J1 joint. So it is a stiff lever: 4.5 N m at J1 walking, about 10 in a fall. Nearly all the give in the hips comes from here.
+- The hip bracket swings very close to the bearing seat. `HIP_SWING` lists the free radius by height. Behind the bearing it is only 17.8 at the rim, less 0.5, so the wall is thinnest there and its rim is lower. In front there is 19.1, outboard 21, toward the middle nothing.
 - J1's screws go in from below, before the legs are swung back. It must come off on its own, without touching the servos.
+- The bearings go in by thumb, with no squeeze, so there is nothing that could creep loose. Under them is a shoulder, and the leg's own lower hip block sits right above them: once the leg is on they can't leave. To take one out, push it up from below with a finger. If one ever gets loose, one turn of thin polyimide tape round it helps.
 
 **trunk_top_front** holds the two hip-yaw servos and the neck servo, and everything else in the trunk hangs on it. The yaw servos push up on the **roof** of their bays (114 N walking, about 237 N falling). The neck pulls 2.9 N m, about 8.8 in a fall.
-- Yaw servo bays: floor z 48.99, roof z 80.99, case x -54.11 to -8.89 and 12.36 either side of y ±35. The servo comes in from the front, horn already on, so the floor needs a slot 21 wide open to the front.
-- Two plates on the servo stand proud and slide through on the way in: label (14 wide, down to z 47.89) and rear cover (18.5 wide, up to z 82.89). Cut both channels open to the front.
+- Yaw servo bays: floor z 48.99, roof z 80.99, case x -54.11 to -8.89 and 12.36 either side of y ±35. The servo comes in from the front with its driven horn on, so the floor needs a slot 21 wide open to the front. The free horn goes on after.
+- Two plates on the servo stand proud and slide through on the way in: label (14 wide, down to z 47.89) and rear cover (18.5 wide, up to z 82.89). The cover and the end of the shaft slide in **under** the roof, in channels. The roof stays closed to the front.
 - The hip part below has a cone round the horn: 21.6 wide at z 44.79, 20.6 at 45.5. Open the floor to 22.6 at the bottom.
 - The heads of the front screws (x -27.3) pass 0.5 from that cone, so they must sit at z 46.64 or higher.
-- Neck servo: case x -11.36 to 13.36, y ±16, bottom at z 54.89. It comes in from above. Label and rear cover are proud here too. Only its lower four screws can be reached.
+- Neck servo: case x -11.36 to 13.36, y ±16, bottom at z 54.89. It comes in from the front, and `neck_plate` closes the pocket. Label and rear cover are proud here too. Only the front two of its lower screws can be reached with the hips in place, so only those are used.
 - Plugs: yaw servos on top, x -36 to -30, y ±(25 to 45). Neck servo on the robot's right side, z 73 to 78.6. Keep both open so a plug (9.9 x 5 x 9) goes in by hand.
 
-**trunk_top_back** carries the battery cradle (four screws), the servo board and the motion sensor.
-- Board underside z 58.79. Leave 2.1 under it for pins, 11 above, and both long sides open for plugs. Keep J2's screw heads above z 61.
-- The motion sensor hangs under the shelf. It must not rattle or bend: a loose mount gives the robot a wrong idea of down.
+**trunk_top_back** carries the battery cradle (four screws), the power board (four posts) and the motion sensor.
+- The power board touches only its four posts, up to 7.5 wide. Between them stay 3 below it: the leg sockets' solder joints are on the same line. Two battery wires go straight down at (-102, 1.2) and (-102, -4.8).
+- **ASA only, no carbon fiber:** it conducts. A closed plate below the board keeps loose screws away from it.
+- The motion sensor hangs under the shelf. It must not rattle or bend: a loose mount gives the robot a wrong idea of down. Its cable goes up through the shelf.
 - Top of the shelf to z 47.77 is the C grip.
 
 **The shin plates** tie the knee horns, the spacer and the ankle servo together on both sides of the lower leg.
@@ -123,7 +131,6 @@ Largest single moment in our simulation (`LOADS`). The simulated floor is hard, 
 | 7.4 V and 12 V versions | Same case drawing | B |
 | 6804ZZ | 20 x 32 x 7, corner 0.3 | A |
 | Insert | 5.7 long, 4.6 wide, hole 4.0, wall 1.6 | A |
-| Waveshare Bus Servo Adapter (A) | 42 x 33 x 1.6, holes 2.5 wide, 37 x 28 | A |
 | SparkFun LSM6DSV16X | 25.4 x 25.4, holes 20.32 x 20.32, about 3.3 wide (C) | A |
 
 **Never use a longer screw than the table says.** Waveshare warns that a screw pressing on the servo's insides burns it out. An M3 x 6 through less than 3.3 of plastic into the free horn can reach the case.
@@ -140,7 +147,7 @@ Where sources disagree:
 - Holes on their side: add a 45 degree roof (the checker allows it). Overhangs up to 45 degrees. Bridges under 5 are clean, up to 20 pass.
 - Heads need a flat seat. Bridge it with one 0.2 layer to drill through, not a ring in the air.
 - First layer spreads 0.1 to 0.2: chamfer the bottom edge 0.4, and never put a bearing bore there without it.
-- PETG or PLA-CF, 4 walls. 4 walls all round an insert beats infill. Don't use threadlocker on plastic.
+- Plastic: carbon fiber nylon (PA612-CF) for trunk_bottom and the shin plates, ASA for the rest. 5 walls: then every wall up to 4.5 is solid, and that is how the strength was worked out. Don't use threadlocker on plastic.
 - STEP, not STL, into the slicer, so round holes stay round.
 
 **One small test print**, in the real material and direction:
@@ -155,11 +162,11 @@ Where sources disagree:
 
 ## Building order
 1. Inserts and bearings in. Back part onto front part (J2).
-2. Neck servo in from above, four screws through the empty yaw bays.
-3. Yaw servos in from the front with their horns on, eight screws each, plugs in.
+2. Yaw servos in from the front with their driven horn on, six screws each, plugs in.
+3. Neck servo in from the front, two screws from the sides, then neck_plate with six. This also works later, with the hips on.
 4. Hip parts onto the yaw horns from below.
 5. trunk_bottom up from below, hip shafts into the bearings, four J1 screws.
-6. Board, sensor, then the cradle with its four long screws. Shells last.
+6. Sensor, then the cradle with its four long screws, then the power board. Shells last.
 
 The lower legs and the head are built on their own and joined after.
 

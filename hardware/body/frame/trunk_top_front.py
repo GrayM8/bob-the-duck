@@ -35,7 +35,7 @@ def middle():
     side += box(NECK_END - 1, NOSE, 13.5, IN - .6, BAY_FLOOR - 1, NECK_FLOOR)                                  # round the front inserts
     side += prism("side", [(8 - NECK_HIGH + NECK_TOP, NECK_TOP - 1), (8 - NECK_HIGH + NECK_TOP, NECK_TOP), (8, NECK_HIGH), (NECK_END, NECK_HIGH), (NECK_END, NECK_TOP - 1)], NECK_SIDE, IN)
     # bosses for the two upper screws of the back part
-    side += prism("top", [(BACK, 7.8), (BACK, 16.85), (BACK + 8.6, 16.85), (BACK + 8.6, 9.5), (BACK + 6.9, 7.8)], 72.6, ROOF - 1)
+    side += prism("top", [(BACK, 7.8), (BACK, 15.7), (BACK + 1.15, 16.85), (BACK + 8.9, 16.85), (BACK + 8.9, 9.8), (BACK + 6.9, 7.8)], 72.6, ROOF - 1)
     return side
 
 
@@ -91,7 +91,7 @@ def build():
     for x, y in J1_REAR:
         cuts.append(lying(3.4, (x, y, FLOOR - 1), (x, y, BAY_FLOOR + 1), UP))
     for y, z in J2:
-        cuts.append(rod(4.2, (BACK - 1, y, z), (BACK + 6.9, y, z)))
+        cuts.append(rod(4.2, (BACK - 1, y, z), (BACK + 7.2, y, z)))
     # the roots of trunk_top_back's feet are rounded: make room for that at the back edge of the middle tube
     y, r = IN - WALL, 1.8
     cuts.append(both(prism("top", [(BACK - 1, y - 1), (BACK - 1, y + r + 1), (BACK + r + 1, y - 1)], BAY_FLOOR, BAY_ROOF - 1)))

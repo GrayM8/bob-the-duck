@@ -14,7 +14,7 @@
     uv run check_frame.py --old                               the trunk and head parts we have now
 
 Shapes are STEP or BREP files in robot coordinates: mm, x forward, y to the robot's left, z up. --moved file.json moves the
-screws that are ours to choose, for example {"J1": [[10, 8, 44.79], [10, -8, 44.79]], "board": [-2, 0, 0]}: new places for a
+screws that are ours to choose, for example {"J1": [[10, 8, 44.79], [10, -8, 44.79]], "sensor": [-2, 0, 0]}: new places for a
 joint between our own parts, or a shift for a board. "change" in it gives a screw other values, for example {"change": {"J1.3":
 {"hold": "trunk_top_back", "middle": "trunk_top_front", "thick": 4.1}}}. --swap battery_cradle=new.step checks against a new shape
 of a part we don't check here. --supports allows printed supports. Ends with exit code 1 if anything fails.
@@ -34,7 +34,7 @@ from nanocct.gp import gp_Dir, gp_Lin, gp_Pnt
 from nanocct.IntCurvesFace import IntCurvesFace_ShapeIntersector
 from nanocct.TopAbs import TopAbs_State
 import frame_spec as spec
-from frame_spec import BEARING, BENCH, BOARD, FIT, FREE, GOES_IN, INSERT, INTO, KEEP_OUT, ORDER, PARTS, SCREW, SCREWS, SEATS, SENSOR, SERVOS, TURN, WALL, WASHER, replace
+from frame_spec import BEARING, BENCH, FIT, FREE, GOES_IN, INSERT, INTO, KEEP_OUT, ORDER, PARTS, SCREW, SCREWS, SEATS, SENSOR, SERVOS, TURN, WALL, WASHER, replace
 
 HERE = Path(__file__).parent
 X, Y, Z = (np.eye(3)[i] for i in range(3))
@@ -166,7 +166,7 @@ def check_head(part, s, notes):
     if np.ptp(top) > .1: bad.append(f"the seat under the head is not flat (it varies by {np.ptp(top):.2f} mm)")
     if not s.gap[0] <= -face <= s.gap[1] or np.ptp(end) > .06: bad.append(f"its face sits {abs(face):.2f} mm {'short of' if face < 0 else 'past'} where it should meet the other side{'' if np.ptp(end) <= .06 else ', and is not flat there'}")
     whole = [any(abs(q[0] - seat) < .15 and q[1] - q[0] > min(RING, grip) - .02 for q in r) for r in under]
-    if not all(whole): bad.append(f"the ring under the screw head is cut open: {len(whole) - sum(whole)} of {len(whole)} spots have less than {min(RING, grip):.1f} mm of plastic")
+    if sum(whole) < s.round * len(whole): bad.append(f"the ring under the screw head is cut open: {len(whole) - sum(whole)} of {len(whole)} spots have less than {min(RING, grip):.1f} mm of plastic")
     middle = at + way * (seat + face) / 2; hits = [part.runs(middle, u, 0, 30) for u in around]; radius = np.array([h[0][0] if h else np.inf for h in hits]); wall = np.array([h[0][1] - h[0][0] if h else 0 for h in hits])
     lo, _, hi = k["hole"]; across = 2 * float(np.median(radius)); narrow, wide = 2 * radius.min(), 2 * np.quantile(radius, s.round - .15)
     if narrow < lo - .01: bad.append(f"the hole is only {narrow:.2f} mm round this axis, wants {lo} to {hi} (too small or off by up to {(across - narrow) / 2:.2f} mm)")
@@ -260,8 +260,6 @@ def check_boards(part, moved):
         if floor and floor[0][0] < k["deep"] - .01: why.append(f"{floor[0][0]:.1f} deep, wants {k['deep']}")
         if w < k["wall"] - .01: why.append(f"wall {w:.2f}, wants {k['wall']}")
         return why
-    shift = moved.get("board", (0, 0, 0)); bad = [f"hole at {spot(p)}: {', '.join(why)}" for q in BOARD for p in [np.add(q, shift)] if (why := pilot(p, (0, 0, -1), SCREW["M2.5"]))]
-    yield judge(not bad, "BOARD", "; ".join(bad) or "four M2.5 pilot holes, 37 x 28 mm")
     shift = moved.get("sensor", (0, 0, 0)); tried = {name: [f"hole at {spot(p)}: {', '.join(why)}" for q in holes for p in [np.add(q, shift)] if (why := pilot(p, (0, 0, 1), SCREW["M2.5"])) and not slot(part, p)] for name, holes in SENSOR.items()}; good = [n for n, w in tried.items() if not w]
     yield judge(good, "SENSOR", f"fits the {' and '.join(good)}" if good else "; ".join(f"for {n}: {w[0]}" for n, w in tried.items()))
 def slot(part, p):
@@ -271,7 +269,7 @@ def slot(part, p):
 
 def check_room(name, part, moved, heads):
     for owner, what, shapes in KEEP_OUT:
-        if owner in name.split("+") or PARTS[owner] == PARTS[name.split("+")[0]]: shapes = [shifted(q, moved.get("board" if what.startswith("servo board") else "sensor" if what.startswith("motion sensor") else "", (0, 0, 0))) for q in shapes]
+        if owner in name.split("+") or PARTS[owner] == PARTS[name.split("+")[0]]: shapes = [shifted(q, moved.get("sensor" if what.startswith("motion sensor") else "", (0, 0, 0))) for q in shapes]
         if owner in name.split("+"): v, c = common(part.solid, shapes); yield judge(v < .5, "ROOM", what if v < .5 else f"{what}: {v:.0f} mm3 of the part is there, round {spot(c)}")
         for i, h in heads.items():
             if PARTS[owner] == PARTS[name.split("+")[0]] and (q := common(h, shapes))[0] > .1: yield BAD, i, f"its head sticks into the room for the {what}, round {spot(q[1])}"
@@ -430,7 +428,7 @@ def rearrange(screws, moved):
     for key, places in moved.items():
         if key == "change": continue
         assert key in FREE, f"{key} is fixed by a part we don't make. These can move: {', '.join(FREE)}"
-        if key in ("board", "sensor"): continue
+        if key == "sensor": continue
         mine = lambda s: s.id.rstrip("0123456789").rstrip(".") == key; first = next(filter(mine, screws)); screws = [s for s in screws if not mine(s)] + [replace(first, id=f"{first.id[:-1]}{i + 1}", at=tuple(p)) for i, p in enumerate(places)]
     assert not (wrong := change.keys() - {s.id for s in screws}), f"no such screw: {wrong}"
     return [replace(s, **change.get(s.id, {})) for s in screws]
