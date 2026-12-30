@@ -104,7 +104,9 @@ def outer(for_printing=False):
 GUARD = [(10.9, -52.0), (-10.9, -52.0)]  # the shin cover's two screws: more of the servo's own 2 x 6
 
 
-FAN = [(-9, 11.2, 0), (9, 11.2, 0), (13, 7.2, 0), (13, 0.5, 4), (17.6, -4.1, 0), (17.6, -16.5, 6), (20.5, -19.4, 0), (20.5, -26.0, 0), (15.2, -31.3, 5), (15.2, BOTTOM + 3, 0), (12.2, BOTTOM, 0),
+# Its edges at (17.8, -4.3) to (17.05, -16.5) and (-24.5, -8) to (-13, 3.5) land flat on the soft pads of the inner thigh plate
+# when a fall pushes the knee some 4 degrees past its limits.
+FAN = [(-9, 11.2, 0), (9, 11.2, 0), (13, 7.2, 0), (13, 0.5, 4), (17.8, -4.3, 0), (17.05, -16.5, 6), (20.5, -19.95, 0), (20.5, -26.0, 0), (15.2, -31.3, 5), (15.2, BOTTOM + 3, 0), (12.2, BOTTOM, 0),
        (-12.0, BOTTOM, 0), (-15.0, BOTTOM + 3, 0), (-15.0, -33.5, 6), (-20.5, -28.0, 0), (-24.5, -13.0, 0), (-24.5, -8.0, 0), (-13, 3.5, 4), (-13, 7.2, 0)]  # fmt: skip
 
 

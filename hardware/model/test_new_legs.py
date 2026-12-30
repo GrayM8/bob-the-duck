@@ -163,3 +163,30 @@ def test_every_screw_bites_deep_enough_and_no_deeper(items):
         assert 4.5 <= long - grip <= 8, name
     for horn, (_, plastic, long) in new_legs.ON_HORNS.items():
         assert 2.0 <= long - plastic - new_legs.WASHER <= (2.7 if "free" in horn else 3.5), horn
+
+
+@pytest.mark.parametrize("side", ["right", "left"])
+@pytest.mark.parametrize("limit, past", [(-42.4, -1), (90.0, 1)])
+def test_the_knee_ends_on_its_soft_pads(items, side, limit, past):
+    """A fall pushes the knee past its limit. Nothing touches for the first 3 degrees. Then the inner shin plate meets a
+    pad, and 5 degrees past the limit everything else is still apart."""
+    import check
+
+    on_the_horns = ("knee_servo", "knee_horn", "knee_free_horn")  # these touch the other side for good
+    solids = {
+        on: [check.Solid(item.id, shapes.build(item.part).bodies, item) for item in items.values()
+             if item.on == f"{side}_{on}" and item.part.kind != "wire" and not item.id.removeprefix(f"{side}_").startswith(on_the_horns)]
+        for on in ("thigh", "shin")
+    }  # fmt: skip
+
+    def closest(degrees):
+        """The gap for each pair of parts at so many degrees past the limit, smallest first."""
+        places = joints.pose({f"{side}_knee": limit + past * degrees})
+        move = check.between(places[f"{side}_thigh"], places[f"{side}_shin"])
+        return sorted((float(check.gap(a, b, move)[0]), a.id, b.id) for a in solids["thigh"] for b in solids["shin"])
+
+    assert closest(3)[0][0] > 0, closest(3)[:2]
+    later = closest(5)
+    assert later[0][0] == 0 and "pad" in later[0][1] and later[0][2] == f"{side}_shin_inner_plate", later[:3]
+    others = [row for row in later if "pad" not in row[1]]
+    assert others[0][0] > 0, others[:3]
