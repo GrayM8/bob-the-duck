@@ -304,7 +304,8 @@ def check_neighbours(name, part, robot, given, heads):
         if n in PARTS and given != "old" and n in given: w, g = given[n].mesh
         elif n in PARTS and given != "old": continue
         both = me ^ solid_mesh(w, g); vol = both.volume()
-        if vol > .5: b = both.bounding_box(); clean = False; yield BAD, "NEIGHBOUR", f"{vol:.1f} mm3 of the part or its screw heads inside {n}, round {spot((np.array(b[:3]) + b[3:]) / 2)}"
+        # A brass insert is melted into a hole that is up to 0.6 mm too small for it, about 25 mm3. Without a hole it would be 50.
+        if vol > (25 if n.endswith(" insert") else .5): b = both.bounding_box(); clean = False; yield BAD, "NEIGHBOUR", f"{vol:.1f} mm3 of the part or its screw heads inside {n}, round {spot((np.array(b[:3]) + b[3:]) / 2)}"
     if clean: yield OK, "NEIGHBOUR", "clear of everything fixed to the same section"
     absent = [n for n in PARTS if PARTS[n] == own and n not in name.split("+") and given != "old" and n not in given]
     if absent: yield NOTE, "NEIGHBOUR", f"not checked against {' and '.join(absent)}: give those too, like {absent[0]}=file.step"

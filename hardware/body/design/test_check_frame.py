@@ -95,7 +95,6 @@ def other_side(parts): return {n.replace("right_", "left_"): mirror(p, about=Pla
 
 def bearing_mount(bore=32.15, shoulder=-46.8, opening=26):
     part = rod((-49.4, .1, 193.85), (-40.4, .1, 193.85), 37) + block((-50.3, -28.4, 202), (-40.4, 28.6, 214.62)) - rod((shoulder, .1, 193.85), (-30, .1, 193.85), bore) - rod((-60, .1, 193.85), (-30, .1, 193.85), opening)
-    for y in (23.5, -23.5): part -= Pos(-45.3, y, 211) * Cylinder(2.1, 8)   # the back of the head has its two brass inserts here
     return screw_holes(part, "bearing_mount", 0, insert=(4.2, 7.2))
 
 
@@ -152,6 +151,7 @@ TESTS = {
     "sensor holes fit no board": (lambda: dict(trunk_top_back=K(sensor=9)), {}, None, ("SENSOR", "LSM6DSV16X")),
     "shelf 0.4 mm high": (lambda: dict(trunk_top_back=K(shelf=7.6)), {}, None, ("C1", "short of")),
     "joint moved in one part only": (lambda: dict(trunk_bottom=B()), {"J1": [[13, 17.5, 44.79], [13, -17.5, 44.79], [-49, 13, 44.79], [-49, -13, 44.79]]}, None, ("J1.3", "no solid ring")),
+    "no hole for a brass insert": (lambda: dict(bearing_mount=M() + block((-48, 20.5, 207), (-42.6, 26.5, 214.6))), {}, None, ("NEIGHBOUR", "inside head_screw_insert_0")),
     "two new parts overlap": (lambda: dict(trunk_bottom=B() + block((-30, -5, 44), (-10, 5, 46)), trunk_top_front=F()), {}, None, ("NEIGHBOUR", "inside trunk_top_front")),
 }
 SUPPORTED = {"plain trunk, three parts"}   # may print with supports: these blocks are about fit. The real parts print without
