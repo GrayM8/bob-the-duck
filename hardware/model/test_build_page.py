@@ -53,6 +53,17 @@ def test_both_servo_boards_are_paid_once(robot, listed):
     assert (ours.need, theirs) == (1, 1) and robot.count["servo_adapter"] == 2
 
 
+def test_what_the_power_boards_list_has_is_paid_once(robot, listed):
+    """Its battery wires are made of a plug and wire from our list. The servo adapter's plugs are on its list and not on ours."""
+    board = next(row for row in listed if row.name.startswith("Power board v3"))
+    theirs = [(n - bought.spare, bought) for n, bought in shopping.board().price_list()]
+    left_out = [bought.what for _, bought in theirs if bought.what.startswith(("Shipping", "Battery wires"))]
+    assert len(left_out) == 2 and board.cost == pytest.approx(sum(n * bought.price for n, bought in theirs if bought.what not in left_out), abs=0.01)
+    model, cable, plug = robot.model, robot.made[0], next(item for item in robot.model.items if item.part.id == "blank_plug")
+    more = replace(model, items=[*model.items, replace(plug, id="adapter_blank_plug")], wires=[*model.wires, replace(cable, id="adapter_cable", end="servo_adapter.servo 1")])
+    assert (len(shopping.Robot(more).made), shopping.Robot(more).blanks) == (len(robot.made), robot.blanks)
+
+
 def test_all_wires_are_counted_whatever_their_color(robot, listed):
     import wiring
 

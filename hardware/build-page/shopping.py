@@ -97,7 +97,8 @@ class Robot:
         self.items = {item.id: item for item in self.model.items}
         self.color = lambda part: shapes.build(part).bodies[0].color
         self.meters = Counter()  # by thickness, every wire of a cable by itself
-        self.made = [wire for wire in self.model.wires if "servo data" in wire.carries and not wire.part]  # servo cables we make
+        self.made = [wire for wire in self.model.wires if "servo data" in wire.carries and not wire.part and "adapter" not in wire.start + wire.end]  # servo cables we make
+        self.blanks = sum(item.part.id == "blank_plug" and "adapter" not in item.id for item in self.model.items)  # the servo adapter's plugs are on the power board's list
         places = {item.id: item for item in wiring.fit_into(self.model.items)}
         for wire in self.model.wires:
             if not wire.part and wire.gauge[-3:] == "AWG" and not wire.start.startswith("battery."):  # the battery brings its own
@@ -118,12 +119,13 @@ def worked_out(part: dict, robot: Robot, row: Row):
     """The rows whose number or price comes from somewhere else than a count of parts."""
     design = board()
     if part["work"] == "servo_plugs":
-        row.need = 2 * len(robot.made) + robot.count["blank_plug"]
+        row.need = 2 * len(robot.made) + robot.blanks
     elif part["work"] == "servo_contacts":
-        row.need = 6 * len(robot.made) + robot.count["blank_plug"]
+        row.need = 6 * len(robot.made) + robot.blanks
     elif part["work"] in ("board", "board_spares"):
         spares = part["work"] == "board_spares"
-        listed = [(bought.spare if spares else n - bought.spare, bought) for n, bought in design.price_list() if not bought.what.startswith("Shipping")]
+        ours = ("Shipping", "Battery wires")  # our own list has the shipping, and the plug and the wire that these are made of
+        listed = [(bought.spare if spares else n - bought.spare, bought) for n, bought in design.price_list() if not bought.what.startswith(ours)]
         cost = sum(n * bought.price for n, bought in listed)
         row.need, row.packs, row.cost = 1, [(1, 1, round(cost, 2))], round(cost, 2)
         row.guessed = round(sum(n * bought.price for n, bought in listed if "guess" in bought.seen), 2)
