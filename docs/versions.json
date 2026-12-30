@@ -703,8 +703,14 @@
         "version": "v3.2",
         "date": "2026-12-29 23:05",
         "commit": "bb28118",
-        "state": "in use",
+        "state": "replaced",
         "what": "With sole v2, the rest as in v3.1."
+      },
+      {
+        "version": "v3.3",
+        "date": "2026-12-30 01:55",
+        "state": "in use",
+        "what": "With sole v2.1, the rest as in v3.2."
       }
     ]
   },
@@ -740,8 +746,14 @@
         "version": "v2",
         "date": "2026-12-29 23:05",
         "commit": "bb28118",
+        "state": "replaced",
+        "what": "Softer when the foot lands. Two thin, nearly straight ribs hold him while he stands and buckle in a landing. It is softer than we meant: about 62 N at 3 mm, not the 95 we first wrote here, because that calculation was too coarse. All calculated, none printed yet."
+      },
+      {
+        "version": "v2.1",
+        "date": "2026-12-30 01:55",
         "state": "in use",
-        "what": "Softer when the foot lands: 95 N at 3 mm instead of 162. Small tilts meet as much resistance as before, at 8 degrees it gives more. Two nearly straight ribs hold him while he stands and buckle in a landing. All calculated, none printed yet."
+        "what": "Thicker outer ribs, 0.8 instead of 0.5 mm, because v2 gave way too easily: 89 N at 3 mm instead of 62. They are also easier to print. Outside it looks the same. Calculated, none printed yet."
       }
     ]
   },

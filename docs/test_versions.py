@@ -49,6 +49,11 @@ def repo(tmp_path):
     work = tmp_path / "work"
     git(work, "checkout", "-q", "-B", "main")
     shutil.copytree(versions.HERE, work / "docs", ignore=shutil.ignore_patterns("__pycache__"))
+    data = versions.load()  # a version that is still on its way has no commit. Here everything is on main already
+    for one in (one for thing in versions.things(data).values() for one in thing["versions"]):
+        one.setdefault("commit", "0000000")
+    (work / "docs" / "versions.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    (work / "docs" / "versions.md").write_text(versions.page(data), encoding="utf-8", newline="\n")
     git(work, "add", ".")
     git(work, "commit", "-q", "-m", "Lower the hood")
     git(work, "push", "-q", "origin", "main")
@@ -175,6 +180,7 @@ def test_somebody_else_was_quicker(repo):
     ],
 )
 def test_mistakes_change_nothing_and_say_what_is_wrong(repo, words, answer):
+    was = json.loads((repo / "docs" / "versions.json").read_text(encoding="utf-8"))
     code, said, data = run(repo, *words)
     assert code and answer in said, said
-    assert data == versions.load()
+    assert data == was

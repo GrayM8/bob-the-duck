@@ -133,9 +133,9 @@ def foot_plate():
 SOLE_OUTSIDE = [(0, -72.3, 29.1, 20.3, 4), (5.0, -70.6, 28.2, 14.0, 5), (7.3, -67.0, 25.9, 10.6, 6), (8.0, -64.0, 23.1, 8.0, 6)]
 BOTTOM, SIDE, END = 1.6, 1.0, 0.6  # bottom, and the outer wall at the sides (measured level: 0.6 straight through) and at both ends
 # y of each rib along the foot, the way its knee points, how thick it is, and how far its knee stands to the side. The
-# outer two are nearly straight: they hold him steady while he stands, and buckle when the foot lands. The middle one
-# only keeps the bottom from sagging while it prints.
-RIBS = [(0, 1, 0.45, 2.8), (-7, -1, 0.5, 0.56), (7, 1, 0.5, 0.56)]
+# outer two are two printed lines thick and only a little bent: they hold him steady while he stands, and buckle when the
+# foot lands. The middle one only keeps the bottom from sagging while it prints.
+RIBS = [(0, 1, 0.45, 2.8), (-7, -1, 0.8, 1.3), (7, 1, 0.8, 1.3)]
 CONE = [(0, 0), (4.4, 0), (4.4, -1.5), (7.6, -3.95), (5.54, -6.4), (9.6, -6.4), (9.6, -8), (4.86, -8), (4.86, -6.4), (6.92, -3.95), (3.72, -1.6), (0, -1.6)]  # round each screw: radius, height
 
 
