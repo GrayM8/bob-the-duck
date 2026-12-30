@@ -155,6 +155,9 @@ def the_shops(listed: list[Row]) -> str:
 # ---------------------------------------------------------------- what to test first
 
 
+NUMBERS = ("No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight")
+
+
 def the_tests(listed: list[Row]) -> str:
     said = []
     for test in load()["test"]:
@@ -273,7 +276,7 @@ def page(robot: Robot | None = None) -> str:
 <div>
 <h1>Bob the Duck build sheet</h1>
 <p class="now">Nothing has to be bought yet.</p>
-<p class="lede">Three small tests come first, for {about(said["first"])}. They show whether the servos, the soles and the power board work as planned, before the big orders.</p>
+<p class="lede">{NUMBERS[len(load()["test"])]} tests come first, for {about(said["first"])}. They show whether the servos, the soles, the power board and the depth camera's cable work as planned, before the big orders.</p>
 <p class="lede">{escape(state())}. The list and the steps come from his 3D model.</p>
 </div>
 <dl class="figs">

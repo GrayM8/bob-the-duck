@@ -14,7 +14,7 @@ Drawn from the robot's own model by `hardware/model/wiring_picture.py`, so it st
 
 ## What to buy
 
-Nothing yet. Three small tests come before the big orders. The [build sheet](hardware/build-page/) says which, lists every part with its price, shop and the day of the price, and has the build steps. It is made from the 3D model, so it fits the robot as he is drawn now.
+Nothing yet. Four tests come before the big orders. The [build sheet](hardware/build-page/) says which, lists every part with its price, shop and the day of the price, and has the build steps. It is made from the 3D model, so it fits the robot as he is drawn now.
 
 ## Versions
 
