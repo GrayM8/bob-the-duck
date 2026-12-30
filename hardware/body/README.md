@@ -57,7 +57,7 @@ Lower legs, feet and the head's bearing holder, drawn in `frame/`. **Not switche
 ### How a lower leg works
 - The left leg is the mirror image of the right one. For that, the left knee and ankle servos sit turned half round, and turn the other way. The robot's software finds that in [`shared/servos.json`](../../shared/servos.json).
 - The black parts carry the robot. The white ones and the round cap only cover, so a cracked cover doesn't stop him.
-- **The wires** to the ankle go from the knee servo's front socket backward round the knee in a loop of 48 mm, down a channel in the outer shin plate, and into the ankle servo. A cable tie holds them in the channel. Nothing pulls as the knee bends. **Still open:** below the thigh cover and above the ankle cap the wires show in gaps of 1 to 4 mm, and they turn into the ankle's plugs in a 5.5 mm bend, where 22 AWG wire should have 6.8. The way is 104 mm long from plug to plug and the cable from the box is 150: shorten it.
+- **The wires** to the ankle go from the knee servo's front socket backward round the knee in a loop of 48 mm, down a channel in the outer shin plate, and into the ankle servo. A cable tie holds them in the channel. Nothing pulls as the knee bends. From the side they show nowhere but in a slit of 0.6 mm above the ankle cap. From the front and from behind you can see the last centimeter before the ankle's plugs, and a little at the edge of the thigh cover: wrap both cables in black cloth tape there. The way is 105 mm long from plug to plug and the cable from the box is 150: shorten it.
 - **Horn height** is the one size nobody has measured. The free horn slides 0.9 mm on its shaft, and that covers the sizes we found. If it doesn't, only the spacer has to be printed again, in another length, or a shim goes under the free horn's plate and arm.
 
 ### Printing
@@ -66,7 +66,7 @@ Lower legs, feet and the head's bearing holder, drawn in `frame/`. **Not switche
 |---|---|---|---|
 | Both shin plates, both foot arms | Carbon nylon, 100% infill | Lying on their outer face | 11, 15, 9 and 12 g |
 | Spacer, foot plate | Carbon nylon, 100% infill | Lying flat, ribs up | 9 and 25 g |
-| Shin guard, ankle cap | ASA, white and black | On their outer face | 6 and 4 g |
+| Shin guard, ankle cap | ASA, white and black | On their outer face, the guard with a small support under its lip | 6 and 4 g |
 | Foot cover | White ASA | Standing on its heel, with a thin support under the front edge of the opening | 16 g |
 | Toe cap | Black TPU | On its rear face | 6 g |
 | `bearing_mount`, once | Black ASA, 100% infill | On its back, the bearing's hole up | 9 g |

@@ -49,7 +49,7 @@ CAP_HOLES = 13.0  # radius of the ring of six holes on the ankle cap
 CAP_BOLTS = [(s * CAP_HOLES * math.sin(math.pi / 3), -CAP_HOLES / 2) for s in (1, -1)]  # a, c: two of the servo's own 2 x 6 screws, in the lowest holes
 SWING = -100, 106  # degrees from straight up, forward positive: where the plugs and their wires pass, seen from the foot
 CAP = 18.6  # radius: just inside the shin cover's round edge
-CAP_TOP = 121.4  # y: the wires need 6 beyond the plugs to turn upward
+CAP_TOP = 122.6  # y: the wires need 7.7 beyond the plugs to turn upward
 
 
 def block(x0, x1, y0, y1, z0, z1):
@@ -196,13 +196,14 @@ def turned(profile, start):
 
 
 GUARD_SIDE = [(-11, -95), (-11, -138), (-20, -156), (-46, -156), (-58.5, -138.8), (-58.5, -95)]
-GUARD_IN, GUARD_OUT = 117.0, 119.2  # y of its outer wall
+GUARD_IN, GUARD_OUT = 118.5, 120.9  # y of its outer wall
+LIP = 115.5, 116.5  # y of the lip that reaches in under the thigh cover, over the wires
 
 
 def shin_guard():
     """The white cover of the shin, held by two screws to the outer shin plate. It ends on circles round the knee and the ankle."""
     g = GUARD_OUT
-    hull = Hull(side=GUARD_SIDE, top=[(100, 66), (100, g), (-160, g), (-160, 66)], front=[(66, -60), (66, -200), (g, -200), (g, -60)], extra=chamfer_ring(GUARD_SIDE, g, 8), bevel=2, mid=(-35, 93, -125))
+    hull = Hull(side=GUARD_SIDE, top=[(100, 66), (100, g), (-160, g), (-160, 66)], front=[(66, -60), (66, -200), (g, -200), (g, -60)], extra=chamfer_ring(GUARD_SIDE, g, 9.7), bevel=2, mid=(-35, 93, -125))
     shape = hull.layer(-WALL, 0) - block(-200, -13.5, 0, 70, -300, 200) - block(-51.1, -19, 0, GUARD_IN, -300, 200) - block(-200, 200, 0, 66.1, -300, 200)
     shape -= block(-200, -40, 0, 111.6, -300, 200)  # behind, only the facet that goes round the plate's edge
     shape = shape - block(-200, 200, 0, 200, -100, 0) - block(-30, 200, 0, GUARD_IN, -200, -133.5)
@@ -211,13 +212,15 @@ def shin_guard():
     face = -legs.OUTER + legs.THICK
     for u, w in legs.GUARD:
         shape += across(u, legs.KNEE[1] + w, 7.0, face, GUARD_IN + 0.5)
-    shape -= block(X - 7.7, X + 7.7, 100, GUARD_IN + 0.6, -200, -126)  # the wires come up from the cap here
+    shape -= block(X - 7.7, X + 7.7, 100, GUARD_IN + 0.8, -200, -126)  # the wires come up from the cap here
     for u, w in legs.GUARD:
         shape -= across(u, legs.KNEE[1] + w, rules.CLEARANCE["M2"], 100, 130) + across(u, legs.KNEE[1] + w, 4.6, face + 2.3, 130)
-    shape = shape - across(0, legs.KNEE[1], 79, 108, 140) - across(0, Z, 39, 60, 140)
-    # a tongue over the wires, up to the round edge of the thigh cover
-    tongue = Pos(X, 0, legs.KNEE[1]) * plate([(8.6, -41, 0), (8.6, -37.0, 0), (5, -33.4, 0), (-5, -33.4, 0), (-8.6, -37.0, 0), (-8.6, -41, 0)], GUARD_IN, GUARD_OUT)
-    return shape + tongue
+    shape = shape - across(0, legs.KNEE[1], 79, 108, 140) - across(0, Z, 38.4, 60, 140)
+    # a tongue over the wires, up to the edge of the thigh cover, and a thin lip that goes on under that edge
+    knee = Pos(X, 0, legs.KNEE[1])
+    shape += knee * plate([(8.6, -41, 0), (8.6, -36.4, 0), (5, -32.8, 0), (-5, -32.8, 0), (-8.6, -36.4, 0), (-8.6, -41, 0)], GUARD_IN, GUARD_OUT)
+    shape += knee * plate([(6.4, -36, 0), (6.4, -29.8, 0), (-6.4, -29.8, 0), (-6.4, -36, 0)], *LIP)
+    return shape + knee * plate([(6.4, -36, 0), (6.4, -34.4, 0), (-6.4, -34.4, 0), (-6.4, -36, 0)], LIP[0], GUARD_IN + 0.1)
 
 
 def parts():

@@ -19,8 +19,8 @@ START, END = (4.95, 13.3), (0.0, -18.0)  # u, w: the knee servo's front socket, 
 REACH = 19.5  # farthest the middle of the bundle may get from the axis: the thigh cover's inside is at 22.4
 WIRE = 1.7  # thick: 22 AWG with silicone round it
 LANES = {"servo cable": (-2.6, 0.85), "second cable": (2.5, -0.85)}  # sideways in the channel, and higher or lower in the loop
-LEVEL, CHANNEL, PLUG = 118.6, 115.1, 111.4  # h of the loop, of the wires in the channel, and of a plug's end
-OVER = 117.0  # h where they turn down into the ankle's plugs, under the ankle cap
+LEVEL, CHANNEL, PLUG = 118.6, 114.5, 111.4  # h of the loop, of the wires in the channel, and of a plug's end
+OVER = PLUG + 4 * WIRE  # h where they turn down into the ankle's plugs, under the ankle cap: no sharper than a wire should bend
 ANKLE_PLUGS = 4.95, -65.35  # u to each side, w
 PIECES = 30
 
@@ -94,7 +94,7 @@ def way(knee: float = 0.0) -> list[tuple[str, np.ndarray]]:
     for w in np.linspace(END[1] - 1.5, -31, 8):
         points.append(("shin", np.array([0, w, _smooth(LEVEL, CHANNEL, (END[1] - w) / 13)])))
     for w in np.linspace(-34, ANKLE_PLUGS[1] + OVER - PLUG, 10):
-        points.append(("shin", np.array([0, w, _smooth(CHANNEL, OVER, (-46 - w) / 13)])))
+        points.append(("shin", np.array([0, w, _smooth(CHANNEL, OVER, (-45.3 - w) / 12.5)])))
     for a in np.linspace(0, np.pi / 2, 6)[1:]:
         points.append(("shin", np.array([0, ANKLE_PLUGS[1] + (OVER - PLUG) * (1 - np.sin(a)), PLUG + (OVER - PLUG) * np.cos(a)])))
     return points
