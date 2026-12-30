@@ -24,6 +24,9 @@ class Blocked:
     LEAST = 0.06  # m/s, slower walks can't be told from standing
     START = 0.8  # s it has to get going, or to change direction
     SHARE = 0.3  # of the walk it was told. If it gets less than this, it gets nowhere
+    # The same to the side. At a wall walk v2's feet slide there, and that counts as walking. It fits only a walk that
+    # goes sideways about as fast as it is told: test_steps.py says so if a new one doesn't.
+    SIDEWAYS = 0.7
     FOR = 1.0  # s that has to last
     AWAY = math.radians(60)  # this far off the way it was blocked is another direction
 
@@ -67,7 +70,8 @@ class Blocked:
         if self.walking < self.START:
             return
         told, gone = np.mean(self.told, axis=0), np.mean(self.gone, axis=0)
-        self.stuck = self.stuck + TICK if gone @ told < self.SHARE * (told @ told) else 0.0
+        share = self.SHARE + (self.SIDEWAYS - self.SHARE) * told[1] ** 2 / (told @ told)
+        self.stuck = self.stuck + TICK if gone @ told < share * (told @ told) else 0.0
         if self.stuck >= self.FOR:
             # What is missing is what the thing takes away: along a wall it still slides.
             ahead, missing = math.atan2(told[1], told[0]), told - gone
