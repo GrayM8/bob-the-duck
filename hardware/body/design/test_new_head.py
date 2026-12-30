@@ -10,8 +10,11 @@
 uv run test_new_head.py
 """
 
-import new_head
+import math
+
+import new_head  # first: it knows where hardware/model is
 import check_new_head as c
+import numpy as np
 
 
 def test_corner_caps_are_flat_with_an_even_margin(solids):
@@ -24,6 +27,15 @@ def test_corner_caps_are_flat_with_an_even_margin(solids):
 
 def test_nothing_runs_over_an_edge(solids):
     assert c.folded(solids) == []
+
+
+def test_the_back_is_solid_behind_the_seam(solids):
+    """Nothing is drawn on this strip of the roof, so a hole or a thin place there is a room cut too deep from the inside."""
+    points, sides = solids["head_cowl"].pieces[0]
+    slope = math.atan(new_head.T15)
+    below = new_head.STEP + 0.8  # mm: in the middle of a wall that is still 1.6 thick
+    spots = [np.array([x, y, new_head.roof(x) - below / math.cos(slope)]) for x in np.arange(-26, 4, 0.5) for y in np.arange(-60, 61, 1.0)]
+    assert [p.round(1).tolist() for p in spots if c.off_surface(p, points, sides) < 0.75] == []
 
 
 def test_a_folded_cap_is_caught(solids):

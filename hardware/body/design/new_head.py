@@ -363,7 +363,7 @@ def cap(parts, shape, side, s):
 def back(parts):
     """White. Sits one step in, with a lip under the hood. Carries the speaker and both antennas. Prints standing on its lip."""
     shape = fuse(HELM.layer(-STEP - 2.4, -STEP) & box(-300, ROOF - 0.4, -300, 300, SPLIT - 0.5, 400), HELM.layer(-STEP - 2.4, -STEP - 0.7) & box(-300, ROOF + 8, -300, 300, SPLIT, 400))
-    shape = shape - box(ROOF, ROOF + 9, -26, 26, 226, 242) - box(-12, ROOF, -54, -48, 200, 233.0)  # room for the microphone ring and the corner of the computer
+    shape = shape - box(ROOF, ROOF + 9, -26, 26, 226, 242) - (box(-12, ROOF, -54, -48, 200, 240) & HELM(-STEP - 1.75))  # room for the microphone ring and the corner of the computer
     inner = HELM(-STEP - 1)
     shape = speaker_holder(parts, shape, inner)
     # two long posts down to the bearing holder
