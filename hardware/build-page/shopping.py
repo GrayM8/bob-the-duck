@@ -73,6 +73,13 @@ def board():
     return module
 
 
+def cables(part: dict) -> list:
+    """The connections that a row of parts.toml is for."""
+    from connections import ALL
+
+    return [one for one in ALL if any(fnmatchcase(one.id, name) for name in part.get("cable", []))]
+
+
 def cheapest(need: float, packs: list) -> list:
     """Which packs hold at least `need` for the least money."""
     packs = [tuple(pack) for pack in packs]
@@ -99,8 +106,10 @@ class Robot:
         self.made = [wire for wire in self.model.wires if wiring.made_here(wire)]  # servo cables we make
         self.blanks = sum(item.part.id == "blank_plug" and "adapter" not in item.id for item in self.model.items)  # the servo adapter's plugs are on the power board's list
         places = {item.id: item for item in wiring.fit_into(self.model.items)}
-        for wire in self.model.wires:
-            if not wire.part and wire.gauge[-3:] == "AWG" and not wire.start.startswith("battery."):  # the battery brings its own
+        ready = {wire for part in load()["part"] if part.get("ready") for one in cables(part) for wire in one.wires}  # they come with something, such as the battery
+        self.wires = [wire for wire in self.model.wires if not wire.part and wire.id not in ready]
+        for wire in self.wires:
+            if wire.gauge.endswith("AWG"):
                 self.meters[wiring.kind(wire)] += wiring.many(wire) * wiring.cut_length(wire, places) / 1000
 
     def matching(self, names: list[str]) -> list[str]:
@@ -183,6 +192,8 @@ def before_the_rest(part: dict, row: Row):
 
 def missing(robot: Robot) -> list[Row]:
     """What the model holds and the list doesn't, with the price the model knows, so that nothing gets lost."""
+    from connections import ALL
+
     paid = [name for part in load()["part"] for name in part.get("model", [])]
     found = []
     for one in load()["with"]:
@@ -198,9 +209,11 @@ def missing(robot: Robot) -> list[Row]:
     for plastic in sorted({part.material for part in robot.parts.values() if part.kind == "printed"}):
         if not any(fnmatchcase(plastic, kind) for part in load()["part"] for kind in part.get("plastic", [])):
             found.append(Row(NEW, f"Plastic: {plastic}", "Some printed parts are made of it.", robot.grams([plastic], None), "g", flag="No price yet"))
-    bought = {part["wire"]["thick"] for part in load()["part"] if "wire" in part} | {thick for part in load()["part"] for thick in part.get("ready", [])}
+    bought = {part["wire"]["thick"] for part in load()["part"] if "wire" in part}
     for thick in sorted(robot.meters.keys() - bought):
         found.append(Row(NEW, f"Wire, {thick}", "The 3D model has wires this thick.", robot.meters[thick], "m", flag="No price yet"))
+    known = {one.id for part in load()["part"] for one in cables(part)}
+    found += [Row(NEW, f"Cable: {one.start} to {one.end}", "It's among his connections, and no row of the list is for it.", 1, flag="No price yet") for one in ALL if one.id not in known]
     return found
 
 

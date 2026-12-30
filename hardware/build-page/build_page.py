@@ -9,7 +9,6 @@ has to be kept up to date by hand, and the page itself isn't in the repo.
 import base64
 import io
 import re
-import subprocess
 import sys
 from datetime import date
 from html import escape
@@ -72,7 +71,7 @@ def how_many(row: Row) -> str:
     if not row.unit:
         need = f"{row.need:g}"
     elif row.unit == "g":
-        need = f"{row.need:.0f} g"
+        need = f"{row.need:.0f} g" if row.need >= 1 else "under 1 g"
     else:
         need = f"{row.need:.1f} m"
     unit = f" {row.unit}" if row.unit else ""
@@ -109,7 +108,8 @@ def where(row: Row) -> str:
 
 def buy_words(row: Row) -> str:
     packs = " and ".join(f"{n} x {size:,}{' ' + row.unit if row.unit else ''}" if size > 1 else str(n) for n, size, _ in row.packs)
-    return f"{packs} x {row.name}" if all(size == 1 for _, size, _ in row.packs) else f"{row.name}: {packs}"
+    said = f"{packs} x {row.name}" if all(size == 1 for _, size, _ in row.packs) else f"{row.name}: {packs}"
+    return f"{said} ({row.flag})" if row.flag else said
 
 
 def list_row(row: Row) -> str:
@@ -254,14 +254,13 @@ def the_questions(robot) -> str:
 
 
 def state() -> str:
-    """Which robot this is about: the newest version, and whether his drawings have changed since its tag."""
-    robots = versions.robots(versions.load())
+    """Which robot this is about: his newest version, and whether a part of him has got a new one since."""
+    data = versions.load()
+    robots = versions.robots(data)
     if not robots:
         return "Bob before his first version"
-    version = robots[-1]["version"]
-    no_robot = [f":(top,exclude,glob){files}" for files in ("**/*.md", "**/test_*.py", "hardware/build-page/**")]  # texts, tests and this page
-    same = subprocess.run(["git", "diff", "--quiet", version, "--", "hardware", *no_robot], cwd=HERE.parents[1], capture_output=True).returncode == 0
-    return f"Bob {version}" if same else f"Bob {version} with later changes"
+    same = not versions.differences(robots[-1]["parts"], versions.parts_in_use(data))
+    return f"Bob {robots[-1]['version']}" + ("" if same else " with later changes")
 
 
 def missing_labels() -> str:
@@ -271,7 +270,7 @@ def missing_labels() -> str:
 
 def coming() -> str:
     """What the list can't be sure of yet, as long as the 3D model misses cables."""
-    return "The head's USB cables, ribbons and small wires are still being worked out and may add a few dollars. " if any(one.open for one in connections.ALL) else ""
+    return "The head's USB cables, ribbons and small wires are still being worked out. What the list has for them is a draft and may change by a few dollars. " if any(one.open for one in connections.ALL) else ""
 
 
 def page(robot: Robot | None = None) -> str:

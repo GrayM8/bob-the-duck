@@ -68,7 +68,8 @@ def test_what_the_power_boards_list_has_is_paid_once(robot, listed):
 def test_all_wires_are_counted_whatever_their_color(robot, listed):
     import wiring
 
-    ours = [wire for wire in robot.model.wires if wire.gauge.endswith("22 AWG") and not wire.part and not wire.start.startswith("battery.")]
+    ours = [wire for wire in robot.wires if wire.gauge.endswith("22 AWG")]
+    assert not {"battery_plus", "adapter_data"} & {wire.id for wire in ours}, "these come with the battery and with the power board"
     places = {item.id: item for item in wiring.fit_into(robot.model.items)}
     each = {wire.id: 3 if "servo data" in wire.carries else 2 if wire.gauge.startswith("2 x ") else 1 for wire in ours}
     assert len({wire.color for wire in ours}) > 1 and set(each.values()) == {1, 2, 3}
@@ -124,6 +125,7 @@ def test_every_row_says_where_and_when():
 def test_the_page_holds_everything(robot, listed, page):
     assert "Nothing has to be bought yet" in page
     assert page.count('<tr class="one"') == len(listed)
+    assert all(escape(f"({row.flag})") in page for row in listed if row.flag), "whoever copies the list has to see the warnings, too"
     ids = re.findall(r'\sid="([^"]+)"', page)
     assert len(ids) == len(set(ids))
     told = [adds for _, _, some in build_page.once(robot.model.steps) for adds in some]
@@ -169,3 +171,40 @@ def test_every_cable_has_two_labels(robot, page):
     assert {"J4, left knee", "Left knee servo, rear socket"} == set(next(one.ends for one in some if one.cable == "Cable to the left knee"))
     assert all(escape(end) in page for one in some for end in one.ends)
     assert f"({labels.mark(some)})".encode() in labels.SHEET.read_bytes(), "run `uv run ../build-page/labels.py` and commit cable_labels.pdf"
+
+
+def test_every_connection_has_its_cable_on_the_list(robot):
+    """And every cable on the list has a connection, or an older version's cables stay on it."""
+    from connections import ALL, BY_ID
+
+    data = shopping.load()["part"]
+    bought = {one.id for part in data for one in shopping.cables(part)}
+    assert not [one.id for one in ALL if one.id not in bought], "parts.toml has no row for these: give one to `cable`"
+    for part in data:
+        name, mine = part["name"], shopping.cables(part)
+        for id in part.get("cable", []):
+            assert any(shopping.fnmatchcase(one, id) for one in BY_ID), f"{name}: there is no connection {id} in connections.py"
+        if part["group"] == "Wires and plugs" or "cable" in name.lower() and part["group"] != "Tools":
+            assert bool(mine) != part.get("everywhere", False), f"{name}: which connections is it for?"
+        if "cable" in name.lower() and mine:
+            assert part.get("count", 0) <= len(mine), f"{name}: more cables than connections"
+
+
+def test_each_wire_is_bought_for_the_connections_made_of_it(robot):
+    import wiring
+    from connections import ALL
+
+    of = {wire: one.id for one in ALL for wire in one.wires}
+    made, ours = {}, {of[wire.id] for wire in robot.wires}
+    for wire in robot.wires:
+        made.setdefault(wiring.kind(wire), set()).add(of[wire.id])
+    for part in shopping.load()["part"]:
+        if "wire" in part:
+            assert {one.id for one in shopping.cables(part)} & ours == made.get(part["wire"]["thick"], set()), part["name"]
+
+
+def test_a_connection_nobody_listed_shows_up(robot, monkeypatch):
+    import connections
+
+    monkeypatch.setattr(connections, "ALL", [*connections.ALL, connections.Connection("new", "Computer", "Tail light", "signal", open="Just an idea.")])
+    assert [row.name for row in shopping.missing(robot) if row.name.startswith("Cable")] == ["Cable: Computer to Tail light"]
