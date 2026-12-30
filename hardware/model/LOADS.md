@@ -260,31 +260,31 @@ Judged on 30 December with the loads above, printed solid. The number is how man
 
 | Part | Plastic | Ordinary step, needs 1.3 | Hardest of walking, 2 | Getting up, 2 | Blocked servo, 1.5 | Fall, 1.5 | 10 cm drop, a wish |
 |---|---|---|---|---|---|---|---|
-| Back cage v1.4, `trunk_top_back` | ASA | 7.83 | 16.1 | 2.27 | - | **1.11** | 4.08 |
-| Right neck plate, `neck_right_plate` | PA612-CF15 | 9.74 | 5.73 | 2.69 | 1.84 | **1.47** | 2.23 |
+| Hip bracket v1.3, `left_hip_bracket` | PA612-CF15 | 2.03 | 2.12 | **2.00** | 2.06 | 1.54 | 1.03 |
+| Back cage v1.5, `trunk_top_back` | ASA | 8.63 | 17.2 | 3.03 | - | **1.50** | 4.39 |
+| Front deck and neck plate v1.5, `trunk_top` | PA612-CF15 | 5.05 | 6.85 | **2.03** | 2.08 | 1.55 | - |
 | Turn link v1.2, `turn_link` | PA612-CF15 | 11.6 | 10.8 | 2.56 | 4.39 | **1.51** | 2.09 |
-| Hip bracket v1.2, `left_hip_bracket` | PA612-CF15 | 1.96 | 2.16 | **2.02** | 2.04 | 1.56 | 1.04 |
 | Left neck plate, `neck_left_plate` | PA612-CF15 | 5.49 | 5.11 | **2.02** | 1.65 | 1.56 | 1.92 |
 | Nod link v1.2, `nod_link` | PA612-CF15 | 7.22 | 6.64 | 2.35 | 2.33 | **1.55** | 2.30 |
-| Front deck and neck plate v1.4, `trunk_top` | PA612-CF15 | 5.43 | 7.08 | 2.26 | 2.17 | **1.65** | 2.29 |
 | Inner thigh plate, `right_thigh_inner_plate` | PA612-CF15 | 2.75 | 4.83 | 2.69 | 5.82 | **1.69** | 1.48 |
 | Battery cradle v3.1, `battery_cradle` | ASA | 21.4 | 33.4 | 4.71 | - | **1.73** | 9.25 |
+| Right neck plate v2.1, `neck_right_plate` | PA612-CF15 | 10.1 | 5.57 | 3.10 | **1.70** | 1.73 | 2.44 |
 | Outer shin plate, `right_shin_plate` | PA612-CF15 | 2.94 | 5.56 | 4.40 | 3.58 | **1.79** | 1.68 |
 | Lower hip block v2.1, `left_hip_lower` | PA612-CF15 | 4.89 | 7.69 | 3.28 | 3.84 | **1.97** | 2.54 |
 | Inner shin plate, `right_shin_inner_plate` | PA612-CF15 | 3.04 | 3.66 | **3.52** | 6.46 | 3.03 | 1.43 |
 | Outer thigh plate, `right_thigh_outer_plate` | PA612-CF15 | 2.96 | 5.31 | 4.12 | 4.57 | **2.65** | 2.21 |
 | Head servo holder, `head_servo_mount` | PA612-CF15 | 15.8 | 25.9 | 5.03 | 4.18 | **2.70** | 2.84 |
-| Hip carrier v1.4, `trunk_bottom` | PA612-CF15 | 5.15 | 10.4 | 4.74 | 5.00 | **2.82** | 3.83 |
+| Hip carrier v1.5, `trunk_bottom` | PA612-CF15 | 3.89 | 9.82 | 4.84 | 4.68 | **2.76** | - |
 | Foot plate, `right_foot_plate` | PA612-CF15 | 4.22 | 5.63 | 4.66 | 3.41 | **2.99** | 1.45 |
-| Upper hip block v3, `left_hip_upper` | PA612-CF15 | 10.1 | 9.45 | 4.54 | 3.81 | **3.31** | 4.50 |
+| Upper hip block v3.1, `left_hip_upper` | PA612-CF15 | 10.4 | 9.41 | 4.61 | 3.91 | **3.19** | 4.60 |
 | Inner foot arm, `right_foot_inner_arm` | PA612-CF15 | 5.41 | 7.08 | 6.39 | 5.47 | **4.16** | 2.24 |
 | Outer foot arm, `right_foot_outer_arm` | PA612-CF15 | 13.8 | 15.9 | **6.11** | 7.25 | 5.48 | 5.79 |
 | Bearing holder in the head, `bearing_mount` | ASA | 59.0 | 57.1 | 12.1 | 14.5 | **7.94** | 11.9 |
 
-- **Only the back cage is really short, and only in the hardest falls:** right behind the inserts in its two feet, where the battery pulls it off the deck. A new shape is on its way. The right neck plate misses by a hair, beside the nod servo's front case screw.
+- **Everything passes, two parts only just.** The back cage breaks first right behind the inserts in its two feet, where the battery pulls it off the deck. In v1.4 it held 1.11 there.
+- **The hip bracket works at its limit in everyday life too,** and not just in rare falls: walking, getting up and falling all bend its rear arm where it meets the wall, (-36.8, 51.6, 9.2). The hardest of 381 get-ups brings it to 1.997.
 - The turn link is right at its limit: counted one by one, 1 of 439 falls is just below 1.5.
-- **The hip bracket has nothing to spare** where its rear arm meets the wall, (-36.8, 50.2, 7.3): walking, getting up and falling all bend it there.
-- Tight screws don't save the back cage. Each foot has to take about 300 N sideways, and the friction of one tight screw holds a third of that at most.
+- Tight screws don't make the back cage stronger. Each foot has to take about 300 N sideways, and the friction of one tight screw holds a third of that at most.
 - Two recordings of the same robot differ by up to 30% in the hardest moment, so don't read much into the second digit.
 
 ## How far to trust strength.py

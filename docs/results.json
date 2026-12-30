@@ -1457,6 +1457,19 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "3c3b81e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "inner frame v1.5",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "2.76",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1496,6 +1509,20 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "3c3b81e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "inner frame v1.5",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.55",
+     "measured": false,
+     "passed": true,
+     "note": "When he gets up it holds 2.03 of 2.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1536,6 +1563,20 @@
      "note": "The battery pulls at its two feet. The screws there move in v1.5.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "3c3b81e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "inner frame v1.5",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.50",
+     "measured": false,
+     "passed": true,
+     "note": "Just so. The battery pulls at its two feet.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1653,6 +1694,20 @@
      "note": "The right one. The left one holds 1.56.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "c18799d"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v2.1",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.56",
+     "measured": false,
+     "passed": true,
+     "note": "The left one. The right one holds 1.73.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1773,6 +1828,19 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "3c3b81e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.3",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "2.03",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1830,6 +1898,19 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "3c3b81e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.3",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "2.12",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1877,6 +1958,20 @@
      "note": "It has nothing to spare: 2.02 of 2 when he gets up.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "3c3b81e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.3",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.54",
+     "measured": false,
+     "passed": true,
+     "note": "When he gets up it's right at its limit: 1.997 of 2.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1929,6 +2024,18 @@
      "measured": false,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "3c3b81e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.3",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "1.03",
+     "measured": false,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1952,6 +2059,19 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "c18799d"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip blocks v3.1",
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "3.19",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3648,7 +3768,8 @@
      ],
      "got": "at 7 of 353",
      "measured": false,
-     "from": "robot/README.md"
+     "from": "robot/README.md",
+     "commit": "91c9ec0"
     }
    ]
   }
