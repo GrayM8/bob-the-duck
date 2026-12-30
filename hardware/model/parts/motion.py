@@ -428,7 +428,7 @@ def adapter_rooms():
 
 
 SERVO_ADAPTER = Part(
-    id="servo_adapter", name="Servo board", kind="bought", layer="electronics", purpose="Lets the computer talk to all the servos over one USB cable.",
+    id="servo_adapter", name="Servo board", kind="bought", layer="electronics", purpose="Lets the computer talk to all the servos over three thin wires.",
     bodies=adapter_bodies, grams=16, maker="Waveshare Bus Servo Adapter (A)", link="https://www.waveshare.com/bus-servo-adapter-a.htm",
     shape=Shape("maker drawing", "https://docs.waveshare.com/Bus_Servo_Adapter_A", .4,
                 "The board's outline and holes are exact. The places of the plugs are read off Waveshare's picture. All heights are estimated from what such plugs usually measure: about 11 above the board, 2 below."),

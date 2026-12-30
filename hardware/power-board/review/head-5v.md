@@ -40,8 +40,8 @@ If the head should not change: keep the XL330 and wait for stock.
 | Resettable fuse, Littelfuse 60R110XU | 1 | *0.80* |
 | Capacitor, 470 uF, 10 V | 1 | *0.40* |
 | Diode 1N5817, one for each eye | 2 | 0.39 |
-| 2 x 5 socket housing with crimp contacts for the Pi's pins 1 to 10 | 1 | *1.50* |
-| **In all, without wire** | | **about 34** |
+| Socket housings with crimp contacts for the Pi's pins: 2 x 7 for 1 to 14, and 2 x 2 for 31 to 34 | 1 each | *2* |
+| **In all, without wire** | | **about 34.50** |
 
 *Italic = my guess or a price seen in a search.* Two XL330 alone would be $55.
 
@@ -51,7 +51,7 @@ Pololu D36V50F5, 5.5 A. All in amps at 5 V.
 
 | Load | Usual | Most | Fed through |
 |---|---|---|---|
-| Raspberry Pi 5 with its fan | 1.0 | 1.8 | pins 2 and 4, ground 6 and 9 |
+| Raspberry Pi 5 with its fan | 1.0 | 1.8 | pins 2 and 4, ground 6 and 14 |
 | Depth camera | 0.3 | 0.35 | the Pi's USB |
 | Hearing board and speaker | 0.25 | 0.8 | its own 5 V plug |
 | Two eyes | 0.2 | 0.3 | a 1N5817 diode each |
@@ -70,6 +70,6 @@ It fits even with both antennas blocked. With XL330s it would be 6.5 A and would
 - The speaker shares no wire with the Pi, only the regulator.
 - Set `PSU_MAX_CURRENT=5000` once, or the Pi limits its USB sockets to 0.6 A in all. Never power it through its own USB-C at the same time.
 
-**Plugs that can't be swapped.** The Pi's pins 1 to 10 (5 V, ground, sensor cable, eyes) go into one 2 x 5 housing at the end of the pin row, so nothing can shift by a pin. The hearing board and the eyes have plugs of their own shape. The lamp is soldered. The antennas' 5 V sits in a screw terminal.
+**Plugs that can't be swapped.** The Pi's pins 1 to 14 (5 V, ground, sensor cable, eyes, lamp) go into one 2 x 7 housing at the end of the pin row, so nothing can shift by a pin. The servos' three wires go into a 2 x 2 housing on pins 31 to 34, where a shifted plug meets no power. [robot/pins.toml](../../../robot/pins.toml) lists every pin. The hearing board and the eyes have plugs of their own shape. The lamp is soldered. The antennas' 5 V sits in a screw terminal.
 
 **To measure:** everything on, both antennas held still by hand, speaker loud. `vcgencmd get_throttled` must stay 0, and the 5 V at the Pi's pins above 4.8 V.

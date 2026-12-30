@@ -6,7 +6,7 @@ VBAT  the battery's plus wire          VF  after the main fuse: live whenever th
 VQ    behind the main switch (Pololu 2815): on while the key is in. Feeds the head
 VS    behind the servo switch Q1       V_J3 to V_J7  one servo socket's plus, after its own fuse
 DATA  the servos' data wire, from the bought servo adapter. D_J3 to D_J7: one socket's data, after its resistor
-TX    what the computer sends, taken off before the adapter's driver, so that no servo can pull it down. Keeps the timer running
+TX    what the computer sends, from the serial cable in front of the adapter, so that no servo can pull it down. Keeps the timer running
 FEED  goes out to the key on the back, which is two switches in one: ON comes back from one half and works the main switch,
 ON_2 from the other and feeds the timer, so each half cuts the servos in a way of its own
 """
@@ -80,6 +80,7 @@ PARTS = {
     "main_fuse": Bought("Littelfuse", "029707.5WXNV", "MINI blade fuse 7.5 A, brown", 0.40, OLDER, "https://www.littelfuse.com/products/fuses-overcurrent-protection/fuses/automotive-aftermarket-products-fuses/blade-fuses-shunts-automotive-aftermarket/mini", "any 7.5 A MINI fuse from a car parts shop", spare=1),
     "fuse_holder": Bought("Keystone", "3568", "Holder for a MINI blade fuse", 1.17, SEEN, DIGIKEY + "keystone-electronics/3568/2137306"),
     "servo_fuse": Bought("Littelfuse", "0251004.MXL", "Fast fuse 4 A with wire legs, 125 V", 0.96, SEEN, "https://www.littelfuse.com/products/fuses/axial-radial-thru-hole-fuses/pico-fuses/251.aspx", "0251004.NRT1L or .MRT1L, the same fuse on tape", spare=3),
+    "adapter_fuse": Bought("Bourns", "MF-R010", "Fuse that resets itself: holds 0.1 A, opens at 0.2 A, 60 V", 0.40, GUESS, "https://www.bourns.com/products/circuit-protection/resettable-fuses-multifuse-pptc", "Littelfuse 60R010"),
     "small_fuse": Bought("Bourns", "MF-R005-0", "Fuse that resets itself: holds 0.05 A, opens at 0.1 A, 60 V", 0.38, SEEN, DIGIKEY + "bourns-inc/MF-R005-0/1232764"),
     "absorber": Bought("Littelfuse", "1.5KE15A", "Spike absorber, starts at 14.3 to 15.8 V, one way", 0.70, OLDER, DIGIKEY + "littelfuse-inc/1-5KE15A/285854", "STMicroelectronics or Yageo 1.5KE15A"),
     "charge_diode": Bought("SMC or Vishay", "SB540", "Schottky diode 40 V, 5 A", 0.54, SEEN, "https://www.vishay.com/en/product/88721/", "SB560, 1N5822"),
@@ -104,9 +105,9 @@ PARTS = {
 }
 EXTRAS = [  # not on the drawing, but paid for with the board
     Bought("JLCPCB", "2 layers, 84 x 44 mm, 1.6 mm, 1 oz", "Five bare boards with the slow shipping", 12.00, "guess from others' orders in 2026", "https://jlcpcb.com/", "OSH Park: three boards for $28.64, shipping free, no duty"),
-    Bought("Waveshare", "Bus Servo Adapter (A)", "Joins the computer's USB to the servos' data wire", 4.99, "maker's page, Dec 29, 2026", "https://www.waveshare.com/bus-servo-adapter-a.htm"),
+    Bought("Waveshare", "Bus Servo Adapter (A)", "Joins the computer's serial port to the servos' data wire", 4.99, "maker's page, Dec 29, 2026", "https://www.waveshare.com/bus-servo-adapter-a.htm"),
     Bought("Adafruit", "261", "Plug with 100 mm of wire for J12", 0.75, "maker's page in a search result, Dec 30, 2026", "https://www.adafruit.com/product/261"),
-    Bought("any", "2 jumper wires with a socket at one end, 200 mm", "Lengthen it to the adapter's TX and GND pins", 0.30, GUESS, ""),
+    Bought("any", "2 thin silicone wires, 30 AWG, 200 mm", "Lengthen it to the serial cable at the adapter", 0.30, GUESS, ""),
     Bought("any", "pins, 2 x 6, and 100 mm of bare 1 mm copper wire", "Joins the 2815 to the board", 0.60, GUESS, ""),
     Bought("DigiKey", "UPS Ground", "Shipping the parts", 6.99, "shop's page, Dec 30, 2026", "https://www.digikey.com/en/help/same-day-shipping"),
     Bought("any", "cable tie 2.5 mm, nylon screw M3 x 8 with nut", "Hold the battery wires and Q1", 0.50, GUESS, ""),
@@ -165,8 +166,9 @@ def design() -> list[Placed]:
         Placed("U3", "Regulator_Linear:L78L05_TO92", "78L05", TO92, {"1": "P5V", "2": GND, "3": "ON_2"}, "regulator", "5 V for the timer, straight from the key's other half: without it no timer, and without the timer no servos."),
         Placed("C5", "Device:C_Polarized", "47u 25V", CAN5, two("ON_2", GND), "hold", "Steadies U3, and feeds it for 0.02 s if the key's other contact is shaken open."),
         capacitor("C6", "100n", "P5V", GND, "c100n", "Steadies U3 and U2."),
-        Placed("J9", "Servo socket", "Servo adapter", SERVO, {"1": GND, "2": None, "3": "DATA"}, "servo_socket", "An ordinary servo cable from the bought adapter. Only data and ground: the adapter's chips run from USB."),
-        Placed("J12", "Talk socket", "Adapter TX", "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical", {"1": "TX", "2": GND}, "talk_socket", "What the computer sends, from the adapter's UART pins. Another kind of plug than the servos', so that their 12 V can never get into it."),
+        Placed("J9", "Servo socket", "Servo adapter", SERVO, {"1": GND, "2": "V_J9", "3": "DATA"}, "servo_socket", "An ordinary servo cable from the bought adapter. Its 12 V only feed the adapter's own chips."),
+        Placed("F8", "Device:Polyfuse", "0.1 A", "Capacitor_THT:C_Disc_D7.5mm_W2.5mm_P5.00mm", two("V_J9", "VS"), "adapter_fuse", "The adapter takes about 0.03 A (a guess). From behind Q1, so that the timer and the key also cut a servo cable that is plugged in here by mistake."),
+        Placed("J12", "Talk socket", "TX", "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical", {"1": "TX", "2": GND}, "talk_socket", "What the computer sends: joined into the serial cable from the head, next to the adapter. Another kind of plug than the servos', so that their 12 V can never get into it."),
         resistor("R10", "4.7k", "TX", "TRIG", "r4k7", "With C7: hides spikes from the motors. With R21: see there."),
         resistor("R21", "2.2k", "P5V", GND, "r2k2", "Without it, J12's signal could feed U2 through its input and keep the servos on with the key out."),
         capacitor("C7", "47p", "TRIG", GND, "c47p", "See R10.", "Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm"),

@@ -310,7 +310,8 @@
         "version": "v3.3",
         "date": "2026-12-30 02:55",
         "state": "in use",
-        "what": "Tail cover v4 with the power button, the rest as in v3.2."
+        "what": "Tail cover v4 with the power button, the rest as in v3.2.",
+        "commit": "580c5f3"
       }
     ]
   },
@@ -346,7 +347,8 @@
         "version": "v4",
         "date": "2026-12-30 02:55",
         "state": "in use",
-        "what": "Smooth, without the dish: only the key of the power button and its slit of light look out."
+        "what": "Smooth, without the dish: only the key of the power button and its slit of light look out.",
+        "commit": "580c5f3"
       }
     ]
   },
@@ -410,7 +412,8 @@
         "version": "v3",
         "date": "2026-12-30 02:55",
         "state": "in use",
-        "what": "A sloped seat for the power button instead of rails for a slide switch, a fin to tie the wires to, and thicker walls over the slot of the battery's bar."
+        "what": "A sloped seat for the power button instead of rails for a slide switch, a fin to tie the wires to, and thicker walls over the slot of the battery's bar.",
+        "commit": "580c5f3"
       }
     ]
   },
@@ -898,9 +901,15 @@
       {
         "version": "v3.1",
         "date": "2026-12-30 01:35",
-        "state": "being worked on",
-        "what": "The timer listens to what the computer sends and no longer to the servos' wire, where servos without power might have drowned out the first message. The key's contacts may be shaken open for a moment. The servos' power comes on more slowly, so that a shorted cable heats its switch less. About $56, or $65 with its main switch. The 3D model still shows v2.1.",
+        "state": "replaced",
+        "what": "The timer listens to what the computer sends and no longer to the servos' wire, where servos without power might have drowned out the first message. The key's contacts may be shaken open for a moment. The servos' power comes on more slowly, so that a shorted cable heats its switch less. About $56, or $65 with its main switch.",
         "commit": "2d4bec9"
+      },
+      {
+        "version": "v3.2",
+        "date": "2026-12-30 03:14",
+        "state": "being worked on",
+        "what": "The servo adapter listens to the computer over three thin wires, because a USB cable doesn't fit through the neck. So its socket gets 12 V, through a small fuse of its own and behind the servos' switch. Nothing has to be soldered on the adapter any more. The 3D model still shows v2.1."
       }
     ]
   },
@@ -1038,7 +1047,8 @@
           "date": "2026-12-30 00:04",
           "commit": "29e85db",
           "note": "The look."
-        }
+        },
+        "commit": "580c5f3"
       }
     ]
   }

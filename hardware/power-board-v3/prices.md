@@ -2,7 +2,7 @@
 
 US dollars, without sales tax. **Nothing has been ordered.** Prices in *italics* are guesses. "Search result" means that a web search showed the shop's price; the shop's own page wasn't opened, because most refuse automated reading. This page is made by `python design.py`.
 
-**About $56 for one robot, or $65 with the main switch board (Pololu 2815).** Guesses make up $19 of it, and $12 of that is the boards.
+**About $56 for one robot, or $65 with the main switch board (Pololu 2815).** Guesses make up $20 of it, and $12 of that is the boards.
 
 ## Buying the bare boards
 
@@ -29,6 +29,7 @@ What others paid JLCPCB in 2026: $9.59 for ten small boards without any import f
 | 2 | MINI blade fuse 7.5 A, brown: Littelfuse [029707.5WXNV](https://www.littelfuse.com/products/fuses-overcurrent-protection/fuses/automotive-aftermarket-products-fuses/blade-fuses-shunts-automotive-aftermarket/mini). Or: any 7.5 A MINI fuse from a car parts shop |  + 1 spare | 0.40 | 0.80 | our list of Dec 29, 2026 |
 | 1 | Holder for a MINI blade fuse: Keystone [3568](https://www.digikey.com/en/products/detail/keystone-electronics/3568/2137306) | F1 | 1.17 | 1.17 | search result, Dec 29, 2026 |
 | 8 | Fast fuse 4 A with wire legs, 125 V: Littelfuse [0251004.MXL](https://www.littelfuse.com/products/fuses/axial-radial-thru-hole-fuses/pico-fuses/251.aspx). Or: 0251004.NRT1L or .MRT1L, the same fuse on tape | F3 F4 F5 F6 F7 + 3 spare | 0.96 | 7.68 | search result, Dec 29, 2026 |
+| 1 | Fuse that resets itself: holds 0.1 A, opens at 0.2 A, 60 V: Bourns [MF-R010](https://www.bourns.com/products/circuit-protection/resettable-fuses-multifuse-pptc). Or: Littelfuse 60R010 | F8 | *0.40* | *0.40* | *guess* |
 | 1 | Fuse that resets itself: holds 0.05 A, opens at 0.1 A, 60 V: Bourns [MF-R005-0](https://www.digikey.com/en/products/detail/bourns-inc/MF-R005-0/1232764) | F2 | 0.38 | 0.38 | search result, Dec 29, 2026 |
 | 1 | Spike absorber, starts at 14.3 to 15.8 V, one way: Littelfuse [1.5KE15A](https://www.digikey.com/en/products/detail/littelfuse-inc/1-5KE15A/285854). Or: STMicroelectronics or Yageo 1.5KE15A | D1 | 0.70 | 0.70 | our list of Dec 29, 2026 |
 | 1 | Schottky diode 40 V, 5 A: SMC or Vishay [SB540](https://www.vishay.com/en/product/88721/). Or: SB560, 1N5822 | D2 | 0.54 | 0.54 | search result, Dec 29, 2026 |
@@ -57,13 +58,13 @@ What others paid JLCPCB in 2026: $9.59 for ten small boards without any import f
 | 1 | Socket, 2 pins 2 mm apart: JST [B2B-PH-K-S(LF)(SN)](https://www.digikey.com/en/products/detail/jst-sales-america-inc/B2B-PH-K-S-LF-SN/926611) | J12 | 0.10 | 0.10 | search result, Dec 30, 2026 |
 | 1 | Battery wires with the robot's half of the plug: made by you: XT30U-M on 120 mm of 18 AWG | J1 | 1.80 | 1.80 | our list of Dec 29, 2026 |
 | 1 | Five bare boards with the slow shipping: JLCPCB [2 layers, 84 x 44 mm, 1.6 mm, 1 oz](https://jlcpcb.com/). Or: OSH Park: three boards for $28.64, shipping free, no duty |  | *12.00* | *12.00* | *guess* |
-| 1 | Joins the computer's USB to the servos' data wire: Waveshare [Bus Servo Adapter (A)](https://www.waveshare.com/bus-servo-adapter-a.htm) |  | 4.99 | 4.99 | maker's page, Dec 29, 2026 |
+| 1 | Joins the computer's serial port to the servos' data wire: Waveshare [Bus Servo Adapter (A)](https://www.waveshare.com/bus-servo-adapter-a.htm) |  | 4.99 | 4.99 | maker's page, Dec 29, 2026 |
 | 1 | Plug with 100 mm of wire for J12: Adafruit [261](https://www.adafruit.com/product/261) |  | 0.75 | 0.75 | maker's page in a search result, Dec 30, 2026 |
-| 1 | Lengthen it to the adapter's TX and GND pins: 2 jumper wires with a socket at one end, 200 mm |  | *0.30* | *0.30* | *guess* |
+| 1 | Lengthen it to the serial cable at the adapter: 2 thin silicone wires, 30 AWG, 200 mm |  | *0.30* | *0.30* | *guess* |
 | 1 | Joins the 2815 to the board: pins, 2 x 6, and 100 mm of bare 1 mm copper wire |  | *0.60* | *0.60* | *guess* |
 | 1 | Shipping the parts: DigiKey [UPS Ground](https://www.digikey.com/en/help/same-day-shipping) |  | 6.99 | 6.99 | shop's page, Dec 30, 2026 |
 | 1 | Hold the battery wires and Q1: cable tie 2.5 mm, nylon screw M3 x 8 with nut |  | *0.50* | *0.50* | *guess* |
-| | | **All** | | **$64.52** | |
+| | | **All** | | **$64.92** | |
 
 Can be left out: the 3 spare fuses ($2.88), the light "SERVOS ON" with its resistor ($0.23). Tools aren't counted: a soldering iron with solder (about *$40*), a meter (about *$20*).
 

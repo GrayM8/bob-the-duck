@@ -113,7 +113,7 @@ def charger(volts):
 def message(high=2.9, low=0.4, ohms=4700 * 1.01, farads=47e-12 * 1.05 + 20e-12):
     """How long one bit must last for U2 to see it: seconds up to its 2.0 V, seconds down to its 0.8 V.
 
-    high, low: the worst volts of the adapter's USB chip, CH343P. farads: C7, U2's input and the copper."""
+    high, low: volts of the computer's pin at worst (a guess: hardly any current flows). farads: C7, U2's input and the copper."""
     return [ohms * farads * np.log(way) for way in ((high - low) / (high - 2.0), (high - low) / (0.8 - low))]
 
 
@@ -184,7 +184,7 @@ def main():
     for volts in (12.6, 13.5, 15, 19, 24, -24):
         print(f"  {volts} V: {charger(volts)}")
 
-    print("Does the timer hear the computer? J12 takes the signal before the servos' wire, so they can't pull it down")
+    print("Does the timer hear the computer? J12 takes the signal in front of the adapter, so the servos can't pull it down")
     up, down = message()
     print(f"  2.9 V arrive at least, 2.0 are enough. A bit must last {up * 1e6:.1f} us up and {down * 1e6:.1f} us down. The longest low part of every message lasts 6 us at 1 Mbit/s")
     print(f"Key out, computer still on: J12 feeds U2 backward with {fed_backward():.1f} V. Without R21 {fed_backward(0):.1f} V, and it could go on working")
