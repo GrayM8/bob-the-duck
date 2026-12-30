@@ -362,7 +362,8 @@ def mark() -> str:
 def check():
     assert drawn == set(connections.BY_ID), f"Not in the picture, or not in connections.py: {sorted(drawn ^ set(connections.BY_ID))}"
     known = {"computer", "depth_camera", "heat_plate", "camera", "ears_board", "microphone_ring", "speaker", "headlamp", "reflector", "regulator", "antenna_adapter", "split_5v", "split_ground", "head_board", "pin_guard", "pin_plug",
-             *(f"{side}_{part}" for side in ("left", "right") for part in ("eye", "antenna_servo", "antenna_horn"))}
+             *(f"{side}_{part}" for side in ("left", "right") for part in ("eye", "antenna_servo", "antenna_horn")),
+             "usb_camera", "usb_antennas", "usb_ears", "usb_camera_end", "usb_antennas_end"}  # the last five are the USB cables' own plugs, and need no box
     assert HEAD_PARTS <= known, f"New in the head: {sorted(HEAD_PARTS - known)}"
 
 

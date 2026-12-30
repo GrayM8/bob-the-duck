@@ -118,10 +118,10 @@ LOOPS = {
     "window to floor, sensor_cable": _to_the_floor("sensor_cable", -12.6, 1.2, 90, {"beside": (("window to regulator_minus", 2.4), ("window to regulator_plus", 3.4), ("tray to turn servo", 3.6))}),  # far from what carries 11.1 V
     "window to floor, servo_link": _to_the_floor("servo_link", -15.8, 0.8, 82, {"beside": ("window to regulator_minus", "window to regulator_plus", "window to floor, sensor_cable")}),
     "turn servo to tilt servo": Loose(  # through the channel under the front box of the turn and tilt link. Beside the box the bundle comes by on the left, and the head's floor when it tilts on the right
-        (TILT,), (TILTS,), "neck_yaw", ("neck_yaw", (14.3, 5, 184.4 - OUT), (0, 0, -1)), ("head", (77 + OUT, 5, 207.1), (-1, 0, 0)), 112,
+        (TILT,), (TILTS,), "neck_yaw", ("neck_yaw", (14.3, 5, 184.4 - OUT), (0, 0, -1)), ("head", (77 + OUT, 5, 207.1), (-1, 0, 0)), 108,
         (("neck_yaw", (), 0), ("head", (), 0.3), ("neck_yaw", ("neck_upper", "neck_lower"), 0.6)),
-        ((14.3, 5, 182.3), (14.3, 5, 180), (15.5, 3.8, 177), (19, 2, 175.2), (24, 0.5, 174.9), (30, 0, 175.6), (41, 0, 175.6), (50, 1, 176), (60, 3, 177), (72, 5, 178.5), (81, 5, 182), (86, 5, 193), (84.5, 5, 204), (79.1, 5, 207.1)),
-        box=((-46, -48, 164), (96, 48, 222)), step=0.5, piece=2.0, room=((0, 1), (0.62, 1), (0.7, 2.2), (1, 2.2)), soft=6.6, count=100, flat=(0.12, 0.66, (0, 0, 1), 1.55)),
+        ((14.3, 5, 182.3), (14.3, 5, 180), (15.5, 3.8, 177), (19, 2, 175.2), (24, 0.5, 174.9), (30, 0, 175.6), (41, 0, 175.6), (50, 1, 176), (60, 3, 177), (72, 5, 178.5), (80, 4.5, 181), (84.5, 4, 188), (85.5, 4.5, 197), (83.5, 5, 205), (79.1, 5, 207.1)),  # and up behind the depth camera's USB plug
+        box=((-46, -48, 164), (96, 48, 222)), step=0.5, piece=2.0, room=((0, 1.7), (0.62, 1.7), (0.7, 2.0), (1, 2.0)), soft=6.2, count=100, flat=(0.12, 0.66, (0, 0, 1), 1.4)),
 }  # fmt: skip
 # The thin cables are tied to a pair of thick ones with thread every 2 cm, so that they roll along with it in the tray and
 # the order stays. Tie it loosely: on their side of the pair the way is 5 mm longer with the head turned to one side than

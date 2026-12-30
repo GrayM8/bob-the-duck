@@ -165,7 +165,7 @@ def _cooler_bodies():
 
 def _pi5_rooms(cooler=True):
     rooms = [  # what goes onto the pins is drawn: pin_plug() and pin_guard.py
-        Room("right-angle USB-A plugs", _pi_box(88, 106, 21.76, 54.29, 0.4, 16.4)),
+        Room("low USB-A plugs", _pi_box(88, 98.5, 21.76, 54.29, 0.4, 16.4)),
         Room("camera cable, bending away", _pi_box(46.8, 56.8, 0.7, 16.2, 4.1, 12)),
         Room("memory card on its way out", _pi_box(-16, -1, 22.6, 33.6, -3.0, -1.41)),
     ]
@@ -187,7 +187,7 @@ def _pi_ports(pin1, usb_y, camera_x):
           for name, column, pins in (("5 V pins", 0.5, (2, 4)), ("ground pins", 4, (6, 14)), ("eyes' pin", 3, (8,)), ("lamp's pin", 5, (12,)))],
         Port("sensor pins", (x + 1.75 * 2.54, y, 17), (0, 0, 1), "crimped contacts in a 2 x 7 housing over pins 1 to 14", tuple(PI_PINS[n - 1] for n in (1, 3, 5, 9)), row=(1, 0, 0)),
         *[Port(f"usb {i + 1}", (45.5, v - 28, z), (1, 0, 0), "USB-A") for i, (v, z) in enumerate((v, z) for v in usb_y for z in (4.4, 12.0))],
-        *[Port(f"camera {i}", (*_pi(v, 8.4), 4.1), (0, 0, 1), "ribbon, 22-pin 0.5 mm") for i, v in enumerate(camera_x)],
+        *[Port(f"camera {i}", (*_pi(v, 8.4), 4.1), (0, 0, 1), "ribbon, 22-pin 0.5 mm", row=(0, 1, 0)) for i, v in enumerate(camera_x)],
         Port("usb-c power", (*_pi(11.2, -1.3), 1.6), (0, -1, 0), "USB-C, not used: power comes in through the header"),
     )
 
@@ -275,7 +275,7 @@ def wide_camera():
         maker="Arducam B0309 or B0639 (Sony IMX708, fixed focus)",
         price=38.02,
         link="https://www.robotshop.com/products/arducam-12mp-imx708-102-wide-angle-fixed-focus-hdr-high-snr-camera-rpi",
-        ports=(Port("ribbon", (0, 9.46, -2.5), (0, 1, 0), "ribbon, 15-pin 1 mm, 16 mm wide"),),
+        ports=(Port("ribbon", (0, 9.46, -2.5), (0, 1, 0), "ribbon, 15-pin 1 mm, 16 mm wide", row=(1, 0, 0)),),
         holes=tuple(Hole((x, y, 0), (0, 0, 1), 2.2, "M2 clearance") for x in (-10.5, 10.5) for y in (-12.4, 0.1)),
         rooms=lambda: [
             Room("sees 102 x 67 degrees", view((0, 0, 8.13), 102, 67)),
@@ -331,7 +331,7 @@ def depth_camera():
             Room("sees 75 x 50 degrees, left", view((25, 0, 7.2), 75, 50, wide=(5.5, 5.5))),
             Room("sees 75 x 50 degrees, right", view((-25, 0, 7.2), 75, 50, wide=(5.5, 5.5))),
             Room("light from the projector", view((-0.3, 0, 5.0), 75, 50, wide=(3, 3))),
-            Room("right-angle USB-C plug", box(0.3, 12.8, -28, -15.4, 0.1, 6.7)),
+            Room("angled USB-C plug, toward the left", box(-0.45, 34.05, -31.2, -15.7, 0.15, 6.65)),  # 34.5 x 15.5 x 6.5: Newnex U3S7AS1CR5-12I, should it need USB 3
         ],
     )
 
@@ -385,11 +385,11 @@ def ears_board():
         link="https://www.robotshop.com/products/respeaker-flex-xvf3800-circular-4-ai-powered-microphone-array-for-robotics-embedded-applications",
         ports=(
             Port("usb-c", (-1.3, y0 - 1.33, 1.6), (0, -1, 0), "USB-C"),
-            Port("usb", (-20.6, y0 + 0.3, 2.9), (0, -1, 0), "PH2.0 4-pin, locking", ("5 V", "D-", "D+", "GND")),
+            Port("usb", (-20.6, y0 + 0.3, 2.9), (0, -1, 0), "PH2.0 4-pin, locking", ("5 V", "D-", "D+", "GND"), row=(1, 0, 0)),
             # 4 mm inside the plug, where the wires are still straight. It sticks out 2 mm, and behind it they may bend. Which end is 5 V is printed on the board
             *[Port(f"usb {pin}", (-20.6 + x, y0 + 2.0, 2.9), (0, -1, 0), "wire in the plug, PH2.0", (pin,)) for pin, x in (("5 V", -3), ("GND", 3))],
             Port("speaker", (-20.9, y1 - 3.0, 6), (0, 0, 1), "PH2.0 2-pin"),
-            Port("microphones", (0, y1, 1), (0, 1, 0), "ribbon, 24-pin 0.5 mm"),
+            Port("microphones", (0, y1, 1), (0, 1, 0), "ribbon, 24-pin 0.5 mm", row=(1, 0, 0)),
             Port("power", (17.8, y1, 4), (0, 1, 0), "screw terminal, 12 V only, stays empty"),
         ),
         holes=tuple(Hole((x, y, 0), (0, 0, 1), 3.3, "M3 clearance") for x in (-31.25, 31.25) for y in (-22.1, 22.1)),
@@ -433,7 +433,7 @@ def microphone_ring():
         maker="part of the Seeed reSpeaker Flex XVF3800 Circular-4",
         price=0,  # comes with the board
         link="https://wiki.seeedstudio.com/respeaker_flex_introduction/",
-        ports=(Port("ribbon", (33.8, 0, 1), (1, 0, 0), "ribbon, 24-pin 0.5 mm, 200 mm long"),),
+        ports=(Port("ribbon", (33.8, 0, 1), (1, 0, 0), "ribbon, 24-pin 0.5 mm", row=(0, 1, 0)),),
         holes=tuple(Hole((x, y, 0), (0, 0, 1), 3.3, "M3 clearance") for x, y in ((-31.25, 0), (15.625, 27.06), (15.625, -27.06))),
         rooms=lambda: [
             Room("sound comes in", post(0, 0, -5, -1.51, 72.5) - post(0, 0, -6, 0, 52.5)),

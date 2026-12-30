@@ -14,13 +14,18 @@ EARS = "24 AWG with a thin cover, such as UL1061: the plug points down, and only
 ANTENNAS = "After the fuse. The board says 9 to 12.6 V, but it only passes this voltage on to the servos, and they want 5 V."
 EYE = "Three thin wires side by side. A cable with this plug comes with the eye: keep the wires of pins 1 (ground), 2 (5 V) and 12 (data), and pull the other nine out of the plug. If it is too short, solder on wire of 28 AWG, the thickest that fits this plug."
 
+USB = "Bought with its USB-C plug, the other end cut off. Solder the low USB-A plug onto the four wires, as ../power-board/review/head-5v.md says."
+
 
 def wires() -> list[Wire]:
     def wire(id, name, start, end, carries, gauge, note):
         return Wire(id, name, start, end, head_cables.way(id), THICK[gauge], color=connections.color(id), carries=carries, gauge=gauge, decided=False, note=note)
 
-    def cable(id, name, start, end, flat, carries, gauge, note):
-        return Wire(id, name, start, end, head_cables.way(id), flat=flat, color=connections.color(id), carries=carries, gauge=gauge, decided=False, note=note)
+    def cable(id, name, start, end, flat, carries, gauge, note, long=None):
+        return Wire(id, name, start, end, head_cables.way(id), flat=flat, color=connections.color(id), carries=carries, gauge=gauge, long=long, decided=False, note=note)
+
+    def usb(id, name, start, end, d, note):
+        return Wire(id, name, start, end, head_cables.way(id), d, color=connections.color(id), carries="USB 2", gauge="thin USB 2 cable", decided=False, note=note)
 
     return [
         wire("computer_5v", "Regulator to computer, 5 V", "regulator.out 1", "computer.5 V pins", "5 V", "22 AWG", HEADER),
@@ -37,4 +42,10 @@ def wires() -> list[Wire]:
               "A bought plug with two wires, soldered to the lamp. The solder may stand up 2 mm at most, or it touches the reflector's metal coat."),
         cable("left_eye_cable", "Left eye", "head_board.left eye", "left_eye.wires", (2.4, 0.8), "5 V, ground and eye data", "28 AWG", EYE),
         cable("right_eye_cable", "Right eye", "head_board.right eye", "right_eye.wires", (2.4, 0.8), "5 V, ground and eye data", "28 AWG", EYE),
+        usb("usb_camera_cable", "Depth camera's USB cable", "usb_camera.cable", "usb_camera_end.cable", 3.5, USB + " Drawn as thick as the USB 3 cable that the camera may need one day. Plug it into the computer before the back goes on."),
+        usb("usb_antennas_cable", "Antennas' USB cable", "usb_antennas.cable", "usb_antennas_end.cable", 3.5, USB),
+        cable("microphone_ribbon", "Microphones' flat cable", "microphone_ring.ribbon", "ears_board.microphones", (12.5, 0.4), "the four microphones", "flat cable, 50 mm",
+              "24 contacts, 0.5 mm apart. The one in the box is 200 mm long, too much for the 25 mm between the two boards. Look at it first: a short one has to have its contacts on the same sides.", long=50),
+        cable("usb_ears_cable", "Hearing board's USB cable", "usb_ears.cable, thin side", "ears_board.usb", (2.4, 0.8), "USB data and ground", "thin USB 2 cable without its jacket",
+              "What is left of the antennas' cable, with its jacket and shield taken off. The white and green wires go to the two middle contacts of the locking plug and stay twisted up to there. The black one is soldered onto the ground wire 3 cm before the plug. The red one is cut off at both ends: the regulator feeds this board, and its 5 V must not meet the computer's."),
     ]  # fmt: skip

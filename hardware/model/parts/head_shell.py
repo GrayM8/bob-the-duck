@@ -25,12 +25,14 @@ CAMERA = (103.0, 14, 195.6)  # front of the camera's board, on the lens axis
 LAMP = (96.0, -14, 195.6)  # front of the headlamp's star
 REFLECTOR = 99.0  # back of the lamp's reflector. Its metal coat could short the LED's legs, so the carrier has 0.8 mm of plastic between them
 COMPUTER = (34.8, -52, 204.0)  # middle of the Pi's board: its memory card comes out behind the right eye
-EARS = (46, 49.8, 204.8)  # middle of the hearing board: its ribbon needs 6 mm above it
-ADAPTER = (-4, 66, 203)  # back of the antennas' adapter: it stands on the floor along the left wall, its sockets inward and its USB plug to the front
+EARS = (51.7, 56.8, 204.8)  # middle of the hearing board: its ribbon needs 6 mm above it, and the neck's wide wire tray needs the room beside it
+ADAPTER = (-4, 70, 203)  # back of the antennas' adapter: it stands on the floor along the left wall, its sockets inward and its USB plug to the front
 WAGOS = [(62, 29, 173), (62, -29, 173)]  # under the lever connectors for 5 V and ground, on the floor, their wires to the front. Between them the tilt servo's cable swings
 HEAD_BOARD = (58, 76.4, 196)  # middle of the little board, on the side its parts are on: it stands along the left wall, its parts inward
 PIN_PLUG = (61.3, -54.5, 179.55)  # middle of the open end of the plug on the computer's pins 1 to 14
 PIN_GUARD = (33.34, -64.6, 179.55)  # middle of the front of the little board on the computer's pins 17 to 36
+COMPUTER_USB = [(-10.7, -64.0, 202.9), (-10.7, -56.4, 202.9), (-10.7, -56.4, 185.0)]  # its sockets for the depth camera, the antennas and the hearing board
+DEPTH_USB, ADAPTER_USB = (94.8, 6.55, 203.3), (13.4, 66.8, 214.2)  # the depth camera's own socket and the antennas' board's
 REGULATOR = (-41.7, -52, 200)  # it stands across the head, its hot parts and its screws to the back, its wires to the front
 RING = (43.8, 0, 234.2)  # middle of the microphone ring, on the side its parts are on
 SPEAKER = (-71.0, 0, 214.6)  # middle of its front, which lies along the sloping roof; its ears end just above the antenna servos
@@ -44,6 +46,9 @@ FINE_IN = {
     ("speaker", "sound goes out"): ("head_cowl",),  # through the slots over its cone
     ("microphone_ring", "sound comes in"): ("head_hood",),  # through seven small holes over each microphone
     ("head_roll_servo", "plug a"): ("neck_blank_plug",),  # that is the plug
+    ("computer", "low USB-A plugs"): ("usb_camera", "usb_antennas", "usb_ears"),  # and these are the USB plugs
+    ("depth_camera", "angled USB-C plug, toward the left"): ("usb_camera_end",),
+    ("antenna_adapter", "USB-C plug and cable"): ("usb_antennas_end",),
     ("antenna_adapter", "screwdriver on the terminal"): ("head_yaw_servo", "head_yoke", "ears_board"),  # it is wired on the bench, before the floor goes onto the head
 }
 

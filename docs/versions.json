@@ -109,9 +109,15 @@
       {
         "version": "v4.6",
         "date": "2026-12-30 07:46",
-        "state": "in use",
+        "state": "replaced",
         "what": "Looks the same as v4.5. Thicker inside where hard falls crack it first: in the hood's lower front corners, beside the antennas, and round the two screws in the back's roof. The antenna servos' horns turn with 0.7 mm of air instead of 0.4, and the building steps say how speaker and servos fit past each other.",
         "commit": "f22ef22"
+      },
+      {
+        "version": "v4.7",
+        "date": "2026-12-30 11:30",
+        "state": "in use",
+        "what": "Looks the same as v4.6. The hearing board stands 7 mm farther out and 6 mm farther forward, and the antennas' servo board 4 mm farther out, so that the neck gets a wider wire tray whose wires last longer. Two low blocks on the floor and two small holes in the bearing holder hold the ties of the USB cables, and the holder's front edges are sloped where those cables turn."
       }
     ]
   },
@@ -1102,8 +1108,15 @@
       {
         "version": "v5.3",
         "date": "2026-12-30 11:08",
+        "state": "replaced",
+        "what": "The battery's plug stands upright on the left, so that its wires bend softly and are half as long. The knee's cable passes under the hip swing servo's without pressing on it. Of 18 wires that bent too sharply, two are left, both in the head. A new check also finds wires that go through each other.",
+        "commit": "a654ce0"
+      },
+      {
+        "version": "v5.4",
+        "date": "2026-12-30 11:30",
         "state": "in use",
-        "what": "The battery's plug stands upright on the left, so that its wires bend softly and are half as long. The knee's cable passes under the hip swing servo's without pressing on it. Of 18 wires that bent too sharply, two are left, both in the head. A new check also finds wires that go through each other."
+        "what": "All three USB cables in the head and the microphones' flat cable have a real way, with their plugs. The color camera's flat cable is still open. The USB cables run behind the deck and along the left wall, where the neck's wire tray leaves room. Their plugs at the computer are bare ones, soldered on by hand. The tilt servo's loop is shorter and stays clear of the depth camera's plug."
       }
     ]
   },

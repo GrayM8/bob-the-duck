@@ -3440,6 +3440,15 @@
    "from": "hardware/power-board-v3/README.md#tests",
    "results": []
   },
+  "camera-usb": {
+   "group": "bench",
+   "name": "The depth camera over its own soldered cable",
+   "what": "The second step, after `camera-usb2` at any computer: whether the real D421 sends its pictures to the robot's own computer over the very cable that goes into the head, StarTech USB2AC1MR with the plug we solder. If it can't, it gets a cable with nine wires instead of four. Nothing printed changes for that.",
+   "goal": "480 x 270 at 15 pictures a second for an hour, without a picture missing for longer than 0.2 s and without the camera signing off",
+   "how": "Before the head is printed. First take the StarTech cable as it comes, uncut and 1 m long, and let it run for ten minutes: then a fault later on can only come from our plug or the way it lies. Then cut it to its length in the head, which cables.md gives, solder the low plug on as the page says, and tie it down with the same bends and ties as in the head, best on a board with the ways drawn on it. Plug the camera into the robot's computer with it and nothing else, and let RealSense's own viewer or a small program count the pictures for an hour. Do it once more while the regulator lies beside it as in the head and feeds the computer, with both antennas moving. Look up in the system's messages whether the camera ever signed off.",
+   "from": "hardware/power-board/review/head-5v.md#the-three-usb-cables",
+   "results": []
+  },
   "wire-strands": {
    "group": "bench",
    "name": "Strands of the wire that bends",
@@ -4223,7 +4232,8 @@
      "measured": false,
      "passed": true,
      "note": "The knee's cable at the thigh, with thin strands of 0.05 mm, and 125 hours with ordinary wire. The hip swing servo's cable went from 2,262 to 2,944.",
-     "from": "hardware/model/bending_wire.md"
+     "from": "hardware/model/bending_wire.md",
+     "commit": "a654ce0"
     }
    ]
   },
