@@ -141,6 +141,15 @@ def reaches_the_pi(volts):
     return out
 
 
+def crushed(contact, main):
+    """A crushed bundle in the neck joins 12 V and ground through some contact, in ohm. main: a wire of the head's, behind only
+    the main fuse, not a servo cable. Returns amps, seconds until the fuse opens, and volts that 12 V wire has there until then."""
+    back = 0.25 * 0.338 / 2 + 0.0025  # ohm: at worst only a thin ground wire, 30 AWG, with about 0.25 m to each end, and a plug
+    there = 0.35 * 0.053 / 2 if main else 0.45 * 0.053 + Q1_HOT + 0.022  # two 22 AWG wires, or one with Q1 and the 4 A fuse
+    amps = FULL / (BATTERY + 0.031 + there + back + contact)  # 0.031: main fuse and 2815
+    return amps, (MAIN_MELTS[0] if main else SMALL_MELTS) / amps**2, amps * (contact + back)
+
+
 def fed_backward(bleed=2200):
     """Volts U2 gets with the key out while the computer still runs: J12's 3.3 V, through R10 and the diode in U2's input."""
     return (3.3 - 0.6) * bleed / (bleed + 4700) if bleed else 3.3 - 0.6
@@ -216,6 +225,11 @@ def main():
     for name, volts in (("The adapter breaks and puts the battery's 12.6 V on both wires", FULL), ("The same during the hardest spike", 15.9)):
         (pin, amps, watts), (_, more, _) = reaches_the_pi(volts)
         print(f"{name}: at most {pin:.2f} V at the Pi's pins, 3.8 are allowed. {amps * 1000:.0f} mA and {watts:.2f} W in the 470 ohm, {more * 1000:.0f} mA in the 1 k. The 100 ohm take {3300 / 100:.0f} mA")
+    print("The bundle in the neck gets crushed, and 12 V touches the thin ground wire. The computer's pins stand 3.8 V, if a signal wire touches there too")
+    for name, main in (("servo cable, 4 A fuse", False), ("the head's 12 V, main fuse", True)):
+        for contact in (0, 0.05, 0.1, 0.3):
+            amps, seconds, volts = crushed(contact, main)
+            print(f"  {name}, contact of {contact} ohm: {amps:.0f} A, opens after {seconds * 1000:.0f} ms{' or later' if contact > 0.05 else ''}, {volts:.1f} V there")
     print(f"Key out, computer still on: J12 feeds U2 backward with {fed_backward():.1f} V. Without R21 {fed_backward(0):.1f} V, and it could go on working")
     print("The key's contacts are shaken open")
     for battery, worst in ((11.1, False), (9.6, True)):

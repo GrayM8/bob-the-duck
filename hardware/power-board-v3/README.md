@@ -79,7 +79,14 @@ The adapter's serial wires lead straight to the Raspberry Pi. Its pins stand 0.5
 - Behind each, on the Pi's side, a **BAT85** diode that leads anything higher into the Pi's 3.3 V.
 - **100 ohm** from there to ground. They take up more than both wires can bring, so the 3.3 V can't rise.
 
-*Calculated:* if the adapter breaks and puts 12.6 V on both wires, the pins see at most 3.75 V, for as long as it lasts. 19 and 9 mA flow, and no part gets too hot. It also helps if these two wires get crushed against the servo cable in the neck. **It doesn't help the motion sensor's wires,** which run beside them.
+*Calculated:* if the adapter breaks and puts 12.6 V on both wires, the pins see at most 3.75 V, for as long as it lasts. 19 and 9 mA flow, and no part gets too hot. It also helps if these two wires get crushed against the servo cable in the neck. **It doesn't help the motion sensor's wires,** which run beside them. Their protection is the order in the bundle:
+
+- Below, side by side: servo cable, second ground wire, the regulator's two ground wires, its two 12 V wires.
+- On top: over the ground wires the sensor's SCL, 3.3 V, SDA and ground, over the 12 V wires the adapter's TX, ground and RX.
+
+So a crushed bundle should short 12 V to ground first. *Calculated:* with good contact, up to 0.05 ohm, the servo cable's fuse opens after 2 to 3 ms and the main fuse after 35 to 50 ms, and until then no wire there has more than 3.6 V. With poor contact it can be more than the pins stand, and the computer can still die.
+
+In the turn tray, tie both thin cables to the thick wires below them with a thread every 2 cm, or they roll over each other. At the tilt joint, where the wires part, put thin shrink tube over the sensor's four.
 
 ## Building it
 
