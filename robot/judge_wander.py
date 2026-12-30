@@ -55,7 +55,6 @@ class Trial:
     stroll: bool = False  # the person walks about
     sun: bool = False  # bright patches on the floor in which the camera sees nothing
     rugs: float = 0.0  # mm that rugs are thick, 0 for all kinds
-    feel: bool = True  # whether it notices bumps
     guard: bool = True  # whether edges.py keeps it from walking off things
     settings: Settings = Settings()
     options: dict = field(default_factory=dict)
@@ -135,7 +134,7 @@ class Wandering:
             walk, up = self.drive(where)
         self.was_down = bob.down
 
-        state = State("fallen" if bob.down else "walking", 0, 0, 0, "", 0, tuple(where))
+        state = State("fallen" if bob.down else "walking", 0, 0, 0, "", 0, tuple(where), tuple(self.senses.going))
         if not self.control.wishes["wandering"].ready:
             walk = np.zeros(3)  # after a fall, let go once before walking on, like anybody
         look = [(up - self.control.look_goal[0]) / (LOOK_SPEED[0] * TICK), 0]
@@ -160,9 +159,11 @@ class Wandering:
 
     def drive(self, where: np.ndarray) -> tuple[np.ndarray, float]:
         """How to walk, and how far up to look."""
-        held = self.edges.held > 1.5  # as good as a bump: there is no way on here
-        bumped = self.trial.feel and self.senses.pushing()
-        return self.wander.step(where, bumped or held, TICK), self.wander.head()
+        way = self.control.blocked.way
+        bump = way - where[2] if way is not None else None
+        if self.edges.held > 1.5:  # as good as a bump: there is no way on here
+            bump = 0.0
+        return self.wander.step(where, bump, TICK), self.wander.head()
 
     # --- What really happens, which the robot doesn't know
 

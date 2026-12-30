@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from blocked import Blocked
 from edges import Edges
 from nearby import Sight
 from robot import State
@@ -71,6 +72,7 @@ class Control:
         """edges: what keeps it from walking off things, if the robot has a depth camera."""
         self.lock = threading.RLock()
         self.edges = edges
+        self.blocked = Blocked()
         self.wishes = {source: Wish() for source in SOURCES}
         self.driver = None  # whichever page is driving
         self.number = -1  # of its last command
@@ -178,6 +180,7 @@ class Control:
 
             if self.stopped or self.down:
                 self.walk[:] = 0
+                self.blocked.forget()
                 for wish in self.wishes.values():
                     wish.ready = False
                 if self.down:  # the head comes up looking straight ahead
@@ -208,6 +211,9 @@ class Control:
                 walk = self.edges.limit(walk, state.where, passed)
                 if self.edges.look:
                     look = np.clip(self.edges.look, -LOOK_LIMIT, LOOK_LIMIT)
+            if state.lifted:
+                self.blocked.forget()
+            walk = self.blocked.limit(walk, self.walk, state.going, state.where[2])
             most = FASTEST[0]
             if self.edges and self.edges.rug:
                 most = min(most, OVER_RUGS)
@@ -219,6 +225,11 @@ class Control:
             self.walk = towards(self.walk, walk, np.where(braking, SLOW_DOWN, SPEED_UP) * passed)
             self.look = towards(self.look, look, LOOK_SPEED * passed)
             return Orders(self.walk.copy(), self.look.copy())
+
+    def held_back(self) -> str:
+        if self.blocked.way is not None:
+            return "blocked"
+        return self.edges.why if self.edges else ""
 
     def report(self, page, now: float) -> dict:
         """The part of the state message that is about driving, for one page."""
@@ -235,7 +246,7 @@ class Control:
                 "driver": driver,
                 "stopped": self.stopped,
                 "let_go_first": bool(not wish.ready and np.abs(wish.walk).max() >= CENTRED),
-                "held_back": self.edges.why if self.edges else "",
+                "held_back": self.held_back(),
                 "on_table": bool(self.edges and self.edges.on_table),
                 "look_up": round(float(up), 1),
                 "look_left": round(float(left), 1),

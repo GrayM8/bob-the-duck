@@ -23,6 +23,7 @@ test("says what matters most", () => {
   const walking = { ...state, problem: "No answer from head yaw." };
   assert.match(notice({ ...fine, state: walking }), /head yaw/);
   assert.match(notice({ ...fine, state: walking, held: "edge" }), /floor ends/);
+  assert.match(notice({ ...fine, state, held: "blocked" }), /in its way/);
   assert.match(notice({ ...fine, held: "edge" }), /floor ends/);
   assert.match(notice({ ...fine, held: "unseen" }), /can't see the floor/);
   assert.match(notice({ ...fine, picture: 2000 }), /frozen/);

@@ -40,7 +40,7 @@ class Wander:
     WAYS = np.radians(np.arange(-180, 180, 5))
     AS_FAR = 1.5  # it doesn't plan further than this
     BLOCK = 0.3  # size of the squares it counts its own visits in
-    BACK_OFF = 1.3  # s
+    BACK_OFF, BACK = 1.3, 0.10  # s and m/s
     ROOM_TO_TURN = 0.22  # its back and feet reach 0.16 while it turns
     STANDS = 0.12  # what it bumps into is at least 0.17 from its middle
     GLANCE = 0.6  # s, about as long as the head needs to get down
@@ -58,6 +58,7 @@ class Wander:
         self.spin = 0  # 1 turning left on the spot, -1 right, 0 not
         self.stood = None  # where it was when it last got somewhere, and when: x, y, time
         self.backing = 0.0  # s left
+        self.back = np.zeros(3)  # and how it walks meanwhile
         self.waiting = 0.0  # s left
         self.patience = 0.0  # s it won't wait again
         self.walk = np.zeros(3)
@@ -68,31 +69,40 @@ class Wander:
         self.felt.clear()
         self.way, self.spin, self.stood, self.backing = None, 0, None, 0.0
 
-    def step(self, at: np.ndarray, bumped: bool, passed: float) -> np.ndarray:
-        """How to walk now: ahead and left in m/s, turning left in rad/s."""
+    def step(self, at: np.ndarray, bump: float | None, passed: float) -> np.ndarray:
+        """How to walk now: ahead and left in m/s, turning left in rad/s.
+
+        bump: where something keeps it from walking on, in rad from straight ahead. blocked.py
+        and edges.py notice that. None is nowhere."""
         self.now += passed
         self.map.now = self.now
         x, y, facing = at
-        if bumped and self.backing <= 0 and self.walk[0] > 0:
-            self.feel(x, y, facing)
+        if bump is not None and self.backing <= 0 and self.walk[0] > 0:
+            self.feel(x, y, facing, bump)
         if self.backing > 0:
             self.backing -= passed
             self.doing = "backing off"
-            self.walk = np.array([-0.15, 0.0, 0.0])
+            self.walk = self.back
         elif self.now >= self.next_thought:
             self.next_thought = self.now + self.THINK
             self.think(x, y, facing)
         return self.walk
 
-    def feel(self, x, y, facing):
-        """Something is right ahead that it didn't see. Remember it and step back."""
+    def feel(self, x, y, facing, bump):
+        """Something is there that it didn't see. Remember it and step back from it, if it
+        knows that the floor there is free."""
+        way = facing + bump
+        c, s = math.cos(way), math.sin(way)
         for side in (-0.2, -0.1, 0.0, 0.1, 0.2):
-            self.felt.append((x + 0.17 * math.cos(facing) - side * math.sin(facing),
-                              y + 0.17 * math.sin(facing) + side * math.cos(facing), self.now))
+            self.felt.append((x + 0.17 * c - side * s, y + 0.17 * s + side * c, self.now))
         self.felt = self.felt[-100:]
-        behind = np.abs(turn_between(facing + math.pi, self.WAYS)).argmin()
-        room = self.look_along(x, y)[0][behind] > 0.15 + 0.15 * self.BACK_OFF + 0.05
+        behind = np.abs(turn_between(way + math.pi, self.WAYS)).argmin()
+        far = 0.15 + self.BACK * self.BACK_OFF + 0.05
+        out, beside = np.meshgrid(np.arange(0.05, far, 0.04), (-0.1, 0.0, 0.1))
+        known = self.map.seen(x - c * out - s * beside, y - s * out + c * beside)
+        room = self.look_along(x, y)[0][behind] > far and known.mean() > 0.9
         self.backing = self.BACK_OFF if room else 0.2
+        self.back = np.array([-self.BACK * math.cos(bump), -self.BACK * math.sin(bump), 0.0])
         self.way = None
 
     def think(self, x, y, facing):

@@ -9,19 +9,13 @@ from pathlib import Path
 import numpy as np
 
 from nearby import Sight, feet_of_gaps, wide_gaps
+from steps import LEGS, Steps
 
 sys.path.append(str(Path(__file__).parent.parent / "training"))
 from sensors import DepthCamera, ToF, World
 from sim import JOINTS, TICK
 
 MAKES = {"depth camera": DepthCamera, "small sensor": ToF}
-
-# When it walks into something it keeps pushing, and its head is pressed back. The servo at the
-# bottom of the neck feels that, averaged over one left and one right step. Measured with the
-# walk of December 29, 2026, so check it again for a new one.
-STEPS = round(0.5 / TICK)
-AT_LEAST = round(0.3 / TICK)  # so long, because a rug's edge makes it stumble for a moment
-NECK = 0.05  # N·m. Freely it is 0.18 and hardly ever under 0.1, pushing about 0.
 
 # Standing, its two knees carry at least 1.4 N·m. Held up in the air it is 0.1. While it
 # still tries to walk up there, this can't tell.
@@ -48,8 +42,8 @@ class Senses:
         # The head's angle is off by the play in the servos, and by how things are mounted.
         self.head_off = {name: rng.normal(0, math.radians(0.8), 2) for name in sensors}
         self.lean_off = np.zeros(2)  # and the lean the motion sensor reports wobbles
-        self.neck = deque(maxlen=STEPS)  # the load on it
-        self.pressed = 0  # ticks since that began to look like pushing
+        self.steps, self.legs = Steps(), [JOINTS.index(joint) for joint in LEGS]
+        self.going = np.zeros(2)  # m/s ahead and left, by its own steps
         self.knees = deque(maxlen=round(0.4 / TICK))
         self.where = np.zeros(3)  # x, y and facing by its own count
         self.last = bob.position[:2], bob.heading
@@ -70,9 +64,8 @@ class Senses:
         """The pictures that have arrived by now."""
         self.now += TICK
         self.moved()
-        self.neck.append(self.bob.data.actuator("neck_pitch").force[0])
-        pressed = len(self.neck) == STEPS and np.mean(self.neck) < NECK
-        self.pressed = self.pressed + 1 if pressed else 0
+        turning, down, angles, _ = self.bob.sense()
+        self.going = self.steps.step(angles[self.legs], self.bob.targets[self.legs], down, turning)
         self.knees.append(np.abs(self.bob.data.actuator_force[self.bob.ctrl][KNEES]).sum())
         self.lean_off += -self.lean_off * TICK / 0.5 + self.rng.normal(0, math.radians(0.12), 2)
         sites = {name: self.bob.data.site(name) for name in self.sensors}
@@ -86,10 +79,6 @@ class Senses:
         arrived = [sight for when, sight in self.waiting if when <= self.now]
         self.waiting = deque(one for one in self.waiting if one[0] > self.now)
         return arrived
-
-    def pushing(self) -> bool:
-        """Whether it feels like it is walking against something."""
-        return self.pressed >= AT_LEAST
 
     def floor(self) -> float:
         """How high the floor is that it stands on, by its lower foot."""
