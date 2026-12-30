@@ -21,6 +21,7 @@ class Edges:
     # What has to stay on the floor, from its middle: the circle its feet stay in.
     BODY = np.mgrid[-0.14:0.15:0.04, -0.14:0.15:0.04].reshape(2, -1)
     BODY = BODY[:, np.hypot(*BODY) < Nearby.FEET]
+    ROOM = 1.25  # and so much larger where it knows of a drop, because it shuffles as it turns
     FEW = 2  # so many of those may be over floor it missed, or it would never get anywhere
     SLOWEST = 0.04  # m/s, below this it stands
 
@@ -118,7 +119,9 @@ class Edges:
         """How long it can walk like this until its feet leave the safe floor, why not
         longer, and where that is."""
         times, at_x, at_y = self.path(walk, where)
-        drop, solid, unseen = self.nearby.footing(at_x, at_y)
+        _, solid, unseen = self.nearby.footing(at_x, at_y)
+        _, wide_x, wide_y = self.path(walk, where, self.ROOM)
+        drop, _, _ = self.nearby.footing(wide_x, wide_y)
         # Only what gets worse counts, or it couldn't step back from an edge.
         drops, gaps = drop.sum(axis=1), unseen.sum(axis=1)
         over = drops > drops[0]
@@ -127,20 +130,22 @@ class Edges:
         if not (over | lost).any():
             return self.AHEAD, "", None
         first = int((over | lost).argmax())
-        bad = drop[first] if over[first] else unseen[first]
-        spot = np.array([at_x[first][bad].mean(), at_y[first][bad].mean()])
-        return max(times[first] - self.STEP, 0.0), "edge" if over[first] else "unseen", spot
+        why, bad, places = "unseen", unseen[first], (at_x, at_y)
+        if over[first]:
+            why, bad, places = "edge", drop[first], (wide_x, wide_y)
+        spot = np.array([place[first][bad].mean() for place in places])
+        return max(times[first] - self.STEP, 0.0), why, spot
 
-    def path(self, walk: np.ndarray, where: np.ndarray) -> tuple:
+    def path(self, walk: np.ndarray, where: np.ndarray, room: float = 1.0) -> tuple:
         """Where its feet can be in the next moments if it walks like this: the times, and
-        x and y with a row for each time."""
+        x and y with a row for each time. room makes the circle around them larger."""
         times = np.arange(0, self.AHEAD + self.STEP, self.STEP)
         x, y, facing = where
         turned = facing + walk[2] * times
         c, s = np.cos(turned), np.sin(turned)
         middle = np.cumsum(np.stack([c * walk[0] - s * walk[1], s * walk[0] + c * walk[1]]), axis=1)
         middle = (middle - middle[:, :1]) * self.STEP
-        ahead, left = self.BODY[:, None]
+        ahead, left = room * self.BODY[:, None]
         at_x = x + middle[0, :, None] + c[:, None] * ahead - s[:, None] * left
         at_y = y + middle[1, :, None] + s[:, None] * ahead + c[:, None] * left
         return times, at_x, at_y
