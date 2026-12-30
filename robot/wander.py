@@ -1,8 +1,9 @@
 """Wandering: walk where the floor is free, turn away before bumping into anything.
 
 It only knows what is on the map in nearby.py. It looks along every direction for the longest
-free way, and heads there. Floor it hasn't seen doesn't count as free, so when it isn't sure
-it stops and looks around. Lengths are in m, angles in rad, times in s, left is positive.
+free way, and heads there. When there is room it turns in a curve while it walks, because
+turning on the spot is hard on its gears. Floor it hasn't seen doesn't count as free, so when
+it isn't sure it stops and looks around. Lengths are in m, angles in rad, times in s, left is positive.
 """
 
 import math
@@ -16,20 +17,22 @@ from nearby import Nearby
 @dataclass(frozen=True)
 class Settings:
     speed: float = 0.25  # m/s, when the way is free
-    turning: float = 0.8  # rad/s, on the spot
+    turning: float = 0.8  # rad/s, in a curve and on the spot
+    curve: float = 0.15  # m/s, the slowest and so the narrowest curve, or 0 for none at all
     side: float = 0.19  # half the width it needs. Its feet and head reach 0.14 to a side.
     squeeze: float = 0.155  # and with that it makes do when it gets nowhere otherwise
     stop: float = 0.28  # it stops this far from something, measured from its middle
     brake: float = 1.3  # s, how early it slows down: speed = way left / brake
     enough: float = 0.55  # a way at least this long is worth walking
-    plenty: float = 1.0  # longer ways than this are all equally good
+    # Longer ways than this are all equally good. A shorter one makes it look for another, and
+    # that has to be early enough for a curve.
+    plenty: float = 1.3
     fresh: float = 0.4  # how much it prefers going where it hasn't been lately
     near: float = 0.50  # closer than this the camera can't see the floor ahead
     shy: float = 0.10  # m more room for what has just moved, because feet move on
     wait: float = 1.2  # s it stands still when something moves right in front of it
     forget: float = 40.0  # s until something it no longer sees is half forgotten
-    nod: float = 13.0  # degrees it lowers its head while it wanders
-    glance: float = 0.0  # s from one short nod to the next, or 0 to keep the head down
+    nod: float = 13.0  # degrees it lowers its head while it wanders, to see what is close
     blind: bool = False  # takes floor it hasn't seen for free, to see what that does
 
 
@@ -43,7 +46,7 @@ class Wander:
     BACK_OFF, BACK = 1.3, 0.10  # s and m/s
     ROOM_TO_TURN = 0.22  # its back and feet reach 0.16 while it turns
     STANDS = 0.12  # what it bumps into is at least 0.17 from its middle
-    GLANCE = 0.6  # s, about as long as the head needs to get down
+    AFTER = 0.3  # m that have to be free after a curve
     REMEMBER = 300.0  # s that it stays away from where it bumped into something
 
     def __init__(self, nearby: Nearby, settings: Settings = Settings()):
@@ -139,18 +142,45 @@ class Wander:
             if self.walk[0] == 0 and abs(off) < math.radians(8):
                 self.spin = self.spin or 1  # nowhere to go here, so look around
                 self.walk[2] = self.spin * want.turning
-        else:
-            self.doing = "turning" if long >= want.enough else "looking"
-            if not self.spin:
-                self.spin = 1 if off > 0 else -1
-            # Slow down towards the end of the turn, not to swing past it.
-            fast = want.turning if abs(off) > 0.5 else 0.5 * want.turning
-            self.walk = np.array([*self.ease_away(x, y, facing), self.spin * fast])
+            return
+        speed = self.curve(x, y, facing, off) if long >= want.enough else 0.0
+        if speed or not self.spin:
+            self.spin = 1 if off > 0 else -1
+        if speed:
+            self.doing, self.walk = "curving", np.array([speed, 0.0, self.spin * want.turning])
+            return
+        self.doing = "turning" if long >= want.enough else "looking"
+        # Slow down towards the end of the turn, not to swing past it.
+        fast = want.turning if abs(off) > 0.5 else 0.5 * want.turning
+        self.walk = np.array([*self.ease_away(x, y, facing), self.spin * fast])
 
     def head(self) -> float:
         """How far up the head should look, in rad."""
-        down = not self.settings.glance or self.now % self.settings.glance < self.GLANCE
-        return -math.radians(self.settings.nod) if down else 0.0
+        return -math.radians(self.settings.nod)
+
+    def curve(self, x, y, facing, turn) -> float:
+        """How fast it can walk while it turns this far, or 0 when there is no room for that."""
+        want = self.settings
+        if not want.curve:
+            return 0.0
+        things, shy = self.in_the_way(x, y)
+        now = np.hypot(things[:, 0], things[:, 1])
+        angles = np.append(np.arange(0.2, abs(turn), 0.2), abs(turn))
+        for speed in (want.speed, (want.speed + want.curve) / 2, want.curve):
+            wide = speed / want.turning
+            on = np.arange(0.1, self.AFTER + 0.05, 0.1)  # and straight on after it
+            ahead = np.append(wide * np.sin(angles), wide * np.sin(abs(turn)) + on * math.cos(turn))
+            left = np.append(wide * (1 - np.cos(angles)),
+                             wide * (1 - math.cos(turn)) + on * math.sin(abs(turn)))
+            left *= math.copysign(1, turn)
+            c, s = math.cos(facing), math.sin(facing)
+            way = np.stack([c * ahead - s * left, s * ahead + c * left], axis=1)
+            if not self.map.seen(x + way[:, 0], y + way[:, 1]).all():
+                continue
+            far = np.hypot(*(way[:, None] - things).transpose(2, 0, 1))
+            if not ((far < self.side + shy) & (far < now)).any():  # away from things is fine
+                return speed
+        return 0.0
 
     def ease_away(self, x, y, facing) -> np.ndarray:
         """A slow step ahead, back or sideways, away from what is so close that it would
@@ -180,9 +210,9 @@ class Wander:
             self.patience = 3.0
         return True
 
-    def look_along(self, x, y):
-        """For every direction: how far until something is in the way, and how far it has
-        seen the floor."""
+    def in_the_way(self, x, y):
+        """Everything it has to keep away from, seen from the robot but not turned with it, and
+        how many m more room each needs."""
         want = self.settings
         things, age = self.map.things(x, y)
         shy = np.where(age < 10, want.shy, 0.0)
@@ -192,6 +222,13 @@ class Wander:
         felt = [(fx - x, fy - y) for fx, fy, when in self.felt if self.now - when < self.REMEMBER]
         if felt:
             things, shy = np.concatenate([things, felt]), np.append(shy, np.zeros(len(felt)))
+        return things, shy
+
+    def look_along(self, x, y):
+        """For every direction: how far until something is in the way, and how far it has
+        seen the floor."""
+        want = self.settings
+        things, shy = self.in_the_way(x, y)
         c, s = np.cos(self.WAYS)[:, None], np.sin(self.WAYS)[:, None]
         free = np.full(len(self.WAYS), self.AS_FAR + want.stop)
         if len(things):

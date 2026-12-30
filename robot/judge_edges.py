@@ -214,12 +214,12 @@ def main():
     parser.add_argument("--how", nargs="+", default=HOWS, choices=HOWS)
     parser.add_argument("--guard", nargs="+", type=int, default=[0, 1])
     parser.add_argument("--set", nargs="+", default=[], metavar="NAME=VALUE",
-                        help="down, nod, glance, dark, sun, minutes or measured")
+                        help="down, nod, dark, sun, minutes or measured")
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--save", help="file to write everything to, as JSON")
     args = parser.parse_args()
     options = {name: float(value) for name, value in (one.split("=") for one in args.set)}
-    head = Settings(nod=options.pop("nod", 0.0), glance=options.pop("glance", 0.0))
+    head = Settings(nod=options.pop("nod", 0.0))
     trial = Edge(0, "depth", settings=head, **options)
     numbers = range(args.first, args.first + args.tries)
 

@@ -3,6 +3,7 @@
     uv run judge_wander.py                       # the depth camera, with and without the small one
     uv run judge_wander.py --with depth --homes 10 --minutes 2
     uv run judge_wander.py --set speed=0.3 down=25    # try other settings
+    uv run judge_wander.py --with depth --sole v2     # count hard hits on the gears, 3 times slower
 
 It drives through the same rules and speed limits as somebody at the web page.
 """
@@ -26,8 +27,10 @@ from steady import Steady
 from wander import Settings, Wander
 
 import rooms
+from judge import TestBob, strain
 from sensors import World, mount
-from sim import STEPS_PER_TICK, TICK, Bob, build_model, our_robot
+from sim import SIM_DT, STEPS_PER_TICK, TICK, build_model, our_robot
+from sole import SOLES, STEPS, SoftSoles, fit
 
 SETS = {
     "depth": ["depth camera"],
@@ -39,6 +42,7 @@ SETS = {
 FLAT = ("rug", "cable", "sunlight", "ground")
 AGAIN = 3.0  # s without touching before the same kind of thing counts as a new bump
 STUCK = 20.0, 0.15  # s in which it got no further than this many m
+HARD_HIT = 3.0  # N·m on a leg servo's gears, which wears them out
 
 
 @dataclass(frozen=True)
@@ -56,6 +60,7 @@ class Trial:
     sun: bool = False  # bright patches on the floor in which the camera sees nothing
     rugs: float = 0.0  # mm that rugs are thick, 0 for all kinds
     guard: bool = True  # whether edges.py keeps it from walking off things
+    sole: str | None = None  # a version in training/sole.py instead of MuJoCo's floor
     settings: Settings = Settings()
     options: dict = field(default_factory=dict)
 
@@ -69,6 +74,7 @@ class Bump:
     speed: float  # m/s when they touched
     side: float  # degrees from straight ahead, by where it was touched
     moving: bool  # the person's foot was on its way when they touched
+    doing: str  # what the robot was doing: walking, curving, turning...
     last: float  # s, when they last touched
     push: float = 0.0  # N, the hardest 10 ms
     recent: np.ndarray = field(default_factory=lambda: np.zeros(5))
@@ -92,10 +98,16 @@ class Wandering:
                 down = trial.down if name == "depth camera" else trial.small_down
                 mount(spec, name, math.radians(down))
             rooms.furnish(spec, self.home)
+            if trial.sole:
+                fit(spec, forward)
 
         robot = our_robot()
+        forward = robot["feet_forward"] / 1000
         robot["servo"]["model"] = "measured" if trial.measured else "datasheet"
-        self.bob = bob = Bob(build_model(robot, furnish), robot=robot)
+        self.bob = bob = TestBob(build_model(robot, furnish), robot=robot)
+        if trial.sole:
+            bob.model.opt.timestep = SIM_DT / STEPS
+            bob.soles = SoftSoles(bob, SOLES[trial.sole], forward, self.rug_height)
         rooms.stand_at(bob, *self.home.start)
         self.world = World(self.home)
         self.senses = Senses(bob, self.world, names, trial.home, trial.options)
@@ -111,6 +123,8 @@ class Wandering:
         self.falls, self.rescues, self.down_for = [], 0, 0.0
         self.path, self.stuck, self.stuck_since = [], 0, None
         self.now, self.was_down = 0.0, False
+        self.spent, self.hits = Counter(), Counter()  # s and hard hits, by what it was doing
+        self.over = False  # which of its gears carry more than HARD_HIT
 
     def tick(self):
         bob = self.bob
@@ -154,6 +168,7 @@ class Wandering:
         for _ in range(STEPS_PER_TICK):
             bob.step()
             self.touch()
+            self.count_hits()
         self.now += TICK
         self.keep_track()
 
@@ -166,6 +181,23 @@ class Wandering:
         return self.wander.step(where, bump, TICK), self.wander.head()
 
     # --- What really happens, which the robot doesn't know
+
+    def rug_height(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        """How high the floor is at these places, in mm, for the soft soles."""
+        high = 0.0 * x
+        for rug in (thing for thing in self.home.things if thing.kind == "rug"):
+            c, s = math.cos(rug.turn), math.sin(rug.turn)
+            dx, dy = x - rug.at[0], y - rug.at[1]
+            on = (abs(c * dx + s * dy) < rug.half[0]) & (abs(c * dy - s * dx) < rug.half[1])
+            high = np.where(on, 2000 * rug.half[2], high)
+        return high
+
+    def count_hits(self):
+        doing = "getting up" if self.bob.down else self.wander.doing
+        over = strain(self.bob) > HARD_HIT
+        self.hits[doing] += int((over & ~np.bool_(self.over)).sum())
+        self.spent[doing] += SIM_DT
+        self.over = over
 
     def touch(self):
         """Notes everything the robot touches, and how hard."""
@@ -201,7 +233,8 @@ class Wandering:
         bump = Bump(
             what.kind, what.stuff, model.body(body).name, self.now,
             float(np.hypot(*bob.data.qvel[:2])), (side + 180) % 360 - 180,
-            bool(what.kind == "person" and self.person and self.person.swing), self.now,
+            bool(what.kind == "person" and self.person and self.person.swing),
+            self.wander.doing, self.now,
         )
         self.bumps.append(bump)
         return bump
@@ -286,6 +319,8 @@ def run(trial: Trial) -> dict:
         "falls": one.falls,
         "rescues": one.rescues,
         "stuck": one.stuck,
+        "spent": one.spent,
+        "hits": one.hits,
         "walked": float(np.hypot(*np.diff(np.array(one.path)[::25, :2], axis=0).T).sum()),
         "covered": float(close.sum() * 0.01),
         "floor": float(len(floor) * 0.01),
@@ -336,6 +371,12 @@ def report(name: str, results: list[dict]):
     print("  what it bumped into:", ", ".join(f"{k} {n}" for k, n in kinds.most_common()))
     causes = Counter(near for one in results for _, near in one["falls"])
     print("  what it fell near:", ", ".join(f"{k} {n}" for k, n in causes.most_common()) or "-")
+    show("hard hits on the gears in 10 min", rate(results, lambda one: sum(one["hits"].values())))
+    spent = sum((Counter(one["spent"]) for one in results), Counter())
+    hits = sum((Counter(one["hits"]) for one in results), Counter())
+    for doing, long in spent.most_common():
+        print(f"    {doing:12} {long / sum(spent.values()):4.0%} of the time, "
+              f"{hits[doing] / long * 60:4.0f} a minute, {hits[doing]:6} in all")
 
 
 def main():
@@ -352,6 +393,8 @@ def main():
     parser.add_argument("--rate", type=int, help="pictures a second from the depth camera")
     parser.add_argument("--no-glass", action="store_true",
                         help="let the small sensor look through glass even head-on")
+    parser.add_argument("--sole", choices=list(SOLES),
+                        help="stand on springs like this version of the sole")
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--save", help="file to write everything to, as JSON")
     args = parser.parse_args()
@@ -363,7 +406,8 @@ def main():
     options = {"small sensor": {"glass": not args.no_glass}}
     if args.rate:
         options["depth camera"] = {"rate": args.rate}
-    trial = Trial(0, "", args.minutes, settings=Settings(**wander), options=options, **other)
+    trial = Trial(0, "", args.minutes, settings=Settings(**wander), options=options,
+                  sole=args.sole, **other)
     homes = range(args.first, args.first + args.homes)
     trials = [replace(trial, home=home, sensors=name) for name in args.sensors for home in homes]
     with ProcessPoolExecutor(args.jobs) as pool:
