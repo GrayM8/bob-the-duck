@@ -2,7 +2,7 @@
 
     uv run judge_servos.py                          # 20 times each, about 20 minutes
     uv run judge_servos.py --walk new.onnx --getup new_getup.onnx
-    uv run judge_servos.py neck_pitch --sole v2     # one servo, on springs like this version of the sole
+    uv run judge_servos.py neck_pitch --sole v2.1   # one servo, on springs like this version of the sole
 
 What should happen is in servo_watch.py. Without a servo of the neck, or a hip's turn or lean, he
 stops and stays on his feet. With one of the neck he then walks on. Without any other he lets go.

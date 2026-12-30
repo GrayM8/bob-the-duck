@@ -3,7 +3,7 @@ every new walk has to be checked against them.
 
     uv run judge_safety.py                                  # everything, about 40 minutes with 4 jobs
     uv run judge_safety.py fall power --walk new.onnx       # only these, with another walk
-    uv run judge_safety.py --sole v2 --tries 0.5            # on soft soles (sole.py), with half as many tries
+    uv run judge_safety.py --sole v2.1 --tries 0.5            # on soft soles (sole.py), with half as many tries
 
     fall     from which lean on he can't be caught any more: robot/falling.py
     gears    what a fall costs the gears, held stiff or let go, and with room before the end stops or not

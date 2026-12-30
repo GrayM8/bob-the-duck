@@ -92,6 +92,17 @@
      "from": "training/README.md#how-the-walk-was-judged",
      "void": "The table with sole v2's force was calculated too coarsely: at 3 mm it said 95 N, and the sole gives 62.",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "sole v2.1"
+     ],
+     "got": "263 of 288",
+     "measured": false,
+     "from": "training/README.md#how-the-walk-was-judged",
+     "run": "cd training && uv run judge.py walk --sole v2.1 --servo measured"
     }
    ]
   },
@@ -408,6 +419,18 @@
      "from": "training/README.md#how-the-walk-was-judged",
      "void": "The table with sole v2's force was calculated too coarsely: at 3 mm it said 95 N, and the sole gives 62.",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "sole v2.1"
+     ],
+     "got": "276 ahead, 474 backward",
+     "measured": false,
+     "passed": false,
+     "from": "training/README.md#how-the-walk-was-judged",
+     "run": "cd training && uv run judge.py walk --sole v2.1 --servo measured"
     }
    ]
   },
@@ -756,6 +779,20 @@
      "from": "training/README.md#how-the-walk-was-judged",
      "void": "The table with sole v2's force was calculated too coarsely: at 3 mm it said 95 N, and the sole gives 62.",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "195 of 200, 9.9 s at worst",
+     "measured": false,
+     "passed": false,
+     "note": "Each within 12 s. The antennas bend out of the way, before they held him up like steel rods.",
+     "from": "training/README.md#how-the-walk-was-judged",
+     "run": "cd training && uv run judge.py getup --hard --servo measured --sole v2.1 --tries 200"
     }
    ]
   },
@@ -2018,7 +2055,8 @@
      "got": "it opens within 2 ms, and the main fuse uses up 7 % at most",
      "measured": false,
      "passed": true,
-     "from": "hardware/power-board-v3/README.md#numbers"
+     "from": "hardware/power-board-v3/README.md#numbers",
+     "commit": "1cf0d59"
     }
    ]
   },
@@ -2048,7 +2086,8 @@
      "got": "it opens within 5 s, with the switch Q1 at 57 °C",
      "measured": false,
      "passed": true,
-     "from": "hardware/power-board-v3/README.md#numbers"
+     "from": "hardware/power-board-v3/README.md#numbers",
+     "commit": "1cf0d59"
     }
    ]
   },
@@ -2078,7 +2117,8 @@
      "got": "122 °C after walking, 147 °C at most",
      "measured": false,
      "passed": true,
-     "from": "hardware/power-board-v3/README.md#numbers"
+     "from": "hardware/power-board-v3/README.md#numbers",
+     "commit": "1cf0d59"
     }
    ]
   },
@@ -2105,7 +2145,8 @@
      ],
      "got": "under 0.05 V",
      "measured": false,
-     "from": "hardware/power-board-v3/README.md#numbers"
+     "from": "hardware/power-board-v3/README.md#numbers",
+     "commit": "1cf0d59"
     }
    ]
   },
@@ -2424,7 +2465,8 @@
      "got": "0.45 of 0.5 microseconds",
      "measured": false,
      "passed": true,
-     "from": "hardware/power-board-v3/README.md#numbers"
+     "from": "hardware/power-board-v3/README.md#numbers",
+     "commit": "1cf0d59"
     }
    ]
   },
@@ -2443,7 +2485,8 @@
      "got": "3.75 V, for as long as it lasts",
      "measured": false,
      "passed": true,
-     "from": "hardware/power-board-v3/README.md#12-v-must-never-reach-the-heads-computer"
+     "from": "hardware/power-board-v3/README.md#12-v-must-never-reach-the-heads-computer",
+     "commit": "1cf0d59"
     }
    ]
   }

@@ -3,6 +3,7 @@
 Newest first. Parts and layouts are not final.
 
 ## 2026-12-30
+- **Sole v2.1 instead of v2,** with thicker outer ribs. The first calculation of sole v2 was too coarse and made it look stiffer than it is. What we tested as sole v2 on December 29 was within 15 % of what v2.1 does up to 4 mm. On the real sole v2, walking squeezes the edges about 1 mm further. The simulator uses v2.1 now: [the numbers](../training/#how-the-walk-was-judged).
 - **He turns in curves while he wanders,** and on the spot only where it is tight. In simulation with walk v2 that halves the hard hits on his gears, and he gets 10% further in the same time. Numbers are in [`robot/`](../robot/README.md#wandering).
 - **The computer is a Raspberry Pi 5 with 4 GB,** not the Radxa Zero 3W. People run depth cameras like ours on a Pi 5, and we found nobody running one on the Radxa. It costs $110 and has no hardware for encoding video, see H.264 below.
 - **What gets printed from what.** For the frame, neck links and legs these are the plastics their strength was calculated with. No PLA: it goes soft at 60 °C, and the servos get that hot.
@@ -41,7 +42,7 @@ Newest first. Parts and layouts are not final.
   Get-up v3 keeps to all the rules that protect joints, neck and shell. V1.1 only worked without them: with them it got up in none of 120 tries.
 
   The full tables and what else was tried: [`training/`](../training/#how-the-walk-was-judged).
-- **Sole v2 stays,** tested with walk v2 and get-up v3. Against sole v1.1 it spares the gears in most directions, softens the hardest landing from 118 to 88 N, and he survives as many shoves (264 and 267 of 288, which is chance). His feet don't slip more. In simulation only: [the comparison](../training/#how-the-walk-was-judged).
+- **Sole v2 stays** (replaced by v2.1 a day later, and the numbers here are v2.1's rather than v2's, see above), tested with walk v2 and get-up v3. Against sole v1.1 it spares the gears in most directions, softens the hardest landing from 118 to 88 N, and he survives as many shoves (264 and 267 of 288, which is chance). His feet don't slip more. In simulation only: [the comparison](../training/#how-the-walk-was-judged).
 - **Thick rugs are no-go zones.** He walks over rugs up to 6 mm, and over 8 mm in most tries. Thicker ones get moved or marked as places he stays out of, and the walk isn't trained for them any further. Marking places needs him to know where he is, which isn't built yet. Until then, somebody has to keep him off them. When he wanders by himself, a rug's edge counts as in the way from about 1 cm on, and that keeps him off most of them: he got onto a 12 mm rug in 3 of 17 homes, against 13 before.
 - **Slower limits for driving, to spare the gears:** 0.30 m/s ahead, 0.10 backward, 0.15 sideways, 0.8 rad/s turning, and 0.25 m/s at rugs and while wandering. Walking in a curve is much easier on the gears than turning on the spot or walking backward. Nobody knows how long the gears last with that. The test on a spare servo decides.
 - **The simulator takes its weights from the 3D model,** and a test fails when the two differ. That came late: walk v2 was still trained for a robot 370 g lighter than the drawn one. Judged at the full weight, it survives as many shoves as at the lighter one, but gets over fewer thick rugs.
