@@ -82,14 +82,15 @@ def outer():
 
 def behind():
     """What the body needs behind the inner plate, most between the hip and the knee: three planes that lean the same way.
-    Each is the u where it leaves the plate at the hip's height w -12, and how much u falls for each mm further up."""
+    Each is the u where it leaves the plate at the height w -12, and how much u falls for each mm further up. The last
+    millimeter toward the spacer stays upright, or the edge would be as sharp as a knife."""
     low, high, slope = -90, 20, 1.67  # slope: mm of u for each mm into the plate
     wedge = box(-90, 40, -1, THIN + 1, low, high)
     for u, climb in ((-8.5, 0), (8.8, -0.67), (-7.0, 0.45)):
         ends = []
         for w in (low, high):
             at = u - climb * (w + 12)
-            ends.append(make_face(Polyline((at - slope * (THIN + 1), -1, w), (at + slope, THIN + 1, w), (-200, THIN + 1, w), (-200, -1, w), close=True)))
+            ends.append(make_face(Polyline((at - slope * (THIN - 1), -1, w), (at - slope * (THIN - 1), 1, w), (at + slope, THIN + 1, w), (-200, THIN + 1, w), (-200, -1, w), close=True)))
         wedge &= loft(ends, ruled=True)
     return wedge
 

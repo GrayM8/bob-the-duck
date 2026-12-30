@@ -72,10 +72,10 @@ def ring(r, a0, a1, step):
 
 
 def horn_holes(face, out):
-    """Four screws into a horn, with round seats for their heads, and room for the horn's own screw."""
+    """Four screws into a horn, with round seats for their heads, and room for the head of the horn's own screw and for a screwdriver."""
     y, z = LEAN
     far = face + out * 16
-    cut = bar(y, z, 7.6, *sorted((face - out, far)))
+    cut = bar(y, z, 7.6, *sorted((face - out, face + out * 3))) + bar(y, z, 4.4, *sorted((face - out, far)))
     for dy, dz in ((7, 0), (-7, 0), (0, 7), (0, -7)):
         cut += bar(y + dy, z + dz, 3.2, *sorted((face - out, far))) + bar(y + dy, z + dz, 6.5, *sorted((face + out * GRIP, far)))
     return cut

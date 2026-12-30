@@ -18,7 +18,7 @@ NYLON, ASA, TPU, SOFT_TPU = ("carbon nylon (PA612-CF15)", 1.03), ("ASA", 1.07), 
 
 # name: what to call it, what it is for, plastic, color, cubic centimeters. test_new_legs.py keeps the last one honest.
 PARTS = {
-    "hip_bracket": ("Hip bracket", "Joins the servo that leans the leg to the one that swings it.", NYLON, BLACK, 56.3),
+    "hip_bracket": ("Hip bracket", "Joins the servo that leans the leg to the one that swings it.", NYLON, BLACK, 56.5),
     "thigh_outer_plate": ("Outer thigh plate", "Takes the leg's force from the hip swing servo, and carries the thigh cover.", NYLON, BLACK, 14.7),
     "thigh_inner_plate": ("Inner thigh plate", "Joins the hip to the knee servo on the inside.", NYLON, BLACK, 13.6),
     "thigh_spacer": ("Thigh spacer", "Keeps the two thigh plates apart.", NYLON, BLACK, 8.0),
