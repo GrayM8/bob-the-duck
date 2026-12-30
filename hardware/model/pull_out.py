@@ -21,7 +21,7 @@ from core import Item, left_behind
 from robot import robot
 
 FAR = 20  # mm
-PLUGS = {"usb_camera": 13, "usb_antennas": 13, "usb_ears": 13, "usb_antennas_end": 7}  # mm: a plug is free once it is out of its socket. 12 mm of a USB-A plug are in there, and 6.7 of a USB-C one
+PLUGS = {"usb_camera": 13, "usb_antennas": 13, "usb_ears": 13, "usb_antennas_end": 7, "left_antenna_plug": 5, "right_antenna_plug": 5}  # mm: a plug is free once it is out of its socket. 12 mm of a USB-A plug are in there, 6.7 of a USB-C one and 4 of a servo's
 TURNED = {"nod_cheek": {"head_yaw": -100.0}}  # what only comes off with a joint turned: here the wire tray's opening has to face the right
 
 # The hip swing servo's way out of its bracket: mm forward, mm up, and degrees of tilt round the middle of its case, front edge last

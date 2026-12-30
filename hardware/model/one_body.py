@@ -92,6 +92,11 @@ class Room:
         self.field.far[tuple(map(slice, a, b))] = 0
         self.field.__dict__.pop("slopes", None)
 
+    def outside(self, points: np.ndarray) -> np.ndarray:
+        """Those of the points that are not in this space."""
+        cells = (points - self.field.low) / self.field.step
+        return points[((cells < 0) | (cells > np.array(self.field.far.shape) - 1)).any(1)]
+
     def part(self, points, wide: float = 22, every: int = 2):
         """A smaller and coarser piece of it round these points, to look for a way in."""
         points, piece = np.array(points), copy.copy(self.field)
@@ -130,6 +135,8 @@ def solve(name: str, one: Way, room: Room) -> dict:
             rest = replace(one, start=at, out=way, by=one.by[k + 1 :], sides=(side, one.sides[1]), straight=None)
     lines, thins, bends, rooms, longs = zip(*_all_pieces(name, [*pieces, rest], room))
     print(f"{name}: tightest bend {min(bends):.1f} of {one.soft or 4 * one.d:.1f} mm, least room {min(rooms):.1f} mm, {sum(longs):.0f} mm long", flush=True)
+    if len(gone := room.outside(np.vstack(lines))):
+        print(f"{name}: WATCH OUT, it leaves the room at {gone[0].round()}, and what is out there counts as free. Make the room bigger", flush=True)
     return {"on": room.body, "points": [np.vstack(lines).round(3).tolist()]} | ({"thin": np.vstack(thins).round(3).tolist()} if one.half else {})
 
 

@@ -118,13 +118,6 @@ grams = 3
 size = [14.4, 21.5, 20.0]
 at = [101.7, -14.0, 195.6]
 
-[[part]]
-name = "head wiring"
-on = "head"
-grams = 20
-size = [40.0, 30.0, 20.0]
-at = [20.0, 45.0, 195.0]
-
 [[printed]]
 name = "trunk_top_back"
 on = "trunk_assembly"
@@ -554,8 +547,8 @@ at = [14.2, 0.0, 196.6]
 
 [section.head_assembly]
 name = "head"
-grams = 764.1
-at = [30.2, -2.0, 205.8]
+grams = 772.4
+at = [30.3, -2.5, 205.8]
 
 [section.left_antenna_holder]
 name = "left antenna"
