@@ -21,6 +21,7 @@ ARM, POST, PAD = 75.5, 76.5, 75.5    # top of the pocket's side walls, under the
 SCREWS = 2                            # neck servo's screws on each side
 PLATE, UNDER = 4.2, 2.0              # neck_plate's thickness, and what is left of it under its screws' heads
 RIDGE = 13.0, 15.4, 1.6              # on the front of each post: from y to y, and how tall
+HOLDER_SCREWS = [(9, 71), (-9, 71), (0, 58)]     # y, z: PA2 x 6 that hold adapter_holder on neck_plate
 PLATE_SCREWS = [(k * y, z) for k in (1, -1) for y, z in ((19.2, 66), (19.2, 73), (8, 51.8))]     # y, z: PA2 x 6
 J1_FRONT, J1_REAR = [(13, 17.5), (13, -17.5)], [(-49, 15.5), (-49, -15.5)]
 J2 = [(12.5, 76.5), (-12.5, 76.5)]   # y, z on the back face
@@ -66,6 +67,8 @@ def neck_plate():
     s -= both(prism("top", [(x[0] - 1, a - .1), (x[0], a - .1), (x[0] + tall + .2, a + .2), (x[0] + tall + .2, b - .2), (x[0], b + .1), (x[0] - 1, b + .1)], 40, 99) & box(x[0], 99, 0, 99, 40, 99))
     for y, z in PLATE_SCREWS:
         s -= rod(2.5, (10, y, z), (30, y, z)) + rod(4.8, (x[0] + UNDER, y, z), (30, y, z))
+    for y, z in HOLDER_SCREWS:
+        s -= rod(1.6, (x[1] - 4.4, y, z), (30, y, z))
     return s
 
 
