@@ -205,8 +205,14 @@
         "version": "v3",
         "date": "2026-12-29 23:02",
         "commit": "c3acdaa",
-        "state": "in use",
+        "state": "replaced",
         "what": "The cover is open behind, in the middle, up to 125 mm above the hips' axis, so that the head's wires get in without a pinch. Its edges are round there, and the two rear vents sit higher."
+      },
+      {
+        "version": "v3.1",
+        "date": "2026-12-30 02:15",
+        "state": "in use",
+        "what": "A groove inside the right half of the cover for the nod servo's two cables."
       }
     ]
   },
@@ -216,15 +222,24 @@
     "parts": [
       "neck_head_link",
       "head_neck_link",
-      "head_servo_mount"
+      "head_servo_mount",
+      "nod_cheek",
+      "head_yoke",
+      "wire_tray"
     ],
     "versions": [
       {
         "version": "stock",
         "date": "2026-12-28 19:09",
         "commit": "f77c96f",
-        "state": "in use",
+        "state": "replaced",
         "what": "The published parts, unchanged."
+      },
+      {
+        "version": "v1",
+        "date": "2026-12-30 01:37",
+        "state": "in use",
+        "what": "Our own, drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray in which the head's wires roll along as he turns. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, and 1.3 times at one small screw."
       }
     ]
   },
@@ -335,15 +350,15 @@
         "version": "stock",
         "date": "2026-12-28 23:16",
         "commit": "30d7718",
-        "state": "in use",
+        "state": "replaced",
         "what": "Three parts from Jaime Machuca's mods for Open Duck Mini v2, with four screw holes of ours for the battery cradle since `801340e`."
       },
       {
         "version": "v1",
         "date": "2026-12-29 19:15",
         "commit": "41e8b7d",
-        "state": "being worked on",
-        "what": "The first one of our own: hip carrier, front deck, neck plate and back cage. Screws can be reached, and the power board has its place. In the 3D model behind `--frame new`."
+        "state": "in use",
+        "what": "The first one of our own: hip carrier, front deck, neck plate and back cage, drawn from scratch. Every screw can be reached, no part needs supports, and the power board and the legs' cables have their places. It holds more than 1.5 times the hardest of 400 falls, except at the back cage's lower front corners, where we calculate 1.3."
       }
     ]
   },
@@ -359,15 +374,15 @@
         "version": "v1",
         "date": "2026-12-29 11:36",
         "commit": "801340e",
-        "state": "in use",
+        "state": "replaced",
         "what": "One printed cradle for all three, so that the tail comes off without wires. It hangs from the inner frame on four long screws."
       },
       {
         "version": "v2",
         "date": "2026-12-29 17:09",
         "commit": "238fd54",
-        "state": "being worked on",
-        "what": "Feet on its side walls, and a fork behind the battery that can't pinch its wires. Fits only inner frame v1."
+        "state": "in use",
+        "what": "Feet on its side walls, and a fork behind the battery that can't pinch its wires, in a slot with round corners. One screw lets the battery out. Fits only inner frame v1."
       }
     ]
   },
@@ -717,7 +732,8 @@
         "version": "v3.4",
         "date": "2026-12-30 02:06",
         "state": "in use",
-        "what": "The toe caps are of the soles' softer plastic, so one spool does for both. The shape stays."
+        "what": "The toe caps are of the soles' softer plastic, so one spool does for both. The shape stays.",
+        "commit": "d9822c0"
       }
     ]
   },
@@ -804,8 +820,14 @@
         "version": "v3.2",
         "date": "2026-12-29 22:41",
         "commit": "1e6fe0b",
-        "state": "in use",
+        "state": "replaced",
         "what": "Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug."
+      },
+      {
+        "version": "v4",
+        "date": "2026-12-30 02:15",
+        "state": "in use",
+        "what": "The neck's wires have real ways: clear of every part however neck and head move, with one flat loop in the tray for turning. The cables to the nod, turn and tilt servos are made to length."
       }
     ]
   },

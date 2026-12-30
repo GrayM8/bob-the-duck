@@ -525,7 +525,7 @@ def tray(parts):
     lean = prism("front", [(inner - 14.5, 171), (inner - 7.5, 171), (inner + 3, z - 16), (inner - 3, z - 16)], x + 2.5, x + 6.1)
     tall = box(x + 2.5, x + 6.1, outer - 3, outer + 3, 171, z + 13.5)
     # between them a shelf under the wires, with two slots for a 2.5 mm cable tie: it takes every pull off the solder joints
-    shelf = box(x + 2.5, x + 7.7, outer, inner, z - 14.7, z - 11.7) - tie_slots(x + 5.1, y, 180, 195) - box(x + 2, x + 3.1, y - 7.6, y + 7.6, z - 12.8, z)  # lower at the edge, clear of the solder
+    shelf = box(x + 2.5, x + 7.7, outer, inner, z - 14.7, z - 12) - tie_slots(x + 5.1, y, 180, 195) - box(x + 2, x + 3.1, y - 7.6, y + 7.6, z - 12.8, z)  # lower at the edge, clear of the solder
     floor = fuse(floor, lean, box(x + 2.5, x + 6.1, inner - 3, inner + 3, z - 16, z - 7.5), tall & FLAT(-STEP - 1), shelf)
     # a mast beside the board: the 5 V wires go up along its inner side, and a groove keeps their tie in place
     root = prism("front", [(inner, z - 16), (inner + 3, z - 16), (inner + 6.6, z - 12), (inner + 6.6, z - 10), (inner, z - 10)], x + 2.5, x + 6.1)

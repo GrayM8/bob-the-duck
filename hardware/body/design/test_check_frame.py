@@ -8,7 +8,6 @@
 
     uv run test_check_frame.py            everything, a few minutes
     uv run test_check_frame.py shin       only the tests with "shin" in their name
-    uv run test_check_frame.py --new      all but the one that measures the parts we are replacing
 
 The blocks here are not designs. They are as crude as the rules allow, to show that the rules can be met at all.
 """
@@ -155,16 +154,12 @@ TESTS = {
     "two new parts overlap": (lambda: dict(trunk_bottom=B() + block((-30, -5, 44), (-10, 5, 46)), trunk_top_front=F()), {}, None, ("NEIGHBOUR", "inside trunk_top_front")),
 }
 SUPPORTED = {"plain trunk, three parts"}   # may print with supports: these blocks are about fit. The real parts print without
-OLD = [("trunk_bottom", "MOVING", "roll_to_pitch hits"), ("trunk_bottom", "NEIGHBOUR", "trunk_top_front"), ("trunk_top_front", "YL-front-a", "can't get a screwdriver in"), ("trunk_top_front", "N-front-c", "reaches 2.47"), ("trunk_top_front", "J2.3", "driver runs into"),
-       ("trunk_top_back", "WALLS", "under 1.6")]   # what has to be found in the parts we have now
 
 
 def run(name):
     """One test: its name, whether it did what it should, and the lines that say so."""
     robot = run.robot = getattr(run, "robot", None) or c.Robot()
-    if name == "the parts we have now":
-        parts, wants = {n: c.old_part(n) for n in c.OLD}, OLD; args = "old", [s for s in c.SCREWS if s.id[:2] not in ("J1", "J2")] + c.spec.OLD_J1 + c.spec.OLD_J2, {}, c.spec.OLD_ORDER, None
-    elif name == "a STEP file from the command line":
+    if name == "a STEP file from the command line":
         with tempfile.TemporaryDirectory() as d: export_step(R(), f := str(Path(d) / "r.step")); good = c.main([f"right_shin_plate={f}@+y"]); return name, good == 0, []
     else:
         make, moved, up, *wants = TESTS[name]; parts = {n: c.Part(p) for n, p in make().items()}; wants = [("", *w) for w in wants]; args = {n: p for m, p in parts.items() for n in m.split("+")}, c.rearrange(c.SCREWS, moved), moved, c.ORDER, None if up is None else c.way_up(up), name in SUPPORTED
@@ -174,8 +169,7 @@ def run(name):
 
 
 if __name__ == "__main__":
-    words = [a for a in sys.argv[1:] if a != "--new"]; now = [] if "--new" in sys.argv else ["the parts we have now"]
-    names = [n for n in [*now, "a STEP file from the command line", *TESTS] if all(w in n for w in words)]; wrong = 0
+    names = [n for n in ["a STEP file from the command line", *TESTS] if all(w in n for w in sys.argv[1:])]; wrong = 0
     c.Robot()  # stops here and says why if design.py hasn't placed the robot yet; in the pool it would wait for ever
     with Pool(min(int(os.environ.get("JOBS", 7)), len(names))) as pool:   # JOBS=2 leaves room for other work
         for name, good, lines in pool.imap(run, names): wrong += not good; print(f"{'ok  ' if good else 'WRONG'} {name}", *[f"\n       {x[:230]}" for x in lines], sep="", flush=True)

@@ -14,17 +14,19 @@ import argparse
 import numpy as np
 
 import check
+import joints
 import shapes
 from core import Item, left_behind
-from robot import FRAMES, robot
+from robot import robot
 
 FAR = 20  # mm
+TURNED = {"nod_cheek": {"head_yaw": -100.0}}  # what only comes off with a joint turned: here the wire tray's opening has to face the right
 
 
 def gone_before(item: Item, items: list[Item]) -> set[str]:
     """What is already off when it is this part's turn, and what comes off together with it."""
     if item.rides:
-        return left_behind(item, items) | {item.id}
+        return left_behind(item, items) | {item.id} | {other.id for other in items if item.id in other.held_by}
     off = {other.id for other in items if other.area == item.area and other.order < item.order}
     off |= set(item.held_by) | set(item.after)
     if item.part.layer != "shell":
@@ -39,16 +41,18 @@ def stopped_by(solid: check.Solid, others: list[check.Solid]) -> tuple[check.Sol
     """The first part in the way: which one, after how many mm, and how deep it would have to go through."""
     way = np.array(solid.item.pull, float)
     way /= np.linalg.norm(way)
-    rubs = {}
+    rubs, moved = {}, joints.pose(TURNED.get(solid.id, {}))
     for far in range(1, FAR + 1):
-        move = np.eye(3), way * far
         for other in others:
-            if not check.close(other, solid.low + move[1], solid.high + move[1], 0):
+            turn, shift = check.between(moved[other.item.on], moved[solid.item.on])
+            move = turn, shift + turn @ way * far
+            spots = solid.corners @ move[0].T + move[1]
+            if not check.close(other, spots.min(0), spots.max(0), 0):
                 continue
             if check.gap(other, solid, move)[0] > 0:
                 continue
             if other.id not in rubs:
-                rubs[other.id] = check.overlap(other.whole, solid.whole)[0]
+                rubs[other.id] = check.overlap(other.whole, solid.whole, (turn, shift))[0]
             deep = check.overlap(other.whole, solid.whole, move)[0]
             if deep > max(rubs[other.id], check.PRESS):
                 return other, far, deep
@@ -58,9 +62,8 @@ def stopped_by(solid: check.Solid, others: list[check.Solid]) -> tuple[check.Sol
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("parts", nargs="*", metavar="ITEM", help="ids in robot.py")
-    parser.add_argument("--frame", choices=FRAMES, default="today")
     args = parser.parse_args()
-    items = [item for item in robot(args.frame).items if item.part.kind != "wire"]
+    items = [item for item in robot().items if item.part.kind != "wire"]
     if unknown := set(args.parts) - {item.id for item in items}:
         parser.error(f"not in robot.py: {', '.join(unknown)}")
     solids = [check.Solid(item.id, shapes.build(item.part).bodies, item) for item in items]

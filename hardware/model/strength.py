@@ -278,20 +278,28 @@ def stiffness(m: Material):
     S[3:, 3:] = np.diag([1 / Gz, 1 / Gz, 1 / G]); return np.linalg.inv(S)
 
 
+def inside(points, boxes):
+    """Which of the points are in one of the boxes, each given as its two far corners."""
+    return np.any([((points > low) & (points < high)).all(1) for low, high in boxes], axis=0)
+
+
 class Part:
-    def __init__(self, shape, holds, material="ASA", how=Print(), size=2.5, fine=.7, blur=1.0, depth=.35, name="part", drill=(), say=print):
+    def __init__(self, shape, holds, material="ASA", how=Print(), size=2.5, fine=.7, blur=1.0, depth=.35, name="part", drill=(), say=print, second=()):
         """holds: what touches it, {connection: [Screw, Thread, Seat, Contact, ...]}. size, fine: mesh, in general and at holes.
         blur, depth: the stress that counts is the one this many mm under the surface, averaged over a ball of this radius. Printed plastic
-        doesn't break at the first sharp point: LOADS.md has the tests behind it. A sharp corner has no stress of its own."""
+        doesn't break at the first sharp point: LOADS.md has the tests behind it. A sharp corner has no stress of its own.
+        second: another plastic in the same shape, and the boxes it fills."""
         t0 = time.time(); self.name, self.holds, self.how, self.blur, self.depth = name, holds, how, blur, depth
         self.material = m = MATERIALS[material] if isinstance(material, str) else material
         self.P, self.T = P, T = mesh(shape, holds, size, fine, drill) if not (isinstance(shape, tuple) and shape[1].shape[1] == 4) else tidy(*shape)
-        self.tris = boundary(T); self.patches = patches(P, self.tris, holds); self.owners = list(holds)
+        self.tris = boundary(T); self.patches = patches(P, self.tris, holds); self.owners = list(holds); self.second = second
         self.solid = self.filled()
         say(f"{name}: {len(T)} tetrahedra, {len(self.patches)} patches", end="", flush=True)
         self.solve(m); say(f", solved in {time.time() - t0:.0f} s", flush=True)
 
-    def grams(self): return float((quality(self.P, self.T)[0] * self.fill).sum() / 1000 * self.material.density)
+    def grams(self):
+        heavy = np.where(inside(self.P[self.T].mean(1), self.second[1]), self.second[0].density, self.material.density) if self.second else self.material.density
+        return float((quality(self.P, self.T)[0] * self.fill * heavy).sum() / 1000)
 
     def filled(self):
         """Share of solid plastic in every tetrahedron: walls and lids are solid, the inside is infill."""
@@ -323,6 +331,9 @@ class Part:
             e = ng.Sym(ng.Grad(w)); R = ng.CoefficientFunction(tuple(L.ravel()), dims=(3, 3)); e = R * e * R.trans
             return ng.CoefficientFunction((e[0, 0], e[1, 1], e[2, 2], 2 * e[1, 2], 2 * e[0, 2], 2 * e[0, 1]))
         Cc = ng.CoefficientFunction(tuple(C.ravel()), dims=(6, 6))
+        if self.second:
+            there = ng.GridFunction(W); there.vec.FV().NumPy()[:] = inside(P[T].mean(1), self.second[1])
+            Cc = Cc + there * ng.CoefficientFunction(tuple((stiffness(self.second[0]) - C).ravel()), dims=(6, 6))
         with ng.TaskManager():
             a = ng.BilinearForm(V, symmetric=True); a += soft * ng.InnerProduct(Cc * strain(u), strain(v)) * ng.dx; a.Assemble()
             free = V.FreeDofs(); nv = M.nv; pins = self.pins(P)   # six pins that hold it without straining it
@@ -466,8 +477,8 @@ def shape_of(part):
 def solve(name, shape=None, material="ASA", temp=None, size=None, fine=None, **how):
     """The part, solved for a push on every screw and face. This takes the time; judging it is quick."""
     from frame_parts import ALL
-    part = ALL[name]; hot = part.temp if temp is None else temp
-    return Part(shape if shape is not None else shape_of(part), part.holds, MATERIALS[material.split(",")[0]].at(hot), replace(part.how, **how), size or part.mesh[0], fine or part.mesh[1], name=name, drill=() if shape is not None else part.drill)
+    part = ALL[name]; hot = part.temp if temp is None else temp; second = part.second and (MATERIALS[part.second[0]].at(hot), part.second[1])
+    return Part(shape if shape is not None else shape_of(part), part.holds, MATERIALS[material.split(",")[0]].at(hot), replace(part.how, **how), size or part.mesh[0], fine or part.mesh[1], name=name, drill=() if shape is not None else part.drill, second=second)
 
 
 def solved(name, shape, material="ASA", **how):
@@ -490,8 +501,12 @@ def judge(name, shape=None, material="ASA", temp=None, size=None, fine=None, pic
     from loads import CASES, on_part
     part = ALL[name]; names = material.split(","); hot = part.temp if temp is None else temp; body = body or solve(name, shape, material, temp, size, fine, **how)
     out = {}; rows = {c: on_part(part.loads, c) for c in CASES}
+    lasting = lambda m: m.tired * m.left(hot - 10) / m.left(hot)   # a part is about 10 degrees cooler on an ordinary walk than at its worst
     for n in names[::-1]:
-        m = MATERIALS[n]; body.material = m.at(hot); often = m.tired * m.left(hot - 10) / m.left(hot)   # a part is about 10 degrees cooler on an ordinary walk than at its worst
+        m = MATERIALS[n]; body.material = m.at(hot); often = lasting(m)
+        if part.second:   # every point with the strength of its own plastic
+            other = MATERIALS[part.second[0]]; there = inside(body.P, part.second[1]); each = lambda one, two: np.where(there, two, one)
+            body.material = replace(body.material, **{k: each(getattr(body.material, k), getattr(other.at(hot), k)) for k in ("along", "across", "shear", "squash")}); often = each(often, lasting(other))
         out[n] = r = body.check({c: dict(loads=rows[c], left=often if k.often else 1.0) for c, k in CASES.items()})
         for c, k in CASES.items(): r[c]["needs"] = k.needs; r[c]["margin"] = r[c]["margin_elsewhere"]; r[c]["ok"] = r[c]["margin"] >= k.needs
         r["worst"] = min((c for c, k in CASES.items() if k.normal), key=lambda c: r[c]["margin"] / r[c]["needs"]); r["score"] = r[r["worst"]]["margin"] / r[r["worst"]]["needs"]
@@ -501,7 +516,9 @@ def judge(name, shape=None, material="ASA", temp=None, size=None, fine=None, pic
 
 
 def report(name, out):
+    from frame_parts import ALL
     from loads import CASES
+    if ALL[name].second: print(f"\n{name} is two plastics. Its second one is {ALL[name].second[0]} in every column, and only the first changes.")
     others = out["others"]; print(f"\n{name}: {out['grams']:.0f} g\n{'case':8}{'margin':>8}{'needs':>7}  {'':9}{'along':>6}{'across':>7}{'bends':>9}" + "".join(f"{'in ' + n:>10}" for n in others) + "   weakest spot")
     for c in CASES:
         r = out[c]; print(f"{c:8}{r['margin']:8.2f}{r['needs']:7.1f}  {'OK' if r['ok'] else 'TOO WEAK' if CASES[c].normal else 'SHORT *':9}{r['margin_along']:6.2f}{r['margin_across']:7.2f}{r['bend']:6.2f} mm" + "".join(f"{o[c]['margin']:10.2f}" for o in others.values())

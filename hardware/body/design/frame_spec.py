@@ -101,11 +101,11 @@ SCREWS = [
     *[Screw(f"J1.{i + 3}", (-49, y, 44.79), (0, 0, 1), "insert", "trunk_bottom", "trunk_top_back", 5, middle="trunk_top_front", thick=4.1) for i, y in enumerate((15.5, -15.5))],
     *[Screw(f"J2.{i + 1}", (-59.11, y, 76.5), (1, 0, 0), "insert", "trunk_top_back", "trunk_top_front", 1) for i, y in enumerate((12.5, -12.5))],
     *[Screw(f"P{i + 1}", (x, y, 79.5), (0, 0, -1), "insert", None, "trunk_top_back", 6) for i, (x, y) in enumerate(grid((-69, -102), (21.5, -21.5)))],   # power board, or a plate with ready-made modules
-    # neck servo: only the front pair, the one that can be reached with the hips in place. Its pocket and neck_plate take the push
-    *servo_screws("N-front-", "neck", "trunk_top_front", 2, "servo front", (2,)), *servo_screws("N-back-", "neck", "trunk_top_front", 2, "servo back", (2,)),
+    # neck servo: all four that lie in its pocket. The rear pair can only be reached while the hip servos are out, but without it the front pair tears out in a hard fall
+    *servo_screws("N-front-", "neck", "trunk_top_front", 2, "servo front", (2, 3)), *servo_screws("N-back-", "neck", "trunk_top_front", 2, "servo back", (2, 3)),
     # yaw servos: on top only the pair at the back. The raised rear cover slides through where a and b would be, so those holes could never be whole
-    *servo_screws("YL-front-", "left yaw", "trunk_top_front", 3, "servo front", range(4)), *servo_screws("YL-back-", "left yaw", "trunk_top_front", 3, "servo back", (2, 3)),
-    *servo_screws("YR-front-", "right yaw", "trunk_top_front", 3, "servo front", range(4)), *servo_screws("YR-back-", "right yaw", "trunk_top_front", 3, "servo back", (2, 3)),
+    *servo_screws("YL-front-", "left yaw", "trunk_top_front", 3, "servo front", (1, 2, 3)), *servo_screws("YL-back-", "left yaw", "trunk_top_front", 3, "servo back", (2, 3)),
+    *servo_screws("YR-front-", "right yaw", "trunk_top_front", 3, "servo front", (0, 2, 3)), *servo_screws("YR-back-", "right yaw", "trunk_top_front", 3, "servo back", (2, 3)),
     *[Screw(f"C{i + 1}", (x, y, 47.77), (0, 0, -1), "cradle foot", "trunk_top_back", None, 6) for i, (x, y) in enumerate(grid((-73, -101), (29.5, -29.5)))],
     *[q for n, side, y in LEGS for q in horn_screws(f"K{n}", f"{side} knee", f"{side}_shin_plate", y * LEG_OUT, "passive horn") + horn_screws(f"K{n}i", f"{side} knee", f"{side}_shin_inner_plate", y * LEG_IN, "drive horn")],
     *[Screw(f"S{n}{i}{k + 1}", (x, y * far, -99.05), (0, y * way, 0), "insert", f"{side}_shin{part}_plate", f"{side}_shin_spacer", 1) for n, side, y in LEGS for i, far, way, part in (("", LEG_OUT, -1, ""), ("i", LEG_IN, 1, "_inner")) for k, x in enumerate((-27.06, -43.06))],

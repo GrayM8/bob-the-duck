@@ -41,17 +41,18 @@ def _dots(points: np.ndarray, faces: np.ndarray, step: float) -> np.ndarray:
 class Field:
     """How far it is to the nearest solid, in mm, on a grid from low to high in the robot's frame."""
 
-    def __init__(self, robot: Robot, body: str, low, high, skip=(), step: float = 0.5, count: int = 24, moving=None):
-        """body: whose view it is. skip: parts to leave out. count: of random poses. moving: which other bodies count, wherever they get to. All of them if left out."""
+    def __init__(self, robot: Robot, body: str, low, high, skip=(), step: float = 0.5, count: int = 24, moving=None, poses=None, rooms=()):
+        """body: whose view it is. skip: parts to leave out. count: of random poses. moving: which other bodies count, wherever they get to. All of them if left out.
+        poses: these instead of random ones. rooms: parts whose rooms for plugs count as solid too."""
         self.low, self.step = np.array(low, float), step
         self.high = np.array(high, float)
         taken = np.zeros(np.ceil((self.high - self.low) / step).astype(int) + 1, bool)
         named = {name: [joint["name"] for joint in check.chain(body, name)] for name in {item.on for item in robot.items}}
-        moves = {name: self._moves(body, name, joints_between, count) for name, joints_between in named.items()}
+        moves = {name: self._moves(body, name, joints_between, poses or wire_check.poses(count)) for name, joints_between in named.items()}
         for item in robot.items:
             if item.id in skip or item.part.kind == "wire" or (named[item.on] and moving is not None and item.on not in moving):
                 continue
-            for mesh in shapes.build(item.part).bodies:
+            for mesh in [*shapes.build(item.part).bodies, *(check.kept(item) if item.id in rooms else ())]:
                 corners = shapes.put(item, mesh.corners)
                 box = np.array([[(corners.min(0), corners.max(0))[i >> k & 1][k] for k in range(3)] for i in range(8)])
                 near = [(turn, shift) for turn, shift in moves[item.on] if self._inside(box @ turn.T + shift)]
@@ -65,10 +66,10 @@ class Field:
         self.far = (ndimage.distance_transform_edt(~taken) * step - 0.5 * step).astype(np.float32)
 
     @staticmethod
-    def _moves(body, name, between, count):
+    def _moves(body, name, between, poses):
         """Every way that other body gets to stand, as this one sees it."""
         seen = {}
-        for pose in wire_check.poses(count) if between else ({},):
+        for pose in poses if between else ({},):
             angles = tuple(pose.get(joint, 0.0) for joint in between)
             if angles not in seen:
                 moved = joints.pose(pose, (body, name))
@@ -161,13 +162,17 @@ def spread(points: np.ndarray, count: int) -> np.ndarray:
     return np.column_stack([np.interp(np.linspace(0, far[-1], count), far, column) for column in points.T])
 
 
-def rod(guess: np.ndarray, first, last, long: float | None, room, views, soft: float = 0.0, others=(), rounds=((50, 20), (500, 100), (3000, 300))) -> np.ndarray:
+def rod(guess: np.ndarray, first, last, long: float | None, room, views, soft: float = 0.0, others=(), flat=None, upright=None, rounds=((50, 20), (500, 100), (3000, 300))) -> np.ndarray:
     """The least bent strand near the guess. first, last: its headings at both ends. long: its length in mm, or None for as short as it likes.
 
     soft: the smallest bending radius it should have, in mm. room: how far its middle stays off everything solid, for all of it or for each point. views: (field, turn, shift,
     more) for each body whose solids count: a point p of the strand is at turn @ p + shift there, and keeps so much more
     room. others: wires it lies beside, as
-    (points close together, how far apart the two middles stay)."""
+    (points close together, how far apart the two middles stay). flat: where it is a flat cable that lies flat, as (which
+    points, the way its thin side faces, mm from its middle to its outer wires): those wires keep the room too. That way
+    is one for all points, one for each, or a function that tells it for a whole strand.
+    upright: the same where it stands on edge, as (which points, mm from its middle to its outer wires, a function that says
+    for places how high it stands there, how that rises along x and y, and how far out of bounds they are along x and y)."""
     p, n = guess.copy(), len(guess)
     piece = (long or check.length(guess)) / (n - 1)
     first, last = (np.array(way, float) / np.linalg.norm(way) for way in (first, last))
@@ -210,6 +215,32 @@ def rod(guess: np.ndarray, first, last, long: float | None, room, views, soft: f
             lack = np.maximum(room + more - field.at(there), 0)
             total += push * (lack**2).sum()
             slope -= (2 * push * lack)[:, None] * (field.slope(there) @ turn)
+            for side in (-1, 1) if flat else ():
+                here, _, half = flat
+                across = np.cross(p[here + 1] - p[here - 1], thin) / (2 * piece) * side * half
+                there = (p[here] + across) @ turn.T + shift
+                lack = np.maximum((room if np.isscalar(room) else room[here]) + more - field.at(there), 0)
+                total += push * (lack**2).sum()
+                pull = -(2 * push * lack)[:, None] * (field.slope(there) @ turn)
+                slope[here] += pull
+                pull = np.cross(thin, pull) * side * half / (2 * piece)
+                slope[here + 1] += pull
+                slope[here - 1] -= pull
+            for side in (-1, 1) if upright else ():
+                here, half, _ = upright
+                there = (p[here] + [0, 0, side * half]) @ turn.T + shift
+                lack = np.maximum((room if np.isscalar(room) else room[here]) + more - field.at(there), 0)
+                total += push * (lack**2).sum()
+                slope[here] -= (2 * push * lack)[:, None] * (field.slope(there) @ turn)
+        if upright:
+            here, _, lies = upright
+            high, rises, outside = lies(p[here])
+            total += push * (outside**2).sum()
+            slope[here, :2] += 2 * push * outside
+            off = p[here, 2] - high
+            total += push * (off**2).sum()
+            slope[here, 2] += 2 * push * off
+            slope[here, :2] -= (2 * push * off)[:, None] * rises
         for line, gap in others:
             away = p[:, None] - line[None]
             size = np.linalg.norm(away, axis=2)
@@ -220,6 +251,7 @@ def rod(guess: np.ndarray, first, last, long: float | None, room, views, soft: f
         return total, slope[free].ravel()
 
     for hold, push in rounds:
+        thin = flat and (flat[1](p)[flat[0]] if callable(flat[1]) else flat[1])
         p[free] = minimize(cost, p[free].ravel(), args=(hold, push), jac=True, method="L-BFGS-B", options={"maxiter": 1500, "maxfun": 3000}).x.reshape(-1, 3)
     return p
 
@@ -232,9 +264,45 @@ def tightest(points: np.ndarray) -> float:
     return float(((size[:-1] + size[1:]) / 2 / np.maximum(turn, 1e-9)).min())
 
 
+def twist(field: Field, line: np.ndarray, half: float, first, last, most: float = 9.0) -> tuple[np.ndarray, float]:
+    """How a flat cable best turns about its own way: which way its thin side faces at each point, and the least room its
+    outer wires then have. half: mm from its middle to those. first, last: how it faces at both ends. most: degrees per mm it may twist."""
+    turns = 72
+    along = np.gradient(line, axis=0)
+    along /= np.linalg.norm(along, axis=1)[:, None]
+    up = [np.array(first, float)]
+    for way in along:  # a frame that goes along without turning about the way
+        side = up[-1] - way * (up[-1] @ way)
+        up.append(side / np.linalg.norm(side))
+    up = np.array(up[1:])
+    across = np.cross(up, along)
+    angles = np.arange(turns) * np.pi / turns  # both faces are the same, so half a turn is all there is
+    thin = np.cos(angles)[None, :, None] * up[:, None] + np.sin(angles)[None, :, None] * across[:, None]
+    out = np.cross(along[:, None], thin) * half
+    free = np.min([field.at((line[:, None] + side * out).reshape(-1, 3)).reshape(len(line), turns) for side in (-1, 1)], axis=0)
+    wrong = 20 * np.maximum(1.5 - free, 0) ** 2
+    for n, way in ((0, first), (1, first), (-2, last), (-1, last)):
+        wrong[n] = 1e3 * (1 - (thin[n] @ np.array(way, float)) ** 2)
+    size = np.linalg.norm(np.diff(line, axis=0), axis=1)
+    step = np.abs(angles[:, None] - angles[None])
+    step = np.degrees(np.minimum(step, np.pi - step))
+    total, back = wrong[0], []
+    for n in range(1, len(line)):
+        rate = step / size[n - 1]
+        every = total[None] + (rate / most) ** 2 * size[n - 1] * 0.3 + 1e3 * np.maximum(rate / most - 1, 0) ** 2
+        back.append(every.argmin(1))
+        total = every.min(1) + wrong[n]
+    best = [int(total.argmin())]
+    for came in reversed(back):
+        best.append(int(came[best[-1]]))
+    best = best[::-1]
+    every = np.arange(len(line))
+    return thin[every, best], float(free[every, best][3:-3].min())
+
+
 # ---------------------------------------------------------------- all of it, for a wire that stays on one body
-def lead(field: Field, start, out, end, into, d: float, others=(), rooms=(3.0, 2.5, 2.0, 1.6, 1.3, 1.0), every: float = 3.0) -> tuple[np.ndarray, float]:
-    """A soft way from port to port, and how much room its middle has. out, into: the ways out of both ports. d: how thick."""
+def lead(field: Field, start, out, end, into, d: float, others=(), rooms=(3.0, 2.5, 2.0, 1.6, 1.3, 1.0), every: float = 3.0, wide: float | None = None) -> tuple[np.ndarray, float]:
+    """A soft way from port to port, and how much room its middle has. out, into: the ways out of both ports. d: how thick, wide: how wide if it is flat."""
     straight = max(2 * d, 3)
     start, end = (np.array(at, float) + straight * np.array(way, float) for at, way in ((start, out), (end, into)))
     best = np.empty((0, 3)), -np.inf, -np.inf
@@ -248,7 +316,7 @@ def lead(field: Field, start, out, end, into, d: float, others=(), rooms=(3.0, 2
         near_a_plug = 0.6 * d + 0.4 * np.minimum(far, far[::-1])  # between the pins of a plug there is less room
         line = rod(line, out, -np.array(into, float), None, np.minimum(room, near_a_plug), [(field, np.eye(3), np.zeros(3), 0.0)], soft=4.3 * d, others=others)
         bends, free = tightest(line), float(field.at(line[4:-4]).min()) if len(line) > 10 else room
-        good = min(bends / (4 * d), 1) + min(free / (0.5 * d + 0.3), 1)
+        good = min(bends / (4 * d), 1) + min(free / (0.5 * (wide or d) + 0.3), 1)
         if good > best[2]:
             best = line, free, good
         if good == 2:
@@ -256,14 +324,31 @@ def lead(field: Field, start, out, end, into, d: float, others=(), rooms=(3.0, 2
     return best[:2]
 
 
+def flat_lead(field: Field, start, out, end, into, guess, long: float, half: float, sides, others=(), room: float = 1.25, every: float = 2.0, soft: float = 6.6) -> tuple[np.ndarray, np.ndarray, float]:
+    """The same for a flat cable in a tight place, with a length and a guess to begin with. Its way and how it twists are found in turns.
+
+    half: mm from its middle to its outer wires. sides: how its thin side faces at both ends. Gives the points, how the thin
+    side faces at each, and the outer wires' least room."""
+    out, into = np.array(out, float), np.array(into, float)
+    line = np.vstack([start + 3 * out, *guess, end + 3 * into])
+    line = spread(line, round(long / every) + 1)
+    far = np.arange(len(line)) * every
+    room, here, thin = np.minimum(room, 0.9 + 0.4 * np.minimum(far, far[::-1])), np.arange(2, len(line) - 2), None
+    for _ in range(4):
+        flat = None if thin is None else (here, thin[here], half)
+        line = rod(line, out, -into, long, room, [(field, np.eye(3), np.zeros(3), 0.0)], soft=soft, others=others, flat=flat)
+        thin, free = twist(field, line, half, *sides)
+    return line, thin, free
+
+
 # ---------------------------------------------------------------- a loose bit across one or two joints
-def loop(names, angles, on: str, start, end, long: float, room: float, fields: list[tuple[str, Field, float]], guess: np.ndarray, soft: float, others=lambda at: ()) -> tuple[dict, list]:
+def loop(names, angles, on: str, start, end, long: float, room: float, fields: list[tuple[str, Field, float]], guess: np.ndarray, soft: float, others=lambda at: (), flat=None, upright=None, ends: float = 0.5) -> tuple[dict, list]:
     """The strand's shape at every combination of the joints' angles, as the body `on` sees it. It keeps its length.
 
     start, end: (body it is held on, place, heading of the strand there). fields: what counts, as (body, field, mm more
     room than `room`): parts that move against the wire need more than those it is tied to. angles: small steps keep the
     strand from jumping through a thin wall.
-    others: gives the wires it goes round at some angles, as rod() wants them.
+    others: gives the wires it goes round at some angles, as rod() wants them. ends: the room at both ends, where it is held.
     guess: a first shape at rest. Each other shape grows out of its neighbor's. Gives {angles: points} and, for each,
     (angles, tightest bend, least room, length)."""
     grid = [tuple(at) for at in np.stack(np.meshgrid(*angles, indexing="ij"), -1).reshape(-1, len(names))]
@@ -283,7 +368,7 @@ def loop(names, angles, on: str, start, end, long: float, room: float, fields: l
         share = np.linspace(0, 1, len(line))[:, None]
         line = line + (1 - share) * (a - line[0]) + share * (b - line[-1])
         far = np.minimum(np.arange(len(line)), np.arange(len(line))[::-1]) * long / (len(line) - 1)
-        line = rod(line, first, last, long, np.minimum(room, 0.5 + 0.5 * far), views, soft=soft, others=others(at))
+        line = rod(line, first, last, long, np.minimum(room, ends + 0.5 * far), views, soft=soft, others=others(at), flat=flat, upright=upright)
         shapes[at] = line
         told.append((at, tightest(line), min(float(field.at(line[3:-3] @ turn.T + shift).min()) for field, turn, shift, _ in views), check.length(line)))
     return shapes, told

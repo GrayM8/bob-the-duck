@@ -14,37 +14,25 @@ from shapes import mesh_of
 # Wires that still go through parts: the wire, then the parts. This list may only get shorter. Never add to it: lead the
 # wire another way, or give the part a real opening that its plug fits through.
 KNOWN = """
-head_pitch_servo_cable: neck_collar neck_yoke_right trunk_mid
-head_yaw_servo_cable: head_pitch_free_horn head_pitch_free_horn_center_screw head_pitch_free_horn_screw_1 head_pitch_free_horn_screw_2
-    head_pitch_free_horn_screw_3 head_pitch_free_horn_screw_4 head_pitch_horn head_pitch_horn_center_screw head_pitch_servo head_pitch_servo_screw_2
-    head_pitch_servo_screw_3 head_tray neck_collar neck_head_link neck_left_plate neck_right_plate neck_yoke_left neck_yoke_right trunk_mid
-head_roll_servo_cable: depth_camera head_pitch_free_horn head_pitch_free_horn_center_screw head_pitch_free_horn_screw_3 head_pitch_free_horn_screw_4
-    head_pitch_horn head_pitch_horn_center_screw head_pitch_horn_screw_2 head_pitch_horn_screw_3 head_pitch_horn_screw_4 head_pitch_servo head_tray
-    neck_head_link neck_yoke_left neck_yoke_right
 battery_plus: battery_bar
 battery_minus: battery_bar
-board_plus: battery_cradle
-board_minus: battery_cradle
 jack_sense: power_board trunk_top_back
 switch_in: battery_cradle power_switch
 switch_ground: battery_cradle trunk_tail
 switch_out: battery_cradle power_switch trunk_top_back
-neck_cable: neck_right_plate trunk_top_front
-regulator_plus: head_neck_link head_tray neck_head_link neck_left_plate neck_yoke_left neck_yoke_right trunk_top_back
-regulator_minus: head_tray neck_collar neck_left_plate neck_yoke_left neck_yoke_right trunk_mid
 sensor_cable: power_board_screw_3 trunk_top_back
 """
 
 
 def test_no_wire_goes_through_a_part_except_the_known_ones():
-    """Over the range of all joints, with our own trunk frame."""
+    """Over the range of all joints."""
     known, wire = set(), ""
     for word in KNOWN.split():
         if word.endswith(":"):
             wire = word[:-1]
         else:
             known.add((wire, word))
-    plan = robot("new")
+    plan = robot()
     found = {(hit.wire, hit.part): hit for hit in wire_check.hits(plan, plan.wires, 32)}
     new = [str(hit) for pair, hit in found.items() if hit.sure and pair not in known]
     assert not new, "These wires go through a part now, and didn't before:\n" + "\n".join(new)

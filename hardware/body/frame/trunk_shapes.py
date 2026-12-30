@@ -72,11 +72,11 @@ def inner_edges(solid, least=2.5):
     return sorted(found, key=lambda e: -e.length)
 
 
-def round_inside(shape, radius, places, tries=(1, .75, .5)):
+def round_inside(shape, radius, places, tries=(1, .75, .5), always=False):
     """Round the straight inner corners whose middle lies in one of the places (x0, x1, y0, y1, z0, z1): with this radius, or a smaller
-    one where it doesn't fit. Prints the ones it can't round. Round holes and seats stay sharp, so heads and bearings sit flat."""
+    one where it doesn't fit. Prints the ones it can't round. always: also when SHARP leaves out the others. Round holes and seats stay sharp, so heads and bearings sit flat."""
     solid = max(shape.solids(), key=lambda s: s.volume)
-    if "SHARP" in os.environ:   # for strength runs: far fewer elements, and a little on the safe side
+    if "SHARP" in os.environ and not always:   # for strength runs: far fewer elements, and a little on the safe side
         return solid
     left, done = [], 0
     inside = lambda p: any(a <= p.X <= b and c <= p.Y <= d and e <= p.Z <= f for a, b, c, d, e, f in places)

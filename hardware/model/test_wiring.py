@@ -5,8 +5,12 @@ import sys
 from itertools import combinations
 from pathlib import Path
 
+import numpy as np
 import pytest
 
+import hip_cables
+import joints
+import neck_cables
 import wiring
 from parts.power_board import POWER_BOARD
 from robot import robot
@@ -59,7 +63,7 @@ def test_each_leg_has_two_cables_from_the_board():
         near, far = WIRES[f"{side}_cable"], WIRES[f"{side}_knee_cable"]
         assert (near.start, item(near.end)) == (f"power_board.{side} hip", f"{side}_hip_yaw_servo")
         assert (far.start, item(far.end)) == (f"power_board.{side} knee", f"{side}_knee_servo")
-        between = {(item(wire.start), item(wire.end)) for wire in robot("new").wires if item(wire.start).startswith(side)}
+        between = {(item(wire.start), item(wire.end)) for wire in robot().wires if item(wire.start).startswith(side)}
         assert between == {(f"{side}_{a}_servo", f"{side}_{b}_servo") for a, b in (("hip_yaw", "hip_roll"), ("hip_roll", "hip_pitch"), ("knee", "ankle"))}
 
 
@@ -100,3 +104,22 @@ def test_the_new_parts_have_room(places):
     pairs = [(a, b) for a, b in combinations(solids, 2) if MINE & {a.id, b.id}]
     cuts = [(c.a, c.b, round(c.gap, 2)) for c in check.at_rest(solids, pairs) if c.gap < 0]
     assert not cuts
+
+
+LOOSE = [(cables, name) for cables in (hip_cables, neck_cables) for name, one in hip_cables.read(cables.FILE).items() if "joints" in one]
+
+
+@pytest.mark.parametrize("cables, name", LOOSE, ids=[name for _, name in LOOSE])
+def test_a_loose_loop_bends_softly_and_reaches_as_far_as_its_joints(cables, name):
+    """In every pose the software allows, and its length stays the same: a wire neither stretches nor shrinks."""
+    from check import length
+    from lead_wire import tightest
+
+    one = hip_cables.read(cables.FILE)[name]
+    ends = {body["joint"]["name"]: (body["joint"]["min"], body["joint"]["max"]) for body in joints.bodies() if body["joint"]}
+    for joint, angles in zip(one["joints"], one["angles"]):
+        assert np.allclose((angles[0], angles[-1]), ends[joint], atol=0.1), joint
+    poses = np.stack(np.meshgrid(*one["angles"], indexing="ij"), -1).reshape(-1, len(one["joints"]))
+    shapes = [np.array(shape) for shape, pose in zip(one["points"], poses) if joints.may(dict(zip(one["joints"], pose.tolist())))]
+    assert min(map(tightest, shapes)) > (5.4 if "regulator" in name else 5.9)  # mm. The regulator's silicone wires bend easier than a servo cable
+    assert np.ptp([length(shape) for shape in shapes]) < 2.0  # mm

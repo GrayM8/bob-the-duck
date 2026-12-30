@@ -42,7 +42,6 @@ PARTS = {
     "headlamp": ["headlamp", "reflector"],
     "head wiring": ["head_wiring"],
 }
-FRAME = "new"  # the robot will be built with our own trunk frame, so that is what counts
 CLOSE = {"grams": 0.5, "size": 1.0, "at": 1.0}  # differences up to this don't matter to the simulation
 PLUGS, SERVO_WIRE = 1.0, 0.016  # g, and g per mm: a servo cable made to length, from three 22 AWG silicone wires and two plugs
 
@@ -139,7 +138,7 @@ def written(model: Robot) -> str:
 def main():
     from robot import robot
 
-    model, text = robot(FRAME), TOML.read_text(encoding="utf-8")
+    model, text = robot(), TOML.read_text(encoding="utf-8")
     said = tomllib.loads(text)
     lines = differences(parts(model), said["part"]) + heavier(sections(model), said.get("section", {}))
     print("\n".join(lines) or "The model and our_robot.toml agree.")

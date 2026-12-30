@@ -1,10 +1,9 @@
-"""The printed parts: our own shell from hardware/body/design, and the frame parts of the published
-Open Duck Mini v2 and two community mods. All of them are already in robot coordinates or in the
-coordinates of their published file."""
+"""The printed parts of our own shell, from hardware/body/design, and those of the published Open Duck Mini v2 that
+are left. All of them are already in robot coordinates or in the coordinates of their published file. parts/trunk.py has
+our own frame."""
 
 import sys
 import tomllib
-from dataclasses import replace
 from functools import lru_cache, partial
 from pathlib import Path
 
@@ -22,18 +21,10 @@ WHITE, BLACK = "#e6e5e0", "#17181a"  # the design's two filaments
 
 # Which function of design.py draws a part, by how its name starts.
 DRAWN_BY = {
-    ("battery_cradle", "battery_bar", "trunk_top_back", "charging_jack", "switch_board"): "power",
     ("trunk_", "pan_", "battery_latch", "neck_collar"): "trunk",
     ("neck_yoke",): "neck",
     ("left_",): "left_leg",
     ("right_",): "right_leg",
-}
-MODS = {
-    "trunk_top_back": "Jaime Machuca's mods, with four screw holes of ours",
-    "trunk_top_front": "Jaime Machuca's mods",
-    "trunk_bottom": "Jaime Machuca's mods",
-    "left_shin_plate": "Jaime Machuca's mods",
-    "right_shin_plate": "Jaime Machuca's mods",
 }
 
 # What may stand in the room a part needs: the tail is off whenever somebody changes the fuse or one of these two plugs.
@@ -71,10 +62,7 @@ def _drawn_by(name: str) -> str:
 
 
 def _ours(name: str) -> list[Body]:
-    if name in MODS and name != "trunk_top_back":
-        solid, color, finish = _design()["kit"].solid(name), BLACK, "plastic"
-    else:
-        solid, color, finish = _section(_drawn_by(name))[name]
+    solid, color, finish = _section(_drawn_by(name))[name]
     return [Body(name, solid, color, finish)]
 
 
@@ -96,20 +84,14 @@ def _weights() -> dict:
 
 def ours(id: str, name: str, purpose: str) -> Part:
     """A part from hardware/body/design. Its shape is already in robot coordinates."""
-    by = MODS.get(id)
     return Part(
         id=id,
         name=name,
         kind="printed",
-        layer="frame" if by or id in ("battery_cradle", "battery_bar") else "shell",
+        layer="shell",
         purpose=purpose,
         bodies=partial(_ours, id),
-        shape=Shape(
-            "maker file",
-            link=OPEN_DUCK if by else "",
-            tolerance=0.2,
-            note=f"From {by}." if by else "Our own design, so this is the exact shape. Prints come out about 0.2 mm off.",
-        ),
+        shape=Shape("maker file", tolerance=0.2, note="Our own design, so this is the exact shape. Prints come out about 0.2 mm off."),
         grams=GRAMS.get(id) or _weights()[id]["grams"],
         material="TPU" if "toe_cap" in id else "PLA",
     )

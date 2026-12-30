@@ -37,8 +37,10 @@ OUT = HERE / "_out" / "judged"
 # part in frame_parts.py: the plastic it gets, and the program that draws it. The other leg is the mirror image.
 PARTS = {
     "trunk_bottom": ("PA-CF", "trunk_bottom.py"),
-    "trunk_top": ("ASA", "bolted.py"),  # front deck, neck plate and back cage in one
+    "trunk_top": ("PA-CF", "bolted.py"),  # front deck, neck plate and back cage in one. The cage is ASA: frame_parts.py says so
     "battery_cradle": ("ASA", "battery_cradle.py"),
+    "nod_link": ("PA-CF", "bolted.py"),  # the two links in the neck, each with the part that is screwed to it
+    "turn_link": ("PA-CF", "bolted.py"),
     "left_hip_bracket": ("PA-CF", "hips.py"),
     "left_hip_lower": ("PA-CF", "hips.py"),
     "right_thigh_outer_plate": ("PA-CF", "thighs.py"),

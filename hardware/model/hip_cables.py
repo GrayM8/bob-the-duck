@@ -10,6 +10,7 @@ whether they are clear of everything. The guesses below only say on which side o
 import json
 import sys
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -66,9 +67,36 @@ class Loose:
     box: tuple = ((-115, -5, -25), (15, 95, 118))
     step: float = 1.0  # mm, how finely to look at the parts, and
     piece: float = 3.0  # at the cable
-    room: float = ROOM
+    room: float | tuple = ROOM  # or how much where: (share of its length, mm) pairs
     beside: tuple[str, ...] = ()  # other loose bits it goes round
-    slot: bool = False  # whether it goes through the slot in the bracket's wall
+    apart: float = APART
+    ends: float = 0.5  # the room at both ends, where it is held
+    count: int = 24  # poses of what moves past it
+    rooms: tuple[str, ...] = ()  # parts whose plugs' rooms count as solid
+    soft: float = SOFT
+    flat: tuple | None = None  # where a flat cable lies flat: from which share of its length to which, the way its thin side faces, and mm from its middle to its outer wires. With True after that, those count on the rest of the way too
+    upright: tuple | None = None  # where it stands on edge: from which share of its length to which, mm from its middle to its outer wires, and how it lies there (see lead_wire.py)
+    slot: tuple | None = None  # a slot or a groove it goes through: the body, a Slot, and mm more room than `room` from the cable's middle to its sides
+
+
+@dataclass(frozen=True)
+class Lead:
+    """A way that stays on one body, between two places. At a socket the way out there is None: it is the socket's own."""
+
+    on: str
+    start: str | tuple
+    out: tuple | None
+    end: str | tuple
+    into: tuple | None  # out of the end, like `out`
+    box: tuple = ((-115, -5, 5), (0, 75, 118))
+    moving: tuple[str, ...] = ("neck_lower", "left_hip", "left_bracket", "left_thigh")
+    every: float = 3.0  # mm between its points
+    d: float = 1.5
+    wide: float | None = None  # mm, for a flat cable that may lie any way round
+    count: int = 16  # poses of what moves past it
+    rooms: tuple[float, ...] = (3.0, 2.5, 2.0, 1.6, 1.3, 1.0)  # mm from its middle to anything solid: what to try, one after the other
+    flat: tuple | None = None  # for a flat cable in a tight place: a guess where to begin, its length, mm from its middle to its outer wires, and the way its thin side faces at the start
+    beside: tuple[str, ...] = ()  # other leads it goes round
 
 
 LOOPS = {
@@ -80,7 +108,7 @@ LOOPS = {
         (LEAN,), (TURNS,), "left_hip", ("left_hip", *LEAN_OUT), ("left_bracket", *SWING_IN), 72 + 2 * INSIDE,
         (("left_hip", (), 1.0), ("left_bracket", (), 0), ("left_hip", ("trunk",), 1.2), ("left_bracket", ("left_thigh", "left_shin"), 1.0)),
         (LEAN_OUT[0], (-46, 44, 16), (-43, 48, 20), (-36, 53, 21), (-26, 55, 18), (-21.5, 58, 16.2), (-21, 62.4, 10), SWING_IN[0]),
-        box=((-62, 18, -16), (-8, 88, 42)), step=0.5, piece=INSIDE, room=1.0, slot=True),
+        box=((-62, 18, -16), (-8, 88, 42)), step=0.5, piece=INSIDE, room=1.0, slot=("left_bracket", Slot(), 1.75)),
     "knee at the hip": Loose(
         (TURN, LEAN), (TURNS, TURNS), "trunk", ("trunk", *KNEE_TIE), ("left_bracket", *ROOF[0]), 100,
         (("trunk", (), 0.4), ("left_hip", (), 0.4), ("left_bracket", (), 0.8), ("left_bracket", ("left_thigh", "left_shin"), 0.6)),
@@ -93,27 +121,47 @@ LOOPS = {
 }  # fmt: skip
 
 LEADS = {
-    # name: the body it lies on, start, the way out there, end, the way out there. A plug's own way out, or along the cable at a tie
-    "board to turn": ("trunk", "power_board.left hip", None, "left_hip_yaw_servo.a", None),
-    "turn to tie": ("trunk", "left_hip_yaw_servo.b", None, LEAN_TIE[0], tuple(-way for way in LEAN_TIE[1])),
-    "board to tie": ("trunk", "power_board.left knee", None, KNEE_TIE[0], tuple(-way for way in KNEE_TIE[1])),
-    "tie to knee": ("left_thigh", *THIGH, "left_knee_servo.b", None),
+    # Along a tie the way out is along the cable
+    "board to turn": Lead("trunk", "power_board.left hip", None, "left_hip_yaw_servo.a", None),
+    "turn to tie": Lead("trunk", "left_hip_yaw_servo.b", None, LEAN_TIE[0], tuple(-way for way in LEAN_TIE[1])),
+    "board to tie": Lead("trunk", "power_board.left knee", None, KNEE_TIE[0], tuple(-way for way in KNEE_TIE[1])),
+    "tie to knee": Lead("left_thigh", *THIGH, "left_knee_servo.b", None, ((-75, 95, -80), (-5, 130, -30)), ("left_shin",), 2.0),
 }
 
 
 # ---------------------------------------------------------------- finding them
-def solve(name: str) -> dict:
-    """One loose bit, as it goes into the file."""
-    import joints
-    from check import between, length
-    from lead_wire import Field, loop, spread
+@lru_cache
+def whole():
     from robot import robot
 
-    one, whole = LOOPS[name], robot("new")
-    near = [(body, Field(whole, body, *one.box, step=one.step, count=24 if moving else 2, moving=moving, skip={i.id for i in whole.items if i.on == body} if moving else ()), more)
-            for body, moving, more in one.near]  # fmt: skip
-    near += [("left_bracket", Slot(), 2.75 - one.room)] if one.slot else []
-    known = read()
+    return robot()
+
+
+@lru_cache(maxsize=None)
+def field(body: str, low, high, step: float, moving=(), poses=None, count=24, rooms=()):
+    """What a wire on this body has to keep clear of: the body's own parts, or those of the moving bodies wherever they get to."""
+    from lead_wire import Field
+
+    own = {item.id for item in whole().items if item.on == body}
+    return Field(whole(), body, low, high, step=step, count=count if moving else 2, moving=moving, skip=own if moving else (), poses=poses, rooms=rooms)
+
+
+def lying(one: Loose, points: int) -> tuple[int, int]:
+    """The first point of a loose bit that lies flat, and the first after them that doesn't."""
+    return round(one.flat[0] * points), round(one.flat[1] * points)
+
+
+def solve(name: str, one: Loose, known: dict) -> dict:
+    """One loose bit, as it goes into the file. known: the bits found so far."""
+    import joints
+    from check import between, length
+    from lead_wire import loop, spread
+    from wire_shape import places
+
+    near = [(body, field(body, *one.box, one.step, moving, count=one.count, rooms=one.rooms), more) for body, moving, more in one.near]
+    near += [one.slot] if one.slot else []
+    points = round(one.long / one.piece) + 1
+    room = np.interp(np.linspace(0, 1, points), *zip(*one.room)) if isinstance(one.room, tuple) else one.room
 
     def others(at) -> list:
         """The bits it goes round, as they lie at these angles."""
@@ -123,37 +171,48 @@ def solve(name: str) -> dict:
             shape = known[other]
             turn, shift = between(moved[one.on], moved[shape["on"]])
             line = np.array(shape["points"][shape["angles"][0].index(pose[shape["joints"][0]])])
-            found.append((spread(line, int(length(line)) + 2) @ turn.T + shift, APART))
+            found.append((spread(line, int(length(line)) + 2) @ turn.T + shift, one.apart))
         return found
 
-    shapes, told = loop(one.joints, one.angles, one.on, one.start, one.end, one.long, one.room, near, spread(np.array(one.guess, float), round(one.long / one.piece) + 1), soft=SOFT, others=others)
+    flat = None
+    if one.flat:
+        (a, b), (thin, half) = lying(one, points), one.flat[2:4]
+        flat = np.arange(a, b), thin if callable(thin) else np.array(thin, float), half
+        if one.flat[4:]:  # its outer wires count all along. Where it isn't told how it lies, it just goes along without twisting
+            told = [(n, np.array(thin, float)) for n in range(a, b)]
+            flat = np.arange(2, points - 2), lambda line, told=told: places(line, told)[0][np.minimum(np.arange(points), points - 2), :, 1], half
+
+    shapes, told = loop(one.joints, one.angles, one.on, one.start, one.end, one.long, room, near, spread(np.array(one.guess, float), points), soft=one.soft, others=others, ends=one.ends,
+                        flat=flat,
+                        upright=(np.arange(round(one.upright[0] * points), round(one.upright[1] * points)), *one.upright[2:]) if one.upright else None)  # fmt: skip
     (bend, a), (room, b) = min((t[1], t[0]) for t in told), min((t[2], t[0]) for t in told)
     print(f"{name}: tightest bend {bend:.1f} mm at {tidy(a)}, least room {room:.1f} mm at {tidy(b)}, length off by {max(abs(t[3] - one.long) for t in told):.1f} mm", flush=True)
     return {"joints": one.joints, "on": one.on, "angles": one.angles, "points": [shapes[at].round(2).tolist() for at in sorted(shapes)]}  # sorted: the first joint's angles rise slowest
 
 
-def solve_lead(name: str) -> dict:
+def solve_lead(name: str, one: Lead, known: dict) -> dict:
     from check import length
     from core import turned
-    from lead_wire import Field, lead, tightest
-    from robot import robot
-
-    whole = robot("new")
-    on, start, out, end, into = LEADS[name]
+    from lead_wire import Field, flat_lead, lead, spread, tightest
 
     def port(at, way):
         if way is not None:
-            return at, way
+            return np.array(at), way, None
         item, _, port = at.partition(".")
-        item = next(one for one in whole.items if one.id == item)
+        item = next(one for one in whole().items if one.id == item)
         port, turn = next(one for one in item.part.ports if one.name == port), turned(item.turn)
-        return turn @ port.at + item.at, turn @ port.out
+        return turn @ port.at + item.at, turn @ port.out, turn @ np.cross(port.out, port.row) if port.row else None
 
-    low, high, moving = ((-115, -5, 5), (0, 75, 118), ("neck_lower", "left_hip", "left_bracket", "left_thigh")) if on == "trunk" else ((-75, 95, -80), (-5, 130, -30), ("left_shin",))
-    field = Field(whole, on, low, high, step=0.5, count=16, moving=moving)
-    line, room = lead(field, *port(start, out), *port(end, into), 1.5, every=2.0 if on == "left_thigh" else 3.0)
-    print(f"{name}: tightest bend {tightest(line):.1f} mm, least room {room:.1f} mm, {length(line):.0f} mm long", flush=True)
-    return {"on": on, "points": [line.round(2).tolist()]}
+    (start, out, _), (end, into, side) = port(one.start, one.out), port(one.end, one.into)
+    room = Field(whole(), one.on, *one.box, step=0.5, count=one.count, moving=one.moving)
+    others = [(np.vstack([spread(np.array(shape), 200) for shape in known[other]["points"]]), APART) for other in one.beside]
+    if one.flat:
+        guess, long, half, first = one.flat
+        line, thin, least = flat_lead(room, start, out, end, into, guess, long, half, (first, side), others)
+    else:
+        line, least = lead(room, start, out, end, into, one.d, others=others, every=one.every, wide=one.wide, rooms=one.rooms)
+    print(f"{name}: tightest bend {tightest(line):.1f} mm, least room {least:.1f} mm, {length(line):.0f} mm long", flush=True)
+    return {"on": one.on, "points": [line.round(2).tolist()]} | ({"thin": thin.round(3).tolist()} if one.flat else {})
 
 
 def tidy(values) -> tuple[float, ...]:
@@ -161,8 +220,13 @@ def tidy(values) -> tuple[float, ...]:
 
 
 # ---------------------------------------------------------------- handing them to the robot
-def read() -> dict:
-    return json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}
+def read(file: Path = FILE) -> dict:
+    return json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+
+
+def write(known: dict, file: Path = FILE):
+    text = json.dumps(known, sort_keys=True, separators=(",", ":"))
+    file.write_text(text.replace("],[[", "],\n[[").replace('},"', '},\n"') + "\n", encoding="utf-8", newline="\n")
 
 
 def get(name: str, side: str, first=0, last=0, thin=None, on=None) -> tuple:
@@ -222,9 +286,8 @@ def short(servo: str) -> tuple | None:
 def main():
     wanted = [name for name in [*LOOPS, *LEADS] if name in sys.argv[1:]] or [*LOOPS, *LEADS]
     for name in wanted:  # one after the other: the knee's cable goes round the short ones
-        known = read() | {name: solve(name) if name in LOOPS else solve_lead(name)}
-        text = json.dumps(known, sort_keys=True, separators=(",", ":"))
-        FILE.write_text(text.replace("],[[", "],\n[[").replace('},"', '},\n"') + "\n", encoding="utf-8", newline="\n")
+        known = read()
+        write(known | {name: solve(name, LOOPS[name], known) if name in LOOPS else solve_lead(name, LEADS[name], known)})
 
 
 if __name__ == "__main__":

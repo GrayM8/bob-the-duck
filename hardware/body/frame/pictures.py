@@ -44,7 +44,7 @@ def model():
     from core import turned
     from robot import robot
 
-    found, items = {}, robot(frame="new").items
+    found, items = {}, robot().items
     held = {i.id: i for i in items if i.on == "trunk" and i.part.kind == "screw" and i.id not in AWAY}
     for i in items:
         if i.id in AWAY or i.id == "trunk_top_front" or i.id in held:
