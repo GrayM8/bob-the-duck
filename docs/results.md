@@ -62,7 +62,7 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 | **Hits on the gears, backward.** At 0.05 and 0.10 m/s. | under 50 a minute | **324 to 438 a minute**<br>**short** | Walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | **Hits on the gears, on a soft sole.** On springs like the drawn sole, ahead at 0.25 m/s and backward at 0.10. Stricter than the ones above. | under 50 a minute | **0 ahead, 0 backward**<br>passes<br>Turning left on the spot at 0.5 rad/s he still has 60 a minute, 38 on average over six conditions, which is the worst direction. All directions together have 5. | Walk v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/80d32b5/training/README.md#how-the-walk-was-judged) |
 | **Heat of the servos.** The hottest leg servo at 0.25 m/s, against what it can take for long. | under 1 | **0.51**<br>passes | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
-| **A servo of the neck, or a hip's turn or lean, goes silent.** He has to stop and stay on his feet. Each servo 60 times, while he stood, walked and turned. | he never falls | **never fell in 480 tries**<br>passes<br>Without any other servo or a whole plug he let go at once in 660 of 660 tries, and always stood again once it was back. | Walk v2, get-up v3<br>Calculated [Dec 30, 2026](../robot/power_board.toml) |
+| **A servo of the neck, or a hip's turn or lean, goes silent.** He has to stop and stay on his feet. Each servo 60 times, while he stood, walked and turned. | he never falls | **never fell in 480 tries**<br>passes<br>Without any other servo or a whole plug he let go at once in 660 of 660 tries, and always stood again once it was back. | Walk v2, get-up v3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/power_board.toml) |
 | **Legs touching the body.** Random driving with shoves, 200 runs. | they never touch | **touched in 2 of 200 runs**<br>**short**<br>A thigh touched the tail. The simulated robot still wears body v1. | Walk v1, body v1<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/02363dc/hardware/body/README.md) |
 | **How stiffly the servos hold.** Hits above 3 N·m a minute at 0.25 m/s, with the gain we use (20) and the factory's (32). | none set | **0 against 240**<br>The joints shake 38 % less with 20, and he survives 117 of 120 shoves against 113. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/servo_settings.toml) |
 | **Sets off when he is told to.** In 7 directions after standing, walking, turning and in front of a wall. The slowest start of 288. | under 1.5 s | **1.0 s**<br>passes<br>Backward in front of a wall. | Walk v2<br>Calculated Dec 30, 2026 |
@@ -167,8 +167,8 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2, get-up v3 | never fell in 480 tries | passes<br>Without any other servo or a whole plug he let go at once in 660 of 660 tries, and always stood again once it was back. | Calculated [Dec 30, 2026](../robot/power_board.toml) |
-| Walk v2, get-up v3, sole v2.1 | never fell in 90 tries | passes<br>While he stood. Told to walk on without the neck's lowest servo he fell in 6 of 15, so now he only stands without it. | Calculated [Dec 30, 2026](../robot/power_board.toml) |
+| Walk v2, get-up v3 | never fell in 480 tries | passes<br>Without any other servo or a whole plug he let go at once in 660 of 660 tries, and always stood again once it was back. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/power_board.toml) |
+| Walk v2, get-up v3, sole v2.1 | never fell in 90 tries | passes<br>While he stood. Told to walk on without the neck's lowest servo he fell in 6 of 15, so now he only stands without it. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/power_board.toml) |
 | Walk v1.1, get-up v1.1 | never fell | passes<br>Without one of the neck he then walked on in 240 of 240 tries. | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/power_board.toml) |
 
 **Sets off when he is told to** (goal: under 1.5 s)
@@ -308,9 +308,9 @@ What a fall does to him.
 |---|---|---|---|
 | **Notices a fall in time.** 600 shoves while he walks, some too hard to catch. How long before he lies on the floor he lets go of his joints. | none set | **0.12 s before**<br>300 shoves. 0.10 s with a nearly empty battery and late sensors. | Walk v2, sole v2.1<br>Calculated Dec 30, 2026 |
 | **Gives up too early.** The same shoves. How often he lets go although he would have caught himself. | at most 1 in 100 | **0 of 153**<br>passes<br>0 of 137 with a nearly empty battery and late sensors. | Walk v2, sole v2.1<br>Calculated Dec 30, 2026 |
-| **Hardest hits on the gears in a fall.** How often a leg servo carries more than 6 N·m, in 70 falls while he walks. | none set | **2.2 a fall**<br>In 35 falls. 4.7 when he holds himself stiff and may aim right at the end stops of his joints, 3.9 when he only lets go. | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../robot/README.md) |
+| **Hardest hits on the gears in a fall.** How often a leg servo carries more than 6 N·m, in 70 falls while he walks. | none set | **2.2 a fall**<br>In 35 falls. 4.7 when he holds himself stiff and may aim right at the end stops of his joints, 3.9 when he only lets go. | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/README.md) |
 | **Shoves lost by letting go.** 288 shoves with and without letting go in a fall. How many he only survives without. | none | **none**<br>passes | Walk v2, get-up v3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/README.md) |
-| **A leg servo or cable loses its power.** How soon he falls at the soonest if he just walks on. He lets go of all joints after 0.2 s, so it has to take clearly longer. | 0.4 s or more | **0.62 s**<br>passes<br>Without a knee plug. With one dead knee 1.6 s. | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../robot/power_board.toml) |
+| **A leg servo or cable loses its power.** How soon he falls at the soonest if he just walks on. He lets go of all joints after 0.2 s, so it has to take clearly longer. | 0.4 s or more | **0.62 s**<br>passes<br>Without a knee plug. With one dead knee 1.6 s. | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/power_board.toml) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -332,14 +332,14 @@ What a fall does to him.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2, get-up v3, sole v2.1 | 2.2 a fall | In 35 falls. 4.7 when he holds himself stiff and may aim right at the end stops of his joints, 3.9 when he only lets go. | Calculated [Dec 30, 2026](../robot/README.md) |
+| Walk v2, get-up v3, sole v2.1 | 2.2 a fall | In 35 falls. 4.7 when he holds himself stiff and may aim right at the end stops of his joints, 3.9 when he only lets go. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/README.md) |
 | Walk v2, get-up v3 | 1.5 a fall | 7.6 when he holds himself stiff and may aim right at the end stops of his joints, 5.6 when he only lets go. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/README.md) |
 
 **A leg servo or cable loses its power** (goal: 0.4 s or more)
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2, get-up v3, sole v2.1 | 0.62 s | passes<br>Without a knee plug. With one dead knee 1.6 s. | Calculated [Dec 30, 2026](../robot/power_board.toml) |
+| Walk v2, get-up v3, sole v2.1 | 0.62 s | passes<br>Without a knee plug. With one dead knee 1.6 s. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/power_board.toml) |
 | Walk v2, get-up v3 | 0.54 s | passes<br>Without a knee plug. With one dead knee 1.4 s. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/power_board.toml) |
 
 **To run them again,** from the top folder:

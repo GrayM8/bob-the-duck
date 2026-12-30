@@ -1,26 +1,31 @@
 """The power wiring: where its loose parts sit, what joins what and why, and how long to cut each wire.
 
-    uv run wiring.py          prints the list of wires to cut
+    uv run wiring.py          writes cables.md, the list of cables to cut and crimp
 
 Battery -> plug -> power board -> servos, head, power button and charging jack. wiring.png shows all of it. The board
-(hardware/power-board/) holds the fuses, the electronic switches, the capacitors, the servos' data circuit and the
-battery monitor. Rules that shape it:
+(hardware/power-board-v3/) holds the fuses, the main switch, the servos' switch with its timer and the charger's guard.
+The bought servo board in front of it turns what the computer sends into servo data. connections.py lists every
+connection of the robot, also those that are not in the model yet. Rules that shape it:
 - Each leg has two cables from the board: one feeds the three hip servos, the other the knee and the ankle. A chain
   through all five would lift the ankle's ground up to 0.8 V while walking, and its answers could be misread. Feeding
   one chain from both ends would survive a broken cable, but needs one more cable that bends at the hip and the knee.
 - All five servo sockets are the same, so a cable in the wrong one does no harm. Every data wire has a 330 ohm resistor
   on the board: if a ground wire comes loose, 12 V can reach the data line, and the resistor keeps that to 23 mA.
-- Each servo socket has its own slow 4 A fuse, for a crushed cable that leaks too little for the board's main switch.
+- The servo board's socket on the power board is another kind, so none of the servos' cables fits in there.
+- Each servo socket has its own fast 4 A fuse, so a crushed cable switches off its own servos and nothing else.
+- The adapter has two cables to the board: one with the servos' data, and one with what the computer sends. The board's
+  timer listens to the second, and takes the servos' power away 0.3 to 0.65 s after the last message.
 - The head has two wires each way. If one comes loose, its current doesn't look for another way through the thin cables.
-- The power button only carries a signal, so its wires and the jack's share one thin cable.
+- The power button only carries signals, so its five wires and the jack's two share one thin cable. It has two halves:
+  one works the main switch, the other feeds the timer. Letting go of either is enough to stop the servos.
 - In the head, the computer gets 5 V over wires of its own. All else shares a second pair, so a stuck antenna or a loud
-  speaker can't pull the computer's voltage down. HEAD lists them. Why: ../power-board/review/head-5v.md.
+  speaker can't pull the computer's voltage down. connections.py lists them. Why: ../power-board/review/head-5v.md.
 - The antenna servos run on 5 V and have the same plug as the 12 V ones, which would kill them. So both sockets of their
   adapter are in use, and the free socket of the last neck servo gets a blank plug.
   It holds one contact, for a second ground wire from the board: with one alone, the neck's ground rises by up to 0.56 V.
 
 The fuse and the battery are enough only because the software limits the servos' force: 60 percent while getting up,
-80 percent always. If it ever doesn't, the board cuts the servos' power: above 12 A after 0.1 s, before the fuse melts.
+80 percent always. If it ever doesn't, the main fuse opens within 5 s, before anything gets too hot.
 
 Places are in robot coordinates at rest. Only ideas so far: nothing here has a mount yet.
 The cables through the hips have a loose loop at every joint and are tied down between them: hip_cables.py. Up the neck
@@ -28,20 +33,23 @@ the wires lie side by side in one flat bundle, with a loose loop at the neck, on
 the tilt joint: neck_cables.py and bundle.py. Some of the tail's wires bend a little too sharply behind their plug.
 """
 
+import re
 from itertools import product
 from math import ceil
+from pathlib import Path
 
 import numpy as np
 
+import board_cables
+import connections
 import hip_cables
 import joints
 import neck_cables
 from core import Item, Vec, Wire, turn_for, turned
 from parts import motion, power
 from parts.power_board import POWER_BOARD, THICK
-from wiring_ways import WAYS
 
-RED, BLACK, WHITE, GRAY = "#c8201e", "#202124", "#e8e8e4", "#8a8f98"
+CABLES = Path(__file__).with_name("cables.md")
 MOST_CAPACITANCE = 2000  # uF on the servos' supply. More, and switching on could trip the battery's protection
 
 BOARD_AT: Vec = (-85.5, 0, 79.5 + THICK)  # the middle of its top face. The mount's beams meet its underside at 79.5
@@ -90,16 +98,16 @@ MADE = {  # servo cables made to length, by the servo they lead to, and why
     "head_yaw_servo": LONGER + " It goes down to the front deck and from there up again with the head's other wires. Straight up from the nod servo, it would get pinched when he nods.",
 }
 NECK = "Lies in the flat bundle up the neck. Both pairs share one locking plug at the board. The regulator sits beside the computer, so its 5 volts don't sag on a long wire."
-TAIL = "One of six on the tail's locking plug."
+TAIL = "On the tail's locking plug."
+KEY = "On the tail's locking plug. It only carries a few thousandths of an ampere. Solder it to the little board behind the key."
 
 
 def wires() -> list[Wire]:
-    def wire(id, name, start, end, carries="11.1 V", note="", gauge="22 AWG", long=None):
-        color = {"11.1 V": RED, "ground": BLACK, "signal": WHITE}[carries]
-        return Wire(id, name, start, end, WAYS[id], {"18 AWG": power.WIRE_18, "22 AWG": 1.7}[gauge], color=color, carries=carries, gauge=gauge, long=long, decided=False, note=note)
+    def wire(id, name, start, end, carries="11.1 V", note="", gauge="22 AWG", long=None, way=None):
+        return Wire(id, name, start, end, way or board_cables.way(id), {"18 AWG": power.WIRE_18, "22 AWG": 1.7, "24 AWG": 1.4}[gauge], color=connections.color(id), carries=carries, gauge=gauge, long=long, decided=False, note=note)
 
     def servo(id, name, socket, end, note, part=None, long=None, way=None):
-        return Wire(id, name, f"power_board.{socket}", end, way or WAYS[id], flat=(4.6, 1.5), color="#c5202a", carries="11.1 V, ground and servo data", gauge="22 AWG", part=part, long=long, decided=False, note=note)
+        return Wire(id, name, f"power_board.{socket}", end, way or board_cables.way(id), flat=(4.6, 1.5), color=connections.color(id), carries="11.1 V, ground and servo data", gauge="22 AWG", part=part, long=long, decided=False, note=note)
 
     plus, minus = "11.1 V", "ground"
     return [
@@ -107,36 +115,32 @@ def wires() -> list[Wire]:
         wire("battery_minus", "Battery to its plug, minus", "battery.minus", "battery_plug_female.minus", minus, OWN, long=80),
         wire("board_plus", "Plug to power board, plus", "battery_plug_male.plus", "power_board.battery plus", plus, LEAD, "18 AWG"),
         wire("board_minus", "Plug to power board, minus", "battery_plug_male.minus", "power_board.battery minus", minus, LEAD, "18 AWG"),
-        # The tail's cable, with one plug. The power button's five wires join it with power board v3
+        # The tail's cable, with one plug: seven wires on six pins, because the two ground wires share one
         wire("jack_plus", "Charging jack, plus", "charging_jack.plus", "power_board.charger plus", plus, TAIL + " Charging works while he is switched off."),
-        wire("jack_minus", "Charging jack, minus", "charging_jack.minus", "power_board.charger minus", minus, TAIL),
-        wire("jack_sense", "Charging jack, its own contact", "charging_jack.switched", "power_board.plug sensor", "signal", TAIL + " Tells the board a charger is plugged in. Without one the jack is dead."),
+        wire("jack_minus", "Charging jack, minus", "charging_jack.minus", "power_board.ground", minus, TAIL + " Crimp it into one contact together with the button's ground wire."),
+        wire("button_feed", "Power button, supply", "power_board.feed", "button_board.feed", "signal", KEY, "24 AWG"),
+        wire("button_on", "Power button, main switch", "button_board.on", "power_board.on", "signal", KEY, "24 AWG"),
+        wire("button_on_2", "Power button, timer", "button_board.on 2", "power_board.on 2", "signal", KEY, "24 AWG"),
+        wire("button_light_wire", "Power button, light", "power_board.light", "button_board.light", "signal", KEY, "24 AWG"),
+        wire("button_ground", "Power button, ground", "button_board.ground", "power_board.ground", minus, KEY, "24 AWG"),
         # Servo cables
-        servo("left_cable", "Cable to the left leg", "left hip", "left_hip_yaw_servo.a", SHORT, way=hip_cables.get("board to turn", "left", 1, 1)),
-        servo("right_cable", "Cable to the right leg", "right hip", "right_hip_yaw_servo.b", SHORT, way=hip_cables.get("board to turn", "right", 1, 1)),
-        servo("neck_cable", "Cable to the neck", "neck", "neck_pitch_servo.b", CABLE, motion.SERVO_CABLE, 150, neck_cables.way("neck_cable")),
-        servo("left_knee_cable", "Cable to the left knee", "left knee", "left_knee_servo.b", KNEE, way=hip_cables.to_the_knee("left")),
-        servo("right_knee_cable", "Cable to the right knee", "right knee", "right_knee_servo.a", KNEE, way=hip_cables.to_the_knee("right")),
+        servo("left_cable", "Cable to the left leg", "left hip", "left_hip_yaw_servo.a", SHORT),
+        servo("right_cable", "Cable to the right leg", "right hip", "right_hip_yaw_servo.b", SHORT),
+        servo("neck_cable", "Cable to the neck", "neck", "neck_pitch_servo.b", CABLE, motion.SERVO_CABLE, 150),
+        servo("left_knee_cable", "Cable to the left knee", "left knee", "left_knee_servo.b", KNEE, way=(*board_cables.way("left_knee_cable"), *hip_cables.to_the_knee("left"))),
+        servo("right_knee_cable", "Cable to the right knee", "right knee", "right_knee_servo.a", KNEE, way=(*board_cables.way("right_knee_cable"), *hip_cables.to_the_knee("right"))),
         # The head's cable: four wires, one plug
-        *[Wire(f"regulator_{sign}", f"Regulator, {sign} (two wires)", f"power_board.head {sign}", f"regulator.{port}", neck_cables.way(f"regulator_{sign}"), flat=(3.4, 1.7), color=color, carries=carries, gauge="2 x 22 AWG", decided=False, note=NECK)
-          for sign, port, carries, color in (("plus", "in", plus, RED), ("minus", "ground_in", minus, BLACK))],
-        # Battery monitor
-        Wire("sensor_cable", "Cable to the motion sensor", "power_board.sensor", "motion_sensor.qwiic a", WAYS["sensor_cable"], 2.6, color=GRAY, carries="3.3 V, ground and sensor data", gauge="28 AWG",
-             decided=False, note="A ready-made Qwiic cable. The computer reads the battery's voltage and current over the motion sensor's second socket."),
+        *[Wire(f"regulator_{sign}", f"Regulator, {sign} (two wires)", f"power_board.head {sign}", f"regulator.{port}", (*board_cables.way(f"regulator_{sign}"), *neck_cables.way(f"regulator_{sign}")), flat=(3.4, 1.7), color=connections.color(f"regulator_{sign}"), carries=carries, gauge="2 x 22 AWG", decided=False, note=NECK)
+          for sign, port, carries in (("plus", "in", plus), ("minus", "ground_in", minus))],
+        # A second ground wire for the neck: with one alone its ground rises by up to 0.56 V
+        wire("neck_ground", "Neck, second ground wire", "power_board.neck ground", "neck_blank_plug.ground", minus, "Soldered to the board. At the other end one contact in the blank plug, held by a drop of hot glue.",
+             way=(*board_cables.way("neck_ground"), *neck_cables.way("neck_ground"))),
+        # The servo adapter's two cables
+        Wire("adapter_data", "Servo board, data", "servo_adapter.servo 1", "power_board.servo data", board_cables.way("adapter_data"), flat=(4.6, 1.5), color=connections.color("adapter_data"), carries="11.1 V, ground and servo data", gauge="22 AWG",
+             decided=False, note="Plug with four wires for the power board (Adafruit 3955), the fourth cut short, and a servo plug crimped onto the other end. Its 11.1 V only feeds the servo board: at most 0.1 A, and only while the servos have power."),
+        Wire("adapter_talk", "Servo board, what the computer sends", "servo_adapter.serial", "power_board.talk", board_cables.way("adapter_talk"), flat=(2.6, 1.3), color=connections.color("adapter_talk"), carries="signal and ground", gauge="26 AWG",
+             decided=False, note="Plug with two wires for the board (Adafruit 261), lengthened. Join its two wires into the sending wire and the ground of servo_link, close to the servo board's plug."),
     ]  # fmt: skip
-
-
-# The head's own wires, not in the model yet: from, to, thickness, about how long in mm (None: when its parts have places)
-HEAD = [
-    ("Regulator, first 5 V hole and ground", "Pi's pins 2 and 4, ground 6 and 9", "20 AWG", 100),
-    ("Regulator, second 5 V hole and ground", "5 V split: two WAGO 221-415", "20 AWG", None),
-    ("5 V split", "Hearing board's 5 V plug", "24 AWG", None),
-    ("5 V split, a 1N5817 diode for each", "Left and right eye", "24 AWG", None),
-    ("5 V split, 5.6 ohm", "Headlamp and its transistor", "24 AWG", None),
-    ("5 V split, resettable fuse 60R110XU", "Antenna adapter's screw terminal, 470 uF across it", "22 AWG", None),
-    ("Pi's last USB socket", "Antenna adapter", "USB cable", None),
-    ("Antenna adapter", "Left and right antenna servo, a socket each", "their own cables", None),
-]
 
 
 # ---------------------------------------------------------------- lengths
@@ -165,25 +169,45 @@ def cut_length(wire: Wire, places: dict[str, Item]) -> int:
     return ceil((longest(wire, places) * 1.05 + 24) / 10) * 10
 
 
-def main():
+def many(wire: Wire) -> int:
+    """How many single wires a cable has."""
+    return (2 if wire.gauge.startswith("2 x ") else 1) * len(re.split(", | and ", wire.carries))
+
+
+def cable_list() -> str:
+    """The page to cut and crimp from, cables.md."""
     from robot import robot
 
     whole = robot()
     places = {item.id: item for item in fit_into(whole.items)}
-    total, mine = {}, wires()
-    known = {wire.id for wire in mine}
-    for wire in [*mine, *(wire for wire in whole.wires if not wire.part and wire.id not in known)]:
-        long = wire.long if wire.part else cut_length(wire, places)
-        pair = wire.gauge.startswith("2 x ")
-        key = wire.gauge.removeprefix("2 x "), "servo's own cable" if wire.part else wire.carries
-        total[key] = total.get(key, 0) + long * (1 + pair)
-        print(f"{wire.name:34} {wire.gauge:14} {long:4} mm  {wire.start} -> {wire.end}")
-    print()
-    for (gauge, carries), long in total.items():
-        print(f"{gauge:14} {carries:29} {long / 1000:.2f} m")
-    print("\nIn the head, not in the sums above")
-    for start, end, gauge, long in HEAD:
-        print(f"{gauge:16} {f'{long} mm' if long else 'to measure':10}  {start} -> {end}")
+    known, total = {wire.id: wire for wire in whole.wires}, {}
+
+    def plug(end: str) -> str:
+        item, _, port = end.partition(".")
+        return next(one.plug for one in places[item].part.ports if one.name == port)
+
+    lines = ["# Every cable of Bob", "", "Written by `uv run wiring.py` from the 3D model, so don't change it by hand. Nothing here is built yet: cut a wire only after laying a string along its real way.", "",
+             f"Color of the real wires: {connections.UNDECIDED}. The lengths have room for the bends and 12 mm to strip at each end.", "",
+             "## To cut and crimp", "", "| Cable | From | To | Wires | Cut to | First end | Second end |", "|---|---|---|---|---|---|---|"]  # fmt: skip
+    notes = []
+    for one in connections.ALL:
+        for wire in (known[id] for id in one.wires):
+            gauge = wire.gauge.removeprefix("2 x ")
+            long = wire.long if wire.long else cut_length(wire, places)
+            if not wire.long:
+                total[gauge] = total.get(gauge, 0) + many(wire) * long
+            size = "not cut, 150 mm" if wire.part else f"its own, about {long:.0f} mm" if wire.long else f"{long} mm"
+            lines.append(f"| {wire.name} | {places[wire.start.partition('.')[0]].part.name} | {places[wire.end.partition('.')[0]].part.name} | {many(wire)} x {gauge} | {size} | {plug(wire.start)} | {plug(wire.end)} |")
+            notes.append(f"- **{wire.name}:** carries {wire.carries}. {wire.note}")
+    lines += ["", "Wire in all, without anything spare: " + ", ".join(f"{long / 1000:.1f} m of {gauge}" for gauge, long in sorted(total.items())) + ".", "", "## What to watch for", "", *notes, "",
+              "## Not in the 3D model yet", "", "| From | To | Wire | Length | Why |", "|---|---|---|---|---|"]  # fmt: skip
+    lines += [f"| {one.start} | {one.end} | {one.gauge} | {f'about {one.long} mm' if one.long else 'to measure'} | {one.open} |" for one in connections.ALL if one.open]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    CABLES.write_text(cable_list(), encoding="utf8", newline="\n")
+    print(CABLES)
 
 
 if __name__ == "__main__":

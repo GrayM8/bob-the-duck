@@ -7,8 +7,10 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `core.py` | What a part, a place, a wire and a step are |
 | `parts/` | One function per bought part, in its own frame, with its plugs and screw holes. `head_shell.py` holds where the parts in the head sit |
 | `robot.py` | Which part goes where, the wires, and the steps to build it |
-| `wiring.py` | The power wiring: what joins what and why, where its loose parts could sit, and how long to cut each wire (`uv run wiring.py`). `robot.py` adds it to the robot |
-| `wiring.png` | The whole robot's wiring on one page. `wiring_picture.py` draws it, stops if a wire of the model is missing, and a test fails when the picture is out of date |
+| `connections.py` | Every connection in the robot, from what to what, and the colors of the wires. A new cable starts here: a test fails if a connection has no wire in the model and gives no reason |
+| `wiring.py` | The power wiring: what joins what and why, and where its loose parts sit. `robot.py` adds it to the robot |
+| [`cables.md`](cables.md) | The list to cut and crimp from: every cable with its length, wire and plugs. `uv run wiring.py` writes it, and a test fails when it is out of date |
+| `wiring.png` | The whole robot's wiring on one page. `wiring_picture.py` draws it, stops if a connection is missing, and a test fails when the picture is out of date |
 | `screws.py` | Every screw in the frame, and how deep it sits. [How to get by with fewer kinds](FEWER_SCREWS.md), not done yet |
 | [`bending_wire.md`](bending_wire.md) | Which wire the shops have for the cables that bend at every step, with prices and how far to trust them |
 | `simulation.py` | The weights, sizes and places the simulation needs. `--write` puts them into `training/our_robot.toml` |
@@ -31,6 +33,9 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `hip_cables.py` | Finds the ways of the cables through the hips again, after a change to the body cover, the hip bracket or the thigh |
 | `neck_cables.py` | The same for the wires through the neck and into the head, after a change to the neck, the front deck or the head's floor |
 | `bundle.py` | Where each wire lies in the flat bundle that goes up the neck, and its way in the tray that lets the head turn |
+| `board_cables.py` | Finds the ways of the wires that lie still inside the body, one round the other, after a change to the power board, the covers or the frame |
+| `head_cables.py` | The same for the wires in the head |
+| `one_body.py`, `lead_wire.py` | What these use: how a wire finds its way, and what shape a loose or flat one takes |
 | `cut.py` | Draws a true-to-scale cut through the robot, or around one part, with overlaps in pink |
 | `picture.py` | A picture of any parts and wires from any side, with others left out or half clear. For showing how something sits behind a cover |
 | `find_room.py` | Finds the roomiest place for a part or a box of any size, with the parts you name taken out. `--plugs` also keeps the room free that plugs, cables and lenses need |

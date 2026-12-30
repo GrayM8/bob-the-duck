@@ -184,6 +184,9 @@ def _pi_ports(pin1, usb_y, camera_x):
     x, y = _pi(*pin1)
     return (
         Port("header", (x, y, 8.5), (0, 0, 1), "2 x 20 pins, 2.54 mm", PI_PINS),
+        # Where the wires come out of the housings on some of its pins, 14 mm long
+        Port("sensor pins", (x + 1.75 * 2.54, y, 17), (0, 0, 1), "crimped contacts in a 2 x 7 housing over pins 1 to 14", tuple(PI_PINS[n - 1] for n in (1, 3, 5, 9)), row=(1, 0, 0)),
+        Port("servo pins", (x + 15.7 * 2.54, y + 1.27, 17), (0, 0, 1), "crimped contacts in a 2 x 2 housing over pins 31 to 34", tuple(PI_PINS[n - 1] for n in (32, 33, 34)), row=(1, 0, 0)),
         *[Port(f"usb {i + 1}", (45.5, v - 28, z), (1, 0, 0), "USB-A") for i, (v, z) in enumerate((v, z) for v in usb_y for z in (4.4, 12.0))],
         *[Port(f"camera {i}", (*_pi(v, 8.4), 4.1), (0, 0, 1), "ribbon, 22-pin 0.5 mm") for i, v in enumerate(camera_x)],
         Port("usb-c power", (*_pi(11.2, -1.3), 1.6), (0, -1, 0), "USB-C, not used: power comes in through the header"),

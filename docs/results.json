@@ -551,7 +551,8 @@
      "passed": true,
      "note": "While he stood. Told to walk on without the neck's lowest servo he fell in 6 of 15, so now he only stands without it.",
      "from": "robot/power_board.toml",
-     "run": "cd robot && uv run judge_servos.py neck_pitch head_pitch head_yaw head_roll left_hip_yaw left_hip_roll --sole v2.1 --tries 5"
+     "run": "cd robot && uv run judge_servos.py neck_pitch head_pitch head_yaw head_roll left_hip_yaw left_hip_roll --sole v2.1 --tries 5",
+     "commit": "19343b5"
     },
     {
      "day": "2026-12-30",
@@ -563,7 +564,8 @@
      "measured": false,
      "passed": true,
      "note": "Without any other servo or a whole plug he let go at once in 660 of 660 tries, and always stood again once it was back.",
-     "from": "robot/power_board.toml"
+     "from": "robot/power_board.toml",
+     "commit": "19343b5"
     }
    ]
   },
@@ -2699,7 +2701,8 @@
      "measured": false,
      "note": "In 35 falls. 4.7 when he holds himself stiff and may aim right at the end stops of his joints, 3.9 when he only lets go.",
      "from": "robot/README.md",
-     "run": "cd training && uv run judge_safety.py gears --sole v2.1 --tries 0.5"
+     "run": "cd training && uv run judge_safety.py gears --sole v2.1 --tries 0.5",
+     "commit": "19343b5"
     }
    ]
   },
@@ -2756,7 +2759,8 @@
      "passed": true,
      "note": "Without a knee plug. With one dead knee 1.6 s.",
      "from": "robot/power_board.toml",
-     "run": "cd training && uv run judge_safety.py power --sole v2.1 --tries 0.5"
+     "run": "cd training && uv run judge_safety.py power --sole v2.1 --tries 0.5",
+     "commit": "19343b5"
     }
    ]
   },

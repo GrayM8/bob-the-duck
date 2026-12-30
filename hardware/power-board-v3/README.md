@@ -105,6 +105,7 @@ After each step cut off the wires, 2 mm at most, and look at every joint through
 9. **Look for shorts, before the fuse goes in.** Meter on beep, one tip on the black battery wire:
    - It must **stay silent** at the red wire, at both fuse clips, at Q1's tab, at the middle pin of every servo socket, and at the tail socket's charger pin (3). A short chirp is only a capacitor filling.
    - It must **beep** at the ground pin of every servo socket (the square hole), of the adapter's and of the head socket.
+   - Nothing may stick out over the front edge, the one with the two notches: right behind it the frame has carbon in it, which conducts.
    - Then from Q1's tab: it must **beep** at the middle pin of the five servo sockets. That checks the 4 A fuses. On ohms, the second pin of the adapter's socket shows 2 to 15: that's F8.
    - Meter on ohms, from U2's pin 16 to pin 8: 1,500 to 2,200.
 

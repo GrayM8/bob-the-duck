@@ -254,7 +254,8 @@
         "version": "v1.2",
         "date": "2026-12-30 05:06",
         "state": "in use",
-        "what": "The turn and tilt link prints tilted by 45 degrees now, on two narrow strips, so that the horn's screws no longer pull its layers apart. It holds 1.5 times the hardest of 227 falls. Flat on its face it held 1.2."
+        "what": "The turn and tilt link prints tilted by 45 degrees now, on two narrow strips, so that the horn's screws no longer pull its layers apart. It holds 1.5 times the hardest of 227 falls. Flat on its face it held 1.2.",
+        "commit": "5ce4b13"
       }
     ]
   },
@@ -422,13 +423,15 @@
         "version": "v1.3",
         "date": "2026-12-30 05:14",
         "state": "replaced",
-        "what": "A tie joins the two feet of the back cage. With its screws tight the cage holds 1.6 times the hardest of 227 newly simulated falls, 1.4 without the tie. 1 g heavier."
+        "what": "A tie joins the two feet of the back cage. With its screws tight the cage holds 1.6 times the hardest of 227 newly simulated falls, 1.4 without the tie. 1 g heavier.",
+        "commit": "5ce4b13"
       },
       {
         "version": "v1.4",
         "date": "2026-12-30 04:04",
         "state": "in use",
-        "what": "The hip carrier's bearing rings are slimmer outside, so that the hip bracket passes with 1.1 mm of air instead of 0.4 when the leg leans in."
+        "what": "The hip carrier's bearing rings are slimmer outside, so that the hip bracket passes with 1.1 mm of air instead of 0.4 when the leg leans in.",
+        "commit": "ee44322"
       }
     ]
   },
@@ -504,7 +507,8 @@
         "version": "v3.1",
         "date": "2026-12-30 04:04",
         "state": "in use",
-        "what": "Hip bracket v1.2 and hip blocks v2.1."
+        "what": "Hip bracket v1.2 and hip blocks v2.1.",
+        "commit": "ee44322"
       }
     ]
   },
@@ -540,7 +544,8 @@
         "version": "v1.2",
         "date": "2026-12-30 04:04",
         "state": "in use",
-        "what": "Stronger for getting up: the rear arm is 0.9 mm thicker where it meets the wall, and there is more plastic under and beside the three small screws that hold the swing servo. The slot for that servo's cable is 2 mm wider with round edges, because the cable moves there with every step."
+        "what": "Stronger for getting up: the rear arm is 0.9 mm thicker where it meets the wall, and there is more plastic under and beside the three small screws that hold the swing servo. The slot for that servo's cable is 2 mm wider with round edges, because the cable moves there with every step.",
+        "commit": "ee44322"
       }
     ]
   },
@@ -577,7 +582,8 @@
         "version": "v2.1",
         "date": "2026-12-30 04:04",
         "state": "in use",
-        "what": "The lower block's rear wall is 0.2 mm thinner and two corners are cut further, so that the turning bracket has at least 0.5 mm of air."
+        "what": "The lower block's rear wall is 0.2 mm thinner and two corners are cut further, so that the turning bracket has at least 0.5 mm of air.",
+        "commit": "ee44322"
       }
     ]
   },
@@ -651,7 +657,8 @@
         "version": "v3.2",
         "date": "2026-12-30 04:04",
         "state": "in use",
-        "what": "Inner thigh plate with more plastic under the spacer's two screws, outer one with more air in the bracket's opening. Thigh cover v4.2."
+        "what": "Inner thigh plate with more plastic under the spacer's two screws, outer one with more air in the bracket's opening. Thigh cover v4.2.",
+        "commit": "ee44322"
       }
     ]
   },
@@ -710,7 +717,8 @@
         "version": "v4.2",
         "date": "2026-12-30 04:04",
         "state": "in use",
-        "what": "Thinner inside by 0.4 mm at one spot under its roof, where the hip bracket swings past."
+        "what": "Thinner inside by 0.4 mm at one spot under its roof, where the hip bracket swings past.",
+        "commit": "ee44322"
       }
     ]
   },
@@ -933,9 +941,15 @@
       {
         "version": "v4",
         "date": "2026-12-30 02:15",
-        "state": "in use",
+        "state": "replaced",
         "what": "The neck's wires have real ways: clear of every part however neck and head move, with one flat loop in the tray for turning. The cables to the nod, turn and tilt servos are made to length.",
         "commit": "5b82d75"
+      },
+      {
+        "version": "v5",
+        "date": "2026-12-30 05:49",
+        "state": "in use",
+        "what": "Every wire in the body has a real way around the parts, to power board v3.3 with its own plugs, and one list names all connections of the robot. The two thin cables up the neck and the wires in the head come next."
       }
     ]
   },
@@ -991,8 +1005,8 @@
       {
         "version": "v3.3",
         "date": "2026-12-30 03:33",
-        "state": "being worked on",
-        "what": "The servo adapter's socket is another kind now, so no servo cable can be plugged in there by mistake. And a guard on the computer's pins keeps 12 V away from it if the adapter breaks. The 3D model still shows v2.1.",
+        "state": "in use",
+        "what": "The servo adapter's socket is another kind now, so no servo cable can be plugged in there by mistake. And a guard on the computer's pins keeps 12 V away from it if the adapter breaks.",
         "commit": "61fb4bc"
       }
     ]
@@ -1034,7 +1048,8 @@
         "version": "v3",
         "date": "2026-12-30 04:49",
         "state": "tried, not used",
-        "what": "Trained on springs like sole v2.1: 5 hard gear hits a minute instead of 384, and softer steps. Not taken, because he hangs at rugs and door sills more than twice as often as v2, sometimes steps on the spot when told to go back, and is slow sideways (0.07 for 0.15 m/s). Also 60 hits a minute turning left, a shakier picture (33 for 25 degrees a second) and a drift at 0.30 m/s. In training/tried/."
+        "what": "Trained on springs like sole v2.1: 5 hard gear hits a minute instead of 384, and softer steps. Not taken, because he hangs at rugs and door sills more than twice as often as v2, sometimes steps on the spot when told to go back, and is slow sideways (0.07 for 0.15 m/s). Also 60 hits a minute turning left, a shakier picture (33 for 25 degrees a second) and a drift at 0.30 m/s. In training/tried/.",
+        "commit": "80d32b5"
       }
     ]
   },

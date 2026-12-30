@@ -11,14 +11,9 @@ from core import Item, Part, Port, Robot, Shape, Wire
 from robot import robot
 from shapes import mesh_of
 
-# Wires that still go through parts: the wire, then the parts. This list may only get shorter. Never add to it: lead the
-# wire another way, or give the part a real opening that its plug fits through.
-KNOWN = """
-battery_plus: battery_bar
-battery_minus: battery_bar
-jack_sense: power_board trunk_top_back
-sensor_cable: power_board_screw_3 trunk_top_back
-"""
+# Wires that still go through parts: the wire, then the parts. It is empty, and may only get shorter: lead a wire another
+# way instead, or give the part a real opening that its plug fits through.
+KNOWN = ""
 
 
 def test_no_wire_goes_through_a_part_except_the_known_ones():

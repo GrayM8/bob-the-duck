@@ -23,6 +23,7 @@ from core import Robot, Wire
 from wire_shape import STEPS, curve, places
 
 PLUG = 9.0  # mm from a socket that belong to its plug
+BESIDE = {"button_on": "button_switch", "button_on_2": "button_switch", "neck_ground": "head_roll_servo"}  # ends right beside this part, so it may touch it there
 EDGE = 0.1  # mm. Less than this could be either way
 
 
@@ -132,7 +133,7 @@ def hits(robot: Robot, wires: list[Wire], count: int = 64, room: float = 0.0, pa
                 if on[k] not in fresh:
                     continue
                 for b in np.flatnonzero(near[:, k]):
-                    if wire.start.partition(".")[0] == part.id and far[b] - long[b] < PLUG or wire.end.partition(".")[0] == part.id and far[b] > far[-1] - PLUG:
+                    if part.id in (wire.start.partition(".")[0], BESIDE.get(wire.id)) and far[b] - long[b] < PLUG or part.id in (wire.end.partition(".")[0], BESIDE.get(wire.id)) and far[b] > far[-1] - PLUG:
                         continue
                     at = touches(k, b, size)
                     if at is None:
@@ -145,6 +146,98 @@ def hits(robot: Robot, wires: list[Wire], count: int = 64, room: float = 0.0, pa
     for hit in found.values():
         hit.tried = len(tried[hit.wire, items[hit.part].on])
     return list(found.values())
+
+
+# ---------------------------------------------------------------- wires against wires
+@dataclass
+class Crossing:
+    """Two wires that are in the same place. Real ones push each other aside, so a little is fine where they have room."""
+
+    wires: tuple[str, str]
+    deep: float  # mm
+    at: np.ndarray
+    pose: dict
+
+    def __str__(self):
+        bent = {name: angle for name, angle in self.pose.items() if abs(angle) >= 1}
+        return f"{self.wires[0]} and {self.wires[1]} are {self.deep:.1f} mm inside each other at {np.round(self.at).astype(int).tolist()}{f', such as {check.told(bent)}' if bent else ''}"
+
+
+def _laid(wires: list[Wire], items: dict, pose: dict):
+    """Every single wire at this pose, as many points: which cable, its points, how thick, and how far along each point is from its ends."""
+    moved = joints.pose(pose)
+    for wire in wires:
+        thick, sides = strands(wire)
+        line = curve(check.path(wire, items, pose, moved))
+        turned, middle, long = places(line, [(number * STEPS, side) for number, side in check.thin_sides(wire, items, moved)])
+        far = np.cumsum(long)
+        for side in sides:
+            yield wire, middle + side * turned[:, :, 0], thick, np.minimum(far, far[-1] - far)
+
+
+def crossings(robot: Robot, wires: list[Wire], count: int = 64) -> list[Crossing]:
+    """For each two cables where they are deepest inside each other. Not close to their plugs, where they come together anyway."""
+    from scipy.spatial import cKDTree
+
+    items, found = {item.id: item for item in robot.items}, {}
+    for pose in poses(count):
+        laid = list(_laid(wires, items, pose))
+        number = np.repeat(np.arange(len(laid)), [len(points) for _, points, *_ in laid])
+        cable = np.array([wires.index(wire) for wire, *_ in laid])[number]
+        thick = np.array([thick for _, _, thick, _ in laid])[number]
+        points, free = np.vstack([points for _, points, *_ in laid]), np.concatenate([far for *_, far in laid]) > PLUG
+        pairs = cKDTree(points).query_pairs(thick.max(), output_type="ndarray")
+        a, b = pairs[(cable[pairs[:, 0]] != cable[pairs[:, 1]]) & free[pairs].all(1)].T
+        deep = (thick[a] + thick[b]) / 2 - np.linalg.norm(points[a] - points[b], axis=1)
+        for k in np.argsort(-deep):
+            if deep[k] < EDGE:
+                break
+            two = tuple(sorted((wires[cable[a[k]]].id, wires[cable[b[k]]].id)))
+            if two not in found or deep[k] > found[two].deep:
+                found[two] = Crossing(two, float(deep[k]), points[a[k]], pose)
+    return sorted(found.values(), key=lambda one: -one.deep)
+
+
+def fullness(robot: Robot, wires: list[Wire], along: str, count: int = 24, every: float = 6.0, wide: float = 11.0, step: float = 0.7) -> list[tuple]:
+    """How much of the free room the wires take, in cuts across the cable `along`, the fullest first: share, mm2 of wire, mm2
+    of room, place, pose. Room is what a wire could reach within `wide` mm of the cable, without going through a part."""
+    from scipy import ndimage
+
+    items, parts, told = {item.id: item for item in robot.items}, solids(robot), []
+    grid = np.arange(-wide, wide + step / 2, step)
+    across, up = np.meshgrid(grid, grid, indexing="ij")
+    ball = fcl.Sphere(step / 2)
+    for pose in poses(count):
+        moved, laid = joints.pose(pose), list(_laid(wires, items, pose))
+        way = next(points for wire, points, *_ in laid if wire.id == along)
+        far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(way, axis=0), axis=1))]
+        for spot in np.arange(20, far[-1] - 20, every):
+            k = int(np.searchsorted(far, spot))
+            ahead = (way[k + 1] - way[k - 1]) / np.linalg.norm(way[k + 1] - way[k - 1])
+            x = np.cross(ahead, (0, 0, 1) if abs(ahead[2]) < 0.9 else (1, 0, 0))
+            x /= np.linalg.norm(x)
+            y, used, inside = np.cross(ahead, x), 0.0, np.hypot(across, up) < wide
+            for _, points, thick, _ in laid:
+                off = points - way[k]
+                side = off @ ahead
+                for n in np.flatnonzero(side[:-1] * side[1:] < 0):  # goes through the cut here
+                    lean = abs((points[n + 1] - points[n]) @ ahead) / np.linalg.norm(points[n + 1] - points[n])
+                    if np.linalg.norm(off[n]) < wide and lean > 0.3:  # one that only grazes the cut would count far too much
+                        used += np.pi / 4 * thick**2 / lean
+            free = inside.copy()
+            for part in parts:
+                turn, shift = moved[part.item.on]
+                place = fcl.CollisionObject(part.tree, fcl.Transform(turn, shift))
+                if not fcl.collide(fcl.CollisionObject(fcl.Sphere(wide), fcl.Transform(way[k])), place, fcl.CollisionRequest(), fcl.CollisionResult()):
+                    continue
+                for i, j in np.argwhere(free):
+                    if fcl.collide(fcl.CollisionObject(ball, fcl.Transform(way[k] + across[i, j] * x + up[i, j] * y)), place, fcl.CollisionRequest(), fcl.CollisionResult()):
+                        free[i, j] = False
+            names, _ = ndimage.label(free)
+            middle = names[np.hypot(across, up) < 1.5]
+            room = (names == np.bincount(middle[middle > 0]).argmax()).sum() * step**2 if (middle > 0).any() else 0.0
+            told.append((used / max(room, 1e-9), used, room, way[k].round(0).tolist(), pose))
+    return sorted(told, key=lambda one: -one[0])
 
 
 def main():
@@ -163,6 +256,9 @@ def main():
         mine = sorted((hit for hit in found if hit.wire == wire.id), key=lambda hit: (not hit.through, -len(hit.poses)))
         for hit in mine:
             print(hit)
+    if not args.only:
+        for one in crossings(plan, wires, args.poses):
+            print(one)
     bad = {hit.wire for hit in found}
     print(f"{len(bad)} of {len(wires)} wires go into a part somewhere: {len(found)} pairs, {sum(hit.through for hit in found)} of them with the wire's middle. {len(poses(args.poses))} poses.")
     raise SystemExit(any(hit.sure for hit in found))

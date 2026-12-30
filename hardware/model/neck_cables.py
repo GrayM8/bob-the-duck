@@ -27,13 +27,17 @@ NODS = (-45.0, -36.0, -27.0, -18.0, -9.0, -4.5, 0.0, 9.0, 18.0, 27.0, 36.0, 45.0
 TILTS = tuple(range(-30, 31, 6))
 TURNS = tuple(np.linspace(-108.9, 108.9, 25).round(2).tolist())
 
+PAD = 174.8  # top of the pad on the head's floor, at the right rear, where the thin cables are tied down
 FLAT = (0, 1, 0)  # the nod servo's cables lie flat against the neck's right plate
 
 # Which wire lies where in the bundle: across, over (see bundle.py), and where it leaves the tray's lip, in degrees from straight back
 ROWS = {
     "head_yaw_servo_cable": (-4.25, 0.0, -119),
+    "neck_ground": (-0.85, 0.0, -119),
     "regulator_minus": (1.7, 0.0, -38),
     "regulator_plus": (5.1, 0.0, -38),
+    "sensor_cable": (1.7, 1.3, -38),  # the two thin cables lie on top of the regulator's wires. This one on ground: if the bundle got crushed, 12 V in it could kill the computer
+    "servo_link": (5.1, 1.3, -38),
 }
 MIDDLE = 1.2  # mm from the parts to the middle of the bundle, with both its layers
 LONG = 117.0  # mm of it hang loose between the front deck and the nod link
@@ -43,7 +47,7 @@ OUT = 5.0 - INSIDE - 1  # mm from a socket to the first point of its cable. Half
 SIDE = 15.9 + OUT  # how far to the right that is at the neck's and the nod servo's sockets
 
 
-def _deck(name: str) -> tuple:
+def deck(name: str) -> tuple:
     """Where a wire of the bundle comes to the tie on the front deck."""
     return (bundle.DECK[0] - 3, ROWS[name][0], bundle.DECK[1] + bundle.LIFT + ROWS[name][1])
 
@@ -54,7 +58,7 @@ def _window(name: str) -> tuple:
     return bundle.tied(*ROWS[name])[-1][1], (float(-np.sin(a)), float(-np.cos(a)), 0.0)
 
 
-def _round_the_tray(name: str, wide: float, soft: float, more: float = 0) -> Loose:
+def _round_the_tray(name: str, wide: float, soft: float, more: float = 0, beside=()) -> Loose:
     """The loose loop that rolls along in the tray as the head turns. wide: mm from the cable's middle to its outer wires.
     more: mm it is longer than the guess."""
     across, over, angle = ROWS[name]
@@ -66,7 +70,7 @@ def _round_the_tray(name: str, wide: float, soft: float, more: float = 0) -> Loo
     return Loose(
         (TURN,), (TURNS,), "neck_yaw", ("neck_upper", (x, across, z), (forward, 0, up)), ("neck_yaw", bundle.tied(across, over, angle)[0][1], (float(-np.sin(way)), float(-np.cos(way)), 0.0)), long,
         (("neck_yaw", (), 0), ("neck_upper", (), 0), ("neck_yaw", ("neck_lower", "head"), 0.5)), tuple(map(tuple, guess)),
-        box=((-48, -48, 160), (50, 50, 206)), step=0.5, piece=2.6, room=1.0, ends=1.0, soft=soft, flat=(3 / long, arc / long, bundle.faces, wide), upright=(arc / long, 1.0, wide, bundle.lies(across)))  # fmt: skip
+        box=((-48, -48, 160), (50, 50, 206)), step=0.5, piece=2.6, room=1.0, ends=1.0, soft=soft, flat=(3 / long, arc / long, bundle.faces, wide), upright=(arc / long, 1.0, wide, bundle.lies(across)), beside=beside, apart=1.2)  # fmt: skip
 
 
 def _to_the_regulator(name: str, y: float, more: dict) -> Loose:
@@ -79,6 +83,16 @@ def _to_the_regulator(name: str, y: float, more: dict) -> Loose:
         box=((-75, -85, 160), (40, -8, 236)), step=0.5, piece=1.6, room=2.2, soft=7.0, apart=2.0, count=80, flat=(0.04, 0.3, bundle.tied(*ROWS[name])[-1][2], 0.85, True), rooms=("computer",), **more)  # fmt: skip
 
 
+def _to_the_floor(name: str, x: float, half: float, long: float, more: dict) -> Loose:
+    """A thin cable's loose bit across the head's tilting, from the tray's window to the tie on the head's floor."""
+    (x0, y0, z0), way = _window(name)
+    return Loose(
+        (TILT,), (TILTS,), "neck_yaw", ("neck_yaw", (x0, y0, z0), way), ("head", (x, -60, PAD + 0.6), (0, -1, 0)), long,
+        (("neck_yaw", (), 0), ("head", (), 0), ("neck_yaw", ("neck_upper", "neck_lower"), 0.6)),
+        ((x0, y0, z0), (x0 + 8 * way[0], y0 + 8 * way[1], z0), (-14, -43, z0 - 1), (x + 5, -46, z0 - 6), (x + 3, -47, 166), (x, -49, 160), (x, -54, 162), (x, -56.5, 168), (x, -60, PAD + 0.6)),
+        box=((-75, -85, 145), (40, -8, 236)), step=0.5, piece=1.6, room=1.4, soft=8.0, count=80, flat=(0.03, 0.2, bundle.tied(*ROWS[name])[-1][2], half, True), rooms=("computer",), apart=2.0, **more)  # fmt: skip
+
+
 LOOPS = {
     "neck servo to nod servo": Loose(
         (LEAN,), (LEANS,), "trunk", ("trunk", (6, -SIDE, 76.7), (0, -1, 0)), ("neck_lower", (6, -SIDE, 142.7), (0, 1, 0)), 92,
@@ -86,25 +100,34 @@ LOOPS = {
         ((6, -SIDE, 76.7), (8, -23, 78), (12.5, -23, 84), (14, -22, 92), (11.5, -22, 104), (8, -22.5, 114), (4.5, -23.2, 122), (4, -24.5, 132), (5, -24.5, 138), (6, -22.5, 141.5), (6, -SIDE, 142.7)),
         box=((-75, -32, 68), (32, 24, 152)), step=0.5, room=((0, 2.3), (0.36, 2.3), (0.42, 0.95), (1, 0.95)), piece=2.0, flat=(0.4, 0.93, FLAT, 1.55)),
     "nod servo to deck": Loose(
-        (LEAN,), (LEANS,), "trunk", ("neck_lower", (-4, -SIDE, 142.7), (0, -1, 0)), ("trunk", _deck("head_yaw_servo_cable"), (1, 0, 0)), 135,
+        (LEAN,), (LEANS,), "trunk", ("neck_lower", (-4, -SIDE, 142.7), (0, -1, 0)), ("trunk", deck("head_yaw_servo_cable"), (1, 0, 0)), 135,
         (("trunk", (), 0), ("neck_lower", (), 0), ("neck_lower", ("neck_upper", "neck_yaw", "head"), 0.5)),
         ((-4, -SIDE, 142.7), (-4, -22.5, 141.5), (-3, -24.5, 138), (-2, -24.5, 132), (-2.5, -23.2, 122), (-6.5, -22.5, 114), (-10, -22, 105), (-14, -21, 98), (-22, -17, 95), (-34, -12, 96), (-50, -8, 97), (-59, -5, 91), (-56, -4.25, 85.5), (-49, -4.25, 85.2)),
         box=((-75, -32, 68), (32, 24, 152)), step=0.5, room=((0, 0.95), (0.36, 0.95), (0.43, 2.4), (1, 2.4)), piece=2.0, flat=(0.05, 0.38, FLAT, 1.55), beside=("neck servo to nod servo",), apart=4.6),
     "tray, regulator_plus": _round_the_tray("regulator_plus", 0.85, 6.7),
     "tray, regulator_minus": _round_the_tray("regulator_minus", 0.85, 6.7),
     "tray, head_yaw_servo_cable": _round_the_tray("head_yaw_servo_cable", 1.55, 6.5, 1.5),
+    "tray, neck_ground": _round_the_tray("neck_ground", 0, 6.7),
+    "tray to blank plug": Loose(  # on the right of the tilt servo, where the head leaves the most room as it tilts
+        (TILT,), (TILTS,), "neck_yaw", ("neck_yaw", *_window("neck_ground")), ("head", (77 + 3.4, -7.4, 207.1), (-1, 0, 0)), 104,
+        (("neck_yaw", (), 0), ("head", (), 0.3), ("neck_yaw", ("neck_upper", "neck_lower"), 0.6)),
+        ((29, -32, 184.2), (35, -28.5, 184), (41, -28, 188), (47, -24, 194), (53, -23, 198), (62, -23, 199), (71, -23, 198), (78, -21, 196), (83, -16, 195), (86, -11, 197), (87, -8, 202), (85, -7.4, 206), (80.4, -7.4, 207.1)),
+        box=((-46, -60, 164), (100, 30, 225)), step=0.5, piece=2.0, room=1.8, soft=7.0, count=100),
     "window to regulator_minus": _to_the_regulator("regulator_minus", -50.8, {}),
     "window to regulator_plus": _to_the_regulator("regulator_plus", -53.3, {"beside": ("window to regulator_minus",)}),
+    "window to floor, sensor_cable": _to_the_floor("sensor_cable", -12.6, 1.2, 90, {"beside": (("window to regulator_minus", 2.4), ("window to regulator_plus", 3.4), ("tray to turn servo", 3.6))}),  # far from what carries 11.1 V
+    "window to floor, servo_link": _to_the_floor("servo_link", -15.8, 0.8, 82, {"beside": ("window to regulator_minus", "window to regulator_plus", "window to floor, sensor_cable")}),
     "turn servo to tilt servo": Loose(  # through the channel under the front box of the turn and tilt link. Beside the box the bundle comes by on the left, and the head's floor when it tilts on the right
         (TILT,), (TILTS,), "neck_yaw", ("neck_yaw", (14.3, 5, 184.4 - OUT), (0, 0, -1)), ("head", (77 + OUT, 5, 207.1), (-1, 0, 0)), 112,
         (("neck_yaw", (), 0), ("head", (), 0.3), ("neck_yaw", ("neck_upper", "neck_lower"), 0.6)),
         ((14.3, 5, 182.3), (14.3, 5, 180), (15.5, 3.8, 177), (19, 2, 175.2), (24, 0.5, 174.9), (30, 0, 175.6), (41, 0, 175.6), (50, 1, 176), (60, 3, 177), (72, 5, 178.5), (81, 5, 182), (86, 5, 193), (84.5, 5, 204), (79.1, 5, 207.1)),
         box=((-46, -48, 164), (96, 48, 222)), step=0.5, piece=2.0, room=((0, 1), (0.62, 1), (0.7, 2.2), (1, 2.2)), soft=6.6, count=100, flat=(0.12, 0.66, (0, 0, 1), 1.55)),
 }  # fmt: skip
+# The thin cables are tied to a pair of thick ones with thread every 2 cm, so that they roll along with it in the tray and
+# the order stays. Tie it loosely: on their side of the pair the way is 5 mm longer with the head turned to one side than
+# to the other. Name: the pair's loop. How far they lie above its middle is in ROWS
+RIDES = {"tray, sensor_cable": "tray, regulator_minus", "tray, servo_link": "tray, regulator_plus"}
 LEADS = {
-    "board to neck servo": Lead("trunk", "power_board.neck", None, "neck_pitch_servo.b", None, ((-115, -40, 60), (20, 40, 118)), ("neck_lower", "neck_upper")),
-    **{f"board to deck, {name}": Lead("trunk", f"power_board.head {name.partition('_')[2]}", None, _deck(name), (-1, 0, 0), ((-135, -45, 60), (-20, 40, 118)), ("neck_lower", "neck_upper", "head"), 2.0, d=1.7, wide=3.4, beside=beside)
-       for name, beside in (("regulator_minus", ("board to neck servo",)), ("regulator_plus", ("board to neck servo", "board to deck, regulator_minus")))},
     "tray to turn servo": Lead("neck_yaw", _window("head_yaw_servo_cable")[0], _window("head_yaw_servo_cable")[1], "head_yaw_servo.a", None, ((-46, -48, 164), (60, 48, 200)), ("neck_upper", "neck_lower", "head"), count=200, beside=("turn servo to tilt servo",),  # in a bow round the corner of the front box
                                flat=(((32, -30, 185), (33, -26, 181), (30, -21, 177.5), (25, -15, 176), (19, -9, 175.3), (15, -5.8, 176.5)), 60, 1.55, bundle.tied(*ROWS["head_yaw_servo_cable"])[-1][2])),
 }  # fmt: skip
@@ -178,6 +201,34 @@ def solve_bundle() -> dict:
     return {"joints": (LEAN, NOD), "on": "trunk", "angles": (LEANS, NODS), "points": [shape.round(2).tolist() for row in grid for shape in row]}
 
 
+# ---------------------------------------------------------------- the thin cables on top of the thick ones
+def ride(name: str) -> dict:
+    """A thin cable's loop in the tray: its pair's, moved over to the side that lies up on the post and inside in the roll."""
+    from lead_wire import tightest
+
+    pair, over = RIDES[name], ROWS[name.removeprefix("tray, ")][1]
+    (told,) = get(pair, on="neck_upper")  # on the nod link's post it is easy to say which way is up
+    shapes = []
+    for shape, known in zip(np.array(told.shapes), _known()[pair]["points"]):
+        along = np.gradient(shape, axis=0)
+        along /= np.linalg.norm(along, axis=1)[:, None]
+        up = np.abs(along[:, 2:]) ** 2 * bundle.faces(shape) + np.cross((0, 0, 1), along)
+        up -= along * (up * along).sum(1)[:, None]
+        moved = shape + over * up / np.linalg.norm(up, axis=1)[:, None]
+        turn, shift = _onto(shape, np.array(known))
+        shapes.append(moved @ turn.T + shift)
+    print(f"{name}: tightest bend {min(map(tightest, shapes)):.1f} mm", flush=True)
+    return _known()[pair] | {"points": [shape.round(2).tolist() for shape in shapes]}
+
+
+def _onto(here: np.ndarray, there: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The turn and the shift that bring the same points from one body to another."""
+    a, b = here.mean(0), there.mean(0)
+    u, _, v = np.linalg.svd((here - a).T @ (there - b))
+    turn = v.T @ np.diag([1, 1, np.sign(np.linalg.det(v.T @ u.T))]) @ u.T
+    return turn, b - turn @ a
+
+
 class Pose(dict):
     """A pose that can be told from others, so that a field for it is only made once."""
 
@@ -234,7 +285,7 @@ def up_the_neck(name: str) -> tuple:
         along /= np.linalg.norm(along, axis=1)[:, None]
         line = np.column_stack([x - off * along[:, 1], np.full(len(x), across), z + off * along[:, 0]])
         shapes.append(tuple(tuple(round(float(value), 2) for value in point) for point in line[2:-1]))
-    x, y, z = _deck(name)
+    x, y, z = deck(name)
     return (*(("trunk", (x + far, y, round(z, 2)), (0, 0, 1)) for far in (0, 3, 6)), Loop((LEAN, NOD), "trunk", tuple(map(tuple, one["angles"])), tuple(shapes)),
             *bundle.post(across, over), *_in_the_tray(name), *bundle.tied(across, over, angle))  # fmt: skip
 
@@ -260,25 +311,27 @@ def _in_the_tray(name: str) -> tuple:
 
 
 def way(wire: str) -> tuple | None:
-    """The way of one of the neck's wires. None for others."""
-    if wire == "neck_cable":
-        return get("board to neck servo", 1, 1)
+    """The way of one of the neck's wires, from the front deck on. None for others."""
     if wire == "head_pitch_servo_cable":
         return flat_in_the_middle("neck servo to nod servo", 2, 2)
     if wire == "head_yaw_servo_cable":
         return (*flat_in_the_middle("nod servo to deck", 2, 1), *up_the_neck(wire), *get("tray to turn servo", 1, 1))
     if wire == "head_roll_servo_cable":
         return flat_in_the_middle("turn servo to tilt servo", 2, 2)
+    if wire == "neck_ground":
+        return (*up_the_neck(wire), *get("tray to blank plug", 1, 1))
+    if f"window to floor, {wire}" in LOOPS:
+        return (*up_the_neck(wire), *flat_in_the_middle(f"window to floor, {wire}", 1, 1), *(("head", (LOOPS[f"window to floor, {wire}"].end[1][0], y, PAD + 0.6), (0, 0, 1)) for y in (-60, -62, -64)))
     if wire in ROWS:
-        return (*get(f"board to deck, {wire}", 1, 1), *up_the_neck(wire), *flat_in_the_middle(f"window to {wire}", 1, 0))
+        return (*up_the_neck(wire), *flat_in_the_middle(f"window to {wire}", 1, 0))
     return None
 
 
 def main():
-    every = [*LOOPS, "bundle", *LEADS]
+    every = [*LOOPS, *RIDES, "bundle", *LEADS]
     for name in [name for name in every if name in sys.argv[1:]] or every:
         known = read(FILE)
-        found = solve_bundle() if name == "bundle" else solve(name, LOOPS[name], known) if name in LOOPS else solve_lead(name, LEADS[name], known)
+        found = solve_bundle() if name == "bundle" else ride(name) if name in RIDES else solve(name, LOOPS[name], known) if name in LOOPS else solve_lead(name, LEADS[name], known)
         write(read(FILE) | {name: found}, FILE)  # read again: another one may have been found meanwhile
 
 
