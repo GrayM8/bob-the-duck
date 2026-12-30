@@ -242,13 +242,17 @@ def rod(guess: np.ndarray, first, last, long: float | None, room, views, soft: f
             total += push * (off**2).sum()
             slope[here, 2] += 2 * push * off
             slope[here, :2] -= (2 * push * off)[:, None] * rises
+        firm = max(push, 2000)  # from the start, or it slips through to the other side
         for line, gap in others:
-            away = p[:, None] - line[None]
-            size = np.linalg.norm(away, axis=2)
-            nearest, every = size.argmin(1), np.arange(n)
-            lack = np.maximum(gap - size[every, nearest], 0)
-            total += push * (lack**2).sum()
-            slope -= (2 * push * lack / np.maximum(size[every, nearest], 1e-6))[:, None] * away[every, nearest]
+            for part in (0, 1 / 3, 2 / 3):  # between the points too, or two wires could cross there
+                away = ((1 - part) * p[:-1] + part * p[1:])[:, None] - line[None]
+                size = np.linalg.norm(away, axis=2)
+                nearest, every = size.argmin(1), np.arange(n - 1)
+                lack = np.maximum(gap - size[every, nearest], 0)
+                total += firm * (lack**2).sum() / 3
+                pull = (2 / 3 * firm * lack / np.maximum(size[every, nearest], 1e-6))[:, None] * away[every, nearest]
+                slope[:-1] -= (1 - part) * pull
+                slope[1:] -= part * pull
         return total, slope[free].ravel()
 
     for hold, push in rounds:
@@ -372,6 +376,11 @@ def loop(names, angles, on: str, start, end, long: float, room: float, fields: l
         line = spread(guess, len(guess)) if near is None else shapes[near].copy()
         share = np.linspace(0, 1, len(line))[:, None]
         line = line + (1 - share) * (a - line[0]) + share * (b - line[-1])
+        for (was, gap), (now, _) in zip(others(near), others(at)) if near is not None else ():  # stay on the same side of the other wires
+            apart = np.linalg.norm(shapes[near][:, None] - was[None], axis=2)
+            spot = apart.argmin(1)
+            along = shapes[near] + now[np.round(spot * (len(now) - 1) / (len(was) - 1)).astype(int)] - was[spot]
+            line += np.clip(2 - apart.min(1) / gap, 0, 1)[:, None] * (along - line)
         far = np.minimum(np.arange(len(line)), np.arange(len(line))[::-1]) * long / (len(line) - 1)
         turns = [check.between(moved[on], moved[body])[0] for body in (start[0], end[0])]
         if near is None:

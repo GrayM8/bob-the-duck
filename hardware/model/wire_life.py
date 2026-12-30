@@ -147,14 +147,14 @@ def life(robot, wires, angles: np.ndarray, names: list[str], strand: float) -> l
 
 
 def lasts(robot, wires, strand: float, movements=("straight", "curves", "look")) -> dict[str, dict[str, tuple]]:
-    """For each movement in STEPS and each wire that it tires: how long the wire lasts, at least and at most, the stretch and
-    the place. In hours of walking, or for "look" in looks to both sides."""
+    """For each movement in STEPS and each wire that it moves: how long the wire lasts, at least and at most, the stretch and
+    the place. In hours of walking, or for "look" in looks to both sides. Endless if it bends too little to tire."""
     known, found = np.load(STEPS), {}
     for name in movements:
         angles = known[name]
         seconds = len(angles) / float(known["rate"])
         much = seconds / LOOK_TIME if name == "look" else seconds / 3600
-        found[name] = {id: (much / most, much / least, stretch, at) for id, most, least, stretch, at in life(robot, wires, angles, known["names"].tolist(), strand) if most > 0}
+        found[name] = {id: (much / most if most else np.inf, much / least if least else np.inf, stretch, at) for id, most, least, stretch, at in life(robot, wires, angles, known["names"].tolist(), strand)}
     return found
 
 
@@ -171,7 +171,8 @@ def main():
         for name, wires in lasts(plan, [wire for wire in plan.wires if args.only in wire.id], strand).items():
             print(f"\n{name}, strands of {strand} mm")
             for id, (low, high, stretch, at) in wires.items():
-                print(f"  {id:32} {low:10,.0f} to {high:10,.0f} {'looks' if name == 'look' else 'hours'}, stretch {100 * stretch:.2f} percent to each side, at {np.round(at).astype(int).tolist()}")
+                long = "doesn't tire" if low == np.inf else f"{low:,.0f} to {high:,.0f} {'looks' if name == 'look' else 'hours'}" if high < np.inf else f"{low:,.0f} {'looks' if name == 'look' else 'hours'} or more"
+                print(f"  {id:32} {long:28} stretch {100 * stretch:.2f} percent to each side, at {np.round(at).astype(int).tolist()}")
 
 
 if __name__ == "__main__":

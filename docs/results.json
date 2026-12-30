@@ -1484,7 +1484,8 @@
      "got": "2.53",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -1553,7 +1554,8 @@
      "measured": false,
      "passed": false,
      "note": "When he gets up it holds 1.95 of 2.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -1623,7 +1625,8 @@
      "measured": false,
      "passed": true,
      "note": "Just so. The battery pulls at its two feet.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -1730,7 +1733,8 @@
      "got": "1.48",
      "measured": false,
      "passed": false,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -1784,7 +1788,8 @@
      "measured": false,
      "passed": false,
      "note": "The left one. When he gets up it holds 1.79 of 2. The right one holds 1.56 in a fall.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -1839,7 +1844,8 @@
      "measured": false,
      "passed": false,
      "note": "It gives first at the edge of a screw's seat.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -1876,7 +1882,8 @@
      "got": "2.17",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -2352,7 +2359,8 @@
      "got": "3.08",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -2411,7 +2419,8 @@
      "got": "1.98",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -2470,7 +2479,8 @@
      "got": "4.86",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -2509,7 +2519,8 @@
      "measured": false,
      "passed": true,
      "note": "The inner plate. The outer one holds 2.46.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -2571,7 +2582,8 @@
      "measured": false,
      "passed": true,
      "note": "In a fall. Getting up decides: 3.47 of 2.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -2632,7 +2644,8 @@
      "measured": false,
      "passed": true,
      "note": "In a fall.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -2693,7 +2706,8 @@
      "measured": false,
      "passed": true,
      "note": "The foot plate in a fall. The arms hold 3.5 and more.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -2814,6 +2828,16 @@
      "measured": false,
      "passed": true,
      "note": "They touch by less than 0.1 mm, mostly where they lie on a part or are tied to it."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v5.3"
+     ],
+     "got": "none, and 11 of 43 touch one",
+     "measured": false,
+     "passed": true,
+     "note": "They touch by less than 0.1 mm, mostly where they lie on a part or are tied to it."
     }
    ]
   },
@@ -2833,6 +2857,16 @@
      "measured": false,
      "passed": false,
      "note": "The worst are the regulator's wires, with 4 mm where 7 are needed. Run on main at b853552."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v5.3"
+     ],
+     "got": "2 of 43",
+     "measured": false,
+     "passed": false,
+     "note": "The regulator's two pairs, where the head tilts beside the turn tray. Before there were 18."
     }
    ]
   },
@@ -4150,6 +4184,20 @@
      "note": "The knee's cable at the thigh, with thin strands of 0.05 mm. With ordinary wire 125 hours. The first strand broke after about 2 with the loops of wiring v5 and ordinary wire.",
      "from": "hardware/model/bending_wire.md",
      "commit": "ac271ef"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v5.3",
+      "hip bracket v1.4",
+      "hip blocks v3.1",
+      "walk v2"
+     ],
+     "got": "1,501 hours",
+     "measured": false,
+     "passed": true,
+     "note": "The knee's cable at the thigh, with thin strands of 0.05 mm, and 125 hours with ordinary wire. The hip swing servo's cable went from 2,262 to 2,944.",
+     "from": "hardware/model/bending_wire.md"
     }
    ]
   },
@@ -4200,6 +4248,26 @@
      "measured": false,
      "note": "96 homes, 6.4 hours, with head v4.6. 810 hard hits on the gears in 10 minutes. The mark for the next walk.",
      "run": "cd robot && uv run judge_wander.py --with depth --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8"
+    }
+   ]
+  },
+  "wires-each-other": {
+   "group": "wires and clashes",
+   "name": "Wires that go through each other",
+   "what": "Pairs of cables that are deeper in each other than half a wire, in 99 poses. Soft cables may lean on each other.",
+   "goal": "none",
+   "run": "cd hardware/model && uv run wire_check.py",
+   "from": "hardware/model/wire_check.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v5.3"
+     ],
+     "got": "7 pairs",
+     "measured": false,
+     "passed": false,
+     "note": "All in the neck and the head, where a wider turn tray is on its way. None in the body and the legs."
     }
    ]
   }

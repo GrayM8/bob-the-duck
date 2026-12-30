@@ -34,6 +34,7 @@ the tilt joint: neck_cables.py and bundle.py. Some of the tail's wires bend a li
 """
 
 import re
+from dataclasses import replace
 from itertools import product
 from math import ceil
 from pathlib import Path
@@ -52,17 +53,18 @@ from parts.power_board import POWER_BOARD, THICK
 CABLES = Path(__file__).with_name("cables.md")
 MOST_CAPACITANCE = 2000  # uF on the servos' supply. More, and switching on could trip the battery's protection
 
+PLUG_AT: Vec = (-140.5, 18, 42)  # where the two halves of the battery's plug meet
 BOARD_AT: Vec = (-85.5, 0, 79.5 + THICK)  # the middle of its top face. The mount's beams meet its underside at 79.5
 
 
 # ---------------------------------------------------------------- places
 def items() -> list[Item]:
     """The parts the wires need, on top of the battery, jack, switch and regulator in robot.py."""
-    plug = turn_for((0, 1, 0), (0, 0, 1))
+    plug = turn_for((0, 0, 1), (0, 1, 0))  # upright: the battery's wires come from below and need only one wide turn
     return [
-        # Behind the battery bar, reached through the back once the rear belly is off. Pull the pair out on its wires, then unplug it
-        Item("battery_plug_female", power.xt30_female(), "trunk", "body", (-140.6, -8.9, 20.5), plug, (0, -1, 0), 7, may_touch=("battery_plug_male",), decided=False, rides="battery_plug_male"),
-        Item("battery_plug_male", power.xt30_male(), "trunk", "body", (-140.6, -8.9, 20.5), plug, (-1, 0, 0), 7, may_touch=("battery_plug_female",), decided=False),
+        # Behind the battery bar on the left, reached through the back once the tail is off. Pull the pair out on its wires, then unplug it
+        Item("battery_plug_female", power.xt30_female(), "trunk", "body", PLUG_AT, plug, (0, 0, -1), 7, may_touch=("battery_plug_male",), decided=False, rides="battery_plug_male"),
+        Item("battery_plug_male", power.xt30_male(), "trunk", "body", PLUG_AT, plug, (-1, 0, 0), 7, may_touch=("battery_plug_female",), decided=False),
         # Over the rear deck. Its fuse and servo sockets are on top, the head's and the tail's sockets at the back
         Item("power_board", POWER_BOARD, "trunk", "body", BOARD_AT, (0, 0, 0), (0, 0, 1), 5, may_touch=("trunk_top_back",)),
     ]  # fmt: skip
@@ -85,7 +87,7 @@ def fit_into(others: list[Item]) -> list[Item]:
 
 
 # ---------------------------------------------------------------- wires
-OWN = "The battery's own wire. About 80 mm and 22 AWG in our notes: measure it."
+OWN = "The battery's own wire, about 80 mm and 22 AWG in our notes: measure it. Shorten it to 50 mm when you solder the plug on. Do one wire after the other, so that two bare ends can never touch: this battery has no switch."
 LEAD = "Soldered to the board, with the robot's half of the plug on its end. Keep it this short: nothing before the fuse protects it."
 CABLE = "A servo's own 15 cm cable, not cut."
 THIN = "Make it from the 22 AWG wire with 168 thin strands (bending_wire.md) and two servo plugs."
@@ -176,6 +178,7 @@ def many(wire: Wire) -> int:
     return (2 if wire.gauge.startswith("2 x ") else 1) * len(re.split(", | and ", wire.carries))
 
 
+FINE_THICK = 1.4  # mm, with its cover: bending_wire.md
 FINE = ("neck_ground", "regulator_plus", "regulator_minus")  # what goes through the neck beside the servo cables
 
 
@@ -188,6 +191,13 @@ def kind(wire: Wire) -> str:
     """What to cut it from. "22 AWG fine" is the wire with 168 thin strands: for everything that bends as he moves, and
     for every servo cable we make, so that nobody has to think about which. bending_wire.md says which wire that is."""
     return wire.gauge.removeprefix("2 x ") + (" fine" if wire.id in FINE or made_here(wire) else "")
+
+
+def real_size(wire: Wire) -> Wire:
+    """The same cable as thick as it gets from the fine wire, which is thinner than the servos' own cable: its wires side by side."""
+    if not kind(wire).endswith("fine"):
+        return wire
+    return replace(wire, d=FINE_THICK) if many(wire) == 1 else replace(wire, flat=(round(many(wire) * FINE_THICK, 2), FINE_THICK))
 
 
 def cable_list() -> str:
