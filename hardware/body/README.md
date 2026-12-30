@@ -66,14 +66,14 @@ Legs, feet and the head's bearing holder, drawn in `frame/`. The [3D model](../m
 
 | | needs | published bracket, carbon nylon | ours, ASA | **ours, carbon nylon** | two bent aluminum sheets, 2.5 mm |
 |---|---|---|---|---|---|
-| Ordinary steps, a million of them | 1.3 | 0.58 | 0.41 | **1.17** | 1.27 |
-| Hardest moment of walking | 2 | 1.02 | 1.17 | **2.10** | 1.55 |
-| Getting up | 2 | 1.04 | 1.35 | **2.54** | 1.45 |
-| Blocked servo | 1.5 | 1.21 | 0.91 | **1.90** | 0.92 |
-| Fall | 1.5 | 0.56 | 0.94 | **1.40** | 0.28 |
-| 10 cm drop | 1.5 | 0.54 | 0.71 | **1.17** | 0.63 |
-| 20 cm drop | 1 | 0.41 | 0.53 | **0.91** | 0.48 |
-| Walking until it wears out, **very rough** | | 5 hours | half an hour | **370 hours** | not worked out |
+| Ordinary steps, a million of them | 1.3 | 0.58 | 0.39 | **1.13** | 1.27 |
+| Hardest moment of walking | 2 | 1.02 | 1.13 | **2.02** | 1.55 |
+| Getting up | 2 | 1.04 | 1.30 | **2.52** | 1.45 |
+| Blocked servo | 1.5 | 1.21 | 0.87 | **1.82** | 0.92 |
+| Fall | 1.5 | 0.56 | 0.90 | **1.41** | 0.28 |
+| 10 cm drop | 1.5 | 0.54 | 0.71 | **1.13** | 0.63 |
+| 20 cm drop | 1 | 0.41 | 0.54 | **0.87** | 0.48 |
+| Walking until it wears out, **very rough** | | 5 hours | half an hour | **300 hours** | not worked out |
 
   It falls a little short in three cases, by less than the loads are uncertain. Aluminum would stay bent after a fall.
 - **Check both hip brackets for cracks after every 50 hours of walking,** first at the rear arm, where it meets the wall, and at the screws of the hip swing servo. Take the thigh covers off for that.
