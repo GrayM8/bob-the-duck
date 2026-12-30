@@ -294,6 +294,8 @@ def inside(points, boxes):
 
 
 class Part:
+    mix = None   # quick_strength.py solves whole moments instead of single patches: mix(patches) gives moments x patches
+
     def __init__(self, shape, holds, material="ASA", how=Print(), size=2.5, fine=.7, blur=1.0, depth=.35, name="part", drill=(), say=print, second=(), finer=()):
         """holds: what touches it, {connection: [Screw, Thread, Seat, Contact, ...]}. size, fine: mesh, in general and at holes.
         blur, depth: the stress that counts is the one this many mm under the surface, averaged over a ball of this radius. Printed plastic
@@ -358,6 +360,7 @@ class Part:
             dof, on, much = (np.array(q) for q in each.mat.COO()); place = np.argsort(np.argsort(region, kind="stable"))   # where each triangle went: they are added region by region
             one = csr_matrix((much, (on, dof)), shape=(Q.ndof, H.ndof))[place]   # a push of 1 on every triangle of the surface
             F = vstack([kron(csr_matrix(p.push / p.area), csr_matrix(one[p.tris].sum(0))) for p in self.patches]).tocsr()
+            if self.mix is not None: F = csr_matrix(self.mix(self.patches)) @ F
             lift = np.linalg.solve(G, modes @ F.T).T   # what doesn't balance is carried by the part's own weight, spread out: F - lift @ mass
             I = ng.comp.IntegrationRuleSpace(M, order=1); at = ng.dx(intrules=I.GetIntegrationRules()); t = I.TestFunction()   # the points inside the elements where the stress is right
             def points(form): f = ng.LinearForm(I); f += form * t * at; f.Assemble(); return f.vec.FV().NumPy().copy()
@@ -367,7 +370,7 @@ class Part:
             stress = [rows(k) for k in range(6)]
             r, c, x = (np.array(q) for q in a.mat.COO()); on = np.array([bool(q) for q in free]); K = csr_matrix((x, (r, c)), shape=(V.ndof, V.ndof)); del r, c, x
             K = triu(K[on][:, on], format="csr"); pardiso = PyPardisoSolver(mtype=2); pardiso.factorize(K)
-            for k in range(0, len(self.patches), 24):   # a few at a time, to save memory
+            for k in range(0, F.shape[0], 24):   # a few at a time, to save memory
                 push = F[k:k + 24].toarray() - lift[k:k + 24] @ mass; U = np.zeros_like(push); U[:, on] = pardiso.solve(K, np.asfortranarray(push[:, on].T)).T
                 S.append(np.stack([weight @ (row @ U.T) for row in stress]).astype(np.float32))   # stress, point, patch
                 U -= np.linalg.solve(G, mass @ U.T).T @ modes   # the pins left some rigid motion in
@@ -510,11 +513,11 @@ def shape_of(part):
     p = pickle.load(open(made, "rb"))["pieces"][part.piece]; return p["v"], p["f"]
 
 
-def solve(name, shape=None, material="ASA", temp=None, size=None, fine=None, finer=(), **how):
+def solve(name, shape=None, material="ASA", temp=None, size=None, fine=None, finer=(), make=None, **how):
     """The part, solved for a push on every screw and face. This takes the time; judging it is quick."""
     from frame_parts import ALL
     part = ALL[name]; hot = part.temp if temp is None else temp; second = part.second and (MATERIALS[part.second[0]].at(hot), part.second[1])
-    return Part(shape if shape is not None else shape_of(part), part.holds, MATERIALS[material.split(",")[0]].at(hot), replace(part.how, **how), size or part.mesh[0], fine or part.mesh[1], name=name, drill=() if shape is not None else part.drill, second=second, finer=finer)
+    return (make or Part)(shape if shape is not None else shape_of(part), part.holds, MATERIALS[material.split(",")[0]].at(hot), replace(part.how, **how), size or part.mesh[0], fine or part.mesh[1], name=name, drill=() if shape is not None else part.drill, second=second, finer=finer)
 
 
 def refine(make, used, say=print):
@@ -554,20 +557,25 @@ def solved(name, shape, material="ASA", **how):
     half.write_bytes(pickle.dumps(key) + pickle.dumps(body)); half.replace(file); return body
 
 
+def as_judged(body, part, material, temp=None):
+    """Makes the solved part as warm as it gets, and gives the share of its strength that lasts when a load comes millions of times."""
+    m, hot = MATERIALS[material], part.temp if temp is None else temp; body.material = m.at(hot)
+    if part.second:   # that part is judged by itself. Here it only helps to carry, and where the two are grown together, 2 mm are left out too: its edge isn't real
+        there = inside(body.P, [(np.array(low) - 2, np.array(high) + 2) for low, high in part.second[1]])
+        body.material = replace(body.material, **{k: np.where(there, 1e9, getattr(body.material, k)) for k in ("along", "across", "shear")})
+    return m.tired * m.left(hot - 10) / m.left(hot)   # a part is about 10 degrees cooler on an ordinary walk than at its worst
+
+
 def judge(name, shape=None, material="ASA", temp=None, size=None, fine=None, picture=True, body=None, **how):
     """Check one part of frame_parts.py against every load. Returns {case: result}, each with margin, needs and ok. material: a name, or
     several with commas; the part is solved in the first one, and the others only change what it can take. body: from solve(), to save time.
     worst and score are about normal use, so without the drops."""
     from frame_parts import ALL
     from loads import CASES, on_part
-    part = ALL[name]; names = material.split(","); hot = part.temp if temp is None else temp; body = body or refined(name, shape, material, temp, size, fine, **how)
+    part = ALL[name]; names = material.split(","); body = body or refined(name, shape, material, temp, size, fine, **how)
     out = {}; rows = {c: on_part(part.loads, c) for c in CASES}
-    lasting = lambda m: m.tired * m.left(hot - 10) / m.left(hot)   # a part is about 10 degrees cooler on an ordinary walk than at its worst
     for n in names[::-1]:
-        m = MATERIALS[n]; body.material = m.at(hot); often = lasting(m)
-        if part.second:   # that part is judged by itself. Here it only helps to carry, and where the two are grown together, 2 mm are left out too: its edge isn't real
-            there = inside(body.P, [(np.array(low) - 2, np.array(high) + 2) for low, high in part.second[1]])
-            body.material = replace(body.material, **{k: np.where(there, 1e9, getattr(body.material, k)) for k in ("along", "across", "shear")})
+        often = as_judged(body, part, n, temp)
         out[n] = r = body.check({c: dict(loads=rows[c], left=often if k.often else 1.0) for c, k in CASES.items()})
         for c, k in CASES.items(): r[c]["needs"] = k.needs; r[c]["margin"] = r[c]["margin_elsewhere"]; r[c]["ok"] = r[c]["margin"] >= k.needs
         r["worst"] = min((c for c, k in CASES.items() if k.normal), key=lambda c: r[c]["margin"] / r[c]["needs"]); r["score"] = r[r["worst"]]["margin"] / r[r["worst"]]["needs"]
@@ -643,6 +651,7 @@ def main():
     for n in names:
         body = solved(n, a.shape, a.material, temp=a.temp, size=a.size, fine=a.fine, **how) if a.keep else None
         done[n] = judge(n, a.shape, a.material, a.temp, a.size, a.fine, not a.no_picture, body, **how); report(n, done[n])
+        if a.keep and not a.no_picture: import stress_pictures; print("the weakest places from near:", stress_pictures.show(n, body, a.material.split(",")[0], OUT / f"{n}-close.png"))
         if a.count: done[n]["count"] = count(n, body)
     if a.json: Path(a.json).write_text(json.dumps({n: short(o) for n, o in done.items()}, indent=1), encoding="utf-8")
     if len(done) > 1:

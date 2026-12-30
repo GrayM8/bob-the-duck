@@ -7,6 +7,8 @@ Where [FRAME.md](../body/design/FRAME.md) says something else about loads or pla
 | [`loads.py`](loads.py), `loads.json` | What pushes and bends every joint and shell part, as data. `python loads.py` prints it all, `python loads.py short` the table below |
 | [`frame_parts.py`](frame_parts.py) | The screws, horns and bearings of every frame part, and which joint's load goes through each |
 | [`strength.py`](strength.py) | Checks a part against all of it |
+| [`quick_strength.py`](quick_strength.py) | Compares several shapes of a part quickly, in its worst moments only |
+| [`stress_pictures.py`](stress_pictures.py) | Close-ups of a part's weakest places, with the screws that cause them |
 | [`judge_frame.py`](judge_frame.py) | Does everything on this page for the whole frame, in one command |
 | [`head_falls.py`](head_falls.py) | How often a fall cracks the head and what goes first, see [The new head](#the-new-head) |
 | [`test_strength.py`](test_strength.py), [`test_loads.py`](test_loads.py) | Check the checker |
@@ -33,6 +35,12 @@ uv run strength.py --today --stock --material ASA,PA-CF      every part we have 
 ```
 
 It prints a margin for each case, the weakest spot, how far the part bends and the pull on every screw, and saves a picture. A part is good when every line says OK. `SHORT *` in a drop is allowed, because normal use doesn't need drops. If you move a screw, move it in `frame_parts.py` too. The first run needs `uv run design.py` in `hardware/body/design`.
+
+**If a part is too weak,** look first and change it after that. The true weak place often lies beside the one its coordinates make you think of.
+
+1. Solve it with `--keep`. Then `uv run stress_pictures.py right_shin_inner_plate` shows its weakest places from near, how the plastic is pulled there and which screw does it.
+2. Draw a few changes and compare them: `uv run quick_strength.py right_shin_inner_plate thicker.step rounder.step`. That takes a minute or two for each, and with small changes the numbers come close to the full ones: within 2% for the hip bracket and the left neck plate.
+3. Judge the best one in full with `strength.py`.
 
 ## The short answer
 - **Shell: ASA. Frame: nylon with carbon fiber (PA612-CF15). Soles: hollow, of soft TPU (85A).** Not PLA: it is almost gone at 60 °C, and the servos get that hot.
