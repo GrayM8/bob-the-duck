@@ -40,7 +40,7 @@ Every change comes to `main` through a pull request, which goes in by itself onc
 
 It opens the pull request, waits for the tests, which takes up to six minutes, says what failed if something did, and brings your branch up to date afterward. `main` gets each one as a single commit. [`tools/which_tests.py`](tools/which_tests.py) says which tests a change starts, and the check "All tests" sums them up.
 
-Before you clear a temp folder or a borrowed computer, `python tools/not_in_git.py <folder>` lists the files in it whose contents aren't in git yet, also over ssh.
+Before you clear a temp folder or a borrowed computer, `python tools/not_in_git.py <folder>` lists the files in it whose contents aren't in git yet, also over ssh. [`tools/guest.sh`](tools/guest.sh) keeps everything you do on a borrowed Linux computer in one folder and deletes it at a set time.
 
 ## Layout
 
