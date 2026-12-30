@@ -83,6 +83,15 @@ def test_steps_back_after_a_bump_and_stays_away():
     assert abs(turn_between(0, wander.way)) > 0.5
 
 
+def test_gets_away_when_it_ends_up_where_it_felt_something():
+    wander = Wander(Nearby())
+    drive(wander, flat_floor())
+    wander.step(HERE, True, 0.02)
+    there = np.array([0.17, 0.0, 0.0])
+    drive(wander, flat_floor(), seconds=5, at=there)
+    assert wander.look_along(0.17, 0.0)[0].max() > 1
+
+
 def test_waits_when_somebody_steps_in_front_of_it():
     wander = Wander(Nearby())
     assert drive(wander, flat_floor())[0] > 0.2

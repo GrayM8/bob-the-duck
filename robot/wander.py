@@ -42,6 +42,7 @@ class Wander:
     BLOCK = 0.3  # size of the squares it counts its own visits in
     BACK_OFF = 1.3  # s
     ROOM_TO_TURN = 0.22  # its back and feet reach 0.16 while it turns
+    STANDS = 0.12  # what it bumps into is at least 0.17 from its middle
     GLANCE = 0.6  # s, about as long as the head needs to get down
     REMEMBER = 300.0  # s that it stays away from where it bumped into something
 
@@ -99,6 +100,8 @@ class Wander:
         self.map.move_to(x, y)
         self.map.fade(0.5 ** (self.THINK / want.forget))
         self.visits[self.block(x, y)] = self.now
+        # Where it stands nothing can be, or it would never get out of there again.
+        self.felt = [one for one in self.felt if math.dist(one[:2], (x, y)) > self.STANDS]
 
         if self.stood is None or math.dist((x, y), self.stood[:2]) > 0.4:
             self.stood = x, y, self.now
