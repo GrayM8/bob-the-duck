@@ -70,7 +70,6 @@ CLOSE: tuple[Close, ...] = (
     Close("microphone_ring", "washer_roof_*", 0.65, "The washer is soft and glued to its post, and the ring lies on two pins, so neither moves."),
     Close("head_hood", "microphone_ring", 0.9, "The ring lies on the deck that carries the hood. If the hood is 0.2 mm too big and sinks 0.2 mm in a fall, half a millimeter is left."),
     Close("head_cowl", "computer", 0.85, "The computer is a bought part, screwed to the deck, and two long screws pull the back to a fixed place."),
-    Close("head_bearing_mount", "speaker", 0.9, "The clamp holds the speaker in its ring of foam, so it can't move toward the bearing's holder."),
     Close("head_cowl", "*_antenna_horn", 0.65, "The horn turns in the middle of a round opening, on a servo that hangs on the same back."),
     Close("head_cowl", "head_screw_horn_*", 0.55, "The tips turn with the horn. The hub lies flat on it and the screws are bought, so they can't reach much deeper than drawn."),
     Close("head_cowl", "*_antenna", 0.9, "Only with an antenna turned to its limit of 60 degrees. If both are 0.2 mm too big, they still miss each other by half a millimeter."),

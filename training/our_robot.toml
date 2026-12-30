@@ -154,6 +154,20 @@ layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
+name = "neck_yoke_left"
+on = "neck_pitch_assembly"
+grams = 11.3
+layer = "shell"
+color = "#17181a"
+
+[[printed]]
+name = "neck_yoke_right"
+on = "neck_pitch_assembly"
+grams = 11.7
+layer = "shell"
+color = "#17181a"
+
+[[printed]]
 name = "neck_left_plate"
 on = "neck_pitch_assembly"
 grams = 11.5
@@ -170,7 +184,7 @@ color = "#2a2c30"
 [[printed]]
 name = "head_yoke"
 on = "neck_yaw_assembly"
-grams = 24.1
+grams = 24.0
 layer = "frame"
 color = "#2a2c30"
 
@@ -203,6 +217,13 @@ layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
+name = "face_carrier"
+on = "head_assembly"
+grams = 14.6
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
 name = "head_cowl"
 on = "head_assembly"
 grams = 75.2
@@ -212,28 +233,28 @@ color = "#e6e5e0"
 [[printed]]
 name = "head_tray"
 on = "head_assembly"
-grams = 77.1
+grams = 73.8
 layer = "shell"
 color = "#17181a"
 
 [[printed]]
 name = "head_deck"
 on = "head_assembly"
-grams = 21.6
+grams = 19.6
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "head_bearing_mount"
 on = "head_assembly"
-grams = 8.5
+grams = 6.3
 layer = "frame"
 color = "#17181a"
 
 [[printed]]
 name = "head_servo_mount"
 on = "head_assembly"
-grams = 17.2
+grams = 13.8
 layer = "frame"
 color = "#2a2c30"
 
@@ -532,8 +553,8 @@ at = [-23.2, -91.0, -174.6]
 
 [section.neck_pitch_assembly]
 name = "neck lower"
-grams = 115.3
-at = [1.5, 0.5, 129.4]
+grams = 110.5
+at = [1.4, 0.6, 129.3]
 
 [section.head_pitch_to_yaw]
 name = "neck upper"
@@ -542,13 +563,13 @@ at = [-3.1, -0.4, 181.3]
 
 [section.neck_yaw_assembly]
 name = "neck yaw"
-grams = 124.3
-at = [14.1, 0.6, 196.3]
+grams = 124.2
+at = [14.2, 0.6, 196.3]
 
 [section.head_assembly]
 name = "head"
-grams = 772.4
-at = [30.3, -2.5, 205.8]
+grams = 748.0
+at = [31.6, -2.6, 206.0]
 
 [section.left_antenna_holder]
 name = "left antenna"

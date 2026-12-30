@@ -13,6 +13,8 @@
     uv run head_falls.py --same-falls    judge the last falls again, without new ones
     uv run head_falls.py --save-springs  keep how the head gives, for training/head_springs.py, when the head has been drawn anew
     uv run head_falls.py --pictures      also a picture of the middle, a bad and the worst fall, in _out/head_falls
+    uv run head_falls.py --map           also how hard every place of each part is ever used, over all falls and get-ups: where
+                                         the head could be lighter, and where it must not. Takes twice as long
 
 The first time takes about half an hour on 8 processors, after that only the falls and the judging are done again.
 LOADS.md says what came out, under "The new head".
@@ -349,15 +351,13 @@ def _open():
     _head = Head()
 
 
-def _hardest(moments: list) -> dict:
-    """The hardest of these moments for every set of strengths, and the largest push that hit none of the landing places."""
+def _landed(moments: list):
+    """For every moment and side: the forces on the landing places, and the largest push that hit none of them."""
     names, parts = list(LANDINGS), np.array([p for p, *_ in LANDINGS.values()])
     at = np.array([p for _, p, _ in LANDINGS.values()], float)
-    best, missed = {}, 0.0
-    most = {name: dict.fromkeys(_head.names, 0.0) for name in STRENGTHS}  # of every part, whichever moment is its hardest
     for moment in moments:  # part, force, place of everything that touches the floor
         for side in (1, -1):  # the two sides hardly feel each other, so each is judged as the left one
-            forces = {}
+            forces, missed = {}, 0.0
             for part, force, place in moment:
                 force, place = np.array(force) * [1, side, 1], np.array(place) * [1, side, 1]
                 if place[1] < 0:
@@ -368,16 +368,24 @@ def _hardest(moments: list) -> dict:
                 else:
                     name = names[far.argmin()]
                     forces[name] = forces.get(name, 0) + force
-            forces = {name: f for name, f in forces.items() if np.linalg.norm(f) > 3}
-            if not forces:
-                continue
-            hardest = max(forces, key=lambda n: np.linalg.norm(forces[n]))
-            push = float(np.linalg.norm(sum(forces.values())))
-            for name, used in _head.used(_head.push(forces)).items():
-                part = max(used, key=lambda p: used[p][0])
-                most[name] = {p: max(most[name][p], round(used[p][0], 3)) for p in used}
-                if name not in best or used[part][0] > best[name]["used"]:
-                    best[name] = dict(used=used[part][0], part=part, at=used[part][1], landing=hardest, push=push, forces=forces)
+            yield {name: f for name, f in forces.items() if np.linalg.norm(f) > 3}, missed
+
+
+def _hardest(moments: list) -> dict:
+    """The hardest of these moments for every set of strengths, and the largest push that hit none of the landing places."""
+    best, missed = {}, 0.0
+    most = {name: dict.fromkeys(_head.names, 0.0) for name in STRENGTHS}  # of every part, whichever moment is its hardest
+    for forces, off in _landed(moments):
+        missed = max(missed, off)
+        if not forces:
+            continue
+        hardest = max(forces, key=lambda n: np.linalg.norm(forces[n]))
+        push = float(np.linalg.norm(sum(forces.values())))
+        for name, used in _head.used(_head.push(forces)).items():
+            part = max(used, key=lambda p: used[p][0])
+            most[name] = {p: max(most[name][p], round(used[p][0], 3)) for p in used}
+            if name not in best or used[part][0] > best[name]["used"]:
+                best[name] = dict(used=used[part][0], part=part, at=used[part][1], landing=hardest, push=push, forces=forces)
     for name, b in best.items():
         b["all"] = most[name]
         result = _head.push(b["forces"]) if b["used"] > 1 else None
@@ -391,6 +399,37 @@ def judge(falls: list, processes: int) -> dict:
     """{"fall" or "getup": one entry for every event}. Every process takes about 1 GB."""
     with get_context("spawn").Pool(processes, _open) as pool:
         return {phase: pool.map(_hardest, [event[phase] for event in falls if phase in event], chunksize=2) for phase in ("fall", "getup")}
+
+
+def _uses(moments: list) -> dict:
+    """How much of its strength every place of every part uses at most, with the careful numbers."""
+    most = {part: np.zeros(len(_head.part[part].P)) for part in _head.names}
+    for forces, _ in _landed(moments):
+        if not forces:
+            continue
+        on = _head.push(forces)["on"]
+        for part in most:
+            most[part] = np.maximum(most[part], np.maximum(*(u[0] for u in _head.part[part].use(on[part]))))
+    return most
+
+
+def draw_map(head: Head, falls: list, processes: int):
+    """Where is plastic idle? map.npz has the numbers (points P, triangles, use), and there is a picture of every part."""
+    with get_context("spawn").Pool(processes, _open) as pool:
+        found = pool.map(_uses, [event[phase] for event in falls for phase in ("fall", "getup") if phase in event], chunksize=2)
+    print("\n| Part | Its surface that never uses more than 20% of its strength | 40% | 70% |\n|---|---|---|---|")
+    keep = {}
+    for part in head.names:
+        body = head.part[part]
+        use = np.max([one[part] for one in found], axis=0)
+        use[head.false[part]] = 0
+        use = np.maximum(use, use[cKDTree(body.P).query(body.P * [1, -1, 1])[1]])  # every hit counts as one on the left, but he falls to both sides
+        corners = body.P[body.tris]
+        area = np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1)
+        print(f"| {part} | " + " | ".join(f"{area[use[body.tris].max(1) < limit].sum() / area.sum():.0%}" for limit in (0.2, 0.4, 0.7)) + " |")
+        body.picture(OUT / f"map-{part}.png", use, f"{part}: hardest use ever in {len(falls)} falls and the get-ups after them", limit=1.0)
+        keep |= {f"{part}_P": body.P, f"{part}_tris": body.tris, f"{part}_use": use}
+    np.savez_compressed(OUT / "map.npz", **keep)
 
 
 def show(head: Head, judged: dict, rug: bool, pictures: bool) -> dict:
@@ -444,6 +483,7 @@ def main():
     a.add_argument("--same-falls", action="store_true")
     a.add_argument("--save-springs", action="store_true")
     a.add_argument("--pictures", action="store_true")
+    a.add_argument("--map", action="store_true")
     a = a.parse_args()
     if a.threads != S.THREADS:  # it has to be known before numpy starts
         sys.exit(subprocess.run([sys.executable, *sys.argv], env=os.environ | {"THREADS": str(a.threads)}).returncode)
@@ -464,8 +504,11 @@ def main():
     landings = OUT / "landings.pkl"
     if not a.same_falls:
         subprocess.run(["uv", "run", "head_landings.py", str(landings), "--springs", str(OUT / "springs.json"), "--falls", str(a.falls), "--workers", str(a.threads), *(["--rug"] if a.rug else [])], cwd=TRAINING, check=True)
-    result = show(head, judge(pickle.loads(landings.read_bytes()), max(1, a.threads // 3)), a.rug, a.pictures)
+    falls, processes = pickle.loads(landings.read_bytes()), max(1, a.threads // 3)
+    result = show(head, judge(falls, processes), a.rug, a.pictures)
     (OUT / f"{'rug' if a.rug else 'hard'}.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
+    if a.map:
+        draw_map(head, falls, processes)
 
 
 if __name__ == "__main__":

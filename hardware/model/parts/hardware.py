@@ -312,7 +312,7 @@ def everything():
     """One of each, for the tests and for a picture of them all."""
     return [
         *[screw(s, 10, h) for h, t in (("socket", rules.SOCKET), ("button", rules.BUTTON), ("flat", rules.FLAT)) for s in t], servo_case_screw(),
-        *[f(s) for f in (nut, washer, insert) for s in rules.THREAD], bearing(), bearing("608ZZ", 8, 22, 7), magnet(), *[standoff(s) for s in STANDOFF], standoff("M2.5", 10, 6),
+        *[f(s) for f in (nut, washer, insert) for s in rules.THREAD], bearing(), bearing("6704ZZ"), bearing("608ZZ", 8, 22, 7), magnet(), *[standoff(s) for s in STANDOFF], standoff("M2.5", 10, 6),
         *[jst(f, n) for f in JST for n in (2, 4)], molex_5264(), dupont(1), dupont(4), dupont(5, 2), *[usb_c_plug(a) for a in ("straight", "flat", "side")],
         ribbon(100), ribbon(200, 15, 22, 1.0, 0.5), *[ferrule(g) for g in FERRULE], heat_shrink(), braided_sleeve(),
     ]

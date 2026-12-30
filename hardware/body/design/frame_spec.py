@@ -3,7 +3,7 @@
 Millimeters, newtons, newton meters. Robot frame: x forward, y to the robot's left, z up, straight-legged. Needs nothing but Python,
 so any script can import it. A "way" is the direction a screw travels, from its head to its tip.
 """
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 PARTS = {"trunk_bottom": "trunk", "trunk_top_front": "trunk", "trunk_top_back": "trunk", "bearing_mount": "head",   # part: the moving section it belongs to
          **{f"{s}_{p}": f"{s}_shin" for s in ("left", "right") for p in ("shin_plate", "shin_inner_plate", "shin_spacer")},
@@ -35,7 +35,8 @@ INTO = {             # what a screw bites into: thread, lengths sold, and how fa
     "insert": ("M3", (8, 10, 12, 16, 20), 4.5, None), "head roof": ("M3", (8, 10, 12, 16), 4.5, 6.5),   # None: as deep as the hole allows
 }
 WASHER = (7.0, .5)   # M3, ISO 7089: how wide, how thick
-BEARING = dict(inside=20, outside=32, wide=7, bore=(32.0, 32.15, 32.3), deep=5, wall=2, opening=(25, 26, 30))   # 6804ZZ, and the seat it wants
+BEARING = dict(inside=20, outside=32, wide=7, bore=(32.0, 32.15, 32.3), deep=5, wall=2, opening=(25, 26, 30))   # 6804ZZ in the hips, and the seat it wants
+HEAD_BEARING = dict(inside=20, outside=27, wide=4, bore=(27.0, 27.15, 27.3), deep=3.3, wall=2, opening=(24.0, 25.0, 25.6))   # 6704ZZ in the head, 12 g lighter
 
 
 # ------------------------------------------------------------------ the servo, STS3215-C018
@@ -129,11 +130,11 @@ BENCH = {"trunk": ("trunk", "*_hip", "*_bracket"), "left_shin": ("left_thigh", "
 @dataclass(frozen=True)
 class Seat:
     """at: middle of the shoulder the bearing's far face rests on. out: the way the bearing comes out. slack: how far along out the shoulder may be."""
-    id: str; part: str; at: tuple; out: tuple; slack: tuple
+    id: str; part: str; at: tuple; out: tuple; slack: tuple; bearing: dict = field(default_factory=lambda: BEARING)
 
 
 SEATS = [Seat("bearing left", "trunk_bottom", (-19, 35, -20.38), (0, 0, 1), (-.15, .05)), Seat("bearing right", "trunk_bottom", (-19, -35, -20.38), (0, 0, 1), (-.15, .05)),
-         Seat("bearing", "bearing_mount", (-47.1, .1, 193.85), (1, 0, 0), (-.9, .9))]   # the head bearing floats: the roll servo holds the head front to back
+         Seat("bearing", "bearing_mount", (-44.1, .1, 193.85), (1, 0, 0), (-.9, .9), HEAD_BEARING)]   # the head bearing floats: the roll servo holds the head front to back
 SENSOR = {"SparkFun LSM6DSV16X": [(x, y, 44.79) for x, y in grid((-76.94, -97.26), (10.16, -10.16))]}   # top of the motion sensor board, which hangs under the shelf
 GOES_IN = [   # part, servo, ways it may come in from
     ("trunk_top_front", "neck", ((0, 0, 1), (1, 0, 0))), ("trunk_top_front", "left yaw", ((1, 0, 0), (0, 1, 0))), ("trunk_top_front", "right yaw", ((1, 0, 0), (0, -1, 0))),

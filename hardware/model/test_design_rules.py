@@ -55,10 +55,11 @@ def test_the_frame_uses_the_same_numbers():
     assert own["hole"][1] == r.CLEARANCE["M2"] and own["room"] == pytest.approx(r.SOCKET["M2"].d + r.HEAD_ROOM)
     assert m25["hole"][0] <= r.PILOT["M2.5"] <= m25["hole"][2] and m25["wall"] == r.PILOT_WALL["M2.5"]
     assert m25["deep"] == r.BITE * r.THREAD["M2.5"]
-    i, k = r.INSERT["M3"], r.BEARING["6804ZZ"]
+    i = r.INSERT["M3"]
     assert (f.INSERT["hole"][1], f.INSERT["deep"], f.INSERT["wall"]) == (i.hole, pytest.approx(i.deep), i.wall)
-    assert (f.BEARING["inside"], f.BEARING["outside"], f.BEARING["wide"]) == (k.inside, k.outside, k.wide)
-    assert (f.BEARING["bore"][1], f.BEARING["opening"][1]) == (pytest.approx(k.bore), k.opening)
+    for own, k in ((f.BEARING, r.BEARING["6804ZZ"]), (f.HEAD_BEARING, r.BEARING["6704ZZ"])):
+        assert (own["inside"], own["outside"], own["wide"]) == (k.inside, k.outside, k.wide)
+        assert (own["bore"][1], own["opening"][1]) == (pytest.approx(k.bore), k.opening)
     assert (f.WALL, f.FIT, f.TURN) == (r.WALL, r.SNUG, r.TURNING)
 
 

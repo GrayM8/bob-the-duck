@@ -63,7 +63,7 @@ def test_a_screw_fits_its_hole_and_insert():
 
 
 @pytest.mark.parametrize("name, dims", [
-    (h.nut("M3"), (6.35, 5.5, 2.4)), (h.washer("M3"), (7, 7, 0.5)), (h.bearing(), (32, 32, 7)), (h.standoff("M2.5", 10), (5.77, 5, 10)),
+    (h.nut("M3"), (6.35, 5.5, 2.4)), (h.washer("M3"), (7, 7, 0.5)), (h.bearing(), (32, 32, 7)), (h.bearing("6704ZZ"), (27, 27, 4)), (h.standoff("M2.5", 10), (5.77, 5, 10)),
     (h.jst("SH", 4), (7, 2.8, 5)), (h.jst("GH", 6), (8.75, 4.15, 5.7)), (h.jst("PH", 2), (5.8, 4.5, 6.85)), (h.jst("XH", 3), (9.8, 5.7, 7.75)), (h.jst("EH", 3), (9.5, 3.8, 6.5)),
     (h.dupont(4), (10.16, 2.54, 14)), (h.ribbon(200, 15, 22, 1.0, 0.5), (200, 16, 0.34)), (h.ferrule("18 AWG"), (2.8, 2.8, 14)),
 ], ids=lambda v: getattr(v, "id", ""))

@@ -95,7 +95,7 @@ class Bearing:
 
 
 BEARING_ROOM = 0.15  # across, not each side: goes in by hand, then a rim or screw holds it
-BEARING = {"6804ZZ": Bearing(20, 32, 7, 26, 22)}
+BEARING = {"6804ZZ": Bearing(20, 32, 7, 26, 22), "6704ZZ": Bearing(20, 27, 4, 25, 21.4)}  # hips, head
 
 
 # ---------------------------------------------------------------- cables
@@ -198,7 +198,7 @@ WHY = {
     "OVERHANG": Why("45 to 60 degrees print cleanly. The low end is safe on any printer.", (PRUSA,)),
     "BRIDGE": Why("Below 5 mm a bridge hardly sags.", (HUBS,)),
     "TEXT": Why("Our choice.", (), True),
-    "BEARING": Why("Sizes and shoulders from NSK, read in a search result only: shoulder hole at most 30, shaft shoulder at least 22. The opening is the frame's 26.", ("https://www.nsk.com/engineering/6804zzp6-apn.html",)),
+    "BEARING": Why("Sizes and shoulders from NSK (6804ZZ, read in a search result only) and Schaeffler (61704, the same size as a 6704ZZ): shoulder hole at most 30 and 25.6, shaft shoulder at least 22 and 21.4. The openings are the frame's 26 and 25.", ("https://www.nsk.com/engineering/6804zzp6-apn.html", "https://medias-at.schaeffler.com/en/p/350104")),
     "BEARING_ROOM": Why("Drawn at the bearing's own size, a PETG seat needed about 590 N to press in.", (PRESSFIT,), True),
     "CABLE_ROOM": Why("Our choice."),
     "BEND_STILL": Why("6 to 8 times for fixed cables. The cable's own data sheet wins.", ("https://www.l-com.com/resources/blog/proper-bending-radius-flex-life-continuous-motion-applications",)),
