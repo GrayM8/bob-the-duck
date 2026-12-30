@@ -129,7 +129,7 @@ C06, C12 = "Capacitor_SMD:C_0603_1608Metric", "Capacitor_SMD:C_1206_3216Metric"
 SC70_5, SC70_6 = "Package_TO_SOT_SMD:SOT-353_SC-70-5", "Package_TO_SOT_SMD:SOT-363_SC-70-6"
 CHAINS = {"BUS_L": "left leg", "BUS_R": "right leg", "BUS_N": "neck"}
 TEST_POINTS = ("VP", "VHEAD", "VS", GND, "HEAD_EN", "SERVO_EN", "SERVO_GOOD", "3V3", "USB_VCC", "DTR_N", "RTS_N", "TXDEN", "HEARD", "BUS_L", "BUS_R", "BUS_N", "CBUS3")
-SERVOS = {"J3": "left hip", "J4": "left ankle", "J5": "right hip", "J6": "right ankle", "J7": "neck"}
+SERVOS = {"J3": "left hip", "J4": "left knee", "J5": "right hip", "J6": "right knee", "J7": "neck"}
 
 
 def two(a, b):

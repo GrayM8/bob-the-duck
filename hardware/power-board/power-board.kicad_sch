@@ -11115,7 +11115,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "Limits a 12 V fault on this data wire (left ankle) to 23 mA."
+		(property "Description" "Limits a 12 V fault on this data wire (left knee) to 23 mA."
 			(at 520.7 142.24 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -11209,7 +11209,7 @@
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Datasheet" "" (at 520.7 177.8 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "Limits a 12 V fault on this data wire (right ankle) to 23 mA."
+		(property "Description" "Limits a 12 V fault on this data wire (right knee) to 23 mA."
 			(at 520.7 177.8 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -11356,7 +11356,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "If the cable at the left ankle is crushed and leaks too little for U1 to notice, this melts before the cable burns."
+		(property "Description" "If the cable at the left knee is crushed and leaks too little for U1 to notice, this melts before the cable burns."
 			(at 542.29 147.32 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -11454,7 +11454,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "If the cable at the right ankle is crushed and leaks too little for U1 to notice, this melts before the cable burns."
+		(property "Description" "If the cable at the right knee is crushed and leaks too little for U1 to notice, this melts before the cable burns."
 			(at 542.29 182.88 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -11596,7 +11596,7 @@
 		(dnp no)
 		(uuid "c32d57e8-b01b-5a85-ae1f-a9fadc1c1ae9")
 		(property "Reference" "J4" (at 574.04 136.3 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "Servo: left ankle"
+		(property "Value" "Servo: left knee"
 			(at 574.04 138.5 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -11704,7 +11704,7 @@
 		(dnp no)
 		(uuid "a9be937f-cd88-50c0-8d46-dffa70cc66b1")
 		(property "Reference" "J6" (at 574.04 171.86 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "Servo: right ankle"
+		(property "Value" "Servo: right knee"
 			(at 574.04 174.06 0)
 			(effects (font (size 1.27 1.27)))
 		)

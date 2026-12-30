@@ -1,6 +1,6 @@
 # Answers to the first review
 
-An independent reviewer checked the board on December 29, 2026. Each finding with what became of it. *Calculated* means [simulate.py](../simulate.py) or [heat.py](../heat.py): nothing has been measured.
+An independent reviewer checked the board on December 29, 2026. Each finding with what became of it. *Calculated* means [simulate.py](../simulate.py), [heat.py](../heat.py) or [ground_rise.py](../ground_rise.py): nothing has been measured.
 
 ## Fixed
 
@@ -14,6 +14,7 @@ An independent reviewer checked the board on December 29, 2026. Each finding wit
 | **C1. A frozen computer leaves the servos on** | A timer chip (U11) runs for 0.7 s after each message to the servos. See below. |
 | **C2. Old USB chips can stall** | Pin 16 has a test point (17), so the cure, a wire to ground, is possible. Order chips with revision letter D or later. |
 | **C3. Slow edges at the AND gate** | Nexperia's 74LVC1G11, made for slow edges, is now the only choice. |
+| **C4. Both plugs of a leg must be in** | Not any more. Each leg now has two cables of its own: one for the three hip servos, one for knee and ankle. No servo is fed from two sides, so a loose plug can't hide: its servos go limp and silent at once, and the program stops. The price: a broken cable, survived before, now makes Bob fall. *Calculated* ([ground_rise.py](../ground_rise.py), 24 falls, 24 get-ups, 24 caught feet), with worn contacts of 20 milliohm: a servo's ground rises 0.26 V at most while walking and 0.51 V with a caught foot. Up to 0.6 V is safe. Knee and ankle take 1.0 A rms and 2.8 A for 0.1 s at worst, so plug and fuse are fine. Test 5 in the [README](../README.md) measures it and says what to do if it's worse. |
 | **C5. Wrong replacement for Q2** | Removed. |
 | **C6. 1 oz copper** | Taken. See below. The narrow piece of VP beside U1 is 1.75 mm wide now, up from 1.2. |
 | **C10. Charger limit** | The texts now say 14 to 15.3 V. The value stays. |
@@ -27,7 +28,6 @@ An independent reviewer checked the board on December 29, 2026. Each finding wit
 
 | Finding | Answer |
 |---|---|
-| **C4. Both plugs of a leg must be in** | The board can't see that. The program counts bad answers for each leg and warns. |
 | **C7. Few supply capacitors at the small chips** | U8, U9 and U10 now have one within about 3 mm. U5 and U7 share one 7 mm away: there is no room. *Calculated:* they switch 10 mA, and 7 mm of wire then drops about 0.05 V. |
 | **C8. Head supply fed backward** | Still only a rule: never power the Pi separately. |
 | **C9. Don't talk to servos without power** | A rule for the program, except for the pings that start the timer. |
@@ -75,6 +75,6 @@ At 10 A it would be too hot either way, but Bob would have to be stuck for many 
 
 ## What is still open
 
-1. The two tests before ordering: data circuit, servo capacitor.
+1. The two tests before ordering: data circuit, servo capacitor. And with the legs, how far their ground rises (test 5).
 2. U1's shutdown curve is read off a printed graph, and the battery's 0.2 ohm is partly a guess.
 3. Nobody has built it. Our own estimate: three in four that the first board works fully once both tests have passed.

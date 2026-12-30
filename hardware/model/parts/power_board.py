@@ -25,7 +25,7 @@ WIRE_TOP = 6.0  # the battery's wires loop this high before they go down through
 GREEN, BLACK, WHITE, STEEL, GOLD, TAN = "#1d5c3f", "#1b1c1f", "#efe9d9", "#c3c7cc", "#d9b65c", "#a5866a"
 
 # Socket on the board -> port of this part
-SERVOS = {"J3": "left hip", "J4": "left ankle", "J5": "right hip", "J6": "right ankle", "J7": "neck"}
+SERVOS = {"J3": "left hip", "J4": "left knee", "J5": "right hip", "J6": "right knee", "J7": "neck"}
 TAIL = ("charger plus", "plug sensor", "switch in", "charger minus", "switch ground", "switch out")
 HEAD = ("head plus", "head minus")  # two pins and two wires each, side by side
 

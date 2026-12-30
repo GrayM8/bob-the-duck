@@ -57,7 +57,7 @@ def test_each_leg_is_fed_at_both_ends():
     for side in ("left", "right"):
         near, far = WIRES[f"{side}_cable"], WIRES[f"{side}_ankle_cable"]
         assert (near.start, item(near.end)) == (f"power_board.{side} hip", f"{side}_hip_yaw_servo")
-        assert (far.start, item(far.end)) == (f"power_board.{side} ankle", f"{side}_ankle_servo")
+        assert (far.start, item(far.end)) == (f"power_board.{side} knee", f"{side}_ankle_servo")
 
 
 def test_only_the_boards_own_wires_come_before_the_fuse():

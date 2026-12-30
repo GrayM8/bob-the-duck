@@ -4,7 +4,7 @@ One small board, 50 x 40 mm, in place of most of Bob's loose wiring. **Nothing i
 
 ![What the board does](blocks.png)
 
-- **Shares out the power:** battery in, head, two legs (each fed at the hip and at the ankle), neck.
+- **Shares out the power:** battery in, head, two legs, neck. Each leg has two cables: one for the three hip servos, one for knee and ankle.
 - **Protects:** a 10 A car fuse, a small fuse for each servo cable, two electronic fuses that cut a short in microseconds, a block against a battery plugged in backward, and spike absorbers.
 - **Lets the computer cut the servos' power.** They have it only while the program holds the USB port, allows it, and keeps talking. Port closed, crash, freeze or cable out: off within a second.
 - **Talks to the servos,** as a bought servo adapter would.
@@ -29,7 +29,7 @@ What the robot's program has to do for this: [robot/power_board.toml](../../robo
 1. **Battery wires:** 18 AWG, soldered in with the fuse out. Each goes up through its bare hole first and then down into its pad, so a tug pulls on the board and not on the solder. Slip a sleeve over both, from the board to the plug. Nothing before the fuse protects them.
 2. Put a drop of hot glue over the battery's two solder joints on the underside, and keep a cover over the board: a dropped screw is the likeliest short.
 3. Mounting screws M3, heads and washers at most 6 mm wide.
-4. The spare holes J11 stay empty, and the bridges JP1 to JP5 stay open on the robot.
+4. The spare holes J11 stay empty (except for a ground wire, see test 5), and the bridges JP1 to JP5 stay open on the robot.
 5. Unplug the battery's XT30 for storage and before touching the board. The slide switch leaves the board's input live.
 6. Never power the Pi through its own USB-C while the board feeds the head.
 7. Charge only with the 12.6 V, 2 A charger.
@@ -66,8 +66,26 @@ Pass: 10,000 pings at 1 Mbit/s without an error, and on a scope TXDEN falls at t
 | j | All 14 servos, limp. Switch on 20 times, cold and with the board at 50 C | Every time. This tests U1's start |
 | k | Glasses on: short a servo socket with a thick wire | Servos off, head stays on, both fuses whole, and all back after the port is opened again |
 | l | 10 minutes on a stand, then walking | Fuse, Q1 and U1 under 70 C |
-| m | Pull one ankle plug while standing | The count of bad answers rises and the program says which leg |
+| m | Bob on a stand, walking: pull one knee plug | Knee and ankle go limp, and within 0.2 s the program stops and says which leg |
 | n | Charge for 20 minutes | U3 under 90 C |
+
+**5. How far the ground rises in each leg.** Current lifts the ground at the far servos above the board's. Over 0.6 V their answers can be misread. Do this on both legs before the first steps, and again after 10 hours of walking or when bad answers rise.
+
+| Step | Do | Must see |
+|---|---|---|
+| o | Servos on and limp. Put a 5.6 ohm, 50 W resistor between V and G of the free socket of the **last servo of a cable**: the hip that swings, then the ankle. It gets hot: 5 seconds at a time. Voltmeter from the board's GND point to the G contact at the back of that same plug | **Under 0.3 V.** That is 0.15 ohm at 2 A |
+| p | Scope from the GND point to the same G contact, Bob on battery and no other cable to the bench. Walk at full speed, then hold one foot by hand for a second | Never over **0.4 V** walking, **0.6 V** with the foot held |
+| q | Walk for 10 minutes | No bad answer from any servo |
+
+*Calculated* ([ground_rise.py](ground_rise.py)), with worn contacts of 20 milliohm: 0.18 ohm to the third hip servo, 0.11 to the ankle; 0.26 V walking, 0.51 V with a foot held. With good contacts of 8 milliohm: 0.11 and 0.06 ohm, 0.15 and 0.31 V.
+
+**If it is worse,** in this order:
+1. Find the bad plug: repeat step o with the voltmeter from one servo's G to the next. More than 0.06 ohm (0.13 V) for one cable with its two plugs means a bad contact. Make that cable new.
+2. Make the hip servos' three cables from 22 AWG wire. Feetech's own are probably thinner. Calculated: 0.51 V becomes 0.41.
+3. **Add a ground wire.** This helps most: 0.51 V becomes 0.14. One wire from the spare hole G of J11, split for both legs, to the G contact of the third hip servo's free socket. The same to the ankle's free socket brings knee and ankle from 0.31 V to 0.12.
+4. Until then walk with 60 percent force instead of 80.
+
+Thicker wire than 22 AWG doesn't fit the plugs' contacts.
 
 ## Test points and bridges
 
@@ -104,6 +122,7 @@ python make_schematic.py <kicad>/share/kicad/symbols      circuit drawing
 <kicad>/bin/python make_board.py routed.ses               board with them. Then run KiCad's two checks: 0 errors, 0 warnings
 uv run simulate.py                                        switch-on, shorts, plugging in, braking servos, data wire
 uv run heat.py                                            heat in the copper
+cd ../../training && uv run python ../hardware/power-board/ground_rise.py    the legs' currents and ground
 uv run handout.py <kicad>                                 the handout, checked in an empty folder
 ```
 

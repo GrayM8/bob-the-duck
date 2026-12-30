@@ -35,7 +35,12 @@ why = "Cuts the servos' power within a few ms. Bob falls down: use it only for a
 [bad_answers]
 count = "for each leg and the neck, over 10 s"
 warn_above = 0.01  # share of all answers. A guess
-why = "A leg has a plug at the hip and one at the ankle. If one is loose, he still walks, but answers go bad."
+why = "Shows a worn plug or a bad ground before it fails."
+
+[silent_servos]
+silent_for = 0.2  # s
+do = "stop walking, let all servos go slowly limp, and say which plug: a leg's hip plug feeds its first three servos, its knee plug the knee and the ankle"
+why = "Each cable feeds its servos alone. Without it they are limp, and Bob can't stand on what is left."
 
 [leak]
 compare = "battery current from the INA226 (I2C address 0x40, shunt 2 milliohm) with the sum the servos report plus the head's"

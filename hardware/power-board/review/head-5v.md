@@ -29,6 +29,22 @@ Facts: [ROBOTIS's manual](https://emanual.robotis.com/docs/en/dxl/x/xl330-m077/)
 
 If the head should not change: keep the XL330 and wait for stock.
 
+**To buy**
+
+| What | How many | USD each |
+|---|---|---|
+| [Feetech SCS0009, sold as Waveshare SC09](https://www.waveshare.com/sc09-servo.htm) | 2 | 9.00 |
+| [Waveshare Bus Servo Adapter (A)](https://www.waveshare.com/bus-servo-adapter-a.htm) and a short cable from USB-A to its USB plug | 1 | 4.99 + *5* |
+| Blank plug: Molex 50-37-5033, empty, for the last neck servo's free socket | 1 | [0.13](https://www.digikey.com/en/products/detail/molex/0050375033/280419) |
+| WAGO 221-415 lever connector | 2 | 1.13 |
+| Resettable fuse, Littelfuse 60R110XU | 1 | *0.80* |
+| Capacitor, 470 uF, 10 V | 1 | *0.40* |
+| Diode 1N5817, one for each eye | 2 | 0.39 |
+| 2 x 5 socket housing with crimp contacts for the Pi's pins 1 to 10 | 1 | *1.50* |
+| **In all, without wire** | | **about 34** |
+
+*Italic = my guess or a price seen in a search.* Two XL330 alone would be $55.
+
 ## 5 volts: who gets how much
 
 Pololu D36V50F5, 5.5 A. All in amps at 5 V.

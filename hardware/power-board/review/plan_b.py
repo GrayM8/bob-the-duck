@@ -21,7 +21,7 @@ plt.rcParams["font.family"] = ["Segoe UI", "Arial", "DejaVu Sans"]
 INK, SOFT, RED, BLACK, YELLOW, GREEN = "#22252b", "#666c77", "#d3302b", "#26282c", "#e0b400", "#1d5c3f"
 WIDE, DEEP, EDGE = 76, 40, 13  # the plate, and how far it reaches past the board's place on each side
 HOLES = [(EDGE + x, y) for x in (3.5, 46.5) for y in (3.5, 36.5)]
-SOCKETS = {"left hip": (52, 6), "left ankle": (52, 14.5), "neck": (52, 23), "right hip": (66, 6), "right ankle": (66, 14.5)}
+SOCKETS = {"left hip": (52, 6), "left knee": (52, 14.5), "neck": (52, 23), "right hip": (66, 6), "right knee": (66, 14.5)}
 
 fig, ax = plt.subplots(figsize=(15, 10.2), dpi=110, layout="constrained", facecolor="#fbfaf7")
 ax.set(xlim=(-38, 112), ylim=(80, -22), aspect="equal")

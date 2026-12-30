@@ -180,7 +180,7 @@ def main():
     axes[1, 1].set(title="A servo answers: volts at the board", xlabel="microseconds", xlim=(0, 1.5))
 
     amps, watts, zener = loose_ground()
-    print(f"The neck loses its ground wire: {amps * 1000:.0f} mA through its resistor, which takes {watts:.2f} W of 0.66, the Zener {zener:.2f} W of 0.5. A leg has two ground wires; without both, its two resistors make that {2 * zener:.2f} W")
+    print(f"A servo cable loses its ground wire: {amps * 1000:.0f} mA through its resistor, which takes {watts:.2f} W of 0.66, the Zener {zener:.2f} W of 0.5. The same for each of a leg's two cables; without both ground wires {2 * zener:.2f} W")
     for axis in axes.flat:
         axis.legend(fontsize=8), axis.grid(alpha=0.3)
     out = Path(__file__).parent / "_out"

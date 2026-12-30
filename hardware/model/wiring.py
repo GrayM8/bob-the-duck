@@ -97,8 +97,8 @@ def wires() -> list[Wire]:
         servo("left_cable", "Cable to the left leg", "left hip", "left_hip_yaw_servo.a", CABLE, motion.SERVO_CABLE, 150),
         servo("right_cable", "Cable to the right leg", "right hip", "right_hip_yaw_servo.b", CABLE, motion.SERVO_CABLE, 150),
         servo("neck_cable", "Cable to the neck", "neck", "neck_pitch_servo.b", CABLE, motion.SERVO_CABLE, 150),
-        servo("left_ankle_cable", "Cable to the left ankle", "left ankle", "left_ankle_servo.b", ANKLE),
-        servo("right_ankle_cable", "Cable to the right ankle", "right ankle", "right_ankle_servo.a", ANKLE),
+        servo("left_ankle_cable", "Cable to the left ankle", "left knee", "left_ankle_servo.b", ANKLE),
+        servo("right_ankle_cable", "Cable to the right ankle", "right knee", "right_ankle_servo.a", ANKLE),
         # The head's cable: four wires, one plug
         *[Wire(f"regulator_{sign}", f"Regulator, {sign} (two wires)", f"power_board.head {sign}", f"regulator.{port}", WAYS[f"regulator_{sign}"], flat=(3.6, 1.8), color=color, carries=carries, gauge="2 x 20 AWG", decided=False, note=NECK)
           for sign, port, carries, color in (("plus", "in", plus, RED), ("minus", "ground_in", minus, BLACK))],
