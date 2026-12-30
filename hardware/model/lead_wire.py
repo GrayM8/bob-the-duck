@@ -22,60 +22,76 @@ from core import Robot
 
 
 # ---------------------------------------------------------------- where there is room
+def _dots(points: np.ndarray, faces: np.ndarray, step: float) -> np.ndarray:
+    """Points all over a surface, close enough together to leave no hole in a grid of this step."""
+    a, b, c = (points[faces[:, k]] for k in range(3))
+    long = np.max([np.linalg.norm(b - a, axis=1), np.linalg.norm(c - a, axis=1), np.linalg.norm(c - b, axis=1)], 0)
+    rows, found, fine = np.ceil(long / (0.8 * step)).astype(int) + 1, [], step / 3
+    for n in np.unique(rows):
+        some = np.flatnonzero(rows == n)
+        u, v = np.meshgrid(np.arange(n + 1) / n, np.arange(n + 1) / n)
+        inside = u + v <= 1 + 1e-9
+        u, v = u[inside][None, :, None], v[inside][None, :, None]
+        for part in np.array_split(some, max(1, len(some) * u.size // 2_000_000)):
+            spots = a[part][:, None] + u * (b - a)[part][:, None] + v * (c - a)[part][:, None]
+            found.append(np.unique(np.round(spots.reshape(-1, 3) / fine).astype(np.int32), axis=0))
+    return np.unique(np.vstack(found), axis=0) * fine
+
+
 class Field:
     """How far it is to the nearest solid, in mm, on a grid from low to high in the robot's frame."""
 
     def __init__(self, robot: Robot, body: str, low, high, skip=(), step: float = 0.5, count: int = 24, still: bool = False):
         """body: whose view it is. skip: parts to leave out. count: of random poses. still: leave out what moves past it."""
         self.low, self.step = np.array(low, float), step
-        size = np.ceil((np.array(high) - self.low) / step).astype(int) + 1
-        taken = np.zeros(size, bool)
+        self.high = np.array(high, float)
+        taken = np.zeros(np.ceil((self.high - self.low) / step).astype(int) + 1, bool)
         named = {name: [joint["name"] for joint in check.chain(body, name)] for name in {item.on for item in robot.items}}
+        moves = {name: self._moves(body, name, joints_between, count) for name, joints_between in named.items()}
         for item in robot.items:
             if item.id in skip or item.part.kind == "wire" or (still and named[item.on]):
                 continue
-            places, seen = [], set()
-            for pose in wire_check.poses(count) if named[item.on] else ({},):
-                angles = tuple(pose.get(name, 0.0) for name in named[item.on])
-                if angles not in seen:
-                    seen.add(angles)
-                    moved = joints.pose(pose)
-                    places.append(check.between(moved[body], moved[item.on]))
             for mesh in shapes.build(item.part).bodies:
-                points = shapes.put(item, mesh.corners)
-                ends = np.concatenate([points @ turn.T + shift for turn, shift in places])
-                if (ends.max(0) < low).any() or (ends.min(0) > np.array(high)).any():
+                corners = shapes.put(item, mesh.corners)
+                box = np.array([[(corners.min(0), corners.max(0))[i >> k & 1][k] for k in range(3)] for i in range(8)])
+                near = [(turn, shift) for turn, shift in moves[item.on] if self._inside(box @ turn.T + shift)]
+                if not near:
                     continue
-                for number, (turn, shift) in enumerate(places):
-                    there = points @ turn.T + shift
-                    if (there.max(0) < low).any() or (there.min(0) > np.array(high)).any():
-                        continue
-                    self._mark(taken, there, mesh.sides, solid=number == 0)
-        self.far = (ndimage.distance_transform_edt(~taken) * step - 0.35 * step).astype(np.float32)
+                spots = _dots(corners, mesh.sides, step)
+                if not named[item.on]:
+                    self._fill(taken, spots)
+                for turn, shift in near:
+                    self._mark(taken, spots @ turn.T + shift)
+        self.far = (ndimage.distance_transform_edt(~taken) * step - 0.5 * step).astype(np.float32)
 
-    def _mark(self, taken, points, faces, solid):
-        """Every cell the surface touches, and the inside of parts too."""
-        a, b, c = (points[faces[:, k]] for k in range(3))
-        long = np.max([np.linalg.norm(b - a, axis=1), np.linalg.norm(c - a, axis=1), np.linalg.norm(c - b, axis=1)], 0)
-        rows = np.ceil(long / (0.7 * self.step)).astype(int) + 1
-        cells = []
-        for n in np.unique(rows):
-            some = rows == n
-            u, v = np.meshgrid(np.arange(n + 1) / n, np.arange(n + 1) / n)
-            inside = u + v <= 1 + 1e-9
-            u, v = u[inside][None, :, None], v[inside][None, :, None]
-            for part in np.array_split(np.flatnonzero(some), max(1, some.sum() * len(u[0]) // 2_000_000)):
-                spots = a[part][:, None] + u * (b - a)[part][:, None] + v * (c - a)[part][:, None]
-                cells.append(np.unique(np.round((spots.reshape(-1, 3) - self.low) / self.step).astype(np.int32), axis=0))
-        cells = np.vstack(cells)
+    @staticmethod
+    def _moves(body, name, between, count):
+        """Every way that other body gets to stand, as this one sees it."""
+        seen = {}
+        for pose in wire_check.poses(count) if between else ({},):
+            angles = tuple(pose.get(joint, 0.0) for joint in between)
+            if angles not in seen:
+                moved = joints.pose(pose, (body, name))
+                seen[angles] = check.between(moved[body], moved[name])
+        return list(seen.values())
+
+    def _inside(self, points) -> bool:
+        return bool((points.max(0) > self.low).all() and (points.min(0) < self.high).all())
+
+    def _mark(self, taken, points):
+        cells = np.round((points - self.low) / self.step).astype(np.int32)
+        cells = cells[((cells >= 0) & (cells < taken.shape)).all(1)]
+        taken[tuple(cells.T)] = True
+
+    def _fill(self, taken, points):
+        """The inside of a solid part is taken too."""
+        cells = np.round((points - self.low) / self.step).astype(np.int32)
         first, last = cells.min(0), cells.max(0)
         alone = np.zeros(last - first + 1, bool)
         alone[tuple((cells - first).T)] = True
-        if solid:
-            alone = ndimage.binary_fill_holes(alone)
-        from_, to = np.maximum(first, 0), np.minimum(last + 1, taken.shape)
-        if (from_ < to).all():
-            taken[tuple(map(slice, from_, to))] |= alone[tuple(map(slice, from_ - first, to - first))]
+        alone = ndimage.binary_fill_holes(alone)
+        start, stop = np.maximum(first, 0), np.minimum(last + 1, taken.shape)
+        taken[tuple(map(slice, start, stop))] |= alone[tuple(map(slice, start - first, stop - first))]
 
     @cached_property
     def slopes(self) -> list[np.ndarray]:
@@ -91,36 +107,51 @@ class Field:
 
 
 # ---------------------------------------------------------------- the shortest way
-def find(field: Field, start, end, room: float, every: int = 2, shy: float = 6.0) -> np.ndarray | None:
-    """The shortest way from start to end that stays `room` mm off everything, and likes to stay farther off."""
-    far = field.far[::every, ::every, ::every]
-    step, size = field.step * every, far.shape
-    free, number = far > room, np.arange(far.size).reshape(size)
-    rows, columns, cost = [], [], []
-    for way in np.argwhere(np.ones((3, 3, 3))) - 1:
-        if tuple(way) <= (0, 0, 0):
-            continue
-        here = tuple(slice(max(0, -d), n - max(0, d)) for d, n in zip(way, size))
-        there = tuple(slice(max(0, d), n + min(0, d)) for d, n in zip(way, size))
-        good = free[here] & free[there]
-        rows.append(number[here][good])
-        columns.append(number[there][good])
-        cost.append(np.linalg.norm(way) * step * (1 + shy / np.minimum(far[here][good], far[there][good]) ** 2))
-    graph = coo_matrix((np.concatenate(cost), (np.concatenate(rows), np.concatenate(columns))), (far.size,) * 2).tocsr()
-    spots = np.argwhere(free)
+def find(fields: list[Field], start, end, room: float, shy: float = 6.0) -> list[tuple[int, np.ndarray]] | None:
+    """The shortest way from start to end that stays `room` mm off everything, and likes to stay farther off.
 
-    def nearest(point):
-        cell = spots[np.linalg.norm(spots * step + field.low - point, axis=1).argmin()]
-        return number[tuple(cell)]
+    fields: the same box as seen by each body the wire passes, in order. The wire changes over from one to the next at
+    a place where both have room. Gives the points with the number of the field each belongs to."""
+    size, step, low = fields[0].far.shape, fields[0].step, fields[0].low
+    count = int(np.prod(size))
+    number = np.arange(count).reshape(size)
 
-    first, last = nearest(np.array(start)), nearest(np.array(end))
-    long, before = dijkstra(graph, directed=False, indices=first, return_predecessors=True)
-    if not np.isfinite(long[last]):
+    def nearest(field, point):
+        cells = np.argwhere(field.far > room)
+        return number[tuple(cells[np.linalg.norm(cells * step + low - point, axis=1).argmin()])]
+
+    befores, long = [], np.full(count, np.inf)
+    long[nearest(fields[0], np.array(start, float))] = 1e-3
+    for field in fields:
+        free, rows, columns, cost = field.far > room, [], [], []
+        for way in np.argwhere(np.ones((3, 3, 3))) - 1:
+            if tuple(way) <= (0, 0, 0):
+                continue
+            here = tuple(slice(max(0, -d), n - max(0, d)) for d, n in zip(way, size))
+            there = tuple(slice(max(0, d), n + min(0, d)) for d, n in zip(way, size))
+            good = free[here] & free[there]
+            rows.append(number[here][good])
+            columns.append(number[there][good])
+            cost.append(np.linalg.norm(way) * step * (1 + shy / np.minimum(field.far[here][good], field.far[there][good]) ** 2))
+        rows, columns, cost = map(np.concatenate, (rows, columns, cost))
+        begins = np.flatnonzero(np.isfinite(long) & free.ravel())  # one more node leads to wherever the last body's part can end
+        if not len(begins):
+            return None
+        rows, columns = np.r_[rows, columns, np.full(len(begins), count)], np.r_[columns, rows, begins]
+        graph = coo_matrix((np.r_[cost, cost, long[begins]], (rows, columns)), (count + 1,) * 2).tocsr()
+        long, before = dijkstra(graph, indices=count, return_predecessors=True)
+        long = long[:count]
+        befores.append(before)
+    spot = nearest(fields[-1], np.array(end, float))
+    if not np.isfinite(long[spot]):
         return None
-    path = [last]
-    while path[-1] != first:
-        path.append(before[path[-1]])
-    return np.column_stack(np.unravel_index(path[::-1], size)) * step + field.low
+    path = []
+    for layer in range(len(fields) - 1, -1, -1):
+        while spot != count:
+            path.append((layer, np.array(np.unravel_index(spot, size)) * step + low))
+            last, spot = spot, befores[layer][spot]
+        spot = last
+    return path[::-1]
 
 
 # ---------------------------------------------------------------- a strand that is free between its ends
@@ -130,10 +161,12 @@ def spread(points: np.ndarray, count: int) -> np.ndarray:
     return np.column_stack([np.interp(np.linspace(0, far[-1], count), far, column) for column in points.T])
 
 
-def rod(guess: np.ndarray, first, last, long: float | None, room: float, views, tight: float = 0.0, rounds=((50, 20), (500, 100), (3000, 300))) -> np.ndarray:
+def rod(guess: np.ndarray, first, last, long: float | None, room, views, soft: float = 0.0, others=(), rounds=((50, 20), (500, 100), (3000, 300))) -> np.ndarray:
     """The least bent strand near the guess. first, last: its headings at both ends. long: its length in mm, or None for as short as it likes.
 
-    views: (field, turn, shift) for each body whose solids count: a point p of the strand is at turn @ p + shift there."""
+    soft: the smallest bending radius it should have, in mm. room: how far its middle stays off everything solid, for all of it or for each point. views: (field, turn, shift) for
+    each body whose solids count: a point p of the strand is at turn @ p + shift there. others: wires it lies beside, as
+    (points close together, how far apart the two middles stay)."""
     p, n = guess.copy(), len(guess)
     piece = (long or check.length(guess)) / (n - 1)
     first, last = (np.array(way, float) / np.linalg.norm(way) for way in (first, last))
@@ -149,11 +182,21 @@ def rod(guess: np.ndarray, first, last, long: float | None, room: float, views, 
         slope[:-2] += pull
         slope[1:-1] -= 2 * pull
         slope[2:] += pull
+        if soft:
+            kink = (p[:-2] - 2 * p[1:-1] + p[2:]) / piece**2
+            sharp = np.maximum(np.linalg.norm(kink, axis=1), 1e-9)
+            lack = np.maximum(sharp * soft - 1, 0)  # a tenth over the limit counts like a tenth of a mm too close
+            total += push * 100 * (lack**2).sum()
+            pull = (200 * push * lack * soft / sharp / piece**2)[:, None] * kink
+            slope[:-2] += pull
+            slope[1:-1] -= 2 * pull
+            slope[2:] += pull
         step = np.diff(p, axis=0)
         size = np.maximum(np.linalg.norm(step, axis=1), 1e-9)
         off = size - piece
         if long is None:  # only keeps the points evenly apart, and pulls a little
             off = size - size.mean()
+            tight = 3240 / piece / max(1.5 * soft, 8) ** 2  # so that the pull alone bends it no more than that
             total += tight * size.sum()
             slope[1:] += tight * step / size[:, None]
             slope[:-1] -= tight * step / size[:, None]
@@ -166,6 +209,13 @@ def rod(guess: np.ndarray, first, last, long: float | None, room: float, views, 
             lack = np.maximum(room - field.at(there), 0)
             total += push * (lack**2).sum()
             slope -= (2 * push * lack)[:, None] * (field.slope(there) @ turn)
+        for line, gap in others:
+            away = p[:, None] - line[None]
+            size = np.linalg.norm(away, axis=2)
+            nearest, every = size.argmin(1), np.arange(n)
+            lack = np.maximum(gap - size[every, nearest], 0)
+            total += push * (lack**2).sum()
+            slope -= (2 * push * lack / np.maximum(size[every, nearest], 1e-6))[:, None] * away[every, nearest]
         return total, slope[free].ravel()
 
     for hold, push in rounds:
@@ -179,3 +229,27 @@ def tightest(points: np.ndarray) -> float:
     size = np.linalg.norm(step, axis=1)
     turn = np.arccos(np.clip((step[:-1] * step[1:]).sum(1) / size[:-1] / size[1:], -1, 1))
     return float(((size[:-1] + size[1:]) / 2 / np.maximum(turn, 1e-9)).min())
+
+
+# ---------------------------------------------------------------- all of it, for a wire that stays on one body
+def lead(field: Field, start, out, end, into, d: float, others=(), rooms=(3.0, 2.5, 2.0, 1.6, 1.3, 1.0), every: float = 3.0) -> tuple[np.ndarray, float]:
+    """A soft way from port to port, and how much room its middle has. out, into: the ways out of both ports. d: how thick."""
+    straight = max(2 * d, 3)
+    start, end = (np.array(at, float) + straight * np.array(way, float) for at, way in ((start, out), (end, into)))
+    best = np.empty((0, 3)), -np.inf, -np.inf
+    for room in rooms:
+        found = find([field], start + 3 * np.array(out, float), end + 3 * np.array(into, float), room)
+        if found is None:
+            continue
+        line = np.vstack([start, *(point for _, point in found), end])
+        line = spread(line, max(8, round(check.length(line) / every) + 1))
+        far = np.arange(len(line)) * every
+        near_a_plug = 0.6 * d + 0.4 * np.minimum(far, far[::-1])  # between the pins of a plug there is less room
+        line = rod(line, out, -np.array(into, float), None, np.minimum(room, near_a_plug), [(field, np.eye(3), np.zeros(3))], soft=4.3 * d, others=others)
+        bends, free = tightest(line), float(field.at(line[4:-4]).min()) if len(line) > 10 else room
+        good = min(bends / (4 * d), 1) + min(free / (0.5 * d + 0.3), 1)
+        if good > best[2]:
+            best = line, free, good
+        if good == 2:
+            break
+    return best[:2]
