@@ -2,6 +2,7 @@
 
 import connections
 import wiring
+from core import Loop
 from robot import robot
 
 WIRES = {wire.id for wire in robot().wires}
@@ -37,6 +38,18 @@ def test_colors_come_from_one_place():
     for wire in robot().wires:
         assert wire.color == connections.color(wire.id), wire.id
     assert len({color for color, _ in connections.COLORS.values()}) == len(connections.COLORS)
+
+
+READY_MADE = ("left_ankle_servo_cable", "right_ankle_servo_cable")  # their loops at the knee hardly move: it turns 9 degrees while he walks, and even strands of 0.127 mm take that
+
+
+def test_what_bends_is_made_of_the_fine_wire():
+    """A new cable with a loose loop needs the wire with thin strands, or a reason here why the cable it comes with lasts."""
+    loose = {wire.id: wire for wire in robot().wires if any(isinstance(point, Loop) for point in wire.via)}
+    assert len(loose) > 10
+    for id, wire in loose.items():
+        assert bool(wire.part) if id in READY_MADE else wiring.kind(wire) == "22 AWG fine", f"{id} has a loose loop: put it into FINE in wiring.py"
+    assert set(READY_MADE) <= set(loose) and set(wiring.FINE) <= set(loose), "no such cable, or it has no loose loop any more"
 
 
 def test_the_cable_list_is_up_to_date():

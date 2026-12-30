@@ -146,7 +146,10 @@ def head_screws(items: dict[str, Item]) -> list[Item]:
         insert = (f"head_screw_insert_{name[-1]}",) if name.startswith("bearing") else ()
         order = min(items[id].order for id in into)
         bolt = screw(f"head_screw_{name}", hardware.screw(one["size"], one["long"], one["head"]), items[through], one["at"], one["out"], (*into, *insert), order)
-        found.append(replace(bolt, on=one["on"]))
+        bolt = replace(bolt, on=one["on"])
+        if items[through].rides:  # on the table, right before the part it holds
+            bolt = replace(bolt, rides=items[through].rides, order=items[through].order - 1)
+        found.append(bolt)
         if insert:
             x, y, _ = one["at"]
             found.append(Item(insert[0], hardware.insert("M3"), "head", "head", (x, y, head_shell.BEARING_TOP), (0, 0, 0), (0, 0, 1), 29, ("head_bearing_mount",), ("head_bearing_mount", bolt.id, "head_cowl")))

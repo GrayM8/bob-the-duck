@@ -2267,6 +2267,24 @@
      "measured": false,
      "passed": true,
      "note": "GitHub checks this with every change now, and stops it if two parts overlap."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.6",
+      "neck v4",
+      "neck links v2",
+      "body v3.6",
+      "inner frame v1.4",
+      "battery cradle v3.2",
+      "hips v4",
+      "legs v3.2",
+      "feet v3.4"
+     ],
+     "got": "none",
+     "measured": false,
+     "passed": true,
+     "note": "No two parts come closer than allowed either: 81 pairs did on the morning of Dec 30. Some got more air, the others are fine as they are, each with its reason in close_parts.py."
     }
    ]
   },
@@ -2429,6 +2447,24 @@
      "measured": false,
      "passed": false,
      "note": "The back of the head, the antennas' board and four screws in the head rub by 0.4 to 1.2 mm. The hip swing servos come out on the tilted way that the building step describes."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.6",
+      "neck v4",
+      "neck links v2",
+      "body v3.6",
+      "inner frame v1.4",
+      "battery cradle v3.2",
+      "hips v4",
+      "legs v3.2",
+      "feet v3.4"
+     ],
+     "got": "646 of 646",
+     "measured": false,
+     "passed": true,
+     "note": "For the first time all of them. The parts on the head's back, floor and face carrier leave together with it and come apart on the table, as in the building steps."
     }
    ]
   },
@@ -2845,7 +2881,7 @@
    "name": "The depth camera over USB 2, on any computer",
    "what": "Whether a RealSense D421 works over USB 2 at all. Its data sheet doesn't say. If it can't, the thin cable we planned for the head is out.",
    "goal": "480 x 270 at 15 pictures a second for an hour, over USB 2, and the camera never signs off",
-   "how": "Any ordinary computer does, with a USB 2 cable or a USB 2 port. Install RealSense's own viewer, plug in the camera, and look what the viewer says beside its name: it has to be USB 2, not 3. Choose the depth picture with 480 x 270 and 15 a second, and let it run for an hour. If the viewer doesn't offer that size, write down which ones it does. The same test with the robot's own computer and the soldered cable is the second step, before the head is printed.",
+   "how": "Any ordinary computer does, with a USB 2 cable or a USB 2 port. Try the cable with a phone first: if no files show up on the computer, it can only charge, and the camera would look broken. Install RealSense's own viewer, plug in the camera, and look what the viewer says beside its name: it has to be USB 2, not 3. Choose the depth picture with 480 x 270 and 15 a second, and let it run for an hour. If the viewer doesn't offer that size, write down which ones it does. The same test with the robot's own computer and the soldered cable is the second step, before the head is printed.",
    "from": "docs/decisions.md",
    "results": []
   },
@@ -2909,9 +2945,9 @@
   "eye-shock": {
    "group": "bench",
    "name": "An eye's display survives a fall",
-   "what": "A spare display gets the shock of the hardest fall, 75 times its own weight. Nobody publishes what ours takes.",
+   "what": "A spare display gets the shock of the hardest of 88 calculated falls, 100 times its own weight. Nobody publishes what ours takes.",
    "goal": "no dead pixel, no crack and no loose plug after 5 drops",
-   "how": "Screw a spare display to a small printed plate, as in the head, and let it fall 45 cm, screen up, onto a sponge or foam about 3 cm thick. Film it from the side beside a ruler: if the foam gives 12 mm, it was 75 g (2 x height / dent). If it gives more, take firmer foam. Do this before he falls for real.",
+   "how": "Screw a spare display to a small printed plate, as in the head, and let it fall 45 cm, first screen up, then screen down, onto a sponge or foam about 2 cm thick. Film it from the side beside a ruler: if the foam gives 9 mm, it was 100 g (2 x height / dent). If it gives more, take firmer foam. Do this before he falls for real.",
    "from": "hardware/model/LOADS.md#the-new-head",
    "results": []
   },
@@ -3506,6 +3542,18 @@
      "note": "The first number with the filament maker's strengths, the second with careful ones. The cracks are about 1 cm long. Older counts of 28 to 54 % took every tiny spot for a crack, and the head for far too stiff.",
      "from": "hardware/model/LOADS.md#the-new-head",
      "commit": "c18799d"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.6",
+      "walk v2",
+      "sole v2.1"
+     ],
+     "got": "3 to 45 of 100 falls",
+     "measured": false,
+     "note": "The first number with the filament maker's strengths, the second with careful ones. Most cracks are shorter than 1 cm.",
+     "from": "hardware/model/LOADS.md#the-new-head"
     }
    ]
   },
@@ -3549,7 +3597,8 @@
      "measured": false,
      "passed": true,
      "note": "The knee's cable at the thigh, with thin strands of 0.05 mm. With ordinary wire 125 hours. The first strand broke after about 2 with the loops of wiring v5 and ordinary wire.",
-     "from": "hardware/model/bending_wire.md"
+     "from": "hardware/model/bending_wire.md",
+     "commit": "ac271ef"
     }
    ]
   },
@@ -3570,7 +3619,8 @@
      "measured": false,
      "passed": false,
      "note": "The cable to the turn servo, with thin strands of 0.05 mm. The seven thin wires that still come in there would last shorter. A flat cable is being looked at.",
-     "from": "hardware/model/bending_wire.md"
+     "from": "hardware/model/bending_wire.md",
+     "commit": "ac271ef"
     }
    ]
   }

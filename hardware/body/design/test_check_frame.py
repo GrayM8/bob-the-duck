@@ -150,7 +150,7 @@ TESTS = {
     "a screw hole cut open under its head": (lambda: dict(trunk_top_front=F() - block((-53, 25.3, 82), (-42, 44.7, 90))), {}, None, ("YL-back-c", "cut open"), ("YL-back-d", "cut open")),
     "sensor holes fit no board": (lambda: dict(trunk_top_back=K(sensor=9)), {}, None, ("SENSOR", "LSM6DSV16X")),
     "shelf 0.4 mm high": (lambda: dict(trunk_top_back=K(shelf=7.6)), {}, None, ("C1", "short of")),
-    "joint moved in one part only": (lambda: dict(trunk_bottom=B()), {"J1": [[13, 17.5, 44.79], [13, -17.5, 44.79], [-49, 13, 44.79], [-49, -13, 44.79]]}, None, ("J1.3", "no solid ring")),
+    "joint moved in one part only": (lambda: dict(trunk_bottom=B()), {"J1": [[13, 17.5, 44.79], [13, -17.5, 44.79], [-49, 15.5, 44.79], [-49, -15.5, 44.79]]}, None, ("J1.3", "no solid ring")),
     "no hole for a brass insert": (lambda: dict(bearing_mount=M() + block((-48, 20.5, 207), (-42.6, 26.5, 214.6))), {}, None, ("NEIGHBOUR", "inside head_screw_insert_0")),
     "two new parts overlap": (lambda: dict(trunk_bottom=B() + block((-30, -5, 44), (-10, 5, 46)), trunk_top_front=F()), {}, None, ("NEIGHBOUR", "inside trunk_top_front")),
 }

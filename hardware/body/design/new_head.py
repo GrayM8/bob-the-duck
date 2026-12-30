@@ -328,12 +328,14 @@ def hood(parts):
 
 
 def front_corner(s):
-    """Two solid blocks inside the hood's front corner, beside the face: it lands on this corner when it falls (LOADS.md)."""
+    """Two solid blocks inside the hood's front corner, beside the face: it lands on this corner when it falls (LOADS.md).
+    They meet, because the first crack starts where only the wall is left between them."""
     outline = [(90.6, 196), (99, 196), (99, 226), (84, 226), (84, 216.1), (90.6, 209.5)]
     high = prism("front", [(s * y, z) for y, z in outline], 91, SKIN - 0.3) & HELM(-1.5)
     lo, hi = sorted((s * 86.7, s * 99))
-    low = fuse(box(94.3, 102.8, lo, hi, 183.05, 192), box(91.5, 94.4, lo, hi, 187.4, 192)) & HELM(-1.5)
-    return high, low
+    low = fuse(box(94.3, SKIN - 0.4, lo, hi, 183.05, 192), box(91.5, SKIN - 0.4, lo, hi, 187.4, 197)) & HELM(-1.5)
+    joint = box(SKIN - 0.5, SKIN + 0.2, *sorted((s * 90.6, s * 99)), 183.05, 226) & HELM(-1.5)  # to the web behind the edge of the face
+    return high, low, joint
 
 
 def side_panel(s):
@@ -380,6 +382,7 @@ def back(parts):
     shape = fuse(HELM.layer(-STEP - 2.4, -STEP) & box(-300, ROOF - 0.4, -300, 300, SPLIT - 0.5, 400), HELM.layer(-STEP - 2.4, -STEP - 0.7) & box(-300, ROOF + 8, -300, 300, SPLIT, 400))
     shape = shape - box(ROOF, ROOF + 9, -26, 26, 226, 242) - (box(-12, ROOF, -54, -48, 200, 240) & HELM(-STEP - 1.75))  # room for the microphone ring and the corner of the computer
     inner = HELM(-STEP - 1)
+    shape = fuse(shape, *thicker())
     shape = speaker_holder(parts, shape, inner)
     # two long posts down to the bearing holder
     for k, (x, y) in enumerate(BEARING_SCREWS):
@@ -399,6 +402,17 @@ def back(parts):
         parts.screw(f"back_{side}", place, out, 8, 0.8)
         shape = antenna(parts, shape, side, s, inner)
     parts.put("head_cowl", shape & box(-300, ROOF + 8, -300, 300, SPLIT - 0.5, 400), WHITE)
+
+
+def thicker():
+    """More wall inside the back where it cracks first in a fall on a hard floor (LOADS.md): round the rings that catch the antennas' hubs, and under both screws in the roof."""
+    (x, z), found = ANTENNA, []
+    for _, s in SIDES:
+        side = sorted((s * 40, s * 125))
+        found.append(HELM.layer(-STEP - 3.2, -STEP - 2.3) & disc("side", (x, z), 26, *side) - box(-85.6, -83.9, *sorted((s * 45, s * 55.5)), 180, 185.5))  # a corner of the antenna servo passes there
+    for x, y in BEARING_SCREWS:
+        found.append(HELM.layer(-STEP - 3.6, -STEP - 2.3) & Pos(x, y, 225) * Cylinder(19, 40) & box(-90, ROOF - 3, -300, 300, 190, 300))
+    return found
 
 
 def speaker_holder(parts, shape, inner):
@@ -440,7 +454,7 @@ def antenna(parts, shape, side, s, inner):
     lo, hi = sorted((s * 40, s * 125))
     out = np.array([0, s, 0])
     # the hub ends 0.3 mm in front of this ring: in a fall the shell takes the blow, not the servo's shaft. Inside, the wall is thicker there
-    boss = ring("side", (x, wall - 4.6, z), [(9.4, 0), (14, 0), (14, 2.2), (13.6, 2.2), (13.6, 6.3), (9.4, 6.3)])
+    boss = ring("side", (x, wall - 4.6, z), [(9.4, 0), (14.5, 0), (14.5, 2.2), (13.6, 2.2), (13.6, 6.3), (9.4, 6.3)])
     ear = SERVO_FACE + motion.SCS0009_EAR  # the ears' front, where the posts end
     for k, (dx, _) in enumerate(motion.SCS0009_EARS):
         near = x + dx + (2.15 if k == 0 else -2.15)  # the side toward the servo's case, 0.45 off it
@@ -450,6 +464,7 @@ def antenna(parts, shape, side, s, inner):
         for outline in front if k else (rear,):
             shape = fuse(shape, prism("top", [(a, s * b) for a, b in outline], z - 4, z + 4) & inner)
     shape = fuse(shape, boss if s > 0 else mirror_y(boss)) - disc("side", (x, z), 9.4, *sorted((s * (HORN_FACE - 3.4), s * 125)))  # the tips of the hub's screws reach 2.8 behind the horn's face
+    shape = shape - disc("side", (x, z), 9.85, *sorted((s * (HORN_FACE - 3.4), s * (HORN_FACE + 0.6))))  # wider where the horn turns, unseen behind the hub
     for k, (dx, _) in enumerate(motion.SCS0009_EARS):
         shape = shape - at((x + dx, s * ear, z), -out) * rules.pilot_hole("M2", 7, up=(s, 0))
         parts.screw(f"servo_{side}_{k}", (x + dx, s * (ear - 1.6), z), -out, 8, 0, "M2", "socket")
@@ -626,7 +641,7 @@ CLIPS = {1: (56, 195, 315), -1: (56, 205, 315)}  # where a screw and washer hold
 
 
 REFLECTOR_ROOM = ring("front", (0, *LAMP[1:]), [(0, REFLECTOR), (6.95, REFLECTOR), (9.3, REFLECTOR + 9.05), (0, REFLECTOR + 9.05)])
-RIB_ROOM = box(REFLECTOR, REFLECTOR + 10, LAMP[1] - 10.6, LAMP[1], LAMP[2] - 1.5, LAMP[2] + 1.5)
+RIB_ROOM = box(REFLECTOR, REFLECTOR + 10.3, LAMP[1] - 10.6, LAMP[1], LAMP[2] - 1.5, LAMP[2] + 1.5)
 
 
 def carrier(parts):
@@ -729,7 +744,8 @@ def face(parts):
     rims = CAMERA[1:], LAMP[1:]  # two equal ones, side by side
     solid = fuse(solid, *[ring("front", (0, *c), [(5, 106.5), (11, 106.5), (11, 109.4), (10.4, 110.0), (5, 110.0)]) for c in rims])
     slot = loft([Plane((x, 0, (low + high) / 2), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * Rectangle(2 * wide, high - low) for x in (SKIN - 0.1, front + 0.1) for wide, low, high in [window(x)]])
-    solid = solid - slot - [round_(c, 9.0) for c in rims] - round_(LAMP[1:], 10.15, 90, REFLECTOR + 10) - RIB_ROOM - ring("front", (0, *LAMP[1:]), [(0, 108.5), (9.7, 108.5), (9.7, 109.3), (10.8, 110.6), (0, 110.6)]) - round_(CAMERA[1:], 10.7, 90, 107.1) - eye_holes(17.2) - eye_holes(18.6, 90, EYE[0] + 0.3)  # the eyes reach into their rims
+    # the lip in front of the reflector stays 0.4 mm off it: the reflector may be 0.2 mm longer than drawn, and then the face would push it onto the LED
+    solid = solid - slot - [round_(c, 9.0) for c in rims] - round_(LAMP[1:], 10.3, 90, REFLECTOR + 10.3) - RIB_ROOM - ring("front", (0, *LAMP[1:]), [(0, 108.5), (9.7, 108.5), (9.7, 109.6), (10.3, 110.0), (11.2, 110.6), (0, 110.6)]) - round_(CAMERA[1:], 10.7, 90, 107.1) - eye_holes(17.2) - eye_holes(18.6, 90, EYE[0] + 0.3)  # the eyes reach into their rims
     for spots, surface, sunk, long, size, head in ((FACE_SCREWS, front, 1.6, 6, "M2.5", "socket"), (EDGE_SCREWS, SKIN + 1.8, 0, 6, "M3", "button")):
         for y, z in spots:
             solid = solid - at((surface, y, z), X) * rules.screw_hole(size, 12, head, sunk)

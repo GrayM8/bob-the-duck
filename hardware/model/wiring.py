@@ -176,6 +176,20 @@ def many(wire: Wire) -> int:
     return (2 if wire.gauge.startswith("2 x ") else 1) * len(re.split(", | and ", wire.carries))
 
 
+FINE = ("neck_ground", "regulator_plus", "regulator_minus")  # what goes through the neck beside the servo cables
+
+
+def made_here(wire: Wire) -> bool:
+    """A servo cable we make ourselves. The servo board's own one comes ready-made on one end."""
+    return "servo data" in wire.carries and not wire.part and "adapter" not in wire.start + wire.end
+
+
+def kind(wire: Wire) -> str:
+    """What to cut it from. "22 AWG fine" is the wire with 168 thin strands: for everything that bends as he moves, and
+    for every servo cable we make, so that nobody has to think about which. bending_wire.md says which wire that is."""
+    return wire.gauge.removeprefix("2 x ") + (" fine" if wire.id in FINE or made_here(wire) else "")
+
+
 def cable_list() -> str:
     """The page to cut and crimp from, cables.md."""
     from robot import robot
@@ -190,11 +204,12 @@ def cable_list() -> str:
 
     lines = ["# Every cable of Bob", "", "Written by `uv run wiring.py` from the 3D model, so don't change it by hand. Nothing here is built yet: cut a wire only after laying a string along its real way.", "",
              f"Color of the real wires: {connections.UNDECIDED}. The lengths have room for the bends and 12 mm to strip at each end.", "",
+             "**22 AWG fine** is the wire with 168 thin strands, for everything that bends as he moves: [which one and why](bending_wire.md). By our calculation ordinary wire of the same thickness breaks there several times sooner. All the others can be ordinary silicone wire.", "",
              "## To cut and crimp", "", "| Cable | From | To | Wires | Cut to | First end | Second end |", "|---|---|---|---|---|---|---|"]  # fmt: skip
     notes = []
     for one in connections.ALL:
         for wire in (known[id] for id in one.wires):
-            gauge = wire.gauge.removeprefix("2 x ")
+            gauge = kind(wire)
             long = wire.long if wire.long else cut_length(wire, places)
             if not wire.long:
                 total[gauge] = total.get(gauge, 0) + many(wire) * long
