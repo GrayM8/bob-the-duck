@@ -72,7 +72,7 @@ def bracket(path, thick=4.0, fillet=2.0):
     def draw(o):
         r, _ = o.fuse([(3, o.addBox(0, 0, 0, 40, 30, thick))], [(3, o.addBox(0, 0, 0, thick, 30, 40))]); o.synchronize()
         e = [x[1] for x in gmsh.model.getEntities(1) if np.allclose(o.getCenterOfMass(1, x[1]), (thick, 15, thick), atol=.01)]
-        o.cut(o.fillet([r[0][1]], e, [fillet]), [(3, o.addCylinder(25, y, -1, 0, 0, thick + 2, 1.7)) for y in (7.5, 22.5)])
+        o.cut(o.fillet([r[0][1]], e, [fillet]) if fillet else r, [(3, o.addCylinder(25, y, -1, 0, 0, thick + 2, 1.7)) for y in (7.5, 22.5)])
     return solid(draw, path), {"ground": [*(S.Screw((25, y, 0), (0, 0, 1), 1.7, 2.75) for y in (7.5, 22.5)), S.Contact((20, 15, 0), (0, 0, 1), (21, 16, 1))],
                                "push": [S.Glue((0, 15, 38), (1, 0, 0), (1, 15.1, 2.05))]}
 
@@ -91,6 +91,61 @@ def test_bracket_on_screws(tmp_path, monkeypatch):
     x = p.P; corner = (np.hypot(x[:, 0] - 6, x[:, 2] - 6) < 2.02) & (x[:, 0] < 6) & (x[:, 2] < 6) & (x[:, 1] > 3) & (x[:, 1] < 27)
     xx, yy, zz, yz, xz, xy = (p.S @ f.astype(np.float32))[corner].T; tension = np.linalg.eigvalsh(np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]]).transpose(2, 0, 1))[:, 2]
     assert tension.max() == pytest.approx(13.0, rel=.08)
+
+
+def worst(path, holds, load, expected, size, fine=1):
+    """The highest stress the program counts, in MPa, with its own way of making the mesh finer where it matters. expected: about how high."""
+    used = lambda b: b.use(b.hold(load)["f"])[0]
+    b = S.refine(lambda places: S.Part(path, holds, SAME, S.Print(infill=1), size, fine, finer=places), lambda b: used(b)[0] * 50 / expected)
+    return b.elsewhere(used(b))[0] * 50
+
+
+MESHES = pytest.mark.parametrize("size", (6, 3.4, 1.6))   # mm: from far too coarse to fine. All have to say the same
+# The program counts the stress 0.35 mm under the surface. So the textbook's peak and how fast it falls below the surface both count here.
+
+
+@MESHES
+def test_hole_as_in_the_textbook(tmp_path, size):
+    """A plate of 80 x 40 x 4 mm with a 10 mm hole, pulled by 2000 N. Peak: Heywood, 2 + (1 - d/w)^3 times the average beside the hole. Below it: Kirsch."""
+    path = solid(lambda o: o.cut([(3, o.addBox(-40, -20, 0, 80, 40, 4))], [(3, o.addCylinder(0, 0, -1, 0, 0, 6, 5))]), tmp_path / "hole.brep"); q = 5 / 5.35
+    expected = (2 + (1 - 10 / 40) ** 3) * 2000 / 30 / 4 * (2 + q ** 2 + 3 * q ** 4) / 6
+    holds = {"left": [S.Glue((-40, 0, 2), (1, 0, 0), 50)], "right": [S.Glue((40, 0, 2), (-1, 0, 0), 50)]}
+    assert worst(path, holds, {"right": [2000, 0, 0, 0, 4000, 0]}, expected, size) == pytest.approx(expected, rel=.05)
+
+
+@MESHES
+def test_shoulder_as_in_the_textbook(tmp_path, size):
+    """A bar 30 mm wide that goes on 20 mm wide, with a radius of 4 mm, pulled by 2000 N. Peak: Peterson's formula for h/r below 2. Below it: Creager and Paris."""
+    def draw(o):
+        r, _ = o.fuse([(3, o.addBox(-40, -15, 0, 40, 30, 4))], [(3, o.addBox(-1, -10, 0, 41, 20, 4))]); o.synchronize()
+        o.fillet([r[0][1]], [x[1] for x in gmsh.model.getEntities(1) if np.allclose(np.abs(o.getCenterOfMass(1, x[1])), (0, 10, 2), atol=.01)], [4])
+    q, a, z, x = 5 / 4, (5 / 4) ** .5, 10 / 30, .35 / 4 + .5
+    peak = (1.006 + 1.008 * a - .044 * q) + (-.115 - .584 * a + .315 * q) * z + (.245 - 1.006 * a - .257 * q) * z ** 2 + (-.135 + .582 * a - .017 * q) * z ** 3
+    expected = peak * 2000 / 20 / 4 * (x ** -.5 + x ** -1.5 / 2) / 8 ** .5
+    holds = {"left": [S.Glue((-40, 0, 2), (1, 0, 0), 50)], "right": [S.Glue((40, 0, 2), (-1, 0, 0), 50)]}
+    assert worst(solid(draw, tmp_path / "step.brep"), holds, {"right": [2000, 0, 0, 0, 4000, 0]}, expected, size) == pytest.approx(expected, rel=.05)
+
+
+@pytest.mark.parametrize("size, fine", ((6, 1.3), (3.4, 1), (1.6, .5)))
+def test_beam_on_a_screw_as_in_the_textbook(tmp_path, size, fine):
+    """A bar of 60 x 7 x 5 mm, held 10 mm from its end by a screw whose head is nearly as wide, its tip pulled up by 20 N. Halfway it bends as
+    the textbook says. The worst place is right where the program begins to count, 1 mm outside the head. The textbook's 27.3 MPa don't know
+    the head's edge there. The program finds an eighth more, and has to on every mesh."""
+    path = solid(lambda o: o.cut([(3, o.addBox(0, -3.5, 0, 60, 7, 5))], [(3, o.addCylinder(10, 0, -1, 0, 0, 7, 1.7))]), tmp_path / "arm.brep")
+    holds = {"ground": [S.Screw((10, 0, 0), (0, 0, 1), 1.7, 2.75), S.Contact((10, 0, 0), (0, 0, 1), (10, 3.5, 1))], "pull": [S.Glue((60, 0, 2.5), (-1, 0, 0), 50)]}
+    load = {"pull": [0, 0, 20, 0, -1200, 0]}; used = lambda b: b.use(b.hold(load)["f"])[0]
+    b = S.refine(lambda places: S.Part(path, holds, SAME, S.Print(infill=1), size, fine, finer=places), lambda b: used(b)[0] * 50 / 31); u = used(b); x, y, z = b.P.T
+    top = (abs(x - 35) < 7) & (z > 5 - 1e-6) & (abs(y) < 3); textbook = 6 * 20 * (60 - x[top]) / 7 / 5 ** 2 * (1 - .35 / 2.5)
+    assert (u[0][top] * 50 / textbook).mean() == pytest.approx(1, rel=.05) and b.elsewhere(u)[0] * 50 == pytest.approx(30.8, rel=.03)
+
+
+def test_a_coarse_mesh_is_too_kind_to_a_sharp_corner(tmp_path):
+    """The L with a sharp corner. On a coarse mesh it looks much stronger, because the stress is averaged over too wide a ball. Fine only where
+    it matters has to say the same as fine everywhere."""
+    path, holds = bracket(tmp_path / "sharp.brep", fillet=0); used = lambda p: p.use(push(p, 20)["f"])[0]; make = lambda size, finer=(): S.Part(path, holds, SAME, S.Print(infill=1), size, 1, finer=finer)
+    everywhere = make(S.SHARP); top = everywhere.elsewhere(used(everywhere))[0]
+    coarse, refined = make(4.5), S.refine(lambda places: make(4.5, places), lambda p: used(p)[0] / top)
+    assert coarse.elsewhere(used(coarse))[0] < .9 * top and refined.elsewhere(used(refined))[0] == pytest.approx(top, rel=.05)
 
 
 def test_bearing_in_a_block(tmp_path):
@@ -147,7 +202,7 @@ def shin(path, thick):
 def test_weak_part_is_caught(tmp_path):
     """A 1.2 mm thin shin plate must fail and a 10 mm one must do far better."""
     margin = {}
-    for thick in (1.2, 10.0): r = S.judge("left_shin_plate_today", shin(tmp_path / f"shin{thick}.brep", thick), picture=False); margin[thick] = r["score"]
+    for thick in (1.2, 10.0): body = S.solve("left_shin_plate_today", shin(tmp_path / f"shin{thick}.brep", thick)); margin[thick] = S.judge("left_shin_plate_today", picture=False, body=body)["score"]
     assert margin[1.2] < .5 and margin[10.0] > 3 * margin[1.2], margin
 
 

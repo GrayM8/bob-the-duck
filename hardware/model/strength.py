@@ -259,13 +259,15 @@ def mesh_surface(v, f, size, spots):
         except (RuntimeError, ValueError) as e: why.append(f"{how}: {str(e)[:80]}")
     raise RuntimeError(f"could not mesh it: {why}")
 
+SHARP = 1.1   # mm: with a mesh as fine as this, the stress is really averaged over 1 mm, and not over the 2 to 3 mm that a coarse mesh needs
+
 def boundary(T):
     f = np.vstack([T[:, i] for i in ([1, 2, 3], [0, 3, 2], [0, 1, 3], [0, 2, 1])]); _, i, n = np.unique(np.sort(f, 1), axis=0, return_index=True, return_counts=True)
     return f[i[n == 1]]
 
-def mesh(shape, holds, size=2.5, fine=.7, drill=()):
-    """shape: a path to brep, step, stl or obj, (points, triangles), or a build123d solid."""
-    spots = list(fine_spots(holds, fine))
+def mesh(shape, holds, size=2.5, fine=.7, drill=(), finer=()):
+    """shape: a path to brep, step, stl or obj, (points, triangles), or a build123d solid. finer: more places where it has to be fine."""
+    spots = [*fine_spots(holds, fine), *((np.asarray(at, float), 3.0, SHARP) for at in finer)]
     if hasattr(shape, "tessellate"):
         import tempfile; from build123d import export_brep
         path = Path(tempfile.mkdtemp()) / "part.brep"; export_brep(shape, str(path)); shape = path
@@ -292,14 +294,14 @@ def inside(points, boxes):
 
 
 class Part:
-    def __init__(self, shape, holds, material="ASA", how=Print(), size=2.5, fine=.7, blur=1.0, depth=.35, name="part", drill=(), say=print, second=()):
+    def __init__(self, shape, holds, material="ASA", how=Print(), size=2.5, fine=.7, blur=1.0, depth=.35, name="part", drill=(), say=print, second=(), finer=()):
         """holds: what touches it, {connection: [Screw, Thread, Seat, Contact, ...]}. size, fine: mesh, in general and at holes.
         blur, depth: the stress that counts is the one this many mm under the surface, averaged over a ball of this radius. Printed plastic
         doesn't break at the first sharp point: LOADS.md has the tests behind it. A sharp corner has no stress of its own.
-        second: another plastic in the same shape, and the boxes it fills."""
+        second: another plastic in the same shape, and the boxes it fills. finer: places where the mesh has to be fine, see refined()."""
         t0 = time.time(); self.name, self.holds, self.how, self.blur, self.depth = name, holds, how, blur, depth
         self.material = m = MATERIALS[material] if isinstance(material, str) else material
-        self.P, self.T = P, T = mesh(shape, holds, size, fine, drill) if not (isinstance(shape, tuple) and shape[1].shape[1] == 4) else tidy(*shape)
+        self.P, self.T = P, T = mesh(shape, holds, size, fine, drill, finer) if not (isinstance(shape, tuple) and shape[1].shape[1] == 4) else tidy(*shape)
         self.tris = boundary(T); self.patches = patches(P, self.tris, holds); self.owners = list(holds); self.second = second
         self.solid = self.filled()
         say(f"{name}: {len(T)} tetrahedra, {len(self.patches)} patches", end="", flush=True)
@@ -386,7 +388,7 @@ class Part:
         for k in range(3): np.add.at(inward, self.tris[:, k], -n)
         at = self.P + self.depth * inward / np.maximum(np.linalg.norm(inward, axis=1), 1e-9)[:, None]
         vol = np.repeat(quality(self.P, self.T)[0] / per, per); d, i = cKDTree(gauss).query(at, k=64, workers=THREADS)
-        reach = np.maximum(self.blur, 1.2 * d[:, 11])[:, None]; w = vol[i] * np.maximum(1 - (d / reach) ** 2, 0); w /= w.sum(1, keepdims=True)
+        reach = np.maximum(self.blur, 1.2 * d[:, 11])[:, None]; self.reach = reach[:, 0]; w = vol[i] * np.maximum(1 - (d / reach) ** 2, 0); w /= w.sum(1, keepdims=True)
         X = np.concatenate([np.ones((*i.shape, 1)), (gauss[i] - at[:, None]) / reach[..., None]], -1); N = np.einsum("nk,nka,nkb->nab", w, X, X)
         N += np.diag([0, 2e-3, 2e-3, 2e-3]); w = w * np.einsum("nka,na->nk", X, np.linalg.solve(N, np.tile(np.eye(4)[0], (len(N), 1))[..., None])[..., 0])
         return i, csr_matrix((w.ravel(), i.ravel(), np.arange(0, i.size + 1, i.shape[1])), shape=(len(self.P), len(gauss)))
@@ -426,15 +428,34 @@ class Part:
             across.append(np.sqrt((np.maximum(z, 0) / m.across) ** 2 + (yz ** 2 + xz ** 2) / m.shear ** 2) / k)
         return np.array(along), np.array(across)
 
+    def away(self):
+        """Which corners of the mesh are at least 1 mm away from everything that touches the part."""
+        if not hasattr(self, "gap"): self.gap = cKDTree(np.concatenate([self.P[self.tris[p.tris]].reshape(-1, 3) for p in self.patches])).query(self.P)[0]
+        return self.gap >= 1.0
+
+    def elsewhere(self, used):
+        """The largest share of the strength that is used outside that millimeter, over all loads (loads, points), and where. It also looks
+        exactly where the millimeter ends, between two corners of the mesh: the stress falls steeply there, and without that the same part
+        came out up to 15% better or worse, depending on where the mesh happened to have its corners."""
+        away = self.away()
+        if not hasattr(self, "rim"):
+            e = np.unique(np.sort(np.concatenate([self.T[:, [i, j]] for i in range(4) for j in range(i)]), axis=1), axis=0); e = e[away[e[:, 0]] != away[e[:, 1]]]
+            e = np.where(away[e[:, :1]], e[:, ::-1], e); self.rim = e, (1 - self.gap[e[:, 0]]) / (self.gap[e[:, 1]] - self.gap[e[:, 0]])
+        (near, far), t = self.rim[0].T, self.rim[1]; most = np.where(away, used.max(0), 0); k = int(most.argmax()); found = float(most[k]), self.P[k]
+        if len(t):
+            line = (used[:, near] * (1 - t) + used[:, far] * t).max(0); k = int(line.argmax())
+            if line[k] > found[0]: found = float(line[k]), self.P[near[k]] * (1 - t[k]) + self.P[far[k]] * t[k]
+        return found
+
     def check(self, cases):
         """cases: {name: {"loads": [{connection: six numbers}, ...], "left": share of the strength}}. The worst load of every case."""
-        out = {}; edge = cKDTree(np.concatenate([self.P[self.tris[p.tris]].reshape(-1, 3) for p in self.patches])); at_screw = edge.query(self.P)[0] < 1.0
+        out = {}; at_screw = ~self.away()
         for name, case in cases.items():
             H = []; on = None
             for w in case["loads"]: h = self.hold(w, on); on = h["on"]; H.append(h)
-            F = np.array([h["f"] for h in H]); a, c = self.use(F, case.get("left", 1.0)); both = np.maximum(a, c); i, p = np.unravel_index(both.argmax(), both.shape); r = dict(
+            F = np.array([h["f"] for h in H]); a, c = self.use(F, case.get("left", 1.0)); both = np.maximum(a, c); most, where = self.elsewhere(both); i, p = np.unravel_index(both.argmax(), both.shape); r = dict(
                 margin_along=float(1 / max(a.max(), 1e-3)), margin_across=float(1 / max(c.max(), 1e-3)), load=int(i), at=self.P[p].round(1).tolist(), at_screw=bool(at_screw[p]),
-                margin_elsewhere=float(1 / max(both[:, ~at_screw].max(), 1e-3)), at_elsewhere=self.P[~at_screw][both[:, ~at_screw].max(0).argmax()].round(1).tolist(),
+                margin_elsewhere=1 / max(most, 1e-3), at_elsewhere=where.round(1).tolist(),
                 lost=max(max(h["lost"].values()) for h in H), used=both.max(0), F=F[i], bend=float(max(self.bend(h) for h in H)), screws=self.screws(F))
             out[name] = r
         return out
@@ -482,11 +503,36 @@ def shape_of(part):
     p = pickle.load(open(made, "rb"))["pieces"][part.piece]; return p["v"], p["f"]
 
 
-def solve(name, shape=None, material="ASA", temp=None, size=None, fine=None, **how):
+def solve(name, shape=None, material="ASA", temp=None, size=None, fine=None, finer=(), **how):
     """The part, solved for a push on every screw and face. This takes the time; judging it is quick."""
     from frame_parts import ALL
     part = ALL[name]; hot = part.temp if temp is None else temp; second = part.second and (MATERIALS[part.second[0]].at(hot), part.second[1])
-    return Part(shape if shape is not None else shape_of(part), part.holds, MATERIALS[material.split(",")[0]].at(hot), replace(part.how, **how), size or part.mesh[0], fine or part.mesh[1], name=name, drill=() if shape is not None else part.drill, second=second)
+    return Part(shape if shape is not None else shape_of(part), part.holds, MATERIALS[material.split(",")[0]].at(hot), replace(part.how, **how), size or part.mesh[0], fine or part.mesh[1], name=name, drill=() if shape is not None else part.drill, second=second, finer=finer)
+
+
+def refine(make, used, say=print):
+    """make(places): a Part with a fine mesh at these places. used(body): share of the limit at every corner of the mesh. A coarse mesh averages
+    the stress over too wide a ball, and the part looks stronger than it is. In a sharp corner the stress grows by the ball's size to the power
+    of 0.45. So the part is made again until no place could come within a tenth of its limit that way. One that is far too weak stays as it
+    is: it would need the fine mesh nearly everywhere."""
+    places = []
+    for _ in range(4):
+        body = make(places); share = np.where(body.away(), used(body), 0); near = np.where(body.reach > 1.1 * body.blur, share * (body.reach / body.blur) ** .45, 0); say(f"{body.name}: the mesh is fine at {len(places)} places", flush=True); new = []
+        for i in np.argsort(-near):
+            if near[i] < .9 or share.max() > 1.5 or len(new) == 40: break
+            if all(np.linalg.norm(body.P[i] - p) > 4 for p in new): new.append(body.P[i])
+        if not new: break
+        places = places + new
+    return body
+
+
+def refined(name, shape=None, material="ASA", temp=None, size=None, fine=None, **how):
+    """solve(), with a fine mesh wherever the part comes near what it needs in normal use."""
+    from loads import CASES
+    def used(body):
+        r = judge(name, shape, material.split(",")[0], temp, picture=False, body=body); print(f"{name}: {r['worst']} {r[r['worst']]['margin']:.2f} of {r[r['worst']]['needs']} at {r[r['worst']]['at_elsewhere']}", flush=True)
+        return np.max([r[c]["used"] * k.needs for c, k in CASES.items() if k.normal], axis=0)
+    return refine(lambda places: solve(name, shape, material, temp, size, fine, places, **how), used)
 
 
 def solved(name, shape, material="ASA", **how):
@@ -497,7 +543,7 @@ def solved(name, shape, material="ASA", **how):
     if file.exists():
         with open(file, "rb") as f:
             if pickle.load(f) == key: print(f"{name}: solved before"); return pickle.load(f)
-    body = solve(name, shape, material, **how); file.parent.mkdir(parents=True, exist_ok=True); half = file.with_suffix(".part")
+    body = refined(name, shape, material, **how); file.parent.mkdir(parents=True, exist_ok=True); half = file.with_suffix(".part")
     half.write_bytes(pickle.dumps(key) + pickle.dumps(body)); half.replace(file); return body
 
 
@@ -507,7 +553,7 @@ def judge(name, shape=None, material="ASA", temp=None, size=None, fine=None, pic
     worst and score are about normal use, so without the drops."""
     from frame_parts import ALL
     from loads import CASES, on_part
-    part = ALL[name]; names = material.split(","); hot = part.temp if temp is None else temp; body = body or solve(name, shape, material, temp, size, fine, **how)
+    part = ALL[name]; names = material.split(","); hot = part.temp if temp is None else temp; body = body or refined(name, shape, material, temp, size, fine, **how)
     out = {}; rows = {c: on_part(part.loads, c) for c in CASES}
     lasting = lambda m: m.tired * m.left(hot - 10) / m.left(hot)   # a part is about 10 degrees cooler on an ordinary walk than at its worst
     for n in names[::-1]:
@@ -526,15 +572,15 @@ def judge(name, shape=None, material="ASA", temp=None, size=None, fine=None, pic
 def _open(name, material):
     global _part; from loads import one_by_one
     with open(HERE / "_out" / "solved" / f"{name}.pkl", "rb") as f: pickle.load(f); body = pickle.load(f)
-    body.material = material; edge = cKDTree(np.concatenate([body.P[body.tris[p.tris]].reshape(-1, 3) for p in body.patches])); _part = name, body, edge.query(body.P)[0] >= 1.0, one_by_one()
+    body.material = material; _part = name, body, one_by_one()
 
 
 def _margin(case):
     from frame_parts import ALL
     from loads import on_part
-    name, body, away, among = _part; F, on = [], None
+    name, body, among = _part; F, on = [], None
     for w in on_part(ALL[name].loads, case, among): h = body.hold(w, on); on = h["on"]; F.append(h["f"])
-    a, c = body.use(np.array(F), 1.0); return float(1 / max(np.maximum(a, c)[:, away].max(), 1e-3))
+    a, c = body.use(np.array(F), 1.0); return 1 / max(body.elsewhere(np.maximum(a, c))[0], 1e-3)
 
 
 def count(name, body, processes=THREADS):
