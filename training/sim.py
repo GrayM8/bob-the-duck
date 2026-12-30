@@ -6,6 +6,7 @@ our robot changes is listed in our_robot.toml, and its printed body is in hardwa
 """
 
 import re
+import sys
 import tomllib
 from pathlib import Path
 
@@ -16,6 +17,9 @@ import onnxruntime as ort
 import servo as measured_servo
 
 HERE = Path(__file__).parent
+sys.path.append(str(HERE.parent / "robot"))  # what the real robot runs too
+from steady import Settings, Steady
+
 ROBOT = HERE / "open_duck" / "robot_motors.xml"
 POLICY = HERE / "open_duck" / "BEST_WALK_ONNX_2.onnx"
 WALK = HERE / "walk.onnx"
@@ -537,6 +541,7 @@ class Bob(Duck):
     STUCK = 5.0  # s, then it lets itself drop and tries again
     CALM = 0.5  # rad/s, turning slower than this counts as holding still
     CLOSE = 0.2  # rad, how near the walk's stance every joint must be to walk on
+    LEVEL = Settings()  # how the neck counters the body's sway while walking, None: not at all
     REIN_IN = False  # True keeps the legs' joints to the rules at LIMITS
     ACTION_SCALE = 0.25
     STEP_PERIOD = STEP_PERIOD
@@ -585,6 +590,7 @@ class Bob(Duck):
         self.time = 0.0
         self.steady = 0.0  # s
         self.seen = None
+        self.leveler = Steady(self.LEVEL) if self.LEVEL else None
         share = 1.0 if doing == "walking" else self.GETUP_FORCE
         if self.servos:
             self.servos.share = share
@@ -626,6 +632,11 @@ class Bob(Duck):
             self.targets = self.stand.copy()
             self.targets[self.legs] += self.ACTION_SCALE * self.action
             self.targets[self.head] = self.head_pose
+            if self.leveler:
+                turning, down = self.seen[-1][:2]
+                self.targets[self.head] = self.leveler.step(
+                    self.head_pose, down, turning, self.command[2]
+                )
         elif self.doing == "getting up":
             self.action = self.getup.run(None, {"obs": self.observe()[None]})[0][0]
             self.targets = np.clip(

@@ -57,12 +57,59 @@ def test_our_head_moves_while_walking():
     bob = Bob()
     look = np.array([0.3, -0.2, 1.0, 0.2])
     bob.drive(forward=0.25)
+    angles = []
     for _ in range(int(4 / TICK)):
         bob.head_pose += np.clip(look - bob.head_pose, -0.02, 0.02)
         bob.tick()
         assert not bob.fallen
-    angles = [bob.data.joint(joint).qpos[0] for joint in HEAD]
-    assert np.allclose(angles, look, atol=0.15)
+        angles.append([bob.data.joint(joint).qpos[0] for joint in HEAD])
+    # Over whole steps, because the neck also counters the sway of every step.
+    assert np.allclose(np.mean(angles[-2 * round(bob.STEP_PERIOD / TICK):], axis=0), look, atol=0.15)
+
+
+def head_tilts(level, seconds=5, **command):
+    """How far the head tips to the left and right, in degrees, and what the neck was told."""
+    bob = Bob()
+    bob.LEVEL = level
+    bob.reset()
+    bob.drive(**command)
+    tilts, told = [], []
+    for _ in range(int(seconds / TICK)):
+        bob.tick()
+        side = bob.data.body("head_assembly").xmat.reshape(3, 3)[2, 1]  # its left side, up or down
+        tilts.append(np.degrees(np.arcsin(side)))
+        told.append(np.degrees(bob.targets[bob.head]))
+    after = int(2 / TICK)
+    return np.ptp(tilts[after:]), np.ptp(told[after:], axis=0)
+
+
+def test_the_neck_keeps_the_head_level():
+    still, _ = head_tilts(None, forward=0.25)
+    steadied, told = head_tilts(Bob.LEVEL, forward=0.25)
+    assert still > 8
+    assert steadied < 0.5 * still
+    assert told[0] == 0  # the lowest joint stays out of it
+
+
+def test_the_neck_keeps_quiet_while_standing():
+    tilt, told = head_tilts(Bob.LEVEL)
+    assert tilt < 0.5 and told.max() < 0.5
+
+
+def test_the_neck_leaves_getting_up_alone():
+    bob = Bob()
+    knock_over(bob, sideways=2.0)
+    while bob.doing != "getting up":
+        assert bob.doing == "lying"
+        held = bob.targets[bob.head].copy()
+        bob.tick()
+        if bob.doing == "lying":
+            assert (bob.targets[bob.head] == held).all()
+    bob.tick()
+    neck = bob.head
+    asked = np.clip(bob.stand + sim.GETUP_SCALE * bob.action, bob.low, bob.high)[neck]
+    asked[1] = bob.targets[neck[1]]  # that one also follows keep_head
+    assert bob.targets[neck] == pytest.approx(asked)
 
 
 def test_survives_a_small_shove(duck):

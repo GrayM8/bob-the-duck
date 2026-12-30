@@ -26,10 +26,10 @@ BACK, FRONT, BOTH = np.radians([30, 55, 60]).tolist()
 class Settings:
     """How much to counter, from 0 to 1 for each way the head can move, and how early."""
 
-    tilt: float = 0.55  # left and right
-    nod: float = 0.55  # up and down
-    turn: float = 0.55  # the way the body swings around its course with every step
-    ahead: float = 0.12  # s
+    tilt: float = 0.5  # left and right
+    nod: float = 0.5  # up and down
+    turn: float = 0.5  # the way the body swings around its course with every step
+    ahead: float = 0.14  # s
 
 
 def steady(look, down, turning, swung, want=Settings(), xp=np):

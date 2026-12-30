@@ -11,7 +11,7 @@ uv run pytest             # check that both still walk and ours gets up after a 
 uv run judge.py walk      # speed, drift, servo heat, battery current and shoves survived
 uv run judge.py getup     # how well it gets up, and how hard its head hits the floor
 uv run judge.py stand     # what each leg servo holds while standing still
-uv run level_head.py      # can the neck keep the head level while it walks?
+uv run level_head.py      # how level the neck keeps the head while it walks, and what it costs
 uv run clearance.py drive   # how close the legs get to the body and each other in random driving
 uv run clearance.py limits  # what each joint bumps into first, and at what angle
 uv run rooms.py 5         # look at furnished home number 5
@@ -29,6 +29,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `servo_data.py`: downloads other people's recordings of real servos and checks `servo.py` against them
 - `currents.py`: what the servos take from the battery while standing, walking, falling, getting up and pushing at a wall, for each leg's cable too
 - `measure_loads.py`: records what every joint and shell part has to carry in walks, shoves, falls and drops, and writes `hardware/model/loads.json`
+- `level_head.py`: how much the head and the camera's picture sway, with a still neck and with the steadying from [`robot/steady.py`](../robot/steady.py), which the simulated robot has switched on. `uv run judge.py walk --still-neck` judges the walk without it.
 - `clearance.py`: gaps between moving parts, exact to the real shapes. `sim_shapes.py` takes those shapes out of the simulator, for this and the tools in `hardware/body/`.
 - `rooms.py`: furnished homes to wander in, a different one for every number, with what is hard for a small robot: thin legs, gaps under the sofa and bed, cables, rugs, slippers, somebody's feet and a glass door
 - `sensors.py`: what the depth camera (RealSense D421) and the small distance sensor (ST VL53L8CX) would report in them, with their noise, gaps and blind spots. Every number has its source next to it. The wandering that uses them is in [`robot/`](../robot/).

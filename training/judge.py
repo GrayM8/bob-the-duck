@@ -4,6 +4,7 @@
     uv run judge.py walk new.onnx --grip 0.3 # another policy, on a slippery floor
     uv run judge.py walk --stall 1.91 --no-load 5.45 --rated 0.7 --heavier 30
     uv run judge.py walk --head 200 --foot 6 # with the next head and feet, see next_robot()
+    uv run judge.py walk --still-neck        # without the neck countering the body's sway
     uv run judge.py walk --limit 80 --weight 10 --delay 20   # weaker, heavier, slower to feel
     uv run judge.py getup                    # from drops and shoves, and what the head takes
     uv run judge.py getup --hard             # each try with other weights, delays and noise
@@ -27,6 +28,7 @@ import numpy as np
 from sim import GETUP, JOINTS, LEGS, SIM_DT, STAND, STEPS_PER_TICK, TICK, WALK
 from servo import Battery, Servo
 from sim import Bob, build_model, next_robot, our_robot
+from steady import Settings
 
 COMMANDS = {  # forward and sideways m/s, turn rad/s
     "standing": (0, 0, 0),
@@ -70,6 +72,7 @@ class Setup:
     grip: float | None = None
     limit: float | None = None  # percent of its force a servo may use
     getup_limit: float | None = None  # the same, until it stands again
+    level: Settings | None = Bob.LEVEL  # how the neck counters the sway, None: not at all
     floor: tuple[str, int] | None = None  # one of FLOORS instead of a flat one
     weight: float = 0.0  # percent added to the whole robot
     delay: float = 0.0  # ms until the robot feels something
@@ -143,6 +146,7 @@ def robot_for(setup: Setup) -> TestBob:
     mujoco.mj_setConst(model, bob.data)
     bob.LATE = round(setup.delay / 1000 / SIM_DT)
     bob.REIN_IN = setup.rein_in
+    bob.LEVEL = setup.level
     bob.FEET_FORWARD = setup.foot / 1000
     bob.STEP_PERIOD = setup.period or bob.STEP_PERIOD
     if setup.getup_limit:
@@ -587,6 +591,7 @@ def main():
     parser.add_argument("--getup-limit", type=float, help="the same until it stands again, 60 if left out")
     parser.add_argument("--delay", type=float, default=0, help="ms until it feels something")
     parser.add_argument("--rein-in", action="store_true", help="keep the legs to the rules at LIMITS in sim.py")
+    parser.add_argument("--still-neck", action="store_true", help="don't let the neck counter the sway")
     parser.add_argument("--period", type=float, help="s for a left and a right step, as in training")
     parser.add_argument("--servo", choices=["datasheet", "measured"], help="which model of the servo")
     parser.add_argument("--volts", type=float, help="of the battery without load, 11.1 if left out")
@@ -618,6 +623,7 @@ def main():
         weight=args.weight,
         delay=args.delay,
         rein_in=args.rein_in,
+        level=None if args.still_neck else Bob.LEVEL,
         period=args.period,
         servo=args.servo,
         volts=args.volts,
