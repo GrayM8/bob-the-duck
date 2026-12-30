@@ -1,11 +1,7 @@
 name: Model
 
-on:
-  push:
-    branches: [main]
-    paths: ["hardware/model/**", "hardware/body/**", "training/sim.py", "training/our_robot.toml", "training/open_duck/**", ".github/workflows/model.yml"]
-  pull_request:
-    paths: ["hardware/model/**", "hardware/body/**", "training/sim.py", "training/our_robot.toml", "training/open_duck/**", ".github/workflows/model.yml"]
+# tests.yml starts it. Which changes it is for is in tools/which_tests.py
+on: workflow_call
 
 permissions:
   contents: read
@@ -13,12 +9,15 @@ permissions:
 jobs:
   model:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [pytest, check.py]
     defaults:
       run:
         working-directory: hardware/model
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.2
-      - run: uv run --locked pytest
-      - run: uv run --locked check.py
+      - run: uv run --locked ${{ matrix.run }}

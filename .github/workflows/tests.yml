@@ -1,0 +1,89 @@
+name: Tests
+
+# Every pull request, and main after every merge. Only what a change can break is tested: tools/which_tests.py says what that is.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request stops the tests of the one before. On main every commit is tested to the end.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  which:
+    name: Which tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      body: ${{ steps.which.outputs.body }}
+      model: ${{ steps.which.outputs.model }}
+      viewer: ${{ steps.which.outputs.viewer }}
+      simulation: ${{ steps.which.outputs.simulation }}
+      driving: ${{ steps.which.outputs.driving }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 2 # a pull request is tested merged into main, so the commit before it is main
+      - id: which
+        run: python3 tools/which_tests.py "$BEFORE" >> "$GITHUB_OUTPUT"
+        env:
+          BEFORE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+
+  small:
+    name: Versions and tools
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run --no-project --with pytest==9.2.0 pytest docs tools
+
+  body:
+    name: Body
+    needs: which
+    if: needs.which.outputs.body == 'true'
+    uses: ./.github/workflows/body.yml
+
+  model:
+    name: Model
+    needs: which
+    if: needs.which.outputs.model == 'true'
+    uses: ./.github/workflows/model.yml
+
+  viewer:
+    name: Viewer
+    needs: which
+    if: needs.which.outputs.viewer == 'true'
+    uses: ./.github/workflows/viewer.yml
+
+  simulation:
+    name: Simulation
+    needs: which
+    if: needs.which.outputs.simulation == 'true'
+    uses: ./.github/workflows/training.yml
+
+  driving:
+    name: Driving
+    needs: which
+    if: needs.which.outputs.driving == 'true'
+    uses: ./.github/workflows/driving.yml
+
+  # The one check that main asks for. It always runs, also when something before it failed or was stopped: GitHub takes a
+  # check that was skipped for one that passed.
+  all:
+    name: All tests
+    needs: [which, small, body, model, viewer, simulation, driving]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: python3 tools/which_tests.py --results
+        env:
+          RESULTS: ${{ toJSON(needs) }}
