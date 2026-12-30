@@ -731,7 +731,8 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 | Tested on | Result | | When |
 |---|---|---|---|
 | Hip bracket v1.4, walk v2, get-up v3, sole v2.1 | 2.41 | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/6678865/hardware/model/LOADS.md#our-parts-weakest-first) |
-| Hip bracket v1.3, walk v2, get-up v3, sole v2.1 | 2.00 | passes<br>Exactly at its limit. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/6678865/hardware/model/LOADS.md#our-parts-weakest-first) |
+| Hip bracket v1.3, walk v2, get-up v3, sole v2.1 | ~~2.00~~ | No longer valid: rounded up. It is 1.998, just short.<br>Exactly at its limit. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/6678865/hardware/model/LOADS.md#our-parts-weakest-first) |
+| Hip bracket v1.3, walk v2, get-up v3, sole v2.1 | 1.998 | **short** | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
 | Hip bracket v1.3, walk v2, get-up v3, sole v2.1 | ~~2.12~~ | No longer valid: calculated with too coarse a mesh, up to a tenth too kind. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3690117/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Hip bracket v1.2, walk v2, get-up v3, sole v2.1 | ~~2.16~~ | No longer valid: calculated with too coarse a mesh, up to a tenth too kind. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/3c3b81e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Hip bracket v1.1, walk v2 | about 1.9 | **short** | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-hip-and-a-thigh-work) |
