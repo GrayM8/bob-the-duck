@@ -1,0 +1,14 @@
+{
+  "type": "filament",
+  "name": "Bob ASA",
+  "from": "User",
+  "inherits": "PolyLite ASA @BBL P1P",
+  "filament_density": ["1.07"],
+  "nozzle_temperature": ["260", "260"],
+  "nozzle_temperature_initial_layer": ["260", "260"],
+  "textured_plate_temp": ["100"],
+  "textured_plate_temp_initial_layer": ["100"],
+  "fan_min_speed": ["0"],
+  "fan_max_speed": ["0"],
+  "overhang_fan_speed": ["30"]
+}

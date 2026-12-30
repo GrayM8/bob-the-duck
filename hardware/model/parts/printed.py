@@ -2,12 +2,11 @@
 own frame."""
 
 import sys
-import tomllib
 from functools import lru_cache, partial
 from pathlib import Path
 
 from core import Body, Part, Shape
-from parts.plastics import ASA, PLA, WEIGHT
+from parts.plastics import ASA, cover
 
 BODY = Path(__file__).parents[2] / "body"
 DESIGN = BODY / "design"
@@ -65,15 +64,6 @@ def _ours(name: str) -> list[Body]:
     return [Body(name, solid, color, finish)]
 
 
-# What body.toml doesn't have, because the simulated robot still wears our first body. In grams of PLA, worked out as export.py does it
-GRAMS = {"neck_yoke_left": 15.0, "neck_yoke_right": 15.0}
-
-
-@lru_cache
-def _weights() -> dict:
-    return tomllib.loads((BODY / "body.toml").read_text(encoding="utf-8"))["part"]
-
-
 def ours(id: str, name: str, purpose: str) -> Part:
     """A part from hardware/body/design. Its shape is already in robot coordinates."""
     return Part(
@@ -84,6 +74,6 @@ def ours(id: str, name: str, purpose: str) -> Part:
         purpose=purpose,
         bodies=partial(_ours, id),
         shape=Shape("maker file", tolerance=0.2, note="Our own design, so this is the exact shape. Prints come out about 0.2 mm off."),
-        grams=round((GRAMS.get(id) or _weights()[id]["grams"]) * WEIGHT[ASA] / PLA, 1),
+        grams=cover(id),
         material=ASA,
     )

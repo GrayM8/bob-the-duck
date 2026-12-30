@@ -189,29 +189,34 @@ def test_notices_a_fall(duck):
 )
 def test_gets_up_and_walks_on(push):
     """Now and then get-up v3 leaves him on the floor for longer than this: 5 of 200 times in the hard test of
-    judge.py. Which times depends on tiny differences, so he may miss one of three slightly different falls."""
-    missed = 0
+    judge.py. Which times depends on tiny differences, so he may miss one of three slightly different falls.
+    From his back he needs a second go in a third of the falls, and is up after 10 to 12 seconds then. Of 320 such
+    falls, three took longer than 14."""
+    told = []
     for off in (0.0, 0.04, -0.04):
-        missed += not gets_up_and_walks_on({"forward": off, "sideways": off} | push)
-        if off and not missed:
+        told.append(gets_up_and_walks_on({"forward": off, "sideways": off} | push))
+        if off and all(fine for fine, _ in told):
             break
-    assert missed < 2
+    assert sum(not fine for fine, _ in told) < 2, told
 
 
-def gets_up_and_walks_on(push) -> bool:
+def gets_up_and_walks_on(push) -> tuple[bool, str]:
     bob = Bob()
     knock_over(bob, **push)
-    for _ in range(int(8 / TICK)):
+    for k in range(int(3 * bob.STUCK / TICK)):  # after STUCK he drops and tries again, so this is time for two goes
         bob.tick()
         if not bob.down:
             break
-    start = bob.position
+    else:
+        return False, "still down after two goes"
+    said, start = f"up after {k * TICK:.1f} s", bob.position
     bob.drive(forward=0.25)
-    for _ in range(int(4 / TICK)):
+    for k in range(int(4 / TICK)):
         if bob.down:
-            return False
+            return False, f"{said}, down again {k * TICK:.1f} s later"
         bob.tick()
-    return np.linalg.norm((bob.position - start)[:2]) > 0.6
+    far = np.linalg.norm((bob.position - start)[:2])
+    return far > 0.6, f"{said}, {far:.2f} m in 4 s"
 
 
 @pytest.mark.parametrize("model", ["datasheet", "measured"])
