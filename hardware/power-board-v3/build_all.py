@@ -4,7 +4,7 @@
     python build_all.py <kicad> --route <freerouting>   # finds the thin wires anew first: up to an hour. The path of freerouting-cli
     python build_all.py <kicad> --check                 # only checks the files as they are
 
-<kicad> is the folder KiCad 10 is installed in. The reports land in _out/. simulate.py, drops.py and handout.py come after this.
+<kicad> is the folder KiCad 10 is installed in. The reports land in _out/. It needs uv too. simulate.py, drops.py and handout.py come after this.
 KiCad writes the board in another order with new ids every time, so git shows a big change even when nothing is different.
 """
 
@@ -75,9 +75,10 @@ def main():
     wrong = told(OUT / "erc.json")
     run("KiCad's check of the board", cli, "pcb", "drc", "--severity-all", "--schematic-parity", "--format", "json", "-o", OUT / "drc.json", f"{NAME}.kicad_pcb", env=env)
     wrong |= told(OUT / "drc.json")
-    print("Wide copper that is narrow somewhere:", flush=True)
-    subprocess.run([python, "copper_reach.py"], cwd=HERE, env=env)
-    sys.exit("KiCad found errors." if wrong else None)
+    run("The board's copper as numbers", python, "build_board.py", "--shapes", env=env)
+    print("Narrow places in the wide copper ...", flush=True)
+    hot = subprocess.run(["uv", "run", "narrow_copper.py"], cwd=HERE).returncode
+    sys.exit("KiCad found errors." if wrong else hot)
 
 
 if __name__ == "__main__":
