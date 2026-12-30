@@ -2,6 +2,8 @@
   "type": "filament",
   "name": "Bob carbon nylon",
   "from": "User",
+  "version": "2.5.5.0",
+  "filament_settings_id": ["Bob carbon nylon"],
   "inherits": "Fiberon PA612-CF @BBL X1C",
   "filament_density": ["1.03"],
   "nozzle_temperature": ["300", "300"],

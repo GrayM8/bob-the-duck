@@ -4,6 +4,7 @@ Millimeters. Every number comes from the maker's drawing unless the comment says
 picture (about 0.1 off) or estimated.
 """
 
+from dataclasses import replace
 from functools import cache
 from math import cos, pi, sin
 
@@ -323,6 +324,12 @@ SERVO_CABLE = Part(
 SERVO_PLUG = Part(
     id="servo_plug", name="Servo cable's plug", kind="wire", layer="wire", purpose="Plugs a servo cable in. Put it on a servo port with the same origin.",
     bodies=servo_plug_bodies, grams=.5, maker="Molex 50-37-5033 (5264-N) or a copy", link=MOLEX, shape=Shape("maker drawing", MOLEX, .1, PLUG_NOTE),
+)
+
+
+SMALL_SERVO_PLUG = replace(  # the same plug, on the thinner cable that hangs on each SCS0009
+    SERVO_PLUG, id="small_servo_plug", name="Small smart servo's plug", kind="bought", bodies=lambda: [Body("plug", servo_plug(), NYLON)], maker="Comes with the SCS0009, on its cable",
+    ports=(Port("cable", (0, 0, PLUG_OUT), (0, 0, 1), "its own 150 mm cable", ("GND", "5 V", "data"), row=(1, 0, 0)),),
 )
 
 

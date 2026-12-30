@@ -2,6 +2,8 @@
   "type": "filament",
   "name": "Bob TPU 95A",
   "from": "User",
+  "version": "2.5.5.0",
+  "filament_settings_id": ["Bob TPU 95A"],
   "inherits": "Generic TPU",
   "filament_density": ["1.21"]
 }

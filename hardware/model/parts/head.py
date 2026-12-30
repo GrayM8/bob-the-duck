@@ -209,7 +209,7 @@ def raspberry_pi_5(cooler=True):
             PI_DRAWING,
             0.3,
             "Checked against the maker's 3D file: every plug is in the same place, and heights agree within 0.6 mm. Where they differ, the taller one is drawn. "
-            "The cooler has its own maker's drawing. Its highest point, 13.2 mm above the board, rests on a guess for the soft pad under it (0.4 mm).",
+            "The cooler has its own maker's drawing, and Adafruit's photos (product 5815) show it on the board, the same way round. Its highest point, 13.2 mm above the board, rests on a guess for the soft pad under it (0.4 mm).",
         ),
         grams=52 + (29 if cooler else 0),  # board: 50 to 53 g by shops, not published by the maker. Cooler: 29 g on Waveshare's page, 20 g elsewhere
         maker="Raspberry Pi 5 4 GB, SC1111" + (", with Active Cooler SC1148" if cooler else ""),
@@ -217,7 +217,8 @@ def raspberry_pi_5(cooler=True):
         link="https://www.pishop.us/product/raspberry-pi-5-4gb/",
         ports=(
             *_pi_ports((8.36, 51.24), (29.1, 47.0), (48.7, 54.9)),
-            Port("fan", (*_pi(66.7, 52), 4.4), (0, 0, 1), "SH1.0 4-pin"),
+            Port("fan", (*_pi(66.7, 52), 4.4), (0, 0, 1), "SH1.0 4-pin", row=(0, 1, 0)),
+            Port("fan's own wires", (*_pi(57.6, 24), COOLER + 6), (1, 0, 0), "from inside the fan", row=(0, 1, 0)),  # read off a shop's photo, like their length of 47 mm: the maker's drawing leaves them out
         ),
         holes=tuple(Hole((x, y, 0), (0, 0, 1), 2.7, "M2.5 clearance") for x, y in PI_HOLES),
         rooms=lambda: _pi5_rooms(cooler),
@@ -391,7 +392,7 @@ def ears_board():
             # 4 mm inside the plug, where the wires are still straight. It sticks out 2 mm, and behind it they may bend. Which end is 5 V is printed on the board
             *[Port(f"usb {pin}", (-20.6 + x, y0 + 2.0, 2.9), (0, -1, 0), "wire in the plug, PH2.0", (pin,)) for pin, x in (("5 V", -3), ("GND", 3))],
             Port("speaker", (-20.9, y1 - 3.0, 6), (0, 0, 1), "PH2.0 2-pin"),
-            Port("microphones", (0, y1, 1), (0, 1, 0), "ribbon, 24-pin 0.5 mm", row=(1, 0, 0)),
+            Port("microphones", (0, y1 - 2.5, 1), (0, 1, 0), "ribbon, 24-pin 0.5 mm", row=(1, 0, 0)),  # where the cable ends, inside the socket
             Port("power", (17.8, y1, 4), (0, 1, 0), "screw terminal, 12 V only, stays empty"),
         ),
         holes=tuple(Hole((x, y, 0), (0, 0, 1), 3.3, "M3 clearance") for x in (-31.25, 31.25) for y in (-22.1, 22.1)),

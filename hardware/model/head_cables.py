@@ -3,8 +3,8 @@
     uv run head_cables.py                  finds all of them again and writes head_cables.json. Takes about an hour
     uv run head_cables.py lamp_cable       only this one, round all others
 
-Run it after a change to the head or to neck_cables.py. See board_cables.py, which does the same for the body. The color
-camera's flat cable isn't searched: it is laid by hand, see camera_ribbon().
+Run it after a change to the head or to neck_cables.py. See board_cables.py, which does the same for the body. The flat
+cables of the color camera and the microphones aren't searched: they are laid by hand, see TAPES.
 """
 
 from functools import cache
@@ -21,13 +21,13 @@ from tape import FOLD, Laid, Turn, lay
 
 FILE = Path(__file__).with_suffix(".json")
 DOWN = (0, 0, -1)
-LOW, HIGH = (-60, -95, 160), (112, 95, 250)  # the room inside the head
+LOW, HIGH = (-108, -95, 160), (112, 95, 250)  # the room inside the head, with its walls: what lies outside counts as free
 MOVING = ("neck_yaw", "neck_upper", "neck_lower")
 KEEP_FREE = {  # room for plugs, fingers and air that no wire may take
     "computer": ("low USB-A plugs", "air into the fan"),
     "ears_board": ("speaker plug and its wires",),
     "depth_camera": ("angled USB-C plug, toward the left",),
-    "antenna_adapter": ("servo plug 1", "servo plug 2", "USB-C plug and cable"),
+    "antenna_adapter": ("USB-C plug and cable",),
     "split_5v": ("levers open",),
     "split_ground": ("levers open",),
 }
@@ -59,6 +59,11 @@ def bridge(side: int, hole: int, way: int = 1) -> tuple:
 def crossing(x: float, thick: float, way: int = 1) -> tuple:
     """On the low block in the front middle of the floor. x: 90 to 98."""
     return (x, 0, 177.25 + thick / 2), (0, way, 0), Z
+
+
+def on_top(x: float, z: float) -> tuple:
+    """The same, for the two thin wires that lie in the grooves between those below, under the same tie."""
+    return (x, 0, z), (0, 1, 0)
 
 
 def behind(side: int, place: int) -> tuple:
@@ -99,7 +104,13 @@ WAYS = {
     "right_eye_cable": Way("head_board.right eye", "right_eye.wires", 0.8, half=0.8, soft=5, by=(crossing(91.0, 0.8, -1),)),
     # the third USB cable lies beside those two
     "usb_ears_cable": Way("usb_ears.cable, thin side", "ears_board.usb", 0.8, half=0.8, soft=3.3, by=(behind(-1, 0), behind(1, 0), wall(10, 2), wall(52, 2), ((72.3, 66.2, 173.6), (0, -0.906, -0.423), (0, -0.423, 0.906)))),
-    "microphone_ribbon": Way("microphone_ring.ribbon", "ears_board.microphones", 0.4, half=6.0, soft=1.8, long=36),
+    # signals. Each antenna servo's cable is long enough to plug it in while the back of the head stands beside the rest
+    "fan_cable": Way("computer.fan", "computer.fan's own wires", 0.7, half=1.05, soft=3.2, long=41),
+    "left_antenna_cable": Way("left_antenna_plug.cable", "left_antenna_servo.cable", 1.1, half=1.15, long=144),
+    "right_antenna_cable": Way("right_antenna_plug.cable", "right_antenna_servo.cable", 1.1, half=1.15, long=204),
+    "speaker_cable": Way("ears_board.speaker", "speaker.wire", 1.15, half=0.6, straight=8.1, by=(((52, 66.6, 181.5), (-1, 0, 0), Z), ((10, 65.6, 181.5), (-1, 0, 0), Z))),  # on top of the USB cables, under their two ties
+    "eyes_data": Way("computer.eyes' pin", "head_board.eyes' data in", 0.8, soft=3.6, by=(on_top(92.4, 178.85),)),
+    "lamp_switch": Way("computer.lamp's pin", "head_board.lamp switch in", 0.8, soft=3.8, by=(on_top(94.7, 179.2), ((94.9, 22, 179.4), (0, 1, 0)))),  # and on below the camera's ribbon
 }
 LATER = {  # these two come up the neck, and their way there isn't settled yet. Then they go into WAYS, one after the other
     "sensor_cable": Way(end="computer.sensor pins", d=0.8, half=1.2, soft=6, **floor("sensor_cable")),
@@ -128,7 +139,20 @@ def camera_ribbon() -> Laid:
     return lay(CAMERA, DOWN, forward, turns, COMPUTER)
 
 
-TAPES = {"camera_ribbon": camera_ribbon}
+RING, EARS = (43.8, 33.8, 233.2), (51.7, 57.8, 228.4)  # the microphones' sockets. The second one is where the cable ends, inside
+
+
+@cache
+def microphone_ribbon() -> Laid:
+    """50 mm long. The two sockets are 7.9 mm apart sideways, so it is folded twice like a Z, 11.5 and 19.4 mm from its end at the
+    ring: 4 mm of it are in the socket. The ends are stiff over up to 5 mm and must not be folded. Its spare length hangs in a
+    small U between the deck and the hearing board."""
+    forward, left, up, down = (1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, -1)
+    turns = [Turn(7.5, forward, FOLD), Turn(None, left, FOLD), Turn(6.3, down, 1.8), Turn(2.4, left, 1.8), Turn(0, up, 1.8), Turn(2.4, left, 1.8), Turn(None, down, 1.8)]
+    return lay(RING, left, up, turns, EARS)
+
+
+TAPES = {"camera_ribbon": (camera_ribbon, 5.75), "microphone_ribbon": (microphone_ribbon, 6.25)}  # and mm from the middle to the edge
 
 
 def room() -> Room:
@@ -147,18 +171,19 @@ def room() -> Room:
             low, high = np.maximum(corners.min(0), LOW), np.minimum(corners.max(0), HIGH)
             rows = np.stack(np.meshgrid(*(np.arange(a, b + 0.5, 1.0) for a, b in zip(low[:2], high[:2])), indexing="ij"), -1).reshape(-1, 2)
             found.add([[(*row, low[2]), (*row, high[2])] for row in rows], 0)
-    for tape in TAPES.values():
+    for tape, half in TAPES.values():
         laid = tape()
-        far = np.r_[0, np.linalg.norm(np.diff(laid.points, axis=0), axis=1).cumsum()]
-        found.add(strands(laid.points, laid.thin, 5.75), 0.2)
-        found.add(strands(laid.points[far < WIDE], laid.thin[far < WIDE], 8), 0.2)
+        found.add(strands(laid.points, laid.thin, half), 0.2)
+        if tape is camera_ribbon:
+            wide = np.r_[0, np.linalg.norm(np.diff(laid.points, axis=0), axis=1).cumsum()] < WIDE
+            found.add(strands(laid.points[wide], laid.thin[wide], 8), 0.2)
     return found
 
 
 def way(wire: str) -> tuple:
     """A wire's way inside the head."""
     if wire in TAPES:  # without the 3 mm straight out of each socket, which every wire has by itself
-        laid = TAPES[wire]()
+        laid = TAPES[wire][0]()
         far = np.r_[0, np.linalg.norm(np.diff(laid.points, axis=0), axis=1).cumsum()]
         return tuple(("head", tuple(point.round(3).tolist()), tuple(thin.round(3).tolist())) for point, thin, at in zip(laid.points, laid.thin, far) if 3.1 < at < far[-1] - 3.1)
     return one_body.way(FILE, wire)
