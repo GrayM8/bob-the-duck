@@ -12,7 +12,7 @@ from pathlib import Path
 from core import Body, Part, Shape
 
 FRAME = Path(__file__).parents[2] / "body" / "frame"
-SOURCES = tuple(sorted(FRAME / f"{name}.py" for name in ("trunk_shapes", "trunk_bottom", "trunk_top_front", "trunk_top_back", "battery_cradle", "neck_links")))  # shapes.py draws the parts again when one of these changes
+SOURCES = tuple(sorted(FRAME / f"{name}.py" for name in ("trunk_shapes", "trunk_bottom", "trunk_top_front", "trunk_top_back", "battery_cradle", "neck_links", "adapter_holder")))  # shapes.py draws the parts again when one of these changes
 NYLON, ASA = "PA612-CF", "ASA"
 WEIGHT = {NYLON: 1.03, ASA: 1.07}  # g/cm3
 COLOR = {NYLON: "#2a2c30", ASA: "#17181a"}
@@ -20,6 +20,7 @@ DRAWN = {  # part: file that draws it, function
     "trunk_bottom": ("trunk_bottom", "build"),
     "trunk_top_front": ("trunk_top_front", "build"),
     "neck_plate": ("trunk_top_front", "neck_plate"),
+    "adapter_holder": ("adapter_holder", "holder"),
     "trunk_top_back": ("trunk_top_back", "build"),
     "battery_cradle": ("battery_cradle", "cradle"),
     "battery_bar": ("battery_cradle", "bar"),
@@ -54,6 +55,7 @@ PARTS = {
     "trunk_bottom": _printed("trunk_bottom", "Hip carrier", "The bottom of the body's frame. It holds the two bearings the legs hang from.", NYLON, 45.0),
     "trunk_top_front": _printed("trunk_top_front", "Front deck", "The front half of the body's frame. It holds the neck servo and both hip turn servos.", NYLON, 65.2),
     "neck_plate": _printed("neck_plate", "Neck plate", "Closes the neck servo's pocket in front. It takes the servo's push forward.", NYLON, 6.2),
+    "adapter_holder": _printed("adapter_holder", "Servo board's holder", "Carries the servo board upright in front of the neck plate, and keeps its bare metal away from the carbon in that plate.", ASA, 3.1),
     "trunk_top_back": _printed("trunk_top_back", "Back cage", "The back half of the body's frame. It carries the battery cradle, the motion sensor and the power board, and shields the board from below.", ASA, 37.0),
     "battery_cradle": _printed("battery_cradle", "Battery cradle", "Holds the battery, the charging jack and the power switch, so the tail comes off without wires.", ASA, 48.4),
     "battery_bar": _printed("battery_bar", "Battery bar", "A fork that goes across behind the battery, past its wires, and keeps it in.", NYLON, 6.3),

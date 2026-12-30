@@ -19,10 +19,10 @@ There is none yet. The first will be v0.1.0.
 | [Head](#head) | **v4.4** | Dec 30, 2026, 00:17 | Looks the same as v4.3. The 5 V regulator is screwed to a mount of its own with air round it, the wires get places to be tied down, and the deck arches over the neck's upper link. |
 | [Face](#face) | **v6** | Dec 29, 2026, 18:24 | The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out. |
 | [Neck](#neck) | **v3.1** | Dec 30, 2026, 02:15 | A groove inside the right half of the cover for the nod servo's two cables. |
-| [Neck links](#neck-links) | **v1** | Dec 30, 2026, 01:37 | Our own, drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray in which the head's wires roll along as he turns. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, and 1.3 times at one small screw. |
+| [Neck links](#neck-links) | **v1** | Dec 30, 2026, 01:37 | Drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray for the head's wires. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, 1.3 times at one small screw. The holder of the tilt servo is still the published one. |
 | [Body](#body) | **v3.2** | Dec 29, 2026, 22:21 | Tail cover v3, the rest as in v3.1. In the simulator since 22:36 that day. |
 | [Tail cover](#tail-cover) | **v3** | Dec 29, 2026, 22:21 | A dish around the power switch, so that a fingertip reaches it instead of a fingernail. |
-| [Inner frame](#inner-frame) | **v1** | Dec 29, 2026, 19:15 | The first one of our own: hip carrier, front deck, neck plate and back cage, drawn from scratch. Every screw can be reached, no part needs supports, and the power board and the legs' cables have their places. It holds more than 1.5 times the hardest of 400 falls, except at the back cage's lower front corners, where we calculate 1.3. |
+| [Inner frame](#inner-frame) | **v1.1** | Dec 30, 2026, 02:36 | A holder of its own for the servo board, upright in front of the neck plate, and three small screw holes for it in that plate. |
 | [Battery cradle](#battery-cradle) | **v2** | Dec 29, 2026, 17:09 | Feet on its side walls, and a fork behind the battery that can't pinch its wires, in a slot with round corners. One screw lets the battery out. Fits only inner frame v1. |
 | [Hips](#hips) | **v3** | Dec 29, 2026, 22:21 | Hip blocks v2, with hip bracket v1.1. |
 | [Hip bracket](#hip-bracket) | **v1.1** | Dec 29, 2026, 21:35 | A fuller middle in its arms, and one dot on the right one, two on the left one, to tell them apart. |
@@ -87,7 +87,7 @@ The black cover around the neck, and the two plates under it that carry the head
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.1 | Dec 30, 2026, 02:15 | **in use** | A groove inside the right half of the cover for the nod servo's two cables. |
+| v3.1 | Dec 30, 2026, 02:15, [`5b82d75`](https://github.com/GrayM8/bob-the-duck/commit/5b82d75) | **in use** | A groove inside the right half of the cover for the nod servo's two cables. |
 | v3 | Dec 29, 2026, 23:02, [`c3acdaa`](https://github.com/GrayM8/bob-the-duck/commit/c3acdaa) | replaced | The cover is open behind, in the middle, up to 125 mm above the hips' axis, so that the head's wires get in without a pinch. Its edges are round there, and the two rear vents sit higher. |
 | v2 | Dec 29, 2026, 16:52, [`c19902e`](https://github.com/GrayM8/bob-the-duck/commit/c19902e) | replaced | The cover is in two halves that go on last, over the plugs and screws, with one screw each. The plates under it are the published ones, with one hole more for that screw. **Approved** Dec 29, 2026, 18:30, [`bb0b5c3`](https://github.com/GrayM8/bob-the-duck/commit/bb0b5c3). |
 | v1 | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | A black cover of our own, in one piece. |
@@ -99,7 +99,7 @@ The three parts between the neck plates and the head: they join the servos that 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1 | Dec 30, 2026, 01:37 | **in use** | Our own, drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray in which the head's wires roll along as he turns. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, and 1.3 times at one small screw. |
+| v1 | Dec 30, 2026, 01:37 | **in use** | Drawn from scratch: a box round the nod servo with a post for the head, a box round the turn servo's front, a ring to the rear bearing, and a tray for the head's wires. The turn servo sits 6.5 mm higher. It holds 1.5 times the hardest of 400 falls, 1.3 times at one small screw. The holder of the tilt servo is still the published one. |
 | stock | Dec 28, 2026, 19:09, [`f77c96f`](https://github.com/GrayM8/bob-the-duck/commit/f77c96f) | replaced | The published parts, unchanged. |
 
 ## Body
@@ -135,7 +135,8 @@ The black frame inside the body that holds the servos of hips and neck and carri
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1 | Dec 29, 2026, 19:15, [`41e8b7d`](https://github.com/GrayM8/bob-the-duck/commit/41e8b7d) | **in use** | The first one of our own: hip carrier, front deck, neck plate and back cage, drawn from scratch. Every screw can be reached, no part needs supports, and the power board and the legs' cables have their places. It holds more than 1.5 times the hardest of 400 falls, except at the back cage's lower front corners, where we calculate 1.3. |
+| v1.1 | Dec 30, 2026, 02:36 | **in use** | A holder of its own for the servo board, upright in front of the neck plate, and three small screw holes for it in that plate. |
+| v1 | Dec 29, 2026, 19:15, [`41e8b7d`](https://github.com/GrayM8/bob-the-duck/commit/41e8b7d) | replaced | The first one of our own: hip carrier, front deck, neck plate and back cage, drawn from scratch. Every screw can be reached, no part needs supports, and the power board and the legs' cables have their places. It holds more than 1.5 times the hardest of 400 falls, except at the back cage's lower front corners, where we calculate 1.3. |
 | stock | Dec 28, 2026, 23:16, [`30d7718`](https://github.com/GrayM8/bob-the-duck/commit/30d7718) | replaced | Three parts from Jaime Machuca's mods for Open Duck Mini v2, with four screw holes of ours for the battery cradle since `801340e`. |
 
 ## Battery cradle
@@ -261,7 +262,7 @@ What is joined to what, and the way of every cable. The picture of it is on the 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4 | Dec 30, 2026, 02:15 | **in use** | The neck's wires have real ways: clear of every part however neck and head move, with one flat loop in the tray for turning. The cables to the nod, turn and tilt servos are made to length. |
+| v4 | Dec 30, 2026, 02:15, [`5b82d75`](https://github.com/GrayM8/bob-the-duck/commit/5b82d75) | **in use** | The neck's wires have real ways: clear of every part however neck and head move, with one flat loop in the tray for turning. The cables to the nod, turn and tilt servos are made to length. |
 | v3.2 | Dec 29, 2026, 22:41, [`1e6fe0b`](https://github.com/GrayM8/bob-the-duck/commit/1e6fe0b) | replaced | Short cables at the hip instead of the 15 cm ones from the servos' boxes, and the knee's cable goes around them, held at every plug. |
 | v3.1 | Dec 29, 2026, 21:31, [`555aea8`](https://github.com/GrayM8/bob-the-duck/commit/555aea8) | replaced | The cables to hips and knees run past everything solid, with a loose loop at every joint of the hip. |
 | v3 | Dec 29, 2026, 20:55, [`03cc25c`](https://github.com/GrayM8/bob-the-duck/commit/03cc25c) | replaced | Two cables for each leg, one for the three hip servos and one for knee and ankle, with nothing fed from both ends. A loose end would go unnoticed there, and one cable fewer has to bend at hip and knee. |

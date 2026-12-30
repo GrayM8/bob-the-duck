@@ -7,6 +7,7 @@ Our own frame for the robot's body, and the links between the servos in his neck
 | Hip carrier, `trunk_bottom` | `trunk_bottom.py` | Holds the two bearings the legs hang from | Carbon nylon | 46 g |
 | Front deck, `trunk_top_front` | `trunk_top_front.py` | Holds both hip turn servos and the neck servo | Carbon nylon | 67 g |
 | Neck plate, `neck_plate` | `trunk_top_front.py` | Closes the neck servo's pocket and ties its two posts together | Carbon nylon | 6 g |
+| Servo board's holder, `adapter_holder` | `adapter_holder.py` | Carries the servo board upright in front of the neck plate | **ASA only** | 3 g |
 | Back cage, `trunk_top_back` | `trunk_top_back.py` | Carries the battery cradle, the motion sensor and the power board, and shields the board from below | **ASA only** | 40 g |
 | Battery cradle, `battery_cradle` | `battery_cradle.py` | Battery, charging jack and power switch | **ASA only** | 52 g |
 | Battery bar, `battery_bar` | `battery_cradle.py` | A fork behind the battery that keeps it in | Carbon nylon | 7 g |
@@ -16,7 +17,7 @@ Our own frame for the robot's body, and the links between the servos in his neck
 | Head yoke, `head_yoke` | `neck_links.py` | A ring round the post to the bearing at the back of the head | Carbon nylon | 20 g |
 | Wire tray, `wire_tray` | `neck_links.py` | The head's wires lie in it in a flat loop | **ASA only** | 7 g |
 
-Carbon nylon is PA612-CF. **Never print the back cage, the cradle or the wire tray in it.** Carbon fiber conducts: the power board sits on the first, the switch's board in the second, and the head's wires lie in the third. The battery's two wires pass through the bar: pull a braided sleeve over them there, so nothing can rub through. The carbon parts stay at least 5 mm from the power board and 3 mm from the two boards in the head, in every pose. A test checks that.
+Carbon nylon is PA612-CF. **Never print the back cage, the cradle, the servo board's holder or the wire tray in it.** Carbon fiber conducts: the first three carry circuit boards, and the head's wires lie in the fourth. The battery's two wires pass through the bar: pull a braided sleeve over them there, so nothing can rub through. The carbon parts stay at least 5 mm from the power board and 3 mm from the two boards in the head, in every pose. A test checks that.
 
 ## Commands
 
@@ -37,6 +38,7 @@ Carbon nylon is PA612-CF. **Never print the back cage, the cradle or the wire tr
 | Hip carrier | Its foot, with the bearing rings down | Use a brim |
 | Front deck | Its back face, 77 mm tall | Use a brim: it is tall on narrow walls |
 | Neck plate | Its front face | |
+| Servo board's holder | Its back | |
 | Back cage | Its back end, 67 mm tall | Use a brim |
 | Battery cradle | Its back plate, 94 mm tall | Use a brim |
 | Battery bar | Its back face | |
@@ -58,8 +60,8 @@ Print one bearing seat of the hip carrier first (the lowest 12 mm). The bearing 
 | M3 x 8, round head | 4 | The tilt servo's horn |
 | M3 x 6, round head | 12 | Turn servo: 4 at each horn. Nod servo's free horn, through the cheek, 4 |
 | M3 x 5, round head | 4 | The nod servo's driving horn, on the left |
-| 2 x 6 self-tapping, from the servos' boxes | 26 | Each hip turn servo 5, neck servo 4, neck plate 6, turn servo 4, wire tray 2 |
-| M2.5 x 6, socket head | 4 | Motion sensor |
+| 2 x 6 self-tapping, from the servos' boxes | 29 | Each hip turn servo 5, neck servo 4, neck plate 6, servo board's holder 3, turn servo 4, wire tray 2 |
+| M2.5 x 6, socket head | 8 | Motion sensor 4, servo board 4 |
 
 The M3 x 10 and x 16 go into 22 brass inserts (M3 x 5.7): 4 in the front deck, 6 in the back cage, 5 in the battery cradle, 3 in the nod and turn link, 4 in the head yoke. All are pressed in from an outside face.
 
@@ -79,7 +81,7 @@ Worked out with [`strength.py`](../../model/strength.py) against the loads in [L
 | Battery cradle | 1.6 | passes |
 | Battery bar, by hand | 2 | passes |
 | Nod and turn link with its cheek | 1.5 | passes |
-| Turn and tilt link with the head yoke | 1.3 | **just short,** at the turn servo's lower left screw. The screws are small, and the servo has no others there. Everywhere else 1.5 |
+| Turn and tilt link with the head yoke | 1.3 | **just short,** and we leave it at that. In a fall harder than any of the 400, the plastic breaks first at the turn servo's lower left screw, then at the tilt servo's lower horn screws. The head then hangs loose on this link and has to be taken apart: a new link is 16 g of carbon nylon. Screws 2 mm longer would only bring 1.4 and be one more kind |
 
 The wire tray carries nothing but wires.
 
@@ -108,7 +110,7 @@ The full list of steps comes with the 3D model. In short:
 2. Neck servo in from above, two screws from each side, then the neck plate with six. **Test it before the next step.**
 3. Hip turn servos in from the front, with only the toothed horn on. Five screws each. The second, free horn stays in the box.
 4. Hip blocks onto the horns from below, bearings into the carrier, carrier up from below, four screws.
-5. Motion sensor, battery cradle, power board.
+5. Servo board: its holder onto the neck plate with three screws, then the board with four, servo sockets up. Then motion sensor, battery cradle, power board.
 6. Neck, on the bench. First the head's side: the tilt servo's horn onto the turn and tilt link, then the turn servo into the link from behind.
 7. Then the post: stand the nod and turn link up, and put the wire tray over it from above, opening to the front. Lead the wires up behind the post, past the tongue and round the tray, and tie them. Lower the yoke over the post and screw the tray to it.
 8. Slide the post onto the turn servo from behind. Yoke's screws, horns' screws, and last the middle screw of the upper horn. Then the nod servo, and the cheek last: it slides in under the tray.
