@@ -27,6 +27,7 @@ import sys
 import time
 import tokenize
 from dataclasses import asdict, dataclass, replace
+from functools import cache
 from multiprocessing import get_context
 from pathlib import Path
 
@@ -105,10 +106,8 @@ def make(setup: Setup) -> sim.Bob:
 
     sim.robot_spec = flexible if setup.flex else plain
     def on_springs(spec):
-        for name in FEET if setup.spring else ():
-            for shape in spec.body(name).geoms:
-                if shape.meshname == "foot_bottom_tpu":
-                    shape.contype = shape.conaffinity = 0
+        if setup.spring:
+            sole.fit(spec, robot["feet_forward"] / 1000)  # with a hard block where the sole is squeezed flat
 
     try:
         model = sim.build_model(robot, on_springs)
@@ -311,6 +310,7 @@ STEADY = ("stand", "look", "walk", "shove")
 LEVER = 30.0  # mm, weighs moments against forces when looking for the worst moment in time
 
 
+@cache
 def directions(n: int, size: int) -> np.ndarray:
     v = np.random.default_rng(0).normal(size=(n, size))
     return v / np.linalg.norm(v, axis=1)[:, None]
@@ -708,14 +708,15 @@ def settings(out: Path, workers: int):
 MODEL = Path(__file__).parents[1] / "hardware" / "model"
 PAYLOAD = ("battery", "battery_cradle", "battery_bar", "charging jack", "power button")
 KEEP = 8  # rows kept besides the largest of every number
+ONE_BY_ONE = "walk", "getup", "fall"  # what normal use brings, again and again
 
 
-def hardest(rows: np.ndarray, event: np.ndarray, middle=False) -> list[int]:
+def hardest(rows: np.ndarray, event: np.ndarray, middle=False, ways=2000) -> list[int]:
     """The rows that are furthest out in some direction. Stress grows with the load, so the worst
     one for any part is among them or close to one. middle: the hardest row of the middle event
     in every direction, not of the worst event."""
     x = rows * np.tile(SCALE, rows.shape[1] // 6)
-    aim = np.vstack([np.eye(x.shape[1]), -np.eye(x.shape[1]), directions(400 if middle else 2000, x.shape[1])])
+    aim = np.vstack([np.eye(x.shape[1]), -np.eye(x.shape[1]), directions(400 if middle else ways, x.shape[1])])
     far = x / np.abs(x).max(0).clip(1e-9) @ aim.T
     best = far.argmax(0)
     if middle:
@@ -729,7 +730,8 @@ def hardest(rows: np.ndarray, event: np.ndarray, middle=False) -> list[int]:
 
 
 def write(out: Path):
-    """Put the hardest moments of every moving section and shell part into loads.json."""
+    """Put the hardest moments of every moving section and shell part into loads.json, and those of every single
+    fall, get-up and hard walk into _out/one_by_one.json beside it."""
     before = json.loads((MODEL / "loads.json").read_text(encoding="utf-8"))
     sys.path.insert(0, str(MODEL))
     import loads
@@ -748,7 +750,11 @@ def write(out: Path):
         w = event[side][:, joints.index(joint)].astype(float)
         return np.c_[w[:, :3], w[:, 3:] + np.cross(anchor[joints.index(joint)], w[:, :3])]
 
+    def short(row, ends):
+        return [float(f"{x:.4g}") for x in row / np.tile(loads.SIX, len(ends))]
+
     result = {"robot": out.name, "sections": {}, "shell": {}}
+    single = {"robot": out.name, "sections": {}}
     for name, ends in loads.SECTIONS.items():
         for case, found in events.items():
             rows, event_of = [], []
@@ -762,9 +768,13 @@ def write(out: Path):
             # moments about the first joint, not the far-off base point, decide which rows matter
             near = [anchor[joints.index(j if j in joints else f"left_{j}")] if j != "payload" else [-92, 0, 30] for j, _ in ends]
             local = np.hstack([np.c_[w[:, :3], w[:, 3:] - np.cross(p, w[:, :3])] for w, p in zip(np.split(rows, len(ends), 1), near)])
-            result["sections"].setdefault(name, {})[case] = [
-                [float(f"{x:.4g}") for x in rows[i] / np.tile(loads.SIX, len(ends))] for i in hardest(local, event_of, middle=case == "steps")
-            ]
+            result["sections"].setdefault(name, {})[case] = [short(rows[i], ends) for i in hardest(local, event_of, middle=case == "steps")]
+            if case in ONE_BY_ONE:  # and every event by itself, to count how many a part survives
+                both = event_of % len(found)  # a leg part has to take what either leg gets
+                for n in range(len(found)):
+                    mine = np.flatnonzero(both == n)
+                    picked = [mine[i] for i in hardest(local[mine], np.zeros(len(mine), int), ways=200)]
+                    single["sections"].setdefault(name, {})[f"{case} {n}"] = [short(rows[i], ends) for i in picked]
     for b, part in enumerate(about["bodies"]):
         for case in CASES:
             rows = [e["touch"][e["touch_at"][:, 1] == b] for e in events[case]]
@@ -783,6 +793,8 @@ def write(out: Path):
     for key in ("sections", "shell", "summary", "study", *loads.SECTIONS):
         text = text.replace(f'"{key}":', f'\n"{key}":')
     (MODEL / "loads.json").write_text(text + "\n", encoding="utf-8", newline="\n")
+    (MODEL / "_out").mkdir(exist_ok=True)
+    (MODEL / "_out" / "one_by_one.json").write_text(json.dumps(single, separators=(",", ":")), encoding="utf-8")
     print(f"loads.json: {len(text) / 1e3:.0f} KB from {len(runs)} runs")
 
 
