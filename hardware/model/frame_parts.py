@@ -188,9 +188,9 @@ NEW = {
         {"head_pitch": On("head_pitch", "child", "both"), "head_yaw": On("head_yaw", "parent", "both")}, Print(up=neg(Y), walls=5, infill=1), mesh=(3, .8)),
     "turn_link": FramePart("turn_link",
         {"head_roll": [*horn((42.2, .1, 193.85), neg(X), 3.0, cross=True), Seat((-39.9, .1, 193.85), neg(X), 9.97, 7)],
-         "head_yaw": [*pa2([(30, y, 216.6) for y in (-10.15, 10.35)], Z), *pa2([(33.75, y, 184.3) for y in (-10.15, 10.35)], neg(Z)), Contact((36.4, .1, 200.45), X, (1, 12.4, 14)), Contact((31, 12.66, 200.45), Y, (5, 1, 14)), Contact((31, -12.46, 200.45), neg(Y), (5, 1, 14)),
+         "head_yaw": [*pa2([(30, y, 216.6) for y in (-10.15, 10.35)], Z), *(Screw((33.75, y, 184.3), neg(Z), 1.15, 1.9, 4.0, 6e4) for y in (-10.15, 10.35)), Contact((36.4, .1, 200.45), X, (1, 12.4, 14)), Contact((31, 12.66, 200.45), Y, (5, 1, 14)), Contact((31, -12.46, 200.45), neg(Y), (5, 1, 14)),
                       Contact((31, .1, 216.45), Z, (5.5, 12.4, 1)), Contact((31, .1, 184.45), neg(Z), (5.5, 12.4, 1))]},
-        {"head_roll": On("head_roll", "parent", "both"), "head_yaw": REST}, Print(up=neg(X), walls=5, infill=1), mesh=(3, .8)),
+        {"head_roll": On("head_roll", "parent", "both"), "head_yaw": REST}, Print(up=(0, .7071, .7071), walls=5, infill=1), mesh=(3, .8)),   # tilted by 45 degrees
     # Of the hip brackets only the left one: the right is its mirror image. hardware/body/frame/hips.py draws it
     "left_hip_bracket": FramePart("left_hip_bracket",
         {"left_hip_roll": horn((.05, 35, -.075), X), "left_hip_roll_idler": horn((-36.8, 35, -.075), neg(X)),

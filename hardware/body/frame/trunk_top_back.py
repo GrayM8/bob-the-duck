@@ -15,6 +15,7 @@ SHELF = 47.77, 51.2                 # underside: the feet of the battery cradle
 TIP, INSIDE, TUBE = -42.5, 17.05, 19.45   # how far the side walls reach into trunk_top_front, and their two faces
 ROOT, HIGH = 7.0, 65.0              # how far in the feet reach, and their top
 RIM = 2.5                           # how much thicker the shelf is round the hole for the motion sensor's cable
+TIE = -54.0, 60.0                   # how far forward the tie between the feet reaches, and its top
 LIP = -64.5                         # up to here the shelf is cut back below, and from there it slopes down at 45 degrees
 WEDGE = -90.0, 58.0                 # where the wedge between rail and foot begins, and its top
 FLOOR = 48.89                       # trunk_top_front's floor
@@ -54,6 +55,8 @@ def half():
     s += prism("top", [(a, INSIDE + 1), (a, 25.6), (-69, 25.6), (-68, 31), (GAP, 25.2), (GAP, INSIDE + 1)], lo, high) & prism("side", [(a, hi - 1), (a + 1, hi), (a + 1 + high - hi, high), (GAP, high), (GAP, hi - 1)], 0, 40)
     # a thicker rim round the hole for the motion sensor's cable
     s += prism("side", [(-80, hi - 1), (-80 + RIM + 1, hi + RIM), (GAP, hi + RIM), (GAP, hi - 1)], 0, ROOT + .1)
+    # a tie between the two feet, in one piece with the shelf's front edge
+    s += prism("side", [(GAP - 1, FLOOR + .1), (GAP - 1, hi), (GAP - 1 - (TIE[1] - hi), hi), (GAP - 1, TIE[1]), (TIE[0], TIE[1]), (TIE[0], FLOOR + .1)], 0, ROOT + .1)
     # slopes that stiffen the corners between wall, shelf and shield, and carry the beam
     for corner in ([(INSIDE, hi), (INSIDE - 4, hi), (INSIDE, hi + 4)], [(TUBE, hi), (25, hi), (TUBE, hi + 5.55)], [(INSIDE, under), (INSIDE - 4, under), (INSIDE, under - 4)], [(TUBE, under), (OUTSIDE, under), (TUBE, under - 5.95)]):
         s += prism("front", corner, END, GAP)
