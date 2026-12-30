@@ -185,7 +185,7 @@ Margin = what the plastic takes, divided by what it has to take. All at 60 °C n
 - **No thick pad on the brow.** This page used to ask for 5 to 6 mm of TPU there. That was wrong, see [The new head](#the-new-head).
 
 ## The new head
-**When he falls over onto a hard floor, one of the head's covers gets a crack in 3 to 45 of 100 falls, usually less than 1 cm long.** The first number is with the filament maker's strengths, the second with our careful ones. On a rug it hardly ever happens. It starts in a front corner of the white hood or beside the antenna on the white back. Expect a hairline. A piece that breaks off is unlikely, but the calculation can't rule it out in the hardest falls: there the place over its strength is up to 3 cm long. The parts inside hold: by the careful numbers the black deck gets a crack in 2 of 100 falls, by the maker's never. We accept that: a cover costs $2 to $3.
+**When he falls over onto a hard floor, one of the head's covers gets a crack in 7 to 39 of 100 falls, usually about 1 cm long.** The first number is with the filament maker's strengths, the second with our careful ones. On a rug it hardly ever happens. It starts in a front corner of the white hood or beside the antenna on the white back. Expect a hairline. A piece that breaks off is unlikely, but the calculation can't rule it out in the hardest falls: there the place over its strength is up to 4 cm long. The parts inside hold: by the careful numbers the black deck gets a crack in 2 of 100 falls, by the maker's never. We accept that: a cover costs $2 to $3.
 
 How it was judged, on 30 December with head v4.6: `uv run head_falls.py`. Five separate parts with real screws, faces that only push, every part with its layers as it is printed. 100 knocks with a shove of 0.6 to 1.6 m/s, of which 88 ended in a fall. Every place of the head that touches the floor gives as much as the calculated head does there. Careful = the strengths this page uses. Maker = the filament maker's own test bars, which are about 1.3 times stronger along and 1.8 times across the layers.
 
@@ -193,8 +193,8 @@ How it was judged, on 30 December with head v4.6: `uv run head_falls.py`. Five s
 
 | | Hard floor, careful | Hard floor, maker | Rug, careful | Rug, maker |
 |---|---|---|---|---|
-| **Head v4.6, white covers in ASA** | **45%** (15%) | **3%** (1%) | | |
-| v4.6 with hood and back in PolyMax PC | 15% (6%) | 1% (0%) | | |
+| **Head v4.6, white covers in ASA** | **39%** (25%) | **7%** (2%) | | |
+| v4.6 with hood and back in PolyMax PC | 14% (7%) | 2% (0%) | | |
 | Head v4.4, before its covers got thicker inside | 58% (40%) | 40% (0%) | 9% (6%) | 0% |
 | v4.4, hood in PolyMax PC | 57% (18%) | 27% (0%) | 6% (3%) | 0% |
 | v4.4, hood and back in PolyMax PC | 48% (13%) | 24% (0%) | 2% (0%) | 0% |
@@ -204,6 +204,7 @@ How it was judged, on 30 December with head v4.6: `uv run head_falls.py`. Five s
 | v4.4, no servo lets go while he falls | 58% (35%) | 35% (0%) | | |
 | v4.4, half the shove: he just tips over | 41% (21%) | 20% (0%) | | |
 
+- **The rows of v4.4 are from a coarser mesh.** With that one v4.6 had 45% (15%) and 3% (1%) in the same falls, so the mesh changes little here, and the comparison holds.
 - **What helped is a little plastic at the right places.** Softer washers, sliding covers and another way to fall change nothing: each time the floor pushes just as hard.
 - **What v4.6 has more, all inside, about 7 g:** the hood's lower front corners are filled behind the face, where a gap left only 2.5 mm of plastic. The back is 0.8 mm thicker round the antenna rings and 1.2 mm under the two long screws.
 - **What a crack is:** the calculation shows how large the place is where the plastic is over its strength, so where a crack starts. It doesn't show how far it runs. Across the layers this ASA takes [6.7 kJ/m²](https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf) to tear. The head stores about 1 J in a typical fall, and even if all of it went into one crack, that would be 5 cm in a 3 mm wall.
@@ -218,10 +219,10 @@ How it was judged, on 30 December with head v4.6: `uv run head_falls.py`. Five s
 
 | Part | Cracks, careful | Its cracks, middle and longest | Cracks, maker | To print again |
 |---|---|---|---|---|
-| Hood, white | 27 | 7 and 33 mm | 0 | 85 g of ASA, about $2.50 |
-| Back, white | 19 | 8 and 23 mm | 3 | 62 g, about $1.90 |
-| Deck, black, inside | 2 | 12 mm | 0 | 19 g, about $0.60 |
-| Floor, black | 2 | 6 mm | 0 | 61 g, about $1.80 |
+| Hood, white | 17 | 10 and 31 mm | 0 | 85 g of ASA, about $2.50 |
+| Back, white | 23 | 10 and 42 mm | 6 | 62 g, about $1.90 |
+| Deck, black, inside | 2 | 11 mm | 0 | 19 g, about $0.60 |
+| Floor, black | 2 | 9 and 10 mm | 0 | 61 g, about $1.80 |
 | Face with its carrier | 0 | | 0 | |
 
 **Print one spare hood and one spare back ahead,** about $4 of ASA.
@@ -232,12 +233,12 @@ How it was judged, on 30 December with head v4.6: `uv run head_falls.py`. Five s
 
 | Place | Of 88 falls | Takes | Took in v4.4 |
 |---|---|---|---|
-| Low front corner of the hood, beside the chin | 38 | 257 N | 187 N |
-| **Antenna hub, resting on the ring of the back shell** | 22 | 236 N | 204 N |
-| Rear corner | 16 | 249 N | 204 N |
-| Front upper corner, also used for getting up | 8 | 241 N | 223 N |
-| High side corner | 2 | 169 N | 140 N |
-| Low side corner | 2 | 209 N | 192 N |
+| Low front corner of the hood, beside the chin | 38 | 258 N | 187 N |
+| **Antenna hub, resting on the ring of the back shell** | 22 | 252 N | 204 N |
+| Rear corner | 16 | 244 N | 204 N |
+| Front upper corner, also used for getting up | 8 | 248 N | 223 N |
+| High side corner | 2 | 146 N | 140 N |
+| Low side corner | 2 | 205 N | 192 N |
 
 The floor pushes with 330 N in a typical fall and 450 N in a bad one.
 
@@ -249,7 +250,7 @@ The floor pushes with 330 N in a typical fall and 450 N in a bad one.
 
 **No thick pad on the brow.** The hood gives by itself, about 40 N per mm, and 6 mm of soft TPU is far stiffer (about 350 N per mm).
 
-**Getting up** pushes with about 65 N in the middle case and 170 N in 1 of 10, on the front upper corners. The careful margin is 2.7 in the middle case. In 2 of 88 get-ups the deck gets a crack by the careful numbers, in 1 by the maker's, on a rug in none. This counts everything after he starts to get up, so also tipping over again.
+**Getting up** pushes with about 65 N in the middle case and 170 N in 1 of 10, on the front upper corners. The careful margin is 2.7 in the middle case. In 1 of 88 get-ups the deck gets a crack, by the careful numbers and by the maker's, on a rug in none. This counts everything after he starts to get up, so also tipping over again.
 
 **Scuffing.** Each get-up rubs the front corners with about 0.1 J, each fall some place with about 0.4 J. Indoors, 300 get-ups leave a matte spot: printed ABS on something smooth loses [about 0.0003 mm³ per J](https://eprints.whiterose.ac.uk/id/eprint/195418/7/Impact%20of%20processing%20defects%20on%20microstructure%2C%20surface%20quality%2C%20and%20tribological%20performance%20in%203D%20printed%20polymers%20.pdf). On something like fresh sandpaper it loses [about 1.6 mm³ per J](https://pmc.ncbi.nlm.nih.gov/articles/PMC11548368/), which would take 2 mm off the corner, of 3.7 mm of plastic there. Concrete lies in between. So no wear part: a scuffed corner is part of his character, and a new hood is cheap.
 

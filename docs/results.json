@@ -1484,7 +1484,8 @@
      "got": "2.53",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -1553,7 +1554,8 @@
      "measured": false,
      "passed": false,
      "note": "When he gets up it holds 1.95 of 2.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -1623,7 +1625,8 @@
      "measured": false,
      "passed": true,
      "note": "Just so. The battery pulls at its two feet.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -1730,7 +1733,8 @@
      "got": "1.48",
      "measured": false,
      "passed": false,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -1784,7 +1788,8 @@
      "measured": false,
      "passed": false,
      "note": "The left one. When he gets up it holds 1.79 of 2. The right one holds 1.56 in a fall.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -1839,7 +1844,8 @@
      "measured": false,
      "passed": false,
      "note": "It gives first at the edge of a screw's seat.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -1876,7 +1882,8 @@
      "got": "2.17",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -2352,7 +2359,8 @@
      "got": "3.08",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -2411,7 +2419,8 @@
      "got": "1.98",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -2470,7 +2479,8 @@
      "got": "4.86",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -2509,7 +2519,8 @@
      "measured": false,
      "passed": true,
      "note": "The inner plate. The outer one holds 2.46.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -2571,7 +2582,8 @@
      "measured": false,
      "passed": true,
      "note": "In a fall. Getting up decides: 3.47 of 2.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -2632,7 +2644,8 @@
      "measured": false,
      "passed": true,
      "note": "In a fall.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -2693,7 +2706,8 @@
      "measured": false,
      "passed": true,
      "note": "The foot plate in a fall. The arms hold 3.5 and more.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "38f989e"
     }
    ]
   },
@@ -4105,6 +4119,18 @@
      "note": "The first number with the filament maker's strengths, the second with careful ones. Most cracks are shorter than 1 cm.",
      "from": "hardware/model/LOADS.md#the-new-head",
      "commit": "86eb3de"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.6",
+      "walk v2",
+      "sole v2.1"
+     ],
+     "got": "7 to 39 of 100 falls",
+     "measured": false,
+     "note": "The first number with the filament maker's strengths, the second with careful ones. The same falls as before, on a finer mesh. Most cracks are about 1 cm long.",
+     "from": "hardware/model/LOADS.md#the-new-head"
     }
    ]
   },
