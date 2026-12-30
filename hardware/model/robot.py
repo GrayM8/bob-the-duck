@@ -68,7 +68,7 @@ def joint_name(joint: str) -> str:
 
 
 # Most servos slide out along their case, and their horns come off first. These don't.
-OUT_ANOTHER_WAY = {"left_hip_yaw": FRONT, "right_hip_yaw": FRONT, "left_hip_roll": DOWN, "right_hip_roll": DOWN, "left_hip_pitch": BACK, "right_hip_pitch": BACK, "left_knee": LEFT, "right_knee": RIGHT, "left_ankle": DOWN, "right_ankle": DOWN}
+OUT_ANOTHER_WAY = {"left_hip_yaw": FRONT, "right_hip_yaw": FRONT, "left_hip_roll": DOWN, "right_hip_roll": DOWN, "left_hip_pitch": DOWN, "right_hip_pitch": DOWN, "left_knee": LEFT, "right_knee": RIGHT, "left_ankle": DOWN, "right_ankle": DOWN}
 OUT_WITH_HORNS = ("left_hip_yaw", "right_hip_yaw", "left_hip_pitch", "right_hip_pitch", "head_pitch")
 
 
@@ -275,15 +275,11 @@ def thigh_cover(side: str) -> list[Item]:
 
 
 def leg(side: str) -> list[Item]:
-    """One leg. new_legs.py draws all of it but the hip and the upper leg's covers."""
-    area, Side = f"{side} leg", side.capitalize()
+    """One leg. new_legs.py draws all of it but the hip blocks and the upper leg's covers."""
     p = lambda name: f"{side}_{name}"
-    bracket = stock(f"stock_{side}_roll_to_pitch", f"{side}_roll_to_pitch", f"{Side} hip bracket", "Joins the servo that leans the leg to the one that swings it.", 21.8)
     return [
         *new_legs.leg(side),
         *thigh_cover(side),
-        Item(p("hip_collar"), ours(p("hip_collar"), f"{Side} hip collar", "Covers the inside of the hip."), p("bracket"), area, pull=out(side), order=47),
-        Item(p("hip_bracket"), bracket, p("bracket"), area, (-19, 0, 64.93), pull=into(side), order=41),
         Item(p("hip_upper"), adapted.hip_upper(side), p("hip"), "body", pull=DOWN, order=45),
         Item(p("hip_lower"), adapted.hip_lower(side), p("hip"), "body", pull=BACK, order=24, may_touch=(p("hip_bearing"),)),
     ]
@@ -359,8 +355,8 @@ STEPS = [
         step
         for side in ("left", "right")
         for step in (
-            Step(f"{side.capitalize()} hip swing servo", "Put both horns on the servo and screw the inner thigh plate to its free horn. Plug in its cable. Then slide it into the hip bracket from the back and screw it in. The screws of the inner plate can't be reached later.", (f"{side}_hip_bracket", f"{side}_hip_collar", f"{side}_hip_pitch_servo", f"{side}_hip_pitch_servo_screw_*", f"{side}_hip_pitch_horn", f"{side}_hip_pitch_free_horn*", f"{side}_hip_pitch_*center_screw", f"{side}_thigh_inner_plate"), "Small Phillips screwdriver, 2.5 mm hex key", f"{side} leg"),
-            Step(f"{side.capitalize()} upper leg", "Screw the knee servo and the spacer to the inner thigh plate, then close it with the outer plate, which also goes onto the hip swing servo's horn.", (f"{side}_thigh_outer_plate", f"{side}_thigh_spacer", f"{side}_thigh_spacer_screw_*", f"{side}_hip_pitch_horn_screw_*", f"{side}_knee_servo*", f"{side}_knee_horn", f"{side}_knee_free_horn", f"{side}_knee_*center_screw"), "2.5 mm hex key", f"{side} leg"),
+            Step(f"{side.capitalize()} hip swing servo", "Put both horns on the servo and screw the inner thigh plate to its free horn. Plug in its cable. Screw the spacer to the plate. Swing the plate about 40 degrees back, bring the servo into the hip bracket from below, its front edge first, tilt it up under the roof and screw it in. The screws of the inner plate and the spacer can't be reached later.", (f"{side}_hip_bracket", f"{side}_hip_pitch_servo", f"{side}_hip_pitch_servo_screw_*", f"{side}_hip_pitch_horn", f"{side}_hip_pitch_free_horn*", f"{side}_hip_pitch_*center_screw", f"{side}_thigh_inner_plate", f"{side}_thigh_spacer", f"{side}_thigh_spacer_screw_*"), "Small Phillips screwdriver, 2.5 mm hex key", f"{side} leg"),
+            Step(f"{side.capitalize()} upper leg", "Screw the knee servo to the inner thigh plate, then close it with the outer plate, which also goes onto the hip swing servo's horn, with a washer under each screw. Press the three soft pads into their holes: two under the inner plate, one in front on the outer plate.", (f"{side}_thigh_outer_plate", f"{side}_thigh_spacer_out_screw_*", f"{side}_hip_pitch_horn_screw_*", f"{side}_hip_pitch_horn_washer_*", f"{side}_*_pad*", f"{side}_knee_servo*", f"{side}_knee_horn", f"{side}_knee_free_horn", f"{side}_knee_*center_screw"), "2.5 mm hex key", f"{side} leg"),
             Step(f"{side.capitalize()} lower leg", "Screw the inner shin plate to the knee's driving horn, with a washer under each screw, and the spacer to the plate. Plug the ankle's cable into the knee servo. Then screw the outer shin plate to the free horn and the spacer. Put both horns on the ankle servo, slide it up between the plates and hold it with its four small screws. Lay its cable in the channel, plug it in, and tie it down.", (f"{side}_shin_plate", f"{side}_shin_inner_plate", f"{side}_shin_spacer*", f"{side}_knee_*horn_screw_*", f"{side}_knee_*horn_washer_*", f"{side}_ankle_servo*", f"{side}_ankle_horn", f"{side}_ankle_free_horn", f"{side}_ankle_*center_screw", f"{side}_ankle_plus", f"{side}_ankle_minus"), "2.5 mm hex key", f"{side} leg"),
             Step(f"{side.capitalize()} foot", "Screw both arms to the foot plate. Lay the toe cap's shelf over the two studs, lower the foot cover over the arms and screw it on from below. The sole goes on last and hides those screws.", (f"{side}_foot_*arm", f"{side}_*_arm_screw_*", f"{side}_foot_plate", f"{side}_toe_cap", f"{side}_foot_shell", f"{side}_foot_cover_screw_*", f"{side}_sole", f"{side}_sole_screw_*"), "2 mm hex key", f"{side} foot"),
         )
@@ -387,7 +383,7 @@ STEPS = [
     Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the switch is off before you plug it in, and put the fuse in last.", ("battery", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
     Step("Body covers", "The middle first, then both halves of the belly, the chest, the neck collar and the tail.", ("trunk_mid", "pan_front", "pan_rear", "trunk_front", "neck_collar", "trunk_tail", "battery_latch")),
     Step("Thigh covers", "Screw the two caps to each thigh cover from inside.", ("*_thigh_shell", "*_hip_cap", "*_knee_cap", "*_cap_screw_?"), "1.3 mm hex key", "covers"),
-    Step("Leg covers", "Put on the thigh covers, then the shin guards.", ("*_shin_guard", "*_shin_guard_screw_*")),
+    Step("Leg covers", "Put on the thigh covers, with two screws each into the black posts, then the shin guards.", ("*_shin_guard", "*_shin_guard_screw_*", "*_thigh_cover_screw_*")),
 ]  # fmt: skip
 
 
@@ -461,9 +457,9 @@ MEET = {
     "heat_plate": "depth_camera headlamp",
     "*_hip_upper": "*_hip_yaw_horn *_hip_yaw_free_horn *_hip_roll_servo",
     "*_hip_lower": "*_hip_roll_servo",
-    "*_hip_bracket": "*_hip_roll_horn *_hip_roll_free_horn *_hip_pitch_servo *_hip_collar",
-    "*_thigh_outer_plate": "*_hip_pitch_horn *_hip_pitch_free_horn *_thigh_spacer *_knee_servo",
-    "*_thigh_inner_plate": "*_hip_pitch_horn *_hip_pitch_free_horn *_thigh_spacer *_knee_servo",
+    "*_hip_bracket": "*_hip_roll_horn *_hip_roll_free_horn *_hip_pitch_servo",
+    "*_thigh_outer_plate": "*_hip_pitch_horn *_thigh_spacer *_knee_servo",
+    "*_thigh_inner_plate": "*_hip_pitch_free_horn *_thigh_spacer *_knee_servo",
     "*_shin_plate": "*_knee_horn *_knee_free_horn *_shin_spacer *_ankle_servo",
     "*_shin_inner_plate": "*_knee_horn *_knee_free_horn *_shin_spacer *_ankle_servo",
     "*_foot_shell": "*_ankle_horn *_ankle_free_horn *_toe_cap *_foot_plate *_sole",

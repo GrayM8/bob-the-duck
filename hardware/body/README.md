@@ -43,16 +43,25 @@ Boxes that match its outside, in the form `training/learn/getup.py` uses: middle
 
 ## Our own frame parts
 
-Lower legs, feet and the head's bearing holder, drawn in `frame/`. The [3D model](../model/) has them. The simulated robot keeps its older, simpler legs until its next walk is ready.
+Legs, feet and the head's bearing holder, drawn in `frame/`. The [3D model](../model/) has them. The simulated robot keeps its older, simpler legs until its next walk is ready.
 
 | File | What it draws |
 |---|---|
+| `frame/hips.py` | The hip bracket, between the servo that leans the leg and the one that swings it. The black frame round the hip is part of it |
+| `frame/thighs.py` | Two thigh plates and the spacer between them. The outer one carries the white thigh cover on two posts |
 | `frame/legs.py` | Two shin plates and the spacer between them. Also the aluminum version of the inner plate, as STEP and as a DXF for a laser cutter, and a shim for the horns |
 | `frame/feet.py` | Foot plate, two arms, sole, foot cover, toe cap, ankle cap and shin guard |
 | `frame/bearing.py` | The holder of the head's rear bearing |
 | `frame/wires.py` | The way of the ankle's cable, and how its loop at the knee bends |
 
 `uv run --project ../../model legs.py` in that folder writes the STEP files into `_out/`, and the same goes for the others. For photos of them: `uv run photo.py hero foot` in `pictures/`. [FRAME.md](design/FRAME.md) says what the parts have to do and [LOADS.md](../model/LOADS.md) how strong they must be.
+
+### How a hip and a thigh work
+- **The bracket is one thick part,** because the whole leg hangs on it. It prints upside down, lying on its roof, and needs support only under the two arms. Carbon nylon, solid.
+- **The hip swing servo goes in from below,** with its horns, the inner thigh plate and the spacer already on it: front edge first, then tilt it up under the roof. A test follows that way.
+- **Where the swing ends:** nothing touches until 3 degrees past the joint's limits. Forward, a soft pad on the outer thigh plate then lands on the bracket. Backward there is nothing to hit. Two more pads under the inner plate end the knee's travel. All six pads of the robot are the same small TPU part, `knee_pad()` in `legs.py`, held by two pegs.
+- **Cables:** the one to the hip swing servo comes over the bracket's wall into the servo's upper socket. The one to the knee crosses the bracket's roof under two cable ties, hangs in a loose loop behind the hip's axis, and is tied once more to the outer thigh plate.
+- The inner thigh plate slopes at its rear edge, because the body comes near there when the leg is swung back with the foot turned out.
 
 ### How a lower leg works
 - The left leg is the mirror image of the right one. For that, the left knee and ankle servos sit turned half round, and turn the other way. The robot's software finds that in [`shared/servos.json`](../../shared/servos.json).

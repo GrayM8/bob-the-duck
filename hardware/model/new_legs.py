@@ -1,4 +1,4 @@
-"""Our own lower legs and feet: which part goes where, their screws, and the way of the ankles' wires.
+"""Our own legs: which part goes where, their screws, and the way of the ankles' wires.
 
     uv run new_legs.py    writes which way every servo turns into shared/servos.json
 
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from core import Item, Loop, Vec, Wire, turned
+from core import Item, Loop, Vec, Wire, turn_for, turned
 from parts import hardware, new_legs
 from screws import facing, tidy
 
@@ -26,17 +26,20 @@ def _spec():
     return frame_spec
 
 
-X, KNEE, ANKLE = -35.06, -78.72, -157.37  # x of the knee's and the ankle's axis, and their heights
+X, HIP, KNEE, ANKLE = -35.06, -0.07, -78.72, -157.37  # x of the hip swing's, the knee's and the ankle's axis, and their heights
 WASHER = 0.5  # thick
 FOOT = _spec().FOOT_FORWARD
 
 # What sits on a horn: the part, how much plastic is under each washer, and how long its four screws are
-ON_HORNS = {"knee_horn": ("shin_inner_plate", 4.9, 8), "knee_free_horn": ("shin_plate", 3.4, 6), "ankle_horn": ("foot_inner_arm", 4.9, 8), "ankle_free_horn": ("foot_outer_arm", 4.9, 8)}
+ON_HORNS = {"hip_pitch_horn": ("thigh_outer_plate", 4.9, 8), "knee_horn": ("shin_inner_plate", 4.9, 8), "knee_free_horn": ("shin_plate", 3.4, 6), "ankle_horn": ("foot_inner_arm", 4.9, 8), "ankle_free_horn": ("foot_outer_arm", 4.9, 8)}
 INWARD, OUTWARD = (0, 1, 0), (0, -1, 0)  # toward the other leg and away from it, on the right leg
 UP, DOWN = (0, 0, 1), (0, 0, -1)
 # Where two parts are screwed together with brass inserts, on the right leg:
 # name, screw length, through, into, way out to the head, face the insert sits in, plastic under the head, order, places
 JOINTS = [
+    ("thigh_cover", 8, "thigh_shell", "thigh_outer_plate", OUTWARD, 119.8, 2.6, 3, [(-56.5, -34), (-9.6, -34)]),
+    ("thigh_spacer", 10, "thigh_inner_plate", "thigh_spacer", INWARD, 72.0, 4.35, 43, [(X + a, HIP - 20.33) for a in (8, -8)]),
+    ("thigh_spacer_out", 10, "thigh_outer_plate", "thigh_spacer", OUTWARD, 109.2, 4.4, 10, [(X + a, HIP - 20.33) for a in (8, -8)]),
     ("shin_spacer", 10, "shin_inner_plate", "shin_spacer", INWARD, 72.15, 4.4, 10, [(X + a, KNEE - 20.33) for a in (8, -8)]),
     ("shin_spacer_out", 10, "shin_plate", "shin_spacer", OUTWARD, 109.35, 4.4, 10, [(X + a, KNEE - 20.33) for a in (8, -8)]),
     ("inner_arm", 12, "foot_inner_arm", "foot_plate", INWARD, 75.2, 5.85, 7, [(X - 17.5, -183.4), (X + 17.5, -183.4), (X, -178.6)]),
@@ -45,32 +48,35 @@ JOINTS = [
     ("sole", 8, "sole", "foot_plate", DOWN, -188.2, 1.3, 2, [(FOOT - 45.26, -90.25), (FOOT - 5.26, -90.25)]),
 ]  # fmt: skip
 
-STOCK = {
-    "thigh_outer_plate": ("left_knee_to_ankle_right_sheet", (-19, -181.2, 143.58), "Outer thigh plate", "Joins the hip to the knee servo on the outside.", 6.7),
-    "thigh_inner_plate": ("left_knee_to_ankle_left_sheet", (-19, -181.2, 143.58), "Inner thigh plate", "Joins the hip to the knee servo on the inside.", 7.1),
-    "thigh_spacer": ("leg_spacer", (-19, -181.3, 143.58), "Thigh spacer", "Keeps the two thigh plates apart.", 5.3),
-}  # fmt: skip
-
 
 def other_side(way: Vec) -> Vec:
     return way[0], -way[1], way[2]
 
 
 def leg(side: str) -> list[Item]:
-    """Everything below the hip but the servos and the upper leg's covers."""
+    """Everything from the hip bracket down but the servos and the upper leg's covers."""
     s = -1 if side == "right" else 1
     p = lambda name: f"{side}_{name}"
     away, inward = (0, s, 0), (0, -s, 0)
 
     def put(name, body, pull, order, **more):
         touch = tuple(p(other) for other in more.pop("touch", ()))
-        part = new_legs.part(side, name) if name in new_legs.PARTS else new_legs.stock(side, name, *STOCK[name])
-        return Item(p(name), part, p(body), f"{side} leg", pull=pull, order=order, may_touch=touch, **more)
+        return Item(p(name), new_legs.part(side, name), p(body), f"{side} leg", pull=pull, order=order, may_touch=touch, **more)
 
+    def pad(name, plate, at, turn, pull):
+        """One of the soft pads where a joint's travel ends. Its pegs sit in the plate."""
+        order = 10 if plate == "thigh_outer_plate" else 43
+        return Item(p(name), new_legs.soft_pad(), p("thigh"), f"{side} leg", tidy(at), turn, pull, order, held_by=(p(plate),), may_touch=(p(plate),), rides=p(plate))
+
+    low = lambda y: y if side == "left" else -y - 5.4  # y of a pad's one edge. It is 5.4 wide
     return [
+        put("hip_bracket", "bracket", inward, 41),
+        pad("hip_pad", "thigh_outer_plate", (X + 20, low(109.2), HIP - 21.7), turn_for(UP, (0, 1, 0)), (1, 0, 0)),
+        pad("knee_pad_back", "thigh_inner_plate", (X - 16.9, low(66.75), -64.3), (0, 0, 0), DOWN),
+        pad("knee_pad_front", "thigh_inner_plate", (X + 8.07, low(66.75), -58.1), (0, 0, 0), DOWN),
         put("thigh_outer_plate", "thigh", away, 10),
         put("thigh_inner_plate", "thigh", inward, 43, held_by=(p("hip_pitch_free_horn"),)),
-        put("thigh_spacer", "thigh", away, 12),
+        put("thigh_spacer", "thigh", away, 43),  # it stays on the inner plate until that is out of the hip bracket
         put("shin_plate", "shin", away, 10),
         put("shin_inner_plate", "shin", inward, 10),
         put("shin_spacer", "shin", away, 12),
@@ -86,7 +92,7 @@ def leg(side: str) -> list[Item]:
 
 
 def screws(items: dict[str, Item]) -> list[Item]:
-    """The screws, washers and brass inserts of both lower legs."""
+    """The screws and brass inserts that hold the legs together."""
     found = []
 
     def add(id, part, on, at, out, touches, order):
@@ -112,7 +118,7 @@ def screws(items: dict[str, Item]) -> list[Item]:
     return found
 
 
-PLATES = {"knee_horn": 72.15, "knee_free_horn": 109.35, "ankle_horn": 72.15, "ankle_free_horn": 109.35}  # how far each horn's face is from the robot's middle
+PLATES = {"hip_pitch_horn": 109.2, "hip_pitch_free_horn": 72.0, "knee_horn": 72.15, "knee_free_horn": 109.35, "ankle_horn": 72.15, "ankle_free_horn": 109.35}  # how far each horn's face is from the robot's middle
 
 
 def seated(horn: Item, face: float) -> Item:
@@ -123,7 +129,7 @@ def seated(horn: Item, face: float) -> Item:
 
 
 def horn_screws(items: dict[str, Item], horn: str, holes: list[tuple[np.ndarray, np.ndarray]]) -> list[Item]:
-    """The four screws of a knee or ankle horn, each on a washer so the plastic doesn't give way under it."""
+    """The four screws of a horn in ON_HORNS, each on a washer so the plastic doesn't give way under it."""
     side, _, name = horn.partition("_")
     plate, plastic, long = ON_HORNS[name]
     plate, servo, found = items[f"{side}_{plate}"], horn.replace("_free_horn", "_servo").replace("_horn", "_servo"), []

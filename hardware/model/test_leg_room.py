@@ -5,7 +5,7 @@ import shapes
 from robot import robot
 
 OURS = ("trunk_front", "trunk_mid", "trunk_tail", "pan_front", "pan_rear")
-TIGHTEST = [(-20.05, 12), (-20.05, -40), (-20.05, -70), (0, -70), (20.05, -40), (20.05, 0)]  # lean and swing
+TIGHTEST = [(-20.05, 12), (-20.05, -40), (-20.05, -70), (-4, -12), (-4, -40), (0, -70), (20.05, -40), (20.05, 0)]  # lean and swing
 
 
 def test_the_body_leaves_the_leg_3_mm():

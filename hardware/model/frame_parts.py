@@ -126,6 +126,9 @@ def shin(face, out, servo_y, servo_z, end):
     return FramePart("right_shin_plate", {"right_knee": on_horn(x, face, z, out),
                                           "leg": [*(m3((x + a, face, z - 20.33), out) for a in (8, -8)), *pa2([(x + a, servo_y, servo_z) for a in (10.25, -10.25)], out)]},
                      {"right_knee": On("right_knee", "child", end), "leg": REST}, Print(up=out, infill=1))
+def thigh(face, out, servo_y, servo_z, end):
+    """Our thigh plates, printed solid: the same, one joint further up."""
+    return FramePart("right_thigh_plate", **sheet("right", face, face, 1 if out[1] > 0 else -1, servo_y, servo_z, -.07, "right_hip_pitch", end), how=Print(up=out, infill=1))
 FOOT_SCREWS = (-17.5, -183.4), (17.5, -183.4), (0, -178.6)   # x from the ankle, z
 def foot_arm(name, face, out, edge, end):
     """The arms of our feet, printed solid: four screws on an ankle horn and three into the foot plate, whose side they lie on."""
@@ -159,7 +162,14 @@ NEW = {
          "battery": [Contact((-91, 0, 8.5), neg(Z), (36, 29, 1)), Contact((-91, 0, 32.5), Z, (36, 29, 1)), Contact((-91, 30.5, 20.5), Y, (36, 1, 10)), Contact((-91, -30.5, 20.5), neg(Y), (36, 1, 10)),
                      Contact((-53.2, 0, 20.5), X, (1, 28, 9)), *(Contact((-136.85, y, 21), neg(X), (1, 1.2, 8)) for y in (31.7, -31.7))]},
         {"battery": On("payload", "parent"), "trunk_top_back": REST}, Print(up=X, walls=5), temp=50, mesh=(3.5, 1)),
-    # Of the lower legs only the right one: the left is its mirror image. hardware/body/frame/legs.py draws them
+    # Of the hip brackets only the left one: the right is its mirror image. hardware/body/frame/hips.py draws it
+    "left_hip_bracket": FramePart("left_hip_bracket",
+        {"left_hip_roll": horn((.05, 35, -.075), X), "left_hip_roll_idler": horn((-36.8, 35, -.075), neg(X)),
+         "left_hip_pitch": [*case([(-26.8, 106.1, 10.2), (-6.1, 106.1, 10.2), (-6.1, 106.1, -10.3)], Y), Contact((-15, 73.9, 0), neg(Y), (15, 1, 12.6)), Contact((.05, 90, 0), X, (1, 14, 12.3)),
+                            Contact((-22, 90, 12.49), Z, (22, 14, 1)), Contact((-4, 90, -12.36), neg(Z), (4, 14, 1)), Contact((-37, 104.7, 11.5), Y, (6.5, 1, .8), maybe=True)]},
+        {"left_hip_roll": On("left_hip_roll", "child", "drive"), "left_hip_roll_idler": On("left_hip_roll", "child", "second"), "left_hip_pitch": REST}, Print(up=neg(Z), infill=1), mesh=(3.4, 1)),
+    # Of the legs only the right one, and the left is its mirror image. thighs.py and legs.py there draw them
+    "right_thigh_outer_plate": thigh(-109.2, neg(Y), -107.2, -45.97, "drive"), "right_thigh_inner_plate": thigh(-72.0, Y, -75.2, -49.72, "second"),
     "right_shin_plate": shin(-109.35, neg(Y), -107.3, -124.62, "second"), "right_shin_inner_plate": shin(-72.15, Y, -75.3, -128.37, "drive"),
     # and of the feet, from hardware/body/frame/feet.py
     "right_foot_outer_arm": foot_arm("right_foot_outer_arm", -109.35, neg(Y), -107.4, "second"), "right_foot_inner_arm": foot_arm("right_foot_inner_arm", -72.15, Y, -75.2, "drive"),

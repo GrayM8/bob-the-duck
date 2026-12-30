@@ -303,8 +303,6 @@ def sinks(c, r0, y): return fuse(*[ring("side", (p[0], y, p[1]), [(0, -1), (2.0,
 def leg(side):
     s, L = (1, "left") if side > 0 else (-1, "right"); m = (lambda q: q) if s > 0 else mirror_y
     def add(name, body, shape, *a): put(f"{L}_{name}", f"{L}_{body}", m(shape), *a)
-    arm = slab("side", cut45(-46.1, 9.2, -19, 19, 4.5), 63, 66.4, 1.4) - prism("side", rectp(-42.8, 5.8, -15.6, 15.6), 40, 80)
-    add("hip_collar", "bracket", arm, DARK)
     # thigh: one wedge from hip to knee, open inside
     S, TH = THIGH, thigh_hull()
     th = TH.layer(-2.2, 0) - box(-200, 200, 0, 69.4, -200, 200)

@@ -1,4 +1,4 @@
-"""Our own lower legs and feet, drawn in hardware/body/frame/legs.py and feet.py. In robot coordinates."""
+"""Our own legs, drawn in hardware/body/frame: hips.py, thighs.py, legs.py and feet.py. In robot coordinates."""
 
 import sys
 from functools import lru_cache, partial
@@ -11,13 +11,17 @@ from core import Body, Part, Shape
 FRAME = Path(__file__).parents[2] / "body" / "frame"
 DESIGN = FRAME.parent / "design"
 STOCK = Path(__file__).parents[3] / "training" / "open_duck"
-SOURCES = (*(FRAME / f"{name}.py" for name in ("outline", "legs", "feet")), DESIGN / "design.py", DESIGN / "frame_spec.py")
+SOURCES = (*(FRAME / f"{name}.py" for name in ("outline", "hips", "thighs", "legs", "feet")), DESIGN / "design.py", DESIGN / "frame_spec.py")
 
 WHITE, BLACK = "#e6e5e0", "#17181a"  # the design's two filaments
 NYLON, ASA, TPU, SOFT_TPU = ("carbon nylon (PA612-CF15)", 1.03), ("ASA", 1.07), ("TPU", 1.21), ("soft TPU (85A)", 1.2)  # and grams per cubic centimeter
 
 # name: what to call it, what it is for, plastic, color, cubic centimeters. test_new_legs.py keeps the last one honest.
 PARTS = {
+    "hip_bracket": ("Hip bracket", "Joins the servo that leans the leg to the one that swings it.", NYLON, BLACK, 56.3),
+    "thigh_outer_plate": ("Outer thigh plate", "Takes the leg's force from the hip swing servo, and carries the thigh cover.", NYLON, BLACK, 14.7),
+    "thigh_inner_plate": ("Inner thigh plate", "Joins the hip to the knee servo on the inside.", NYLON, BLACK, 13.6),
+    "thigh_spacer": ("Thigh spacer", "Keeps the two thigh plates apart.", NYLON, BLACK, 8.0),
     "shin_plate": ("Outer shin plate", "Joins the knee to the ankle servo on the outside, and guides the ankle's cable.", NYLON, BLACK, 10.8),
     "shin_inner_plate": ("Inner shin plate", "Takes the knee's force to the ankle servo.", NYLON, BLACK, 14.3),
     "shin_spacer": ("Shin spacer", "Keeps the two shin plates apart. Its length fits the leg to the servo's horns.", NYLON, BLACK, 8.4),
@@ -47,9 +51,11 @@ def mirror(solid):
 def _drawn() -> dict:
     sys.path.insert(0, str(FRAME))
     import feet
+    import hips
     import legs
+    import thighs
 
-    return legs.parts() | feet.parts()
+    return hips.parts() | thighs.parts() | legs.parts() | feet.parts()
 
 
 def _bodies(id: str) -> list[Body]:
@@ -65,18 +71,15 @@ def part(side: str, name: str) -> Part:
     )  # fmt: skip
 
 
-def _stock(file: str, at: tuple, side: str, color: str, finish: str) -> list[Body]:
-    import trimesh
+def soft_pad() -> Part:
+    """Where a joint's travel ends: a thigh plate rests on this, so that plastic never meets plastic. Two pegs hold it in the plate."""
 
-    mesh = trimesh.load(STOCK / f"{file}.stl")
-    solid = np.array(mesh.vertices) * 1000 + at, np.array(mesh.faces)
-    return [Body(file, mirror(solid) if side == "left" else solid, color, finish)]
+    def drawn() -> list[Body]:
+        _drawn()
+        import legs
 
+        return [Body("soft_pad", legs.knee_pad(), BLACK, "rubber")]
 
-def stock(side: str, name: str, file: str, at: tuple, words: str, purpose: str, grams: float, material="PLA", finish="plastic") -> Part:
-    """A part of the published robot, `at` its place in the right leg. The left leg gets its mirror image."""
-    note = "The published Open Duck Mini v2 part" + (", mirrored" if side == "left" else "") + ". Weight estimated from its volume."
-    return Part(
-        f"new_{side}_{name}", f"{side.capitalize()} {words.lower()}", "printed", "frame", purpose, partial(_stock, file, at, side, BLACK, finish),
-        Shape("maker file", "https://github.com/apirrone/Open_Duck_Mini", 0.2, note), grams, material,
-    )  # fmt: skip
+    plastic, density = TPU
+    note = "Our own design, so this is the exact shape."
+    return Part("soft_pad", "Soft stop", "printed", "frame", "Softens the blow when a joint reaches the end of its travel.", drawn, Shape("maker file", tolerance=0.2, note=note), round(0.18 * density, 1), plastic)
