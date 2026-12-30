@@ -82,7 +82,7 @@ The three trunk parts are drawn: [`../frame/`](../frame/README.md). What they ha
 - Two plates on the servo stand proud and slide through on the way in: label (14 wide, down to z 47.89) and rear cover (18.5 wide, up to z 82.89). The cover and the end of the shaft slide in **under** the roof, in channels. The roof stays closed to the front.
 - The hip part below has a cone round the horn: 21.6 wide at z 44.79, 20.6 at 45.5. Open the floor to 22.6 at the bottom.
 - The heads of the front screws (x -27.3) pass 0.5 from that cone, so they must sit at z 46.64 or higher.
-- Neck servo: case x -11.36 to 13.36, y ±16, bottom at z 54.89. It comes in from the front, and `neck_plate` closes the pocket. Label and rear cover are proud here too. Only the front two of its lower screws can be reached with the hips in place, so only those are used.
+- Neck servo: case x -11.36 to 13.36, y ±16, bottom at z 54.89. It comes in from above, and `neck_plate` closes the pocket in front. Label and rear cover are proud here too. Only the front two of its lower screws can be reached with the hips in place, so only those are used.
 - Plugs: yaw servos on top, x -36 to -30, y ±(25 to 45). Neck servo on the robot's right side, z 73 to 78.6. Keep both open so a plug (9.9 x 5 x 9) goes in by hand.
 
 **trunk_top_back** carries the battery cradle (four screws), the power board (four posts) and the motion sensor.
@@ -163,7 +163,7 @@ Where sources disagree:
 ## Building order
 1. Inserts and bearings in. Back part onto front part (J2).
 2. Yaw servos in from the front with their driven horn on, six screws each, plugs in.
-3. Neck servo in from the front, two screws from the sides, then neck_plate with six. This also works later, with the hips on.
+3. Neck servo in from above, two screws from the sides, then neck_plate with six. This also works later, with the hips on.
 4. Hip parts onto the yaw horns from below.
 5. trunk_bottom up from below, hip shafts into the bearings, four J1 screws.
 6. Sensor, then the cradle with its four long screws, then the power board. Shells last.

@@ -8,7 +8,7 @@ The `.obj` files in this folder are something else: the community parts that the
 |---|---|---|---|---|
 | Hip carrier, `trunk_bottom` | `trunk_bottom.py` | Holds the two bearings the legs hang from | Carbon fiber nylon (PA612-CF) | 46 g |
 | Front deck, `trunk_top_front` | `trunk_top_front.py` | Holds both hip turn servos and the neck servo | ASA | 70 g |
-| Neck plate, `neck_plate` | `trunk_top_front.py` | Closes the neck servo's pocket and ties its two posts together | ASA | 6 g |
+| Neck plate, `neck_plate` | `trunk_top_front.py` | Closes the neck servo's pocket and ties its two posts together | ASA | 8 g |
 | Back cage, `trunk_top_back` | `trunk_top_back.py` | Carries the battery cradle, the motion sensor and the power board, and shields the board from below | **ASA only** | 38 g |
 | Battery cradle, `battery_cradle` | `battery_cradle.py` | Battery, charging jack and power switch | ASA | 51 g |
 | Battery bar, `battery_bar` | `battery_cradle.py` | A fork behind the battery that keeps it in | ASA | 7 g |
