@@ -53,14 +53,13 @@ JOINTS = [
     ("inner_arm", 12, "foot_inner_arm", "foot_plate", INWARD, 75.2, 5.85, 7, [(X - 17.5, -183.4), (X + 17.5, -183.4), (X, -178.6)]),
     ("outer_arm", 10, "foot_outer_arm", "foot_plate", OUTWARD, 107.4, 4.65, 7, [(X - 17.5, -183.4), (X + 17.5, -183.4), (X, -178.6)]),
     ("foot_cover", 12, "foot_plate", "foot_shell", DOWN, -180.1, 5.6, 4, [(FOOT + 2.5, -76.5), (FOOT + 2.5, -104.5), (FOOT - 66.5, -90.0)]),
-    ("sole", 8, "sole", "foot_plate", DOWN, -188.2, 3.0, 2, [(FOOT - 45.26, -90.25), (FOOT - 5.26, -90.25)]),
+    ("sole", 8, "sole", "foot_plate", DOWN, -188.2, 1.7, 2, [(FOOT - 45.26, -90.25), (FOOT - 5.26, -90.25)]),
 ]  # fmt: skip
 
 STOCK = {
     "thigh_outer_plate": ("left_knee_to_ankle_right_sheet", (-19, -181.2, 143.58), "Outer thigh plate", "Joins the hip to the knee servo on the outside.", 6.7),
     "thigh_inner_plate": ("left_knee_to_ankle_left_sheet", (-19, -181.2, 143.58), "Inner thigh plate", "Joins the hip to the knee servo on the inside.", 7.1),
     "thigh_spacer": ("leg_spacer", (-19, -181.3, 143.58), "Thigh spacer", "Keeps the two thigh plates apart.", 5.3),
-    "sole": ("foot_bottom_tpu", (FOOT - 18.5, -180.1, 65.43), "Sole", "Soft grip against the floor.", 14.2),
 }  # fmt: skip
 
 
@@ -76,7 +75,7 @@ def leg(side: str) -> list[Item]:
 
     def put(name, body, pull, order, **more):
         touch = tuple(p(other) for other in more.pop("touch", ()))
-        part = new_legs.part(side, name) if name in new_legs.PARTS else new_legs.stock(side, name, *STOCK[name], **more.pop("look", {}))
+        part = new_legs.part(side, name) if name in new_legs.PARTS else new_legs.stock(side, name, *STOCK[name])
         return Item(p(name), part, p(body), f"{side} leg", pull=pull, order=order, may_touch=touch, **more)
 
     return [
@@ -93,7 +92,7 @@ def leg(side: str) -> list[Item]:
         put("foot_shell", "foot", UP, 4, touch=("foot_plate", "toe_cap", "foot_inner_arm", "foot_outer_arm")),
         put("toe_cap", "foot", UP, 5, held_by=(p("foot_shell"),), touch=("foot_plate", "foot_shell")),
         put("ankle_cap", "foot", away, 1, touch=("foot_outer_arm", "foot_shell")),
-        put("sole", "foot", DOWN, 2, touch=("foot_plate", "foot_shell", "toe_cap"), look={"material": "TPU", "finish": "rubber"}),
+        put("sole", "foot", DOWN, 2, touch=("foot_plate", "foot_shell", "toe_cap")),
     ]
 
 

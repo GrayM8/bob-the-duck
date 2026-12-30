@@ -10,7 +10,7 @@ takes the knee's whole twist, so it is the strong one. FRAME.md says what both h
 import sys
 from pathlib import Path
 
-from build123d import Axis, ExportDXF, Pos, Rot, Unit, export_step
+from build123d import Axis, Cylinder, ExportDXF, Pos, Rot, Unit, export_step
 
 HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "design"), str(HERE.parents[1] / "model")]
@@ -158,11 +158,17 @@ def shim(thick=0.4):
     return rod(0, 0, 20, 0, thick) - rod(0, 0, 8.2, -1, 9) - sum((rod(u, w, rules.CLEARANCE["M3"], -1, 9) for u, w in HORN[1:]), rod(*HORN[0], rules.CLEARANCE["M3"], -1, 9))
 
 
+def knee_pad():
+    """A soft stop for the ends of the knee's travel, of TPU. Two of them click into the inner thigh plate, where the
+    inner shin plate's edge arrives 3.5 degrees past each limit. Drawn with its pegs up."""
+    return box(-4.5, 4.5, 0, THICK, -2.5, 0) + both(lambda s: Pos(s * 2.5, THICK / 2, 1.9) * Cylinder(1.55, 4.2))
+
+
 def spare():
     """What isn't on the robot: the outer plate as it goes to the printer, the aluminum version of the inner plate, and a
     shim. The left metal plate is the right one turned over."""
     right = {"shin_plate_for_printing": place(outer(for_printing=True), OUTER, -1), "shin_metal_plate": place(metal_plate(), INNER, 1), "shin_metal_pad": place(metal_pad(), INNER, 1)}
-    return {"horn_shim": shim()} | {f"right_{name}": solid for name, solid in right.items()} | {f"left_{name}": flipped(solid) for name, solid in right.items()}
+    return {"horn_shim": shim(), "knee_pad": knee_pad()} | {f"right_{name}": solid for name, solid in right.items()} | {f"left_{name}": flipped(solid) for name, solid in right.items()}
 
 
 def main():

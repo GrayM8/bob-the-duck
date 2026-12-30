@@ -20,7 +20,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "design"), str(HERE.parents[1] / "m
 import design_rules as rules  # noqa: E402
 import legs  # noqa: E402
 import numpy as np  # noqa: E402
-from build123d import Axis, Box, Cylinder, Plane, Polyline, Pos, Rot, export_step, extrude, make_face, revolve  # noqa: E402
+from build123d import Axis, Box, Cylinder, Plane, Polyline, Pos, Rot, export_step, extrude, loft, make_face, revolve  # noqa: E402
 from outline import flipped, octagon, plate, rod, rounded, wedge  # noqa: E402
 from parts.printed import _design  # noqa: E402
 
@@ -30,7 +30,7 @@ Hull, T15, chamfer_ring = D["Hull"], D["T15"], D["chamfer_ring"]
 X, Z = legs.KNEE[0], legs.KNEE[1] + legs.ANKLE  # the ankle's axis
 IN, OUT = -legs.INNER, -legs.INNER + legs.WIDE  # y of the two horns' faces. As at the knee, the free horn slides to fit
 MIDDLE = 90.7  # y of the middle of the cover
-WALL = 2.2  # of the cover
+WALL = 1.7  # of the cover and the toe cap: four print lines
 HALF = 25.6  # half the cover's width
 SIDES = 67.15, OUT + legs.GRIP  # y where the arms end, just inside the cover's walls. The outer horn's washers lie on that face, under the ankle cap
 SOLE, DECK, SADDLE = -188.2, -180.2, -174.4  # heights: the sole's flat top, the top of the foot plate, and its middle, 1 below the servo's corners
@@ -124,6 +124,67 @@ def foot_plate():
     x, y = COVER_BOLTS[2]
     shape -= block(x - 9, x + 5.2, y - 5.8, y + 5.8, DECK, 0)  # room in the saddle for the cover's rear post
     return shape
+
+
+# ---------------------------------------------------------------- the soft sole
+# Its outside keeps the size and the rounded bottom of the published sole: how deep below its flat top, where it begins
+# and ends along the foot, half its width, and how much of each corner is cut off.
+SOLE_OUTSIDE = [(0, -72.3, 29.1, 20.3, 4), (5.0, -70.6, 28.2, 14.0, 5), (7.3, -67.0, 25.9, 10.6, 6), (8.0, -64.0, 23.1, 8.0, 6)]
+BOTTOM, SIDE, RIB, LEAN = 1.6, 1.35, 0.8, 2.8  # bottom, outer wall (measured level: 0.85 straight through), ribs, and how far a rib's knee stands to the side
+RIBS = [(0, 1), (-6, -1), (6, 1)]  # y of each, and the way its knee points
+HUB = 4.4  # radius of the solid ring under each screw
+
+
+def boat(inset=0.0, deep=8.0):
+    """The outside of the sole, or the same moved inward and only this deep."""
+    depths = [down for down, *_ in SOLE_OUTSIDE if down < deep] + [deep]
+    layers = []
+    for down in depths:
+        back, front, half, cut = (np.interp(down, [row[0] for row in SOLE_OUTSIDE], [row[k] for row in SOLE_OUTSIDE]) for k in (1, 2, 3, 4))
+        x0, x1, h, c = SHIFT + back + inset, SHIFT + front - inset, half - inset, cut - 0.6 * inset
+        ring = [(x0 + c, -h), (x1 - c, -h), (x1, -h + c), (x1, h - c), (x1 - c, h), (x0 + c, h), (x0, h - c), (x0, -h + c)]
+        layers.append(make_face(Polyline(*[(x, MIDDLE + y, SOLE - down) for x, y in ring], close=True)))
+    return loft(layers, ruled=True)
+
+
+def sole():
+    """Of soft TPU (85A). Thin bent ribs along the foot give way under a landing. The cells between them are open only to
+    the foot plate, so no dirt gets in. A soft cone round each screw closes the bottom there too."""
+    room = boat(SIDE, 8 - BOTTOM)
+    ribs = None
+    for y, way in RIBS:
+        h = 8 - BOTTOM
+        line = [(y, 0.5), (y, 0), (y + way * LEAN, -h / 2), (y, -h), (y, -h - 0.5)]
+        strip = Plane((-100, MIDDLE, SOLE), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * thick_line(line, RIB)
+        ribs = strip if ribs is None else ribs + strip
+    shape = boat() - (room - ribs)
+    assert shape.volume > 6000, "the outer wall is missing"
+    for x, y in SOLE_BOLTS:
+        at = Pos(x, y, SOLE)
+        cone = [(0, 1), (0, -9), (6.3, -9), (6.3, -6.9), (HUB, -3.7), (HUB, 1)]
+        shape -= at * lathe([(0, 1), (0, -9), (9.0, -9), (9.0, -6.6), (6.0, 1)]) & block(-200, 200, 0, 200, SOLE - 7.99, SOLE + 1)
+        shape += at * lathe([(0, 0), (HUB, 0), (HUB, -3.2), (9.6, -8 + BOTTOM), (9.6, -8), (7.6, -8), (8.2, -6.5), (HUB - 0.2, -3.65), (0, -3.6)]) & boat()
+        shape -= upright(x, y, M3, SOLE - 9, SOLE + 1) + upright(x, y, HEAD, SOLE - 9, SOLE - 1.7)
+    return shape
+
+
+def thick_line(points, thick):
+    """A band round a bent line, extruded 200 along the foot."""
+    half = thick / 2
+    left, right = [], []
+    for k, (y, z) in enumerate(points):
+        ways = [(b[0] - a[0], b[1] - a[1]) for a, b in zip(points[max(k - 1, 0) : k + 1], points[max(k, 1) if k else 1 : k + 2])] or [(0, -1)]
+        normals = [(-dz / math.hypot(dy, dz), dy / math.hypot(dy, dz)) for dy, dz in ways]
+        ny, nz = sum(n[0] for n in normals) / len(normals), sum(n[1] for n in normals) / len(normals)
+        size = ny * ny + nz * nz
+        left.append((y + ny / size * half, z + nz / size * half))
+        right.append((y - ny / size * half, z - nz / size * half))
+    return extrude(make_face(Polyline(*left, *right[::-1], close=True)), 200)
+
+
+def lathe(points):
+    """Turned round an upright axis: (radius, height) pairs."""
+    return revolve(Plane.XZ * make_face(Polyline(*points, close=True)), Axis.Z)
 
 
 # ---------------------------------------------------------------- the covers
@@ -221,7 +282,7 @@ def shin_guard():
 
 def parts():
     """Every part of both feet and the shin covers, in robot coordinates."""
-    left = {"foot_plate": foot_plate(), "foot_outer_arm": arm(True), "foot_inner_arm": arm(False), "foot_shell": foot_cover(), "toe_cap": toe_cap(), "ankle_cap": ankle_cap(), "shin_guard": shin_guard()}
+    left = {"foot_plate": foot_plate(), "foot_outer_arm": arm(True), "foot_inner_arm": arm(False), "foot_shell": foot_cover(), "toe_cap": toe_cap(), "ankle_cap": ankle_cap(), "sole": sole(), "shin_guard": shin_guard()}
     left = {name: max(solid.solids(), key=lambda s: s.volume) for name, solid in left.items()}
     return {f"left_{name}": solid for name, solid in left.items()} | {f"right_{name}": flipped(solid) for name, solid in left.items()}
 
