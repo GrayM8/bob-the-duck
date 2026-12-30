@@ -19,6 +19,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `check.py` | Finds parts that overlap, are too close, or can't be reached |
 | `loads.py` | What pushes and bends every joint and shell part, as data. [What it means, wall sizes and which plastic](LOADS.md) |
 | `frame_parts.py`, `strength.py` | What holds each frame part, and a check whether a new shape is strong enough |
+| `wire_check.py` | Finds wires that go through a part, in many poses. The wires that still do are listed in `test_wire_check.py`, and that list may only get shorter |
 | `cut.py` | Draws a true-to-scale cut through the robot, or around one part, with overlaps in pink |
 | `find_room.py` | Finds the roomiest place for a part or a box of any size, with the parts you name taken out |
 | `swept_room.py` | Maps the room inside the body that legs and neck never reach, for designing new frame parts |
