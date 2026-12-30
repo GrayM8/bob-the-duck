@@ -14,18 +14,31 @@ import pytest
 import results
 
 
+def result(day: str, on: str, got: str, **more) -> dict:
+    return {"day": day, "on": [on], "got": got, "measured": False, "from": "README.md", **more}
+
+
+# A list of their own for all tests but the first two, so that no new result can break them
+SMALL = {"tests": {
+    "shoves": {"group": "walking", "name": "Shoves survived", "what": "Shoves from all sides while he walks.", "run": "cd training && uv run judge.py walk",
+               "results": [result("2026-12-28", "walk v1", "277 of 288"), result("2026-12-29", "walk v2", "282 of 288")]},
+    "one-servo": {"group": "bench", "name": "One servo", "what": "Its current while it moves.", "goal": "what the simulation says", "how": "With a watt meter.", "results": []},
+}}  # fmt: skip
+
+
 @pytest.fixture
 def data():
-    return copy.deepcopy(results.load())
+    return copy.deepcopy(SMALL)
 
 
-def test_the_list_makes_sense(data):
-    assert results.problems(data) == []
+def test_the_list_makes_sense():
+    assert results.problems(results.load()) == []
 
 
-def test_the_page_matches_the_list(data):
-    assert results.PAGE.read_text(encoding="utf-8") == results.page(data), "Run `python docs/results.py`."
-    assert results.DATA.read_text(encoding="utf-8") == results.text(data)
+def test_the_page_matches_the_list():
+    real = results.load()
+    assert results.PAGE.read_text(encoding="utf-8") == results.page(real), "Run `python docs/results.py`."
+    assert results.DATA.read_text(encoding="utf-8") == results.text(real)
 
 
 @pytest.mark.parametrize("change, said", [
@@ -65,11 +78,11 @@ def test_the_page_shows_the_newest_that_holds(data):
 
 
 def test_it_says_whether_anything_was_measured(data):
-    assert "Nothing has been measured on a real part yet" in results.page({"tests": {id: {**test, "results": [one for one in test["results"] if not one["measured"]]} for id, test in data["tests"].items()}})
-    data["tests"]["sole-scale"]["results"].append({"day": "2027-01-01", "on": ["sole v2.1"], "got": "7.5 kg", "measured": True, "passed": True, "note": "On a bathroom scale."})
+    assert "Nothing has been measured on a real part yet" in results.page(data) and "**0 of 1** tests done" in results.page(data)
+    data["tests"]["one-servo"]["results"].append({"day": "2027-01-01", "on": ["wiring v4"], "got": "0.4 A", "measured": True, "passed": True, "note": "With a watt meter."})
     assert results.problems(data) == []
     page = results.page(data)
-    assert "results were measured on real parts" in page and "| **7.5 kg**<br>passes<br>On a bathroom scale.<br>Sole v2.1<br>Jan 1, 2027 |" in page
+    assert "**1 of 3 results were measured on real parts,**" in page and "| **0.4 A**<br>passes<br>With a watt meter.<br>Wiring v4<br>Jan 1, 2027 |" in page
 
 
 def test_two_lists_go_together(data):
@@ -89,14 +102,13 @@ def test_two_lists_go_together(data):
 
 @pytest.fixture
 def run(tmp_path):
-    """Runs the command on a copy, with the files the list names."""
+    """Runs the command in a small repo with the small list."""
     shutil.copytree(results.HERE, tmp_path / "docs", ignore=shutil.ignore_patterns("__pycache__", "versions"))
-    for file in {word for test in results.load()["tests"].values() for word in [test.get("run", ""), *(one.get("run", "") for one in test["results"])]}:
-        folder, _, rest = file.removeprefix("cd ").partition(" && ")
-        for script in (word for word in rest.split() if word.endswith(".py")):
-            (tmp_path / folder / script).parent.mkdir(parents=True, exist_ok=True)
-            (tmp_path / folder / script).touch()
-    (tmp_path / "README.md").touch()
+    (tmp_path / "docs" / "results.json").write_text(results.text(SMALL), encoding="utf-8", newline="\n")
+    (tmp_path / "docs" / "results.md").write_text(results.page(SMALL), encoding="utf-8", newline="\n")
+    (tmp_path / "training").mkdir()
+    for file in ("README.md", "training/judge.py"):
+        (tmp_path / file).touch()
 
     def run(*words: str):
         done = subprocess.run([sys.executable, "docs/results.py", *words], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
@@ -134,6 +146,5 @@ def test_the_commands(run):
     (["new", "shoves", "--group", "walking", "--name", "Again", "--what", "The same thing again.", "--run", "cd training && uv run judge.py walk"], "is there already"),
 ])  # fmt: skip
 def test_mistakes_change_nothing(run, words, answer):
-    before = results.load()["tests"]
     code, said, tests = run(*words)
-    assert code and answer in said and tests == before, said
+    assert code and answer in said and tests == SMALL["tests"], said
