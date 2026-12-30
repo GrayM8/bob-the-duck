@@ -135,7 +135,7 @@ color = "#17181a"
 [[printed]]
 name = "neck_plate"
 on = "trunk_assembly"
-grams = 6.4
+grams = 6.5
 layer = "frame"
 color = "#2a2c30"
 
@@ -163,21 +163,21 @@ color = "#2a2c30"
 [[printed]]
 name = "neck_left_plate"
 on = "neck_pitch_assembly"
-grams = 9.8
+grams = 12.1
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "neck_right_plate"
 on = "neck_pitch_assembly"
-grams = 7.8
+grams = 8.1
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "head_yoke"
 on = "neck_yaw_assembly"
-grams = 19.7
+grams = 22.8
 layer = "frame"
 color = "#2a2c30"
 
@@ -198,14 +198,14 @@ color = "#2a2c30"
 [[printed]]
 name = "neck_head_link"
 on = "head_pitch_to_yaw"
-grams = 36.8
+grams = 38.9
 layer = "frame"
 color = "#2a2c30"
 
 [[printed]]
 name = "head_neck_link"
 on = "neck_yaw_assembly"
-grams = 16.3
+grams = 16.4
 layer = "frame"
 color = "#2a2c30"
 
@@ -484,7 +484,7 @@ color = "#17181a"
 
 [section.trunk_assembly]
 name = "trunk"
-grams = 1011.0
+grams = 1011.2
 at = [-51.4, -0.1, 46.5]
 
 [section.hip_roll_assembly]
@@ -539,18 +539,18 @@ at = [-23.1, -91.1, -174.6]
 
 [section.neck_pitch_assembly]
 name = "neck lower"
-grams = 111.1
-at = [1.5, 0.1, 129.8]
+grams = 114.2
+at = [1.5, 0.6, 129.2]
 
 [section.head_pitch_to_yaw]
 name = "neck upper"
-grams = 62.9
-at = [-3.1, -0.5, 179.8]
+grams = 66.4
+at = [-3.1, -0.4, 181.3]
 
 [section.neck_yaw_assembly]
 name = "neck yaw"
-grams = 118.3
-at = [14.6, 0.1, 196.6]
+grams = 121.6
+at = [14.1, 0.1, 196.5]
 
 [section.head_assembly]
 name = "head"

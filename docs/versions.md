@@ -20,11 +20,11 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 |---|---|---|---|
 | [Head](#head) | **v4.7** | Dec 30, 2026, 11:30 | Looks the same as v4.6. The hearing board stands 7 mm farther out and 6 mm farther forward, and the antennas' servo board 4 mm farther out, so that the neck gets a wider wire tray whose wires last longer. Two low blocks on the floor and two small holes in the bearing holder hold the ties of the USB cables, and the holder's front edges are sloped where those cables turn. |
 | [Face](#face) | **v6.1** | Dec 30, 2026, 07:46 | Looks the same as v6. The lip in front of the headlamp's reflector stays 0.4 mm off it instead of 0.1, so that a reflector a little too long isn't pushed onto the LED. |
-| [Neck](#neck) | **v4.1** | Dec 30, 2026, 08:09 | Neck links v2.1. |
-| [Neck links](#neck-links) | **v2.1** | Dec 30, 2026, 08:09 | A little more plastic under two screws of the right neck plate, so that it holds 1.7 times the hardest of 439 falls instead of 1.5. |
-| [Body](#body) | **v3.6** | Dec 30, 2026, 06:21 | Battery cradle v3.2. |
+| [Neck](#neck) | **v4.2** | Dec 30, 2026, 12:16 | Neck links v2.2. The left half of the cover is hollower inside, for the thicker plate behind it. Outside it looks the same. |
+| [Neck links](#neck-links) | **v2.2** | Dec 30, 2026, 12:16 | The neck now holds the hardest of 439 falls at least 1.6 times over. A finer calculation had found as little as 1.1 in the nod and turn link: all that twists the head goes through the four screws on top of the turn servo, for the horn below turns freely. They have more plastic under them now. Also stronger: the left neck plate, the turn and tilt link and the ring to the rear bearing. |
+| [Body](#body) | **v3.7** | Dec 30, 2026, 12:16 | The black collar round the neck has a small round notch behind, 16 mm wide and 0.8 mm deep, so that two thin cables don't rub on its edge when he leans forward. Inner frame v1.6. |
 | [Tail cover](#tail-cover) | **v4.1** | Dec 30, 2026, 04:28 | 0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before. |
-| [Inner frame](#inner-frame) | **v1.5** | Dec 30, 2026, 08:09 | The back cage now holds the hardest of 439 falls 1.5 times over instead of 1.1. Its two feet are one block with two more screws from below, the hip carrier's two rear screws sit in the middle of the feet, and the slot for the motion sensor's cable is narrower. The shield under the power board is closed. |
+| [Inner frame](#inner-frame) | **v1.6** | Dec 30, 2026, 12:16 | The front deck holds the hardest fall 1.8 times over instead of 1.5, with two longer screws at the neck servo. The neck plate has no walls left that are too thin to print. |
 | [Battery cradle](#battery-cradle) | **v3.2** | Dec 30, 2026, 06:21 | The bar's grip is round behind like the bar itself, because the thicker wall of v3.1 cut into its corner. |
 | [Hips](#hips) | **v4.2** | Dec 30, 2026, 10:34 | Hip bracket v1.4. |
 | [Hip bracket](#hip-bracket) | **v1.4** | Dec 30, 2026, 10:34 | About a tenth stronger, for 0.5 g more. The weakest place was the cutout for the hip side servo's plugs, where the arm's pull goes round a hollow corner and tears at the layers. That corner is much rounder now, with more plastic beside it. The thin web beside the lower screw of the hip swing servo got a foot. |
@@ -51,7 +51,7 @@ The whole head: covers, inside, and the parts that hold the electronics. The fac
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.7 | Dec 30, 2026, 11:30 | **in use** | Looks the same as v4.6. The hearing board stands 7 mm farther out and 6 mm farther forward, and the antennas' servo board 4 mm farther out, so that the neck gets a wider wire tray whose wires last longer. Two low blocks on the floor and two small holes in the bearing holder hold the ties of the USB cables, and the holder's front edges are sloped where those cables turn. |
+| v4.7 | Dec 30, 2026, 11:30, [`c4945c5`](https://github.com/GrayM8/bob-the-duck/commit/c4945c5) | **in use** | Looks the same as v4.6. The hearing board stands 7 mm farther out and 6 mm farther forward, and the antennas' servo board 4 mm farther out, so that the neck gets a wider wire tray whose wires last longer. Two low blocks on the floor and two small holes in the bearing holder hold the ties of the USB cables, and the holder's front edges are sloped where those cables turn. |
 | v4.6 | Dec 30, 2026, 07:46, [`f22ef22`](https://github.com/GrayM8/bob-the-duck/commit/f22ef22) | replaced | Looks the same as v4.5. Thicker inside where hard falls crack it first: in the hood's lower front corners, beside the antennas, and round the two screws in the back's roof. The antenna servos' horns turn with 0.7 mm of air instead of 0.4, and the building steps say how speaker and servos fit past each other. |
 | v4.5 | Dec 30, 2026, 06:58, [`eb9d4d4`](https://github.com/GrayM8/bob-the-duck/commit/eb9d4d4) | replaced | Looks the same as v4.4. A little board of its own holds what would have hung loose in the 5 V wires, a second one guards the computer's pins, and all power wires have a real way with places to tie them down. The bridges in front of the lever connectors now let a tie go round the wires, which v4.4's couldn't. |
 | v4.4 | Dec 30, 2026, 00:17, [`de3eb32`](https://github.com/GrayM8/bob-the-duck/commit/de3eb32) | replaced | Looks the same as v4.3. The 5 V regulator is screwed to a mount of its own with air round it, the wires get places to be tied down, and the deck arches over the neck's upper link. |
@@ -92,7 +92,8 @@ The black cover around the neck, and the two plates under it that carry the head
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.1 | Dec 30, 2026, 08:09, [`09e2ac3`](https://github.com/GrayM8/bob-the-duck/commit/09e2ac3) | **in use** | Neck links v2.1. |
+| v4.2 | Dec 30, 2026, 12:16 | **in use** | Neck links v2.2. The left half of the cover is hollower inside, for the thicker plate behind it. Outside it looks the same. |
+| v4.1 | Dec 30, 2026, 08:09, [`09e2ac3`](https://github.com/GrayM8/bob-the-duck/commit/09e2ac3) | replaced | Neck links v2.1. |
 | v4 | Dec 30, 2026, 06:07, [`ec3c47b`](https://github.com/GrayM8/bob-the-duck/commit/ec3c47b) | replaced | Neck links v2, and a dent inside the left half of the cover for a screw head. |
 | v3.1 | Dec 30, 2026, 02:15, [`5b82d75`](https://github.com/GrayM8/bob-the-duck/commit/5b82d75) | replaced | A groove inside the right half of the cover for the nod servo's two cables. |
 | v3 | Dec 29, 2026, 23:02, [`c3acdaa`](https://github.com/GrayM8/bob-the-duck/commit/c3acdaa) | replaced | The cover is open behind, in the middle, up to 125 mm above the hips' axis, so that the head's wires get in without a pinch. Its edges are round there, and the two rear vents sit higher. |
@@ -106,7 +107,8 @@ The three parts between the neck plates and the head: they join the servos that 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v2.1 | Dec 30, 2026, 08:09, [`09e2ac3`](https://github.com/GrayM8/bob-the-duck/commit/09e2ac3) | **in use** | A little more plastic under two screws of the right neck plate, so that it holds 1.7 times the hardest of 439 falls instead of 1.5. |
+| v2.2 | Dec 30, 2026, 12:16 | **in use** | The neck now holds the hardest of 439 falls at least 1.6 times over. A finer calculation had found as little as 1.1 in the nod and turn link: all that twists the head goes through the four screws on top of the turn servo, for the horn below turns freely. They have more plastic under them now. Also stronger: the left neck plate, the turn and tilt link and the ring to the rear bearing. |
+| v2.1 | Dec 30, 2026, 08:09, [`09e2ac3`](https://github.com/GrayM8/bob-the-duck/commit/09e2ac3) | replaced | A little more plastic under two screws of the right neck plate, so that it holds 1.7 times the hardest of 439 falls instead of 1.5. |
 | v2 | Dec 30, 2026, 06:07, [`ec3c47b`](https://github.com/GrayM8/bob-the-duck/commit/ec3c47b) | replaced | Our own neck plates and head servo holder join the links, so no published part is left in the neck. The turn and tilt link now has a print file of its own: it stands on a foot that is cut off afterward. |
 | v1.2 | Dec 30, 2026, 05:06, [`5ce4b13`](https://github.com/GrayM8/bob-the-duck/commit/5ce4b13) | replaced | The turn and tilt link prints tilted by 45 degrees now, on two narrow strips, so that the horn's screws no longer pull its layers apart. It holds 1.5 times the hardest of 227 falls. Flat on its face it held 1.2. |
 | v1.1 | Dec 30, 2026, 04:47, [`a70ea7b`](https://github.com/GrayM8/bob-the-duck/commit/a70ea7b) | replaced | The roof over the nod servo is up to 1 mm thicker, where the nod link would have broken first. It holds 1.6 times the hardest of 400 falls, before it was 1.4. |
@@ -123,7 +125,8 @@ The covers of the body: chest, middle, belly, tail and neck collar.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.6 | Dec 30, 2026, 06:21, [`cfabed2`](https://github.com/GrayM8/bob-the-duck/commit/cfabed2) | **in use** | Battery cradle v3.2. |
+| v3.7 | Dec 30, 2026, 12:16 | **in use** | The black collar round the neck has a small round notch behind, 16 mm wide and 0.8 mm deep, so that two thin cables don't rub on its edge when he leans forward. Inner frame v1.6. |
+| v3.6 | Dec 30, 2026, 06:21, [`cfabed2`](https://github.com/GrayM8/bob-the-duck/commit/cfabed2) | replaced | Battery cradle v3.2. |
 | v3.5 | Dec 30, 2026, 06:11, [`529c660`](https://github.com/GrayM8/bob-the-duck/commit/529c660) | replaced | Battery cradle v3.1. |
 | v3.4 | Dec 30, 2026, 04:28, [`3b7956f`](https://github.com/GrayM8/bob-the-duck/commit/3b7956f) | replaced | Tail cover v4.1 with power button v1.1. |
 | v3.3 | Dec 30, 2026, 02:55, [`580c5f3`](https://github.com/GrayM8/bob-the-duck/commit/580c5f3) | replaced | Tail cover v4 with the power button, the rest as in v3.2. |
@@ -152,7 +155,8 @@ The black frame inside the body that holds the servos of hips and neck and carri
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.5 | Dec 30, 2026, 08:09, [`09e2ac3`](https://github.com/GrayM8/bob-the-duck/commit/09e2ac3) | **in use** | The back cage now holds the hardest of 439 falls 1.5 times over instead of 1.1. Its two feet are one block with two more screws from below, the hip carrier's two rear screws sit in the middle of the feet, and the slot for the motion sensor's cable is narrower. The shield under the power board is closed. |
+| v1.6 | Dec 30, 2026, 12:16 | **in use** | The front deck holds the hardest fall 1.8 times over instead of 1.5, with two longer screws at the neck servo. The neck plate has no walls left that are too thin to print. |
+| v1.5 | Dec 30, 2026, 08:09, [`09e2ac3`](https://github.com/GrayM8/bob-the-duck/commit/09e2ac3) | replaced | The back cage now holds the hardest of 439 falls 1.5 times over instead of 1.1. Its two feet are one block with two more screws from below, the hip carrier's two rear screws sit in the middle of the feet, and the slot for the motion sensor's cable is narrower. The shield under the power board is closed. |
 | v1.4 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | replaced | The hip carrier's bearing rings are slimmer outside, so that the hip bracket passes with 1.1 mm of air instead of 0.4 when the leg leans in. |
 | v1.3 | Dec 30, 2026, 05:14, [`5ce4b13`](https://github.com/GrayM8/bob-the-duck/commit/5ce4b13) | replaced | A tie joins the two feet of the back cage. With its screws tight the cage holds 1.6 times the hardest of 227 newly simulated falls, 1.4 without the tie. 1 g heavier. |
 | v1.2 | Dec 30, 2026, 04:47, [`a70ea7b`](https://github.com/GrayM8/bob-the-duck/commit/a70ea7b) | replaced | The back cage has higher feet that run into its shelf without a step, and wedges beside them. In a fall on the tail the battery pulls at them: they hold 1.4 to 1.7 times the hardest of 400 falls, before it was 1.0 to 1.2. 8 g heavier. |
@@ -298,7 +302,7 @@ What is joined to what, and the way of every cable. The picture of it is on the 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v5.4 | Dec 30, 2026, 11:30 | **in use** | All three USB cables in the head and the microphones' flat cable have a real way, with their plugs. The color camera's flat cable is still open. The USB cables run behind the deck and along the left wall, where the neck's wire tray leaves room. Their plugs at the computer are bare ones, soldered on by hand. The tilt servo's loop is shorter and stays clear of the depth camera's plug. |
+| v5.4 | Dec 30, 2026, 11:30, [`c4945c5`](https://github.com/GrayM8/bob-the-duck/commit/c4945c5) | **in use** | All three USB cables in the head and the microphones' flat cable have a real way, with their plugs. The color camera's flat cable is still open. The USB cables run behind the deck and along the left wall, where the neck's wire tray leaves room. Their plugs at the computer are bare ones, soldered on by hand. The tilt servo's loop is shorter and stays clear of the depth camera's plug. |
 | v5.3 | Dec 30, 2026, 11:08, [`a654ce0`](https://github.com/GrayM8/bob-the-duck/commit/a654ce0) | replaced | The battery's plug stands upright on the left, so that its wires bend softly and are half as long. The knee's cable passes under the hip swing servo's without pressing on it. Of 18 wires that bent too sharply, two are left, both in the head. A new check also finds wires that go through each other. |
 | v5.2 | Dec 30, 2026, 07:30, [`ac271ef`](https://github.com/GrayM8/bob-the-duck/commit/ac271ef) | replaced | The cables through the hips and to the knees have loops that bend as little as possible at every step, made of wire with thin strands. By calculation they last at least 1,500 hours of walking. Before, the first broke after 2. |
 | v5.1 | Dec 30, 2026, 06:58, [`eb9d4d4`](https://github.com/GrayM8/bob-the-duck/commit/eb9d4d4) | replaced | All power wires in the head have real ways too, 13 of them, from the regulator to everything that needs 5 V. USB cables, ribbons and signals in the head come next. |

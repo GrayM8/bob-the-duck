@@ -245,7 +245,14 @@ def trunk():
     mark = extrude(Plane((-170, 30, 47), x_dir=(0, -1, 0), z_dir=(-1, 0, 0)) * Text("02", font_size=15, font_path="C:/Windows/Fonts/bahnschrift.ttf"), amount=40, dir=(1, 0, 0))   # unit marking, engraved
     tail = tail - (TRUNK.layer(-1, 5) & mark)
     put("trunk_front", "trunk", front, WHITE); put("trunk_mid", "trunk", mid, DARK); put("trunk_tail", "trunk", tail, WHITE)
-    put("neck_collar", "trunk", slab("top", cut45(-48, 51, -37.5, 37.5, 12), 106, 114.5, 2) - NECK(-.6) - (TRUNK(0) & box(XF, 300, -90, 90, 0, 200)) - TRUNK(-STEP), DARK)
+    put("neck_collar", "trunk", slab("top", cut45(-48, 51, -37.5, 37.5, 12), 106, 114.5, 2) - NECK(-.6) - (TRUNK(0) & box(XF, 300, -90, 90, 0, 200)) - TRUNK(-STEP) - collar_notch(), DARK)
+
+def collar_notch(edge=-41.4, top=114.5, deep=.8, r=1.2):
+    """Room for two thin cables at the neck collar's rear edge when he leans forward: 16 mm wide, rounded on top, and it starts and ends softly."""
+    soft = lambda y: 1 if abs(y) <= 8 else (1 + math.cos(math.pi * (abs(y) - 8) / 4)) / 2
+    def cut(z, more): return Plane.XY.offset(z) * make_face(Polyline(*[(edge + .02 - soft(y) * (deep + more), y) for y in range(-12, 13)], (edge + 3, 12), (edge + 3, -12), close=True))
+    turns = [math.radians(a) for a in (0, 20, 40, 60, 80)]
+    return loft([cut(100, 0)] + [cut(top - r + r * math.sin(a), r * (1 - math.cos(a))) for a in turns] + [cut(top + .5, r)], ruled=True)
 
 def power():
     """The battery cradle and what it carries, drawn in ../frame."""
@@ -282,9 +289,10 @@ def neck():
     ramp = prism("side", [(1 - math.sqrt(39.5 ** 2 - 31 ** 2), 121), (-19, 128), (-17, 128), (-20.5, 120)], -23.9, 23.9)   # behind, so the notch's edge runs smoothly from the round part into the band
     walls = wire_gap(fuse(shutter - box(-15, 17, -23.8, 23.8, 100, 140), fuse(band, ramp) - drum(0, 37.3, -30, 30)))
     for s, side in ((1, "left"), (-1, "right")):
-        m = (lambda q: q) if s > 0 else mirror_y; plate = 23.15 if s > 0 else 21.75   # how far out this side's neck plate reaches
+        m = (lambda q: q) if s > 0 else mirror_y; plate = 24.4 if s > 0 else 21.75   # how far out this side's neck plate reaches
         half = walls & box(-60, 60, seam, 60, 0, 200)
         half = fuse(half, cheek, blade)
+        if s > 0: half = half - box(-15.8, 17.8, 20, plate + .35, 92, 139)   # a shallow pocket inside, for the left plate is thicker
         x, z = NECK_SCREW; half = fuse(half, disc("side", (x, z), 4.5, plate + .1, 25), prism("side", rectp(-11, 13, 129, 135), plate + .1, 25),   # rests on the plate at the screw and at the top
                     *[prism("side", [(x0, 105), (x0 + 2 * k, 105), (x0 + 3.7 * k, 117), (x0 + 1.7 * k, 117)], plate - 2, 25) for x0, k in ((14.8, 1), (-12.8, -1))])   # and grips its two edges, so one screw is enough
         half = half - disc("side", (x, z), 1.7, 20, 30) - disc("side", (x, z), 3.05, 26.6, 30)
@@ -295,7 +303,7 @@ def neck():
         half = half - (ring("side", (1, 0, 156), [(11.4, 27.8), (12.6, 27.8), (12.6, 30), (11.4, 30)]))   # the hub, drawn with a line
         for p in around((1, 156), 8.2, 6): half = half - disc("side", p, 1.3, 27.6, 30)
         if s < 0: half = half - box(-9.6, 11.6, 23, 26.8, 139.3, 144.6) - prism("front", [(20, 112), (24, 112), (26.3, 114.3), (26.3, 140), (20, 140)], -5.2, 7.2)   # the nod servo's two plugs, and a groove for their cables, which go straight down from there
-        else: half = fuse(half - disc("side", (1, 97), 3.7, 23, 25), (drum(35.3, 37.4, -4, 5) & fan(1, 90, 30, 44)) - drum(36, 38, -5, seam),
+        else: half = fuse(half - disc("side", (1, 97), 3.7, 23, 26.4), (drum(35.3, 37.4, -4, 5) & fan(1, 90, 30, 44)) - drum(36, 38, -5, seam),
                          *[fuse(prism("side", [(x - k * 1.1, 126.5), (x, 126.5), (x - k * .28, 130.5), (x - k * 1.38, 130.5)], -4, 5), prism("side", [(x - k, 126.5), (x + k * .6, 126.5), (x + k * .32, 130.5), (x - k * 1.28, 130.5)], seam, 5)) for x, k in ((17.93, 1), (-15.93, -1))])   # tongues that slide under the other half. And a dent inside for the head of the horn's top screw
         put(f"neck_yoke_{side}", "neck_lower", m(half), DARK)
 

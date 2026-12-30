@@ -5,6 +5,7 @@ NEW   the parts we are drawing ourselves, with the screws of hardware/body/desig
 TODAY the six parts from community mods that they replace
 STOCK the Open Duck Mini v2 parts that carry a servo. The right leg's are mirror images
 """
+import math
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -30,22 +31,22 @@ class FramePart:
     second: tuple = ()  # for two parts screwed together in one shape: the plastic of the other, and the boxes it fills, each as its two far corners. It is judged as a part of its own
 
 
-def horn(c, out, head=3.25, hole=1.6, cross=False):
-    """Four M3 screws on a 14 mm circle into a servo's metal horn. c: middle of the horn's face. cross: they sit like an X, 45 degrees turned."""
-    i, j = [k for k in range(3) if abs(out[k]) < .5]; r = []; d = 7 * .5 ** .5
-    for a, b in ((d, d), (d, -d), (-d, d), (-d, -d)) if cross else ((-7, 0), (7, 0), (0, -7), (0, 7)):
+def horn(c, out, head=3.25, hole=1.6, turned=0):
+    """Four M3 screws on a 14 mm circle into a servo's metal horn. c: middle of the horn's face. turned: by how many degrees."""
+    i, j = [k for k in range(3) if abs(out[k]) < .5]; r = []; d, e = 7 * math.cos(math.radians(turned)), 7 * math.sin(math.radians(turned))
+    for a, b in (d, -e), (-e, -d), (-d, e), (e, d):
         p = list(c); p[i] += a; p[j] += b; r.append(Screw(tuple(p), out, hole, head))
     return r
 def free_horn(c, out, seat, hole=4.5, head=2.85):
     """The horn on the servo's other side. It turns freely, so it carries everything but the torque: its face pushes, its four screws
     pull, and its middle, which reaches into the part's middle hole, stands for the screws' push sideways. hole=None: the part has no
-    such hole, and the screws push in their own."""
+    such hole. Then the screws push in their own, straight toward the middle or away from it, for the horn gives way when they push round it."""
     i, j = [k for k in range(3) if abs(out[k]) < .5]; r = [Contact(tuple(c), out, 9.9)] + ([Seat(tuple(c), out, hole, 3)] if hole else [])
     for k in (i, j):
         for s in (-7, 7):
             p = [a + seat * o for a, o in zip(c, out)]; p[k] += s
             r.append(Contact(tuple(p), tuple(-o for o in out), head))
-            if not hole: q = list(c); q[k] += s; r.append(Seat(tuple(q), out, 1.7, 3))
+            if not hole: q = list(c); q[k] += s; r.append(Seat(tuple(q), out, 1.7, seat - .6, tuple(float(n == k) for n in range(3))))
     return r
 def case(points, out): return [Screw(p, out, 1.25, 2.0, 4.0, 6e4) for p in points]   # M2 self-tapping screws into the servo's case
 
@@ -185,19 +186,19 @@ NEW = {
         {"battery": On("payload", "parent"), "trunk_top_back": REST}, Print(up=X, walls=5), temp=50, mesh=(3.5, 1)),
     # The two links in the neck, from hardware/body/frame/neck_links.py. Each is two parts that bolted.py joins into one
     "nod_link": FramePart("nod_link",
-        {"head_pitch": [*horn((1, 18.9, 156), Y, 3.0), *free_horn((1, -17.6, 156), neg(Y), 3.6)], "head_yaw": [*horn((1, .1, 219.25), Z, 3.0), *free_horn((1, .1, 182.75), neg(Z), 3.6, hole=None)]},
+        {"head_pitch": [*horn((1, 18.9, 156), Y, 3.0), *free_horn((1, -17.6, 156), neg(Y), 3.6)], "head_yaw": [*horn((1, .1, 219.25), Z, 3.0, turned=45), *free_horn((1, .1, 182.75), neg(Z), 5.5, hole=None)]},
         {"head_pitch": On("head_pitch", "child", "both"), "head_yaw": On("head_yaw", "parent", "both")}, Print(up=neg(Y), walls=5, infill=1), mesh=(3, .8)),
     "turn_link": FramePart("turn_link",
-        {"head_roll": [*horn((42.2, .1, 193.85), neg(X), 3.0, cross=True), Seat((-39.9, .1, 193.85), neg(X), 9.97, 7)],
+        {"head_roll": [*horn((42.2, .1, 193.85), neg(X), 3.0, turned=62), Seat((-39.9, .1, 193.85), neg(X), 9.97, 7)],
          "head_yaw": [*pa2([(30, y, 216.6) for y in (-10.15, 10.35)], Z), *(Screw((33.75, y, 184.3), neg(Z), 1.15, 1.9, 4.0, 6e4) for y in (-10.15, 10.35)), Contact((36.4, .1, 200.45), X, (1, 12.4, 14)), Contact((31, 12.66, 200.45), Y, (5, 1, 14)), Contact((31, -12.46, 200.45), neg(Y), (5, 1, 14)),
                       Contact((31, .1, 216.45), Z, (5.5, 12.4, 1)), Contact((31, .1, 184.45), neg(Z), (5.5, 12.4, 1))]},
         {"head_roll": On("head_roll", "parent", "both"), "head_yaw": REST}, Print(up=(0, -.7071, -.7071), walls=5, infill=1), mesh=(3, .8)),   # upside down and tilted by 45 degrees
     # The neck plates under them, from neck_plates.py, and the tilt servo's holder on them, from head_holder.py
     "neck_left_plate": FramePart("neck_left_plate",
-        {"neck_pitch": horn((1, 18.9, 90), Y, 3.0), "head_pitch": [*case([(x, 16.1, 127) for x in (-9.25, 11.25)], Y), Contact((1, 16.1, 129), Y, (12.4, 1, 8.4)), Contact((1, 14.6, 120.7), neg(Z), (11.5, 1.5, 1))]},
+        {"neck_pitch": horn((1, 18.9, 90), Y, 3.0), "head_pitch": [*case([(x, 16.1, 127) for x in (-9.25, 11.25)], Y), Contact((1, 16.1, 129), Y, (12.4, 1, 8.4)), Contact((1, 14.6, 120.7), neg(Z), (11.5, 1.5, 1)), Contact((13.56, 14.6, 127), X, (1, 1.5, 5.5)), Contact((-11.56, 14.6, 127), neg(X), (1, 1.5, 5.5))]},
         {"neck_pitch": On("neck_pitch", "child", "drive"), "head_pitch": REST}, Print(up=neg(Y), walls=5, infill=1)),
     "neck_right_plate": FramePart("neck_right_plate",
-        {"neck_pitch": horn((1, -17.6, 90), neg(Y), 3.0), "head_pitch": [*case([(x, -15.9, 123.26) for x in (-9.25, 11.25)], neg(Y)), Contact((1, -15.9, 129), neg(Y), (12.4, 1, 8.4)), Contact((1, -14.4, 120.7), neg(Z), (11.5, 1.5, 1))]},
+        {"neck_pitch": horn((1, -17.6, 90), neg(Y), 3.0), "head_pitch": [*case([(x, -15.9, 123.26) for x in (-9.25, 11.25)], neg(Y)), Contact((1, -15.9, 129), neg(Y), (12.4, 1, 8.4)), Contact((1, -14.4, 120.7), neg(Z), (11.5, 1.5, 1)), Contact((13.56, -14.4, 127), X, (1, 1.5, 5.5)), Contact((-11.56, -14.4, 127), neg(X), (1, 1.5, 5.5))]},
         {"neck_pitch": On("neck_pitch", "child", "second"), "head_pitch": REST}, Print(up=Y, walls=5, infill=1)),
     "head_servo_mount": FramePart("head_servo_mount",
         {"head_roll": [*case([(45, y, 222.84) for y in (-10.15, 10.35)], neg(X)), *case([(77, y, 226.6) for y in (-10.15, 10.35)], X), Contact((61, .1, 229.25), Z, (15, 12, 1)),

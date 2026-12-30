@@ -61,13 +61,13 @@ def bay():
 def neck_plate():
     """Closes the neck servo's pocket in front and ties the two posts together. It prints lying on its front face, and its pad holds the servo along both edges."""
     x = NOSE, NOSE + PLATE
-    s = prism("front", [(IN - 3.2, 47.5), (IN - .2, 50.5), (IN - .2, POST - 3), (IN - 3.2, POST), (-IN + 3.2, POST), (-IN + .2, POST - 3), (-IN + .2, 50.5), (-IN + 3.2, 47.5)], *x)
+    s = prism("front", [(IN - 3.2, 47.5), (IN - .2, 50.5), (IN - .2, POST - 1.6), (IN - 1.8, POST), (-IN + 1.8, POST), (-IN + .2, POST - 1.6), (-IN + .2, 50.5), (-IN + 3.2, 47.5)], *x)
     wide = NECK_SIDE - NOSE + NECK_FRONT - .25
     s += box(13.46, x[0] + 1, -wide, wide, NECK_FLOOR + .3, PAD) - box(0, 16, -wide + 3, wide - 3, NECK_FLOOR + 4, PAD - 4)
     a, b, tall = RIDGE   # .1 of room on each side
     s -= both(prism("top", [(x[0] - 1, a - .1), (x[0], a - .1), (x[0] + tall + .2, a + .2), (x[0] + tall + .2, b - .2), (x[0], b + .1), (x[0] - 1, b + .1)], 40, 99) & box(x[0], 99, 0, 99, 40, 99))
     for y, z in PLATE_SCREWS:
-        s -= rod(2.5, (10, y, z), (30, y, z)) + rod(4.8, (x[0] + UNDER, y, z), (30, y, z))
+        s -= rod(2.5, (10, y, z), (30, y, z)) + rod(4.4, (x[0] + UNDER, y, z), (30, y, z))
     for y, z in HOLDER_SCREWS:
         s -= rod(1.6, (x[1] - 4.4, y, z), (30, y, z))
     return s
@@ -98,7 +98,8 @@ def build():
     cuts += [prism("top", [(-6.2, 10), (-6.2, 17.45), (8.2, 17.45), (9.5, 16.15), (9.5, 10)], NECK_FLOOR, 99), prism("top", [(-8.45, -10), (-8.45, -18.1), (10.45, -18.1), (12.6, -15.95), (12.6, -10)], 60, 99)]
     for k, z, seat in ((1, 61, 19.1), (-1, 57.25, 18.9)):
         for x in (11.25, -9.25)[:SCREWS]:
-            cuts += [lying(2.5, (x, k * 10, z), (x, k * 30, z), UP), lying(4.8, (x, k * seat, z), (x, k * 30, z), UP)]
+            head = seat + (2 if x > 0 else 0)   # in a fall most of the pull is at the front ones, so they are 2 x 8 with thicker plastic. Behind, the hip's servo leaves no room for that
+            cuts += [lying(2.5, (x, k * 10, z), (x, k * 30, z), UP), lying(4.8, (x, k * head, z), (x, k * 30, z), UP)]
     for y, z in PLATE_SCREWS:
         cuts.append(rod(rules.PILOT_TAPPING["M2"], (NOSE - 5, y, z), (30, y, z)))
     for x, y in J1_FRONT:

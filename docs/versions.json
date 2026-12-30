@@ -117,7 +117,8 @@
         "version": "v4.7",
         "date": "2026-12-30 11:30",
         "state": "in use",
-        "what": "Looks the same as v4.6. The hearing board stands 7 mm farther out and 6 mm farther forward, and the antennas' servo board 4 mm farther out, so that the neck gets a wider wire tray whose wires last longer. Two low blocks on the floor and two small holes in the bearing holder hold the ties of the USB cables, and the holder's front edges are sloped where those cables turn."
+        "what": "Looks the same as v4.6. The hearing board stands 7 mm farther out and 6 mm farther forward, and the antennas' servo board 4 mm farther out, so that the neck gets a wider wire tray whose wires last longer. Two low blocks on the floor and two small holes in the bearing holder hold the ties of the USB cables, and the holder's front edges are sloped where those cables turn.",
+        "commit": "c4945c5"
       }
     ]
   },
@@ -252,9 +253,15 @@
       {
         "version": "v4.1",
         "date": "2026-12-30 08:09",
-        "state": "in use",
+        "state": "replaced",
         "what": "Neck links v2.1.",
         "commit": "09e2ac3"
+      },
+      {
+        "version": "v4.2",
+        "date": "2026-12-30 12:16",
+        "state": "in use",
+        "what": "Neck links v2.2. The left half of the cover is hollower inside, for the thicker plate behind it. Outside it looks the same."
       }
     ]
   },
@@ -308,9 +315,15 @@
       {
         "version": "v2.1",
         "date": "2026-12-30 08:09",
-        "state": "in use",
+        "state": "replaced",
         "what": "A little more plastic under two screws of the right neck plate, so that it holds 1.7 times the hardest of 439 falls instead of 1.5.",
         "commit": "09e2ac3"
+      },
+      {
+        "version": "v2.2",
+        "date": "2026-12-30 12:16",
+        "state": "in use",
+        "what": "The neck now holds the hardest of 439 falls at least 1.6 times over. A finer calculation had found as little as 1.1 in the nod and turn link: all that twists the head goes through the four screws on top of the turn servo, for the horn below turns freely. They have more plastic under them now. Also stronger: the left neck plate, the turn and tilt link and the ring to the rear bearing."
       }
     ]
   },
@@ -399,9 +412,15 @@
       {
         "version": "v3.6",
         "date": "2026-12-30 06:21",
-        "state": "in use",
+        "state": "replaced",
         "what": "Battery cradle v3.2.",
         "commit": "cfabed2"
+      },
+      {
+        "version": "v3.7",
+        "date": "2026-12-30 12:16",
+        "state": "in use",
+        "what": "The black collar round the neck has a small round notch behind, 16 mm wide and 0.8 mm deep, so that two thin cables don't rub on its edge when he leans forward. Inner frame v1.6."
       }
     ]
   },
@@ -505,9 +524,15 @@
       {
         "version": "v1.5",
         "date": "2026-12-30 08:09",
-        "state": "in use",
+        "state": "replaced",
         "what": "The back cage now holds the hardest of 439 falls 1.5 times over instead of 1.1. Its two feet are one block with two more screws from below, the hip carrier's two rear screws sit in the middle of the feet, and the slot for the motion sensor's cable is narrower. The shield under the power board is closed.",
         "commit": "09e2ac3"
+      },
+      {
+        "version": "v1.6",
+        "date": "2026-12-30 12:16",
+        "state": "in use",
+        "what": "The front deck holds the hardest fall 1.8 times over instead of 1.5, with two longer screws at the neck servo. The neck plate has no walls left that are too thin to print."
       }
     ]
   },
@@ -1116,7 +1141,8 @@
         "version": "v5.4",
         "date": "2026-12-30 11:30",
         "state": "in use",
-        "what": "All three USB cables in the head and the microphones' flat cable have a real way, with their plugs. The color camera's flat cable is still open. The USB cables run behind the deck and along the left wall, where the neck's wire tray leaves room. Their plugs at the computer are bare ones, soldered on by hand. The tilt servo's loop is shorter and stays clear of the depth camera's plug."
+        "what": "All three USB cables in the head and the microphones' flat cable have a real way, with their plugs. The color camera's flat cable is still open. The USB cables run behind the deck and along the left wall, where the neck's wire tray leaves room. Their plugs at the computer are bare ones, soldered on by hand. The tilt servo's loop is shorter and stays clear of the depth camera's plug.",
+        "commit": "c4945c5"
       }
     ]
   },
