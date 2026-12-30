@@ -102,9 +102,15 @@
       {
         "version": "v4.5",
         "date": "2026-12-30 06:58",
-        "state": "in use",
+        "state": "replaced",
         "what": "Looks the same as v4.4. A little board of its own holds what would have hung loose in the 5 V wires, a second one guards the computer's pins, and all power wires have a real way with places to tie them down. The bridges in front of the lever connectors now let a tie go round the wires, which v4.4's couldn't.",
         "commit": "eb9d4d4"
+      },
+      {
+        "version": "v4.6",
+        "date": "2026-12-30 07:46",
+        "state": "in use",
+        "what": "Looks the same as v4.5. Thicker inside where hard falls crack it first: in the hood's lower front corners, beside the antennas, and round the two screws in the back's roof. The antenna servos' horns turn with 0.7 mm of air instead of 0.4, and the building steps say how speaker and servos fit past each other."
       }
     ]
   },
@@ -161,7 +167,7 @@
         "version": "v6",
         "date": "2026-12-29 18:24",
         "commit": "43eeffa",
-        "state": "in use",
+        "state": "replaced",
         "what": "The window of the depth camera sits lower, because that camera looks down now, and the eyes stand 3 mm further out.",
         "approved": {
           "date": "2026-12-29 19:24",
@@ -169,6 +175,12 @@
           "note": "Its look, with the lower window and the eyes further forward."
         },
         "picture": "face-v6.jpg"
+      },
+      {
+        "version": "v6.1",
+        "date": "2026-12-30 07:46",
+        "state": "in use",
+        "what": "Looks the same as v6. The lip in front of the headlamp's reflector stays 0.4 mm off it instead of 0.1, so that a reflector a little too long isn't pushed onto the LED."
       }
     ]
   },

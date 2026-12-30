@@ -2267,6 +2267,24 @@
      "measured": false,
      "passed": true,
      "note": "GitHub checks this with every change now, and stops it if two parts overlap."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.6",
+      "neck v4",
+      "neck links v2",
+      "body v3.6",
+      "inner frame v1.4",
+      "battery cradle v3.2",
+      "hips v4",
+      "legs v3.2",
+      "feet v3.4"
+     ],
+     "got": "none",
+     "measured": false,
+     "passed": true,
+     "note": "No two parts come closer than allowed either: 81 pairs did on the morning of Dec 30. Some got more air, the others are fine as they are, each with its reason in close_parts.py."
     }
    ]
   },
@@ -2429,6 +2447,24 @@
      "measured": false,
      "passed": false,
      "note": "The back of the head, the antennas' board and four screws in the head rub by 0.4 to 1.2 mm. The hip swing servos come out on the tilted way that the building step describes."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head v4.6",
+      "neck v4",
+      "neck links v2",
+      "body v3.6",
+      "inner frame v1.4",
+      "battery cradle v3.2",
+      "hips v4",
+      "legs v3.2",
+      "feet v3.4"
+     ],
+     "got": "646 of 646",
+     "measured": false,
+     "passed": true,
+     "note": "For the first time all of them. The parts on the head's back, floor and face carrier leave together with it and come apart on the table, as in the building steps."
     }
    ]
   },
