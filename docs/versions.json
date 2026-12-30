@@ -246,8 +246,15 @@
       {
         "version": "v1.1",
         "date": "2026-12-30 04:47",
+        "state": "replaced",
+        "what": "The roof over the nod servo is up to 1 mm thicker, where the nod link would have broken first. It holds 1.6 times the hardest of 400 falls, before it was 1.4.",
+        "commit": "a70ea7b"
+      },
+      {
+        "version": "v1.2",
+        "date": "2026-12-30 05:06",
         "state": "in use",
-        "what": "The roof over the nod servo is up to 1 mm thicker, where the nod link would have broken first. It holds 1.6 times the hardest of 400 falls, before it was 1.4."
+        "what": "The turn and tilt link prints tilted by 45 degrees now, on two narrow strips, so that the horn's screws no longer pull its layers apart. It holds 1.5 times the hardest of 227 falls. Flat on its face it held 1.2."
       }
     ]
   },
@@ -408,10 +415,17 @@
         "version": "v1.2",
         "date": "2026-12-30 04:47",
         "state": "replaced",
-        "what": "The back cage has higher feet that run into its shelf without a step, and wedges beside them. In a fall on the tail the battery pulls at them: they hold 1.4 to 1.7 times the hardest of 400 falls, before it was 1.0 to 1.2. 8 g heavier."
+        "what": "The back cage has higher feet that run into its shelf without a step, and wedges beside them. In a fall on the tail the battery pulls at them: they hold 1.4 to 1.7 times the hardest of 400 falls, before it was 1.0 to 1.2. 8 g heavier.",
+        "commit": "a70ea7b"
       },
       {
         "version": "v1.3",
+        "date": "2026-12-30 05:14",
+        "state": "replaced",
+        "what": "A tie joins the two feet of the back cage. With its screws tight the cage holds 1.6 times the hardest of 227 newly simulated falls, 1.4 without the tie. 1 g heavier."
+      },
+      {
+        "version": "v1.4",
         "date": "2026-12-30 04:04",
         "state": "in use",
         "what": "The hip carrier's bearing rings are slimmer outside, so that the hip bracket passes with 1.1 mm of air instead of 0.4 when the leg leans in."
@@ -1107,7 +1121,8 @@
         "version": "v4.1",
         "date": "2026-12-30 04:39",
         "state": "in use",
-        "what": "It also takes out a lean forward or back that stays, within about 2 seconds, so that he looks straight ahead however the walk holds his body. With walk v2 that is up to 5 degrees, when he walks backward. Against the sway it works as in v4."
+        "what": "It also takes out a lean forward or back that stays, within about 2 seconds, so that he looks straight ahead however the walk holds his body. With walk v2 that is up to 5 degrees, when he walks backward. Against the sway it works as in v4.",
+        "commit": "804e475"
       }
     ]
   },

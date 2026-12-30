@@ -30,7 +30,7 @@ def horns() -> dict[str, tuple[str, float, int]]:
         "head_pitch_free_horn": ("nod_cheek", 3.6, 6),
         "head_yaw_horn": ("neck_head_link", 3.6, 6),
         "head_yaw_free_horn": ("neck_head_link", 3.6, 6),
-        "head_roll_horn": ("head_neck_link", 4.0, 8),
+        "head_roll_horn": ("head_neck_link", 4.1, 8),
     }
     for side in ("left", "right"):
         seats |= {
