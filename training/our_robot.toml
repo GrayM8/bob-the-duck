@@ -125,6 +125,356 @@ grams = 20
 size = [40.0, 30.0, 20.0]
 at = [20.0, 45.0, 195.0]
 
+[[printed]]
+name = "trunk_top_back"
+on = "trunk_assembly"
+grams = 49.0
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "neck_plate"
+on = "trunk_assembly"
+grams = 6.4
+layer = "frame"
+color = "#2a2c30"
+
+[[printed]]
+name = "adapter_holder"
+on = "trunk_assembly"
+grams = 3.3
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "trunk_top_front"
+on = "trunk_assembly"
+grams = 67.2
+layer = "frame"
+color = "#2a2c30"
+
+[[printed]]
+name = "trunk_bottom"
+on = "trunk_assembly"
+grams = 46.4
+layer = "frame"
+color = "#2a2c30"
+
+[[printed]]
+name = "neck_left_plate"
+on = "neck_pitch_assembly"
+grams = 5.0
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "neck_right_plate"
+on = "neck_pitch_assembly"
+grams = 4.7
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "head_yoke"
+on = "neck_yaw_assembly"
+grams = 19.7
+layer = "frame"
+color = "#2a2c30"
+
+[[printed]]
+name = "wire_tray"
+on = "neck_yaw_assembly"
+grams = 7.1
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "nod_cheek"
+on = "head_pitch_to_yaw"
+grams = 4.1
+layer = "frame"
+color = "#2a2c30"
+
+[[printed]]
+name = "neck_head_link"
+on = "head_pitch_to_yaw"
+grams = 36.8
+layer = "frame"
+color = "#2a2c30"
+
+[[printed]]
+name = "head_neck_link"
+on = "neck_yaw_assembly"
+grams = 16.3
+layer = "frame"
+color = "#2a2c30"
+
+[[printed]]
+name = "head_tray"
+on = "head_assembly"
+grams = 72.2
+layer = "shell"
+color = "#17181a"
+
+[[printed]]
+name = "head_deck"
+on = "head_assembly"
+grams = 16.4
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "head_bearing_mount"
+on = "head_assembly"
+grams = 5.9
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "head_servo_mount"
+on = "head_assembly"
+grams = 10.0
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "left_antenna_hub"
+on = "left_antenna_holder"
+grams = 3.1
+layer = "shell"
+color = "#17181a"
+
+[[printed]]
+name = "right_antenna_hub"
+on = "right_antenna_holder"
+grams = 3.1
+layer = "shell"
+color = "#17181a"
+
+[[printed]]
+name = "left_hip_bracket"
+on = "left_roll_to_pitch_assembly"
+grams = 58.2
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "left_thigh_outer_plate"
+on = "knee_and_ankle_assembly"
+grams = 15.1
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "left_thigh_inner_plate"
+on = "knee_and_ankle_assembly"
+grams = 14.0
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "left_thigh_spacer"
+on = "knee_and_ankle_assembly"
+grams = 8.2
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "left_shin_plate"
+on = "knee_and_ankle_assembly_2"
+grams = 11.1
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "left_shin_inner_plate"
+on = "knee_and_ankle_assembly_2"
+grams = 14.7
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "left_shin_spacer"
+on = "knee_and_ankle_assembly_2"
+grams = 8.7
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "left_shin_guard"
+on = "knee_and_ankle_assembly_2"
+grams = 4.1
+layer = "shell"
+color = "#e6e5e0"
+
+[[printed]]
+name = "left_foot_inner_arm"
+on = "foot_assembly"
+grams = 12.1
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "left_foot_outer_arm"
+on = "foot_assembly"
+grams = 8.8
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "left_foot_plate"
+on = "foot_assembly"
+grams = 25.2
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "left_foot_shell"
+on = "foot_assembly"
+grams = 14.1
+layer = "shell"
+color = "#e6e5e0"
+
+[[printed]]
+name = "left_toe_cap"
+on = "foot_assembly"
+grams = 4.9
+layer = "shell"
+color = "#17181a"
+
+[[printed]]
+name = "left_ankle_cap"
+on = "foot_assembly"
+grams = 4.0
+layer = "shell"
+color = "#17181a"
+
+[[printed]]
+name = "left_hip_upper"
+on = "hip_roll_assembly"
+grams = 9.3
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "left_hip_lower"
+on = "hip_roll_assembly"
+grams = 10.6
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "right_hip_bracket"
+on = "right_roll_to_pitch_assembly"
+grams = 58.2
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "right_thigh_outer_plate"
+on = "knee_and_ankle_assembly_3"
+grams = 15.1
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "right_thigh_inner_plate"
+on = "knee_and_ankle_assembly_3"
+grams = 14.0
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "right_thigh_spacer"
+on = "knee_and_ankle_assembly_3"
+grams = 8.2
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "right_shin_plate"
+on = "knee_and_ankle_assembly_4"
+grams = 11.1
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "right_shin_inner_plate"
+on = "knee_and_ankle_assembly_4"
+grams = 14.7
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "right_shin_spacer"
+on = "knee_and_ankle_assembly_4"
+grams = 8.7
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "right_shin_guard"
+on = "knee_and_ankle_assembly_4"
+grams = 4.1
+layer = "shell"
+color = "#e6e5e0"
+
+[[printed]]
+name = "right_foot_inner_arm"
+on = "foot_assembly_2"
+grams = 12.1
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "right_foot_outer_arm"
+on = "foot_assembly_2"
+grams = 8.8
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "right_foot_plate"
+on = "foot_assembly_2"
+grams = 25.2
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "right_foot_shell"
+on = "foot_assembly_2"
+grams = 14.1
+layer = "shell"
+color = "#e6e5e0"
+
+[[printed]]
+name = "right_toe_cap"
+on = "foot_assembly_2"
+grams = 4.9
+layer = "shell"
+color = "#17181a"
+
+[[printed]]
+name = "right_ankle_cap"
+on = "foot_assembly_2"
+grams = 4.0
+layer = "shell"
+color = "#17181a"
+
+[[printed]]
+name = "right_hip_upper"
+on = "hip_roll_assembly_2"
+grams = 9.3
+layer = "frame"
+color = "#17181a"
+
+[[printed]]
+name = "right_hip_lower"
+on = "hip_roll_assembly_2"
+grams = 10.6
+layer = "frame"
+color = "#17181a"
+
 [section.trunk_assembly]
 name = "trunk"
 grams = 1002.9

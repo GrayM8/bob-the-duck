@@ -175,4 +175,5 @@ def test_the_simulation_has_the_same_parts_and_weights():
     said = tomllib.loads(simulation.TOML.read_text(encoding="utf-8"))
     lines = simulation.differences(simulation.parts(model), said["part"])
     lines += simulation.heavier(simulation.sections(model), said["section"])
+    lines += simulation.other_shapes(simulation.printed(model), said["printed"])
     assert not lines, "\n".join(lines + ["Put it right with `uv run simulation.py --write`."])

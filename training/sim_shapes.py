@@ -53,6 +53,7 @@ def robot_shapes(model: mujoco.MjModel | None = None) -> list[Shape]:
     links = {model.body_weldid[model.body(body).id]: link for link, body in BODIES.items()}
     electronics = {part["name"] for part in robot["part"]}
     shells = {n for n, part in robot["body"]["part"].items() if part["file"].startswith("shell")}
+    shells |= {part["name"] for part in robot["printed"] if part["layer"] == "shell"}
 
     found = []
     for geom in range(model.ngeom):

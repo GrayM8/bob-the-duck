@@ -48,7 +48,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `learn/`: how the walk and the get-up are trained
 - `open_duck/`: files from the Open Duck Mini project, unchanged. See [IMPORTS.md](../IMPORTS.md).
 
-**The simulated robot weighs what the [3D model](../hardware/model/) says,** section by section, with every screw, wire and servo. After a change there, `uv run simulation.py --write` in `hardware/model/` puts the new weights and places into `our_robot.toml`, and a test fails until that is done. The policies were trained with every section 10 % lighter to 22 % heavier, so a few grams don't matter. After more than that, judge them again.
+**The simulated robot weighs what the [3D model](../hardware/model/) says,** section by section, with every screw, wire and servo. It has the shapes of our printed parts from there too: `printed/` holds all that `hardware/body/shell/` doesn't have as it is today. After a change there, `uv run simulation.py --write` in `hardware/model/` puts the new weights, places and shapes in, and a test fails until that is done. Differences of up to 1 mm or 5% of a part's volume don't count. Only soles, servos, horns and bearings are still those of the published robot. The policies were trained with every section 10 % lighter to 22 % heavier, so a few grams don't matter. After more than that, judge them again.
 
 ## Looking inside while it walks
 
