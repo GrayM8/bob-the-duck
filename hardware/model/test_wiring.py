@@ -65,7 +65,7 @@ def test_each_leg_has_two_cables_from_the_board():
         near, far = WIRES[f"{side}_cable"], WIRES[f"{side}_knee_cable"]
         assert (near.start, item(near.end)) == (f"power_board.{side} hip", f"{side}_hip_yaw_servo")
         assert (far.start, item(far.end)) == (f"power_board.{side} knee", f"{side}_knee_servo")
-        between = {(item(wire.start), item(wire.end)) for wire in robot().wires if item(wire.start).startswith(side)}
+        between = {(item(wire.start), item(wire.end)) for wire in robot().wires if item(wire.start).startswith(side) and "antenna" not in wire.id}
         assert between == {(f"{side}_{a}_servo", f"{side}_{b}_servo") for a, b in (("hip_yaw", "hip_roll"), ("hip_roll", "hip_pitch"), ("knee", "ankle"))}
 
 

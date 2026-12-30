@@ -184,7 +184,7 @@ FINE = ("neck_ground", "regulator_plus", "regulator_minus")  # what goes through
 
 def made_here(wire: Wire) -> bool:
     """A servo cable we make ourselves. The servo board's own one comes ready-made on one end."""
-    return "servo data" in wire.carries and not wire.part and "adapter" not in wire.start + wire.end
+    return "servo data" in wire.carries and not wire.part and "its own" not in wire.gauge and "adapter" not in wire.start + wire.end
 
 
 def kind(wire: Wire) -> str:

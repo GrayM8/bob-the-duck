@@ -43,7 +43,6 @@ PARTS = {
     "camera": ["camera"],
     "depth camera": ["depth_camera", "heat_plate"],
     "headlamp": ["headlamp", "reflector"],
-    "head wiring": ["head_wiring"],
 }
 CLOSE = {"grams": 0.5, "size": 1.0, "at": 1.0}  # differences up to this don't matter to the simulation
 SMALL = 15  # mm. Soft pads and washers are smaller than this, and the simulation does without them
@@ -76,7 +75,7 @@ def parts(model: Robot) -> list[dict]:
 
 def sections(model: Robot) -> dict[str, dict]:
     """What each moving section weighs, and its middle, under the names the simulator has for them.
-    The power board's wires are in the two stand-ins, body_wiring and head_wiring."""
+    The power board's wires are in a stand-in, body_wiring."""
     import kit
 
     grams, sums = defaultdict(float), defaultdict(lambda: np.zeros(3))
@@ -84,12 +83,14 @@ def sections(model: Robot) -> dict[str, dict]:
         corners = shapes.put(item, shapes.build(item.part).corners)
         grams[item.on] += item.part.grams
         sums[item.on] += item.part.grams * (corners.min(0) + corners.max(0)) / 2
-    items, in_stand_ins = {item.id: item for item in model.items}, {wire.id for wire in [*wiring.wires(), *head_wires.wires()]}
+    items, in_a_stand_in = {item.id: item for item in model.items}, {wire.id for wire in wiring.wires()}
+    in_the_head = {wire.id for wire in head_wires.wires()}
     for wire in model.wires:
-        if not wire.part and wire.id in in_stand_ins:
+        if not wire.part and wire.id in in_a_stand_in or "its own" in wire.gauge:  # weighed with the part it hangs on
             continue
         points = check.way_points(wire, items)
-        weighs = wire.part.grams if wire.part else PLUGS + SERVO_WIRE * check.length(np.array([point for _, point in points]))
+        long = wire.long or check.length(np.array([point for _, point in points]))
+        weighs = wire.part.grams if wire.part else head_wires.grams(wire, long) if wire.id in in_the_head else PLUGS + SERVO_WIRE * long
         for section, point in points:
             grams[section] += weighs / len(points)
             sums[section] += weighs / len(points) * point

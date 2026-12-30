@@ -44,17 +44,22 @@ def test_a_fold_is_drawn_round_enough_for_the_viewer():
     assert tightest(way.points) > 1.9 and way.long == pytest.approx(40)
 
 
-def test_the_color_cameras_cable_reaches_from_socket_to_socket():
-    """A cable of 300 mm, with 4 mm of it in each socket."""
+@pytest.mark.parametrize("name, sockets, inside, face", [
+    ("camera_ribbon", ("CAMERA", "COMPUTER"), 8, (-1, 0, 0)),  # its face looks toward the USB sockets there, so contact 1 ends up nearest to the pins
+    ("microphone_ribbon", ("RING", "EARS"), 5, (0, 1, 0)),
+])  # fmt: skip
+def test_a_cable_laid_by_hand_reaches_from_socket_to_socket(name, sockets, inside, face):
+    """inside: mm of the bought cable that are in its sockets and not drawn."""
     import check
     import head_cables
     from lead_wire import tightest
     from robot import robot
 
-    laid, plan = head_cables.camera_ribbon(), robot()
-    items, wire = {item.id: item for item in plan.items}, next(wire for wire in plan.wires if wire.id == "camera_ribbon")
+    laid, plan = head_cables.TAPES[name][0](), robot()
+    items, wire = {item.id: item for item in plan.items}, next(wire for wire in plan.wires if wire.id == name)
     points = [point for _, point in check.way_points(wire, items)]
-    assert np.allclose(points[0], head_cables.CAMERA, atol=0.05) and np.allclose(points[-1], head_cables.COMPUTER, atol=0.05), "the sockets moved"
-    assert laid.long <= wire.long - 8
+    for point, socket in zip((points[0], points[-1]), sockets):
+        assert np.allclose(point, getattr(head_cables, socket), atol=0.05), "the sockets moved"
+    assert laid.long <= wire.long - inside
     assert tightest(laid.points) > 4 * wire.flat[1]
-    assert np.allclose(laid.face, (-1, 0, 0))  # it looks toward the USB sockets there, so contact 1 ends up nearest to the pins
+    assert np.allclose(laid.face, face)

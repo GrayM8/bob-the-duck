@@ -138,7 +138,8 @@
         "version": "v4.10",
         "date": "2026-12-30 14:12",
         "state": "in use",
-        "what": "Looks the same as v4.9. The antennas' servo board stands 8 mm farther back, so that the plugs of both antenna servos stay clear of the neck's coming wider wire tray at every tilt. Its rear screw is 4 mm long instead of 6, one block for the USB cables moved with it, and the bearing holder's edges slope longer where those cables turn."
+        "what": "Looks the same as v4.9. The antennas' servo board stands 8 mm farther back, so that the plugs of both antenna servos stay clear of the neck's coming wider wire tray at every tilt. Its rear screw is 4 mm long instead of 6, one block for the USB cables moved with it, and the bearing holder's edges slope longer where those cables turn.",
+        "commit": "7b54fab"
       }
     ]
   },
@@ -1192,8 +1193,15 @@
       {
         "version": "v5.6",
         "date": "2026-12-30 14:12",
+        "state": "replaced",
+        "what": "The three USB cables in the head go round the antennas' servo board at its new place, 8 mm farther back.",
+        "commit": "7b54fab"
+      },
+      {
+        "version": "v5.7",
+        "date": "2026-12-30 15:00",
         "state": "in use",
-        "what": "The three USB cables in the head go round the antennas' servo board at its new place, 8 mm farther back."
+        "what": "The head's last six wires are drawn: both antenna servos' cables, the speaker's, the fan's, and the signals for the eyes and the lamp. The microphones' flat cable lies as a real one can, folded twice. Only the ends of the seven thin wires from the neck are still missing there. The simulator weighs the head's wires one by one now, 26 g in all, where a guess of 20 g stood before."
       }
     ]
   },

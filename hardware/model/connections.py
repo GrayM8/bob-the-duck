@@ -24,7 +24,6 @@ COLORS = {  # by job: the color, and what the wiring picture calls it
 }
 UNDECIDED = "not decided yet"  # the real color, for the cable list
 BUSY = "Its way up the neck, on top of the regulator's wires, is still being worked out."
-NOT_DRAWN = "Its way through the head is not drawn yet."
 
 
 @dataclass(frozen=True)
@@ -78,16 +77,16 @@ ALL = [
     Connection("right_eye", "Head's little board, after a diode", "Right eye", "5 V", ("right_eye_cable",)),
     Connection("lamp", "Head's little board, after a resistor", "Headlamp", "5 V", ("lamp_cable",)),
     Connection("antennas_usb", "Computer", "Antennas' servo board", "usb", ("usb_antennas_cable",)),
-    Connection("left_antenna", "Antennas' servo board", "Left antenna servo", "servo", open=NOT_DRAWN, gauge="its own cable"),
-    Connection("right_antenna", "Antennas' servo board", "Right antenna servo", "servo", open=NOT_DRAWN, gauge="its own cable, made longer"),
+    Connection("left_antenna", "Antennas' servo board", "Left antenna servo", "servo", ("left_antenna_cable",)),
+    Connection("right_antenna", "Antennas' servo board", "Right antenna servo", "servo", ("right_antenna_cable",)),
     Connection("depth_camera", "Computer", "Depth camera", "usb", ("usb_camera_cable",)),
     Connection("camera", "Computer", "Color camera", "ribbon", ("camera_ribbon",)),
     Connection("ears_usb", "Computer", "Hearing board", "usb", ("usb_ears_cable",)),
     Connection("microphones", "Hearing board", "Microphone ring", "ribbon", ("microphone_ribbon",)),
-    Connection("speaker", "Hearing board", "Speaker", "signal", open=NOT_DRAWN, gauge="its own wire, 65 mm, made longer"),
-    Connection("eyes_data", "Computer's pin 8", "Head's little board, for both eyes", "signal", open=NOT_DRAWN, gauge="28 AWG"),
-    Connection("lamp_switch", "Computer's pin 12", "Head's little board, the lamp's switch", "signal", open=NOT_DRAWN, gauge="28 AWG"),
-    Connection("fan", "Computer's fan socket", "Cooler's fan", "signal", open=NOT_DRAWN, gauge="its own cable"),
+    Connection("speaker", "Hearing board", "Speaker", "signal", ("speaker_cable",)),
+    Connection("eyes_data", "Computer's pin 8", "Head's little board, for both eyes", "signal", ("eyes_data",)),
+    Connection("lamp_switch", "Computer's pin 12", "Head's little board, the lamp's switch", "signal", ("lamp_switch",)),
+    Connection("fan", "Computer's fan socket", "Cooler's fan", "signal", ("fan_cable",)),
 ]  # fmt: skip
 BY_ID = {one.id: one for one in ALL}
 JOB = {wire: one.job for one in ALL for wire in one.wires}

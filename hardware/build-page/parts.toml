@@ -146,6 +146,10 @@ model = ["scs0009_horn"]
 of = "scs0009"
 each = 1
 [[with]]
+model = ["small_servo_plug"]
+of = "scs0009"
+each = 1
+[[with]]
 model = ["jack_nut", "jack_washer"]
 of = "jack"
 each = 1
@@ -736,8 +740,8 @@ group = "Wires and plugs"
 name = "McMaster-Carr 9564T2, 29 AWG with 51 thin strands, 25 feet"
 for = "The seven thin signal wires up the neck, for the motion sensor and the servos' messages. They bend whenever he turns his head. Inside the head also the wires to the eyes and the lamp's switch, and to lengthen the eyes' own cables."
 cable = ["motion_sensor", "servo_link", "eyes_data", "lamp_switch", "*_eye"]
-# more: about 3 x 670 and 4 x 610 mm up the neck, 2 x 250 and 3 x 100 in the head, and 0.5 for bits. What gets into the 3D model counts itself: take it out here
-wire = { thick = "29 AWG", more = 5.8 }
+# more: about 3 x 670 and 4 x 610 mm up the neck, 3 x 100 in the head, and 0.5 for bits. What gets into the 3D model counts itself: take it out here
+wire = { thick = "29 AWG", more = 5.3 }
 packs = [[7.62, 0]]
 flag = "No price yet"
 shop = "McMaster-Carr"
@@ -778,8 +782,8 @@ group = "Wires and plugs"
 name = "Wire 24 AWG, UL1061, at most 1.2 mm thick, by the meter"
 for = "5 V and ground for the hearing board, the power button, and to lengthen the cables of speaker, lamp and right antenna. With a thicker cover it can't turn below the hearing board's plug."
 cable = ["ears_power", "button", "speaker", "lamp", "right_antenna"]
-# more: 2 x 100 mm for the speaker, 2 x 50 for the lamp, 3 x 100 for the antenna, and 0.2 for bits
-wire = { thick = "24 AWG", more = 0.8 }
+# more: 2 x 50 mm for the lamp, 3 x 70 for the antenna, and 0.2 for bits. The speaker's counts in the 3D model
+wire = { thick = "24 AWG", more = 0.5 }
 reserve = 0.2
 packs = [[1, 0.60]]
 shop = "DigiKey"
