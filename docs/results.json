@@ -2347,6 +2347,15 @@
    "from": "hardware/power-board-v3/README.md#tests",
    "results": []
   },
+  "wire-strands": {
+   "group": "bench",
+   "name": "Strands of the wire that bends",
+   "what": "Whether they are 0.05 mm thin. The shop doesn't say so, and by a first calculation the cables at the hips break after 2 to 26 hours of walking with ordinary 0.08 mm.",
+   "goal": "20 turns side by side are at most 1.1 mm wide. Strands of 0.08 mm make 1.6 mm",
+   "how": "As soon as the wire arrives, before any cable is made from it. Strip 10 cm, take one strand and wind it 20 times round a needle, each turn touching the last. Measure the width of the 20 turns with calipers. Gaps between the turns only make it look too thick, so try again before you send the wire back. Do it for each color.",
+   "from": "hardware/model/bending_wire.md",
+   "results": []
+  },
   "servo-gears": {
    "group": "bench",
    "name": "What the gears take",
