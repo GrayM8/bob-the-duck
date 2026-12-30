@@ -32,7 +32,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from loads import CASES
+from loads import CASES, data
 
 HERE = Path(__file__).parent
 FRAME = HERE.parent / "body" / "frame"
@@ -141,7 +141,21 @@ def table(parts: list[str]) -> str:
             cells.append("; ".join(f"{n['short']} of {n['events']} {NAMES[c]}" for c, n in r["count"].items() if n["short"]) or "none" if "count" in r else "not counted")
         w = r[r["worst"]]
         lines.append((w["margin"] / w["needs"], "| " + " | ".join(cells) + " |"))
-    return "\n".join(["| " + " | ".join(head) + " |", "|---" * len(head) + "|", *(line for _, line in sorted(lines)), *rest])
+    return "\n".join(["| " + " | ".join(head) + " |", "|---" * len(head) + "|", *(line for _, line in sorted(lines)), *rest, *too_little_reserve(parts, data())])
+
+
+def too_little_reserve(parts: list[str], loads: dict) -> list[str]:
+    """measure_loads.py compare lets loads count for a changed robot when they are only a little harder for it. A part that holds
+    them by less than that isn't safe, and this names it."""
+    harder = loads["also"][-1]["harder"] if loads.get("also") else {}
+    lines = []
+    for case, name in {"steps": "ordinary steps, middle", "getup": "getting up, middle", "fall": "falls, 99%"}.items():
+        times = max(harder.get(name, 1), 1)
+        for part in parts:
+            r = saved(part).get(case)
+            if r and r["margin"] >= r["needs"] > r["margin"] / times:
+                lines.append(f"\n{WORDS[case].capitalize()}: {times - 1:.0%} harder since the loads were recorded. `{part}` holds {number(r['margin'])} and would then have only {number(r['margin'] / times)} of {r['needs']}.")
+    return lines
 
 
 def main() -> int:

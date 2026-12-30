@@ -882,8 +882,9 @@ def holds(kept: dict, robot: str, body: dict) -> bool:
 
 
 # What compare() looks at, and from how many times harder on the loads have to be recorded again. Between two halves of one
-# recording, falls differ by up to 7%. The hardest get-ups differ by up to 41%, because they hang on a few that go badly
-ALIKE = {"ordinary steps, middle": ("steps", 0, 1.1), "getting up, middle": ("getup", 0, 1.2), "getting up, 99%": ("getup", 1, 1.4), "falls, 99%": ("fall", 1, 1.1)}
+# recording, falls differ by up to 7%. The hardest get-ups differ by up to 41%, because they hang on a few that go badly.
+# What is harder but still alike goes into loads.json, and judge_frame.py names the parts with less reserve than that
+ALIKE = {"ordinary steps, middle": ("steps", 0, 1.1), "getting up, middle": ("getup", 0, 1.1), "getting up, 99%": ("getup", 1, 1.4), "falls, 99%": ("fall", 1, 1.1)}
 
 
 def harder(now: dict, before: dict) -> dict:
