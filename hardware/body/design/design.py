@@ -311,7 +311,7 @@ def leg(side):
     for i in (6, 7, 0, 1):   # the open side slopes back towards the rear and top edges, to clear the body when the hip turns and leans
         (x0, z0), (x1, z1) = S[i], S[(i + 1) % 8]; k = T15 / math.hypot(x1 - x0, z1 - z0)
         th = split(th, bisect_by=Plane(origin=(x0, 69.4 + 12, z0), z_dir=((z0 - z1) * k, -1, (x1 - x0) * k)), keep=Keep.BOTTOM)
-    th = th - box(-61, 100, 0, 117, -200, -48) - box(-200, 100, 0, 117, -200, -86)
+    th = th - box(-61, 100, 0, 117, -200, -48) - box(-200, 100, 0, 117, -200, -85.2)
     for c, r in (((-35, 0), 28.6), (KNEE, 17.6)): th = th - disc("side", c, r, 123.6, 130)
     # a seat round each screw, resting on its post, and three pegs that rest on the plate itself
     for c in THIGH_SCREWS: th = fuse(th, disc("side", c, 5, 119.8, 122.5)) - disc("side", c, 1.7, 115, 130) - disc("side", c, 3.15, 122.4, 130)
