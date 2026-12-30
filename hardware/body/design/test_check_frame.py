@@ -38,10 +38,11 @@ def trunk_bottom(bore=32.15, rim=-15.4, insert=(4.2, 7), notch=True, depth=0.0):
     wide = Plane.YZ * Polygon((-12.9, 27), (12.9, 27), (22.5, 36.6), (22.5, 44.79), (-22.5, 44.79), (-22.5, 36.6), align=None)   # ears for the four screws
     long = Plane.XZ * Polygon((-35, 20), (0, 20), (18, 38), (18, 44.79), (-54, 44.79), (-54, 39), align=None)   # behind it is the battery cradle
     part += (extrude(wide, 80, both=True) & extrude(long, 40, both=True)) - block((-41, 13, 0), (5, 40, 50)) - block((-41, -40, 0), (5, -13, 50))
+    part -= block((-47, -9, 40), (-39, 9, 50))   # the heads of the two screws from below hang in here
     return screw_holes(part, "trunk_bottom", 5.4)
 
 
-def trunk_top_front(roof=81.09, floor=48.89, neck=(16.2, -16.0), grip={"servo front": 2.25, "servo back": 2.9}, insert=(4.2, 7), slot=True, back=-54.3, horn=21.2):
+def trunk_top_front(roof=81.09, floor=48.89, neck=(16.2, -16.0), grip={"servo front": 2.25, "servo back": 2.9, "M3": 4.1}, insert=(4.2, 7), slot=True, back=-54.3, horn=21.2):
     part = block((-59.11, -22.4, 44.79), (-11.55, 22.4, 85)) + block((-59.11, -50, 44.79), (back, 50, 85)) + block((-12, -19.9, 44.79), (15.5, 19.9, 72.6))
     part -= block((-11.55, neck[1], 54.7), (30, neck[0], 90)) + block((-6.2, 0, 54.7), (8.2, 17.4, 90)) + block((-8.4, -18, 60), (10.4, 0, 90))
     for y in (35, -35):
@@ -50,8 +51,8 @@ def trunk_top_front(roof=81.09, floor=48.89, neck=(16.2, -16.0), grip={"servo fr
         part -= rod((-19, y, 40), (-19, y, 46.1), 23.4) + block((-19, y - 11.7, 40), (0, y + 11.7, 46.1))   # room for the cone of the hip below
         for d in (10.25, -10.25): part -= block((-27.3, y + d - 2.4, 40), (0, y + d + 2.4, 46.74))   # and for the front screws' heads
         if slot: part -= block((-36.1, y - 10.1, 70), (-30.2, y + 10.1, 90))
-        part -= block((-60, 10 * np.sign(y), 48.89), (-42, 20.5 * np.sign(y), 58))   # the feet of trunk_top_back go in here
-        part += block((-12, 13 * np.sign(y), 44.79), (18, 22 * np.sign(y), 54.6)); part -= rod((-49, 15.5 * np.sign(y), 40), (-49, 15.5 * np.sign(y), 50), 3.4)
+        part += block((-12, 13 * np.sign(y), 44.79), (18, 22 * np.sign(y), 54.6)); part -= rod((-49, 13 * np.sign(y), 40), (-49, 13 * np.sign(y), 50), 3.4)
+    part -= block((-60, -20.5, 48.89), (-38.5, 20.5, 58))   # the foot of trunk_top_back goes in here
     return screw_holes(part, "trunk_top_front", grip, insert=insert)
 
 
@@ -59,13 +60,13 @@ def trunk_top_back(post=79.5, hole=4.2, sensor=10.16, shelf=8.0):
     part = block((-62.3, -17, 47.77), (-59.11, 17, 82)) + block((-109, -34, 55.79 - shelf), (-59.2, 34, 55.79))
     posts = [s.at for s in c.SCREWS if s.id in ("P1", "P2", "P3", "P4")]
     for x, y, z in posts: part += rod((x, y, 52), (x, y, post), 7.4)
-    for y in (15.5, -15.5): part += block((-62, y - 4, 48.89), (-43, y + 4, 57))
+    part += block((-62, -17.5, 48.89), (-39.2, 17.5, 57))
     for x in (-76.94, -97.26):
         for y in (sensor, -sensor): part += rod((x, y, 44.79), (x, y, 50), 5.4)
     for s in c.SCREWS:
         if s.through == "trunk_top_back": at, way = np.array(s.at), np.array(s.way); g = 3.18 if s.id[0] == "J" else 8.02; part -= rod(at + way, at - way * (g + .01), 3.4); part -= rod(at - way * g, at - way * 75, 6.5)
     for x, y, z in posts: part -= rod((x, y, z + 1), (x, y, z - 8), hole)
-    for y in (15.5, -15.5): part -= rod((-49, y, 48), (-49, y, 58), 4.2)
+    for x, y in ((-49, 13), (-49, -13), (-43, 5), (-43, -5)): part -= rod((x, y, 48), (x, y, 58), 4.2)
     for x in (-76.94, -97.26):
         for y in (sensor, -sensor): part -= rod((x, y, 44), (x, y, 50), 2.1)
     return part
