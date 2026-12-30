@@ -269,6 +269,7 @@ MOUNT_EARS = [(x, s * 27.4) for x in (46, 76) for s in (1, -1)]  # the four hole
 EAR_TOP, EAR_SEAT = 223.8, 222.0  # of those holes: their upper end, and where a screw's head sits below
 ROOF_SCREWS = [(x, s * 38) for x in (27, 76.5) for s in (1, -1)]  # hood to deck
 SHOWN = 2.6  # mm from the roof down to the seat of these screws: the head's top is level with the roof at the hole's low edge
+RAIL_TIES = [(14, 34), (62, 39)]  # x, y: where the wires are tied to the deck's rails, the same on both sides
 BEARING_SCREWS = [(-45.3, s * 23.5) for s in (1, -1)]  # back to bearing holder
 SIDE_SCREWS = [(22, 195)]  # hood to floor, from the side: x, z
 LOW_SCREWS = [(88, s * 79) for s in (1, -1)]  # hood to floor, from below: there the hood's rim turns in, and a post on the floor would lock it
@@ -510,6 +511,8 @@ def tray(parts):
             a = y + s * 15.1
             spring = [(a, 171), (a + s * 1.2, 171), (a + s * 1.2, z + 9.6), (a, z + 9.6), (a - s * 0.5, z + 8.9), (a, z + 8.4)]
             floor = fuse(floor, prism("front", spring, x - 7, x + 7))
+        # a small bridge in front of it: a cable tie goes under it and round the wires
+        floor = fuse(floor, box(x + 22, x + 27, y - 8.3, y + 8.3, 171, z + 4.5)) - box(x + 21, x + 28, y - 6.5, y + 6.5, z - 0.6, z + 2)
     x, y, z = ADAPTER  # two posts behind the antennas' adapter: a screw in each of its lower corners, and nothing behind its solder pins
     for k, dx in enumerate((-14, 14)):
         inside = HELM(-1) if dx > 0 else FLAT(-STEP - 1)  # the wall slopes in at the bottom, and the posts must end in it
@@ -522,8 +525,12 @@ def tray(parts):
     lean = prism("front", [(inner - 14.5, 171), (inner - 7.5, 171), (inner + 3, z - 16), (inner - 3, z - 16)], x + 2.5, x + 6.1)
     tall = box(x + 2.5, x + 6.1, outer - 3, outer + 3, 171, z + 13.5)
     # between them a shelf under the wires, with two slots for a 2.5 mm cable tie: it takes every pull off the solder joints
-    shelf = box(x + 2.5, x + 7.7, outer, inner, z - 14.7, z - 11.7) - [box(x + 3.7, x + 6.5, *sorted((y + s * 3.4, y + s * 5.0)), 180, 195) for s in (1, -1)]
+    shelf = box(x + 2.5, x + 7.7, outer, inner, z - 14.7, z - 11.7) - tie_slots(x + 5.1, y, 180, 195)
     floor = fuse(floor, lean, box(x + 2.5, x + 6.1, inner - 3, inner + 3, z - 16, z - 7.5), tall & FLAT(-STEP - 1), shelf)
+    # a mast beside the board: the 5 V wires go up along its inner side, and a groove keeps their tie in place
+    root = prism("front", [(inner, z - 16), (inner + 3, z - 16), (inner + 6.6, z - 12), (inner + 6.6, z - 10), (inner, z - 10)], x + 2.5, x + 6.1)
+    mast = box(x + 2.5, x + 6.1, inner + 2.9, inner + 6.6, z - 11, z + 7) - box(x + 2, x + 3, -90, 0, z + 2, z + 4.9) - box(x + 5.6, x + 7, -90, 0, z + 2, z + 4.9)
+    floor = fuse(floor, root, mast)
     for k, (across, up) in enumerate(((inner, -10.55), (outer, -10.55), (outer, 10.55))):
         foot = at((x, across, z + up), -X)
         floor = fuse(floor, foot * Pos(0, 0, -2) * Cylinder(2.6, 4)) - foot * rules.pilot_hole("M2", 5, up=(0, 1))
@@ -573,7 +580,14 @@ def deck(parts):
         parts.screw(f"deck_{k}", (x, y, EAR_SEAT), -Z, 6, 0, head="socket")
     for x, y in ROOF_SCREWS:
         shape = shape - at((x, y, roof(x) - 2.6 - SOFT), Z) * rules.insert_pocket("M3")
+    for x, y in RAIL_TIES:
+        shape = shape - tie_slots(x, y, 200, low + 3.5) - tie_slots(x, -y, 200, low + 3.5)
     parts.put("head_deck", shape, BLACK)
+
+
+def tie_slots(x, y, z0, z1, apart=6.8):
+    """Two slots for a 2.5 mm cable tie that holds wires running front to back. `apart`: room between them for the wires."""
+    return [box(x - 1.4, x + 1.4, *sorted((y + s * apart / 2, y + s * (apart / 2 + 1.6))), z0, z1) for s in (1, -1)]
 
 
 def bearing_holder(parts):
