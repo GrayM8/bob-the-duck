@@ -163,7 +163,7 @@ color = "#17181a"
 [[printed]]
 name = "neck_yoke_right"
 on = "neck_pitch_assembly"
-grams = 11.7
+grams = 11.5
 layer = "shell"
 color = "#17181a"
 
@@ -553,7 +553,7 @@ at = [-23.2, -91.0, -174.6]
 
 [section.neck_pitch_assembly]
 name = "neck lower"
-grams = 110.5
+grams = 110.3
 at = [1.4, 0.6, 129.3]
 
 [section.head_pitch_to_yaw]

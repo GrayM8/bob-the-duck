@@ -297,7 +297,7 @@ def neck():
         half = walls & box(-60, 60, seam, 60, 0, 200)
         half = fuse(half, cheek, blade) - hollow
         if s > 0: half = half - box(-15.8, 17.8, 20, plate + .35, 92, 139)   # a shallow pocket inside, for the left plate is thicker
-        x, z = NECK_SCREW; half = fuse(half, disc("side", (x, z), 5.5, plate + .1, floor + .1), prism("side", rectp(-11, 13, 129, 135), plate + .1, floor + .1),   # rests on the plate at the screw and at the top
+        x, z = NECK_SCREW; half = fuse(half, disc("side", (x, z), 4.5, plate + .1, floor + .1), prism("side", rectp(-11, 13, 129, 135), plate + .1, floor + .1),   # rests on the plate at the screw and at the top
                     *[prism("side", [(x0, 105), (x0 + 2 * k, 105), (x0 + 3.7 * k, 117), (x0 + 1.7 * k, 117)], plate - 2, floor + .1) for x0, k in ((14.8, 1), (-12.8, -1))])   # and grips its two edges, so one screw is enough
         half = half - disc("side", (x, z), 1.7, 20, 30) - disc("side", (x, z), 3.05, 26.6, 30)
         for x0, x1, x2, z0 in ((20, 40, 20, 126), (20, 40, 20, 132), (-30, -18.2, -17.83, 128.6), (-30, -17.5, -17.13, 132.8)):   # the vents leave a rib beside the seam. Behind, they sit higher, above the notch
@@ -306,7 +306,7 @@ def neck():
             half = half - (fuse(drum(38.9, 41, -1, .75) & fan(1, 90, -58, 73), prism("side", [(-21, 122), (23, 122), (20.5, 138), (-18.5, 138)], -1, .75) - prism("side", [(-19.35, 118), (21.35, 118), (18.75, 140), (-16.75, 140)], -2, 2)) & box(x0, x1, -5, 5, 0, 200))
         half = half - (ring("side", (1, 0, 156), [(11.4, 27.8), (12.6, 27.8), (12.6, 30), (11.4, 30)]))   # the hub, drawn with a line
         for p in around((1, 156), 8.2, 6): half = half - disc("side", p, 1.3, 27.6, 30)
-        if s < 0: half = half - box(-9.6, 11.6, 23, 26.8, 139.3, 144.6) - prism("front", [(20, 112), (24, 112), (26.3, 114.3), (26.3, 140), (20, 140)], -5.2, 7.2)   # the nod servo's two plugs, and a groove for their cables, which go straight down from there
+        if s < 0: half = half - box(-9.6, 11.6, 23, 26.8, 139.3, 144.6) - prism("front", [(20, 112), (24, 112), (26.4, 114.4), (26.4, 140), (20, 140)], -7.4, 8.4)   # the nod servo's two plugs, and a groove for their cables, which go straight down from there
         else: half = fuse(half - disc("side", (1, 97), 3.7, 23, 26.4), (drum(35.3, 37.4, -4, 5) & fan(1, 90, 30, 44)) - drum(36, 38, -5, seam),
                          *[fuse(prism("side", [(x - k * 1.1, 126.5), (x, 126.5), (x - k * .28, 130.5), (x - k * 1.38, 130.5)], -4, 5), prism("side", [(x - k, 126.5), (x + k * .6, 126.5), (x + k * .32, 130.5), (x - k * 1.28, 130.5)], seam, 5)) for x, k in ((17.93, 1), (-15.93, -1))])   # tongues that slide under the other half. And a dent inside for the head of the horn's top screw
         put(f"neck_yoke_{side}", "neck_lower", m(half), DARK)

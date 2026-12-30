@@ -940,6 +940,18 @@
      "passed": false,
      "from": "training/README.md#how-the-get-up-was-judged",
      "commit": "a3130f7"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "get-up v3",
+      "sole v2.1"
+     ],
+     "got": "169 of 200, 10.2 s at worst, with the head as heavy as a slicer counted",
+     "measured": false,
+     "passed": false,
+     "from": "training/README.md#how-the-get-up-was-judged"
     }
    ]
   },
