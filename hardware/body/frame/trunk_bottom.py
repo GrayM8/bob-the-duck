@@ -19,6 +19,7 @@ HOLLOW = [(4 - WALL, FOOT + WALL), (4 - WALL, -13.7), (NOSE - 2.6, 36.3), (NOSE 
 WINDOW = [(-21, 1, 3), (-15, 1, 3), (-5, 13, 4), (-5, 18, 4), (-15, 32, 2), (-21, 32, 2), (-31, 18, 4), (-31, 13, 4)]   # in both side walls: lighter, and a way through for wires
 AX = -19, 35                       # left bearing's axis
 ROUND = 19.9                       # outside radius of a bearing ring
+SKIN = .2                          # one printed layer
 FLATS = {                          # the hip bracket passes in front and behind: a leaning flat on the ring for each
     -4: (18.05, .24, 26),           # degrees from straight ahead toward the outside: distance from the axis at the rim, how much it
     12: (18.1, .21, 30),
@@ -71,7 +72,8 @@ def column():
     return s, hollow + prism("side", WINDOW, -30, 30) + prism("top", [(-28, -8, 3), (-28, 8, 3), (-8, 8, 3), (-8, -8, 3)], FOOT - 1, FOOT + 4)
 
 
-def build():
+def build(for_printing=False):
+    """for_printing: with a skin of one layer over each screw hole, so that the seat for the head doesn't droop. The screw breaks it."""
     s, hollow = column()
     s = s + both(foot()) - hollow
     # the ears carry the legs' sideways push into the tube: big radii there, smaller ones in the hollows
@@ -84,6 +86,8 @@ def build():
             s -= rod(3.4, (x, y, 20), (x, y, FACE + 1)) + rod(6.6, (x, y, FOOT - 1), (x, y, FACE - ear))
             if x > 0:
                 s -= box(x, x + 9, y - 3.3, y + 3.3, FOOT, FACE - ear)   # no sliver in front of the driver's way
+            if for_printing:
+                s += rod(3.8, (x, y, FACE - ear), (x, y, FACE - ear + SKIN))
     return s
 
 

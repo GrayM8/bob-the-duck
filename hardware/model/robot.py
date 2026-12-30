@@ -481,7 +481,7 @@ def last_in_first_out(items: list[Item], plan: list[Step]) -> list[Item]:
 QUESTIONS = {
     "wires": Question(
         "Which wires still bend too sharply?",
-        "Only the regulator's two pairs of wires, where the head tilts beside the turn tray. A wider tray is on its way, and with it "
+        "Only the regulator's two pairs of wires, where the head tilts beside the turn tray. The tray is wide enough now, and with their new ways through it "
         "the wires in the head and the neck may still change their lengths, so don't cut those yet. All others are final.",
     ),
     "free_horn": Question(

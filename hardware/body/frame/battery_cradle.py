@@ -54,6 +54,8 @@ def cradle():
     # and thicker outside round the upper end of the bar's slot, where such a fall pulls the most
     for side, high in ((1, 40), (-1, 38)):
         s += prism("top", [(BACK, side * (out - .1)), (BACK, side * (out + 1.4)), (-126.4, side * (out + 1.4)), (-125, side * out), (-125, side * (out - .1))], 20, high)
+        end = X0 + .25                                      # where the bar's slot closes while it prints: there this grows out of the wall at 45 degrees, or a strip of it would start in the air
+        s -= prism("top", [(end - .3, side * out), (end, side * out), (end + 1.4, side * (out + 1.4)), (end + 1.4, side * (out + 2)), (end - .3, side * (out + 2))], 19, 28)
     # feet: the side walls go on up, with a block round each insert
     web = prism("side", [(-126, Z1), (-126 + DECK - Z1, DECK), (-66, DECK), (-66, Z1)], SIDE, out)
     for x in {x for x, _ in CRADLE}:

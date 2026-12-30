@@ -56,9 +56,6 @@ CLOSE: tuple[Close, ...] = (
     Close("head_neck_link", "head_servo_mount", 0.75, "The link's round end turns in the holder's arch, both centered on the tilt servo."),
     Close("head_servo_mount", "neck_blank_plug", 0.75, "The plug sits in the servo that the holder is screwed to. Neither moves."),
     Close("head_yaw_horn_screw_*", "head_deck", 0.65, "The heads of the screws on top of the turn servo. The deck above hangs on that servo and the tilt servo, whose horns keep it at its height. If both are 0.2 mm too big, 0.4 mm are left."),
-    Close("wire_tray", "neck_head_link", 0.95, "The tray turns round the link's post with the head's yoke, whose bearing and servo keep it in the middle."),
-    Close("wire_tray", "nod_cheek", 0.95, "The same: the cheek is screwed to the link."),
-    Close("wire_tray", "neck_yoke_*", 0.75, "Only with the head nodded all the way. If both are 0.2 mm too big, they still miss each other by 0.35 mm."),
     # ---- head: all but the antennas is screwed to the same deck, floor and carrier, so nothing here moves against anything else.
     # The hood sits on soft washers that give about 0.2 mm in a fall
     Close("head_face", "reflector", 0.22, "Only the small rib on the reflector's side comes this close. It sits in a groove of the carrier with the same play, so a rib that fits there fits the face too."),
