@@ -62,7 +62,7 @@ The page only says where the controls are. Everything that keeps the robot safe 
   A single servo that comes back is woken up alone, while the robot stands. If it tips over meanwhile, it lets go like in any fall.
 - When all servos get their power back, they stay limp until all 14 have their settings and lie still. Then they hold their place with a force that grows over 2 s, and it gets up slowly. `uv run main.py --pull "left knee"`, `--pull "head yaw"` or `--pull power` shows all this: after 15 s the plug comes off for 10 s. Without power for longer than 2 s it gives up until somebody presses Stop and Carry on. **Not connected to real servos yet either.**
 - After a fall it gets up by itself and ignores the driver until it stands and the controls have been let go.
-- Speeds, and how fast they change, stay below what the walk can do, to [spare its gears](../training/#how-the-walk-was-judged). It goes slower still over the edge of a rug and while wandering. Those numbers are together at the top of the file.
+- Speeds, and how fast they change, stay below what the walk can do, to [spare its gears](../training/#how-the-walk-was-judged). It goes slower still over the edge of a rug and while wandering. At a rug that matters: over 10 mm it fell in 1 of 72 tries at 0.25 m/s, and in 9 of 72 at 0.30. Those numbers are together at the top of the file.
 - When several things want to drive, the order is controller, app, voice, wandering. Only the app exists so far.
 
 The camera is on only while somebody watches, and the page says so.
@@ -75,7 +75,7 @@ The camera is on only while somebody watches, and the page says so.
 uv run main.py --table
 ```
 
-- **A place is safe when the depth camera saw floor there,** at about the height the robot stands on. Floor it hasn't seen isn't safe. It slows down 0.8 s before the end of what is safe, and stands with its toes about 5 to 10 cm from the edge.
+- **A place is safe when the depth camera saw floor there,** at about the height the robot stands on. Floor it hasn't seen isn't safe. It slows down 0.8 s before the end of what is safe, and stands with its toes about 10 to 20 cm from the edge. Stopping from full speed takes it 4 to 6 cm.
 - **It remembers what it saw.** That matters because it can't see closer than half a meter with its head level, nor beside itself.
 - **Nothing looks behind it.** Walking backward it only goes onto floor it saw earlier or walked over. Right after it was put down, or after a fall, it doesn't step back at all until it has walked or turned a bit. And it can't notice anything that changed behind it since: a door that opened to the stairs, or a chair somebody pushed there.
 - **At a new place it looks at the floor first,** left, right and ahead, for about 4 s. That is after it was switched on, after a fall, and after somebody carried it. It notices being carried by the load on its knees, but only while it isn't trying to walk.
@@ -89,15 +89,16 @@ In the simulator, driven in eight ways on small and large tables, beds, steps an
 
 | | Fell off |
 |---|---|
-| Without the guard | 150 of 240 |
+| Without the guard | 160 of 240 |
 | With it | 0 of 240 |
-| With it, when nothing comes back to the camera from below | 8 of 400 |
-| The same, with **On a table** switched on | 2 of 400, both after a shove |
+| With it, when nothing comes back to the camera from below | 12 of 200, 8 of them after a shove |
+| The same, with **On a table** switched on | 6 of 200, all after a shove |
 
-**What it costs at home:** driven at full speed through 27 furnished homes for 54 minutes, it stood still for nothing once, for 0.3 s. It slowed down 19 times in 10 minutes, mostly for less than 0.1 s, 0.4% of the time in all. The reason is always floor it hasn't seen yet, mostly close beside its feet when it turns. With everything black or shiny and patches of sunlight on the floor it was 53 times and 7% of the time, nearly all of it at the sunlight. There it creeps on once it sees that there is floor behind it.
+**What it costs at home:** driven at full speed through 27 furnished homes for 54 minutes, it never stood still for nothing. It slowed down 24 times in 10 minutes, mostly for less than 0.1 s, 0.5% of the time in all. The reason is always floor it hasn't seen yet, mostly close beside its feet when it turns. With everything black or shiny and patches of sunlight on the floor it was 52 times and 4.5% of the time, and it still never stood still for nothing. Over the sunlight it creeps on once it sees that there is floor behind it.
 
 **What is left to worry about:**
 
+- **A shove.** Nothing here can catch the robot when somebody bumps into it at an edge.
 - **A dark, shiny floor below an edge.** The camera gets nothing back from there, and that looks the same as a black spot on the floor. So switch on **On a table** before it walks on anything raised, and stay close.
 - **On a glossy black table,** or one hardly larger than itself, it mostly refuses to walk.
 - **All of this is simulated,** with the walk of December 29, 2026. A new walk stops and steps back differently, so run `judge_edges.py` again for it. How badly the real camera sees dark and shiny floor is a guess. Try it first with a hand under the robot.
@@ -116,11 +117,12 @@ Processor time on a Raspberry Pi 5: about a quarter to a half of one of its four
 
 How it works:
 
-- The depth camera sees thousands of points. The robot finds the floor in them, and everything that sticks out of it by more than about 2 cm is in the way, up to its own height. Tables it walks under.
+- The depth camera sees thousands of points. The robot finds the floor in them, and everything that sticks out of it by more than about 2 cm is in the way (rugs from about 1 cm, see below), up to its own height. Tables it walks under.
 - All of it goes into a small map of the nearest 2 m that stays put while the robot walks, so it remembers the chair leg that is now beside it.
 - Ten times a second it looks along every direction for the longest free way, and prefers where it hasn't been lately. Floor it hasn't seen doesn't count as free. When it isn't sure, it stops and looks around.
 - Black and shiny things leave gaps in the camera's picture. A gap that starts above floor it does see counts as something standing there.
-- When it still walks into something, it feels that: its body leans forward and its neck is pressed back. It steps back and stays away from that spot for five minutes.
+- **Rugs:** it walks over thin ones, up to about 8 mm. From about 1 cm on, their edge is in the way, because the walk trips over it. In 17 homes with a rug of 12 mm it got onto it in 3, and in 13 before it had that rule. So move a thick rug or keep the robot out of that room. Somebody who drives can still walk onto any rug, only slower.
+- When it still walks into something, it feels that: its head is pressed back, and the servo at the bottom of its neck feels that. It steps back and stays away from that spot for five minutes.
 
 In 36 homes it had never seen, with a person walking about, it bumped into something other than glass 17 times in 9 hours: 3 hours as they are, 3 with everything black or shiny, and 3 with tape on the glass doors. All but one of those were the person's shoe or leg. It never fell and got stuck 3 times. In homes as they are it got to 75% of the floor. Blind it bumps into things 42 times in 10 minutes. Two things matter:
 
