@@ -43,12 +43,12 @@ sys.path.append(str(Path(__file__).parent.parent.parent / "robot"))
 from servo import Servo, measured
 from servo_actuator import ServoActuatorCfg, own_friction
 from steady import Settings, Steady
-from sim import HEAD, JOINTS, LEGS, STAND, STAND_HEIGHT, STEP_PERIOD
+from sim import HEAD, JOINTS, LEGS, LIMITS, STAND, STAND_HEIGHT, STEP_PERIOD, Bob
 from sim import keep_head, next_robot, robot_spec
 
 FEET = {"left": "foot_assembly", "right": "foot_assembly_2"}
 STANCE = 0.55  # share of a step cycle that each foot is on the ground
-FOOT_LIFT = 0.028  # m
+FOOT_LIFT = 0.032  # m
 MORE_IN_HEAD = (100, 200, 350)  # g, at least, most likely and at most: see next_robot()
 GRIP = (0.3, 1.0)  # of the floor, from slippery to rubbery
 HARD = (0.010, 0.022)  # s, how fast the floor stops a foot: gives way by about 4 to 8 mm in a drop
@@ -74,6 +74,8 @@ SPEEDS = [
 ]
 SHOVES = [(0, 0.3), (500, 0.4), (900, 0.5)]  # m/s forward and sideways, at most
 HEAT_COUNTS = [(0, 0.05), (400, 0.15), (800, 0.30)]  # learn to walk first, then to save the servos
+# Too much of this too early, and it would rather stand still than walk.
+GEARS_COUNT = [(0, 0.1), (600, 0.3), (900, 0.6), (1200, 1.0)]
 STEPS_PER_ITERATION = 24
 
 
@@ -547,6 +549,12 @@ def shove_harder(env, env_ids, stages):
 # --- The whole task
 
 
+def off_the_end_stops(joints) -> dict:
+    """The lowest and highest angle to aim each joint at."""
+    room = float(Bob.ROOM)
+    return {f"{j}$": (LIMITS[j][0] + room, LIMITS[j][1] - room) for j in joints}
+
+
 def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
     xml = training_robot(robot)
     model = mujoco.MjModel.from_xml_string(xml)
@@ -612,7 +620,7 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
     loose = {".*_hip_yaw": 0.2, ".*_hip_roll": 0.2, ".*(_hip_pitch|_knee|_ankle)": 0.5}
     tight = {".*_hip_yaw": 0.1, ".*_hip_roll": 0.1, ".*(_hip_pitch|_knee|_ankle)": 0.25}
     rewards = {
-        "follow_speed": RewardTermCfg(func=FollowSpeed, weight=2.5, params={"std": 0.2}),
+        "follow_speed": RewardTermCfg(func=FollowSpeed, weight=3.0, params={"std": 0.2}),
         "follow_turn": RewardTermCfg(func=FollowTurn, weight=1.25, params={"std": 0.5}),
         "step_in_time": RewardTermCfg(func=step_in_time, weight=1.0),
         "lift_feet": RewardTermCfg(
@@ -657,7 +665,9 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
             weight=-0.5,
             params={"weight": model.body_subtreemass[0] * 9.81, "gentle": 1.5},
         ),
-        "strained_gears": RewardTermCfg(func=strained_gears, weight=-2.0, params={"fine": 2.5}),
+        "strained_gears": RewardTermCfg(
+            func=strained_gears, weight=-GEARS_COUNT[0][1], params={"fine": 2.5}
+        ),
         "feet_touch": RewardTermCfg(func=feet_touch, weight=-2.0),
         "joint_limits": RewardTermCfg(
             func=mdp.joint_pos_limits, weight=-5.0, params={"asset_cfg": legs}
@@ -855,7 +865,11 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
         },
         actions={
             "joint_pos": JointPositionActionCfg(
-                entity_name="robot", actuator_names=tuple(LEGS), scale=0.25, use_default_offset=True
+                entity_name="robot",
+                actuator_names=tuple(LEGS),
+                scale=0.25,
+                use_default_offset=True,
+                clip=off_the_end_stops(LEGS),
             )
         },
         commands={
@@ -899,16 +913,18 @@ def task(robot: dict, play=False) -> ManagerBasedRlEnvCfg:
                 func=shove_harder,
                 params={"stages": [(i * STEPS_PER_ITERATION, speed) for i, speed in SHOVES]},
             ),
-            "servo_heat": CurriculumTermCfg(
+        }
+        | {
+            name: CurriculumTermCfg(
                 func=mdp.reward_curriculum,
                 params={
-                    "reward_name": "servo_heat",
+                    "reward_name": name,
                     "stages": [
-                        {"step": i * STEPS_PER_ITERATION, "weight": -weight}
-                        for i, weight in HEAT_COUNTS
+                        {"step": i * STEPS_PER_ITERATION, "weight": -weight} for i, weight in counts
                     ],
                 },
-            ),
+            )
+            for name, counts in (("servo_heat", HEAT_COUNTS), ("strained_gears", GEARS_COUNT))
         },
         viewer=ViewerConfig(
             origin_type=ViewerConfig.OriginType.ASSET_BODY,

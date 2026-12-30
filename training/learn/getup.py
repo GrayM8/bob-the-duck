@@ -31,7 +31,8 @@ from mjlab.tasks.velocity.rl import VelocityOnPolicyRunner
 from mjlab.utils.lab_api.math import quat_from_euler_xyz, quat_mul
 from mjlab.utils.noise import UniformNoiseCfg as Noise
 from mujoco import rollout
-from walk import LATE, MORE_IN_HEAD, STEPS_PER_ITERATION, ServoHeat, bare_robot, learner
+from walk import LATE, MORE_IN_HEAD, STEPS_PER_ITERATION, ServoHeat
+from walk import bare_robot, learner, off_the_end_stops, strained_gears
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from sim import (
@@ -432,7 +433,7 @@ def task(robot: dict, play=False):
             actuator_names=tuple(JOINTS),
             scale=GETUP_SCALE,
             use_default_offset=True,
-            clip={f"{joint}$": limits for joint, limits in LIMITS.items()},
+            clip=off_the_end_stops(JOINTS),
         )
     }
     cfg.commands = {}
@@ -487,6 +488,7 @@ def task(robot: dict, play=False):
         ),
         "tumbling": RewardTermCfg(func=tumbling, weight=-0.005),
         "slam": RewardTermCfg(func=slam, weight=-0.05, params={"gentle": 40.0}),
+        "strained_gears": RewardTermCfg(func=strained_gears, weight=-0.02, params={"fine": 2.5}),
         "self_touch": RewardTermCfg(func=self_touch, weight=-0.1),
     }
 
@@ -521,6 +523,7 @@ def task(robot: dict, play=False):
         "joint_speed": (-0.001, -0.02),
         "tumbling": (-0.005, -0.15),
         "slam": (-0.05, -3.0),
+        "strained_gears": (-0.02, -0.5),
         "self_touch": (-0.1, -0.5),
     }
     cfg.curriculum = {
