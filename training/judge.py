@@ -6,6 +6,7 @@
     uv run judge.py walk --head 100 --foot 2   # with a head 100 g heavier than drawn, and other feet
     uv run judge.py walk --still-neck        # without the neck countering the body's sway
     uv run judge.py walk --limit 80 --weight 10 --delay 20   # weaker, heavier, slower to feel
+    uv run judge.py walk --sole v2           # on springs like the drawn sole. Stricter, and shows slipping
     uv run judge.py getup                    # from drops and shoves, and what the head takes
     uv run judge.py getup --hard             # each try with other weights, delays and noise
     uv run judge.py getup --getup-limit 60   # with less force until it stands again
@@ -17,7 +18,7 @@ import os
 from collections import Counter, defaultdict, deque
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
-from functools import cache
+from functools import cache, partial
 from itertools import product
 from math import acos, degrees, pi
 from pathlib import Path
@@ -28,6 +29,7 @@ import numpy as np
 from sim import GETUP, JOINTS, LEGS, SIM_DT, STAND, STEPS_PER_TICK, TICK, WALK
 from servo import Battery, Servo
 from sim import Bob, build_model, our_robot
+from sole import SOLE, SOLES, STEPS, SoftSoles, fit
 from steady import Settings
 
 COMMANDS = {  # forward and sideways m/s, turn rad/s
@@ -60,7 +62,6 @@ STALL_TORQUE, STALL_CURRENT, NO_LOAD_SPEED = 2.94, 2.7, 4.72  # N·m, A, rad/s
 SERVO_VOLTS, BATTERY_VOLTS = 12.0, 11.1
 
 SIDES = ["feet", "back", "belly", "left", "right", "between"]
-SOLE = np.array([0.015, -0.0388, 0.0195])  # m, middle of the sole in the foot's own axes
 SOLE_CORNERS = SOLE + [[x, 0, z] for x in (-0.047, 0.047) for z in (-0.0125, 0.0125)]
 
 
@@ -89,20 +90,32 @@ class Setup:
     p: int | None = None  # the legs' position gain, only for the measured servo
     friction: float = 1.0  # times the measured friction
     hard: float | None = None  # s the floor takes to stop a foot, 0.02 if left out
+    sole: str | None = None  # a version in sole.py instead of MuJoCo's soft floor
+    sole_stiffness: float = 1.0  # times the calculated one
+    sole_damping: float = 1.0  # times the guessed one
 
 
 class TestBob(Bob):
-    """Can feel things late."""
+    """Can feel things late, and stand on soft soles."""
 
     LATE = 0  # simulation steps until the policy gets to see what the sensors felt
     FEET_FORWARD = 0.0  # m
+    soles = None
 
     def reset(self):
+        if self.soles:
+            self.soles.reset()
         self.felt = deque(maxlen=self.LATE + 1)
         super().reset()
 
+    def feet_down(self) -> list[bool]:
+        return self.soles.feet_down() if self.soles else super().feet_down()
+
     def step(self):
-        super().step()
+        if self.soles:
+            self.soles.step(super().step)
+        else:
+            super().step()
         if self.LATE:
             self.felt.append(super().sense())
 
@@ -110,12 +123,24 @@ class TestBob(Bob):
         return [part.copy() for part in self.felt[0]] if self.felt else super().sense()
 
 
+def heights(floor: tuple[str, int]) -> np.ndarray:
+    """In mm, for every tile of lay_floor()."""
+    kind, most = floor
+    return np.random.default_rng(0).uniform(1, most, (30, 20)) if kind == "uneven" else np.array([[float(most)]])
+
+
+def height_at(x, y, high: np.ndarray):
+    """The same in mm at some places, 0 beside the tiles."""
+    i, j = np.floor((x - 0.3) * len(high) / 3).astype(int), np.floor((y + 1) * len(high[0]) / 2).astype(int)
+    on = (i >= 0) & (i < len(high)) & (j >= 0) & (j < len(high[0]))
+    return np.where(on, high[i * on, j * on], 0.0)
+
+
 def lay_floor(spec: mujoco.MjSpec, floor: tuple[str, int] | None):
     """From 0.3 m ahead: a rug of some mm, or tiles of 10 cm that are up to so many mm high."""
     if floor is None:
         return
-    kind, most = floor
-    high = np.random.default_rng(0).uniform(1, most, (30, 20)) if kind == "uneven" else [[most]]
+    high = heights(floor)
     long, wide = 3 / len(high), 2 / len(high[0])
     for i, row in enumerate(high):
         for j, mm in enumerate(row):
@@ -145,7 +170,16 @@ def robot_for(setup: Setup) -> TestBob:
     for part in robot["body"]["part"].values():
         if part["file"].startswith("shell"):
             robot["section"][part["on"]]["grams"] += part["grams"] * setup.heavier / 100
-    model = build_model(robot, lambda spec: lay_floor(spec, setup.floor))
+    forward = robot["feet_forward"] / 1000
+
+    def change(spec):
+        lay_floor(spec, setup.floor)
+        if setup.sole:
+            fit(spec, forward)
+
+    model = build_model(robot, change)
+    if setup.sole:
+        model.opt.timestep = SIM_DT / STEPS
     if setup.grip:
         model.geom("floor").friction[0] = setup.grip
     model.body_mass[:] *= 1 + setup.weight / 100
@@ -157,7 +191,10 @@ def robot_for(setup: Setup) -> TestBob:
     mujoco.mj_setConst(model, bob.data)
     bob.LATE = round(setup.delay / 1000 / SIM_DT)
     bob.LEVEL = setup.level
-    bob.FEET_FORWARD = robot["feet_forward"] / 1000
+    bob.FEET_FORWARD = forward
+    if setup.sole:
+        floor = partial(height_at, high=heights(setup.floor)) if setup.floor else None
+        bob.soles = SoftSoles(bob, SOLES[setup.sole], forward, floor, setup.sole_stiffness, setup.sole_damping)
     bob.STEP_PERIOD = setup.period or bob.STEP_PERIOD
     if setup.getup_limit:
         bob.GETUP_FORCE = setup.getup_limit / 100 / servo["force_limit"]
@@ -282,11 +319,13 @@ def walk(task) -> dict:
         "strain": np.max(strains),
         "hits": 6 * int((above[1:] & ~above[:-1]).sum()),
         "rubbing": rubbing / len(feet),
+        "landings": robot.soles.landings if robot.soles else [],
+        "slides": robot.soles.springs.slid[0].mean(0) * 1000 / 11 if robot.soles else None,
     }
 
 
-def survives(task) -> bool:
-    """Shoved while walking slowly, at some moment of a step."""
+def survives(task) -> tuple[bool, float]:
+    """Shoved while walking slowly, at some moment of a step. And how many mm the feet slip sideways after it."""
     setup, direction, speed, moment = task
     robot = robot_for(setup)
     robot.reset()
@@ -295,11 +334,12 @@ def survives(task) -> bool:
             robot.drive(0.15)
         robot.tick()
     robot.shove(speed * np.cos(direction), speed * np.sin(direction))
+    before = robot.soles.springs.slid if robot.soles else 0
     for _ in range(150):
         robot.tick()
         if robot.fallen:
-            return False
-    return True
+            return False, 0.0
+    return True, 1000 * (robot.soles.springs.slid - before)[0, :, 1].max() if robot.soles else 0.0
 
 
 def crosses(task) -> bool:
@@ -355,13 +395,30 @@ def judge_walk(setup: Setup, rated: float, workers: int):
             + (f"   own parts touch {r['rubbing']:.0%} of the time" if r["rubbing"] else "")
         )
 
+    if setup.sole:
+        print(f"\n{'Sole ' + setup.sole:14}  landing m/s    at most N   squeezed at one edge, mm   sliding, mm/s")
+        print(f"{'':14}  middle, most  middle, most   middle,  95 %,  most      along, across")
+        for name, r in zip(COMMANDS, results, strict=True):
+            hard = np.array([landing for landing in r.get("landings", []) if landing[2] > 10])
+            if len(hard):
+                (sinks, deep, push), (along, across) = hard.T, r["slides"]
+                print(
+                    f"{name:14} {np.median(sinks):7.2f} {max(sinks):5.2f} {np.median(push):7.0f} {max(push):5.0f}"
+                    f" {np.median(deep):8.1f} {np.quantile(deep, 0.95):6.1f} {max(deep):6.1f} {along:10.0f} {across:7.0f}"
+                )
+
     tries = list(product([setup], np.arange(8) * pi / 4, SHOVES, range(0, 27, 3)))
-    stood = Counter()
-    for (_, _, speed, _), ok in zip(tries, run_all(survives, tries, workers), strict=True):
+    stood, slips, sideways = Counter(), [], Counter()
+    for (_, way, speed, _), (ok, slip) in zip(tries, run_all(survives, tries, workers), strict=True):
         stood[speed] += ok
+        if abs(np.sin(way)) > 0.9:
+            sideways[ok] += 1
+            slips += [slip] if ok else []
     each = len(tries) // len(SHOVES)
     print(f"\nShoves survived: {sum(stood.values())} of {len(tries)}  (", end="")
     print(", ".join(f"{speed} m/s: {stood[speed]} of {each}" for speed in SHOVES) + ")")
+    print(f"From the side: {sideways[True]} of {sideways.total()}", end="")
+    print(f". After those the feet slip sideways by {np.median(slips):.0f} mm, {max(slips):.0f} at most" if setup.sole else "")
 
     starts = list(product((-0.2, 0, 0.2), range(0, 32, 4)))
     ways = [(floor, 0.25, 0) for floor in FLOORS] + RUGS_FASTER
@@ -397,7 +454,7 @@ def drop(robot: Bob, rng: np.random.Generator):
     mujoco.mj_forward(robot.model, data)
     data.ctrl[robot.ctrl] = rng.uniform(robot.low, robot.high)
     for _ in range(round(2 / SIM_DT)):
-        Bob.step(robot)
+        robot.step()
     robot.start("lying")
     robot.targets = data.ctrl[robot.ctrl].copy()
 
@@ -642,6 +699,9 @@ def main():
     parser.add_argument("--volts", type=float, help="of the battery without load, 11.1 if left out")
     parser.add_argument("--p", type=int, help="the legs' position gain in the servos, register 21")
     parser.add_argument("--hard-floor", type=float, help="s the floor takes to stop a foot, 0.02 if left out")
+    parser.add_argument("--sole", choices=list(SOLES), help="stand on springs like this version of the sole")
+    parser.add_argument("--sole-stiffness", type=float, default=1, help="times the calculated one")
+    parser.add_argument("--sole-damping", type=float, default=1, help="times the guessed one")
     parser.add_argument("--friction", type=float, default=1, help="times the friction of the measured servo")
     parser.add_argument("--tries", type=int, default=120, help="how many get-ups")
     parser.add_argument("--seed", type=int, default=0)
@@ -675,6 +735,9 @@ def main():
         p=args.p,
         friction=args.friction,
         hard=args.hard_floor,
+        sole=args.sole,
+        sole_stiffness=args.sole_stiffness,
+        sole_damping=args.sole_damping,
     )
     servo = our_robot()["servo"]
     if (setup.servo or servo["model"]) == "measured":

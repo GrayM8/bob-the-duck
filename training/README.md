@@ -11,6 +11,7 @@ uv run drive.py --full    # drive ours with every part, screw and wire of the 3D
 uv run film.py walk.mp4   # a film of that, walking while its covers fade
 uv run pytest             # check that both still walk and ours gets up after a fall
 uv run judge.py walk      # speed, drift, servo heat, battery current and shoves survived
+uv run judge.py walk --sole v2   # the same on springs like the drawn sole: stricter, and shows sliding and landings
 uv run judge.py getup     # how well it gets up, and how hard its head hits the floor
 uv run judge.py stand     # what each leg servo holds while standing still
 uv run level_head.py      # how the head leans with the body while it walks, and what that costs
@@ -28,6 +29,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `drive.py`: the window you drive it in
 - `full_model.py`: puts the whole [3D model](../hardware/model/) into the simulator, see [below](#looking-inside-while-it-walks). `film.py` films it.
 - `judge.py`: measures a trained policy. It can also try other servos, less servo force (`--limit 80`), more weight, late sensors or a slippery floor: `uv run judge.py --help`
+- `sole.py`: how the soft sole pushes back, up and sideways, for `judge.py --sole` and for the training. The numbers come from [`squeeze_sole.py`](../hardware/body/frame/squeeze_sole.py).
 - `bench.py`: measures one real servo, see [below](#to-measure-on-a-real-servo)
 - `servo_data.py`: downloads other people's recordings of real servos and checks `servo.py` against them
 - `currents.py`: what the servos take from the battery while standing, walking, falling, getting up and pushing at a wall, and how close each of the power board's servo cables comes to its fuse and to a ground that rises too far
@@ -74,7 +76,7 @@ Our goal was less than 50 in every direction. Only walking ahead and in curves r
 
 **The sole matters as much as the walk.** One that is twice as stiff as drawn brings 370 to 480 hits a minute even straight ahead. One that is half as stiff brings none there, and less than 50 while turning.
 
-**Sole v2 against v1.1.** The simulated floor only gives way straight down, so it can't show a foot that tilts or slips on a soft sole. For this comparison each simulated foot stood on 10 springs with the sole's own calculated force, up and sideways, and with ribs that push on each other when squeezed flat. That is stricter than the floor above, so these numbers don't compare with the ones above. The script isn't in the repo.
+**Sole v2 against v1.1.** The simulated floor only gives way straight down, so it can't show a foot that tilts or slips on a soft sole. For this comparison each simulated foot stood on 10 springs with the sole's own calculated force, up and sideways, and with ribs that push on each other when squeezed flat. That is stricter than the floor above, so these numbers don't compare with the ones above.
 
 | | Walk v1.1 on sole v2 | Walk v2 on sole v1.1 | Walk v2 on sole v2 |
 |---|---|---|---|
