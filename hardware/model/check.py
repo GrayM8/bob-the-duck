@@ -4,7 +4,7 @@ and screwdrivers that can't get in, and wires that bend too sharply or are too s
     uv run check.py      check everything, print the report and add it to robot.json
 
 A part may touch the ones in its `may_touch`, and whatever holds it. Even those may only overlap by
-PRESS, as a screw does in its hole.
+PRESS, as a screw does in its hole. Gaps below NEAR that are fine stand in close_parts.py, each with its reason.
 """
 
 import json
@@ -18,6 +18,7 @@ import fcl
 import manifold3d
 import numpy as np
 
+import close_parts
 import joints
 import shapes
 from core import Item, Loop, Robot, Wire, left_behind, turned
@@ -52,6 +53,13 @@ class Clash:
     rough: bool = False  # it takes several joints turned far at once
     wire: str = ""  # the wire it is about, if it isn't about two parts
     about: str = ""  # the open question that decides it, if one does: a key of robot.questions
+
+    def excused(self) -> bool:
+        """Whether close_parts.py says that this gap is fine. Then the reason goes into the note."""
+        row = None if self.ok else close_parts.row(self.a, self.b, self.gap)
+        if row:
+            self.ok, self.note = True, f"{row.why} {self.note}".strip()
+        return bool(row)
 
 
 class Solid:
@@ -167,6 +175,7 @@ def at_rest(solids: list[Solid], pairs) -> list[Clash]:
             fine = allowed(a.item, b.item)
             if not fine or distance < -TOUCH:
                 found.append(Clash(a.id, b.id, distance, tuple(middle), ok=fine and distance > -PRESS, size=size))
+                found[-1].excused()
     return found
 
 
@@ -270,6 +279,8 @@ def moving(solids: list[Solid]) -> list[Clash]:
                 low, high, name = min(angles), max(angles), joined[0]["name"].replace("_", " ")
                 note = f"At {low:.0f}° of {name}." if high - low < 1 else f"From {low:.0f}° to {high:.0f}° of {name}."
             entries.append(Clash(a.id, b.id, distance, tuple(turn @ middle + shift), note, pose, fine and distance > -PRESS, size))
+        found += [clash for clash in entries if clash.excused()]
+        entries = [clash for clash in entries if clash not in found]
         if len(joined) > 2 and entries:  # these only meet in odd poses, so the worst one says enough
             worst = min(entries, key=lambda clash: clash.gap)
             worst.rough = True
@@ -595,6 +606,8 @@ def main():
     export.CLASHES.write_text(json.dumps({"mark": export.mark(model), "clashes": [entry(clash) for clash in found if not clash.about], "questions": questions(model, found)}), encoding="utf-8")
     export.main(args.to)
     text = report(found, {item.id: item.part.name for item in model.items}, questions(model, found))
+    for row in close_parts.unused([(clash.a, clash.b) for clash in found if clash.gap > 0]):
+        text += f"\n\nclose_parts.py excuses {row.a} and {row.b}, but nothing like that is close any more. Take the row out."
     (shapes.OUT / "clashes.txt").write_text(text, encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
     print(text)
