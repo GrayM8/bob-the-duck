@@ -19,12 +19,13 @@ together with the part it acts on, so it can be put straight onto the part's 3D 
 """
 
 import argparse
-import ast
 import hashlib
+import io
 import json
 import pickle
 import sys
 import time
+import tokenize
 from dataclasses import asdict, dataclass, replace
 from multiprocessing import get_context
 from pathlib import Path
@@ -540,12 +541,14 @@ MANY = dict(falls=400, shoves=200, drops=50)  # the runs behind loads.json
 
 
 def fingerprint() -> str:
-    """Changes with everything the loads depend on: the robot, its walk and get-up, the sole, this simulation."""
+    """Changes with everything the loads depend on: the robot, its walk and get-up, the sole, this simulation.
+    It is the same on every computer."""
     bob = make(PHYSICAL)
     found = hashlib.sha256(repr((PHYSICAL, MANY)).encode())
     for name in sorted(dir(bob.model)):
         value = getattr(bob.model, name)
-        if isinstance(value, np.ndarray) and name != "paths":
+        worked_out = name.startswith(("_", "mesh_")) and name != "mesh_vert"  # from the shapes, and not the same everywhere
+        if isinstance(value, np.ndarray) and name != "paths" and not worked_out:
             value = np.round(value, 9) + 0.0 if value.dtype.kind == "f" else value
             found.update(name.encode() + value.tobytes())
     for path in (sim.WALK, sim.GETUP, sim.measured_servo.SETTINGS):
@@ -555,7 +558,8 @@ def fingerprint() -> str:
     files = {Path(m.__file__).resolve() for m in list(sys.modules.values()) if getattr(m, "__file__", None)}
     ours = sorted(f for f in files if here.parents[1] in f.parents and ".venv" not in f.parts and f != here)
     for text in [f.read_text(encoding="utf-8") for f in ours] + [here.read_text(encoding="utf-8").split("\nMANY = ")[0]]:
-        found.update(ast.dump(ast.parse(text)).encode())
+        words = tokenize.generate_tokens(io.StringIO(text).readline)
+        found.update(" ".join(" ".join(w.string for w in words if w.type != tokenize.COMMENT).split()).encode())
     return found.hexdigest()[:12]
 
 

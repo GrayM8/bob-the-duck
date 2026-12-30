@@ -5,6 +5,8 @@
     uv run judge_frame.py --same-loads           don't record, judge with loads.json as it is
     uv run judge_frame.py --same-loads trunk_top only this part
     uv run judge_frame.py --table                only show what has been found so far
+    uv run judge_frame.py --threads 40           on a bigger computer: records with 40 processors, and
+                                                 solves several parts at once, with 6 for each
 
 1. If the robot, its walk or its sole has changed, it records again what every joint has to carry: 766 walks, shoves,
    falls and drops (training/measure_loads.py). Then it writes loads.json.
@@ -22,6 +24,7 @@ import os
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from loads import CASES
@@ -85,7 +88,8 @@ def judge(part: str, threads: int):
     now, answer = stamp(part), OUT / f"{part}.part"
     answer.unlink(missing_ok=True)
     command = ["uv", "run", "strength.py", part, "--shape", str(shape(part)), "--material", PARTS[part][0], "--keep", "--json", str(answer)]
-    subprocess.run(command, cwd=HERE, env=os.environ | {"THREADS": str(threads)})
+    done = subprocess.run(command, cwd=HERE, env=os.environ | {"THREADS": str(threads)}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+    print(done.stdout, flush=True)
     found = json.loads(answer.read_text(encoding="utf-8"))[part] if answer.exists() else {}
     answer.unlink(missing_ok=True)
     (OUT / f"{part}.json").write_text(json.dumps({"stamp": now, **found}, indent=1), encoding="utf-8")
@@ -134,16 +138,14 @@ def main() -> int:
         for program in dict.fromkeys(PARTS[p][1] for p in parts):
             print(f"Drawing with {program}", flush=True)
             subprocess.run(["uv", "run", str(FRAME / program)], cwd=HERE, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        for part in parts:
-            if saved(part).get("stamp") == stamp(part) and "worst" in saved(part):
-                continue
-            if left() <= 0:
-                print("Not every part is judged yet. Run the same command again to go on.")
-                break
-            judge(part, args.threads)
+        todo = [p for p in parts if saved(p).get("stamp") != stamp(p) or "worst" not in saved(p)]
+        at_once = max(1, args.threads // 6)
+        with ThreadPoolExecutor(at_once) as pool:
+            list(pool.map(lambda part: judge(part, args.threads // at_once) if left() > 0 else None, todo))
     print("\n" + table(parts))
     done = [saved(p) for p in parts]
     if not all("worst" in r and r["stamp"] == stamp(p) for p, r in zip(parts, done)):
+        print("\nNot every part is judged. Run the same command again to go on.")
         return 3
     return int(any(r[r["worst"]]["margin"] < r[r["worst"]]["needs"] for r in done))
 
