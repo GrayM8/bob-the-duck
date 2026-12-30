@@ -9,9 +9,9 @@
 | | Tests | Reach the goal | Fall short | Without a goal |
 |---|---|---|---|---|
 | [Walking](#walking) | 15 | 3 | **6** | 6 |
-| [A calm head](#a-calm-head) | 4 | 2 | 0 | 2 |
+| [A calm head](#a-calm-head) | 5 | 2 | 0 | 3 |
 | [Getting up](#getting-up) | 4 | 1 | **1** | 2 |
-| [Edges and rugs](#edges-and-rugs) | 6 | 2 | **1** | 3 |
+| [Edges and rugs](#edges-and-rugs) | 8 | 2 | **1** | 5 |
 | [Something in the way](#something-in-the-way) | 3 | 1 | 0 | 2 |
 | [Wandering](#wandering) | 7 | 1 | **1** | 5 |
 | [Strength of the parts](#strength-of-the-parts) | 16 | 10 | **4** | 2 |
@@ -52,7 +52,7 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
 | **Shoves survived.** 288 shoves from all sides while he walks. | none set | **282 of 288** | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
-| **Shoves survived on a soft sole.** The same 288 shoves, with springs under his feet that push back as hard as the drawn sole. Stricter than a plain floor. | none set | **263 of 288** | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| **Shoves survived on a soft sole.** The same 288 shoves, with springs under his feet that push back as hard as the drawn sole. Stricter than a plain floor. | none set | **263 of 288** | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/822aa28/training/README.md#how-the-walk-was-judged) |
 | **Shoves survived when something is off.** The same 288 shoves with a heavier or lighter head, other soles, a slippery floor, late sensors, a nearly empty battery or more friction in the servos. | none set | **279 to 285 of 288**<br>Fifteen changes, one by one, and four of them at once. | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | **Speed he really walks.** He is told to walk at 0.10, 0.25 and 0.50 m/s. | none set | **0.11, 0.26 and 0.26 m/s**<br>Walk v2 doesn't get faster than 0.27 m/s. | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **Sway.** How far his body leans from left to right at 0.25 m/s, end to end. | none set | **3 degrees** | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
@@ -62,7 +62,7 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 | **Hits on the gears, turning on the spot.** At 0.5 and 0.8 rad/s. | under 50 a minute | **120 to 216 a minute**<br>**short** | Walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | **Hits on the gears, sideways.** At 0.05, 0.10 and 0.15 m/s. | under 50 a minute | **0, 72 and up to 234 a minute**<br>**short** | Walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | **Hits on the gears, backward.** At 0.05 and 0.10 m/s. | under 50 a minute | **324 to 438 a minute**<br>**short** | Walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
-| **Hits on the gears, on a soft sole.** On springs like the drawn sole, ahead at 0.25 m/s and backward at 0.10. Stricter than the ones above. | under 50 a minute | **276 ahead, 474 backward**<br>**short** | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| **Hits on the gears, on a soft sole.** On springs like the drawn sole, ahead at 0.25 m/s and backward at 0.10. Stricter than the ones above. | under 50 a minute | **276 ahead, 474 backward**<br>**short** | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/822aa28/training/README.md#how-the-walk-was-judged) |
 | **Heat of the servos.** The hottest leg servo at 0.25 m/s, against what it can take for long. | under 1 | **0.51**<br>passes | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **A servo of the neck, or a hip's turn or lean, goes silent.** He has to stop and stay on his feet. Each servo 60 times, while he stood, walked and turned. | he never falls | **never fell**<br>passes<br>Without one of the neck he then walked on in 240 of 240 tries. | Walk v1.1, get-up v1.1<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/power_board.toml) |
 | **Legs touching the body.** Random driving with shoves, 200 runs. | they never touch | **touched in 2 of 200 runs**<br>**short**<br>A thigh touched the tail. The simulated robot still wears body v1. | Walk v1, body v1<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/02363dc/hardware/body/README.md) |
@@ -82,7 +82,7 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2, sole v2.1 | 263 of 288 |  | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v2, sole v2.1 | 263 of 288 |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/822aa28/training/README.md#how-the-walk-was-judged) |
 | Walk v2, sole v2 | ~~264 of 288~~ | No longer valid: the table with sole v2's force was calculated too coarsely: at 3 mm it said 95 N, and the sole gives 62. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | Walk v2, sole v1.1 | 267 of 288 |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | Walk v1.1, sole v2 | ~~242 of 288~~ | No longer valid: the table with sole v2's force was calculated too coarsely: at 3 mm it said 95 N, and the sole gives 62. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
@@ -147,7 +147,7 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2, sole v2.1 | 276 ahead, 474 backward | **short** | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v2, sole v2.1 | 276 ahead, 474 backward | **short** | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/822aa28/training/README.md#how-the-walk-was-judged) |
 | Walk v2, sole v2 | ~~122 ahead, 514 backward~~ | No longer valid: the table with sole v2's force was calculated too coarsely: at 3 mm it said 95 N, and the sole gives 62. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | Walk v2, sole v1.1 | 430 ahead, 832 backward | **short** | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | Walk v1.1, sole v2 | ~~506 ahead, 1,534 backward~~ | No longer valid: the table with sole v2's force was calculated too coarsely: at 3 mm it said 95 N, and the sole gives 62. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
@@ -194,6 +194,7 @@ The neck takes away a little of the body's sway, so that the head leans with the
 | **Never the other way.** How often the head leans the other way by more than 1 degree, also after shoves. | never | **never**<br>passes | Head steadying v4, walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **How calm the camera's picture is.** How fast it turns at 0.25 m/s, on average. | none set | **24 degrees a second**<br>28 with a still neck. At 0.1 m/s it is 27 instead of 37. | Head steadying v4, walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **What it costs him.** Current from the battery at 0.25 m/s. | none set | **1.60 A with it, 1.59 without** | Head steadying v4, walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
+| **Does calming the head cost him his balance?.** 576 hard shoves and 850 walks over thick rugs and uneven tiles, each with a calm head and with a still neck. | none set | **shoves 525 with it and 523 without, floors 191 and 185**<br>Differences that small are luck. | Head steadying v4, walk v2<br>Calculated Dec 30, 2026 |
 
 <details><summary>How to run these tests again</summary>
 
@@ -202,6 +203,8 @@ The neck takes away a little of the body's sway, so that the head leans with the
 ```
 # The head leans with the body; Never the other way; How calm the camera's picture is; What it costs him
 cd training && uv run level_head.py --all
+# Does calming the head cost him his balance?
+cd training && uv run compare.py walk.onnx walk.onnx,level=None
 ```
 
 </details>
@@ -215,7 +218,7 @@ After a fall he gets up by himself, with his legs and his head.
 | **Gets up after a fall.** Dropped and knocked over in every way, 200 tries with other weights, weaker servos, slippery floors and late sensors. | every time | **200 of 200**<br>passes | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **How long it takes.** From lying until he stands, in the middle and at worst. | none set | **2.4 s, 4.1 s at worst** | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **Push on his head.** He props himself on his forehead. The hardest push while getting up. | none set | **182 N**<br>Good for comparing, but not the real blow: the simulator's floor is too soft for that, see LOADS.md. | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
-| **Gets up on a soft sole.** 100 tries on springs like the drawn sole. | every time | **195 of 200, 9.9 s at worst**<br>**short**<br>Each within 12 s. The antennas bend out of the way, before they held him up like steel rods. | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| **Gets up on a soft sole.** 100 tries on springs like the drawn sole. | every time | **195 of 200, 9.9 s at worst**<br>**short**<br>Each within 12 s. The antennas bend out of the way, before they held him up like steel rods. | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/822aa28/training/README.md#how-the-walk-was-judged) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -247,7 +250,7 @@ After a fall he gets up by himself, with his legs and his head.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2, get-up v3, sole v2.1 | 195 of 200, 9.9 s at worst | **short**<br>Each within 12 s. The antennas bend out of the way, before they held him up like steel rods. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v2, get-up v3, sole v2.1 | 195 of 200, 9.9 s at worst | **short**<br>Each within 12 s. The antennas bend out of the way, before they held him up like steel rods. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/822aa28/training/README.md#how-the-walk-was-judged) |
 | Walk v2, get-up v3, sole v2 | ~~100 of 100, 9.0 s at worst~~ | No longer valid: the table with sole v2's force was calculated too coarsely: at 3 mm it said 95 N, and the sole gives 62. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | Walk v2, get-up v3, sole v1.1 | 100 of 100, 3.7 s at worst | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 
@@ -278,6 +281,8 @@ Rugs and door sills he has to get over, and tables and stairs he must not fall o
 | **Falls off a table, a bed or a stair.** Driven in eight ways by somebody who doesn't watch, 240 tries. | never | **0 of 240**<br>passes<br>160 without the guard. Being pushed over an edge isn't in this. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#not-falling-off-things) |
 | **Falls off where the camera can't see the floor below.** Nothing comes back to the depth camera from below the edge, as with a dark, shiny floor. 200 tries. | never | **12 of 200**<br>**short**<br>8 of them after a shove. 6 with the setting "On a table", all after a shove. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#not-falling-off-things) |
 | **Stands still for nothing at home.** Driven at full speed through 27 furnished homes for 54 minutes. | never | **never**<br>passes<br>He slowed down 24 times in 10 minutes, mostly for less than 0.1 s. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#not-falling-off-things) |
+| **Driven over the edge of a 10 mm rug.** How often he falls, 72 tries for each speed: straight ahead and in curves. | none set | **2 of 72 at 0.25 m/s, 7 of 72 at 0.30** | Walk v2<br>Calculated [Dec 30, 2026](../robot/README.md) |
+| **How far he walks on after he's told to stop.** From full speed, 24 tries. | none set | **3 to 6 cm** | Walk v2<br>Calculated [Dec 30, 2026](../robot/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -330,6 +335,10 @@ cd training && uv run judge.py walk --sole v1.1
 cd robot && uv run judge_edges.py
 # Stands still for nothing at home
 cd robot && uv run judge_edges.py --homes
+# Driven over the edge of a 10 mm rug
+cd robot && uv run judge_rugs.py --drive 10
+# How far he walks on after he's told to stop
+cd robot && uv run judge_stopping.py
 ```
 
 </details>
@@ -367,7 +376,7 @@ He walks through furnished homes by himself.
 | **Gets stuck.** The same homes. | none set | **5 times in 8 hours** | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#wandering) |
 | **Falls while wandering.** The same homes. | never | **in 1 of 60 homes**<br>**short**<br>He was put down on a 12 mm rug there and had to step off it. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#wandering) |
 | **How much of the floor he gets to.** In homes as they are, 5 minutes each. | none set | **71 %** | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#wandering) |
-| **Stays off thick rugs by himself.** 17 homes with a 12 mm rug. | none set | **got onto it in 3 of 17**<br>13 of 17 before a rug's edge counted as in the way. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#wandering) |
+| **Stays off thick rugs by himself.** 17 homes with a 12 mm rug. | none set | **got onto it in 1 of 21**<br>Other homes than before. | Walk v2<br>Calculated [Dec 30, 2026](../robot/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -414,6 +423,13 @@ He walks through furnished homes by himself.
 | Walk v2 | 71 % |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#wandering) |
 | Walk v1.1 | 75 % |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/686ef5a/robot/README.md) |
 
+**Stays off thick rugs by himself** (goal: none set)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v2 | got onto it in 1 of 21 | Other homes than before. | Calculated [Dec 30, 2026](../robot/README.md) |
+| Walk v2 | got onto it in 3 of 17 | 13 of 17 before a rug's edge counted as in the way. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#wandering) |
+
 **To run them again,** from the top folder:
 
 ```
@@ -421,6 +437,8 @@ He walks through furnished homes by himself.
 cd robot && uv run judge_wander.py --with depth --homes 60 --minutes 5 --set stroll=1
 # Glass doors with a strip of tape
 cd robot && uv run judge_wander.py --with depth --homes 60 --minutes 5 --set stroll=1 tape=1
+# Stays off thick rugs by himself, walk v2
+cd robot && uv run judge_rugs.py --wander 12 --homes 24
 ```
 
 </details>

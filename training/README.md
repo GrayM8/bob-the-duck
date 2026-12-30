@@ -33,9 +33,12 @@ uv run rooms.py 5         # look at furnished home number 5
 - `judge.py`: measures a trained policy. It can also try other servos, less servo force (`--limit 80`), more weight, late sensors or a slippery floor: `uv run judge.py --help`
 - `judge_edges.py`: walks at rugs and door sills, straight and slanted, and sets off in every direction from standing, after walking and turning, and in front of a wall. A walk can be bad at both although its speeds, gears and shoves look fine: that kept a candidate for walk v3 out.
 - `judge_safety.py`: the limits that keep him and his gears safe were found in simulation: when a fall can't be caught any more, how soon to let go without a servo, how slowly he may get up, and the servos' gain. This tries each of them against others with a new walk, and marks one that doesn't hold any more.
+- `compare.py`: the same 576 hard shoves and 850 walks over rugs and uneven tiles for two walks, and how often only one of them made it. For differences too small for `judge.py`: `uv run compare.py new.onnx`
+- `conditions.py`: one walk under some twenty conditions, such as a heavier head, an empty battery or a slippery floor
 - `sole.py`: how the soft sole pushes back, up and sideways, for `judge.py --sole` and for the training. The numbers come from [`squeeze_sole.py`](../hardware/body/frame/squeeze_sole.py).
 - `bench.py`: measures one real servo, see [below](#to-measure-on-a-real-servo)
 - `servo_data.py`: downloads other people's recordings of real servos and checks `servo.py` against them
+- `servo_fit.py`: finds the numbers in `servo.py` from those recordings: `uv run --with cma servo_fit.py`
 - `currents.py`: what the servos take from the battery while standing, walking, falling, getting up and pushing at a wall, and how close each of the power board's servo cables comes to its fuse and to a ground that rises too far
 - `measure_loads.py`: records what every joint and shell part has to carry in walks, shoves, falls and drops, and writes `hardware/model/loads.json`. `uv run judge_frame.py` in `hardware/model` runs it when it is needed
 - `level_head.py`: how the head leans compared with the body, and how much the camera's picture sways, with a still neck and with the steadying from [`robot/steady.py`](../robot/steady.py), which the simulated robot has switched on. `uv run judge.py walk --still-neck` judges the walk without it.
@@ -97,7 +100,7 @@ Our goal was less than 50 in every direction. Only walking ahead and in curves r
 
 This page used to compare sole v2 with v1.1. Those numbers came from a calculation that was too coarse: it made v2 nearly as stiff as v2.1 really is.
 
-**What it copes with:**
+**What it copes with** (`conditions.py` tries all of these in one go):
 
 | | Shoves survived, of 288 | Speed when asked for 0.25 m/s |
 |---|---|---|
@@ -126,7 +129,7 @@ Training this walk on, with the full weight, rugs up to 18 mm that are soft and 
 There are two models of it, and `model` in `our_robot.toml` picks one:
 
 - `"datasheet"`: a straight line between the force and the speed the maker promises, with the friction and stiffness of the 7.4 V version. Only for comparison.
-- `"measured"`: the one we use, and the walk and the get-up were trained with. It comes from recordings other people made of nine real 12 V servos. Replaying them, it is 0.2 to 0.4 degrees off on average, the other one 1 to 5. On servos and weights the first fit had not seen it was 0.3 degrees off. `servo_data.py` repeats the comparison and lists the sources.
+- `"measured"`: the one we use, and the walk and the get-up were trained with. It comes from recordings other people made of nine real 12 V servos. Replaying them, it is 0.2 to 0.4 degrees off on average, the other one 1 to 5. On servos and weights the first fit had not seen it was 0.3 degrees off. `servo_data.py` repeats the comparison and lists the sources, `servo_fit.py` repeats the fit.
 
 What the measured one adds: the servo pushes with a share of the battery's voltage, so an empty battery makes it weaker and slower. Turning brakes its motor twice as much as we thought. Its gears rub more the more they carry, which helps to hold a leg up and hinders lifting it. And it heats up with the current in its motor, not with the force at its shaft.
 
@@ -161,6 +164,8 @@ This needs Linux or WSL and an NVIDIA graphics card. About 8,000 copies of the r
 cd learn
 uv run walk.py
 ```
+
+`uv run walk.py 2>&1 | tee walk.log` keeps what it prints, and `python progress.py walk.log` says how far it is, how long it still takes and how it has developed.
 
 The result lands in `learn/logs/rsl_rl/walk/`, as an `.onnx` file. Copy it over `walk.onnx`, then run the tests and take it for a drive.
 

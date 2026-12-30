@@ -63,7 +63,7 @@ The page only says where the controls are. Everything that keeps the robot safe 
   A single servo that comes back is woken up alone, while the robot stands. If it tips over meanwhile, it lets go like in any fall.
 - When all servos get their power back, they stay limp until all 14 have their settings and lie still. Then they hold their place with a force that grows over 2 s, and it gets up slowly. `uv run main.py --pull "left knee"`, `--pull "head yaw"` or `--pull power` shows all this: after 15 s the plug comes off for 10 s. Without power for longer than 2 s it gives up until somebody presses Stop and Carry on. **Not connected to real servos yet either.**
 - After a fall it gets up by itself and ignores the driver until it stands and the controls have been let go.
-- Speeds, and how fast they change, stay below what the walk can do, to [spare its gears](../training/#how-the-walk-was-judged). It goes slower still over the edge of a rug and while wandering. At a rug that matters: over 10 mm it fell in 1 of 72 tries at 0.25 m/s, and in 9 of 72 at 0.30. Those numbers are together at the top of the file.
+- Speeds, and how fast they change, stay below what the walk can do, to [spare its gears](../training/#how-the-walk-was-judged). It goes slower still over the edge of a rug and while wandering. At a rug that matters: over 10 mm it fell in 2 of 72 tries at 0.25 m/s, and in 7 of 72 at 0.30 (`uv run judge_rugs.py --drive 10`). Those numbers are together at the top of the file.
 - When several things want to drive, the order is controller, app, voice, wandering. Only the app exists so far.
 
 The camera is on only while somebody watches, and the page says so.
@@ -106,7 +106,7 @@ A stop counts as "for nothing" if it would have got going again by itself within
 uv run main.py --table
 ```
 
-- **A place is safe when the depth camera saw floor there,** at about the height the robot stands on. Floor it hasn't seen isn't safe. It slows down 0.8 s before the end of what is safe, and stands with its toes about 10 to 20 cm from the edge. Stopping from full speed takes it 4 to 6 cm.
+- **A place is safe when the depth camera saw floor there,** at about the height the robot stands on. Floor it hasn't seen isn't safe. It slows down 0.8 s before the end of what is safe, and stands with its toes about 10 to 20 cm from the edge. Stopping from full speed takes it 3 to 6 cm. `uv run judge_stopping.py` measures both.
 - **It remembers what it saw.** That matters because it can't see closer than half a meter with its head level, nor beside itself.
 - **Nothing looks behind it.** Walking backward it only goes onto floor it saw earlier or walked over. Right after it was put down, or after a fall, it doesn't step back at all until it has walked or turned a bit. And it can't notice anything that changed behind it since: a door that opened to the stairs, or a chair somebody pushed there.
 - **At a new place it looks at the floor first,** left, right and ahead, for about 4 s. That is after it was switched on, after a fall, and after somebody carried it. It notices being carried by the load on its knees, but only while it isn't trying to walk.
@@ -144,7 +144,7 @@ uv run judge_wander.py --homes 20 --minutes 5
 
 That lets it wander through 20 different furnished homes and counts what it bumps into, how hard, how often it falls or gets stuck, and how much of the floor it gets to. `--set stroll=1` lets the person in the home walk about, `--set dark=1` makes all furniture black or shiny, and `--with small` tries another sensor. It also counts hard hits on the leg servos' gears. For the real number add `--sole v2`, which takes three times as long.
 
-Processor time on a Raspberry Pi 5: about a quarter to a half of one of its four cores, for the map, the edges and the wandering together. That is an estimate from the time on a PC and how much slower the Pi is in Geekbench. What the camera's own driver needs comes on top, and we found no figure for that.
+Processor time on a Raspberry Pi 5: about a quarter to a half of one of its four cores, for the map, the edges and the wandering together. That is an estimate from the time on a PC (`uv run processor_time.py`) and how much slower the Pi is in Geekbench. Run it on the Pi for the real number. What the camera's own driver needs comes on top, and we found no figure for that.
 
 How it works:
 
@@ -153,7 +153,7 @@ How it works:
 - Ten times a second it looks along every direction for the longest free way, and prefers where it hasn't been lately. Floor it hasn't seen doesn't count as free. When it isn't sure, it stops and looks around.
 - **It turns in a curve while it walks on,** when there is room, and on the spot only where it is tight. So it looks for another way as soon as this one is free for less than 1.3 m. In the same 72 homes for 6 hours each, that halved the hard hits on its gears (296 instead of 597 in 10 minutes, with walk v2 on the simulator's plain floor) and got it 10% further. It bumped into things about as often: 18 times against 14, which is within chance. Turning slower on the spot doesn't spare the gears, because a whole turn then takes longer and hits them at least as often.
 - Black and shiny things leave gaps in the camera's picture. A gap that starts above floor it does see counts as something standing there.
-- **Rugs:** it walks over thin ones, up to about 8 mm. From about 1 cm on, their edge is in the way, because the walk trips over it. In 17 homes with a rug of 12 mm it got onto it in 3, and in 13 before it had that rule. So move a thick rug or keep the robot out of that room. Somebody who drives can still walk onto any rug, only slower.
+- **Rugs:** it walks over thin ones, up to about 8 mm. From about 1 cm on, their edge is in the way, because the walk trips over it. In 17 homes with a rug of 12 mm it got onto it in 3, and in 13 before it had that rule. A later count in 21 other homes found one (`uv run judge_rugs.py --wander 12`). So move a thick rug or keep the robot out of that room. Somebody who drives can still walk onto any rug, only slower.
 - When it still walks into something, it notices that it gets nowhere, like with a driver (`blocked.py`). It steps back from the side where that thing is, if it knows that the floor there is free, and stays away from that spot for five minutes.
 
 In 72 homes, with a person walking about, it bumped into something other than glass 18 times in 6 hours. Every time it was the person's shoe or leg, mostly brushed from the side. It got stuck 3 times, fell once, and got to 73% of the floor. Two older counts: 5 bumps in 2 hours with everything black or shiny (before it turned in curves), and 42 in 10 minutes when it is blind (with an older walk). Two things to know:
@@ -188,7 +188,9 @@ A two-legged robot sways left and right with every step, and a head that sways w
 - `server.py`: the web server and one WebSocket per page. Messages are defined in [`shared/`](../shared/).
 - `video.py`: the camera, encoded once as H.264 and sent to everybody watching with WebRTC. Sound can go over the same connection later.
 - `nearby.py`: the map of the nearest 2 m that the next two share. `edges.py`: not falling off things, see above.
-- `wander.py`: walking around by itself, see above. `senses.py` gives it what the simulated robot senses, and `judge_wander.py` tests it in many homes. `judge_edges.py` does that for the edges.
+- `wander.py`: walking around by itself, see above. `senses.py` gives it what the simulated robot senses, and `judge_wander.py` tests it in many homes. `judge_edges.py` does that for the edges, `judge_stopping.py` measures how far it walks on when told to stop and how close its toes get to an edge, and `judge_rugs.py` tries thick rugs.
+- `processor_time.py`: how much of a processor all of this needs, here or on the Pi.
+- `judge_delay.py`: how old the picture is that the driver sees, and how long a key takes to reach the robot, also over a slow network.
 - `page/`: the page, in TypeScript. `main.py` builds it when it changed.
 
 ## Tests

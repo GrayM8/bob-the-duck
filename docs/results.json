@@ -102,7 +102,8 @@
      "got": "263 of 288",
      "measured": false,
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd training && uv run judge.py walk --sole v2.1 --servo measured"
+     "run": "cd training && uv run judge.py walk --sole v2.1 --servo measured",
+     "commit": "822aa28"
     }
    ]
   },
@@ -430,7 +431,8 @@
      "measured": false,
      "passed": false,
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd training && uv run judge.py walk --sole v2.1 --servo measured"
+     "run": "cd training && uv run judge.py walk --sole v2.1 --servo measured",
+     "commit": "822aa28"
     }
    ]
   },
@@ -792,7 +794,8 @@
      "passed": false,
      "note": "Each within 12 s. The antennas bend out of the way, before they held him up like steel rods.",
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd training && uv run judge.py getup --hard --servo measured --sole v2.1 --tries 200"
+     "run": "cd training && uv run judge.py getup --hard --servo measured --sole v2.1 --tries 200",
+     "commit": "822aa28"
     }
    ]
   },
@@ -1248,6 +1251,17 @@
      "note": "13 of 17 before a rug's edge counted as in the way.",
      "from": "robot/README.md#wandering",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "got onto it in 1 of 21",
+     "measured": false,
+     "note": "Other homes than before.",
+     "from": "robot/README.md",
+     "run": "cd robot && uv run judge_rugs.py --wander 12 --homes 24"
     }
    ]
   },
@@ -2487,6 +2501,58 @@
      "passed": true,
      "from": "hardware/power-board-v3/README.md#12-v-must-never-reach-the-heads-computer",
      "commit": "1cf0d59"
+    }
+   ]
+  },
+  "rug-10-driven": {
+   "group": "edges and rugs",
+   "name": "Driven over the edge of a 10 mm rug",
+   "what": "How often he falls, 72 tries for each speed: straight ahead and in curves.",
+   "run": "cd robot && uv run judge_rugs.py --drive 10",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "2 of 72 at 0.25 m/s, 7 of 72 at 0.30",
+     "measured": false,
+     "from": "robot/README.md"
+    }
+   ]
+  },
+  "stopping": {
+   "group": "edges and rugs",
+   "name": "How far he walks on after he's told to stop",
+   "what": "From full speed, 24 tries.",
+   "run": "cd robot && uv run judge_stopping.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2"
+     ],
+     "got": "3 to 6 cm",
+     "measured": false,
+     "from": "robot/README.md"
+    }
+   ]
+  },
+  "head-balance": {
+   "group": "head",
+   "name": "Does calming the head cost him his balance?",
+   "what": "576 hard shoves and 850 walks over thick rugs and uneven tiles, each with a calm head and with a still neck.",
+   "run": "cd training && uv run compare.py walk.onnx walk.onnx,level=None",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "head steadying v4",
+      "walk v2"
+     ],
+     "got": "shoves 525 with it and 523 without, floors 191 and 185",
+     "measured": false,
+     "note": "Differences that small are luck."
     }
    ]
   }
