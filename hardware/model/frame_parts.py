@@ -1,6 +1,6 @@
 """What holds every frame part, and which of the robot's loads go through each connection. In mm, robot coordinates.
 
-NEW   the six parts we are drawing ourselves, with the screws of hardware/body/design/FRAME.md. Draw a part, then
+NEW   the parts we are drawing ourselves, with the screws of hardware/body/design/FRAME.md. Draw a part, then
       `uv run strength.py trunk_bottom --shape mine.step`. If you move a screw, move it here too.
 TODAY the six parts from community mods that they replace
 STOCK the Open Duck Mini v2 parts that carry a servo. The right leg's are mirror images
@@ -114,7 +114,6 @@ STOCK = {
         {"left_ankle": [Glue((-35.1, 109.6, -157.4), Y, 9.9)], "left_ankle_idler": [Glue((-35.1, 71.4, -157.4), neg(Y), 9.9)], "sole": [Glue((-34, 90, -187.6), Z, (47, 27, 1))]},
         {"left_ankle": On("left_ankle", "child", "drive"), "left_ankle_idler": On("left_ankle", "child", "second"), "sole": REST}, Print(up=Z), note="its screws aren't designed yet, so the horns and the sole hold it as if glued"),
 }
-def J1(z, out, kind): return [kind((x, y, z), out) for x in (10, -46) for y in (-8, 8)]
 def m3(at, out): return Screw(at, out, 1.7, 2.75)
 def washer(at, out): return Screw(at, out, 1.7, 3.5)   # M3 on a 7 mm washer
 def on_horn(x, y, z, out): return [washer((x + a, y, z + b), out) for a, b in ((7, 0), (-7, 0), (0, 7), (0, -7))]
@@ -136,19 +135,30 @@ def foot_arm(name, face, out, edge, end):
 def foot_side(edge, out):
     """One side of the foot plate, where an arm is screwed on."""
     return [*(insert((-35.06 + a, edge, b), out) for a, b in FOOT_SCREWS), Contact((-35.06, edge, -181.3), out, (24, 1, 6))]
+def hip_servo(k):
+    """A hip-turn servo in the deck, left (1) or right (-1): six screws, the walls beside it, and the roof it pushes up against in front."""
+    return [*pa2([(x, k * y, 48) for x in (-27.3, -48) for y in (24.75, 45.25)], neg(Z)), *pa2([(-51.75, k * y, 82) for y in (24.75, 45.25)], Z),
+            Contact((-31, k * 22.63, 65), (0, -k, 0), (22, 1, 14), maybe=True), Contact((-31, k * 47.36, 65), (0, k, 0), (22, 1, 14), maybe=True), *(Contact((-18.5, k * (35 + d), 81.09), Z, (6.5, 1.3, 1)) for d in (11, -11))]
+# The neck servo: two screws, its pocket, and neck_plate with its six screws
+NECK = [*pa2([(11.25, 17.5, 61)], Y), *pa2([(11.25, -17.3, 57.25)], neg(Y)), Contact((1, 0, 54.69), neg(Z), (12.4, 14.3, 1)), Contact((-11.56, 0, 65), neg(X), (1, 16, 10.5)),
+        Contact((1, 16.2, 63), Y, (12.3, 1, 12.5)), Contact((1, -16, 63), neg(Y), (12.3, 1, 12.5)), *(Thread((17.6, k * y, z), neg(X), .875, 3.8, 2.4) for k in (1, -1) for y, z in ((19.2, 60), (19.2, 76.5), (8, 51.8)))]
+
 NEW = {
+    # The trunk, from hardware/body/frame/. Its deck and cage only make sense together: bolted.py there joins them into one file
     "trunk_bottom": FramePart("trunk_bottom",
-        {**{f"{s}_hip_yaw": [Seat((-19, y, -14.9), neg(Z), 16.07, 5.5)] for s, y in (("left", 35), ("right", -35))}, "trunk_top_front": J1(43, neg(Z), m3)},
-        {**{f"{s}_hip_yaw": On(f"{s}_hip_yaw", "parent", "second") for s in ("left", "right")}, "trunk_top_front": REST}, Print(up=Z), mesh=(3.5, 1)),
-    "trunk_top_front": FramePart("trunk_top_front",
-        {**{f"{s}_hip_yaw": [*pa2([(x, k * y, 48) for x in (-27.3, -48) for y in (24.75, 45.25)], neg(Z)), *pa2([(x, k * y, 82) for x in (-27.3, -51.75) for y in (24.75, 45.25)], Z),
-                             Contact((-54.11, k * 35, 65), neg(X), (1, 12.4, 14), maybe=True), Contact((-31, k * 22.63, 65), (0, -k, 0), (22, 1, 14), maybe=True)] for s, k in (("left", 1), ("right", -1))},
-         "neck_pitch": [*pa2([(x, 17, 61) for x in (11.25, -9.25)], Y), *pa2([(x, -17, 57.25) for x in (11.25, -9.25)], neg(Y)), Contact((1, 0, 54.89), neg(Z), (12.4, 14.3, 1), maybe=True), Contact((-11.39, 0, 65), neg(X), (1, 14.3, 10.5), maybe=True)],
-         "trunk_bottom": J1(44.79, Z, insert), "trunk_top_back": [insert((-59.11, y, z), X) for y in (-8, 8) for z in (64, 78)]},
-        {**HIPS, "neck_pitch": On("neck_pitch", "parent", "both"), "trunk_bottom": BEARINGS, "trunk_top_back": On("payload", "parent")}, Print(up=Z), mesh=(8, 2.2)),
-    "trunk_top_back": FramePart("trunk_top_back",
-        {"trunk_top_front": [m3((-61, y, z), neg(X)) for y in (-8, 8) for z in (64, 78)], "battery_cradle": [m3((x, y, 50), Z) for x in (-101, -73) for y in (-20.5, 20.5)]},
-        {"battery_cradle": On("payload", "parent"), "trunk_top_front": REST}, Print(up=Z), temp=50),
+        {**{f"{s}_hip_yaw": [Seat((-19, y, -15.1), neg(Z), 16.07, 5.3)] for s, y in (("left", 35), ("right", -35))},
+         "trunk_top_front": [*(m3((13, y, 40), neg(Z)) for y in (17.5, -17.5)), *(m3((-49, y, 42.5), neg(Z)) for y in (15.5, -15.5)), *(Contact((x, 0, 44.79), neg(Z), (half, 30, 1)) for x, half in ((11, 9), (-18, 18), (-46, 9)))]},
+        {**{f"{s}_hip_yaw": On(f"{s}_hip_yaw", "parent", "second") for s in ("left", "right")}, "trunk_top_front": REST}, Print(up=Z, walls=5), mesh=(3.2, .9)),
+    "trunk_top": FramePart("trunk_top",
+        {"left_hip_yaw": hip_servo(1), "right_hip_yaw": hip_servo(-1), "neck_pitch": NECK,
+         "trunk_bottom": [*(insert((13, y, 44.79), Z) for y in (17.5, -17.5)), *(insert((-49, y, 48.89), Z) for y in (15.5, -15.5)), Contact((13, 0, 44.79), Z, (4.6, 22, 1)), Contact((-48, 0, 44.79), Z, (6, 20, 1)), Contact((-18, 0, 44.79), Z, (22, 13.6, 1))],
+         "battery_cradle": [m3((x, y, 50), Z) for x in (-101, -73) for y in (29.5, -29.5)]},
+        {**HIPS, "neck_pitch": On("neck_pitch", "parent", "both"), "battery_cradle": On("payload", "parent"), "trunk_bottom": BEARINGS}, Print(up=X, walls=5), mesh=(5, 1.3)),
+    "battery_cradle": FramePart("battery_cradle",
+        {"trunk_top_back": [t for x in (-101, -73) for y in (29.5, -29.5) for t in (insert((x, y, 47.77), neg(Z)), Contact((x, y, 47.77), neg(Z), (4.7, 4.5, 1)))],
+         "battery": [Contact((-91, 0, 8.5), neg(Z), (36, 29, 1)), Contact((-91, 0, 32.5), Z, (36, 29, 1)), Contact((-91, 30.5, 20.5), Y, (36, 1, 10)), Contact((-91, -30.5, 20.5), neg(Y), (36, 1, 10)),
+                     Contact((-53.2, 0, 20.5), X, (1, 28, 9)), *(Contact((-136.85, y, 21), neg(X), (1, 1.2, 8)) for y in (31.7, -31.7))]},
+        {"battery": On("payload", "parent"), "trunk_top_back": REST}, Print(up=X, walls=5), temp=50, mesh=(3.5, 1)),
     # Of the lower legs only the right one: the left is its mirror image. hardware/body/frame/legs.py draws them
     "right_shin_plate": shin(-109.35, neg(Y), -107.3, -124.62, "second"), "right_shin_inner_plate": shin(-72.15, Y, -75.3, -128.37, "drive"),
     # and of the feet, from hardware/body/frame/feet.py

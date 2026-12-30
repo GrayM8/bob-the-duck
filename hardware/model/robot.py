@@ -10,6 +10,7 @@ from fnmatch import fnmatchcase
 import numpy as np
 
 import joints
+import new_frame
 import new_legs
 import wiring
 from check import bend
@@ -393,10 +394,11 @@ STEPS = [
 ]  # fmt: skip
 
 
-def steps(ids: list[str], legs: str = "today") -> list[Step]:
+def steps(ids: list[str], legs: str = "today", frame: str = "today") -> list[Step]:
     """STEPS with every "*" filled in."""
     left, filled = list(ids), []
-    for step in new_legs.steps(STEPS) if legs == "new" else STEPS:
+    plan = new_frame.steps(STEPS) if frame == "new" else STEPS
+    for step in new_legs.steps(plan) if legs == "new" else plan:
         adds = tuple(id for id in left if any(fnmatchcase(id, name) for name in step.adds))
         left = [id for id in left if id not in adds]
         if adds or not step.adds:  # leave out steps for parts this version doesn't have
@@ -486,17 +488,21 @@ def meet(items: list[Item]) -> list[Item]:
 
 
 SHELLS = ("today", "new")  # new: the next version of body, thigh covers and neck, until the owner has seen it
+FRAMES = ("today", "new")  # new: our own trunk frame (new_frame.py), until the owner has seen it
 LEGS = ("today", "new")  # new: our own lower legs and feet (new_legs.py), until the owner has seen them
 
 
-def robot(shell: str = "today", legs: str = "today") -> Robot:
-    """The whole robot, with today's shell and lower legs or the next ones."""
+def robot(shell: str = "today", legs: str = "today", frame: str = "today") -> Robot:
+    """The whole robot, with today's shell, lower legs and trunk frame or the next ones."""
     items = [*body(), *neck(shell), *head(), *leg("left", legs), *leg("right", legs), *servos(legs)]
     if shell == "new":
         items = [replace(item, part=next_version(item.part)) for item in items]
-    items = with_screws(wiring.fit_into(items), new_legs if legs == "new" else None)
+    items = wiring.fit_into(items)
+    if frame == "new":
+        items = new_frame.fit_into(items)
+    items = with_screws(items, new_legs if legs == "new" else None, new_frame if frame == "new" else None)
     cables = [*wires(items), *wiring.wires()]
     if legs == "new":
         cables = new_legs.wires(cables, {item.id: item for item in items})
-    plan = steps([thing.id for thing in (*items, *cables)], legs)
+    plan = steps([thing.id for thing in (*items, *cables)], legs, frame)
     return Robot(last_in_first_out(meet(items), plan), cables, plan, QUESTIONS)

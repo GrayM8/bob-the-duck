@@ -2,6 +2,9 @@
 
 The shapes and the places of the screws come from hardware/body/frame/. Four kinds of screws hold everything:
 M3 x 16, M3 x 10, the PA2 x 6 that come with the servos, and M2.5 x 6 for the motion sensor.
+
+Still being strengthened (29 December 2026): the neck servo's pocket at the front of trunk_top_front, that is x > -12
+between the hip servos, and neck_plate. Everything else keeps its outside: wires and covers can be led round it now.
 """
 
 import sys
@@ -36,6 +39,7 @@ def fit_into(items: list[Item]) -> list[Item]:
     jack = known["charging_jack"]
     changed = {
         "charging_jack": replace(jack, at=(round(jack.at[0] + deeper, 3), *jack.at[1:])),
+        "neck_pitch_servo": replace(known["neck_pitch_servo"], pull=UP),
         "battery_bar": replace(known["battery_bar"], held_by=()),
         "battery_cradle": replace(known["battery_cradle"], held_by=()),
         "trunk_top_back": replace(known["trunk_top_back"], may_touch=("trunk_top_front", "battery_cradle", "power_board", "motion_sensor")),
@@ -76,7 +80,7 @@ def screws(items: dict[str, Item]) -> list[Item]:
     for y, z in cage.J2:
         join("deck", SHORT, "trunk_top_back", "trunk_top_front", (cage.FACE - cage.EAR, y, z), BACK, (cage.FACE, y, z))
     for y, z in deck.PLATE_SCREWS:
-        join("neck_plate", CASE, "neck_plate", "trunk_top_front", (deck.NECK_END + 2.2, y, z), FRONT)
+        join("neck_plate", CASE, "neck_plate", "trunk_top_front", (deck.NOSE + deck.UNDER, y, z), FRONT)
     for x, y in cage.CRADLE:
         join("cradle", LONG, "trunk_top_back", "battery_cradle", (x, y, cage.CRADLE_SEAT), UP, (x, y, cage.SHELF[0]))
     for x, y in cage.POWER:
@@ -97,8 +101,8 @@ STEPS = {
     "Hip turn servos": [
         Step("Hip turn servos", "Put on only the driven horn, the toothed one. Slide each servo in from the front. Four of its own screws go in from below and two from above, at the back. Plug in the cables through the window in the roof. "
              "The second, free horn from the box stays off: nothing hangs on it.", ("*_hip_yaw_servo", "*_hip_yaw_horn", "*_hip_yaw_*center_screw", "*_hip_yaw_servo_screw_*"), "Small Phillips screwdriver", "body"),
-        Step("Neck servo", "Put on its horns and push it into its pocket from the front. One screw from the left, one from the right, then the neck plate with six more of the same screws. "
-             "To change this servo later, take the neck off its horns and undo these eight: the hips stay on.", ("neck_pitch_servo", "neck_pitch_horn", "neck_pitch_free_horn", "neck_pitch_*center_screw", "neck_pitch_servo_screw_*", "neck_plate", "neck_plate_screw_*"), "Small Phillips screwdriver", "body")],
+        Step("Neck servo", "Push it down into its pocket from above and put on its horns. One screw goes in from the left and one from the right, past the front of the hip servos. Then the neck plate, with six more of the same screws. "
+             "To change this servo later, take the neck off its horns and undo these eight: it comes out upward and the hips stay on.", ("neck_pitch_servo", "neck_pitch_horn", "neck_pitch_free_horn", "neck_pitch_*center_screw", "neck_pitch_servo_screw_*", "neck_plate", "neck_plate_screw_*"), "Small Phillips screwdriver", "body")],
     "Hip carrier": [
         Step("Hip carrier", "Push the two bearings into it by thumb. Bring it up from below, so the lower hip blocks go into the bearings, and put in its four long screws from below. The rear two end in the feet of the back cage and hold all three parts together.",
              ("trunk_bottom", "*_hip_bearing", "carrier_screw_*"), "2.5 mm hex key with a long arm", "body")],

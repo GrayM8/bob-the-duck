@@ -3,37 +3,42 @@
 Almost every wall runs front to back, so it prints standing on its back without supports, and the push of the legs
 stays inside the layers. Seen from behind it is three tubes side by side: two bays that hold the hip servos and are
 open in front, and a hollow middle for wires. The neck servo stands in a pocket at the front end of the middle tube.
-The pocket is open in front, and neck_plate closes it. Together they take the neck's push; two screws keep the servo down.
-All of that can be reached with the hips in place, so the neck servo comes out forward without touching them.
+The neck shakes it hard sideways, so a stout post stands in front of each side wall, right on the front screws of trunk_bottom,
+and neck_plate ties the two posts together: a ridge on each post sits in a groove of the plate, so the screws only hold it on.
+Two screws keep the servo down. All of that can be reached with the hips in place,
+and the neck servo comes out upward without touching them.
 """
 from trunk_shapes import *
 
 UP = (1, 0, 0)                       # up on the printer
-BACK, NOSE = -59.11, 17.6
+BACK, NOSE = -59.11, 17.6             # NOSE: front face of the floor and of the two posts
 FLOOR, BAY_FLOOR = 44.79, 48.89      # the underside is the joint with trunk_bottom
 BAY_ROOF, ROOF, BAY_TOP = 81.09, 84.2, 85.8   # the roof is thicker over the bays: the servo's raised cover slides in under it
 IN, OUTSIDE = 22.44, 47.6            # sides of a bay; the servo is 22.64 to 47.36
 WALL, SHELL = 2.8, 2.2               # wall between bay and middle, and the outer one
 YAW, SHAFT = 35, -19
 NECK_BACK, NECK_SIDE, NECK_FRONT, NECK_FLOOR, NECK_TOP = -11.56, 16.0, 13.56, 54.69, 72.5   # the pocket: 16.2 on the left, 16.0 on the right
-NECK_END, NECK_HIGH = 15.5, 76       # front end of its side walls, where neck_plate sits, and their top there
-PLATE = 3.0                          # neck_plate's thickness
-PLATE_SCREWS = [(k * y, z) for k in (1, -1) for y, z in ((19.3, 65.6), (19.3, 71.8), (8, 51.8))]     # y, z: PA2 x 6
+ARM, POST = 75.5, 80                 # top of the pocket's side walls, under the turning neck, and of the posts
+PLATE, UNDER = 4.2, 2.0              # neck_plate's thickness, and what is left of it under its screws' heads
+RIDGE = 13.0, 15.4, 1.6              # on the front of each post: from y to y, and how tall
+PLATE_SCREWS = [(k * y, z) for k in (1, -1) for y, z in ((19.2, 60), (19.2, 76.5), (8, 51.8))]     # y, z: PA2 x 6
 J1_FRONT, J1_REAR = [(13, 17.5), (13, -17.5)], [(-49, 15.5), (-49, -15.5)]
 J2 = [(12.5, 76.5), (-12.5, 76.5)]   # y, z on the back face
 
 
 def middle():
     inner = IN - WALL
-    side = box(BACK, NECK_END, 0, IN, FLOOR, BAY_FLOOR) + box(NECK_END - 1, NOSE, 13.5, IN, FLOOR, BAY_FLOOR)      # floor
+    side = box(BACK, NOSE, 0, IN, FLOOR, BAY_FLOOR)                       # floor
     side += box(BACK, NECK_BACK, 0, IN, BAY_ROOF, ROOF)                   # roof
-    side += prism("side", [(BACK, FLOOR), (NECK_END, FLOOR), (NECK_END, NECK_HIGH), (8, NECK_HIGH), (8 - NECK_HIGH + NECK_TOP, NECK_TOP), (-2, NECK_TOP), (-9.2, 82), (-9.2, ROOF), (BACK, ROOF)], inner, IN)
+    side += prism("side", [(BACK, FLOOR), (NOSE, FLOOR), (NOSE, POST), (13.5, POST), (13.5 - POST + ARM, ARM), (-6, ARM), (-9.6, 80.5), (-9.6, ROOF), (BACK, ROOF)], inner, IN)
     # neck pocket: thick sides, and a pad behind each corner of the servo
-    side += prism("top", [(NECK_BACK, 11), (NECK_BACK, NECK_SIDE), (NECK_END, NECK_SIDE), (NECK_END, IN), (NECK_BACK - 9, IN), (NECK_BACK - 9, inner)], BAY_FLOOR - 1, NECK_TOP)
+    side += prism("top", [(NECK_BACK, 11), (NECK_BACK, NECK_SIDE), (NOSE, NECK_SIDE), (NOSE, IN), (NECK_BACK - 9, IN), (NECK_BACK - 9, inner)], BAY_FLOOR - 1, ARM)
+    # the post. Its back slopes, so it prints without supports
+    side += prism("top", [(NECK_FRONT, IN), (NECK_FRONT, NECK_SIDE), (NOSE, NECK_SIDE - NOSE + NECK_FRONT), (NOSE, IN)], BAY_FLOOR - 1, POST)
     side += prism("top", [(NECK_BACK, 11), (NECK_BACK, IN), (NECK_BACK - 9, IN), (NECK_BACK - 9, inner)], BAY_FLOOR - 1, ROOF - 1)
-    side += prism("side", [(-20, BAY_FLOOR - 1), (-20, BAY_FLOOR), (-20 + NECK_FLOOR - BAY_FLOOR, NECK_FLOOR), (NECK_END, NECK_FLOOR), (NECK_END, BAY_FLOOR - 1)], 4, IN - 1)
-    side += box(NECK_END - 1, NOSE, 13.5, IN - .6, BAY_FLOOR - 1, NECK_FLOOR)                                  # round the front inserts
-    side += prism("side", [(8 - NECK_HIGH + NECK_TOP, NECK_TOP - 1), (8 - NECK_HIGH + NECK_TOP, NECK_TOP), (8, NECK_HIGH), (NECK_END, NECK_HIGH), (NECK_END, NECK_TOP - 1)], NECK_SIDE, IN)
+    side += prism("side", [(-20, BAY_FLOOR - 1), (-20, BAY_FLOOR), (-20 + NECK_FLOOR - BAY_FLOOR, NECK_FLOOR), (NOSE, NECK_FLOOR), (NOSE, BAY_FLOOR - 1)], 4, IN - 1)
+    a, b, tall = RIDGE
+    side += prism("top", [(NOSE - 1, a), (NOSE, a), (NOSE + tall, a + .3), (NOSE + tall, b - .3), (NOSE, b), (NOSE - 1, b)], 49, POST - 2)
     # bosses for the two upper screws of the back part
     side += prism("top", [(BACK, 7.8), (BACK, 15.7), (BACK + 1.15, 16.85), (BACK + 8.9, 16.85), (BACK + 8.9, 9.8), (BACK + 6.9, 7.8)], 72.6, ROOF - 1)
     return side
@@ -51,12 +56,15 @@ def bay():
 
 
 def neck_plate():
-    """Closes the neck servo's pocket in front. It prints lying on its front face, and its pad holds the servo along both edges."""
-    x = NECK_END, NECK_END + PLATE
-    s = prism("front", [(13, 49.4), (13, NECK_FLOOR + .3), (IN - .2, NECK_FLOOR + .3), (IN - .2, NECK_HIGH - 3), (IN - 3.2, NECK_HIGH), (-IN + 3.2, NECK_HIGH), (-IN + .2, NECK_HIGH - 3), (-IN + .2, NECK_FLOOR + .3), (-13, NECK_FLOOR + .3), (-13, 49.4)], *x)
-    s += box(13.46, x[0] + 1, -15.7, 15.9, NECK_FLOOR + .4, NECK_HIGH)
+    """Closes the neck servo's pocket in front and ties the two posts together. It prints lying on its front face, and its pad holds the servo along both edges."""
+    x = NOSE, NOSE + PLATE
+    s = prism("front", [(IN - 3.2, 47.5), (IN - .2, 50.5), (IN - .2, POST - 3), (IN - 3.2, POST), (-IN + 3.2, POST), (-IN + .2, POST - 3), (-IN + .2, 50.5), (-IN + 3.2, 47.5)], *x)
+    wide = NECK_SIDE - NOSE + NECK_FRONT - .25
+    s += box(13.46, x[0] + 1, -wide, wide, NECK_FLOOR + .3, POST) - box(0, 16, -wide + 3, wide - 3, NECK_FLOOR + 4, POST - 4)
+    a, b, tall = RIDGE   # .1 of room on each side
+    s -= both(prism("top", [(x[0] - 1, a - .1), (x[0], a - .1), (x[0] + tall + .2, a + .2), (x[0] + tall + .2, b - .2), (x[0], b + .1), (x[0] - 1, b + .1)], 40, 99) & box(x[0], 99, 0, 99, 40, 99))
     for y, z in PLATE_SCREWS:
-        s -= rod(2.5, (10, y, z), (30, y, z)) + rod(4.8, (x[0] + 2.2, y, z), (30, y, z))
+        s -= rod(2.5, (10, y, z), (30, y, z)) + rod(4.8, (x[0] + UNDER, y, z), (30, y, z))
     return s
 
 
@@ -78,14 +86,14 @@ def openings(k):
 def build():
     s = both(middle() + bay())
     cuts = openings(1) + openings(-1)
-    cuts.append(box(NECK_BACK, 30, -16.0, 16.2, NECK_FLOOR, 99))
-    cuts.append(prism("side", [(-9.1, NECK_TOP), (10.3, NECK_TOP), (13.8, NECK_HIGH), (13.8, 99), (-9.1, 99)], -30, -14))                    # the neck servo's plugs
+    cuts.append(box(NECK_BACK, NECK_FRONT, -16.0, 16.2, NECK_FLOOR, 99))
+    cuts.append(prism("side", [(-9.1, NECK_TOP), (10.3, NECK_TOP), (10.3 + 99 - NECK_TOP, 99), (-9.1, 99)], -30, -14))                      # the neck servo's plugs
     # neck servo: its raised label (left) and cover (right) slide past, and two screws
     cuts += [prism("top", [(-6.2, 10), (-6.2, 17.45), (8.2, 17.45), (9.5, 16.15), (9.5, 10)], NECK_FLOOR, 99), prism("top", [(-8.45, -10), (-8.45, -18.1), (10.45, -18.1), (12.6, -15.95), (12.6, -10)], 60, 99)]
     for k, z, seat in ((1, 61, 18.7), (-1, 57.25, 18.45)):
         cuts += [lying(2.5, (11.25, k * 10, z), (11.25, k * 30, z), UP), lying(4.8, (11.25, k * seat, z), (11.25, k * 30, z), UP)]
     for y, z in PLATE_SCREWS:
-        cuts.append(rod(rules.PILOT_TAPPING["M2"], (NECK_END - 5, y, z), (30, y, z)))
+        cuts.append(rod(rules.PILOT_TAPPING["M2"], (NOSE - 5, y, z), (30, y, z)))
     for x, y in J1_FRONT:
         cuts.append(lying(4.2, (x, y, FLOOR - 1), (x, y, FLOOR + 7.6), UP))
     for x, y in J1_REAR:
@@ -99,8 +107,8 @@ def build():
     for c in cuts:
         s -= c
     # Rounded where the load turns. The corners of the servo bays and of the neck pocket stay sharp: the servos fill them
-    s = round_inside(s, 3, [(-12, -1.5, -20, 20, 72.4, 84.3)])
-    return round_inside(s, 1.5, [(BACK, -11.7, -20, 20, 48.8, 81.2), (BACK, -11, -20.3, 20.3, 84.1, 84.3), (-20.1, NECK_END, -19.5, 19.5, 48.8, 49)])
+    s = round_inside(s, 3, [(-12, -1.5, -20, 20, 72.4, 84.3), (8.5, 10.6, -23, 23, 72.4, 75.6)])
+    return round_inside(s, 1.5, [(BACK, -11.7, -20, 20, 48.8, 81.2), (BACK, -11, -20.3, 20.3, 84.1, 84.3), (-20.1, 15.5, -19.5, 19.5, 48.8, 49)])
 
 
 if __name__ == "__main__":

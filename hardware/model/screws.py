@@ -82,7 +82,8 @@ def screw(id: str, part, on: Item, at, out, touches: tuple[str, ...], order: int
     return Item(id, part, on.on, on.area, tidy(at), facing(out), tidy(out), min(on.order, order) - 1, may_touch=(on.id, *touches))
 
 
-def servo_screws(items: dict[str, Item], ours=None) -> list[Item]:
+def servo_screws(items: dict[str, Item], ours=None, frame=None) -> list[Item]:
+    """ours and frame: as in with_screws()."""
     found = []
     for horn, (plate, seat) in horns(ours).items():
         way, servo = turned(items[horn].turn), horn.replace("_free_horn", "_servo").replace("_horn", "_servo")
@@ -95,7 +96,7 @@ def servo_screws(items: dict[str, Item], ours=None) -> list[Item]:
         for horn in (f"{side}_{name}" for side in ("left", "right") for name in ours.ON_HORNS):
             way = turned(items[horn].turn)
             found += ours.horn_screws(items, horn, [(way @ hole.at + items[horn].at, way @ hole.out) for hole in items[horn].part.holes[:4]])
-    for servo, seats in cases(ours).items():
+    for servo, seats in (frame.cases(cases(ours)) if frame else cases(ours)).items():
         way, n = turned(items[servo].turn), 0
         for plate, holes, seat in seats:
             for i in holes:
@@ -103,12 +104,13 @@ def servo_screws(items: dict[str, Item], ours=None) -> list[Item]:
                 out = way @ hole.out
                 found.append(screw(f"{servo}_screw_{n}", CASE, items[plate], way @ hole.at + items[servo].at + seat * out, out, (servo,), items[servo].order))
         # The two in the middle hold the horns on the servo.
-        drive, free = items[servo.replace("_servo", "_horn")], items[servo.replace("_servo", "_free_horn")]
+        drive, free = items[servo.replace("_servo", "_horn")], items.get(servo.replace("_servo", "_free_horn"))
         top, end = drive.part.holes[4], items[servo].part.holes[9]
         out = way @ top.out
         found.append(replace(screw(f"{drive.id}_center_screw", HORN, drive, way @ top.at + drive.at, out, (servo,)), order=drive.order - 1, held_by=(servo,)))
         out = way @ end.out
-        found.append(replace(screw(f"{free.id}_center_screw", stand_ins.WIDE_SCREW, free, way @ end.at + items[servo].at, out, (servo,)), order=free.order - 1, held_by=(servo,)))
+        if free:
+            found.append(replace(screw(f"{free.id}_center_screw", stand_ins.WIDE_SCREW, free, way @ end.at + items[servo].at, out, (servo,)), order=free.order - 1, held_by=(servo,)))
     return found
 
 
@@ -133,7 +135,7 @@ def spacer_screws(items: dict[str, Item], ours=None) -> list[Item]:
 
 
 def deck_screws(items: dict[str, Item]) -> list[Item]:
-    """The six that hold the three frame parts of the body together. The new frame will change them."""
+    """The six that hold today's three frame parts of the body together. new_frame.py has the ones of the new frame."""
     found = []
 
     def join(name, n, long, through, into, head, out, face):
@@ -189,10 +191,11 @@ def head_screws(items: dict[str, Item]) -> list[Item]:
     return found
 
 
-def with_screws(items: list[Item], ours=None) -> list[Item]:
-    """The items, held by their screws, and the screws. ours: new_legs.py, if the robot has our own lower legs."""
+def with_screws(items: list[Item], ours=None, frame=None) -> list[Item]:
+    """The items, held by their screws, and the screws. ours: new_legs.py, if the robot has our own lower legs.
+    frame: new_frame.py, if it has our own trunk frame."""
     known = {item.id: item for item in items}
-    found = [*servo_screws(known, ours), *spacer_screws(known, ours), *deck_screws(known), *head_screws(known), *(ours.screws(known) if ours else [])]
+    found = [*servo_screws(known, ours, frame), *spacer_screws(known, ours), *(frame.screws(known) if frame else deck_screws(known)), *head_screws(known), *(ours.screws(known) if ours else [])]
     held: dict[str, list[str]] = {}
     for item in found:
         if "screw" in item.id:

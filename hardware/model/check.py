@@ -3,7 +3,8 @@ and screwdrivers that can't get in, and wires that bend too sharply or are too s
 
     uv run check.py              check everything, print the report and add it to robot.json
     uv run check.py --shell new  the same for the next version of body, thigh covers and neck
-    uv run check.py --legs new   the same for our own lower legs and feet. All three can be given together
+    uv run check.py --legs new   the same for our own lower legs and feet
+    uv run check.py --frame new  the same for our own trunk frame. All four can be given together
 
 A part may touch the ones in its `may_touch`, and whatever holds it. Even those may only overlap by
 PRESS, as a screw does in its hole.
@@ -555,10 +556,10 @@ def main():
     from robot import robot
 
     args = export.chosen()
-    model = robot(args.shell, args.legs)
+    model = robot(args.shell, args.legs, args.frame)
     found = check(model, print)
     export.CLASHES.write_text(json.dumps({"mark": export.mark(model), "clashes": [entry(clash) for clash in found if not clash.about], "questions": questions(model, found)}), encoding="utf-8")
-    export.main(args.shell, args.legs, args.to)
+    export.main(args.shell, args.legs, args.to, args.frame)
     text = report(found, {item.id: item.part.name for item in model.items}, questions(model, found))
     (shapes.OUT / "clashes.txt").write_text(text, encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
