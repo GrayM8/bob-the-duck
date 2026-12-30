@@ -100,7 +100,6 @@ class Robot:
         self.model = model or robot()
         self.parts = {item.part.id: item.part for item in self.model.items}
         self.count = Counter(item.part.id for item in self.model.items)
-        self.items = {item.id: item for item in self.model.items}
         self.color = lambda part: shapes.build(part).bodies[0].color
         self.meters = Counter()  # by thickness, every wire of a cable by itself
         self.made = [wire for wire in self.model.wires if wiring.made_here(wire)]  # servo cables we make
@@ -115,11 +114,11 @@ class Robot:
     def matching(self, names: list[str]) -> list[str]:
         return [id for id in self.count if any(fnmatchcase(id, name) for name in names)]
 
-    def grams(self, kinds: list[str], color: str | None, more: list[str] = ()) -> float:
-        """Printed parts of these plastics and this color, and once more those named in `more`."""
+    def grams(self, kinds: list[str], color: str | None) -> float:
+        """All printed parts of these plastics and this color, each once: nothing gets printed ahead."""
         printed = [item for item in self.model.items if item.part.kind == "printed" and any(fnmatchcase(item.part.material, kind) for kind in kinds)]
         fits = lambda item: color is None or self.color(item.part) == color
-        return sum(item.part.grams * (1 + (item.id in more)) for item in printed if fits(item))
+        return sum(item.part.grams for item in printed if fits(item))
 
 
 def worked_out(part: dict, robot: Robot, row: Row):
@@ -141,7 +140,6 @@ def worked_out(part: dict, robot: Robot, row: Row):
 
 def rows(robot: Robot) -> list[Row]:
     found = []
-    spare_prints = [id for part in load()["part"] for id in part.get("prints", [])]
     for part in load()["part"]:
         row = Row(part["group"], part["name"], part["for"], shop=part.get("shop", ""), code=part.get("code", ""), link=part.get("link", ""), also=part.get("also", {}), read=part.get("read"), how=part.get("how", ""), note=part.get("note", ""), flag=part.get("flag", ""), optional=part.get("optional", part["group"] == "Spares"))
         ids = robot.matching(part.get("model", []))
@@ -154,14 +152,10 @@ def rows(robot: Robot) -> list[Row]:
             row.flag = "Not in the 3D model yet"
         if not ids:
             row.need = part.get("count", 0)
-        if "prints" in part:
-            row.need, row.unit, row.how = round(sum(robot.items[id].part.grams for id in part["prints"])), "g", ""
-            found.append(row)
-            continue
         if "wire" in part:
             row.need, row.unit = robot.meters[part["wire"]["thick"]] + part["wire"]["more"], "m"
         if "plastic" in part:
-            row.need, row.unit = robot.grams(part["plastic"], part.get("color"), spare_prints), "g"
+            row.need, row.unit = robot.grams(part["plastic"], part.get("color")), "g"
         if "work" in part:
             worked_out(part, robot, row)
         if not row.packs and row.need:

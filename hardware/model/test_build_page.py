@@ -43,8 +43,7 @@ def test_the_list_counts_what_the_model_holds(robot, listed):
     need = {row.name: row.need for row in listed}
     assert need[next(name for name in need if "STS3215-C018, 12 V" in name)] == robot.count["sts3215"]
     printed = sum(item.part.grams for item in robot.model.items if item.part.kind == "printed")
-    again = sum(row.need for row in listed if row.group == "Spares" and row.unit == "g")
-    assert sum(row.need for row in listed if row.unit == "g") == pytest.approx(printed + 2 * again, abs=1), "some plastic is counted twice or not at all"
+    assert sum(row.need for row in listed if row.unit == "g") == pytest.approx(printed, abs=1), "some plastic is counted twice or not at all"
 
 
 def test_both_servo_boards_are_paid_once(robot, listed):

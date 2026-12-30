@@ -12,7 +12,6 @@
 # ready              these connections come with their wires, so none are bought for them
 # everywhere         for all cables alike, such as shrink tube
 # plastic, color     grams of it, from the model's printed parts. The name of the plastic, * stands for anything
-# prints             ids of printed parts we want a second time
 # reserve            how much more than needed, 0.1 = a tenth. For screws, wire and plastic
 # packs              [how many are in it, its price], the cheapest mix is taken
 # flag               what somebody should know before buying it. "No price yet" goes with a price of 0, and the page says so
@@ -1177,6 +1176,7 @@ shop = "MatterHackers"
 link = "https://www.matterhackers.com/store/l/polymaker-polylite-asa-3d-printer-filament/sk/MJTLC3F6"
 read = 2026-12-30
 how = "page"
+note = "Covers may crack in a hard fall. He works on with a hairline crack: print a new cover when it bothers you. The spool has enough left."
 
 [[part]]
 group = "Plastic for printing"
@@ -1273,13 +1273,6 @@ for = "A 4 A one protects each servo cable, the 7.5 A one everything."
 work = "board_spares"
 shops = ["DigiKey"]
 link = "https://github.com/GrayM8/bob-the-duck/blob/main/hardware/power-board-v3/prices.md"
-
-[[part]]
-group = "Spares"
-name = "A second hood and a second back of the head"
-for = "In a hard fall onto wood or tile, about every second time one of them gets a hairline crack about a centimeter long. Mostly it's the hood, in its lower front corner beside the chin. On carpet that hardly ever happens."
-prints = ["head_hood", "head_cowl"]
-note = "White ASA from the spool above, which has enough for both, so they cost nothing extra. He keeps working with a crack, so change the cover when it bothers you or gets longer. All of this is calculated: nobody has dropped a real head yet."
 
 # ---------------------------------------------------------------- tools
 [[part]]

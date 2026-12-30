@@ -227,7 +227,7 @@ How it was judged, on 30 December: `uv run head_falls.py`. Five separate parts w
 | Floor, black | 2 | 9 and 10 mm | 0 | 61 g, about $1.80 |
 | Face with its carrier | 0 | | 0 | |
 
-**Print one spare hood and one spare back ahead,** about $4 of ASA.
+**Print no spares ahead.** He works on with a hairline crack: print a new cover when it bothers you.
 
 **The displays in the eyes** are what we know least about. In a typical fall on a hard floor they feel about 46 g for a hundredth of a second, in a bad one 61 g, in the hardest of 88 falls 102 g, and 12 g getting up. Small displays are usually tested with [30 g for 11 ms](https://www.elecrow.com/download/product/DLP33050B/5.0inch_Specification.pdf) or 60 g for 6 ms; ours has no published test. A test only says that they survive at least that much. **Foam under them doesn't help:** to feel less than 40 g, an eye would have to move about 14 mm on its foam in a typical fall and 30 mm in a hard one. Foam with less room makes it worse, up to 1.5 times, because the eye bounces on it. So screwed on firmly is right, and the thin foam ring in front only keeps the glass off hard edges. A [bench test](../../docs/results.md) with a spare one comes before the first real fall.
 
