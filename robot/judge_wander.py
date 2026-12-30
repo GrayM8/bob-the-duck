@@ -5,10 +5,12 @@
     uv run judge_wander.py --set speed=0.3 down=25    # try other settings
     uv run judge_wander.py --with depth --sole v2.1   # count hard hits on the gears, much slower
 
-Does a new walk get over the edges of rugs and sills as well as the one in use? Run this with
---save old.json first, then with the new walk as training/walk.onnx and --against old.json:
+Does a new walk get over the edges of rugs and sills as well as the one in use, and is it as easy
+on the gears? Run this with --save old.json first, then with the new walk as training/walk.onnx
+and --against old.json. Everything else has to stay as it was, because heavier parts alone give
+more hard hits:
 
-    uv run judge_wander.py --with depth --homes 48 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
+    uv run judge_wander.py --with depth --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
 
 It drives through the same rules and speed limits as somebody at the web page.
 """
@@ -428,16 +430,20 @@ def turned_back(results: list[dict]) -> tuple[int, int]:
 
 
 def as_good(new: list[dict], old: list[dict]) -> bool:
-    """Whether a new walk turns back at edges at most half again as often as the old one."""
+    """Whether a new walk turns back at edges at most half again as often as the old one, and
+    hits the gears no harder."""
     if [(one["home"], one["minutes"], one["sensors"]) for one in new] != [
         (one["home"], one["minutes"], one["sensors"]) for one in old
     ]:
         raise SystemExit("These runs can't be compared: they weren't in the same homes for as long.")
     (back, edges), (old_back, old_edges) = turned_back(new), turned_back(old)
-    good = back * old_edges <= MORE * old_back * edges
+    hits, old_hits = (rate(some, lambda one: sum(one["hits"].values()))[0] for some in (new, old))
+    over = back * old_edges <= MORE * old_back * edges
     print(f"\n  turned back at {back} of {edges} edges, before at {old_back} of {old_edges}:",
-          "good enough" if good else "too often")
-    return good
+          "good enough" if over else "too often")
+    print(f"  hard hits in 10 min {hits:.0f}, before {old_hits:.0f}:",
+          "good enough" if hits <= old_hits else "too many")
+    return over and hits <= old_hits
 
 
 def main():
@@ -459,7 +465,7 @@ def main():
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--save", help="file to write everything to, as JSON")
     parser.add_argument("--against", metavar="FILE",
-                        help="what --save wrote with the walk in use. Fails if it turns back at more edges")
+                        help="what --save wrote with the walk in use. Fails if the new one is worse")
     args = parser.parse_args()
 
     wander, other = {}, {}
