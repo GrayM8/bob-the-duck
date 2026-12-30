@@ -11,6 +11,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `wiring.png` | The whole robot's wiring on one page. `wiring_picture.py` draws it, stops if a wire of the model is missing, and a test fails when the picture is out of date |
 | `screws.py` | Every screw in the frame, and how deep it sits. [How to get by with fewer kinds](FEWER_SCREWS.md), not done yet |
 | `simulation.py` | The weights, sizes and places the simulation needs. `--write` puts them into `training/our_robot.toml` |
+| `made_of.py` | What he is made of: the weight of every section, plastic and part, and every kind of screw with how many there are |
 | `joints.py` | The joints: where they turn and how far, from `training/sim.py` |
 | `shapes.py` | Turns shapes into triangles and remembers them, so only the first run is slow |
 | `export.py` | Writes `robot.json` and `robot.glb` for the viewer, and a STEP file for any CAD program |
@@ -25,12 +26,14 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `neck_cables.py` | The same for the wires through the neck and into the head, after a change to the neck, the front deck or the head's floor |
 | `bundle.py` | Where each wire lies in the flat bundle that goes up the neck, and its way in the tray that lets the head turn |
 | `cut.py` | Draws a true-to-scale cut through the robot, or around one part, with overlaps in pink |
+| `picture.py` | A picture of any parts and wires from any side, with others left out or half clear. For showing how something sits behind a cover |
 | `find_room.py` | Finds the roomiest place for a part or a box of any size, with the parts you name taken out |
 | `swept_room.py` | Maps the room inside the body that legs and neck never reach, for designing new frame parts |
 | `new_legs.py` | Our own lower legs and feet: which part goes where, their screws and the way of the ankles' wires |
 | `feet_apart.py` | How close the two feet come to each other while he walks, is driven about and gets up in simulation |
 | `leg_room.py` | Sweeps the leg past the body with every hip, knee and ankle angle combined, some 100,000 poses, and names everything closer than 3 mm |
 | `pull_out.py` | Slides every part out the way `robot.py` says it comes off, and tells what stops it |
+| `soft_stops.py` | How far the soft pads in hip and knee give way under the servo's push, and when solid parts meet behind them |
 
 `uv run export.py` writes everything into `_out/`. The first run takes about a minute, later ones a few seconds.
 
