@@ -190,6 +190,20 @@ def test_layers_matter(tmp_path):
     assert lying > 1.4 * standing
 
 
+def test_quick_tries_and_pictures(tmp_path):
+    """Solved for one whole moment only, a shape must come out like the one solved patch by patch. And the weakest place lies in the bend, pulled along the upright."""
+    import stress_pictures as C
+    from quick_strength import Moments, Quick
+    path, holds = bracket(tmp_path / "bracket.brep"); how = "ASA", S.Print(up=(0, 1, 0), infill=1), 2.5, .8
+    full = S.Part(path, holds, *how); f = full.hold({"push": np.r_[-40, 0, 0, np.cross((0, 15, 38), (-40, 0, 0))]})["f"]; used = np.maximum(*full.use(f))
+    quick = Quick(Moments(["fall"], np.array([f]), [(p.owner, p.feature, p.kind, p.at, p.push) for p in full.patches]), path, holds, *how)
+    assert np.maximum(*quick.use(np.eye(1))) == pytest.approx(used, abs=float(.02 * used.max()))
+    places = C.Places(full); k = places.weakest(places.of(used[0]), 1)[0]; way = C.main_way(C.tension(full, places, k, f))[1]
+    assert np.hypot(places.at[k][0] - 5, places.at[k][2] - 5) < 3, places.at[k]
+    assert C.pulled_by(full, places, k, f, way)[0][0] > 0
+    assert C.picture(full, [dict(at=places.at[k], share=used[0], way=way, words="bend")], tmp_path / "close.png", 20).stat().st_size > 10000
+
+
 def shin(path, thick):
     """The plainest left shin plate that fits the screws of today's leg: a slab with a step for the ankle servo."""
     def draw(o):

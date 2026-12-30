@@ -24,6 +24,8 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `close_parts.py` | Which parts may be closer than 1 mm, how close, and why. `check.py` reads it |
 | `loads.py` | What pushes and bends every joint and shell part, as data. [What it means, wall sizes and which plastic](LOADS.md) |
 | `frame_parts.py`, `strength.py` | What holds each frame part, and a check whether a new shape is strong enough |
+| `quick_strength.py` | Which of several shapes of a part is stronger? Under a minute to two each: `uv run quick_strength.py left_hip_bracket thicker.step rounder.step`, after one shape is solved in full |
+| `stress_pictures.py` | Where is a part weakest, and which screw does it? Close-ups from outside and cut open: `uv run stress_pictures.py left_hip_bracket`, after it is solved. `judge_frame.py` draws them by itself |
 | `plain_shapes.py` | How much a plain panel, a ribbed one or a bent corner holds, to choose sizes before drawing a part |
 | `aluminum.py` | The hip bracket and the inner shin plate in aluminum, checked like the printed ones. We chose against both |
 | `how_stiff.py` | How much a frame part gives when it is pushed and twisted where a servo is screwed to it |
