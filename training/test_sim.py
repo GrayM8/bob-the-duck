@@ -189,7 +189,8 @@ def test_notices_a_fall(duck):
 )
 def test_gets_up_and_walks_on(push):
     """Now and then get-up v3 leaves him on the floor for longer than this: 5 of 200 times in the hard test of
-    judge.py. Which times depends on tiny differences, so he may miss one of three slightly different falls."""
+    judge.py. Which times depends on tiny differences, so he may miss one of three slightly different falls.
+    From his back he often needs another go: more than 8 seconds in a third of 120 falls, and once more than 16."""
     missed = 0
     for off in (0.0, 0.04, -0.04):
         missed += not gets_up_and_walks_on({"forward": off, "sideways": off} | push)
@@ -201,7 +202,7 @@ def test_gets_up_and_walks_on(push):
 def gets_up_and_walks_on(push) -> bool:
     bob = Bob()
     knock_over(bob, **push)
-    for _ in range(int(8 / TICK)):
+    for _ in range(int(12 / TICK)):  # as long as judge.py gives him
         bob.tick()
         if not bob.down:
             break
