@@ -13,6 +13,10 @@ END, FACE = -109.5, -59.11          # back end (on the printer's bed), and where
 GAP = FACE - .15                    # the rest stops short of it, so only the top and the feet touch
 SHELF = 47.77, 51.2                 # underside: the feet of the battery cradle
 TIP, INSIDE, TUBE = -42.5, 17.05, 19.45   # how far the side walls reach into trunk_top_front, and their two faces
+ROOT, HIGH = 7.0, 65.0              # how far in the feet reach, and their top
+RIM = 2.5                           # how much thicker the shelf is round the hole for the motion sensor's cable
+LIP = -64.5                         # up to here the shelf is cut back below, and from there it slopes down at 45 degrees
+WEDGE = -90.0, 58.0                 # where the wedge between rail and foot begins, and its top
 FLOOR = 48.89                       # trunk_top_front's floor
 SHIELD = 71.6, 73.2                 # the plate under the power board, whose lowest parts end at 77.3
 BEAM, POST = 76.4, 79.5             # top of the beams beside it, and of the four posts the power board rests on
@@ -43,7 +47,13 @@ def half():
     s += prism("top", [(x - 9.5, 33), (x - 9.5, 34), (x - 2, y), (x, y), (x, 33)], lo, z) - box(x - 20, x + 1, 34.7, 36.3, 50.4, 53.4) - box(x - 20, x + 1, 38.3, 39.9, 49.4, 53.4)
     # side wall, in one line from the back end to its foot
     s += prism("side", [(END, lo), (END, BEAM), (-62, BEAM), (-62 + POST - BEAM, POST), (-51, POST), (TIP, 71), (TIP, FLOOR), (GAP, FLOOR), (GAP, lo)], INSIDE, TUBE)
-    s += prism("side", [(-68, hi - 1), (-63, 56.3), (TIP, 56.3), (TIP, FLOOR), (GAP, FLOOR), (GAP, lo), (-68, lo)], 11.4, TUBE)
+    # the feet. The cradle hangs on the rails farther out, and in a fall on the tail it pulls backward there, so the roots of the feet are wide
+    s += prism("side", [(-80, hi - 1), (-80 + HIGH - hi + 1, HIGH), (TIP - 4, HIGH), (TIP, HIGH - 4), (TIP, FLOOR), (GAP, FLOOR), (GAP, lo), (-80, lo)], ROOT, TUBE)
+    # a wedge on the shelf from each rail to its foot. In a fall on the tail the battery pulls at the rails, and the pull turns the corner to the foot here
+    a, high = WEDGE
+    s += prism("top", [(a, INSIDE + 1), (a, 25.6), (-69, 25.6), (-68, 31), (GAP, 25.2), (GAP, INSIDE + 1)], lo, high) & prism("side", [(a, hi - 1), (a + 1, hi), (a + 1 + high - hi, high), (GAP, high), (GAP, hi - 1)], 0, 40)
+    # a thicker rim round the hole for the motion sensor's cable
+    s += prism("side", [(-80, hi - 1), (-80 + RIM + 1, hi + RIM), (GAP, hi + RIM), (GAP, hi - 1)], 0, ROOT + .1)
     # slopes that stiffen the corners between wall, shelf and shield, and carry the beam
     for corner in ([(INSIDE, hi), (INSIDE - 4, hi), (INSIDE, hi + 4)], [(TUBE, hi), (25, hi), (TUBE, hi + 5.55)], [(INSIDE, under), (INSIDE - 4, under), (INSIDE, under - 4)], [(TUBE, under), (OUTSIDE, under), (TUBE, under - 5.95)]):
         s += prism("front", corner, END, GAP)
@@ -63,7 +73,7 @@ def build():
     a, b, front = NOTCH
     s -= prism("top", [(END - 1, a), (END - 1, b), (front, b, 4), (front, a, 4)], SHIELD[0] - 5, SHIELD[1] + 1)
     # the motion sensor's cable: up through the shelf, then past the front edge of the shield
-    s -= prism("top", [(-72, -2), (-72, 2), (-69, 5), (-65, 5), (-65, -5), (-69, -5)], SHELF[0] - 1, SHELF[1] + 2)
+    s -= prism("top", [(-72, -2, 1), (-72, 2, 1), (-69, 5, 2), (-65, 5, 2), (-65, -5, 2), (-69, -5, 2)], SHELF[0] - 1, SHELF[1] + RIM + 1)
     s -= prism("top", [(-65.2, -6.5, 2), (-65.2, 6.5, 2), (-50, 6.5), (-50, -6.5)], SHIELD[0] - 1, SHIELD[1] + 1)
     for x, y in POWER:
         s += post(x, y)
@@ -78,8 +88,11 @@ def build():
         s -= lying(4.2, (x, y, FLOOR - 1), (x, y, 60), UP)
     for y, z in J2:   # the pocket for the head is open at the top
         s -= rod(3.4, (-64, y, z), (-50, y, z)) + rod(6.5, (-90, y, z), (FACE - EAR, y, z)) + box(-90, FACE - EAR, y - 3.25, y + 3.25, z, z + 9)
-    # the feet clear the rounded corners of trunk_top_front's floor
-    s -= both(prism("front", [(TUBE + 1, FLOOR - .1), (TUBE - 1.65, FLOOR - .1), (TUBE + 1, FLOOR + 2.55)], FACE - .1, TIP + 1))
+    # the feet clear the rounded corners of trunk_top_front's floor. The shelf in front of the rails is cut back below in the same line:
+    # a step right behind the feet would be where they tear off in a fall
+    low, edge = FLOOR + 2.55, [(TUBE - 1.65, FLOOR - .1), (TUBE + 1, FLOOR + 2.55)]
+    s -= both(prism("front", [(TUBE + 1, FLOOR - .1), *edge], FACE - .1, TIP + 1))
+    s -= both(prism("front", [(0, 40), (33, 40), (33, low), edge[1], edge[0], (0, FLOOR - .1)], -72, FACE) & prism("side", [(LIP - 12, FLOOR - 8.4), (LIP, low + .01), (FACE, low + .01), (FACE, FLOOR - 8.4)], 0, 40))
     # rounded where the load turns, most of all at the roots of the feet
     return round_inside(s, 1.5, [(GAP - .1, TIP, -20, 20, FLOOR - .1, 70), (-68, FACE, -13, 13, FLOOR, 53.1), (END, -76, -26, 26, SHIELD[1] - .1, BEAM + .1)])
 
