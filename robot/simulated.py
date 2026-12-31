@@ -234,6 +234,7 @@ class SimulatedRobot(Commanded):
             lamp=self.lamp,
             speed=float(self.speed),
             tilt=math.acos(min(1.0, max(-1.0, duck.upright))),
+            nose=duck.nose,
             battery=float(100 * self.charge / BATTERY),
             hottest=CALLED[JOINTS[hottest]],
             celsius=float(self.heat[hottest]),

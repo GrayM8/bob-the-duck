@@ -665,9 +665,9 @@ He walks through furnished homes by himself.
 | **Stays off thick rugs by himself.** 17 homes with a 12 mm rug. | none set | **got onto it in 1 of 21**<br>Other homes than before. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1e2cf2d/robot/README.md) |
 | **Hits on the gears while wandering.** How often a minute the gears carry more than 3 N·m, on the springs of the soft sole. | under 50 a minute | **286 a minute**<br>**short**<br>291 when he only turns on the spot. Straight ahead it is already about 270. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 | **Hangs at rugs and door sills.** 20 homes with rugs and door sills of 8 mm, 40 minutes. He stands there although nothing is in his way. | never | **never, over 85 edges**<br>passes<br>Again with the turn at edges, on the robot of December 30. | Walk v2<br>Calculated Dec 30, 2026 |
-| **Turns back at rugs and door sills.** 48 homes with rugs and door sills of 8 mm, 3.2 hours, with a person walking about. How often he doesn't get over the edge and steps back. | none set | **at 11 of 749**<br>96 homes, 6.4 hours, with head v4.6. 810 hard hits on the gears in 10 minutes. The mark for the next walk. | Walk v2<br>Calculated Dec 30, 2026 |
+| **Turns back at rugs and door sills.** 48 homes with rugs and door sills of 8 mm, 3.2 hours, with a person walking about. How often he doesn't get over the edge and steps back. | none set | **at 28 of 543**<br>60 homes, 4 hours on the soft sole, now that he stops when his nose goes down. Without that at 22 of 545. That many more come by chance in 8 of 100 cases, just above the 5 that were set as the limit beforehand. No fall and never stuck, with it and without. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](../robot/README.md) |
 | **Falls at home on the soft sole.** 96 homes with rugs and door sills of 8 mm, 6.4 hours, with a person walking about, on the springs of sole v2.1. | never | **once in 96 homes**<br>**short**<br>With everything as it is in main since December 31. He fell over the shoe of the person walking past him. Turned back at 25 of 783 edges, 402 hard hits on the gears in 10 minutes, never stuck. Another computer gives slightly other falls. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/30daa29/robot/README.md) |
-| **Trips over somebody's shoe.** 60 homes, 4 hours on the soft sole, with somebody who keeps walking past his feet, far more than a real person would. Falls, and how often a shoe held him with his nose down for longer than a second. | none set | **fell 3 times, held 9 times**<br>Tried and not used: when the first side doesn't get him over an edge, he takes it for a shoe and steps back, and he stops when his nose goes down. With both he fell once and was held once, but at edges he turned back 1.4 to 1.7 times as often. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/2e4b183/robot/README.md) |
+| **Trips over somebody's shoe.** 60 homes, 4 hours on the soft sole, with somebody who keeps walking past his feet, far more than a real person would. Falls, and how often a shoe held him with his nose down for longer than a second. | none set | **never fell, held once**<br>He stops when his nose goes down, and the second time he steps back. Without that, on the same robot and computer, he fell twice and was held 11 times. Held that much less often comes by chance in 2 of 100 cases, the falls alone in 25. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](../robot/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -737,6 +737,7 @@ He walks through furnished homes by himself.
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4, sole v2.1 | at 28 of 543 | 60 homes, 4 hours on the soft sole, now that he stops when his nose goes down. Without that at 22 of 545. That many more come by chance in 8 of 100 cases, just above the 5 that were set as the limit beforehand. No fall and never stuck, with it and without. | Calculated [Dec 31, 2026](../robot/README.md) |
 | Walk v2 | at 11 of 749 | 96 homes, 6.4 hours, with head v4.6. 810 hard hits on the gears in 10 minutes. The mark for the next walk. | Calculated Dec 30, 2026 |
 | Walk v2 | at 7 of 353 |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/91c9ec0/robot/README.md) |
 
@@ -748,6 +749,13 @@ He walks through furnished homes by himself.
 | Walk v3.2, get-up v4, sole v2.1 | 2 times, in 2 of 96 homes | **short**<br>Both forward, with the person touching him. Turned back at 32 of 853 edges, 417 hard hits on the gears in 10 minutes, stuck 4 times in 2 homes. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/7b135e2/training/README.md#how-the-walk-was-judged) |
 | Walk v2, get-up v4, sole v2.1 | 14 times | **short**<br>On the same robot as walk v3.2. Turned back at 44 of 845 edges, 4337 hard hits on the gears in 10 minutes. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/7b135e2/training/README.md#how-the-walk-was-judged) |
 | Walk v2, sole v2.1 | 25 times, in 20 of 96 homes | **short**<br>Mostly forward at a sill or a rug. 4192 hard hits on the gears in 10 minutes, turned back at 60 of 889 edges. A state of walk v3.1, v31p-6000: 2 falls, 389 hits, 38 of 1011 edges. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b537f61/robot/README.md) |
+
+**Trips over somebody's shoe** (goal: none set)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4, sole v2.1 | never fell, held once | He stops when his nose goes down, and the second time he steps back. Without that, on the same robot and computer, he fell twice and was held 11 times. Held that much less often comes by chance in 2 of 100 cases, the falls alone in 25. | Calculated [Dec 31, 2026](../robot/README.md) |
+| Walk v3.2, get-up v4, sole v2.1 | fell 3 times, held 9 times | Tried and not used: when the first side doesn't get him over an edge, he takes it for a shoe and steps back, and he stops when his nose goes down. With both he fell once and was held once, but at edges he turned back 1.4 to 1.7 times as often. | Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/2e4b183/robot/README.md) |
 
 **To run them again,** from the top folder:
 
@@ -766,6 +774,8 @@ cd robot && uv run judge_wander.py --with depth --homes 20 --first 900 --minutes
 cd robot && uv run judge_wander.py --with depth --homes 48 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
 # Turns back at rugs and door sills, walk v2
 cd robot && uv run judge_wander.py --with depth --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
+# Turns back at rugs and door sills, walk v3.2, get-up v4, sole v2.1
+cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 60 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
 # Falls at home on the soft sole
 cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
 # Trips over somebody's shoe
@@ -803,7 +813,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 | **Is the strength program right?.** Against a held beam and a plate with a hole from the textbook, and against bearing rings and bars calculated by hand. | none set | **within 5 % of the textbook, on coarse and fine meshes**<br>A hole, a shoulder and a beam on a screw, each on three meshes. Before, a coarse mesh made a sharp corner look 24 % stronger, and next to a screw the answer changed by up to 15 % with the mesh. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/10743f9/hardware/model/LOADS.md#how-far-to-trust-strengthpy) |
 | **The body's covers, lifted by them.** Three times his weight in two hands, one at the front half of the body and one at the back. | 1.2 or more | **2.8**<br>passes<br>1 is where the plastic cracks. If one hand holds nothing but one side of the tail, it is 1.1. | Body v4, tail cover v5<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/c01e9e0/hardware/body/README.md) |
 | **Hit at which the back's covers begin to crack.** The floor hits the tail or the rear belly. They may crack, the frame behind them may not. | none set | **at about 500 N on the tail's face, 370 N on its corner, 430 N on the belly's back edge and 225 N on the belly's side**<br>The hardest falls push harder than that, so covers can crack there. None comes off. | Body v4, tail cover v5<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/c01e9e0/hardware/body/README.md) |
-| **Hit at which the tail's corner breaks through.** The floor pushes on the rear right corner of the tail until the cover tears. From where it touches the battery's cradle, the cradle gets the push too. | none set | **touches the cradle at about 1,500 N and starts to tear through at about 1,900 N**<br>By the plastic maker's strength, with a stiff frame behind it and nothing pushing on the belly. | Body v4, tail cover v5<br>Calculated [Dec 31, 2026](../hardware/model/README.md) |
+| **Hit at which the tail's corner breaks through.** The floor pushes on the rear right corner of the tail until the cover tears. From where it touches the battery's cradle, the cradle gets the push too. | none set | **touches the cradle at about 1,500 N and starts to tear through at about 1,900 N**<br>By the plastic maker's strength, with a stiff frame behind it and nothing pushing on the belly. | Body v4, tail cover v5<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/acfbc6e/hardware/model/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 

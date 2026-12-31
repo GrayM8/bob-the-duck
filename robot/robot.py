@@ -28,6 +28,7 @@ class State:
     celsius: float
     where: tuple = (0.0, 0.0, 0.0)  # m, m and rad: where it thinks it is, by its own steps
     going: tuple | None = None  # m/s ahead and left, by its own steps, if it can tell
+    nose: float = 0.0  # rad that he leans ahead, his nose down
     lifted: bool = False  # nothing presses on its feet, so somebody carries it
     problem: str = ""  # with its servos, in words for whoever drives
     warning: str = ""  # the same, but it needn't stop for it

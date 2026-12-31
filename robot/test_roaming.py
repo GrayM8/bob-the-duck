@@ -9,7 +9,7 @@ import care
 from control import Control
 from edges import Edges
 from network import Network, router
-from roaming import ALONE, BLIND, CARRIED, ON_A_TABLE, RUGS, SAY_FOR, STOPS, TIME_UP, UNREACHABLE
+from roaming import ALONE, BLIND, CARRIED, ON_A_TABLE, RUGS, SAY_FOR, STOPS, TIME_UP, TOUCHED, UNREACHABLE
 from robot import Reading, Said, State
 from test_seeing import standing
 
@@ -126,6 +126,20 @@ def test_goes_on_when_the_page_is_closed_and_anybody_can_stop_it(bob):
     assert not bob.control.wandering
 
 
+def test_the_page_says_when_he_met_a_shoe(bob, monkeypatch):
+    wander = bob.control.roaming.wander
+    step = wander.step
+
+    def meets_one(*args):
+        wander.touches += 1
+        monkeypatch.setattr(wander, "step", step)
+        return step(*args)
+
+    monkeypatch.setattr(wander, "step", meets_one)
+    bob.run(0.1)
+    assert bob.says == TOUCHED
+
+
 def test_without_a_network_he_sits_down_after_a_minute_and_says_why(bob):
     bob.control.let_go(bob.page)
     bob.state = replace(bob.state, online=False)
@@ -234,7 +248,7 @@ def test_walks_exactly_as_in_the_judge():
     judge, page = (Wandering(Trial(500, "depth", stroll=True, page=page)) for page in (False, True))
     page.control.last_step = judge.control.last_step = -TICK
     step = page.wander.step
-    page.wander.step = lambda at, bump, passed, held: step(at, bump, TICK, held)  # not 1e-17 off
+    page.wander.step = lambda at, bump, passed, held, nose: step(at, bump, TICK, held, nose)  # not 1e-17 off
     for _ in range(1000):
         judge.tick()
         page.tick()

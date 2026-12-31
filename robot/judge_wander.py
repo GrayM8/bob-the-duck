@@ -172,7 +172,7 @@ class Wandering:
             self.ask(where)
         self.was_down = bob.down
 
-        state = State("fallen" if bob.down else "walking", 0, 0, 0, "", 0, tuple(where), tuple(self.senses.going))
+        state = State("fallen" if bob.down else "walking", 0, 0, 0, "", 0, tuple(where), tuple(self.senses.going), self.bob.nose)
         orders = self.control.step(state, self.now)
         bob.drive(*orders.walk)
         look = np.array([0, *orders.look, 0])
@@ -208,7 +208,7 @@ class Wandering:
         """How to walk, and how far up to look."""
         way = self.control.blocked.way
         bump = way - where[2] if way is not None else None
-        return self.wander.step(where, bump, TICK, self.edges.held), self.wander.head()
+        return self.wander.step(where, bump, TICK, self.edges.held, self.bob.nose), self.wander.head()
 
     # --- What really happens, which the robot doesn't know
 
