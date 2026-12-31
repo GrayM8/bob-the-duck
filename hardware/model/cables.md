@@ -14,25 +14,25 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 |---|---|---|---|---|---|---|
 | Battery to its plug, plus | Battery pack | Battery plug, battery's half | 1 x 22 AWG | its own, about 80 mm | bare wire 22 AWG | solder cup |
 | Battery to its plug, minus | Battery pack | Battery plug, battery's half | 1 x 22 AWG | its own, about 80 mm | bare wire 22 AWG | solder cup |
-| Plug to power board, plus | Battery plug, robot's half | Power board | 1 x 18 AWG | 90 mm | solder cup | 18 AWG wire, soldered |
-| Plug to power board, minus | Battery plug, robot's half | Power board | 1 x 18 AWG | 100 mm | solder cup | 18 AWG wire, soldered |
+| Plug to power board, plus | Battery plug, robot's half | Power board | 1 x 18 AWG | 80 mm | solder cup | 18 AWG wire, soldered |
+| Plug to power board, minus | Battery plug, robot's half | Power board | 1 x 18 AWG | 80 mm | solder cup | 18 AWG wire, soldered |
 | Charging jack, plus | Charging jack | Power board | 1 x 22 AWG | 110 mm | solder tag 2.8 mm | Micro-Fit 3.0, 6 pins |
-| Charging jack, minus | Charging jack | Power board | 1 x 22 AWG | 110 mm | solder tag 2.8 mm | Micro-Fit 3.0, 6 pins |
-| Power button, supply | Power board | Button's little board | 1 x 24 AWG | 80 mm | Micro-Fit 3.0, 6 pins | solder hole 1.0 mm |
-| Power button, main switch | Button's little board | Power board | 1 x 24 AWG | 80 mm | solder hole 1.0 mm | Micro-Fit 3.0, 6 pins |
-| Power button, timer | Button's little board | Power board | 1 x 24 AWG | 110 mm | solder hole 1.0 mm | Micro-Fit 3.0, 6 pins |
+| Charging jack, minus | Charging jack | Power board | 1 x 22 AWG | 120 mm | solder tag 2.8 mm | Micro-Fit 3.0, 6 pins |
+| Power button, supply | Power board | Button's little board | 1 x 24 AWG | 110 mm | Micro-Fit 3.0, 6 pins | solder hole 1.0 mm |
+| Power button, main switch | Button's little board | Power board | 1 x 24 AWG | 90 mm | solder hole 1.0 mm | Micro-Fit 3.0, 6 pins |
+| Power button, timer | Button's little board | Power board | 1 x 24 AWG | 80 mm | solder hole 1.0 mm | Micro-Fit 3.0, 6 pins |
 | Power button, light | Power board | Button's little board | 1 x 24 AWG | 80 mm | Micro-Fit 3.0, 6 pins | solder hole 1.0 mm |
-| Power button, ground | Button's little board | Power board | 1 x 24 AWG | 100 mm | solder hole 1.0 mm | Micro-Fit 3.0, 6 pins |
+| Power button, ground | Button's little board | Power board | 1 x 24 AWG | 70 mm | solder hole 1.0 mm | Micro-Fit 3.0, 6 pins |
 | Servo board, data | Servo board | Power board | 3 x 22 AWG | 190 mm | Molex 5264 3-pin | JST PH, 4 pins |
 | Servo board, what the computer sends | Servo board | Power board | 2 x 26 AWG | 220 mm | 2.54 mm pins | JST PH, 2 pins |
 | Cable to the left leg | Power board | Left hip turn servo | 3 x 22 AWG fine | 90 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the left knee | Power board | Left knee servo | 3 x 22 AWG fine | 370 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the left hip side servo | Left hip turn servo | Left hip side servo | 3 x 22 AWG fine | 190 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the left hip side servo | Left hip turn servo | Left hip side servo | 3 x 22 AWG fine | 200 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the left hip swing servo | Left hip side servo | Left hip swing servo | 3 x 22 AWG fine | 160 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the left ankle servo | Left knee servo | Left ankle servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the right leg | Power board | Right hip turn servo | 3 x 22 AWG fine | 90 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the right knee | Power board | Right knee servo | 3 x 22 AWG fine | 370 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the right hip side servo | Right hip turn servo | Right hip side servo | 3 x 22 AWG fine | 190 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the right hip side servo | Right hip turn servo | Right hip side servo | 3 x 22 AWG fine | 200 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the right hip swing servo | Right hip side servo | Right hip swing servo | 3 x 22 AWG fine | 160 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the right ankle servo | Right knee servo | Right ankle servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the neck | Power board | Neck servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
@@ -40,7 +40,7 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 | Cable to the head turn servo | Head nod servo | Head turn servo | 3 x 22 AWG fine | 640 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the head tilt servo | Head turn servo | Head tilt servo | 3 x 22 AWG fine | 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Neck, second ground wire | Power board | Blank plug | 1 x 22 AWG fine | 590 mm | 22 AWG wire, soldered | 22 AWG wire |
-| Regulator, plus (two wires) | Power board | 5 volt regulator | 2 x 22 AWG fine | 520 mm | Micro-Fit 3.0, 4 pins | two solder holes 1.02 mm, 2.54 apart |
+| Regulator, plus (two wires) | Power board | 5 volt regulator | 2 x 22 AWG fine | 530 mm | Micro-Fit 3.0, 4 pins | two solder holes 1.02 mm, 2.54 apart |
 | Regulator, minus (two wires) | Power board | 5 volt regulator | 2 x 22 AWG fine | 520 mm | Micro-Fit 3.0, 4 pins | two solder holes 1.02 mm, 2.54 apart |
 | Servo board to the computer | Servo board | Pin guard | 3 x 29 AWG | 600 mm | 2.54 mm pins | 3 solder holes 1.0 mm |
 | Motion sensor to the computer | Motion sensor | Raspberry Pi 5 with fan | 4 x 29 AWG | 580 mm | SH1.0 4-pin (Qwiic) | crimped contacts in a 2 x 7 housing over pins 1 to 14 |
@@ -69,7 +69,7 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 | Lamp's switch | Raspberry Pi 5 with fan | Head's little board | 1 x 29 AWG | 240 mm | 1 crimped contact in the 2 x 7 housing over pins 1 to 14 | solder hole 1.0 mm |
 | Cooler's fan | Raspberry Pi 5 with fan | Raspberry Pi 5 with fan | 4 x its own cable | its own, about 47 mm | SH1.0 4-pin | from inside the fan |
 
-Wire in all, without anything spare: 0.2 m of 18 AWG, 2.4 m of 22 AWG, 10.3 m of 22 AWG fine, 1.2 m of 24 AWG, 0.7 m of 26 AWG, 0.8 m of 28 AWG, 4.6 m of 29 AWG, 0.7 m of thin USB 2 cable, 0.9 m of thin USB 2 cable without its jacket.
+Wire in all, without anything spare: 0.2 m of 18 AWG, 2.4 m of 22 AWG, 10.4 m of 22 AWG fine, 1.2 m of 24 AWG, 0.7 m of 26 AWG, 0.8 m of 28 AWG, 4.6 m of 29 AWG, 0.7 m of thin USB 2 cable, 0.9 m of thin USB 2 cable without its jacket.
 
 ## What to watch for
 
