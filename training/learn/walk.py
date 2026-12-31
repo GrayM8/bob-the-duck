@@ -1474,7 +1474,7 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         cfg.rewards["strained_gears"].params["hard"] = 2.7
         cfg.rewards["squeezed_soles"] = RewardTermCfg(func=squeezed_soles, weight=-2.0, params={"most": 3.6})
         # Otherwise it hardly lifts its feet while turning, because that is the easiest way to spare the gears.
-        cfg.rewards["low_feet"] = RewardTermCfg(func=low_feet, weight=-10.0, params={"least": 0.034})
+        cfg.rewards["low_feet"] = RewardTermCfg(func=low_feet, weight=-25.0, params={"least": 0.034})
         cfg.rewards["narrow_feet"] = RewardTermCfg(func=narrow_feet, weight=-3.0, params={"least": 0.165, "asset_cfg": soles})
         cfg.rewards["lift_feet"].weight = 2.5
         cfg.rewards["leaning_back"] = RewardTermCfg(func=leaning_back, weight=-4.0, params={"free": 0.04})
