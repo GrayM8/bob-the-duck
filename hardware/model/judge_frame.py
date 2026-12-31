@@ -131,7 +131,7 @@ def table(parts: list[str]) -> str:
     for c, k in CASES.items():
         head.append(f"{WORDS[c].capitalize()}, {'99 of 100, ' * bool(k.hardest)}{'needs' if k.normal else 'a wish:'} {k.needs}")
         if k.hardest:
-            head.append(f"The hardest {WORDS[c]}, needs {k.hardest}")
+            head.append(f"The hardest one of them, needs {k.hardest}")
     head.append("The hardest one")
     lines, rest = [], []
     for part in parts:
