@@ -32,6 +32,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import fetch_falls
 from loads import CASES, data, earlier, recording, single_events
 
 HERE = Path(__file__).parent
@@ -99,10 +100,21 @@ def shape(part: str) -> Path:
     return FRAME / "_out" / f"{part}.step"
 
 
+def fetched() -> bool:
+    """Gets the falls from GitHub, if this computer doesn't have them."""
+    try:
+        found = fetch_falls.fetch()
+    except (OSError, ValueError) as error:
+        print(f"The falls couldn't be fetched, so they are recorded again: {error}")
+        return False
+    single_events.cache_clear()
+    return found and bool(single_events())
+
+
 def record(threads: int, minutes: float) -> bool:
     """Brings loads.json up to date. False if there is more to record."""
     tool = ["uv", "run", "measure_loads.py"]
-    if subprocess.run([*tool, "fresh"], cwd=TRAINING).returncode == 0 and single_events():
+    if subprocess.run([*tool, "fresh"], cwd=TRAINING).returncode == 0 and (single_events() or fetched()):
         return True
     how = ["--workers", str(threads), "--minutes", str(minutes)]
     if single_events():  # a quarter of the runs may show that he is still loaded alike
@@ -244,7 +256,7 @@ def main() -> int:
         return 3
     if not all(r.get("singles") for r in done):
         print("\nNo verdict: the single falls aren't on this computer, and the selection in loads.json can be up to a tenth too kind. "
-              "First `uv run measure_loads.py record`, then `write`, in training/.")
+              "First `uv run fetch_falls.py`.")
         return 3
     return int(any(score(r[r["worst"]], CASES[r["worst"]]) < 1 for r in done))
 

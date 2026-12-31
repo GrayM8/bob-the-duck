@@ -132,12 +132,16 @@ def hardest(body: S.Part, loads: dict, case: str, left: float) -> tuple[list[Eve
 def weak_places(body: S.Part, events: list[Event], needs: float, apart: float = 8.0) -> list[tuple[float, list, Event]]:
     """Every place that holds less than `needs` in one of these events, weakest first: how much it holds, where, and the event. Whoever
     strengthens only the weakest one finds the next one in the next round, so look at all of them. apart: mm between two places."""
-    used = np.array([event.result["used"] for event in events]) * body.away()
+    used = np.array([event.result["used"] for event in events])
+    body.elsewhere(used)  # finds the rim: where the millimeter beside screws and contacts ends, between two corners of the mesh
+    (near, far), t = body.rim[0].T, body.rim[1]
+    places = np.concatenate([body.P, body.P[near] * (1 - t)[:, None] + body.P[far] * t[:, None]])
+    used = np.concatenate([used * body.away(), used[:, near] * (1 - t) + used[:, far] * t], axis=1)
     most, which, found = used.max(0), used.argmax(0), []
     while most.max() > 1 / needs:
         k = int(most.argmax())
-        found.append((float(1 / most[k]), body.P[k].round(1).tolist(), events[which[k]]))
-        most[np.linalg.norm(body.P - body.P[k], axis=1) < apart] = 0
+        found.append((float(1 / most[k]), places[k].round(1).tolist(), events[which[k]]))
+        most[np.linalg.norm(places - places[k], axis=1) < apart] = 0
     return found
 
 

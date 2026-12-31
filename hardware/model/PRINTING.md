@@ -10,6 +10,8 @@ It is worked out for a bed of 256 x 256 mm, like that of a Bambu Lab P1S, a nozz
 
 **Our settings are in [`slicer/`](slicer),** one file for solid parts, one for covers and one for each plastic. OrcaSlicer takes them with File, Import, Import Configs. Turn supports and the brim on where the table has them. It will ask to open the printer's door for ASA, because the bed is as warm as ASA softens: leave it closed, or the part warps.
 
+**Don't print these yet:** battery cradle, back cage, front deck and hip carrier. Too weak for one of the hard falls, or in the way of the tail's cover when he lands on it: [our parts, weakest first](LOADS.md#our-parts-weakest-first). New versions are being drawn.
+
 | Filament | Parts | Grams, with supports and brims | Hours | How |
 |---|---|---|---|---|
 | Carbon nylon | 35 | 636 g | 34 | PA612-CF15. Hardened nozzle, 300 °C, bed 50 °C, dried for 10 hours at 100 °C and printed from a dry box. Afterward 16 hours at 100 °C in an oven |
@@ -70,15 +72,15 @@ It is worked out for a bed of 256 x 256 mm, like that of a Bambu Lab P1S, a nozz
 | Front belly | 1 | ASA, black | cover | Its floor, as it sits on the robot |  | 54 x 106, 90 tall | 2 h | 42 g | Use a brim |
 | Rear belly | 1 | ASA, black | cover | Its slanted back |  | 105 x 102, 66 tall | 2 h | 41 g | Use a brim |
 | Battery bar | 1 | Carbon nylon | solid | Its big flat face, the one toward the battery |  | 75 x 16, 16 tall | 20 min | 6.2 g |  |
-| Battery cradle | 1 | ASA, black | solid | Its back plate |  | 83 x 71, 94 tall | 2.5 h | 48 g | Use a brim. The slicer warns of a floating cantilever. It means the bridges over the two openings at its sides, 17 mm long and held at both ends: go on |
+| Battery cradle | 1 | ASA, black | solid | Its back plate |  | 83 x 71, 94 tall | 2.5 h | 48 g | Use a brim. The slicer warns of a floating cantilever. It means the bridges over the two openings at its sides, 17 mm long and held at both ends: go on. **Don't print it yet** |
 | Power button's housing | 1 | ASA, black | solid | Its open back |  | 33 x 21, 15 tall | 15 min | 3.5 g |  |
 | Power button | 1 | ASA, black | solid | Its face |  | 13 x 9, 10 tall | 5 min | 0.7 g |  |
 | Light bead | 1 | Clear PETG | solid | Its wide side |  | 9 x 3, 2 tall | 5 min | 0.0 g | Use a brim |
-| Back cage | 1 | ASA, black | solid | Its back end |  | 83 x 36, 70 tall | 2.5 h | 57 g | Use a brim. 2 of its screw holes are closed by a thin skin: push a 2 mm hex key through |
+| Back cage | 1 | ASA, black | solid | Its back end |  | 83 x 36, 70 tall | 2.5 h | 57 g | Use a brim. 2 of its screw holes are closed by a thin skin: push a 2 mm hex key through. **Don't print it yet** |
 | Neck plate | 1 | Carbon nylon | solid | Its front face |  | 44 x 29, 8 tall | 20 min | 6.2 g | 6 of its screw holes are closed by a thin skin: push a 1.5 mm hex key through |
 | Servo board's holder | 1 | ASA, black | solid | Its back |  | 44 x 36, 9 tall | 10 min | 3.2 g |  |
-| Front deck | 1 | Carbon nylon | solid | Its back face |  | 100 x 41, 78 tall | 3.5 h | 63 g | Use a brim. Tall on narrow walls |
-| Hip carrier | 1 | Carbon nylon | solid | Its foot, bearing rings down |  | 72 x 110, 72 tall | 2.5 h | 47 g | Use a brim. 4 of its screw holes are closed by a thin skin: push a 2 mm hex key through. The slicer warns that something hangs over. It means the ceilings of the four pockets for the screws' heads, bridges of 7 mm: go on |
+| Front deck | 1 | Carbon nylon | solid | Its back face |  | 100 x 41, 78 tall | 3.5 h | 63 g | Use a brim. Tall on narrow walls. **Don't print it yet** |
+| Hip carrier | 1 | Carbon nylon | solid | Its foot, bearing rings down |  | 72 x 110, 72 tall | 2.5 h | 47 g | Use a brim. 4 of its screw holes are closed by a thin skin: push a 2 mm hex key through. The slicer warns that something hangs over. It means the ceilings of the four pockets for the screws' heads, bridges of 7 mm: go on. **Don't print it yet** |
 | Upper hip block | 2 | Carbon nylon | solid | The round face on the horn, open side up |  | 47 x 30, 26 tall | 35 min | 9.3 g |  |
 | Lower hip block | 2 | Carbon nylon | solid | Its round pin | Under its floor, round the pin, 1.3 g | 36 x 31, 31 tall | 40 min | 10 g | Use a brim |
 
