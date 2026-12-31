@@ -75,7 +75,8 @@ class Edges:
         self.held = self.held + passed if self.why in ("edge", "unseen") else 0.0
         self.nearby.move_to(*where[:2])
         self.nearby.stand(*where[:2], new=self.first is not None)
-        self.rug = self.nearby.rugs(*self.path(walk, where)[1:]).sum() >= 3
+        way = self.path(walk, where)
+        self.rug = np.count_nonzero(self.nearby.rugs(*way[1])) >= 3
         self.anyway = max(self.anyway - passed, 0.0)
         if self.anyway:
             self.why, self.look = "", None
@@ -96,7 +97,7 @@ class Edges:
             stuck = "unseen"  # it has shuffled away from the floor it knows
         if stuck:
             safe[2] = 0.0
-        left, why, spot = self.time_left(np.array([*walk[:2], safe[2]]), where)
+        left, why, spot = self.time_left(np.array([*walk[:2], safe[2]]), where, None if stuck else way)
         if why == "unseen":
             self.looked += passed
             if self.looked > self.LOOK and self.floor_behind(walk, where):
@@ -124,13 +125,12 @@ class Edges:
             self.first = None
         return np.zeros(3)
 
-    def time_left(self, walk: np.ndarray, where: np.ndarray) -> tuple:
+    def time_left(self, walk: np.ndarray, where: np.ndarray, way: tuple | None = None) -> tuple:
         """How long it can walk like this until its feet leave the safe floor, why not
-        longer, and where that is."""
-        times, at_x, at_y = self.path(walk, where)
+        longer, and where that is. way: what path() said, if somebody asked it already."""
+        times, (at_x, at_y), (wide_x, wide_y) = way or self.path(walk, where)
         _, tall, unseen = self.nearby.footing(at_x, at_y)
-        _, wide_x, wide_y = self.path(walk, where, self.ROOM)
-        drop, _, _ = self.nearby.footing(wide_x, wide_y)
+        drop = self.nearby.missing(wide_x, wide_y)
         # Only what gets worse counts, or it couldn't step back from an edge.
         drops, gaps = drop.sum(axis=1), unseen.sum(axis=1)
         over = drops > drops[0]
@@ -150,19 +150,20 @@ class Edges:
         x, y = self.BODY + np.reshape(where[:2], (2, 1))
         return self.nearby.footing(x, y)[2].mean() > self.SHUFFLED
 
-    def path(self, walk: np.ndarray, where: np.ndarray, room: float = 1.0) -> tuple:
-        """Where its feet can be in the next moments if it walks like this: the times, and
-        x and y with a row for each time. room makes the circle around them larger."""
+    def path(self, walk: np.ndarray, where: np.ndarray) -> tuple:
+        """Where its feet can be in the next moments if it walks like this: the times, x and y
+        with a row for each time, and the same with the larger circle around them."""
         times = np.arange(0, self.AHEAD + self.STEP, self.STEP)
         x, y, facing = where
         turned = facing + walk[2] * times
         c, s = np.cos(turned), np.sin(turned)
         middle = np.cumsum(np.stack([c * walk[0] - s * walk[1], s * walk[0] + c * walk[1]]), axis=1)
         middle = (middle - middle[:, :1]) * self.STEP
-        ahead, left = room * self.BODY[:, None]
-        at_x = x + middle[0, :, None] + c[:, None] * ahead - s[:, None] * left
-        at_y = y + middle[1, :, None] + s[:, None] * ahead + c[:, None] * left
-        return times, at_x, at_y
+        ahead, left = self.BODY[:, None]
+        c, s = c[:, None], s[:, None]
+        feet = c * ahead - s * left, s * ahead + c * left
+        at = x + middle[0, :, None], y + middle[1, :, None]
+        return times, *([way + room * foot for way, foot in zip(at, feet)] for room in (1.0, self.ROOM))
 
     def towards(self, spot: np.ndarray, where: np.ndarray) -> tuple:
         left = math.atan2(spot[1] - where[1], spot[0] - where[0]) - where[2]
