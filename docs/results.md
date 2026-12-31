@@ -18,7 +18,7 @@
 | [Strength of the parts](#strength-of-the-parts) | 21 | 17 | **2** | 2 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 10 | 9 | **1** | 0 |
 | [Power and battery](#power-and-battery) | 15 | 11 | 0 | 4 |
-| [Sole](#sole) | 1 | 1 | 0 | 0 |
+| [Sole](#sole) | 2 | 1 | 0 | 1 |
 | [The servo in the simulation](#the-servo-in-the-simulation) | 1 | 0 | 0 | 1 |
 | [Seeing and hearing](#seeing-and-hearing) | 3 | 1 | 0 | 2 |
 
@@ -660,7 +660,7 @@ He walks through furnished homes by himself.
 | **Hits on the gears while wandering.** How often a minute the gears carry more than 3 N·m, on the springs of the soft sole. | under 50 a minute | **286 a minute**<br>**short**<br>291 when he only turns on the spot. Straight ahead it is already about 270. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 | **Hangs at rugs and door sills.** 20 homes with rugs and door sills of 8 mm, 40 minutes. He stands there although nothing is in his way. | never | **never, over 85 edges**<br>passes<br>Again with the turn at edges, on the robot of December 30. | Walk v2<br>Calculated Dec 30, 2026 |
 | **Turns back at rugs and door sills.** 48 homes with rugs and door sills of 8 mm, 3.2 hours, with a person walking about. How often he doesn't get over the edge and steps back. | none set | **at 11 of 749**<br>96 homes, 6.4 hours, with head v4.6. 810 hard hits on the gears in 10 minutes. The mark for the next walk. | Walk v2<br>Calculated Dec 30, 2026 |
-| **Falls at home on the soft sole.** 96 homes with rugs and door sills of 8 mm, 6.4 hours, with a person walking about, on the springs of sole v2.1. | never | **once in 96 homes**<br>**short**<br>With everything as it is in main since December 31. He fell over the shoe of the person walking past him. Turned back at 25 of 783 edges, 402 hard hits on the gears in 10 minutes, never stuck. Another computer gives slightly other falls. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](../robot/README.md) |
+| **Falls at home on the soft sole.** 96 homes with rugs and door sills of 8 mm, 6.4 hours, with a person walking about, on the springs of sole v2.1. | never | **once in 96 homes**<br>**short**<br>With everything as it is in main since December 31. He fell over the shoe of the person walking past him. Turned back at 25 of 783 edges, 402 hard hits on the gears in 10 minutes, never stuck. Another computer gives slightly other falls. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/30daa29/robot/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -737,7 +737,7 @@ He walks through furnished homes by himself.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v3.2, get-up v4, sole v2.1 | once in 96 homes | **short**<br>With everything as it is in main since December 31. He fell over the shoe of the person walking past him. Turned back at 25 of 783 edges, 402 hard hits on the gears in 10 minutes, never stuck. Another computer gives slightly other falls. | Calculated [Dec 31, 2026](../robot/README.md) |
+| Walk v3.2, get-up v4, sole v2.1 | once in 96 homes | **short**<br>With everything as it is in main since December 31. He fell over the shoe of the person walking past him. Turned back at 25 of 783 edges, 402 hard hits on the gears in 10 minutes, never stuck. Another computer gives slightly other falls. | Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/30daa29/robot/README.md) |
 | Walk v3.2, get-up v4, sole v2.1 | 2 times, in 2 of 96 homes | **short**<br>Both forward, with the person touching him. Turned back at 32 of 853 edges, 417 hard hits on the gears in 10 minutes, stuck 4 times in 2 homes. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/7b135e2/training/README.md#how-the-walk-was-judged) |
 | Walk v2, get-up v4, sole v2.1 | 14 times | **short**<br>On the same robot as walk v3.2. Turned back at 44 of 845 edges, 4337 hard hits on the gears in 10 minutes. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/7b135e2/training/README.md#how-the-walk-was-judged) |
 | Walk v2, sole v2.1 | 25 times, in 20 of 96 homes | **short**<br>Mostly forward at a sill or a rug. 4192 hard hits on the gears in 10 minutes, turned back at 60 of 889 edges. A state of walk v3.1, v31p-6000: 2 falls, 389 hits, 38 of 1011 edges. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b537f61/robot/README.md) |
@@ -1246,6 +1246,7 @@ How far the soft sole gives way.
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
 | **Force at 3 mm.** How hard the sole pushes back when it is squeezed flat by 3 mm. | about 95 N, what the walk was judged with | **89 N**<br>passes<br>35 N at 0.5 mm, 50 at 1 mm, 75 at 2 mm. Calculated twice, the second time twice as fine. | Sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-lower-leg-works) |
+| **A sole cut from a sheet, only a trial.** Hard hits on the gears in 10 minutes, in all his ways of walking, on soles as foam or sponge rubber could be. He keeps the printed sole. | none set | **0 if it swallows three times as much, 809 if it is half as stiff too**<br>The printed sole has 32. With a straight force line 8, and 212 when it grips like rubber. He fell on none of them. | Walk v3.2, sole v2.1<br>Calculated [Dec 31, 2026](../training/README.md#a-sole-cut-from-a-sheet-only-as-a-trial) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -1262,6 +1263,8 @@ How far the soft sole gives way.
 ```
 # Force at 3 mm
 cd hardware/body/frame && uv run squeeze_sole.py whole
+# A sole cut from a sheet, only a trial
+cd training && uv run judge_sheets.py
 ```
 
 </details>

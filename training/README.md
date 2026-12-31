@@ -37,6 +37,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `compare.py`: the same 576 hard shoves and 850 walks over rugs and uneven tiles for two walks, and how often only one of them made it. For differences too small for `judge.py`: `uv run compare.py new.onnx`
 - `conditions.py`: one walk under some twenty conditions, such as a heavier head, an empty battery or a slippery floor
 - `sole.py`: how the soft sole pushes back, up and sideways, for `judge.py --sole` and for the training. The numbers come from [`squeeze_sole.py`](../hardware/body/frame/squeeze_sole.py).
+- `judge_sheets.py`: what a sole cut from a sheet of foam or sponge rubber would do, only a trial
 - `servo_data.py`: downloads other people's recordings of real servos and checks `servo.py` against them
 - `servo_fit.py`: finds the numbers in `servo.py` from those recordings: `uv run --with cma servo_fit.py`
 - `currents.py`: what the servos take from the battery while standing, walking, falling, getting up and pushing at a wall, and how close each of the power board's servo cables comes to its fuse and to a ground that rises too far
@@ -185,6 +186,23 @@ The ones in bold are in walk v3.
 **Rugs and uneven floors:** at 0.25 m/s it gets over the edge of an 8 mm rug in 24 of 24 tries, and over 12 mm in only 12 of 24 (walk v1.1: 17). At 0.35 m/s it is 20 of 24 with 10 mm. With the soles' own force it is fewer, see above. So up to 6 mm is fine, 8 mm sometimes takes another try, and the robot slows down to 0.25 m/s when the camera sees an edge. Thick rugs get moved or marked as a place he doesn't go.
 
 **Current from the battery** while he is told to walk at 0.25 m/s: 1.7 A on his soft sole, with walk v2 1.9. On MuJoCo's plain floor it's the other way round, 2.0 and 1.7. So on one charge he walks for 54 minutes, with walk v2 49, and on a hard floor 46 and 52. Told to walk slowly he takes more than with v2, 1.4 instead of 1.2 A at 0.10 m/s, but he is also faster then.
+
+### A sole cut from a sheet, only as a trial
+
+Could a sole of foam or sponge rubber be better than the printed one? He keeps the printed one. This is only calculated (`uv run judge_sheets.py`), on December 31, 2026 with walk v3.2. Hard hits: in ten minutes of walking, all 14 ways equally long. Falls and hung: in an hour over door sills of 10 mm and rugs of 8 mm.
+
+| Sole | Hard hits | Hardest landing | Falls | Hung | Shoves survived, of 288 |
+|---|---|---|---|---|---|
+| Ours, v2.1 | 32 | 88 N | 0 | 49 | 256 |
+| With three times the damping | 0 | 75 N | 0 | 57 | 254 |
+| The same, half as stiff | 809 | 71 N | 0 | 105 | 261 |
+| Three times the damping and a straight force line, without ribs that buckle | 8 | 71 N | 0 | 55 | 258 |
+| The same with a grip of 1.0, like rubber | 212 | 86 N | 0 | 83 | 253 |
+| The same with a grip of 0.6, but as soft sideways as foam | 11 | 63 N | 0 | 49 | 257 |
+
+Swallowing the step is what helps, not softness: half as stiff, the sole is squeezed flat, mostly when he walks backward. Rubber that grips brings the hits back. Being soft sideways does no harm. Only the hanging on the softest sole is clearly more than chance (4 in 1000). The hits come in bursts, so 32 against 0 is a hint.
+
+The walk has learned on 0.5 to 4 times the stiffness, 0.2 to 1.8 times the damping and a grip of 0.3 to 1.0. So where the softest or the grippiest sole is worse, part of that may be the walk. How much our printed sole swallows is a guess, and nobody has looked at wear, glue, or foam that stays squashed.
 
 ## How the get-up was judged
 
