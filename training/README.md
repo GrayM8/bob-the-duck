@@ -94,6 +94,8 @@ December 30, 2026, on the robot with the weights a slicer counted (3.26 kg), the
 | Worn, ribs half as high | 3 | **1** |
 | Hung at edges | 311 of 2866 | **83 of 3158** |
 
+The same drives again with everything that was new in the program by then, and 4 g more in the trunk: no fall, but he hung at 133 of 3169 edges instead of 83. That may be chance or a small real difference. The new program takes the very same steps as the old one, so it isn't that.
+
 **In 96 simulated homes** with rugs of 8 mm and sills of 8 mm, 6.4 hours for each walk, both in the same ones (`robot/judge_wander.py --sole v2.1`):
 
 | | Walk v2 | Walk v3.2 |
