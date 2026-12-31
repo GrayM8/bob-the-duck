@@ -947,7 +947,9 @@ def battery(env):
     env.extras["log"]["Metrics/watts_slow"] = watts[slow].mean() if slow.any() else watts.mean()
     env.extras["log"]["Metrics/watts_fast"] = watts[~slow].mean() if (~slow).any() else watts.mean()
     even = ~env.climbing if hasattr(env, "climbing") else 1.0
-    return watts.clamp(-10, 40) * even * calm(env)
+    told = env.command_manager.get_command("twist")
+    sideways = torch.where(told[:, 1].abs() > told[:, 0].abs() + 0.02, 0.2, 1.0)  # rare, and he falls over it otherwise
+    return watts.clamp(-10, 40) * even * sideways * calm(env)
 
 
 # --- Practicing left and right at once
