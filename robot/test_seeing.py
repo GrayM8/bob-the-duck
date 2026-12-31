@@ -306,3 +306,17 @@ def test_says_so_without_its_makers_program(monkeypatch):
     monkeypatch.setitem(sys.modules, "pyrealsense2", None)
     with pytest.raises(CameraTrouble, match="Python 3.12"):
         D421()
+
+
+def test_notices_when_somebody_carries_him():
+    """By his knees. Never while he stands or walks, or he would look around for nothing."""
+    drill = standing(start=(-1.0, 0.0, 0.0))
+    lifted = []
+    for wish in ([0.8, 0, 0], [-1, 0, 0], [0, 0, 0.8], [0, 0, 0]):
+        drill.wish[:] = wish
+        drill.run(3, lambda drill: lifted.append(drill.state.lifted))
+    assert not any(lifted)
+    drill.hardware.hang = 0.45
+    assert drill.run(1.5, lambda drill: drill.state.lifted)
+    drill.run(0.1)
+    assert drill.control.edges.first == 0  # nothing he remembers is where it was

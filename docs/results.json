@@ -2328,7 +2328,8 @@
      "got": "2.72",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "6065a67"
     }
    ]
   },
@@ -2474,7 +2475,8 @@
      "got": "2.14",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "6065a67"
     }
    ]
   },
@@ -2557,7 +2559,8 @@
      "got": "2.51",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "6065a67"
     }
    ]
   },
@@ -2678,7 +2681,8 @@
      "got": "1.69",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "6065a67"
     }
    ]
   },
@@ -2798,7 +2802,8 @@
      ],
      "got": "1.10",
      "measured": false,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "6065a67"
     }
    ]
   },
@@ -4974,6 +4979,19 @@
      "note": "1 to 1.5 ms to think, measured on a PC with a Ryzen 9 5950X, a third less than before, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 9 to 12, and 11 to 16 in the slowest round of 100. In simulation he still walks with 19 ms in every round.",
      "from": "robot/README.md",
      "commit": "018654f"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v3",
+      "get-up v4"
+     ],
+     "got": "8 ms on a PC while he wanders",
+     "measured": false,
+     "passed": true,
+     "note": "With the edge guard. 1.8 ms to think, measured on a PC with a Ryzen 9 5950X, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 11 to 13, and 15 to 19 in the slowest round of 100, which is tight. The depth camera and the map have a process of their own and aren't in it.",
+     "from": "robot/README.md",
+     "run": "cd robot && uv run round_time.py --wander"
     }
    ]
   },

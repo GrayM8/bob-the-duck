@@ -12,9 +12,11 @@ isn't a number. Then he wakes up again as after switching on, limp first.
 the wires (pretend_robot.py).
 """
 
+import math
 import os
 import socket
 import time
+from collections import deque
 
 import numpy as np
 
@@ -40,6 +42,12 @@ IN_THE_AIR = "He stands in the air. Are both legs alike, and the feet flat? Pres
 TO_THE_FLOOR = "Now let his feet down to the floor, and keep the strap in your hand. When he stands, press Carry on. From then on you drive him."
 LYING = "He is awake. Clear the floor around him and press Carry on, and he gets up."
 STEPS_FOR = 5.0  # s
+
+# Under load a knee stays short of its goal. In simulation both together are at least 1.5 degrees short while he stands,
+# walks, starts and stops, and 0.6 at most when somebody holds him up. Only while he tries to walk up there it doesn't show.
+# Real knees may be stiffer, so check it
+KNEES = [JOINTS.index("left_knee"), JOINTS.index("right_knee")]
+CARRIED = math.radians(1.0), 0.6  # rad, on average over so many s
 STEP_SPEED = 0.1  # m/s
 
 
@@ -81,6 +89,7 @@ class RealRobot(Commanded):
         self.volts, self.amps = None, 0.0  # over 10 s
         self.steps, self.going, self.where = Steps(), np.zeros(2), np.zeros(3)
         self.speed = 0.0
+        self.knees = deque(maxlen=round(CARRIED[1] / TICK))  # rad, how far both together are short of their goals
         self.question = AWAKE if strap else LYING
         self.asked = False  # it waits for the answer
         self.stage_for = 0.0  # s
@@ -139,6 +148,10 @@ class RealRobot(Commanded):
         else:
             self.steps.reset()
             self.going = np.zeros(2)
+        if mind.doing == "walking" and not mind.limp:  # that is standing too
+            self.knees.append(np.abs(mind.targets[KNEES] - self.angles[KNEES]).sum())
+        else:
+            self.knees.clear()
         self.follow(motion.turning)
         if self.seeing:
             self.seeing.remember(self.angles[mind.head], self.angles[legs], motion.down, self.where)
@@ -229,6 +242,7 @@ class RealRobot(Commanded):
             warning=self.do.warning or ("" if sees else BLIND) or (self.extras.warning if self.extras else ""),
             lamp=bool(self.extras and self.extras.lit),
             sees=sees,
+            lifted=len(self.knees) == self.knees.maxlen and sum(self.knees) < CARRIED[0] * len(self.knees),
             stay=self.do.stay,
             asks=self.asked,
         )

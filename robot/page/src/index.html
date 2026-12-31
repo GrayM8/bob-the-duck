@@ -46,10 +46,20 @@
           aria-label="Live picture from Bob's head"></video>
         <p id="lamp"></p>
         <p id="simulated" hidden>Simulated Bob</p>
-        <div class="switches">
-          <button id="light" type="button" aria-pressed="false" aria-keyshortcuts="F" hidden>Headlamp</button>
+        <div id="switches">
+          <button id="light" type="button" aria-pressed="false" aria-keyshortcuts="F" hidden>Lamp</button>
           <button id="on-table" type="button" aria-pressed="false" aria-keyshortcuts="T"
             title="Extra careful at edges" hidden>On a table</button>
+          <span id="wandering" hidden>
+            <button id="wander" type="button" aria-pressed="false" aria-keyshortcuts="R"
+              title="He walks around by himself. Move a stick or press Stop to end it."></button>
+            <select id="minutes" aria-label="How long he wanders">
+              <option value="5">5 min</option>
+              <option value="10" selected>10 min</option>
+              <option value="20">20 min</option>
+              <option value="40">40 min</option>
+            </select>
+          </span>
         </div>
         <span id="ahead" aria-hidden="true" hidden></span>
         <button id="facing" type="button" aria-keyshortcuts="O">

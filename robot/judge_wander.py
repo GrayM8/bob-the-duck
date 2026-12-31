@@ -70,6 +70,7 @@ class Trial:
     sun: bool = False  # bright patches on the floor in which the camera sees nothing
     rugs: float = 0.0  # mm that rugs are thick, 0 for all kinds
     sills: float = 0.0  # mm that the sill in the doorway is high, 0 for none
+    page: bool = False  # started like from the page, through roaming.py, instead of by tick() below
     guard: bool = True  # whether edges.py keeps it from walking off things
     sole: str | None = None  # a version in training/sole.py instead of MuJoCo's floor
     settings: Settings = Settings()
@@ -126,6 +127,11 @@ class Wandering:
         guard = trial.guard and "depth camera" in names  # it needs to see the floor
         self.control = Control(self.edges if guard else None)
         self.wander = Wander(self.edges.nearby, trial.settings)
+        if trial.page:
+            self.control.roaming.wander = self.wander
+            self.control.take(self, True, 0.0)
+        else:
+            self.control.roaming = None
         self.steady = Steady()
         self.thing = np.full(bob.model.ngeom, -1)  # which thing a shape is, or -1
         for i in range(len(self.home.things)):
@@ -155,18 +161,15 @@ class Wandering:
             if not self.was_down:
                 self.falls.append((self.now, self.near()))
             self.edges.forget()
-            walk, up = np.zeros(3), 0.0
+        if self.trial.page:  # roaming.py asks for the walk
+            self.control.wish("app", [0, 0, 0], [0, 0], self.now)
+            if not bob.down and not self.control.wandering:
+                self.control.wander(self, True, 60)
         else:
-            if self.was_down:
-                self.wander.start_over()
-            walk, up = self.drive(where)
+            self.ask(where)
         self.was_down = bob.down
 
         state = State("fallen" if bob.down else "walking", 0, 0, 0, "", 0, tuple(where), tuple(self.senses.going))
-        if not self.control.wishes["wandering"].ready:
-            walk = np.zeros(3)  # after a fall, let go once before walking on, like anybody
-        look = [(up - self.control.look_goal[0]) / (LOOK_SPEED[0] * TICK), 0]
-        self.control.wish("wandering", walk / FASTEST, look, self.now)
         orders = self.control.step(state, self.now)
         bob.drive(*orders.walk)
         look = np.array([0, *orders.look, 0])
@@ -185,6 +188,18 @@ class Wandering:
             self.count_hits()
         self.now += TICK
         self.keep_track()
+
+    def ask(self, where: np.ndarray):
+        """What roaming.py does on the robot, here for whatever drive() is."""
+        walk, up = np.zeros(3), 0.0
+        if not self.bob.down:
+            if self.was_down:
+                self.wander.start_over()
+            walk, up = self.drive(where)
+        if not self.control.wishes["wandering"].ready:
+            walk = np.zeros(3)  # after a fall, let go once before walking on, like anybody
+        look = [(up - self.control.look_goal[0]) / (LOOK_SPEED[0] * TICK), 0]
+        self.control.wish("wandering", walk / FASTEST, look, self.now)
 
     def drive(self, where: np.ndarray) -> tuple[np.ndarray, float]:
         """How to walk, and how far up to look."""
@@ -460,7 +475,7 @@ def main():
     parser.add_argument("--first", type=int, default=0, help="number of the first home")
     parser.add_argument("--minutes", type=float, default=5, help="in each home")
     parser.add_argument("--set", nargs="+", default=[], metavar="NAME=VALUE",
-                        help="settings of the wandering, or stroll, dark, tape, rugs, sills, down and measured")
+                        help="settings of the wandering, or stroll, dark, tape, rugs, sills, down, measured, and page=1: started like from the page")
     parser.add_argument("--rate", type=int, help="pictures a second from the depth camera")
     parser.add_argument("--no-glass", action="store_true",
                         help="let the small sensor look through glass even head-on")
