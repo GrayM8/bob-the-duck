@@ -344,6 +344,8 @@ class Building:
                     if group and (alone and len(group) == 1 or not alone and group < there):
                         there -= group
                         new -= group
+                        if len(group) > 1 and base:
+                            notes.append(f"go on together: {', '.join(sorted(group - self.screws))}")
                         if len(group) > 1 and (stuck := self.apart(group, group, notes, base=False)):
                             notes.append(f"together with {id}, but {', '.join(sorted(stuck))} don't come off each other")
                 if len(new) + len(whole) < before:
