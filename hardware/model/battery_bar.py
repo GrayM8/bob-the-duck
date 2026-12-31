@@ -10,10 +10,10 @@
     uv run ../body/frame/battery_cradle.py     draws the bar
     uv run battery_bar.py
 
-In the hardest of 856 simulated falls the battery with its cradle is thrown backward with 364 N, and three quarters of that weight are
+In the hardest of 861 simulated falls the battery with its cradle is thrown backward with 323 N, and three quarters of that weight are
 the battery's. The bar only leans on the ends of its slot, and the battery pushes through its foam, so evenly. The other rows are
 guesses at how it might push unevenly. It needs 1.2 in this hardest one, and
-1.5 in 99 of 100 falls, where it is 262 N and less.
+1.5 in 99 of 100 falls, where it is 213 N and less.
 """
 
 import argparse
@@ -24,7 +24,7 @@ import strength as S  # first: it limits how many threads the others use
 import numpy as np
 
 SHAPE = Path(__file__).parent.parent / "body" / "frame" / "_out" / "battery_bar.step"
-PUSH = 275  # N
+PUSH = 242  # N
 BACK, FRONT, END = -136.6, -129.5, 31.7  # mm: the bar's back and front, and how far out it leans on the cradle
 PLACES = [(y, z, high) for y in (-24, -12, 0, 12, 24) for z, high in ((15.2, 2.0), (26.2, 3.0))]  # on the two prongs
 

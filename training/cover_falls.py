@@ -4,6 +4,8 @@
     uv run cover_falls.py --times 1 --stiff battery_latch=300 --deeper battery_latch=1.6 --name soft --only 314 183
 
 --stiff tries another stiffness for a cover, in N/mm, and --deeper moves it so many mm toward the front. --only takes these falls.
+--curve pan_rear=6.1:1000,10.4:4000 gives a cover a soft edge: so many N when it is squeezed by so many mm, with straight lines between.
+Beyond the last one it goes on as steeply. --times doesn't count for it. --seed 0 takes the shoves of the night's recording.
 
 Knocks him over 400 times, the same way for every number after --times, and stops before he gets up. COVERS in measure_loads.py says how
 stiff each cover is, and the number how many times that. It prints the hardest hits on every cover and saves what the trunk had to carry
@@ -29,7 +31,7 @@ TRY = json.loads(os.environ.get("TRY_COVERS", "{}"))  # what --stiff and --deepe
 
 
 class Recorder(L.Recorder):
-    """The recorder of measure_loads.py with a cover that sits deeper."""
+    """The recorder of measure_loads.py with a cover that sits deeper or has a soft edge."""
 
     def __init__(self, setup):
         super().__init__(setup)
@@ -39,6 +41,21 @@ class Recorder(L.Recorder):
             for g in np.flatnonzero(self.m.geom_bodyid == b):
                 self.m.geom_pos[g] += forward * mm / 1000
                 self.m.geom_sameframe[g] = 0  # otherwise MuJoCo takes the body's place for it
+        self.curves = {}  # number of the shape: mm and N
+        for cover, points in TRY.get("curve", {}).items():
+            mm, N = np.array([[0, 0], *points], float).T
+            far = mm[-1] + 50, N[-1] + 50 * (N[-1] - N[-2]) / (mm[-1] - mm[-2])
+            for g in np.flatnonzero(self.m.geom_bodyid == self.m.body(cover).id):
+                self.curves[int(g)] = np.append(mm, far[0]), np.append(N, far[1])
+
+    def stiffness(self, geom, at):
+        k = super().stiffness(geom, at)
+        for g, (mm, N) in self.curves.items():
+            mine = geom == g
+            if mine.any():
+                deep = -1000 * at[mine, 2].min()  # the deepest point counts, see once()
+                k[mine] = 1000 * np.interp(deep, mm, N) / deep
+        return k
 
 
 if TRY:
@@ -96,11 +113,15 @@ def main():
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--stiff", nargs="+", default=[], help="COVER=N/mm")
     parser.add_argument("--deeper", nargs="+", default=[], help="COVER=mm")
+    parser.add_argument("--curve", nargs="+", default=[], help="COVER=mm:N,mm:N,...")
+    parser.add_argument("--seed", type=int, default=L.MANY["seed"], help="which shoves, see MANY in measure_loads.py")
     parser.add_argument("--name", default="", help="for the files of such a try")
     parser.add_argument("--only", type=int, nargs="+", help="numbers of falls")
     args = parser.parse_args()
     tries = {what: {x.split("=")[0]: float(x.split("=")[1]) for x in getattr(args, what)} for what in ("stiff", "deeper")}
-    if (args.stiff or args.deeper) and tries != TRY:  # once more from the start, now that every process can read it
+    tries["curve"] = {x.split("=")[0]: [[float(n) for n in point.split(":")] for point in x.split("=")[1].split(",")] for x in args.curve}
+    L.MANY["seed"] = args.seed
+    if any(tries.values()) and tries != TRY:  # once more from the start, now that every process can read it
         assert args.name, "give this try a --name"
         os.environ["TRY_COVERS"] = json.dumps(tries)
         sys.exit(subprocess.call([sys.executable, *sys.argv]))

@@ -126,7 +126,8 @@ def make(setup: Setup) -> sim.Bob:
     if setup.softness:
         model.geom_solref[floor] = [setup.softness, 1]
     if setup.spring:
-        model.geom_gap[floor] = 1.0  # contacts are still found, but MuJoCo doesn't push back
+        # Contacts are still found, but MuJoCo doesn't push back: that begins 1 m below the floor. The gap alone isn't enough since MuJoCo 4
+        model.geom_margin[floor], model.geom_gap[floor] = -1.0, 1.001
     return sim.Bob(model, robot=robot)
 
 
@@ -230,10 +231,17 @@ class Recorder:
         vel = d.cvel[b]
         v = vel[:, 3:] + cross(vel[:, :3], at - d.subtree_com[2])
         f = np.empty((len(hit), 3))
-        f[:, 2] = np.maximum(self.stiffness(g, at) * -dist[hit] * (1 - s.bounce_loss * v[:, 2]), 0)
+        f[:, 2] = np.maximum(self.stiffness(g, at) * -dist[hit] * (1 - s.bounce_loss * v[:, 2]), 0) * self.once(g, -dist[hit])
         slide = np.hypot(v[:, 0], v[:, 1])
         f[:, :2] = -v[:, :2] * np.minimum(s.friction * f[:, 2] / np.maximum(slide, 1e-9), 60)[:, None]
         return b, f, at, np.zeros_like(f)
+
+    def once(self, geom, deep) -> np.ndarray:
+        """A shape is one spring, however many of its points touch: as strong as its deepest point says, shared among all of them. The head
+        counts that by itself. Until 31 December each point was a spring of its own: the tail lands on four, and hit up to twice too hard."""
+        most = np.zeros(geom.max() + 1)
+        np.maximum.at(most, geom, deep)
+        return np.where(self.shell[geom] == "", most[geom] / np.bincount(geom, deep)[geom], 1)
 
     def stiffness(self, geom, at) -> np.ndarray:
         """N/m at every point that touches. at[:, 2] is how deep it is in the floor, less than 0."""
