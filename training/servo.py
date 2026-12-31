@@ -156,6 +156,8 @@ class Servos:
         self.limit = robot["servo"]["force_limit"]
         self.share = 1.0  # of that limit, for now. One number, or one for each servo
         self.live = np.ones(model.nu)  # 0 for a servo without power. Its motor doesn't even brake
+        # The antennas' two small ones hang on the head's 5 V, not on the battery's own line.
+        self.on_battery = np.array(["antenna" not in model.actuator(i).name for i in range(model.nu)])
         chosen = settings()
         self.p = np.array([p_of(model.joint(j).name, chosen) for j in self.joints], dtype=float)
         self.stiff = np.ones(model.nu)  # to make every servo a little different
@@ -194,8 +196,8 @@ class Servos:
 
         # The battery gives less voltage the more current it gives.
         motor = self.motor()
-        watts = servo.watts(motor, speed).sum()
-        self.supply_amps = watts / self.volts + servo.idle_amps * self.live.sum()
+        watts = servo.watts(motor, speed)[self.on_battery].sum()
+        self.supply_amps = watts / self.volts + servo.idle_amps * self.live[self.on_battery].sum()
         self.volts = max(self.battery.volts - self.battery.ohms * self.supply_amps, 5.0)
         stiffness = servo.stiffness(self.p, self.volts) * self.stiff
         aim, extra = servo.nudge(self.aim, data.qpos[self.angle], self.volts, stiffness)
