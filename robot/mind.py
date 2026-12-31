@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 
+from course import Course
 from falling import Falling
 from servo_watch import EASY, SLOWLY, Do, ServoWatch
 from steady import Plain, Settings, Steady
@@ -96,6 +97,7 @@ class Mind:
     CLOSE = 0.2  # rad, how near the walk's stance every joint must be to walk on
     LEVEL = Settings()  # how the neck counters the body's sway while walking, None: not at all
     ROOM = np.radians(3)  # it aims no nearer than this to a joint's end stop
+    HOLD_COURSE = True  # keeps to the direction it is told, see course.py
     LET_GO = True  # takes the force out of its servos in a fall, see falling.py
     ACTION_SCALE = 0.25
     STEP_PERIOD = STEP_PERIOD
@@ -205,6 +207,7 @@ class Mind:
         self.sunk = 0.0  # how far down it is while sitting, up to 1
         self.seen = None
         self.leveler = Steady(self.LEVEL, Plain) if self.LEVEL else None
+        self.course = Course()
 
     def observe(self) -> np.ndarray:
         walking = self.doing == "walking"
@@ -215,7 +218,12 @@ class Mind:
             moving = np.linalg.norm(self.command[:2]) > 0.03 or abs(self.command[2]) > 0.1
             phase = 2 * np.pi * self.time / self.STEP_PERIOD
             clock = np.array([np.sin(phase), np.cos(phase)]) * moving
-            now += [self.command, self.head_pose, clock]
+            command = self.command.copy()
+            if moving and self.HOLD_COURSE:
+                command[2] = self.course.step(command[2], turning[2])
+            else:
+                self.course = Course()
+            now += [command, self.head_pose, clock]
         now = [np.array(part, dtype=np.float32) for part in now]
         self.seen = (self.seen or [now] * self.MEMORY)[1:] + [now]
         return np.concatenate([part for each in zip(*self.seen, strict=True) for part in each])

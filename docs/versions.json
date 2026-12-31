@@ -436,7 +436,8 @@
         "version": "v2.7",
         "date": "2026-12-31 00:11",
         "state": "in use",
-        "what": "One corner of the wire tray is cut off, so that the post slides onto the turn link straight."
+        "what": "One corner of the wire tray is cut off, so that the post slides onto the turn link straight.",
+        "commit": "9797e55"
       }
     ]
   },
@@ -605,7 +606,8 @@
         "version": "v4.2",
         "date": "2026-12-31 00:11",
         "state": "in use",
-        "what": "The black catch is screwed on from inside with two M2 x 6. Before, nothing held it."
+        "what": "The black catch is screwed on from inside with two M2 x 6. Before, nothing held it.",
+        "commit": "9797e55"
       }
     ]
   },
@@ -1432,7 +1434,7 @@
         "version": "v2",
         "date": "2026-12-29 22:36",
         "commit": "45a3916",
-        "state": "in use",
+        "state": "replaced",
         "what": "Trained again with the measured servo and with our own head, legs and feet, though still for a robot 370 g lighter than drawn. He sways 3 degrees instead of 18, steps softer, and walking ahead no longer hits the gears hard. The price: 0.27 m/s at most, and he trips over thick rugs more often."
       },
       {
@@ -1441,6 +1443,18 @@
         "state": "tried, not used",
         "what": "Trained on springs like sole v2.1: 5 hard gear hits a minute instead of 384, and softer steps. Not taken, because he hangs at rugs and door sills more than twice as often as v2, sometimes steps on the spot when told to go back, and is slow sideways (0.07 for 0.15 m/s). Also 60 hits a minute turning left, a shakier picture (33 for 25 degrees a second) and a drift at 0.30 m/s. In training/tried/.",
         "commit": "80d32b5"
+      },
+      {
+        "version": "v3.1",
+        "date": "2026-12-30 23:58",
+        "state": "tried, not used",
+        "what": "v3 trained on until it keeps up with v2 at rugs and sills: 45 hard gear hits a minute in the worst direction, v2 648. Not taken: on harder soles it tips sideways over a foot that has just come off an edge, 28 falls in 4 hours on the soles against 25 with v2. It made its training's mistakes at edges visible. In training/tried/."
+      },
+      {
+        "version": "v3.2",
+        "date": "2026-12-30 23:58",
+        "state": "in use",
+        "what": "Hardly falls at edges and is easy on the gears: at home 2 falls in 6.4 hours (v2 14), on four soles 2 in 4 hours (v2 25), 417 hard hits in 10 minutes (v2 4337). Worse at hard shoves: 2.6 of 100 fewer survived, 6.8 on a sole four times as stiff, 7.1 on the plain floor. Up to a fifth more current when he walks slowly. The mean of five states of its training, v32j-6400 to v32k-6600."
       }
     ]
   },
