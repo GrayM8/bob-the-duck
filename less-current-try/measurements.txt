@@ -1,0 +1,154 @@
+01:23 mv33b-6825.onnx: day 1.19 A, walking 1.52 | stand 0.70  0.10 1.48 (0.15 m/s)  0.15 1.53 (0.19 m/s)  curve 1.57  turn 1.32  0.25 1.76 (0.29 m/s)
+        mv33b-6825.onnx: hits 28 worst way, 78 single, landing 84 N, sideways 0.82, ahead at 0.25 on the plain floor 4 (walk v2 39) | 
+        mv33b-6825.onnx        sills plain x1 100% left, 30 min: falls   0, hung  40 at  319, stops for nothing 56
+01:30 mv33b-6925.onnx: day 1.14 A, walking 1.45 | stand 0.67  0.10 1.39 (0.13 m/s)  0.15 1.46 (0.18 m/s)  curve 1.53  turn 1.32  0.25 1.70 (0.30 m/s)
+        mv33b-6925.onnx: hits 43 worst way, 102 single, landing 81 N, sideways 0.79, ahead at 0.25 on the plain floor 16 (walk v2 39) | stop and go 43/102 78 N
+        mv33b-6925.onnx        sills plain x1 100% left, 30 min: falls   0, hung  32 at  347, stops for nothing 46
+01:38 mv33b-7025.onnx: day 1.14 A, walking 1.45 | stand 0.67  0.10 1.40 (0.13 m/s)  0.15 1.46 (0.18 m/s)  curve 1.50  turn 1.33  0.25 1.66 (0.29 m/s)
+        mv33b-7025.onnx: hits 58 worst way, 120 single, landing 90 N, sideways 0.82, ahead at 0.25 on the plain floor 36 (walk v2 39) | backward 0.10 24/120 90 N; stop and go 58/84 85 N
+01:52 mv33c-7125.onnx: day 1.11 A, walking 1.39 | stand 0.69  0.10 1.35 (0.13 m/s)  0.15 1.40 (0.18 m/s)  curve 1.46  turn 1.29  0.25 1.51 (0.25 m/s)
+        mv33c-7125.onnx: hits 98 worst way, 138 single, landing 116 N, sideways 0.73, ahead at 0.25 on the plain floor 63 (walk v2 39) | backward 0.05 61/90 113 N; backward 0.10 98/138 116 N; stop and go 49/60 86 N
+02:00 mv33c-7225.onnx: day 1.12 A, walking 1.38 | stand 0.72  0.10 1.35 (0.12 m/s)  0.15 1.40 (0.18 m/s)  curve 1.43  turn 1.24  0.25 1.53 (0.26 m/s)
+02:11 mv33d-7025.onnx: day 1.12 A, walking 1.42 | stand 0.66  0.10 1.37 (0.13 m/s)  0.15 1.43 (0.18 m/s)  curve 1.48  turn 1.28  0.25 1.67 (0.29 m/s)
+        mv33d-7025.onnx: hits 60 worst way, 126 single, landing 92 N, sideways 0.77, ahead at 0.25 on the plain floor 16 (walk v2 39) | backward 0.05 0/0 92 N; curve 60/126 80 N; stop and go 45/120 84 N
+        mv33d-7025.onnx        sills plain x1 100% left, 30 min: falls   0, hung  37 at  403, stops for nothing 55
+02:18 mv33d-7125.onnx: day 1.09 A, walking 1.38 | stand 0.65  0.10 1.34 (0.12 m/s)  0.15 1.39 (0.16 m/s)  curve 1.41  turn 1.20  0.25 1.69 (0.28 m/s)
+        mv33d-7125.onnx: hits 81 worst way, 150 single, landing 91 N, sideways 0.75, ahead at 0.25 on the plain floor 32 (walk v2 39) | forward 0.30 57/108 70 N; backward 0.05 0/0 89 N; backward 0.10 3/12 91 N; curve 79/150 87 N; stop and go 81/126 86 N
+02:26 mv33d-7225.onnx: day 1.03 A, walking 1.27 | stand 0.66  0.10 1.12 (0.07 m/s)  0.15 1.36 (0.16 m/s)  curve 1.39  turn 1.17  0.25 1.66 (0.29 m/s)
+        mv33d-7225.onnx: hits 79 worst way, 108 single, landing 91 N, sideways 0.69, ahead at 0.25 on the plain floor 25 (walk v2 39) | forward 0.30 43/102 80 N; backward 0.10 10/24 90 N; curve 63/96 91 N; stop and go 79/108 87 N
+02:32 mv33d-7325.onnx: day 1.04 A, walking 1.29 | stand 0.67  0.10 1.16 (0.08 m/s)  0.15 1.35 (0.15 m/s)  curve 1.40  turn 1.18  0.25 1.62 (0.28 m/s)
+        mv33d-7325.onnx: hits 66 worst way, 108 single, landing 88 N, sideways 0.78, ahead at 0.25 on the plain floor 16 (walk v2 39) | backward 0.10 35/72 88 N; curve 43/90 87 N; stop and go 66/84 87 N
+        mv33d-7325.onnx        sills plain x1 100% left, 30 min: falls   0, hung 130 at  534, stops for nothing 88
+02:46 mv33e-7425.onnx: day 1.06 A, walking 1.32 | stand 0.68  0.10 1.23 (0.11 m/s)  0.15 1.37 (0.17 m/s)  curve 1.41  turn 1.17  0.25 1.56 (0.28 m/s)
+        mv33e-7425.onnx: hits 58 worst way, 90 single, landing 86 N, sideways 0.81, ahead at 0.25 on the plain floor 30 (walk v2 39) | curve 58/90 86 N; stop and go 44/60 84 N
+        mv33e-7425.onnx        sills plain x1 100% left, 30 min: falls   2, hung 138 at  660, stops for nothing 102
+02:53 mv33e-7525.onnx: day 1.07 A, walking 1.34 | stand 0.67  0.10 1.29 (0.13 m/s)  0.15 1.37 (0.17 m/s)  curve 1.40  turn 1.18  0.25 1.51 (0.26 m/s)
+        mv33e-7525.onnx: hits 34 worst way, 66 single, landing 76 N, sideways 0.78, ahead at 0.25 on the plain floor 10 (walk v2 39) | 
+        mv33e-7525.onnx        sills plain x1 100% left, 30 min: falls   1, hung 165 at  662, stops for nothing 96
+03:07 mv33f-7625.onnx: day 1.06 A, walking 1.31 | stand 0.67  0.10 1.25 (0.13 m/s)  0.15 1.34 (0.16 m/s)  curve 1.37  turn 1.18  0.25 1.53 (0.27 m/s)
+        mv33f-7625.onnx: hits 37 worst way, 78 single, landing 82 N, sideways 0.55, ahead at 0.25 on the plain floor 48 (walk v2 39) | right 0.15 falls 1
+        mv33f-7625.onnx        sills plain x1 100% left, 30 min: falls   1, hung 171 at  549, stops for nothing 90
+03:14 mv33f-7725.onnx: day 1.04 A, walking 1.28 | stand 0.68  0.10 1.22 (0.12 m/s)  0.15 1.32 (0.16 m/s)  curve 1.32  turn 1.19  0.25 1.50 (0.25 m/s)
+        mv33f-7725.onnx: hits 58 worst way, 84 single, landing 78 N, sideways 0.49, ahead at 0.25 on the plain floor 24 (walk v2 39) | right 0.15 falls 1; curve 58/84 69 N
+        mv33f-7725.onnx        sills plain x1 100% left, 30 min: falls   1, hung 105 at  565, stops for nothing 87
+03:27 mv33g-7825.onnx: day 1.04 A, walking 1.29 | stand 0.67  0.10 1.24 (0.13 m/s)  0.15 1.33 (0.17 m/s)  curve 1.36  turn 1.18  0.25 1.42 (0.23 m/s)
+        mv33g-7825.onnx: hits 39 worst way, 54 single, landing 87 N, sideways 0.60, ahead at 0.25 on the plain floor 26 (walk v2 39) | right 0.15 falls 1
+        mv33g-7825.onnx        sills plain x1 100% left, 30 min: falls   0, hung 142 at  801, stops for nothing 73
+03:40 mv33h-7925.onnx: day 1.06 A, walking 1.33 | stand 0.65  0.10 1.29 (0.14 m/s)  0.15 1.35 (0.18 m/s)  curve 1.38  turn 1.12  0.25 1.63 (0.28 m/s)
+        mv33h-7925.onnx: hits 45 worst way, 78 single, landing 97 N, sideways 0.54, ahead at 0.25 on the plain floor 45 (walk v2 39) | right 0.15 11/48 97 N; curve 45/78 67 N
+03:46 mv33h-8025.onnx: day 1.08 A, walking 1.35 | stand 0.68  0.10 1.31 (0.14 m/s)  0.15 1.35 (0.18 m/s)  curve 1.40  turn 1.13  0.25 1.69 (0.27 m/s)
+        mv33h-8025.onnx: hits 4 worst way, 12 single, landing 94 N, sideways 0.58, ahead at 0.25 on the plain floor 29 (walk v2 39) | right 0.15 4/12 94 N
+        mv33h-8025.onnx        sills plain x1 100% left, 30 min: falls   4, hung  33 at  741, stops for nothing 49
+03:53 mv33h-8125.onnx: day 1.07 A, walking 1.30 | stand 0.74  0.10 1.25 (0.13 m/s)  0.15 1.33 (0.16 m/s)  curve 1.34  turn 1.13  0.25 1.51 (0.23 m/s)
+        mv33h-8125.onnx: hits 7 worst way, 30 single, landing 80 N, sideways 0.95, ahead at 0.25 on the plain floor 30 (walk v2 39) | 
+        mv33h-8125.onnx        sills plain x1 100% left, 30 min: falls  10, hung  29 at  731, stops for nothing 41
+04:02 mv33h-8225.onnx: day 1.07 A, walking 1.29 | stand 0.73  0.10 1.26 (0.12 m/s)  0.15 1.30 (0.14 m/s)  curve 1.36  turn 1.11  0.25 1.48 (0.21 m/s)
+        mv33h-8225.onnx: hits 1 worst way, 6 single, landing 71 N, sideways 0.95, ahead at 0.25 on the plain floor 46 (walk v2 39) | 
+        mv33h-8225.onnx        sills plain x1 100% left, 30 min: falls   7, hung  21 at  981, stops for nothing 52
+04:19 mv33i-8325.onnx: day 0.98 A, walking 1.22 | stand 0.62  0.10 1.16 (0.09 m/s)  0.15 1.22 (0.10 m/s)  curve 1.31  turn 1.12  0.25 1.39 (0.19 m/s)
+        mv33i-8325.onnx: hits 5 worst way, 30 single, landing 75 N, sideways 0.99, ahead at 0.25 on the plain floor 19 (walk v2 39) | 
+04:34 mv33j-6725.onnx: day 1.19 A, walking 1.54 | stand 0.67  0.10 1.46 (0.14 m/s)  0.15 1.59 (0.23 m/s)  curve 1.67  turn 1.36  0.25 1.74 (0.31 m/s)
+        mv33j-6725.onnx: hits 59 worst way, 108 single, landing 91 N, sideways 0.83, ahead at 0.25 on the plain floor 9 (walk v2 39) | backward 0.10 26/102 91 N; curve 49/60 76 N; stop and go 59/108 78 N
+        sole x4 mv33j/model_6725.pt  |  sills: 9 falls, hung 153 times at 1942  |  rugs: 1 falls, hung 66 times at 4006
+        sole x1 mv33j/model_6725.pt  |  sills: 0 falls, hung 263 times at 1938  |  rugs: 1 falls, hung 140 times at 4152
+04:42 mv33j-6825.onnx: day 1.17 A, walking 1.52 | stand 0.65  0.10 1.42 (0.14 m/s)  0.15 1.58 (0.23 m/s)  curve 1.64  turn 1.32  0.25 1.76 (0.29 m/s)
+        mv33j-6825.onnx: hits 103 worst way, 186 single, landing 95 N, sideways 0.82, ahead at 0.25 on the plain floor 29 (walk v2 39) | backward 0.10 13/24 95 N; curve 95/114 84 N; stop and go 103/186 88 N
+04:53 mv33l-6925.onnx: day 1.17 A, walking 1.47 | stand 0.73  0.10 1.38 (0.13 m/s)  0.15 1.51 (0.19 m/s)  curve 1.54  turn 1.31  0.25 1.73 (0.28 m/s)
+        mv33l-6925.onnx: hits 83 worst way, 108 single, landing 97 N, sideways 0.80, ahead at 0.25 on the plain floor 54 (walk v2 39) | backward 0.10 8/12 97 N; curve 83/96 87 N; stop and go 71/108 85 N
+        sole x4 mv33l/model_6925.pt  |  sills: 3 falls, hung 226 times at 1864  |  rugs: 1 falls, hung 112 times at 3883
+        sole x1 mv33l/model_6925.pt  |  sills: 0 falls, hung 394 times at 1658  |  rugs: 0 falls, hung 235 times at 3993
+05:01 mv33l-7025.onnx: day 1.14 A, walking 1.39 | stand 0.75  0.10 1.32 (0.11 m/s)  0.15 1.42 (0.18 m/s)  curve 1.48  turn 1.24  0.25 1.69 (0.27 m/s)
+        mv33l-7025.onnx: hits 73 worst way, 114 single, landing 91 N, sideways 0.79, ahead at 0.25 on the plain floor 55 (walk v2 39) | curve 73/114 91 N
+        sole x4 mv33l/model_7025.pt  |  sills: 6 falls, hung 342 times at 1739  |  rugs: 2 falls, hung 172 times at 3907
+        sole x1 mv33l/model_7025.pt  |  sills: 1 falls, hung 531 times at 1408  |  rugs: 0 falls, hung 298 times at 3969
+05:18 mv33m-7125.onnx: day 1.16 A, walking 1.43 | stand 0.75  0.10 1.36 (0.14 m/s)  0.15 1.46 (0.19 m/s)  curve 1.55  turn 1.21  0.25 1.66 (0.28 m/s)
+        mv33m-7125.onnx: hits 83 worst way, 96 single, landing 95 N, sideways 0.68, ahead at 0.25 on the plain floor 30 (walk v2 39) | curve 83/96 95 N
+        sole x4 mv33m/model_7125.pt  |  sills: 7 falls, hung 237 times at 1893  |  rugs: 3 falls, hung 131 times at 3943
+        sole x1 mv33m/model_7125.pt  |  sills: 7 falls, hung 432 times at 1541  |  rugs: 2 falls, hung 230 times at 3843
+05:26 mv33m-7225.onnx: day 1.10 A, walking 1.42 | stand 0.62  0.10 1.35 (0.15 m/s)  0.15 1.46 (0.20 m/s)  curve 1.50  turn 1.19  0.25 1.72 (0.29 m/s)
+        mv33m-7225.onnx: hits 66 worst way, 96 single, landing 140 N, sideways 0.44, ahead at 0.25 on the plain floor 60 (walk v2 39) | right 0.15 falls 2; right 0.15 42/54 140 N; curve 66/96 93 N
+        sole x4 mv33m/model_7225.pt  |  sills: 19 falls, hung 167 times at 2113  |  rugs: 7 falls, hung 98 times at 4159
+        sole x1 mv33m/model_7225.pt  |  sills: 12 falls, hung 327 times at 1770  |  rugs: 2 falls, hung 170 times at 4046
+05:38 mv33n-6725.onnx: day 1.16 A, walking 1.46 | stand 0.72  0.10 1.41 (0.15 m/s)  0.15 1.46 (0.22 m/s)  curve 1.56  turn 1.30  0.25 1.62 (0.27 m/s)
+        mv33n-6725.onnx: hits 160 worst way, 258 single, landing 116 N, sideways 0.76, ahead at 0.25 on the plain floor 45 (walk v2 39) | forward 0.10 149/210 84 N; forward 0.25 145/198 82 N; forward 0.30 119/168 85 N; backward 0.05 42/162 115 N; backward 0.10 160/258 116 N; curve 57/90 93 N; stop and go 75/114 95 N
+        sole x4 mv33n/model_6725.pt  |  sills: 59 falls, hung 97 times at 2108  |  rugs: 51 falls, hung 30 times at 4141
+        sole x1 mv33n/model_6725.pt  |  sills: 9 falls, hung 133 times at 2095  |  rugs: 3 falls, hung 58 times at 4100
+05:48 mv33n-6825.onnx: day 1.16 A, walking 1.45 | stand 0.73  0.10 1.40 (0.15 m/s)  0.15 1.47 (0.22 m/s)  curve 1.55  turn 1.32  0.25 1.65 (0.28 m/s)
+        mv33n-6825.onnx: hits 218 worst way, 324 single, landing 130 N, sideways 0.68, ahead at 0.25 on the plain floor 115 (walk v2 39) | forward 0.10 113/156 85 N; forward 0.25 161/204 98 N; forward 0.30 138/180 92 N; backward 0.05 53/180 115 N; backward 0.10 218/324 125 N; right 0.15 falls 2; right 0.15 50/72 130 N; curve 70/120 97 N; stop and go 80/96 95 N
+        sole x4 mv33n/model_6825.pt  |  sills: 40 falls, hung 68 times at 2253  |  rugs: 36 falls, hung 35 times at 4245
+        sole x1 mv33n/model_6825.pt  |  sills: 8 falls, hung 117 times at 2109  |  rugs: 4 falls, hung 51 times at 4081
+05:56 mv33n-6925.onnx: day 1.17 A, walking 1.48 | stand 0.70  0.10 1.41 (0.14 m/s)  0.15 1.51 (0.22 m/s)  curve 1.57  turn 1.35  0.25 1.69 (0.29 m/s)
+06:10 mv33o-7075.onnx: day 1.17 A, walking 1.48 | stand 0.71  0.10 1.40 (0.14 m/s)  0.15 1.50 (0.21 m/s)  curve 1.57  turn 1.37  0.25 1.69 (0.28 m/s)
+        mv33o-7075.onnx: hits 101 worst way, 156 single, landing 103 N, sideways 0.80, ahead at 0.25 on the plain floor 38 (walk v2 39) | forward 0.25 73/138 86 N; forward 0.30 51/102 82 N; backward 0.10 101/156 103 N; curve 41/84 95 N; stop and go 77/96 88 N
+        sole x4 mv33o/model_7075.pt  |  sills: 20 falls, hung 99 times at 2121  |  rugs: 17 falls, hung 50 times at 4020
+        sole x1 mv33o/model_7075.pt  |  sills: 8 falls, hung 131 times at 2023  |  rugs: 1 falls, hung 79 times at 4022
+06:22 mv33o-7225.onnx: day 1.13 A, walking 1.41 | stand 0.71  0.10 1.33 (0.12 m/s)  0.15 1.43 (0.20 m/s)  curve 1.50  turn 1.32  0.25 1.68 (0.28 m/s)
+        mv33o-7225.onnx: hits 25 worst way, 60 single, landing 86 N, sideways 0.60, ahead at 0.25 on the plain floor 2 (walk v2 39) | 
+        sole x4 mv33o/model_7225.pt  |  sills: 23 falls, hung 161 times at 2105  |  rugs: 8 falls, hung 72 times at 3908
+        sole x1 mv33o/model_7225.pt  |  sills: 10 falls, hung 272 times at 1844  |  rugs: 6 falls, hung 114 times at 3959
+06:37 mv33p-7425.onnx: day 1.18 A, walking 1.46 | stand 0.76  0.10 1.34 (0.13 m/s)  0.15 1.52 (0.21 m/s)  curve 1.56  turn 1.32  0.25 1.76 (0.28 m/s)
+        mv33p-7425.onnx: hits 30 worst way, 90 single, landing 88 N, sideways 0.66, ahead at 0.25 on the plain floor 5 (walk v2 39) | stop and go 29/36 88 N
+        sole x4 mv33p/model_7425.pt  |  sills: 13 falls, hung 140 times at 2026  |  rugs: 3 falls, hung 77 times at 3855
+        sole x1 mv33p/model_7425.pt  |  sills: 10 falls, hung 234 times at 1933  |  rugs: 3 falls, hung 106 times at 3891
+06:47 mv33p-7575.onnx: day 1.20 A, walking 1.50 | stand 0.76  0.10 1.34 (0.12 m/s)  0.15 1.62 (0.21 m/s)  curve 1.62  turn 1.38  0.25 1.81 (0.28 m/s)
+        mv33p-7575.onnx: hits 33 worst way, 108 single, landing 102 N, sideways 0.82, ahead at 0.25 on the plain floor 1 (walk v2 39) | forward 0.25 30/108 102 N; forward 0.30 29/66 94 N; stop and go 33/48 91 N
+        sole x4 mv33p/model_7575.pt  |  sills: 7 falls, hung 163 times at 2137  |  rugs: 5 falls, hung 85 times at 3884
+        sole x1 mv33p/model_7575.pt  |  sills: 11 falls, hung 265 times at 1887  |  rugs: 3 falls, hung 122 times at 3951
+07:06 mv33q-7700.onnx: day 1.19 A, walking 1.47 | stand 0.77  0.10 1.30 (0.11 m/s)  0.15 1.59 (0.20 m/s)  curve 1.62  turn 1.31  0.25 1.83 (0.27 m/s)
+        mv33q-7700.onnx: hits 32 worst way, 72 single, landing 93 N, sideways 0.70, ahead at 0.25 on the plain floor 2 (walk v2 39) | forward 0.25 12/48 93 N
+        sole x4 mv33q/model_7700.pt  |  sills: 14 falls, hung 226 times at 2055  |  rugs: 2 falls, hung 109 times at 3738
+        sole x1 mv33q/model_7700.pt  |  sills: 9 falls, hung 333 times at 1867  |  rugs: 2 falls, hung 212 times at 4083
+   mv33b-6925.onnx survives 259 + 257 + 257 + 261 = 1034 of 1152 shoves
+   mv33b-7025.onnx survives 257 + 255 + 256 + 259 = 1027 of 1152 shoves
+   mv33l-6925.onnx survives 262 + 259 + 261 + 263 = 1045 of 1152 shoves
+   mv33o-7225.onnx survives 238 + 233 + 233 + 237 = 941 of 1152 shoves
+
+v2.onnx
+                A      W   switched on   heat   moving   of it:  hip turn   hip side  hip swing       knee      ankle
+standing     0.59    6.5           4.6    1.9      0.0                0.0        0.0        0.2        1.3        0.2
+0.10 ahead   1.17   12.7           4.6    6.3      1.8                0.3        1.1        1.3        3.9        1.4   0.10 m/s
+0.15 ahead   1.44   15.6           4.6    8.7      2.3                0.4        1.3        2.3        4.8        2.0   0.17 m/s
+a curve      1.47   15.8           4.6    8.8      2.4                0.6        1.3        2.3        4.8        2.0   0.16 m/s
+turning      1.03   11.3           4.6    5.0      1.7                0.5        0.9        0.5        3.5        1.0
+0.25 ahead   1.95   20.9           4.6   12.2      4.1                0.8        2.0        4.9        5.3        3.1   0.27 m/s
+His day: 1.04 A. While he walks: 1.34 A
+
+mv33b-6925.onnx
+                A      W   switched on   heat   moving   of it:  hip turn   hip side  hip swing       knee      ankle
+standing     0.63    6.9           4.6    2.3      0.0                0.1        0.2        0.2        1.3        0.3
+0.10 ahead   1.33   14.4           4.6    7.1      2.7                0.6        2.5        3.9        2.0        0.7   0.13 m/s
+0.15 ahead   1.40   15.1           4.6    7.5      3.0                0.7        2.2        4.4        2.3        0.7   0.18 m/s
+a curve      1.47   15.9           4.6    8.2      3.1                1.1        2.1        4.1        2.5        1.2   0.20 m/s
+turning      1.26   13.7           4.6    7.1      2.0                0.9        2.0        0.6        3.1        2.4
+0.25 ahead   1.67   17.9           4.6    9.8      3.6                1.0        1.9        4.5        3.1        2.7   0.30 m/s
+His day: 1.09 A. While he walks: 1.39 A
+
+mv33l-6925.onnx
+                A      W   switched on   heat   moving   of it:  hip turn   hip side  hip swing       knee      ankle
+standing     0.57    6.3           4.6    1.7      0.0                0.0        0.1        0.3        0.6        0.4
+0.10 ahead   1.32   14.3           4.6    7.4      2.4                0.7        2.2        3.6        2.2        1.0   0.13 m/s
+0.15 ahead   1.45   15.6           4.6    8.1      3.0                0.8        2.3        4.4        2.5        0.9   0.19 m/s
+a curve      1.47   15.9           4.6    8.4      3.0                1.0        2.2        4.1        2.7        1.2   0.19 m/s
+turning      1.25   13.5           4.6    7.1      1.9                0.9        2.0        0.6        3.1        2.1
+0.25 ahead   1.68   18.1           4.6    9.9      3.6                1.0        2.2        4.3        3.2        2.6   0.28 m/s
+His day: 1.07 A. While he walks: 1.40 A
+
+mv33o-7225.onnx
+                A      W   switched on   heat   moving   of it:  hip turn   hip side  hip swing       knee      ankle
+standing     0.62    6.8           4.6    2.2      0.0                0.0        0.3        0.2        1.1        0.4
+0.10 ahead   1.26   13.7           4.6    6.7      2.4                0.8        1.8        3.1        2.1        1.2   0.12 m/s
+0.15 ahead   1.37   14.8           4.6    7.5      2.8                0.8        1.9        4.0        2.4        1.1   0.19 m/s
+a curve      1.45   15.6           4.6    8.2      2.8                1.0        1.9        3.5        3.1        1.4   0.19 m/s
+turning      1.26   13.6           4.6    7.0      2.1                0.8        1.6        0.7        3.6        2.2
+0.25 ahead   1.62   17.4           4.6    9.3      3.6                0.8        2.4        4.1        3.2        2.2   0.28 m/s
+His day: 1.06 A. While he walks: 1.35 A
+
+mv33p-7575.onnx
+                A      W   switched on   heat   moving   of it:  hip turn   hip side  hip swing       knee      ankle
+standing     0.65    7.1           4.6    2.5     -0.0                0.0        0.9        0.2        1.0        0.3
+0.10 ahead   1.28   13.9           4.6    7.1      2.2                0.8        1.5        2.8        2.3        1.7   0.12 m/s
+0.15 ahead   1.55   16.7           4.6    9.1      3.1                1.1        2.1        3.8        3.1        2.0   0.21 m/s
+a curve      1.56   16.8           4.6    9.1      3.2                1.1        1.9        3.8        3.2        2.1   0.21 m/s
+turning      1.33   14.4           4.6    7.7      2.1                0.9        1.5        0.7        4.7        1.9
+0.25 ahead   1.75   18.8           4.6   10.5      3.7                1.2        1.9        4.3        3.9        2.8   0.28 m/s
+His day: 1.12 A. While he walks: 1.44 A
