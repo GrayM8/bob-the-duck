@@ -92,7 +92,7 @@ SHOVES = [(0, 0.3), (500, 0.4), (900, 0.5), (1600, 0.6), (2200, 0.75)]  # m/s fo
 WATT_COSTS = float(os.environ.get("WATT", 0.25))  # for every W the servos take from the battery
 HEAT_COUNTS = [(0, 0.05), (400, 0.15)]  # learn to walk first, then to save the servos
 # Too much of this too early, and it would rather stand still than walk.
-GEARS_COUNT = [(0, 0.1), (600, 0.3), (1200, 0.5), (1500, 1.0), (1650, 1.5), (2800, 2.5), (3100, 3.0)]
+GEARS_COUNT = [(0, 0.1), (600, 0.3), (1200, 0.5), (1500, 1.0), (1650, 1.5), (2800, 2.5), (3100, 3.0 * float(os.environ.get("GEARS", 1)))]
 STEPS_PER_ITERATION = 24
 
 
@@ -1470,14 +1470,14 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         cfg.rewards["strained_gears"].params["hard"] = 2.7
         cfg.rewards["squeezed_soles"] = RewardTermCfg(func=squeezed_soles, weight=-2.0, params={"most": 3.6})
         # Otherwise it hardly lifts its feet while turning, because that is the easiest way to spare the gears.
-        cfg.rewards["low_feet"] = RewardTermCfg(func=low_feet, weight=-4.0, params={"least": 0.024})
+        cfg.rewards["low_feet"] = RewardTermCfg(func=low_feet, weight=-5.0, params={"least": 0.030})
         cfg.rewards["narrow_feet"] = RewardTermCfg(func=narrow_feet, weight=-3.0, params={"least": 0.165, "asset_cfg": soles})
         cfg.rewards["lift_feet"].weight = 2.5
         cfg.rewards["leaning_back"] = RewardTermCfg(func=leaning_back, weight=-4.0, params={"free": 0.04})
         cfg.rewards["stalling"] = RewardTermCfg(func=Stalling, weight=-10.0, params={"enough": 0.95, "seconds": 0.5})
         # Without this it slowly turns while it should walk straight ahead.
         cfg.rewards["follow_turn"].weight, cfg.rewards["follow_turn"].params["std"] = 4.0, 0.2
-        cfg.rewards["follow_speed"].weight, cfg.rewards["follow_speed"].params["least"] = 5.0, 0.035
+        cfg.rewards["follow_speed"].weight, cfg.rewards["follow_speed"].params["least"] = 7.0, 0.035
         cfg.rewards["slipping"] = RewardTermCfg(func=slipping, weight=-1.0, params={"asset_cfg": soles})
         cfg.observations["critic"].terms["feet_down"] = ObservationTermCfg(func=feet_down_or_not)
         cfg.events["shove"].func, cfg.events["shove"].interval_range_s = shove, (1.5, 4.5)
