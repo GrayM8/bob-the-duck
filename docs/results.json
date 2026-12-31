@@ -5020,6 +5020,20 @@
      "note": "The knee's cable at the thigh, with thin strands of 0.05 mm, and 125 hours with ordinary wire. The hip swing servo's cable went from 2,262 to 2,944.",
      "from": "hardware/model/bending_wire.md",
      "commit": "a654ce0"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "wiring v6",
+      "hip bracket v1.5",
+      "hip blocks v3.1",
+      "walk v3.2"
+     ],
+     "got": "1,777 hours",
+     "measured": false,
+     "passed": true,
+     "note": "To the hip swing servo, with thin strands of 0.05 mm, and 184 hours with ordinary wire. It was 2,944 with walk v2. The knee's cable at the thigh, the weakest until now, went from 1,501 to 3,743.",
+     "from": "hardware/model/bending_wire.md"
     }
    ]
   },

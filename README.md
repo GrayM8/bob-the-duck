@@ -10,7 +10,7 @@ A small walking robot, based on the look of [Open Duck Mini v2](https://github.c
 
 Drawn from the robot's own model by `hardware/model/wiring_picture.py`, so it stays up to date. Nothing in it is built yet.
 
-**Look at the hip and knee cables about every 20 hours of walking.** Every step bends them, and copper tires from that. With the wire and the ways we chose, they last at least 1,500 hours [by our calculation](hardware/model/bending_wire.md), but nobody has measured it, and the shop doesn't say how thin the wire's strands are. So look and feel for kinks, soft spots and worn covers at both hips and knees. Switch him off and take the battery out first. A break takes the force out of a leg, so he falls. This only holds for cables made from the wire with 168 thin strands: with ordinary wire, look after every 5 hours.
+**Look at the hip and knee cables about every 20 hours of walking.** Every step bends them, and copper tires from that. With the wire and the ways we chose, they last at least 1,700 hours [by our calculation](hardware/model/bending_wire.md), but nobody has measured it, and the shop doesn't say how thin the wire's strands are. So look and feel for kinks, soft spots and worn covers at both hips and knees. Switch him off and take the battery out first. A break takes the force out of a leg, so he falls. This only holds for cables made from the wire with 168 thin strands: with ordinary wire, look after every 5 hours.
 
 ## What to buy
 
