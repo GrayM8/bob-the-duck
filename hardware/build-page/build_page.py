@@ -345,7 +345,7 @@ def page(robot: Robot | None = None) -> str:
 <div class="danger"><h3>Only this charger</h3><p>Use the 12.6 V charger from the list and put a label on it. Many power supplies have the same round plug: a 15 or 19 V one can set the battery on fire, and a plain 12 V one is no battery charger.</p></div>
 <div class="danger"><h3>Charging</h3><p>Switch him off first, or the charger can't tell when the battery is full. Stand him on something hard that can't burn, {link(NFPA, "never on a bed or couch")}, and {link(FEMA, "not below freezing or above 104 °F")}. Stay awake and near him. Unplug when its light turns green.</p></div>
 <div class="danger"><h3>Stop using the battery</h3><p>If it smells odd, gets too hot, leaks, makes noises, or changes shape or color. If it's safe, {link(NFPA, "move it away from anything that can burn and call 911")}. Don't charge one that was crushed, pierced or wet. Never put it in the trash: {link(EPA, "take it to a drop-off point")}.</p></div>
-<div class="danger"><h3>The first time</h3><p>The power board alone comes first, with a car bulb in the battery's place, by {link(REPO + "/tree/main/hardware/power-board-v3#before-the-battery-goes-on", "its checklist")}. The fuse goes in last. When his power goes, he collapses, so hold him.</p></div>
+<div class="danger"><h3>The first time</h3><p>The power board alone comes first, by {link(REPO + "/tree/main/hardware/power-board-v3#before-the-battery-goes-on", "its checklist")}. Until the 5 volts in the head are measured, the battery only goes on through a car bulb. Never clip anything to the battery itself. When his power goes, he collapses, so hold him.</p></div>
 </div>
 </div></section>
 

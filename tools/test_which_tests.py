@@ -51,6 +51,16 @@ def test_the_workflow_knows_every_test():
     assert set(final) == set(jobs) - {"all"}
 
 
+def test_no_file_of_the_model_is_left_out():
+    """Its tests run in several jobs side by side. One takes every file the others don't name."""
+    runs = re.findall(r"run: pytest (.*)", (HERE.parent / ".github" / "workflows" / "model.yml").read_text(encoding="utf-8"))
+    rest = [run for run in runs if "--ignore" in run]
+    named = [file for run in runs if run not in rest for file in run.split()]
+    assert len(rest) == 1 and len(named) == len(set(named))
+    assert sorted(rest[0].split()) == sorted(f"--ignore={file}" for file in named)
+    assert all((HERE.parent / "hardware" / "model" / file).is_file() for file in named)
+
+
 def results(**other):
     asked = {"body": "true", "model": "false"}
     return {"which": {"result": "success", "outputs": asked}, "body": {"result": "success"}, "model": {"result": "skipped"}} | {k: {"result": v} for k, v in other.items()}

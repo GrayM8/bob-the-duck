@@ -8,12 +8,22 @@ permissions:
 
 jobs:
   model:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 12 # each should stay under half of it. When one grows, move a file to another
     strategy:
       fail-fast: false
       matrix:
-        run: [pytest, check.py]
+        include:
+          - name: Check
+            run: check.py
+          - name: Wires
+            run: pytest test_wire_check.py test_wire_life.py
+          - name: Neck and legs
+            run: pytest test_neck_wires.py test_leg_room.py
+          # Everything the two above don't name, so a new file is always in. tools/test_which_tests.py compares the names
+          - name: All others
+            run: pytest --ignore=test_wire_check.py --ignore=test_wire_life.py --ignore=test_neck_wires.py --ignore=test_leg_room.py
     defaults:
       run:
         working-directory: hardware/model

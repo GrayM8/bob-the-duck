@@ -4397,8 +4397,8 @@
    "name": "The neck's and the head's wires in small steps",
    "what": "The loose loops, looked at in 660 leans and nods of the neck, and at every degree of the head's tilt, also with the head turned. The 99 poses of the other tests are far apart, and a loop could go through a part between them.",
    "goal": "none goes through a part, and the four cables at the tilt joint don't touch each other",
-   "run": "cd hardware/model && uv run pytest test_wire_check.py",
-   "from": "hardware/model/test_wire_check.py",
+   "run": "cd hardware/model && uv run pytest test_neck_wires.py",
+   "from": "hardware/model/test_neck_wires.py",
    "results": [
     {
      "day": "2026-12-30",

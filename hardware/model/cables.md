@@ -6,6 +6,8 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 
 **22 AWG fine** is the wire with 168 thin strands, for everything that bends as he moves: [which one and why](bending_wire.md). By our calculation ordinary wire of the same thickness breaks there several times sooner. **29 AWG** is a thin one with 51 strands, for the signals up the neck. All the others can be ordinary silicone wire.
 
+**Every cable gets the multimeter before it goes in:** each wire beeps from one end to the other, and no two of them beep together. A servo cable with plus on the data wire kills servos.
+
 ## To cut and crimp
 
 | Cable | From | To | Wires | Cut to | First end | Second end |
