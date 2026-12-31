@@ -5326,7 +5326,8 @@
      "measured": false,
      "passed": false,
      "note": "With everything as it is in main since December 31. He fell over the shoe of the person walking past him. Turned back at 25 of 783 edges, 402 hard hits on the gears in 10 minutes, never stuck. Another computer gives slightly other falls.",
-     "from": "robot/README.md"
+     "from": "robot/README.md",
+     "commit": "30daa29"
     }
    ]
   },
@@ -5454,6 +5455,25 @@
      "measured": false,
      "passed": true,
      "note": "Steps that add parts. Before, four could not work: neck, legs, feet and neck collar. The first hip turn servo rubs 0.16 mm past a screw's head."
+    }
+   ]
+  },
+  "sheet-sole": {
+   "group": "sole",
+   "name": "A sole cut from a sheet, only a trial",
+   "what": "Hard hits on the gears in 10 minutes, in all his ways of walking, on soles as foam or sponge rubber could be. He keeps the printed sole.",
+   "run": "cd training && uv run judge_sheets.py",
+   "results": [
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "sole v2.1"
+     ],
+     "got": "0 if it swallows three times as much, 809 if it is half as stiff too",
+     "measured": false,
+     "note": "The printed sole has 32. With a straight force line 8, and 212 when it grips like rubber. He fell on none of them.",
+     "from": "training/README.md#a-sole-cut-from-a-sheet-only-as-a-trial"
     }
    ]
   }
