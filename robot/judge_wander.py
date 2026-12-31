@@ -10,7 +10,9 @@ on the gears? Run this with --save old.json first, then with the new walk as tra
 and --against old.json. Everything else has to stay as it was, because heavier parts alone give
 more hard hits:
 
-    uv run judge_wander.py --with depth --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
+    uv run judge_wander.py --with depth --sole v2.1 --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
+
+With --sole that takes hours, and without it the answer can be wrong: walk v2 never falls there.
 
 It drives through the same rules and speed limits as somebody at the web page.
 """
@@ -430,20 +432,22 @@ def turned_back(results: list[dict]) -> tuple[int, int]:
 
 
 def as_good(new: list[dict], old: list[dict]) -> bool:
-    """Whether a new walk turns back at edges at most half again as often as the old one, and
-    hits the gears no harder."""
+    """Whether a new walk falls no more often than the old one, turns back at edges at most half
+    again as often, and hits the gears no harder."""
     if [(one["home"], one["minutes"], one["sensors"]) for one in new] != [
         (one["home"], one["minutes"], one["sensors"]) for one in old
     ]:
         raise SystemExit("These runs can't be compared: they weren't in the same homes for as long.")
     (back, edges), (old_back, old_edges) = turned_back(new), turned_back(old)
     hits, old_hits = (rate(some, lambda one: sum(one["hits"].values()))[0] for some in (new, old))
+    falls, old_falls = (sum(len(one["falls"]) for one in some) for some in (new, old))
     over = back * old_edges <= MORE * old_back * edges
-    print(f"\n  turned back at {back} of {edges} edges, before at {old_back} of {old_edges}:",
+    print(f"\n  falls {falls}, before {old_falls}:", "good enough" if falls <= old_falls else "too many")
+    print(f"  turned back at {back} of {edges} edges, before at {old_back} of {old_edges}:",
           "good enough" if over else "too often")
     print(f"  hard hits in 10 min {hits:.0f}, before {old_hits:.0f}:",
           "good enough" if hits <= old_hits else "too many")
-    return over and hits <= old_hits
+    return falls <= old_falls and over and hits <= old_hits
 
 
 def main():

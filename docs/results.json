@@ -951,7 +951,8 @@
      "got": "169 of 200, 10.2 s at worst, with the head as heavy as a slicer counted",
      "measured": false,
      "passed": false,
-     "from": "training/README.md#how-the-get-up-was-judged"
+     "from": "training/README.md#how-the-get-up-was-judged",
+     "commit": "ccc41e0"
     }
    ]
   },
@@ -2072,7 +2073,8 @@
      "got": "1.87",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "8086f93"
     }
    ]
   },
@@ -4459,7 +4461,8 @@
      "got": "8 to 43 of 100 falls",
      "measured": false,
      "note": "The first number with the filament maker's strengths, the second with careful ones.",
-     "from": "hardware/model/LOADS.md#the-new-head"
+     "from": "hardware/model/LOADS.md#the-new-head",
+     "commit": "8086f93"
     }
    ]
   },
@@ -4590,6 +4593,46 @@
      "measured": false,
      "passed": false,
      "note": "All in the neck and the head, where a wider turn tray is on its way. None in the body and the legs."
+    }
+   ]
+  },
+  "hard-soles": {
+   "group": "edges and rugs",
+   "name": "Driven over sills and rugs on harder and worn soles",
+   "what": "Falls in one hour each on sole v2.1 as planned, twice as stiff, four times as stiff and worn to half its ribs. A new walk may not fall more often than the one in use: on each, on the three hard ones together and on all four, as far as chance lets us tell.",
+   "run": "cd robot && uv run judge_soles.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "sole v2.1"
+     ],
+     "got": "12 / 6 / 5 / 2 falls",
+     "measured": false,
+     "note": "Planned / twice / four times as stiff / worn. A state of walk v3.1, v31p-6000, had 0 / 15 / 9 / 4: by chance alone as many more in 40 of 100 cases on all four, but in 3 of 100 on the three hard ones. The first sole goes on a bathroom scale, so one twice as stiff shows before he walks on it.",
+     "from": "robot/README.md"
+    }
+   ]
+  },
+  "wander-soft": {
+   "group": "wandering",
+   "name": "Falls at home on the soft sole",
+   "what": "96 homes with rugs and door sills of 8 mm, 6.4 hours, with a person walking about, on the springs of sole v2.1.",
+   "goal": "never",
+   "run": "cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v2",
+      "sole v2.1"
+     ],
+     "got": "25 times, in 20 of 96 homes",
+     "measured": false,
+     "passed": false,
+     "note": "Mostly forward at a sill or a rug. 4192 hard hits on the gears in 10 minutes, turned back at 60 of 889 edges. A state of walk v3.1, v31p-6000: 2 falls, 389 hits, 38 of 1011 edges.",
+     "from": "robot/README.md"
     }
    ]
   }
