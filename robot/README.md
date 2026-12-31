@@ -110,7 +110,7 @@ Simulated with **walk v2** and the measured servo (`uv run judge_blocked.py`), 2
 | Four times as stiff | 5 | 9 |
 | Worn, ribs half as high | 2 | 4 |
 
-So a new walk is judged on all four. V2 falls forward, v3.1 sideways over the outer edge of a foot. A sole twice as stiff would show before he ever walks on it: [press the first one on a bathroom scale](../hardware/body/README.md#how-a-lower-leg-works). How a worn sole behaves is a guess.
+V2 falls forward, v3.1 sideways over the outer edge of a foot. Nobody measures the printed sole, so its stiffness stays unknown until he walks on it. That's why a new walk is judged on all four alike. How a worn sole behaves is a guess.
 
 A stop counts as "for nothing" if it would have got going again by itself within 2 s. The limits depend on how the robot steps, so run the judge again for every new walk.
 

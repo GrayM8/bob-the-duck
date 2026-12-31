@@ -55,6 +55,29 @@ def poses(count: int = 64) -> tuple[dict, ...]:
     return tuple(keep(pose) for pose in ({}, stand, once, *ends, *(dict(zip(names, map(float, row))) for row in spread)))
 
 
+@lru_cache
+def tilts(step: float = 1.0) -> tuple[dict, ...]:
+    """The head tilted in fine steps, also between the angles that the loops there were found for. At some of them it is turned
+    all the way round too, with the neck and the nod wherever the software lets them be then."""
+    ends = {body["joint"]["name"]: (body["joint"]["min"], body["joint"]["max"]) for body in joints.bodies() if body["joint"]}
+    (first, last), turns = ends["head_roll"], np.linspace(*ends["head_yaw"], 19)
+    found = [{"head_roll": float(tilt)} for tilt in np.arange(first, last + 0.01, step)]
+    for tilt in np.arange(first + 1, last, 7):
+        may = [(lean, nod) for lean in np.linspace(*ends["neck_pitch"], 6) for nod in np.linspace(*ends["head_pitch"], 9) if joints.head_may(lean, nod, tilt)]
+        for number, turn in enumerate(turns):  # another lean and nod at each turn
+            lean, nod = may[(5 * number + int(tilt)) % len(may)]
+            found.append({"head_roll": float(tilt), "head_yaw": float(turn), "neck_pitch": float(lean), "head_pitch": float(nod)})
+    return tuple({name: 0.0 for name in ends} | pose for pose in found)
+
+
+@lru_cache
+def leans() -> tuple[dict, ...]:
+    """Every lean and nod of the neck that the software allows, in fine steps."""
+    names = [body["joint"]["name"] for body in joints.bodies() if body["joint"]]
+    every = ((float(lean), float(nod)) for lean in np.arange(-20, 33.3, 1.9) for nod in np.arange(-45, 45.1, 3) if joints.head_may(lean, nod, 0))
+    return tuple(dict.fromkeys(names, 0.0) | {"neck_pitch": lean, "head_pitch": nod} for lean, nod in every)
+
+
 # ---------------------------------------------------------------- the shape of a wire
 def strands(wire: Wire) -> tuple[float, list[float]]:
     """How thick each round wire of a cable is, and how far to the side it lies. A flat cable is its wires side by side."""
@@ -89,8 +112,8 @@ def solids(robot: Robot) -> list[check.Solid]:
     return [check.Solid(item.id, shapes.build(item.part).bodies, item) for item in robot.items if item.part.kind != "wire"]
 
 
-def hits(robot: Robot, wires: list[Wire], count: int = 64, room: float = 0.0, parts: list[check.Solid] | None = None) -> list[Hit]:
-    """Every wire and part that meet. room: mm that must stay free round the wire."""
+def hits(robot: Robot, wires: list[Wire], count: int = 64, room: float = 0.0, parts: list[check.Solid] | None = None, at=None) -> list[Hit]:
+    """Every wire and part that meet. room: mm that must stay free round the wire. at: other poses than those of poses()."""
     items, parts = {item.id: item for item in robot.items}, parts or solids(robot)
     corners = np.array([part.corners for part in parts])
     on = [part.item.on for part in parts]
@@ -98,7 +121,7 @@ def hits(robot: Robot, wires: list[Wire], count: int = 64, room: float = 0.0, pa
     between = {(wire.id, body): sorted({joint["name"] for own in bodies[wire.id] for joint in check.chain(own, body)}) for wire in wires for body in set(on)}
     found: dict[tuple[str, str], Hit] = {}
     tried: dict[tuple[str, str], set] = {}
-    for pose in poses(count):
+    for pose in at or poses(count):
         moved = joints.pose(pose)
         turns, shifts = (np.array([moved[body][k] for body in on]) for k in (0, 1))
         placed = np.einsum("pij,pcj->pci", turns, corners) + shifts[:, None]
@@ -185,12 +208,13 @@ def _laid(wires: list[Wire], items: dict, pose: dict):
             yield wire, np.column_stack([np.interp(spots, np.r_[0, far, long.sum()], points[:, k]) for k in range(3)]), thick, np.minimum(spots, long.sum() - spots)
 
 
-def crossings(robot: Robot, wires: list[Wire], count: int = 64) -> list[Crossing]:
-    """For each two cables where they are deepest inside each other. Not close to their plugs, where they come together anyway."""
+def crossings(robot: Robot, wires: list[Wire], count: int = 64, at=None) -> list[Crossing]:
+    """For each two cables where they are deepest inside each other. Not close to their plugs, where they come together anyway.
+    at: other poses than those of poses()."""
     from scipy.spatial import cKDTree
 
     items, found = {item.id: item for item in robot.items}, {}
-    for pose in poses(count):
+    for pose in at or poses(count):
         laid = list(_laid(wires, items, pose))
         number = np.repeat(np.arange(len(laid)), [len(points) for _, points, *_ in laid])
         cable = np.array([wires.index(wire) for wire, *_ in laid])[number]

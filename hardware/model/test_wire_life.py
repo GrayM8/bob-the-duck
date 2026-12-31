@@ -1,7 +1,6 @@
 """Do the wires last long enough while he walks? And the counting itself, on numbers whose answer is plain."""
 
 import hashlib
-import re
 from pathlib import Path
 
 import numpy as np
@@ -15,12 +14,7 @@ WALKING, LOOKS = 300, 100_000  # hours, and looks to both sides, that every cabl
 
 # Cables that don't yet, and how long they have to last at least, so that they only get better. This list may only get
 # shorter. While a cable is in it, the main README has to say when to look at it.
-KNOWN: dict[tuple[str, str], int] = {  # in the tray that lets the head turn. A flat cable there is being looked at
-    ("look", "head_yaw_servo_cable"): 27_000,
-    ("look", "regulator_plus"): 40_000,
-    ("look", "regulator_minus"): 46_000,
-    ("look", "neck_ground"): 64_000,
-}
+KNOWN: dict[tuple[str, str], int] = {}
 
 
 @pytest.fixture(scope="module")
@@ -53,14 +47,6 @@ def test_the_curves_go_through_the_published_points():
 def test_swings_are_counted_by_their_size():
     size, count = wire_life.rainflow(np.array([0, 5, 1, 4, 0, 5, 0], float))
     assert sorted(zip(size, count)) == [(3, 1.0), (5, 0.5), (5, 0.5), (5, 0.5), (5, 0.5)]
-
-
-def test_the_bench_waits_for_the_bends_we_calculate_with():
-    """training/bench.py has the two numbers copied, because the computer at the bench has no 3D model."""
-    text = (Path(__file__).parents[2] / "training" / "bench.py").read_text(encoding="utf-8")
-    copied = [int(number) for number in re.search(r"^BENDS = (\d+), (\d+)", text, re.MULTILINE).groups()]
-    stretch = wire_life.FINE / 2 / (3 + 0.7)  # half a strand, over the radius of the rod and half a wire
-    assert copied == pytest.approx([one[0] for one in wire_life.swings(np.array([stretch]))], rel=0.02)
 
 
 def test_stops_dont_hide_a_swing():

@@ -151,8 +151,15 @@
       {
         "version": "v4.12",
         "date": "2026-12-30 17:38",
+        "state": "replaced",
+        "what": "The two lower screws of the face sit 3.5 mm farther in, because only 2 of the 6 mm of plastic that their brass inserts need were there. The nuts of the two upper ones lie behind the carrier now and pull it against the face, instead of in front of it. The model counts all brass inserts and nuts in the head, 14 g more.",
+        "commit": "a9ffa47"
+      },
+      {
+        "version": "v4.13",
+        "date": "2026-12-30 18:50",
         "state": "in use",
-        "what": "The two lower screws of the face sit 3.5 mm farther in, because only 2 of the 6 mm of plastic that their brass inserts need were there. The nuts of the two upper ones lie behind the carrier now and pull it against the face, instead of in front of it. The model counts all brass inserts and nuts in the head, 14 g more."
+        "what": "Looks the same as v4.12. The small pad inside on the head's floor, where the thin wires from the neck are tied down, sits 3 mm farther forward, so that they pass the regulator's wires."
       }
     ]
   },
@@ -1269,9 +1276,15 @@
       {
         "version": "v5.7",
         "date": "2026-12-30 15:00",
-        "state": "in use",
+        "state": "replaced",
         "what": "The head's last six wires are drawn: both antenna servos' cables, the speaker's, the fan's, and the signals for the eyes and the lamp. The microphones' flat cable lies as a real one can, folded twice. Only the ends of the seven thin wires from the neck are still missing there. The simulator weighs the head's wires one by one now, 26 g in all, where a guess of 20 g stood before.",
         "commit": "db81710"
+      },
+      {
+        "version": "v6",
+        "date": "2026-12-30 18:50",
+        "state": "in use",
+        "what": "All wires have a real way now, also the seven thin ones from the motion sensor and the servo board to the computer. The four cables that cross where the head tilts pass each other without touching, and those up the neck no longer go through the collar when he leans his neck far back. None bends too sharply any more. In the wider tray each lasts at least 119,000 looks to both sides, by calculation."
       }
     ]
   },

@@ -36,7 +36,6 @@ uv run rooms.py 5         # look at furnished home number 5
 - `compare.py`: the same 576 hard shoves and 850 walks over rugs and uneven tiles for two walks, and how often only one of them made it. For differences too small for `judge.py`: `uv run compare.py new.onnx`
 - `conditions.py`: one walk under some twenty conditions, such as a heavier head, an empty battery or a slippery floor
 - `sole.py`: how the soft sole pushes back, up and sideways, for `judge.py --sole` and for the training. The numbers come from [`squeeze_sole.py`](../hardware/body/frame/squeeze_sole.py).
-- `bench.py`: measures one real servo, see [below](#to-measure-on-a-real-servo)
 - `servo_data.py`: downloads other people's recordings of real servos and checks `servo.py` against them
 - `servo_fit.py`: finds the numbers in `servo.py` from those recordings: `uv run --with cma servo_fit.py`
 - `currents.py`: what the servos take from the battery while standing, walking, falling, getting up and pushing at a wall, and how close each of the power board's servo cables comes to its fuse and to a ground that rises too far
@@ -80,7 +79,7 @@ December 29, 2026, with `judge.py` on the robot as drawn that day (3.1 kg), the 
 | Sideways, 0.05 / 0.10 / 0.15 m/s | 240 / 240 / 282 to 378 | 0 / 72 / 210 to 234 | 0.06 / 0.13 / 0.19 m/s |
 | Backward, 0.05 / 0.10 m/s | 390 / 396 | 324 / 438 | 0.08 / 0.12 m/s |
 
-Our goal was less than 50 in every direction. Only walking ahead and in curves reaches it, and in the stricter test below not even those. **Nobody knows how long the gears last with the rest.** The test on a spare servo decides (`bench.py --sacrifice`). Until then: walk backward only briefly, and turn while walking where there is room. The limits in `robot/control.py` come from this table.
+Our goal was less than 50 in every direction. Only walking ahead and in curves reaches it, and in the stricter test below not even those. **Nobody knows how long the gears last with the rest.** So walk backward only briefly, and turn while walking where there is room. The limits in `robot/control.py` come from this table.
 
 **The sole matters as much as the walk.** One that is twice as stiff as drawn brings 370 to 480 hits a minute even straight ahead. One that is half as stiff brings none there, and less than 50 while turning.
 
@@ -212,7 +211,7 @@ There are two models of it, and `model` in `our_robot.toml` picks one:
 
 What the measured one adds: the servo pushes with a share of the battery's voltage, so an empty battery makes it weaker and slower. Turning brakes its motor twice as much as we thought. Its gears rub more the more they carry, which helps to hold a leg up and hinders lifting it. And it heats up with the current in its motor, not with the force at its shaft.
 
-What that means for the battery, calculated for three 3.5 Ah cells and 6 W of electronics: almost 3 hours standing and an hour and a half walking at 0.25 m/s. More than half of what the servos take while standing is only for being switched on. The most they take is 6.5 A over 0.1 s, while getting up. `currents.py` has all of it. No current of a moving STS3215 has been published, so the test below comes first.
+What that means for the battery, calculated for three 3.5 Ah cells and 6 W of electronics: almost 3 hours standing and an hour and a half walking at 0.25 m/s. More than half of what the servos take while standing is only for being switched on. The most they take is 6.5 A over 0.1 s, while getting up. `currents.py` has all of it. No current of a moving STS3215 has been published, so all of this is calculated.
 
 What it can't tell: how much its gears survive. Other people have broken some, see the [evidence](#what-breaks-the-gears).
 
@@ -220,20 +219,11 @@ The robot has to set its servos up after every power-up. What to write, why, and
 
 ### What breaks the gears
 
-Nobody has published the torque. A robot arm that bounced a ball for a day with about 3.3 N·m three times a second [had damaged teeth afterward](https://github.com/heyskylark/so-101-ping-pong/blob/ccccdcb6fada77e020f5d410fc9a33aa69aceb96/TODO.md#L581-L587), and Robonine [broke several](https://robonine.com/so-arm101-vs-so-arm102-bench-test/). In simulation our walk has no hits above 3 N·m straight ahead, but [hundreds a minute](#how-the-walk-was-judged) backward, sideways and while turning on the spot, and a fall with stiff legs brings about 25, a few of them above 6. On a floor or sole that gives way less than the simulated one (3 mm in a step), everything hits up to twice as hard. So the robot now lets go of its joints in a fall (`robot/falling.py`), and the walk no longer aims at the ends of its joints, which together takes the hits above 6 from about 7 per fall to 1.5. `bench.py --sacrifice` finds out what the gears of a spare servo take. A sole that really gives helps most, and the walk is trained to land softly. A lower gain or force limit in the moment of landing doesn't: the motor's own inertia hits, not its force.
+Nobody has published the torque. A robot arm that bounced a ball for a day with about 3.3 N·m three times a second [had damaged teeth afterward](https://github.com/heyskylark/so-101-ping-pong/blob/ccccdcb6fada77e020f5d410fc9a33aa69aceb96/TODO.md#L581-L587), and Robonine [broke several](https://robonine.com/so-arm101-vs-so-arm102-bench-test/). In simulation our walk has no hits above 3 N·m straight ahead, but [hundreds a minute](#how-the-walk-was-judged) backward, sideways and while turning on the spot, and a fall with stiff legs brings about 25, a few of them above 6. On a floor or sole that gives way less than the simulated one (3 mm in a step), everything hits up to twice as hard. So the robot now lets go of its joints in a fall (`robot/falling.py`), and the walk no longer aims at the ends of its joints, which together takes the hits above 6 from about 7 per fall to 1.5. A sole that really gives helps most, and the walk is trained to land softly. A lower gain or force limit in the moment of landing doesn't: the motor's own inertia hits, not its force.
 
-## To measure on a real servo
+### How sure its currents are
 
-`bench.py` measures one real servo in about half an hour and prints the numbers for `servo.py` next to ours. It needs the servo, its USB adapter, the 12 V supply, a printed arm, two weights, and one instrument: a plug-in watt meter that counts Ah to 0.001, the kind made for model planes ([about $30](https://www.newegg.com/p/0JZ-012X-001N0)). A simple multimeter is not enough, because the current of a moving servo jumps around and only counting it up over some minutes gives a fair average.
-
-```
-uv run bench.py --pretend                    # try it with a simulated servo
-uv run --with pyserial bench.py COM5         # with a real one. It asks for what it needs
-```
-
-The most important result is the current of a moving servo. Nobody has published it, and the heat of the joints, the battery life and the power board all rest on what our model says about it. How sure is that model? The motor's kt, N·m for each A, follows from three things that agree within 5 %: the recordings (2.21), the maker's speed and current without load (2.31), and what other people read while a servo was held still on a scale (their 2.8 and 0.75 A, ours 2.75 and 0.73). What a servo takes while it carries a load in motion is calculated from there.
-
-The recipe also checks two settings nobody has tried: that the gain written with the lock on is gone after a power cut, and that the servo lets go when it is stuck.
+Nobody has published the current of a moving STS3215, and the heat of the joints, the battery life and the power board all rest on what our model says about it. The motor's kt, N·m for each A, follows from three things that agree within 5 %: the recordings (2.21), the maker's speed and current without load (2.31), and what other people read while a servo was held still on a scale (their 2.8 and 0.75 A, ours 2.75 and 0.73). What a servo takes while it carries a load in motion is calculated from there. The robot's own readings will show whether that's right, once its program writes them down.
 
 ## Training a walk
 

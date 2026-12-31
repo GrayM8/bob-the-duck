@@ -104,6 +104,9 @@ WAYS = {
     "right_eye_cable": Way("head_board.right eye", "right_eye.wires", 0.8, half=0.8, soft=5, by=(crossing(91.0, 0.8, -1),)),
     # the third USB cable lies beside those two
     "usb_ears_cable": Way("usb_ears.cable, thin side", "ears_board.usb", 0.8, half=0.8, soft=3.3, by=(behind(-1, 0), behind(1, 0), wall(10, 2), wall(52, 2), ((72.3, 66.2, 173.6), (0, -0.906, -0.423), (0, -0.423, 0.906)))),
+    # the two that come up the neck
+    "servo_link": Way(end="pin_guard.servo link", d=0.8, half=0.8, soft=5, **floor("servo_link")),
+    "sensor_cable": Way(end="computer.sensor pins", d=0.8, half=1.2, soft=5, **floor("sensor_cable")),
     # signals. Each antenna servo's cable is long enough to plug it in while the back of the head stands beside the rest
     "fan_cable": Way("computer.fan", "computer.fan's own wires", 0.7, half=1.05, soft=3.2, long=41),
     "left_antenna_cable": Way("left_antenna_plug.cable", "left_antenna_servo.cable", 1.1, half=1.15, long=144),
@@ -111,10 +114,6 @@ WAYS = {
     "speaker_cable": Way("ears_board.speaker", "speaker.wire", 1.15, half=0.6, straight=8.1, by=(((52, 66.6, 181.5), (-1, 0, 0), Z), ((10, 65.6, 181.5), (-1, 0, 0), Z))),  # on top of the USB cables, under their two ties
     "eyes_data": Way("computer.eyes' pin", "head_board.eyes' data in", 0.8, soft=3.6, by=(on_top(92.4, 178.85),)),
     "lamp_switch": Way("computer.lamp's pin", "head_board.lamp switch in", 0.8, soft=3.8, by=(on_top(94.7, 179.2), ((94.9, 22, 179.4), (0, 1, 0)))),  # and on below the camera's ribbon
-}
-LATER = {  # these two come up the neck, and their way there isn't settled yet. Then they go into WAYS, one after the other
-    "sensor_cable": Way(end="computer.sensor pins", d=0.8, half=1.2, soft=6, **floor("sensor_cable")),
-    "servo_link": Way(end="pin_guard.servo link", d=0.8, half=0.8, soft=6, **floor("servo_link")),
 }
 
 

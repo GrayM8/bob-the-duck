@@ -27,9 +27,9 @@ Worst first. Nothing here has been tested.
 | **Fire:** a servo jams | Each servo limits itself. The program lets go above 6 A in all. All 14 stuck: the main fuse opens within 5 s | One jammed servo takes 0.9 to 1.4 A, which no fuse sees. If its own limit fails, it gets hot |
 | **Fire:** a charger with the wrong voltage, or backward | 15 V or more and backward chargers up to 24 V are blocked | 13 to 14.7 V may get through. Then the battery's own protection has to stop it. Use only the 12.6 V charger |
 | **Fire:** the battery while charging | Its own protection | Stay in the room, on a surface that doesn't burn |
-| **A person:** the program goes wild and keeps sending | The key on his back, or the battery's plug | **The board can't notice this.** So he hangs on a strap or a stand in all first tests, with a hand at the key |
+| **A person:** the program goes wild and keeps sending | The key on his back, or the battery's plug | **The board can't notice this.** So he hangs on a strap at the first switch-on, with a hand at the key |
 | **A person:** the main switch board fails and stays on | The key's other half still cuts the servos | The head stays on: pull the battery's plug. That is the only sure "off" |
-| **A person:** he jerks when the power returns | The program wakes the servos limp and slowly, see power_board.toml | A mistake in the program. Test 6 checks it |
+| **A person:** he jerks when the power returns | The program wakes the servos limp and slowly, see power_board.toml | A mistake in the program. [The first switch-on](#the-first-switch-on) shows it |
 | **The robot:** he falls because the servos lost power | | It comes with every way of cutting them |
 | **The robot:** a servo cable's 12 V touches the data wire | A resistor for each cable | That cable's servos may die, and the adapter. The head's computer has its own guard, see below |
 | **The robot:** a cable in the wrong socket | The plugs don't fit | See below |
@@ -51,7 +51,7 @@ Worst first. Nothing here has been tested.
 | Cutting a short within microseconds, by itself, again and again | No danger. A fuse opens instead and has to be changed |
 | Telling the program whether the servos have power | No. It notices from their answers |
 | Cutting the servos at once by a wire from the computer | Slightly. It tells them to go limp, which works at once, and the power follows after 0.3 to 0.7 s |
-| A data driver for each leg and the neck | Unknown. All 14 share one wire, as with any bought adapter. Test 5 decides |
+| A data driver for each leg and the neck | Unknown. All 14 share one wire, as with any bought adapter |
 
 ## Which servos are silent? A blown fuse
 
@@ -109,7 +109,7 @@ After each step cut off the wires, 2 mm at most, and look at every joint through
    - Then from Q1's tab: it must **beep** at the middle pin of the five servo sockets. That checks the 4 A fuses. On ohms, the second pin of the adapter's socket shows 2 to 15: that's F8.
    - Meter on ohms, from U2's pin 16 to pin 8: 1,500 to 2,200.
 
-   Only if all of that is right: fuse in, and on to test 2, with the car bulb before the battery.
+   Only if all of that is right: fuse in, and on to the [checklist](#before-the-battery-goes-on), with the car bulb before the battery.
 
 **The adapter's cable:** cut the bought one's far ends off and crimp a servo plug onto three of its wires. Go by the pins, not by the colors, and check with the meter that J9's ground, 12 V and data arrive at G, V and S of that plug. Cut the fourth wire short and cover its end.
 
@@ -117,26 +117,43 @@ After each step cut off the wires, 2 mm at most, and look at every joint through
 
 ![How the adapter is wired](adapter.png)
 
-## Tests
+## Before the battery goes on
 
-Only those that decide something. Costs are guesses. **First check two things on the computer:** that its serial port 4 comes to life with the line `dtoverlay=uart4-pi5` and shows up as /dev/ttyAMA4, and that its pins 3 and 5 have their 1.8 k resistors (unplugged, measure each against pin 1). Both come from other people's guides.
+One sitting, for the finished board without servos. You need the meter, a 9 V block, the 12.6 V charger, two clip wires in place of the key, and a **12 V, 21 W car bulb**. The bulb sits where the current would flow, so a mistake only lights it up.
 
-| | Test | It decides | Cost |
-|---|---|---|---|
-| **1** | **Before ordering boards.** Breadboard: U2 with U3, R10 to R12, R21, C5 to C8, a light on U2 pin 13. A 9 V block feeds U3. TX comes from the computer's pin 32, or from any USB serial cable with 3.3 V. Start the computer, send pings, stop them, send them again, then take the 9 V off | Does the timer work as drawn, and is it quiet while the computer starts? The light may blink once then. It must stay on with the pings, go 0.3 to 0.7 s after the last one, and go when the 9 V go although the pings carry on | $8 for a breadboard, the rest is on the list |
-| **2** | The finished board, no servos, a 12 V, 21 W car bulb in the battery's plus wire. Key in, then pings, then stop them | The bulb stays dark: no short. The head socket has 12 V with the key in. "SERVOS ON" comes with the pings and goes 0.3 to 0.7 s after the last one. Use two clip wires in place of the key: taking off either one must turn that light off | $4 |
-| **3** | The bulb where the battery goes, the key's wires open. First the 12.6 V charger, then a 9 V block in series with it, then the charger backward | The bulb lights up only with the 12.6 V charger alone, and stays fully dark otherwise | $3 |
-| **3b** | The head's guard board alone, before it goes onto the computer: a 9 V block between both of its wires and ground | Under 3 V at its contacts for pins 32 and 33? About 9 V there means that a diode or the 100 ohm is missing or the wrong way round | 0 |
-| **4** | All 14 servos, limp, on the real battery. Switch on 20 times | Do they start each time, without the main fuse opening? | 0 |
-| **5** | 10,000 messages to all 14 servos at 1 Mbit/s over the long wires in the neck, then again while the neck moves and he walks on a stand | Under 1 wrong answer in 10,000? If only the moving neck makes them: other wires there. If not: more adapters, one for each leg | 0 |
-| **5b** | 100,000 readings of the motion sensor at 400 kHz while the neck moves and the servos work | Not one error? Otherwise it changes to its other way of talking, SPI, with two more wires | 0 |
-| **6** | On a strap, holding a pose: freeze the program for 2 s (`kill -STOP`, then `-CONT`), while somebody bends a knee | The light must go out although the motors are noisy, and nothing may jerk when it comes back | 0 |
-| **7** | Meter on 10 A in the battery's wire, on a stand. Compare it with the servos' own readings, then log those while he walks and gets up | Is the 7.5 A fuse right? Above 7.5 A for a second, or above 9 A for 0.1 s: take a 10 A one, and lower the program's limit | 0 with the meter |
-| **8** | 10 minutes of walking, then an hour of charging, shell closed. Measure F1, Q1, U1 and D2 right after | Walking under 70 C, charging under 100 C. Hotter: charge with 1 A | $15 for a thermometer without contact |
+- [ ] **The guard for the computer's pins,** before it goes onto the computer. The 9 V block between both of its wires and ground: its contacts for pins 32 and 33 have less than 3 V. About 9 V there means that a diode or the 100 ohm is missing or the wrong way round.
+- [ ] **No short.** The bulb in the battery's plus wire, then the key in: it stays dark, and the head socket has 12 V.
+- [ ] **The timer's light.** The computer lies on the table with the guard on its pins, runs on a USB-C charger, and is joined to J12 and nothing else. Let it send messages for 20 seconds (below). "SERVOS ON" comes on, and goes out 0.3 to 0.7 s after the last one. While it's on, taking off either of the key's two wires turns it off, too.
+- [ ] **Wrong chargers.** The bulb where the battery goes, the key's wires open. It lights up with the 12.6 V charger, and stays fully dark with the 9 V block in series with it, and with the charger the wrong way round.
 
-How far the ground rises at the far servos is tested as described in [the shelved board's page](../power-board/README.md#order-of-tests), part 5. If a leg needs an extra ground wire, it goes into the neck's ground pad, J10.
+All four right: now the battery may go on. If one isn't, look at the solder joints of that part first.
 
-**Will it work the first time?** My guess: about 70 percent as it is, about 90 percent after a small repair by hand (another resistor, a wire), and 10 percent that a new board is needed. The biggest doubts are test 5 and that nobody has soldered this board before.
+This sends messages from the computer, a ping to servo 1 twenty times a second:
+
+```
+uv run --with pyserial python -c "import serial, time; port = serial.Serial('/dev/ttyAMA4', 1000000); [(port.write(bytes([255, 255, 1, 2, 1, 251])), time.sleep(0.05)) for _ in range(400)]"
+```
+
+If it doesn't find `/dev/ttyAMA4`, the line `dtoverlay=uart4-pi5` is missing in the computer's `config.txt`.
+
+## The first switch-on
+
+Hang him on a strap so that his feet touch nothing, with a hand at the key on his back. The key takes the servos' power away at once.
+
+- [ ] **All 14 servos come on,** and the main fuse stays whole.
+- [ ] **They let go when the program is frozen:** `kill -STOP` and its number, 2 seconds later `kill -CONT`. The light goes out in between, and nothing jerks when it comes back.
+- [ ] **Nothing gets hot.** After five minutes, feel each servo and hold a finger close to the power board.
+
+Everything else he shows in use. What to do then:
+
+| He shows | Then |
+|---|---|
+| Many wrong answers from the servos | Only while the neck moves: other wires there. All the time: more adapters, one for each leg. From one leg: an extra ground wire for it, into the neck's ground pad, J10 |
+| Wrong readings from the motion sensor | It changes to its other way of talking, SPI, with two more wires |
+| The main fuse F1 opens while he walks or gets up | A 10 A one, and a lower limit in the program |
+| He gets hot at the back while charging | A charger with 12.6 V and only 1 A |
+
+**Will it work the first time?** My guess: about 70 percent as it is, about 90 percent after a small repair by hand (another resistor, a wire), and 10 percent that a new board is needed. The biggest doubts are the long wires to the servos and that nobody has soldered this board before.
 
 ## Numbers
 
@@ -151,8 +168,8 @@ How far the ground rises at the far servos is tested as described in [the shelve
 - **Narrow places in the wide copper:** the tightest is 0.2 mm wide, in the ground at (10.7, 26.2) on the top, and 1.3 A of 7 A run through it. It gets about 1 degree warmer than the copper around it, and 91 degrees for a moment when a servo cable is shorted. If it were missing altogether, the ground would lose 46 mV instead of 24.
 - **The timer hears every message:** at least 2.9 V arrive where 2.0 are enough, and each message has a low part seven times as long as the timer needs. Servos without power can't disturb it, because J12 takes the signal off in front of the adapter. (Board v3 listened on that wire, and it was close.)
 - **A shaken key contact:** the main switch holds on for 0.12 s and the timer for 0.026 s, with a nearly empty battery and the worst parts 0.085 and 0.008 s.
-- **Heat,** once it has settled: F1, Q1 and U1 about 85 degrees above the air at 7 A without a break, and about 17 while he walks. While charging with 2 A, D2 about 85. That is with still air inside the body, on the careful side. Test 8 measures it.
-- **The long wire from the head** leaves 0.45 of the 0.5 us between a bit's edge and its middle, with 150 pF of wire and the 470 ohm. Test 5 shows whether that's true.
+- **Heat,** once it has settled: F1, Q1 and U1 about 85 degrees above the air at 7 A without a break, and about 17 while he walks. While charging with 2 A, D2 about 85. That is with still air inside the body, on the careful side.
+- **The long wire from the head** leaves 0.45 of the 0.5 us between a bit's edge and its middle, with 150 pF of wire and the 470 ohm. Nobody has tried it.
 
 ## For the next version
 

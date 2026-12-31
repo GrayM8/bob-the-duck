@@ -39,7 +39,7 @@ Carbon nylon is PA612-CF. **Never print the back cage, the cradle, the servo boa
 
 **Which way up each part goes, its supports, time and weight:** [PRINTING.md](../../model/PRINTING.md), one table for the whole robot. `uv run printing.py --files` in `hardware/model` writes a file for each part, turned the right way already.
 
-**Two trial prints first.** Print the turn and tilt link before the big parts: it's small (17 g with its foot), it's the only one that stands tilted, and nobody has tried it yet. If a wall comes loose or a layer slips there, little is lost. Then print one bearing seat of the hip carrier (the lowest 12 mm). The bearing has to go in by thumb. If it doesn't, change the hole compensation of the printer, not the part. The pin of the head yoke has to go into its bearing the same way.
+**The small [fit test](../../model/FIT_TEST.md) comes first.** The bearing has to go into its hole and over its pin by thumb. If it doesn't, change the hole compensation of the printer, not the part. **Then the turn and tilt link,** before the big parts: it's small (17 g with its foot) and the only one that stands tilted. If a wall comes loose or a layer slips there, little is lost.
 
 ## Screws
 
@@ -86,15 +86,15 @@ The wire tray carries nothing but wires. In a knock of 100 times gravity from an
 |---|---|---|
 | A part breaks in a fall | See the table above | `strength.py` |
 | Layers split | Every part stands on the printer so that the big pulls run along its layers | `strength.py` counts both directions |
-| An insert pulls out | The hardest pull on one is 330 N, in a fall. LOADS.md plans with 300 N for a hole that stands on the printer and 500 N for one that lies. Nobody has tested our plastics yet, so try one of each | `strength.py` lists every screw |
+| An insert pulls out | The hardest pull on one is 330 N, in a fall. LOADS.md plans with 300 N for a hole that stands on the printer and 500 N for one that lies. Nobody has tested our plastics, so that stays unknown | `strength.py` lists every screw |
 | A screw reaches into a servo and shorts it | Each length is chosen for the plastic under it. Only the round-head M3 x 5, x 6, x 8 and x 10 can be mixed up, and the 2 x 6 with the 2 x 8 | `check_frame.py`, `test_new_frame.py` |
 | Carbon touches a circuit board | 5 mm to the power board, 3 mm to the boards in the head, in every pose | `test_new_frame.py` |
 | Wires get cut, or rubbed through | Every wire has a way of its own | `test_wire_check.py` |
 | Something can't be put on or taken off | Each part is slid out in the order of the steps, and a screwdriver is put on each screw | `pull_out.py`, `check.py` |
 | Something starts printing in thin air | Each part stands on enough, and every layer has something below it. Only the nod and turn link and the wire tray's window need supports | `test_new_frame.py`, `check_frame.py` |
 | A moving part rubs | 0.5 mm or more, over the full turn of all joints. Only the end of the turn servo's shaft has 0.35 mm, in a round hole that turns with its own horn | `check.py` |
-| The bearing doesn't fit | Print the lowest 12 mm of the hip carrier as a test | On the printer |
-| A servo is a little different from the maker's drawing | 0.15 mm of room on each side. Measure one real servo before you print the deck | Not checked: we have no servo yet |
+| The bearing doesn't fit | The small [fit test](../../model/FIT_TEST.md) has its hole and its pin | On the printer |
+| A servo is a little different from the maker's drawing | 0.15 mm of room on each side. The small fit test has a channel for a servo | On the printer |
 | Screws work loose | A dry coat of Vibra-Tite VC-3 on the screws that go into brass inserts, see below. **No other threadlocker:** the usual liquid ones can crack plastic. Look at the cage's and the hip carrier's screws after the first two hours of walking, then every 50 hours | On the robot |
 | The hot servos soften the plastic | The numbers are for plastic at 60 °C. ASA gets soft at 93 °C, the nylon later | LOADS.md |
 
@@ -102,9 +102,9 @@ The wire tray carries nothing but wires. In a knock of 100 times gravity from an
 
 This goes for all M3 screws that end in a brass insert. The six of the back cage matter most: two from behind and two from below (M3 x 10), and the two rear ones of the hip carrier (M3 x 16).
 
-1. **The evening before,** brush Vibra-Tite VC-3 round the first 5 mm of thread. Do it away from the robot and let the screws dry overnight. Its data sheet asks for 30 minutes at least. While it's wet, its solvent (MEK) dissolves ASA, so never put it into a hole or on the plastic. Dry, it's only a tough film, and it survives five times in and out. The maker names metal and some plastics. ASA and our nylon aren't on that list, so try it on a scrap piece first.
+1. **The evening before,** brush Vibra-Tite VC-3 round the first 5 mm of thread. Do it away from the robot and let the screws dry overnight. Its data sheet asks for 30 minutes at least. While it's wet, its solvent (MEK) dissolves ASA, so never put it into a hole or on the plastic. Dry, it's only a tough film, and it survives five times in and out. The maker names metal and some plastics. ASA and our nylon aren't on that list, so try it on the small fit test first.
 2. **Turn each screw in by hand** until its head touches. With the coat it turns a little stiffly all the way, so watch the head, not the feel.
-3. **Then an eighth of a turn more,** like a clock hand from 12 to half past one, and no further. By my estimate that presses the parts together with 300 to 450 N, about 0.2 N·m at the key. More could pull an insert out. Nobody has measured it with our plastic, so try it on an insert in a scrap piece first.
+3. **Then an eighth of a turn more,** like a clock hand from 12 to half past one, and no further. By my estimate that presses the parts together with 300 to 450 N, about 0.2 N·m at the key. More could pull an insert out. Nobody has measured it with our plastic, so get the feel for it on an insert in the small fit test.
 4. **After the first two hours of walking,** put the key on the cage's two from behind and on the carrier's two rear ones again. The two from below can't be reached any more, and they have the dry coat. If one turns easily, give it the eighth once more. New plastic gives a little under a screw.
 
 The small 2 x 6 screws go straight into the servos' plastic: snug, no more, and nothing on their thread.

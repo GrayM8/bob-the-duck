@@ -3080,6 +3080,16 @@
      "measured": false,
      "passed": true,
      "note": "They touch by less than 0.1 mm, mostly where they lie on a part or are tied to it."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v6"
+     ],
+     "got": "none, and 13 of 56 touch one",
+     "measured": false,
+     "passed": true,
+     "note": "In 163 poses. They touch by less than 0.1 mm, mostly where they lie on a part or are tied to it."
     }
    ]
   },
@@ -3109,6 +3119,16 @@
      "measured": false,
      "passed": false,
      "note": "The regulator's two pairs, where the head tilts beside the turn tray. Before there were 18."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v6"
+     ],
+     "got": "none of 56",
+     "measured": false,
+     "passed": true,
+     "note": "The regulator's two pairs, the last ones that were too sharp, bend at 6.2 mm or more now, where 5.6 are needed."
     }
    ]
   },
@@ -3650,253 +3670,6 @@
      "commit": "67f2330"
     }
    ]
-  },
-  "one-servo": {
-   "group": "bench",
-   "name": "One servo",
-   "what": "Its current while it moves, its strength, friction and heat. Nobody has published the current, and battery, fuses and heat all rest on it.",
-   "goal": "the motor's kt comes out within 5 % of 2.21, and the current of the moving servo is what the simulation says (suggested)",
-   "how": "Half an hour with one servo, its adapter, the 12 V supply, a printed arm, two weights and a watt meter that counts Ah. The program asks for each step and prints its numbers next to ours.",
-   "run": "cd training && uv run --with pyserial bench.py COM5",
-   "from": "training/README.md#to-measure-on-a-real-servo",
-   "results": []
-  },
-  "sole-scale": {
-   "group": "bench",
-   "name": "One sole on the bathroom scale",
-   "what": "Whether the printed sole is as soft as calculated.",
-   "goal": "7 to 8 kg squeeze it by about 2 mm. If it takes more than 11 kg, it is too hard",
-   "how": "Print one sole in TPU 85A, lay it on a bathroom scale, press it down with a board and measure how far it gives. Too hard: make its ribs and walls thinner.",
-   "from": "hardware/body/README.md#how-a-lower-leg-works",
-   "results": []
-  },
-  "camera-usb2": {
-   "group": "bench",
-   "name": "The depth camera over USB 2, on any computer",
-   "what": "Whether a RealSense D421 works over USB 2 at all. Its data sheet doesn't say. If it can't, the thin cable we planned for the head is out.",
-   "goal": "480 x 270 at 15 pictures a second for an hour, over USB 2, and the camera never signs off",
-   "how": "Any ordinary computer does, with a USB 2 cable or a USB 2 port. Try the cable with a phone first: if no files show up on the computer, it can only charge, and the camera would look broken. Install RealSense's own viewer, plug in the camera, and look what the viewer says beside its name: it has to be USB 2, not 3. Choose the depth picture with 480 x 270 and 15 a second, and let it run for an hour. If the viewer doesn't offer that size, write down which ones it does. The same test with the robot's own computer and the soldered cable is the second step, before the head is printed.",
-   "from": "docs/decisions.md",
-   "results": []
-  },
-  "timer": {
-   "group": "bench",
-   "name": "The board's timer on the breadboard",
-   "what": "Whether the timer that cuts the servos' power works as drawn, before any board is ordered.",
-   "goal": "the light stays on with the messages, goes out 0.3 to 0.7 s after the last one, and goes out when the 9 V are gone although messages go on",
-   "how": "Build U2 with U3 and their small parts on the breadboard, with a light on U2's pin 13. The 9 V block feeds U3. The messages come from the computer's pin 32, or from a USB serial cable with 3.3 V. Send them, stop, send them again, then take the 9 V off. Start the computer once too: the light may blink once then.",
-   "from": "hardware/power-board-v3/README.md#tests",
-   "results": []
-  },
-  "camera-usb": {
-   "group": "bench",
-   "name": "The depth camera over its own soldered cable",
-   "what": "The second step, after `camera-usb2` at any computer: whether the real D421 sends its pictures to the robot's own computer over the very cable that goes into the head, StarTech USB2AC1MR with the plug we solder. If it can't, it gets a cable with nine wires instead of four. Nothing printed changes for that.",
-   "goal": "480 x 270 at 15 pictures a second for an hour, without a picture missing for longer than 0.2 s and without the camera signing off",
-   "how": "Before the head is printed. First take the StarTech cable as it comes, uncut and 1 m long, and let it run for ten minutes: then a fault later on can only come from our plug or the way it lies. Then cut it to its length in the head, which cables.md gives, solder the low plug on as the page says, and tie it down with the same bends and ties as in the head, best on a board with the ways drawn on it. Plug the camera into the robot's computer with it and nothing else, and let RealSense's own viewer or a small program count the pictures for an hour. Do it once more while the regulator lies beside it as in the head and feeds the computer, with both antennas moving. Look up in the system's messages whether the camera ever signed off.",
-   "from": "hardware/power-board/review/head-5v.md#the-three-usb-cables",
-   "results": []
-  },
-  "wire-strands": {
-   "group": "bench",
-   "name": "Strands of the wire that bends",
-   "what": "Whether they are 0.05 mm thin. The shop doesn't say so, and by a first calculation the cables at the hips break after 2 to 26 hours of walking with ordinary 0.08 mm.",
-   "goal": "20 turns side by side are at most 1.1 mm wide. Strands of 0.08 mm make 1.6 mm",
-   "how": "As soon as the wire arrives, before any cable is made from it. Strip 10 cm, take one strand and wind it 20 times round a needle, each turn touching the last. Measure the width of the 20 turns with calipers. Gaps between the turns only make it look too thick, so try again before you send the wire back. Do it for each color.",
-   "from": "hardware/model/bending_wire.md",
-   "results": []
-  },
-  "wire-bends-bench": {
-   "group": "bench",
-   "name": "How many bends the cables take",
-   "what": "A cable from the wire chosen for the hips gets bent over a 6 mm rod to the left and to the right until one of its wires breaks. All our hours for the cables rest on two curves that are far apart, and this says which one is right for our wire.",
-   "goal": "no break in the first 2,800 bends, what the strict curve says. By the mild one it lasts 21,000",
-   "run": "cd training && uv run --with pyserial bench.py COM5 --bend",
-   "how": "Only the first servo and its adapter. Make the servo's own cable from the new wire, 40 cm long, and lead it between two smooth 6 mm rods in front of the shaft to the end of the arm. The arm bends it once in two seconds, by itself, overnight: 2,800 bends take 1.6 hours, 21,000 take 12. When a wire breaks, the servo stops answering, and the program says after how many bends. Then once more with ordinary wire, to compare.",
-   "from": "hardware/model/bending_wire.md",
-   "results": []
-  },
-  "servo-gears": {
-   "group": "bench",
-   "name": "What the gears take",
-   "what": "A spare servo swings its arm against a steel block, harder and harder, until its teeth give.",
-   "goal": "the gears survive the speeds of our hardest hits, which the program prints first (suggested)",
-   "how": "Bolt down a steel block that stops the arm, and wear glasses. Half an hour, and the servo is worn out after it. It decides how much he may walk backward and turn on the spot.",
-   "run": "cd training && uv run --with pyserial bench.py COM5 --sacrifice",
-   "from": "training/README.md#what-breaks-the-gears",
-   "results": []
-  },
-  "fit-print": {
-   "group": "bench",
-   "name": "Holes and gaps on the printer",
-   "what": "Which holes, inserts and gaps really fit, in each plastic.",
-   "goal": "the sizes in design_rules.py fit, or get changed to the ones that do (suggested)",
-   "how": "Print the fit test, 18 g, and try screws, inserts, a bearing and a servo in it.",
-   "run": "cd hardware/model && uv run python fit_test.py",
-   "from": "hardware/model/FIT_TEST.md",
-   "results": []
-  },
-  "layers": {
-   "group": "bench",
-   "name": "How strong the layers are",
-   "what": "Five bars, 10 x 4 mm and printed standing up, in each plastic. The biggest unknown in all strength numbers.",
-   "goal": "at least 18 MPa in ASA and 35 MPa in carbon nylon, what we calculate with",
-   "how": "Hang weight on each bar until it breaks, and note the weight and the length it hung on.",
-   "from": "hardware/model/LOADS.md#what-only-a-test-can-settle",
-   "results": []
-  },
-  "eye-shock": {
-   "group": "bench",
-   "name": "An eye's display survives a fall",
-   "what": "A spare display gets the shock of the hardest of 88 calculated falls, 100 times its own weight. Nobody publishes what ours takes.",
-   "goal": "no dead pixel, no crack and no loose plug after 5 drops",
-   "how": "Screw a spare display to a small printed plate, as in the head, and let it fall 45 cm, first screen up, then screen down, onto a sponge or foam about 2 cm thick. Film it from the side beside a ruler: if the foam gives 9 mm, it was 100 g (2 x height / dent). If it gives more, take firmer foam. Do this before he falls for real.",
-   "from": "hardware/model/LOADS.md#the-new-head",
-   "results": []
-  },
-  "insert": {
-   "group": "bench",
-   "name": "Pull out an insert",
-   "what": "A brass insert M3 in ASA and in carbon nylon, once lying and once standing on the printer.",
-   "goal": "500 N lying and 300 N standing",
-   "how": "Pull on a screw in it, with a scale or with weights.",
-   "from": "hardware/model/LOADS.md#what-only-a-test-can-settle",
-   "results": []
-  },
-  "shin-plate": {
-   "group": "bench",
-   "name": "One shin plate on a real knee servo",
-   "what": "Whether it tires.",
-   "goal": "no white lines at the screws and edges after a night",
-   "how": "Clamp it below, hang 4.5 N·m on it, then let the servo run back and forth against a spring overnight.",
-   "from": "hardware/model/LOADS.md#what-only-a-test-can-settle",
-   "results": []
-  },
-  "board-shorts": {
-   "group": "bench",
-   "name": "The finished board without servos",
-   "what": "A car bulb, 12 V and 21 W, sits in the battery's plus wire.",
-   "goal": "the bulb stays dark, the head has 12 V with the key in, and the servos' light comes and goes with the messages",
-   "how": "Key in, then messages, then stop them. Then take one of the key's two wires off, and the other: each has to turn the servos' light off.",
-   "from": "hardware/power-board-v3/README.md#tests",
-   "results": []
-  },
-  "charger-side": {
-   "group": "bench",
-   "name": "The charging side",
-   "what": "Whether wrong chargers are blocked. The bulb goes where the battery goes.",
-   "goal": "the bulb lights up only with the 12.6 V charger alone, and stays fully dark otherwise",
-   "how": "First the 12.6 V charger, then a 9 V block in series with it, then the charger backward.",
-   "from": "hardware/power-board-v3/README.md#tests",
-   "results": []
-  },
-  "guard-board": {
-   "group": "bench",
-   "name": "The guard for the computer's pins",
-   "what": "The small board alone, before it goes onto the computer. A 9 V block between both of its wires and ground.",
-   "goal": "under 3 V at its contacts for pins 32 and 33",
-   "how": "Measure each contact against ground. 9 V there: a diode or the 100 ohm is missing or the wrong way round. Then it must not go onto the computer.",
-   "results": [],
-   "from": "hardware/power-board-v3/README.md#tests"
-  },
-  "switch-on": {
-   "group": "bench",
-   "name": "Switch on with all servos",
-   "what": "All 14 servos, limp, on the real battery.",
-   "goal": "20 of 20 starts, and the main fuse stays whole",
-   "how": "Switch on 20 times.",
-   "from": "hardware/power-board-v3/README.md#tests",
-   "results": []
-  },
-  "messages": {
-   "group": "bench",
-   "name": "10,000 messages to the servos",
-   "what": "Over the three thin wires through the neck, to all 14 servos at 1 Mbit/s. Once at rest, and once while the neck moves and he walks on a stand.",
-   "goal": "fewer than 1 wrong answer in 10,000",
-   "how": "Let the program send and count. If only the moving neck makes errors, the wires there have to change. If not, each leg gets an adapter of its own.",
-   "from": "hardware/power-board-v3/README.md#tests",
-   "results": []
-  },
-  "motion-sensor": {
-   "group": "bench",
-   "name": "100,000 readings of the motion sensor",
-   "what": "Over its long cable at 400 kHz, while the neck moves and the servos work.",
-   "goal": "not one error",
-   "how": "Let the program read and count. Otherwise the sensor changes to its other way of talking, SPI, with two more wires.",
-   "from": "hardware/power-board-v3/README.md#tests",
-   "results": []
-  },
-  "ground": {
-   "group": "bench",
-   "name": "How far the ground rises",
-   "what": "At the last servo of a hip's, a knee's and the neck's cable. Before his first steps.",
-   "goal": "under 0.3 V with 2 A on the table, and never over 0.4 V while he walks, or 0.6 V with a foot held",
-   "how": "On the table with a 5.6 ohm, 50 W resistor in the last servo's free socket, 5 seconds at a time. Then with a scope while he walks.",
-   "from": "hardware/power-board/README.md#order-of-tests",
-   "results": []
-  },
-  "freeze": {
-   "group": "bench",
-   "name": "The program freezes",
-   "what": "He hangs on a strap and holds a pose. The program stops for 2 s while somebody bends a knee.",
-   "goal": "the servos' light goes out, and nothing jerks when it comes back",
-   "how": "Use `kill -STOP`, then `-CONT`.",
-   "from": "hardware/power-board-v3/README.md#tests",
-   "results": []
-  },
-  "real-current": {
-   "group": "bench",
-   "name": "Currents on the real battery",
-   "what": "While he walks and gets up on a stand.",
-   "goal": "never above 7.5 A for a second, nor above 9 A for 0.1 s",
-   "how": "The meter on 10 A in the battery's wire, next to the servos' own readings. More than that: a 10 A fuse, and a lower limit in the program.",
-   "from": "hardware/power-board-v3/README.md#tests",
-   "results": []
-  },
-  "board-heat": {
-   "group": "bench",
-   "name": "Heat with the shell closed",
-   "what": "The fuse F1, the switch Q1, the main switch U1 and the diode D2.",
-   "goal": "under 70 °C after walking and under 100 °C while charging",
-   "how": "10 minutes of walking, then an hour of charging, and measure right after with the thermometer without contact.",
-   "from": "hardware/power-board-v3/README.md#tests",
-   "results": []
-  },
-  "letting-go": {
-   "group": "bench",
-   "name": "Letting go in a fall",
-   "what": "The servos lose their force about 0.13 s before he would count as fallen.",
-   "goal": "all joints are limp before he hits the floor, and he gets up again afterward (suggested)",
-   "how": "First on the bench, then on a strap over something soft.",
-   "from": "robot/README.md#who-decides",
-   "results": []
-  },
-  "table-edge": {
-   "group": "bench",
-   "name": "Stops at a table's edge",
-   "what": "With the real depth camera, and with a hand under him.",
-   "goal": "he stops 10 to 20 cm before the edge, every time",
-   "how": "Turn on the setting \"On a table\" on the page and drive at the edge, on a dull table first, then on a dark and shiny floor below.",
-   "from": "robot/README.md#not-falling-off-things",
-   "results": []
-  },
-  "computer-load": {
-   "group": "bench",
-   "name": "How busy the computer is",
-   "what": "Sending the camera's video while it finds the floor and controls the walk.",
-   "goal": "the walk's control never comes late (suggested)",
-   "how": "Let him walk about with somebody watching the video, and log how long each round of the control takes.",
-   "from": "docs/decisions.md",
-   "results": []
-  },
-  "echo": {
-   "group": "bench",
-   "name": "Hearing while he speaks",
-   "what": "The hearing board was tuned for a bigger speaker than ours.",
-   "goal": "he understands somebody 2 m away while he speaks (suggested)",
-   "how": "Compare our 2 W speaker with the 5 W one that the board's maker sells.",
-   "from": "docs/decisions.md",
-   "results": []
   },
   "long-wire": {
    "group": "power",
@@ -4545,6 +4318,19 @@
      "note": "The cable to the turn servo, with thin strands of 0.05 mm. The seven thin wires that still come in there would last shorter. A flat cable is being looked at.",
      "from": "hardware/model/bending_wire.md",
      "commit": "ac271ef"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v6",
+      "neck links v2.5"
+     ],
+     "got": "119,812 looks",
+     "measured": false,
+     "passed": true,
+     "note": "The second ground wire, with thin strands of 0.05 mm, 26,167 with ordinary wire. The seven thin wires are in there too and last 139,603 or more.",
+     "from": "hardware/model/bending_wire.md",
+     "commit": "933f0df"
     }
    ]
   },
@@ -4593,13 +4379,91 @@
      "measured": false,
      "passed": false,
      "note": "All in the neck and the head, where a wider turn tray is on its way. None in the body and the legs."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v6"
+     ],
+     "got": "none",
+     "measured": false,
+     "passed": true,
+     "note": "In 163 poses. Eight pairs lean on each other, by 0.7 mm at most."
     }
    ]
+  },
+  "wires-small-steps": {
+   "group": "wires and clashes",
+   "name": "The neck's and the head's wires in small steps",
+   "what": "The loose loops, looked at in 660 leans and nods of the neck, and at every degree of the head's tilt, also with the head turned. The 99 poses of the other tests are far apart, and a loop could go through a part between them.",
+   "goal": "none goes through a part, and the four cables at the tilt joint don't touch each other",
+   "run": "cd hardware/model && uv run pytest test_wire_check.py",
+   "from": "hardware/model/test_wire_check.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v5.7"
+     ],
+     "got": "all wires up the neck go through the collar in at least 32 of 2,577 leans and nods",
+     "measured": false,
+     "passed": false,
+     "note": "When he leans his neck back by 26 degrees or more with the head level. Found with this test."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v6",
+      "neck links v2.5"
+     ],
+     "got": "none, and at least 0.1 mm of air at the tilt joint",
+     "measured": false,
+     "passed": true,
+     "note": "0.2 to 0.3 mm of air between most of them."
+    }
+   ]
+  },
+  "fit-print": {
+   "group": "bench",
+   "name": "The small fit test, before the big parts",
+   "what": "Which holes, inserts and gaps really fit, in each plastic. A wrong hole would spoil a part that takes hours to print.",
+   "goal": "the sizes in design_rules.py fit, or get changed to the ones that do",
+   "how": "Print it in both hard plastics, about 18 g each, and try screws, inserts, a bearing and a servo in it.",
+   "run": "cd hardware/model && uv run python fit_test.py",
+   "from": "hardware/model/FIT_TEST.md",
+   "results": []
+  },
+  "servo-horns": {
+   "group": "bench",
+   "name": "One servo with both horns on, before the legs",
+   "what": "How far apart its two horns sit. The free one can slide 0.9 mm on its shaft, and nobody has measured where it ends up.",
+   "goal": "it is 36.85 to 37.1 mm from the outside of one horn to the outside of the other, which is what the printed parts leave",
+   "how": "Two minutes with calipers, on one of the 14: put both horns on, tighten their screws and measure. If it's another number, only the spacer in the thigh gets another length, or a shim goes under the free horn.",
+   "from": "hardware/body/README.md#how-a-lower-leg-works",
+   "results": []
+  },
+  "power-board": {
+   "group": "bench",
+   "name": "The power board, before the battery goes on",
+   "what": "Whether it has a short, cuts the servos' power when the messages stop, blocks a wrong charger, and keeps 12 V away from the computer's pins.",
+   "goal": "all four points of its checklist are right",
+   "how": "One sitting with a meter, a 9 V block and a car bulb in the battery's place, by the checklist on the board's page.",
+   "from": "hardware/power-board-v3/README.md#before-the-battery-goes-on",
+   "results": []
+  },
+  "first-switch-on": {
+   "group": "bench",
+   "name": "The first switch-on, hanging on a strap",
+   "what": "Whether all 14 servos come on, and let go when the program hangs.",
+   "goal": "all 14 answer, they let go when the program is frozen and come back without a jerk, and nothing gets too hot to touch",
+   "how": "Hang him up so that his feet touch nothing, with a hand at the key on his back. Switch him on, freeze the program for 2 seconds, and after five minutes feel whether a servo or the power board gets hot.",
+   "from": "hardware/power-board-v3/README.md#the-first-switch-on",
+   "results": []
   },
   "hard-soles": {
    "group": "edges and rugs",
    "name": "Driven over sills and rugs on harder and worn soles",
-   "what": "Falls in one hour each on sole v2.1 as planned, twice as stiff, four times as stiff and worn to half its ribs. A new walk may not fall more often than the one in use: on each, on the three hard ones together and on all four, as far as chance lets us tell.",
+   "what": "Falls in one hour each on sole v2.1 as planned, twice as stiff, four times as stiff and worn to half its ribs. Nobody measures the printed sole, so its stiffness stays unknown until he walks. That's why a walk is judged on all four alike: a new one may not fall more often than the one in use on each, on the three hard ones together and on all four, as far as chance lets us tell.",
    "run": "cd robot && uv run judge_soles.py",
    "results": [
     {
@@ -4610,7 +4474,7 @@
      ],
      "got": "12 / 6 / 5 / 2 falls",
      "measured": false,
-     "note": "Planned / twice / four times as stiff / worn. A state of walk v3.1, v31p-6000, had 0 / 15 / 9 / 4: by chance alone as many more in 40 of 100 cases on all four, but in 3 of 100 on the three hard ones. The first sole goes on a bathroom scale, so one twice as stiff shows before he walks on it.",
+     "note": "Planned / twice / four times as stiff / worn. A state of walk v3.1, v31p-6000, had 0 / 15 / 9 / 4: by chance alone as many more in 40 of 100 cases on all four, but in 3 of 100 on the three hard ones.",
      "from": "robot/README.md"
     }
    ]

@@ -568,7 +568,7 @@ def tray(parts):
     # a pad under the computer's lower USB sockets for the two thin cables that come up the neck. Its inner edge is round, because
     # they move there when the head tilts. The tie goes round it through a tunnel, so nothing shows from below
     edge = [(-60 + 1.5 * math.sin(a), 173.3 + 1.5 * math.cos(a)) for a in np.linspace(0, math.pi / 2, 7)]
-    floor = fuse(floor, prism("front", [(-67, 171.5), (-67, 174.8), *edge, (-58.5, 171.5)], -18.6, -10) & FLAT(-STEP - 1)) - box(-20, -8, -64.5, -61.5, 172.0, 173.6)
+    floor = fuse(floor, prism("front", [(-67, 171.5), (-67, 174.8), *edge, (-58.5, 171.5)], -15.9, -6.5) & FLAT(-STEP - 1)) - box(-17, -5, -64.5, -61.5, 172.0, 173.6)
     # the regulator gets hot, so only three small feet at its screws touch it. The posts stand 2.5 mm behind the board, and
     # the inner one starts beside the neck's hole and leans over it. They end at x -34: from there on the neck's wires swing
     x, y, z = REGULATOR

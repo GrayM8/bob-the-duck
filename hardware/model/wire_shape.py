@@ -1,5 +1,7 @@
 """The shape of a wire between its points. Needs only numpy, so the checker and the simulator both use it."""
 
+import math
+
 import numpy as np
 
 STEPS = 6  # pieces between two points
@@ -47,12 +49,14 @@ def places(line: np.ndarray, thin=()) -> tuple[np.ndarray, np.ndarray, np.ndarra
     up = np.array([0, 0, 1.0]) - along[0] * along[0][2]
     if up @ up < 0.05:
         up = np.array([1.0, 0, 0]) - along[0] * along[0][0]
-    turns = []
-    for way in along:
-        up = up - way * (up @ way)
-        up /= np.linalg.norm(up)
-        turns.append(np.column_stack([np.cross(up, way), up, way]))
-    turns = np.array(turns)
+    ups, (a, b, c) = [], up.tolist()
+    for x, y, z in along.tolist():  # plain numbers: a wire has hundreds of bits, and numpy is slow with three at a time
+        off = a * x + b * y + c * z
+        a, b, c = a - off * x, b - off * y, c - off * z
+        size = math.sqrt(a * a + b * b + c * c)
+        a, b, c = a / size, b / size, c / size
+        ups.append((a, b, c))
+    turns = np.stack([np.cross(ups, along), ups, along], axis=2)
     if len(thin):
         far, spots, angles = np.r_[0, np.cumsum(long)], [], []
         for number, side in thin:

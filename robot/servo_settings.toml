@@ -24,7 +24,7 @@ register = 55
 value = 1
 why = "Everything after this only changes the working copy, so writing at every start wears nothing out."
 sure = "measured for register 85 (BAM), firmware for the rest"
-not_measured = "Nobody has shown it for register 21 itself. Bench test: write p with the lock on, cut the power, read it again. It must be back at the stored value."
+not_measured = "Nobody has shown it for register 21 itself. The program can see it by itself: read p after a switch-on, before writing it. It must be back at the stored value."
 
 [p]
 order = 2
@@ -97,7 +97,7 @@ register = 36
 value = 50
 why = "Percent of the full voltage above which it checks whether it is stuck. The factory's 80 only reacts above 80, and we never let it have more, so it would never notice. Standing needs about 20. After 2 s without moving (register 35 = 200) it goes down to 20 % (register 34 = 20), and stays there until it is asked for less than that, or to push the other way. So the robot's program must notice a servo that let go: bit 5 of register 65."
 sure = "maker (TABLE) for what it does, firmware for the details. LeRobot's arms also set it below their limit: 25 with a limit of 50"
-not_measured = "Whether it really stays silent at 80, and how it recovers. Bench test: hold the arm still with the limit at 800, and see if it lets go."
+not_measured = "Whether it really stays silent at 80, and how it recovers. He shows it in use: a joint that is held still for longer than 2 s has to let go."
 
 # These are stored once, when the servo gets its number, with the lock off (55 = 0) and nothing moving.
 [stored]
