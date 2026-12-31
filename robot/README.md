@@ -171,7 +171,8 @@ In the simulator, driven in eight ways on small and large tables, beds, steps an
 
 - It is off after every start, and only the driver can switch it on. It asks for its walk like a driver, so all the rules above hold for it too.
 - Any push on a stick takes over at once. **Stop** ends it, and so do a fall, a battery that makes him sit, trouble with a servo, no pictures from the depth camera, and the end of the time. It never starts again by itself.
-- It goes on when the page is closed. Anybody who opens the page can press Stop.
+- It goes on when the page is closed. Anybody who opens the page can press Stop. The key on his back takes his power away, so he sinks down.
+- **When he has had no network for a minute, nobody can reach him.** Then he stops, sits down, and the page says why once he is back. An open page counts as reaching him, and so will a controller paired with him, once there is one. `network.py` asks every 5 s whether his Wi-Fi is up and its router still answers.
 - He doesn't wander on a table, if somebody has said that he stands on one.
 - **He doesn't know where the thick rugs are.** The map only knows the nearest 2 m and starts empty every time, so there are no places one can forbid him. The page says so at every start. Move a thick rug or close the door.
 - **Press Stop before you pick him up.** His knees only [tell him](#not-falling-off-things) while he isn't trying to walk, and while he wanders he nearly always is. So when he wants to turn and his motion sensor says that he doesn't, he stands still for 2.5 s. If his knees carry nothing then, he stops wandering, and otherwise he goes on. In simulation that takes about 4 s in somebody's hand. Until then he would walk on wherever somebody puts him down.
@@ -236,7 +237,7 @@ Nothing is built yet, so nothing here has ever moved a real part.
 | Depth camera, for the edges and the wandering (`depth_camera.py`, `seeing.py`) | Written, tested with a pretend camera in a simulated room, with holes, sun and late pictures | That it works over USB 2 at all: its maker doesn't say. That it says when a picture was taken. `uv run depth_camera.py` shows both |
 | Color camera, for the page (`color_camera.py`) | Written, tested with a stand-in for Raspberry Pi's program | That the camera is found, stands upright and shows its whole width. How late the picture is |
 | Eyes, sound | Missing | |
-| [Wandering](#wandering) (`wander.py`, `roaming.py`) | Written, tested in many simulated homes, and with the real robot's program in one simulated room | How well he sees real furniture. Whether [his computer keeps up](#walking-without-the-simulator). Whether he notices when somebody picks him up |
+| [Wandering](#wandering) (`wander.py`, `roaming.py`) | Written, tested in many simulated homes, and with the real robot's program in one simulated room | How well he sees real furniture. Whether [his computer keeps up](#walking-without-the-simulator). Whether he notices when somebody picks him up, or when his Wi-Fi is gone |
 | Switching his computer off before the battery is empty (`care.py`, `bob.service`) | Written, tested up to the point where the program ends | That systemd then really switches it off. At how many volts the battery's own protection cuts in: the shop doesn't say |
 
 ### What he sees
@@ -342,7 +343,7 @@ uv run main.py --diary FOLDER  # the simulated robot keeps one only when it is t
 - `server.py`: the web server and one WebSocket per page. Messages are defined in [`shared/`](../shared/).
 - `video.py`: the camera, encoded once as H.264 and sent to everybody watching with WebRTC. Sound can go over the same connection later.
 - `nearby.py`: the map of the nearest 2 m that the next two share. `edges.py`: not falling off things, see above.
-- `wander.py`: walking around by itself, see above. `roaming.py`: when it may. `senses.py` gives it what the simulated robot senses, and `judge_wander.py` tests it in many homes. `judge_edges.py` does that for the edges, `judge_stopping.py` measures how far it walks on when told to stop and how close its toes get to an edge, and `judge_rugs.py` tries thick rugs. `judge_soles.py` drives him over sills and rugs on harder and worn soles.
+- `wander.py`: walking around by itself, see above. `roaming.py`: when it may. `network.py`: whether anybody could reach him. `senses.py` gives it what the simulated robot senses, and `judge_wander.py` tests it in many homes. `judge_edges.py` does that for the edges, `judge_stopping.py` measures how far it walks on when told to stop and how close its toes get to an edge, and `judge_rugs.py` tries thick rugs. `judge_soles.py` drives him over sills and rugs on harder and worn soles.
 - `processor_time.py`: how much of a processor all of this needs, here or on the Pi.
 - `judge_delay.py`: how old the picture is that the driver sees, and how long a key takes to reach the robot, also over a slow network.
 - `page/`: the page, in TypeScript. `main.py` builds it when it changed.

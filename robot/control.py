@@ -14,7 +14,7 @@ from blocked import Blocked
 from care import Care
 from edges import Edges
 from nearby import Sight
-from roaming import BLIND, CARRIED, ON_A_TABLE, TIME_UP, Roaming
+from roaming import ALONE, BLIND, CARRIED, ON_A_TABLE, TIME_UP, UNREACHABLE, Roaming
 from robot import Said, State
 
 # When several want something, the first of these that is still sending gets it. Stop beats
@@ -86,6 +86,7 @@ class Control:
         self.stopped = False
         self.down = False
         self.problem, self.asked, self.saw = "", False, True
+        self.watched = False  # whether any page is connected. The server says so
         self.light, self.alone = False, 0.0  # the headlamp, and for how many s nobody has been driving
         self.walk = np.zeros(3)
         self.look = np.zeros(2)
@@ -303,6 +304,11 @@ class Control:
         roaming, wish = self.roaming, self.wishes["wandering"]
         if not state.sees or state.lifted:
             self.stop_wandering(CARRIED if state.sees else BLIND)
+        reachable = state.online or self.watched or now - self.wishes["controller"].heard < PAUSE
+        roaming.alone = 0.0 if reachable else roaming.alone + passed
+        if roaming.on and roaming.alone > ALONE:
+            self.stop_wandering()
+            self.care.want("sit", UNREACHABLE)
         if not roaming.on or not passed:
             roaming.rest(passed)
             return
