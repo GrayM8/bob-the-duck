@@ -21,9 +21,9 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 | [Head](#head) | **v4.13** | Dec 30, 2026, 18:50 | Looks the same as v4.12. The small pad inside on the head's floor, where the thin wires from the neck are tied down, sits 3 mm farther forward, so that they pass the regulator's wires. |
 | [Face](#face) | **v6.2** | Dec 30, 2026, 12:51 | The two upper screws sit a little lower and further in, because the recess of each head left a wall of only 0.1 mm at the upper edge, too thin to print. |
 | [Neck](#neck) | **v4.6** | Dec 30, 2026, 23:20 | Neck links v2.6. |
-| [Neck links](#neck-links) | **v2.6** | Dec 30, 2026, 23:20 | The right neck plate now holds the hardest fall 1.65 times over instead of 1.5: more plastic under the nod servo's two screws, which are 2 x 8 now, and rounded corners beside them. The turn link holds it 1.55 times over instead of 1.45, with the tilt servo's horn turned a little further. Weight and looks stay the same. |
+| [Neck links](#neck-links) | **v2.7** | Dec 31, 2026, 00:11 | One corner of the wire tray is cut off, so that the post slides onto the turn link straight. |
 | [Body](#body) | **v3.10** | Dec 30, 2026, 19:08 | Inner frame v1.7: a back cage that holds half as much again. |
-| [Tail cover](#tail-cover) | **v4.1** | Dec 30, 2026, 04:28 | 0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before. |
+| [Tail cover](#tail-cover) | **v4.2** | Dec 31, 2026, 00:11 | The black catch is screwed on from inside with two M2 x 6. Before, nothing held it. |
 | [Inner frame](#inner-frame) | **v1.7** | Dec 30, 2026, 19:08 | Four more screws hold the back cage's feet, two on each side, from the bays of the hip servos. In the hardest fall the cage now holds 1.7 times what comes. Before it was 1.05. Its corners are rounder, and the front deck has four holes for the screws. 4 g more. |
 | [Battery cradle](#battery-cradle) | **v3.3** | Dec 30, 2026, 16:04 | A strip beside the bar's slot grows out of the wall at 45 degrees now, because it would have started in the air while printing. It holds as much as before. |
 | [Hips](#hips) | **v4.3** | Dec 30, 2026, 22:32 | Hip bracket v1.5. |
@@ -99,7 +99,7 @@ The black cover around the neck, and the two plates under it that carry the head
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.6 | Dec 30, 2026, 23:20 | **in use** | Neck links v2.6. |
+| v4.6 | Dec 30, 2026, 23:20, [`53f3997`](https://github.com/GrayM8/bob-the-duck/commit/53f3997) | **in use** | Neck links v2.6. |
 | v4.5 | Dec 30, 2026, 17:56, [`1e9c44c`](https://github.com/GrayM8/bob-the-duck/commit/1e9c44c) | replaced | Neck links v2.5: a head yoke that is 6 g lighter. |
 | v4.4 | Dec 30, 2026, 16:48, [`8086f93`](https://github.com/GrayM8/bob-the-duck/commit/8086f93) | replaced | Pockets inside both halves of the cover, 4.9 g together. Outside it looks the same, with 2 mm of wall there. And neck links v2.4. |
 | v4.3 | Dec 30, 2026, 16:04, [`757ba03`](https://github.com/GrayM8/bob-the-duck/commit/757ba03) | replaced | Neck links v2.3. |
@@ -118,7 +118,8 @@ The three parts between the neck plates and the head: they join the servos that 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v2.6 | Dec 30, 2026, 23:20 | **in use** | The right neck plate now holds the hardest fall 1.65 times over instead of 1.5: more plastic under the nod servo's two screws, which are 2 x 8 now, and rounded corners beside them. The turn link holds it 1.55 times over instead of 1.45, with the tilt servo's horn turned a little further. Weight and looks stay the same. |
+| v2.7 | Dec 31, 2026, 00:11 | **in use** | One corner of the wire tray is cut off, so that the post slides onto the turn link straight. |
+| v2.6 | Dec 30, 2026, 23:20, [`53f3997`](https://github.com/GrayM8/bob-the-duck/commit/53f3997) | replaced | The right neck plate now holds the hardest fall 1.65 times over instead of 1.5: more plastic under the nod servo's two screws, which are 2 x 8 now, and rounded corners beside them. The turn link holds it 1.55 times over instead of 1.45, with the tilt servo's horn turned a little further. Weight and looks stay the same. |
 | v2.5 | Dec 30, 2026, 17:58, [`1e9c44c`](https://github.com/GrayM8/bob-the-duck/commit/1e9c44c) | replaced | The head yoke weighs 6 g less: its ring is hollow inside, with walls of 1.8 mm, and the bearing's pin is hollow and as short as the flat 6704 bearing. As strong as before. |
 | v2.4 | Dec 30, 2026, 16:48, [`8086f93`](https://github.com/GrayM8/bob-the-duck/commit/8086f93) | replaced | The head servo holder is 3.5 g lighter: two short shelves on each side instead of one long one, and thinner side walls. It still holds 1.87 times the hardest fall. The yoke's pin has a narrower shoulder for the head's smaller bearing. |
 | v2.3 | Dec 30, 2026, 16:04, [`757ba03`](https://github.com/GrayM8/bob-the-duck/commit/757ba03) | replaced | The tray for the head's wires is wider on the left, where they roll as the head turns, so that they can bend less and last longer. Their new ways through it come in a change of their own. The tray hangs on four arms of the head yoke instead of two. With them the turn link still holds the hardest fall 1.6 times over. |
@@ -161,7 +162,8 @@ The white back of the body, with the openings for the power button and the charg
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.1 | Dec 30, 2026, 04:28, [`3b7956f`](https://github.com/GrayM8/bob-the-duck/commit/3b7956f) | **in use** | 0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before. |
+| v4.2 | Dec 31, 2026, 00:11 | **in use** | The black catch is screwed on from inside with two M2 x 6. Before, nothing held it. |
+| v4.1 | Dec 30, 2026, 04:28, [`3b7956f`](https://github.com/GrayM8/bob-the-duck/commit/3b7956f) | replaced | 0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before. |
 | v4 | Dec 30, 2026, 02:55, [`580c5f3`](https://github.com/GrayM8/bob-the-duck/commit/580c5f3) | replaced | Smooth, without the dish: only the key of the power button and its slit of light look out. |
 | v3 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | replaced | A dish around the power switch, so that a fingertip reaches it instead of a fingernail. |
 | v2 | Dec 29, 2026, 11:36, [`801340e`](https://github.com/GrayM8/bob-the-duck/commit/801340e) | replaced | Slides off without any wires, because battery, switch and charging jack stay in the body. A round rim for the charging jack. |

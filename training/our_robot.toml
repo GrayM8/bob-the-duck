@@ -498,7 +498,7 @@ color = "#17181a"
 
 [section.trunk_assembly]
 name = "trunk"
-grams = 1010.9
+grams = 1011.2
 at = [-51.2, -0.1, 46.8]
 
 [section.hip_roll_assembly]

@@ -351,6 +351,7 @@ def wire_tray():
     s -= body(layer(lo + t, lambda a: lip(a) + t - cut(a) * (1 - t / 5.4) - slope(a)), layer(lo + 5.9, lip), layer(top + 1, lip))
     s = (s - rod(2 * r0, (x, y, lo - 1), (x, y, top + 1))) & box(-38.6, 99, -99, 99, 0, 300)
     s -= prism("top", [around(26, 141.5), around(42, 153), around(42, 165), around(26, 165)], lo - 1, top)     # the nod cheek slides out past this corner
+    s -= prism("side", [(43.4, top + 1), (45.2, 186.0), (50, 186.0), (50, top + 1)], 23, 27.6)     # and this one passes the turn link when the post slides on from behind
     s += box(-38.6, -38.6 + t, y - 25, y + 25, lo, 187.4) & rod(2 * r1 + 1, (x, y, lo), (x, y, top))
     for f, wide in zip(FINS, EARS):
         half, foot = lip(f) * math.sin(math.radians(wide)), 6      # each ear gets wider toward the lip, so that it doesn't break off there

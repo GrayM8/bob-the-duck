@@ -6,7 +6,7 @@
  "antenna_right_rod": {"volume": 1.1, "minutes": 5.8, "grams": 1.07, "support": 0.22, "brim": 0.09, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
  "battery_bar": {"volume": 6.25, "minutes": 17.7, "grams": 6.16, "support": 0, "brim": 0, "warnings": [], "warns": false, "missing": [], "in_air": [], "rings": []},
  "battery_cradle": {"volume": 49.38, "minutes": 137.5, "grams": 48.92, "support": 0, "brim": 0.64, "warnings": ["bed_temperature_too_high_than_filament"], "warns": true, "missing": [], "in_air": [], "rings": []},
- "battery_latch": {"volume": 2.94, "minutes": 6.9, "grams": 2.56, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
+ "battery_latch": {"volume": 2.92, "minutes": 7.9, "grams": 2.58, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
  "bearing_mount": {"volume": 6.29, "minutes": 20.1, "grams": 6.46, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
  "button_housing": {"volume": 3.91, "minutes": 16.7, "grams": 3.91, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": [{"at": [-126.3, -2.4, 74.5], "long": 16.9}]},
  "button_key": {"volume": 0.72, "minutes": 3.7, "grams": 0.71, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
@@ -78,7 +78,7 @@
  "trunk_bottom": {"volume": 44.93, "minutes": 137.6, "grams": 43.65, "support": 0, "brim": 0.41, "warnings": [], "warns": true, "missing": [], "in_air": [], "rings": []},
  "trunk_front": {"volume": 53.5, "minutes": 117.1, "grams": 51.9, "support": 0, "brim": 0.47, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
  "trunk_mid": {"volume": 43.03, "minutes": 157.1, "grams": 42.58, "support": 6.93, "brim": 0.45, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
- "trunk_tail": {"volume": 76.61, "minutes": 170.3, "grams": 75.87, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": true, "missing": [], "in_air": [], "rings": []},
+ "trunk_tail": {"volume": 76.59, "minutes": 170.4, "grams": 75.84, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": true, "missing": [], "in_air": [], "rings": []},
  "trunk_top_back": {"volume": 52.34, "minutes": 143.1, "grams": 52.89, "support": 0, "brim": 0.35, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
  "trunk_top_front": {"volume": 65.04, "minutes": 207.3, "grams": 63.38, "support": 0, "brim": 0.53, "warnings": [], "warns": false, "missing": [], "in_air": [], "rings": []},
  "washer_back_left": {"volume": 0.11, "minutes": 2.7, "grams": 0.13, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
@@ -91,5 +91,5 @@
  "washer_roof_3": {"volume": 0.11, "minutes": 2.7, "grams": 0.13, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
  "washer_side_left": {"volume": 0.11, "minutes": 2.8, "grams": 0.13, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
  "washer_side_right": {"volume": 0.11, "minutes": 2.8, "grams": 0.13, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
- "wire_tray": {"volume": 8.74, "minutes": 37.0, "grams": 8.54, "support": 1.27, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []}
+ "wire_tray": {"volume": 8.73, "minutes": 36.8, "grams": 8.53, "support": 1.27, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []}
 }

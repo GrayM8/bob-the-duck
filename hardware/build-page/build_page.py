@@ -23,6 +23,7 @@ import results  # noqa: E402
 import versions  # noqa: E402
 
 import connections  # noqa: E402
+from robot import not_yet  # noqa: E402
 
 OUT = HERE / "_out" / "index.html"
 REPO = "https://github.com/GrayM8/bob-the-duck"
@@ -301,6 +302,7 @@ def page(robot: Robot | None = None) -> str:
 <p class="now">{escape(state())}</p>
 <p class="lede">Nothing has to be bought yet. It's one order, and {NUMBERS[len(checks())].lower()} short checks come with putting him together.</p>
 <p class="lede">{coming()}The list and the steps come from his 3D model.</p>
+{f'<p class="lede"><b>Don&#39;t print these yet:</b> {escape(waiting)}</p>' if (waiting := not_yet(robot.model.items)) else ""}
 </div>
 <dl class="figs">
 <div><dt>Everything for one robot</dt><dd>{about(said["robot"])}</dd></div>

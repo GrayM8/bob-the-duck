@@ -31,7 +31,7 @@ from core import Item, turned
 from layers import HEIGHT, NOZZLE, Layers, solid_of, turn_up
 from overhangs import overhangs
 from parts.plastics import ASA, CLEAR, NYLON, SOFT_TPU, TPU, sliced
-from robot import robot
+from robot import NOT_YET, not_yet, robot
 from thin_walls import thin_skins, thin_walls
 
 HERE = Path(__file__).parent
@@ -433,6 +433,8 @@ def page(found: dict[str, dict]) -> str:
         grams = sum((one["grams"] + one["support"] + one["brim"]) * row.many for row in mine if (one := row.sliced))
         hours = sum(one["minutes"] * row.many for row in mine if (one := row.sliced)) / 60
         lines.append(f"| {kind} | {sum(row.many for row in mine)} | {weight(grams)} | {max(1, round(hours))} | {PLASTICS[mine[0].items[0].part.material].how} |")
+    if waiting := not_yet([row.items[0] for row in every]):
+        lines[1:1] = [f"**Don't print these yet:** {waiting}", ""]
     lines += ["", LEGEND]
     for title, areas in SECTIONS.items():
         lines += [f"## {title}", "", "| Part | How many in all | Filament | Walls | Stands on | Supports | Size on the bed, mm | Time each | Grams each | Watch out for |", "|---|---|---|---|---|---|---|---|---|---|"]
@@ -444,7 +446,7 @@ def page(found: dict[str, dict]) -> str:
             real = row.sliced or {}
             support = how.support + (f", {weight(real['support'])}" if real else "") if how.support else ""
             across, deep, tall = (round(x) for x in one["size"])
-            note = ". ".join(words.rstrip(".") for words in (["Use a brim"] if how.brim else []) + closed(row.found["closed"]) + ([how.note] if how.note else []))
+            note = ". ".join(words.rstrip(".") for words in (["Use a brim"] if how.brim else []) + closed(row.found["closed"]) + ([how.note] if how.note else []) + (["**Don't print it yet**"] if item.id in NOT_YET else []))
             lines.append(f"| {row.name} | {row.many} | {filament(item)} | {'solid' if settings(item)[1] == 1 else 'cover'} | {how.stands_on[0].upper() + how.stands_on[1:]} | {support} | {across} x {deep}, {tall} tall | {clock(real['minutes']) if real else '?'} | {weight(real['grams']) if real else '?'} | {note} |")
         lines.append("")
     lines += ["## Not right yet", ""]
