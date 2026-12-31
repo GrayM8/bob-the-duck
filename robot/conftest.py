@@ -61,6 +61,9 @@ class PretendRobot:
         self.stop()
         self.be("fallen")
 
+    def close(self):
+        self.closed = True
+
     def picture(self):
         self.filming = True
         time.sleep(1 / 30)

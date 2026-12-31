@@ -12,7 +12,7 @@ import numpy as np
 import onnxruntime as ort
 
 from falling import Falling
-from servo_watch import EASY, SLOWLY, Do
+from servo_watch import EASY, SLOWLY, Do, ServoWatch
 from steady import Settings, Steady
 
 TICK = 0.02  # s
@@ -131,6 +131,7 @@ class Mind:
         self.slowly = np.inf  # rad/s, no goal moves faster than this until it stands again
         self.easy = {}  # the same for single joints, by their place in JOINTS
         self.instead = {}  # rad, goals for single joints whatever it wants to do with them
+        self.hung = False  # True while it hangs on a strap: it moves slowly into its stance instead of getting up
         self.targets = self.stand.copy()  # rad, where every joint should go
         self.start("walking")
 
@@ -157,10 +158,14 @@ class Mind:
     # --- What it wants
 
     @property
+    def effort(self) -> float:
+        """How hard the servos may push for what it is doing. In a fall not at all: then the motors only brake."""
+        return {"walking": 1.0, "sitting": 1.0, "falling": 0.0}.get(self.doing, self.GETUP_FORCE)
+
+    @property
     def share(self) -> np.ndarray:
-        """How hard each servo may push, from what it is doing and what the servos are allowed. 0 while limp."""
-        share = {"walking": 1.0, "sitting": 1.0, "falling": 0.0}.get(self.doing, self.GETUP_FORCE)
-        return np.zeros(len(JOINTS)) if self.limp else share * self.strength * np.ones(len(JOINTS))
+        """The same for each servo, and with what ServoWatch allows. 0 while limp."""
+        return np.zeros(len(JOINTS)) if self.limp else self.effort * self.strength * np.ones(len(JOINTS))
 
     @property
     def down(self) -> bool:
@@ -216,6 +221,9 @@ class Mind:
         self.seen = (self.seen or [now] * self.MEMORY)[1:] + [now]
         return np.concatenate([part for each in zip(*self.seen, strict=True) for part in each])
 
+    def in_stance(self) -> bool:
+        return bool(np.abs(self.targets - self.stand)[self.legs].max() < 0.02)
+
     def keep_off_the_stops(self, targets: np.ndarray) -> np.ndarray:
         """Without this it slams its joints into them while it tries to catch itself."""
         return np.clip(targets, self.low + self.ROOM, self.high - self.ROOM)
@@ -246,7 +254,8 @@ class Mind:
             step = TICK / self.CROUCHES_IN
             self.sunk = float(np.clip(self.sunk + (step if self.rest else -step), 0.0, 1.0))
             goal = self.stand + (self.crouch - self.stand) * (0.5 - 0.5 * np.cos(np.pi * self.sunk))
-            self.targets = np.clip(goal, before - TICK, before + TICK)  # 1 rad/s
+            step = (0.5 if self.hung else 1.0) * TICK
+            self.targets = np.clip(goal, before - step, before + step)
         for joint, slowly in self.easy.items():
             step = slowly * TICK
             self.targets[joint] = np.clip(self.targets[joint], before[joint] - step, before[joint] + step)
@@ -273,7 +282,7 @@ class Mind:
                 self.start("falling")
             elif self.doing == "walking" and self.rest and self.quiet > 1.0:
                 self.start("sitting")
-            elif self.doing == "sitting" and not self.rest and self.sunk == 0:
+            elif self.doing == "sitting" and not self.rest and self.sunk == 0 and self.in_stance():
                 self.start("walking")
         elif self.doing == "falling":
             self.steady = self.steady + TICK if turning < self.CALM else 0.0
@@ -291,7 +300,7 @@ class Mind:
             self.steady = self.steady + TICK if turning < self.CALM else 0.0
             rested = min(self.steady, self.time - 0.3) > 0.2 or self.time > 1.5
             if rested and np.min(self.strength) >= 1:
-                self.start("getting up")
+                self.start("sitting" if self.hung else "getting up")
         elif self.doing == "getting up":
             standing = self.upright > 0.98 and np.abs(angles - self.stand).max() < self.CLOSE
             self.steady = self.steady + TICK if standing and turning < self.CALM else 0.0
@@ -300,3 +309,44 @@ class Mind:
             elif self.time > self.STUCK:
                 self.start("lying")
                 self.targets = self.stand.copy()
+
+
+class Commanded:
+    """What control.py may ask for, the same for the real and the simulated robot."""
+
+    mind: Mind
+    watch: ServoWatch
+
+    @property
+    def doing(self) -> str:
+        """In the words of robot.State."""
+        mind = self.mind
+        if mind.doing == "getting up":
+            return "getting up"
+        if mind.doing == "sitting" and not mind.fallen:
+            return "sitting"
+        if mind.down:
+            return "fallen"
+        return "walking" if np.abs(mind.command).max() > 0.03 else "standing"
+
+    def drive(self, forward: float, left: float, turn_left: float):
+        if self.mind.hold:  # after a stop, so somebody had a look
+            self.watch.try_again()
+        self.mind.hold = self.mind.rest = False
+        self.mind.drive(forward, left, turn_left)
+
+    def look(self, up: float, left: float):
+        if not self.mind.down:
+            self.mind.head_pose[1:3] = up, left
+
+    def stop(self):
+        self.mind.drive()
+        self.mind.hold = True
+
+    def sit(self):
+        self.stop()
+        self.mind.rest = True
+
+    def let_go(self):
+        self.stop()
+        self.watch.give_up()

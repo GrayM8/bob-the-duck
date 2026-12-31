@@ -1,0 +1,236 @@
+"""The real robot: 50 times a second it asks its servos and its motion sensor, thinks, and tells its servos.
+
+It does the same as the simulated one, with the same lines: mind.py decides where every joint goes, servo_watch.py
+whether the servos may move at all, control.py what the driver may do. Here is the only place that holds the servos.
+On any doubt they go limp: no word from the motion sensor, a servo that is missing, a program that hung, or a goal that
+isn't a number. Then he wakes up again as after switching on, limp first.
+
+    uv run main.py --real --strap    # the first times, hanging on a strap. He asks before every new step
+    uv run main.py --real            # lies on the floor, and gets up when somebody presses Carry on
+
+**Nobody has run this on a real robot yet.** The tests run it against simulated hardware, which only sees the bytes on
+the wires (pretend_robot.py).
+"""
+
+import os
+import socket
+import time
+
+import numpy as np
+
+from care import percent_at
+from mind import JOINTS, LEGS, TICK, Commanded, Mind
+from motion_sensor import LOST, MotionSensor, Trouble
+from robot import X264, Said, State
+from servo_watch import Heard
+from servos import Servos
+from steps import Steps
+
+SENSOR_LOST = "He doesn't feel which way is up, so he let go. Check the motion sensor's cable, and hold him still for a moment."
+NOT_A_NUMBER = "His walk said something that isn't a number, so he let go."
+
+# On the strap. Each one waits for Carry on
+AWAKE = "He is awake and holds still. Nothing jerked, nothing gets hot? Press Carry on, and he moves slowly into the pose he stands in."
+IN_THE_AIR = "He stands in the air. Are both legs alike, and the feet flat? Press Carry on, and he takes steps in the air for 5 seconds."
+TO_THE_FLOOR = "Now let his feet down to the floor, and keep the strap in your hand. When he stands, press Carry on. From then on you drive him."
+LYING = "He is awake. Clear the floor around him and press Carry on, and he gets up."
+STEPS_FOR = 5.0  # s
+STEP_SPEED = 0.1  # m/s
+
+
+class RealMind(Mind):
+    """Knows only what the sensors say."""
+
+    def __init__(self, *policies):
+        super().__init__(*policies)
+        self.felt = [np.zeros(3), np.array([0.0, 0.0, -1.0]), np.zeros(len(JOINTS)), np.zeros(len(JOINTS))]
+        self.begin()
+        self.limp, self.hold = True, True
+        self.start("falling")
+
+    def sense(self) -> list[np.ndarray]:
+        return [part.copy() for part in self.felt]
+
+
+class RealRobot(Commanded):
+    SIMULATED = False
+    VIEW = 62
+    DEPTH = False  # its cameras come later
+    ENCODER = X264
+
+    def __init__(self, port, sensor: MotionSensor, strap: bool = False, clock=time.monotonic, sleep=time.sleep):
+        """port: the servos' serial port. strap: he hangs on one, for the first times."""
+        self.clock, self.sleep = clock, sleep
+        self.servos, self.sensor = Servos(port, clock), sensor
+        self.watch = self.servos.watch
+        self.mind = RealMind()
+        self.mind.hung = strap
+        self.heard = Heard(False, dict.fromkeys(JOINTS))
+        self.do = self.watch.step(clock(), self.heard)
+        self.doubt = ""
+        self.angles, self.speeds = self.mind.stand.copy(), np.zeros(len(JOINTS))
+        self.known = {}  # the last thing every servo said
+        self.volts = None
+        self.steps, self.going, self.where = Steps(), np.zeros(2), np.zeros(3)
+        self.speed = 0.0
+        self.question = AWAKE if strap else LYING
+        self.asked = False  # it waits for the answer
+        self.stage_for = 0.0  # s
+        self.stopped = False  # by somebody, or by a rule
+        self.rounds, self.longest = 0, 0.0
+        self.due = clock()
+        try:
+            self.sensor.start()
+        except (OSError, Trouble) as error:
+            self.sensor.broken = str(error)  # it goes on trying
+
+    # --- A round
+
+    def tick(self):
+        now = self.clock()
+        if self.doubt:
+            self.watch.start_over()
+        self.do = self.watch.step(now, self.heard)
+        mind, self.thought = self.mind, False
+        on_feet = mind.doing in ("walking", "sitting") and not mind.limp
+        standing = on_feet and np.abs(mind.command).max() < 0.03
+        self.heard = self.servos.round(self.do, self.think, on_feet=on_feet, standing=standing)
+        if not self.thought:  # nothing was said to them, but he still feels how he lies
+            self.think()
+        self.first_steps()
+        self.longest = max(self.longest, self.clock() - now)
+        self.alive()
+        self.due += TICK
+        if (wait := self.due - self.clock()) > 0:
+            self.sleep(wait)
+        elif wait < -0.2:
+            self.due = self.clock()  # too far behind to catch up
+
+    def think(self) -> tuple[dict, float] | None:
+        """Where every joint should go now, and how hard it may push. None: let go of everything."""
+        self.thought = True
+        motion = self.sensor.read()
+        for i, joint in enumerate(JOINTS):
+            if reading := self.servos.readings[joint]:
+                self.known[joint] = reading
+                self.angles[i], self.speeds[i] = reading.angle, reading.speed
+            else:
+                self.speeds[i] = 0.0  # it is where it was, as far as he knows
+        mind, legs = self.mind, self.mind.legs
+        mind.felt = [motion.turning, motion.down, self.angles, self.speeds]
+        self.doubt = SENSOR_LOST if motion.age > LOST else ""
+        mind.obey(self.do)
+        if self.doubt:
+            mind.limp = True
+        mind.think()
+        if not np.isfinite(mind.targets).all():
+            self.doubt, mind.limp = NOT_A_NUMBER, True
+            mind.targets = self.angles.copy()
+        if mind.doing == "walking":
+            self.going = self.steps.step(self.angles[legs], mind.targets[legs], motion.down, motion.turning)
+        else:
+            self.steps.reset()
+            self.going = np.zeros(2)
+        self.follow(motion.turning)
+        if self.doubt:
+            return None
+        return dict(zip(JOINTS, mind.targets.tolist(), strict=True)), mind.effort
+
+    def follow(self, turning: np.ndarray):
+        """Where he is by his own steps, and how fast."""
+        self.where[2] += turning[2] * TICK
+        c, s = np.cos(self.where[2]), np.sin(self.where[2])
+        self.where[:2] += np.array([c * self.going[0] - s * self.going[1], s * self.going[0] + c * self.going[1]]) * TICK
+        self.speed += (np.hypot(*self.going) - self.speed) * TICK / 0.5
+
+    def alive(self):
+        """Tells systemd that this loop still runs. If it stops, systemd starts the program anew: see bob.service."""
+        self.rounds += 1
+        if (name := os.environ.get("NOTIFY_SOCKET")) and self.rounds % 10 == 0:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as line:
+                line.sendto(b"READY=1\nWATCHDOG=1", name.replace("@", "\0", 1))
+
+    # --- The first steps, one after the other
+
+    def first_steps(self):
+        """When what he was told is done, he asks the next question. After any doubt he asks the same one again."""
+        mind = self.mind
+        if not self.question or not self.do.ready or self.doubt:
+            self.stage_for, self.asked = 0.0, False
+            return
+        if self.asked:
+            return
+        self.stage_for += TICK
+        if self.question == IN_THE_AIR and (mind.doing != "walking" or self.stage_for < 1.0):
+            return
+        if self.question == TO_THE_FLOOR:
+            stepping = self.stage_for < STEPS_FOR
+            mind.drive(STEP_SPEED if stepping else 0.0)
+            if self.stage_for < STEPS_FOR + 1.0:
+                return
+        self.asked = True
+
+    def stop(self):
+        super().stop()
+        self.stopped = True
+
+    def drive(self, forward, left, turn_left):
+        if self.stopped:  # until now, so somebody had a look
+            self.stopped = False
+            self.watch.try_again()
+        if self.asked:  # somebody pressed Carry on
+            self.asked, self.stage_for = False, 0.0
+            self.question = {AWAKE: IN_THE_AIR, IN_THE_AIR: TO_THE_FLOOR}.get(self.question, "")
+            if not self.question:
+                self.mind.hung = False
+        if self.question == TO_THE_FLOOR:
+            self.mind.hold = False  # and first_steps() says where to
+        elif self.question in (AWAKE, LYING):
+            super().stop()  # not before he has asked
+        else:
+            super().drive(*(0, 0, 0) if self.question else (forward, left, turn_left))
+
+    # --- What he says
+
+    def read(self) -> State:
+        said = [self.servos.readings[joint] for joint in JOINTS]
+        volts = max((reading.volts for reading in said if reading), default=None)
+        if volts is not None:
+            self.volts = volts if self.volts is None else self.volts + (volts - self.volts) * TICK / 10
+        hottest = max(self.known, key=lambda joint: self.known[joint].celsius, default=LEGS[0])
+        return State(
+            doing=self.doing,
+            speed=float(self.speed),
+            tilt=float(np.arccos(np.clip(self.mind.upright, -1, 1))),
+            battery=percent_at(self.volts) if self.volts else 0.0,
+            hottest=hottest.replace("_", " "),
+            celsius=float(self.known[hottest].celsius) if self.known else 0.0,
+            where=tuple(self.where),
+            going=tuple(self.going),
+            problem=self.problem(),
+            warning=self.do.warning,
+            stay=self.do.stay,
+            asks=self.asked,
+        )
+
+    def problem(self) -> str:
+        limp = self.watch.doing in ("resting", "gave up", "switching on")  # then the servos are the first thing to look at
+        first, second = (self.do.problem, self.doubt) if limp else (self.doubt, self.do.problem)
+        return first or second or (self.question if self.asked else "")
+
+    def said(self) -> Said:
+        return self.servos.said()
+
+    def sights(self) -> list:
+        return []
+
+    def picture(self) -> np.ndarray:
+        time.sleep(0.1)
+        return np.full((480, 640, 3), 60, np.uint8)
+
+    def camera_off(self):
+        pass
+
+    def close(self):
+        """The last thing: all servos limp, and not a word more."""
+        self.servos.stop()
