@@ -23,7 +23,7 @@ let number = 0;
 const keys = new Set<string>();
 const walk = new Pad(at("walk"));
 const look = new Pad(at("look"));
-let pressed: Pressed = { go: false, stop: false, ahead: false };
+let pressed: Pressed = { go: false, stop: false, ahead: false, light: false };
 
 const link = new Link(version, {
   open() {
@@ -77,6 +77,10 @@ function onTable() {
   if (link.state?.driver === "you") link.send({ type: "on_table", on: !link.state.on_table });
 }
 
+function light() {
+  if (link.state?.driver === "you") link.send({ type: "light", on: !link.state.light });
+}
+
 function take(take_over: boolean) {
   drives = true;
   link.send({ type: "take_control", take_over });
@@ -90,11 +94,12 @@ function readGamepad(): Partial<Sticks> {
   // only let a page read it over HTTPS.
   const pad = document.hasFocus() && navigator.getGamepads?.().find((one) => one?.connected);
   if (!pad) return {};
-  const { go: goes, stop: stops, ahead, ...sticks } = fromGamepad(pad);
+  const { go: goes, stop: stops, ahead, light: lights, ...sticks } = fromGamepad(pad);
   const before = pressed;
-  pressed = { go: goes, stop: stops, ahead };
+  pressed = { go: goes, stop: stops, ahead, light: lights };
   if (stops && !before.stop) stop();
   if (ahead && !before.ahead) lookAhead();
+  if (lights && !before.light) light();
   if (goes && !before.go && mainButton(link.state) !== "Take over") go();
   return sticks;
 }
@@ -132,6 +137,8 @@ addEventListener("keydown", (event) => {
     lookAhead();
   } else if (event.code === "KeyT" && !event.repeat) {
     onTable();
+  } else if (event.code === "KeyF" && !event.repeat) {
+    light();
   } else if (event.code === "Enter" && !(event.target instanceof HTMLButtonElement)) {
     go();
   }
@@ -146,6 +153,7 @@ at("stop").addEventListener("click", stop);
 at("main").addEventListener("click", go);
 at("walk-on").addEventListener("click", walkOn);
 at("on-table").addEventListener("click", onTable);
+at("light").addEventListener("click", light);
 at("facing").addEventListener("click", lookAhead);
 addEventListener("contextmenu", (event) => {
   if ((event as PointerEvent).pointerType !== "mouse") event.preventDefault(); // a resting thumb
@@ -218,10 +226,12 @@ function show() {
   say("lamp", lost ? "Camera may be on" : state.camera ? `Camera on${watching}` : "Camera off");
   at("lamp").classList.toggle("on", state.camera && !lost);
   at("simulated").hidden = !link.simulated;
-  const table = at<HTMLButtonElement>("on-table");
-  table.ariaPressed = `${state.on_table}`;
-  table.disabled = lost || state.driver !== "you";
-  table.hidden = table.disabled && !state.on_table;
+  for (const [id, on] of [["on-table", state.on_table], ["light", state.light]] as const) {
+    const button = at<HTMLButtonElement>(id);
+    button.ariaPressed = `${on}`;
+    button.disabled = lost || state.driver !== "you";
+    button.hidden = button.disabled && !on; // others only see what is on
+  }
   say("battery-name", link.simulated ? "Simulated battery" : "Battery");
   say("heat-name", link.simulated ? "Simulated heat" : "Hottest servo");
   faces(state.look_left, state.look_up);

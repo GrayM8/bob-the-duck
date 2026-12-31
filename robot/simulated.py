@@ -22,6 +22,7 @@ from senses import Senses
 from servo_watch import PLUGS, Do, Heard, ServoWatch
 
 PICTURE = (960, 720)
+LAMP = (96, -14, 195.6)  # mm from the body's middle: hardware/model/parts/head_shell.py. Its reflector throws 76 degrees
 PICTURES_PER_SECOND = 30
 IN_FRONT = (0.5, 0.5, -0.5, -0.5)  # turns MuJoCo's cameras, which look down, to look ahead
 
@@ -160,6 +161,7 @@ class SimulatedRobot(Commanded):
         self.put_back()
         self.senses = Senses(self.duck, World(room.home(on_table)), ["depth camera"], 0, {})
         self.new = []
+        self.lamp = False
         self.motors = [self.duck.data.actuator(joint).id for joint in JOINTS]
         self.rated = robot["servo"]["rated_torque"]
         self.heat = np.full(len(JOINTS), ROOM_TEMPERATURE)
@@ -228,6 +230,7 @@ class SimulatedRobot(Commanded):
         hottest = int(self.heat.argmax())
         return State(
             doing=self.doing,
+            lamp=self.lamp,
             speed=float(self.speed),
             tilt=math.acos(min(1.0, max(-1.0, duck.upright))),
             battery=float(100 * self.charge / BATTERY),
@@ -260,6 +263,10 @@ class SimulatedRobot(Commanded):
     def sights(self):
         new, self.new = self.new, []
         return new
+
+    def light(self, on: bool):
+        self.lamp = on
+        self.duck.model.light("headlamp").active[0] = on
 
     def switch_off(self):
         return False  # this computer isn't his
@@ -298,3 +305,7 @@ def furnish(spec: mujoco.MjSpec, robot: dict, table: bool):
         fovy=math.degrees(2 * math.atan(math.tan(half) * height / width)),
         quat=IN_FRONT,
     )
+    place_on(spec)("head_assembly", "headlamp spot", LAMP).add_light(
+        name="headlamp", active=False, dir=[1, 0, 0], type=mujoco.mjtLightType.mjLIGHT_SPOT, cutoff=38, exponent=4,
+        diffuse=[0.9] * 3, specular=[0.2] * 3, attenuation=[1, 0, 0.15], castshadow=False,
+    )  # fmt: skip

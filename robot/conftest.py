@@ -61,6 +61,9 @@ class PretendRobot:
         self.stop()
         self.be("fallen")
 
+    def light(self, on):
+        self.state = dataclasses.replace(self.state, lamp=on)
+
     def switch_off(self):
         return True
 

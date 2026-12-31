@@ -35,4 +35,6 @@ why = "Every signal has ground or 3.3 V beside it, and no two signals touch"
 sends = 8  # GPIO14, one wire for both eyes
 
 [headlamp]
-switch = 12  # GPIO18, to the lamp's transistor. Not GPIO12 or 13: the servos have them
+switch = 12  # to the lamp's transistor, where 10 k keep it off without the computer
+gpio = 18  # the same pin's other name. Not GPIO12 or 13: the servos have them
+code = "robot/extras.py"
