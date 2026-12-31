@@ -426,7 +426,9 @@ def screwdrivers(robot: Robot, solids: list[Solid]) -> list[Clash]:
         top = np.array(item.at) + out * (solid.pieces[0][0] @ out - np.array(item.at) @ out).max()
         driver = rod(top + 0.2 * out, out, *DRIVER)
         present = there.get(item.id, set(known) - gone(item, solids)) | set(item.may_touch)
-        others = [known[id] for id in sorted(present) if id in known and id != item.id]
+        # the inserts are pressed in first of all, but each only comes along with the part it sits in
+        present = {id for id in present if id in known and not (known[id].item.part.id.startswith("insert_") and known[id].item.held_by[0] not in present)}
+        others = [known[id] for id in sorted(present) if id != item.id]
         nearby = [body["joint"] for body in joints.bodies() if body["joint"] and item.on in (body["id"], body["parent"])]
         tries = [{}, *({joint["name"]: float(angle)} for joint in nearby for angle in np.linspace(joint["min"], joint["max"], 15))]
         best = None

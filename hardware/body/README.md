@@ -25,7 +25,7 @@ Print the cradle standing on its back plate, without supports.
 
 ## The head in numbers
 
-227 mm long, 196 wide and 70 tall without the antennas: x from -103.8 to 123 and z from 170 to 240, in mm from the base point with the robot standing straight-legged. About 750 g without the antennas, which add 7 g each, and its middle is at (31, -3, 206). Added up from the [3D model](../model/) on December 30, 2026, with `uv run made_of.py head` there. What the simulator counts with is in [`training/our_robot.toml`](../../training/our_robot.toml):
+227 mm long, 196 wide and 70 tall without the antennas: x from -103.8 to 123 and z from 170 to 240, in mm from the base point with the robot standing straight-legged. About 760 g without the antennas, which add 7 g each, and its middle is at (32, -3, 206). Added up from the [3D model](../model/) on December 30, 2026, with `uv run made_of.py head` there. What the simulator counts with is in [`training/our_robot.toml`](../../training/our_robot.toml):
 
 | | g |
 |---|---|
@@ -33,7 +33,7 @@ Print the cradle standing on its back plate, without supports.
 | electronics, with the antennas' adapter, foam and a 1 mm heat plate | 281 |
 | antenna servos | 26 |
 | tilt servo, its holder and the bearing | 74 |
-| screws and nuts | 33 |
+| screws, nuts and 32 brass inserts | 46 |
 | wires, estimated | 20 |
 
 **It gives a little in a fall.** Ten rubber washers, 9.2 mm wide and 2 mm thick, printed in TPU 85A, sit under the hood's eight screws and under the two long ones in the back. Tighten those only until the washers begin to give, with a drop of thread locker. The hood has solid blocks behind the face's lower corners, and the wall round each antenna ends 0.3 mm behind the antenna's hub, so the shell takes a blow there and not the servo's shaft. [LOADS.md](../model/LOADS.md) says how strong it is.

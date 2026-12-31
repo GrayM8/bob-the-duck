@@ -144,8 +144,14 @@
       {
         "version": "v4.11",
         "date": "2026-12-30 16:48",
-        "state": "in use",
+        "state": "replaced",
         "what": "Looks the same as v4.10 and weighs 24 g less. The back turns on a 6704ZZ bearing, 20 x 27 x 4 mm, which weighs 6 g instead of 18, in a smaller holder. The deck, the carrier behind the face and the middle of the black floor lost plastic that no fall uses. In 100 hard falls a cover cracks 8 to 43 times instead of 13 to 56."
+      },
+      {
+        "version": "v4.12",
+        "date": "2026-12-30 17:38",
+        "state": "in use",
+        "what": "The two lower screws of the face sit 3.5 mm farther in, because only 2 of the 6 mm of plastic that their brass inserts need were there. The nuts of the two upper ones lie behind the carrier now and pull it against the face, instead of in front of it. The model counts all brass inserts and nuts in the head, 14 g more."
       }
     ]
   },

@@ -16,10 +16,11 @@ import pytest
 import check
 import export
 import joints
+import design_rules as rules
 import screws
 import shapes
 import simulation
-from parts import hardware
+from parts import hardware, head_shell
 from robot import robot
 
 AREAS = {"head", "neck", "body", "left leg", "right leg", "antennas"}
@@ -179,7 +180,7 @@ def test_the_simulation_has_the_same_parts_and_weights():
     assert not lines, "\n".join(lines + ["Put it right with `uv run simulation.py --write`."])
 
 
-NECK_AND_HEAD = 1061  # g, with servos, screws and wires. When something up there gets lighter, take this down with it
+NECK_AND_HEAD = 1074  # g, with servos, screws, inserts and wires. When something up there gets lighter, take this down with it
 
 
 def test_neck_and_head_do_not_creep_up():
@@ -188,6 +189,23 @@ def test_neck_and_head_do_not_creep_up():
     weigh = {one["name"]: one["grams"] for one in simulation.sections(robot()).values()}
     here = {name: weigh[name] for name in ("neck lower", "neck upper", "neck yaw", "head", "left antenna", "right antenna")}
     assert sum(here.values()) < NECK_AND_HEAD + 0.5, here
+
+
+def test_the_heads_screws_bite_into_brass_or_nuts():
+    """Hood and back come off after a hard fall, so their screws may not cut into plastic: that wears out. And every screw that goes
+    into an insert or a nut has to reach far enough into it."""
+    head = head_shell.about()
+    covers = [name for name in head["screws"] if name.startswith(("roof", "side", "low", "cap", "back"))]
+    assert len(covers) == 14 and not set(covers) - set(head["inserts"])
+    for kind, long in (("inserts", lambda size: rules.INSERT[size].length), ("nuts", lambda size: rules.NUT[size][1])):
+        for name, metal in head[kind].items():
+            screw, out = head["screws"][name], np.array(head["screws"][name]["out"])
+            assert screw["size"] == metal["size"] and np.dot(out, metal["out"]) > 0.999, name
+            tip = np.array(screw["at"]) - out * screw["long"]
+            top = np.array(metal["at"]) + (out * long(metal["size"]) if kind == "nuts" else 0)  # a nut stands on its place, an insert hangs from it
+            deep = (top - tip) @ out
+            assert np.linalg.norm(top - tip - deep * out) < 0.05, f"{name} misses it"
+            assert deep > min(1.25 * rules.THREAD[metal["size"]], long(metal["size"]) - 0.01), f"{name} only reaches {deep:.1f} mm into it"
 
 
 def test_the_plugs_and_boards_in_the_head_come_out_again():

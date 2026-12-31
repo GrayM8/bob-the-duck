@@ -222,7 +222,7 @@ def the_steps(robot) -> str:
         start, more = first_words(step.text)
         new = versions_of(adds)
         shown = [items[id] for id in adds if id in items and items[id].part.kind in ("printed", "bought")]
-        parts = list(dict.fromkeys(item.part.name for item in shown if item.part.id != "insert_m3"))
+        parts = list(dict.fromkeys(item.part.name for item in shown if not item.part.id.startswith("insert_")))
         alone = "On the bench" if bench == TOGETHER and step.bench else ""
         meta = " · ".join(filter(None, [alone, f"Tool: {escape(step.tool[0].lower() + step.tool[1:])}" if step.tool else "", escape(new)]))
         inside = (f"<p>{escape(more)}</p>" if more else "") + (f'<p class="meta">Parts: {escape(", ".join(parts))}</p>' if parts else "")

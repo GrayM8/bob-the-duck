@@ -60,6 +60,7 @@ def gone_before(item: Item, items: list[Item]) -> set[str]:
         off |= {other.id for other in items if other.id.startswith(tuple(f"{side}_{part}" for part in ON_THE_SERVO))}
     if item.part.layer != "shell":
         off |= {other.id for other in items if other.area != item.area or other.part.layer == "shell"}
+    off |= {other.id for other in items if other.part.id.startswith("insert_") and other.held_by[0] in off}  # an insert goes with its part
     rides = {item.id} | {other.id for other in items if other.rides == item.id}  # parts held by this one stay on it
     while more := {other.id for other in items if rides & set(other.held_by)} - rides:
         rides |= more
