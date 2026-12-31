@@ -61,3 +61,12 @@ def test_a_part_with_less_reserve_than_the_loads_grew_is_named(monkeypatch):
     said = judge_frame.too_little_reserve(["left_hip_bracket", "nod_link"], {"also": [{"harder": {"getting up, middle": 1.1}}]})
     assert len(said) == 1 and "`left_hip_bracket` holds 2.15 and would then have only 1.95 of 2.0" in said[0]
     assert not judge_frame.too_little_reserve(["left_hip_bracket"], {"also": [{"harder": {"getting up, middle": 0.97}}]}) and not judge_frame.too_little_reserve(["left_hip_bracket"], {})
+
+
+def test_a_mirrored_fall_twice_is_the_fall_itself():
+    pytest.importorskip("ngsolve")  # worst_falls.py needs the solver
+    from worst_falls import mirrored
+    row = [float(n) for n in range(24)]
+    once = mirrored({"sections": {"trunk": {"fall 0": [row]}, **{k: {} for k in ("neck_lower", "neck_upper", "neck_yaw", "head")}}})
+    assert once["sections"]["trunk"]["fall 0"][0][:6] == [6, -7, 8, -9, 10, -11]  # the right hip's load on the left one
+    assert mirrored(once)["sections"]["trunk"]["fall 0"] == [row]

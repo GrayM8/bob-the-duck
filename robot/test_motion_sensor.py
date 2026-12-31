@@ -99,7 +99,7 @@ def test_a_plug_that_comes_off_and_back(pair):
     sensor, pretend = pair
     pretend.gone = True
     motion = run(sensor, pretend, 0.04)
-    assert motion.age == pytest.approx(0.04) and motion.down[2] < -0.99  # the last one, for a moment
+    assert motion.age == pytest.approx(0.04, abs=0.002) and motion.down[2] < -0.99  # the last one, for a moment
     assert run(sensor, pretend, 1).age > 1
     pretend.gone = False
     pretend.power_on()

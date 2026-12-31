@@ -1786,7 +1786,7 @@
      "got": "1.67",
      "measured": false,
      "passed": true,
-     "note": "Judged for falls to both sides. The hardest of 441 falls is still the one that was short before.",
+     "note": "In the hardest single fall, to both sides. It is still the one that was short before.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
@@ -1950,9 +1950,10 @@
       "get-up v4",
       "sole v2.1"
      ],
-     "got": "1.57",
+     "got": "1.56",
      "measured": false,
      "passed": true,
+     "note": "In the hardest single fall, to both sides.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
@@ -2034,10 +2035,10 @@
       "get-up v4",
       "sole v2.1"
      ],
-     "got": "1.54",
+     "got": "1.50",
      "measured": false,
-     "passed": true,
-     "note": "The right plate. The left one holds 1.85.",
+     "passed": false,
+     "note": "The right plate, a hair below 1.5 in one mirrored fall of 160. The left one holds 1.85.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
@@ -2119,10 +2120,10 @@
       "get-up v4",
       "sole v2.1"
      ],
-     "got": "1.52",
+     "got": "1.45",
      "measured": false,
-     "passed": true,
-     "note": "The least reserve of all parts.",
+     "passed": false,
+     "note": "In the hardest single fall, mirrored. 4 of 160 are below 1.5.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
@@ -4786,6 +4787,65 @@
      "note": "Mostly forward at a sill or a rug. 4192 hard hits on the gears in 10 minutes, turned back at 60 of 889 edges. A state of walk v3.1, v31p-6000: 2 falls, 389 hits, 38 of 1011 edges.",
      "from": "robot/README.md",
      "commit": "b537f61"
+    }
+   ]
+  },
+  "real-program": {
+   "group": "walking",
+   "name": "The program for the real robot",
+   "what": "It walks a simulated body that it only reaches through the bytes on the servos' and the motion sensor's wires. How much its way differs from the simulator's own over 8 s.",
+   "goal": "15 % at most",
+   "run": "cd robot && uv run pytest test_hardware.py -s -k like_the_simulated",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v3",
+      "get-up v4",
+      "head steadying v4.1"
+     ],
+     "got": "1.5 %",
+     "measured": false,
+     "passed": true,
+     "note": "He leans as much as there, 4 degrees at most. No real part has seen this program yet.",
+     "from": "robot/README.md",
+     "commit": "66c33eb"
+    }
+   ]
+  },
+  "round-time": {
+   "group": "walking",
+   "name": "One round of his program",
+   "what": "He asks all servos and the motion sensor, thinks, and tells the servos where to go, 50 times a second.",
+   "goal": "under 20 ms",
+   "run": "cd robot && uv run round_time.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v3",
+      "get-up v4"
+     ],
+     "got": "7 ms on a PC",
+     "measured": false,
+     "passed": true,
+     "note": "2 ms to think, measured on a PC with a Ryzen 9 5950X, and 5 for the bytes, calculated. For the Raspberry Pi 5 we estimate 10 to 12, and up to 19 in the slowest round of 100.",
+     "from": "robot/README.md",
+     "void": "The motion sensor's own bytes were missing, 1.4 ms.",
+     "commit": "66c33eb"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v3",
+      "get-up v4"
+     ],
+     "got": "8 ms on a PC",
+     "measured": false,
+     "passed": true,
+     "note": "1 to 2 ms to think, measured on a PC with a Ryzen 9 5950X, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 9 to 13, and 13 to 20 in the slowest round of 100, which can be too long. In simulation he still walks with 19 ms in every round.",
+     "from": "robot/README.md",
+     "commit": "8e52e0e"
     }
    ]
   }

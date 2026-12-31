@@ -14,6 +14,8 @@ import tomllib
 from collections import deque
 from pathlib import Path
 
+import numpy as np
+
 from robot import Said
 from servo_watch import PLUGS, named
 
@@ -33,16 +35,12 @@ RESTED = "He has rested. Press Carry on to let him get up."
 
 def volts_at(percent: float) -> float:
     """What the whole battery gives at rest."""
-    full = sorted(CELLS)
-    above = next((level for level in full if level >= percent), 100)
-    below = full[max(full.index(above) - 1, 0)]
-    share = (percent - below) / (above - below) if above > below else 0.0
-    return 3 * (CELLS[below] + min(max(share, 0.0), 1.0) * (CELLS[above] - CELLS[below]))
+    return 3 * float(np.interp(percent, list(CELLS), list(CELLS.values())))
 
 
 def percent_at(volts: float) -> float:
     """The other way round. Too low while he works, because the battery sags then."""
-    return next((p / 10 for p in range(1000, 0, -1) if volts_at(p / 10) <= volts), 0.0)
+    return float(np.interp(volts / 3, list(CELLS.values()), list(CELLS)))
 
 
 class Care:

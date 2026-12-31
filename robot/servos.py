@@ -11,6 +11,7 @@ import json
 import math
 import time
 import tomllib
+from collections.abc import Callable
 from pathlib import Path
 
 from robot import Reading, Said
@@ -94,9 +95,10 @@ class Servos:
         self.forgot = dict.fromkeys(JOINTS, 0)  # how often one had lost its settings while he was up
         self.jumps = dict.fromkeys(JOINTS, 0)  # answers that can't be true
 
-    def round(self, do: Do, goals: dict[str, float] | None = None, push: float = 1.0, **more) -> Heard:
+    def round(self, do: Do, goals: dict | Callable | None = None, push: float = 1.0, **more) -> Heard:
         """goals: rad for each joint, if it says "goals". push: share of the usual force, 0.75 for getting up and
-        0 in a fall, which only brakes. more: for Heard."""
+        0 in a fall, which only brakes. Or a function that says both, or None to let go of everything: it is asked
+        after the servos have answered, so it can use what is in self.readings. more: for Heard."""
         settled, self.unsettled = False, ()
         self.readings = dict.fromkeys(JOINTS)
         try:
@@ -114,17 +116,25 @@ class Servos:
             **more,
         )
 
-    def obey(self, do: Do, goals: dict[str, float], push: float) -> bool:
+    def obey(self, do: Do, goals: dict | Callable, push: float) -> bool:
         apart, settled = do.apart, False
         others = [joint for joint in JOINTS if not apart or joint != apart.joint]
         if "ping" in do.send:
             self.ping()
+            return False
         if "limp" in do.send:
             self.let_go(JOINTS)
         if apart and not apart.force:
             self.let_go([apart.joint])
         if "settings" in do.send or apart and apart.settings:
             settled = self.settle(others if "settings" in do.send else [apart.joint])
+        if "read" in do.send:
+            self.listen()
+        if callable(goals):
+            if not (thought := goals()):
+                self.let_go(JOINTS)
+                return settled
+            goals, push = thought
 
         now = self.clock()
         far = EASY[0] * min(now - self.told, LONGEST)
@@ -141,8 +151,6 @@ class Servos:
             goals, force = goals | {apart.joint: apart.hold}, force | {apart.joint: apart.force}
         if force:
             self.move({joint: goals[joint] for joint in force}, force, push)
-        if "read" in do.send:
-            self.listen()
         if do.ready:
             self.check_one(others)
         return settled

@@ -595,9 +595,9 @@ def fingerprint() -> tuple[str, dict]:
         found.update(path.read_bytes().replace(b"\r\n", b"\n"))
     settings = sim.measured_servo.settings().register  # without the explanations in that file
     found.update(repr([(name, one["value"]) for name, one in settings.items() if "value" in one]).encode())
-    # our own programs without their comments, and of this one the part above that does the recording
-    here = Path(__file__).resolve()
-    files = {Path(m.__file__).resolve() for m in list(sys.modules.values()) if getattr(m, "__file__", None)}
+    # our own programs without their comments, and of this one the part above that does the recording. The one that asks doesn't count
+    here, asks = Path(__file__).resolve(), sys.modules["__main__"]
+    files = {Path(m.__file__).resolve() for m in list(sys.modules.values()) if m is not asks and getattr(m, "__file__", None)}
     ours = sorted(f for f in files if here.parents[1] in f.parents and ".venv" not in f.parts and f != here)
     for text in [f.read_text(encoding="utf-8") for f in ours] + [here.read_text(encoding="utf-8").split("\nMANY = ")[0]]:
         words = tokenize.generate_tokens(io.StringIO(text).readline)

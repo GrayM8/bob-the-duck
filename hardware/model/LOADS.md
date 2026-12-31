@@ -9,6 +9,8 @@ Where [FRAME.md](../body/design/FRAME.md) says something else about loads or pla
 | [`strength.py`](strength.py) | Checks a part against all of it |
 | [`quick_strength.py`](quick_strength.py) | Compares several shapes of a part quickly, in its worst moments only |
 | [`stress_pictures.py`](stress_pictures.py) | Close-ups of a part's weakest places, with the screws that cause them |
+| [`worst_falls.py`](worst_falls.py) | The hardest falls for a part, each also to the other side |
+| [`battery_bar.py`](battery_bar.py) | Whether the bar behind the battery holds |
 | [`judge_frame.py`](judge_frame.py) | Does everything on this page for the whole frame, in one command |
 | [`head_falls.py`](head_falls.py) | How often a fall cracks the head and what goes first, see [The new head](#the-new-head) |
 | [`test_strength.py`](test_strength.py), [`test_loads.py`](test_loads.py) | Check the checker |
@@ -271,18 +273,20 @@ Holes, bosses and gaps are in [`design_rules.py`](design_rules.py). What they ho
 Largest pulls, in falls: `trunk_bottom`'s four screws up to 320 N and 180 N sideways each, `bearing_mount`'s two up to 100 N and 130 N. The left knee's horn screws take up to 630 N sideways each in a 20 cm drop, the two into the leg spacer 570 N.
 
 ## Our parts, weakest first
-**Every part holds its loads,** with head v4.13, get-up v4 and every printed part as heavy as a slicer counts it. Neck and head together weigh 1,099 g.
+**18 of 20 parts hold their loads. The turn link and the right neck plate are being strengthened.** That's with head v4.13, get-up v4 and every printed part as heavy as a slicer counts it. Neck and head together weigh 1,099 g.
 
 This morning's first table was wrong: the program averaged the stress over too much plastic where its mesh was coarse, and next to screws its answer depended on the mesh. The corrected one found five parts too weak: hip bracket v1.3, both links and the left plate of the neck, and the front deck. They have become stronger since. [How far to trust it](#how-far-to-trust-strengthpy) says how the program is tested now.
 
-Judged on the evening of 30 December with the loads above, printed solid. The number is how many times the load the part holds, in the hardest single moment of all runs. Bold is the case that decides.
+Judged on the evening of 30 December with the loads above, printed solid. The number is how many times the load the part holds. Bold is the case that decides.
+
+**What this table can miss:** it's made from the hardest moments of all runs, and that's a selection. Back cage, turn link, right neck plate and nod link were also judged in the falls with the largest loads one by one, as they happened and as if he fell to the other side. Two came out weaker that way, by up to 5%. All the others are being checked like that now.
 
 | Part | Plastic | Ordinary step, needs 1.3 | Hardest of walking, 2 | Getting up, 2 | Blocked servo, 1.5 | Fall, 1.5 | 10 cm drop, a wish |
 |---|---|---|---|---|---|---|---|
-| Turn link v2.5, `turn_link` | PA612-CF15 | 8.21 | 9.79 | 2.90 | 3.67 | **1.52** | 1.90 |
-| Right neck plate v2.2, `neck_right_plate` | PA612-CF15 | 8.56 | 6.20 | 3.06 | 1.90 | **1.54** | 2.35 |
+| Turn link v2.5, `turn_link` | PA612-CF15 | 8.21 | 9.57 | 2.90 | 3.63 | **1.45, short** | 1.90 |
+| Right neck plate v2.2, `neck_right_plate` | PA612-CF15 | 8.56 | 6.20 | 3.06 | 1.90 | **1.50, short** | 2.35 |
 | Inner thigh plate, `right_thigh_inner_plate` | PA612-CF15 | 2.58 | 4.81 | 3.32 | 5.87 | **1.56** | 1.40 |
-| Nod link v2.2, `nod_link` | PA612-CF15 | 6.60 | 6.62 | 2.77 | 2.02 | **1.57** | 2.15 |
+| Nod link v2.2, `nod_link` | PA612-CF15 | 6.60 | 6.32 | 2.77 | 1.94 | **1.56** | 2.15 |
 | Outer shin plate, `right_shin_plate` | PA612-CF15 | 3.06 | 4.37 | 3.33 | 3.56 | **1.59** | 1.58 |
 | Back cage of inner frame v1.7, `trunk_top_back` | ASA | 8.94 | 22.9 | 3.60 | - | **1.67** | 6.81 |
 | Hip bracket v1.4, `left_hip_bracket` | PA612-CF15 | 2.97 | **2.15** | 2.51 | 2.01 | 1.69 | 1.12 |
@@ -300,10 +304,10 @@ Judged on the evening of 30 December with the loads above, printed solid. The nu
 | Inner foot arm, `right_foot_inner_arm` | PA612-CF15 | 3.87 | 5.71 | 6.28 | 5.47 | **3.39** | 1.87 |
 | Outer foot arm, `right_foot_outer_arm` | PA612-CF15 | 12.6 | 18.3 | 8.58 | 7.25 | **6.36** | 4.30 |
 
-- **Five parts of neck and legs have the least reserve in falls,** 1.52 to 1.59: turn link, right neck plate, inner thigh plate, nod link and outer shin plate. They hold, but a heavier head would use that up. So neck and head shouldn't grow any more.
+- **The turn link is short in 4 of 160 falls,** 1.45 instead of 1.5, at the edge of the tilt servo's lower horn screw. **The right neck plate** is at its limit, at the rear case screw of the nod servo. Neither would break, but they have no reserve left. Nod link, inner thigh plate and outer shin plate have little more, so neck and head shouldn't get any heavier.
 - **The back cage had been short.** With the robot's true weights, that of inner frame v1.6 held only 1.1 in one of 100 falls: he lands hard on one side of his tail, and the battery behind the cage's feet turns its cradle sideways. In v1.7 two more screws on each side hold the feet in the deck's walls. The same fall is still the hardest of 441, and it was judged to both sides.
 - **The hip bracket carries the most in everyday life too,** and not just in rare falls. In v1.3 the pull went round the hollow corner on top of its rear arm, beside the servo's plugs, and tore at the layers there: 1.88 when he gets up, too little. With a rounder corner v1.4 holds 2.51, and with get-up v4 the hardest walking decides instead, with 2.15.
-- **The battery stays in.** The bar behind it, 7 g of carbon nylon, holds 2.9 times the 220 N with which the battery pushes backward in the hardest of all falls, and 2.15 times if it pressed only on the bar's middle. The cradle around it holds 1.71.
+- **The battery stays in.** The bar behind it, 7 g of carbon nylon, holds 2.3 times the 220 N with which the battery pushes backward in the hardest of all falls, and 1.7 times if it pressed only on the bar's middle (`uv run battery_bar.py`). An earlier 2.9 here was for the bar's shape of the day before. The cradle around it holds 1.71.
 - **In the neck, falls decide,** because the whole head hangs on it. Before v2.2 its parts held only 1.1 to 1.5 of the 1.5 they need. The servo's free horn turns without holding anything, so all that twists the head goes through the driving one. The calculation counts that right since v2.2.
 - Tight screws don't make the back cage much stronger: pressed together, cage and deck hold only about a quarter of the battery's pull by friction. How well the plastic holds under the heads of its four side screws was only worked out by hand.
 - Two recordings of the same robot differ by up to 30% in the hardest moment, and two meshes of the same part by up to 5%, so don't read much into the second digit.

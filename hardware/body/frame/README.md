@@ -74,12 +74,12 @@ Worked out with [`strength.py`](../../model/strength.py) against the loads in [L
 | Front deck and neck plate | 1.8 | passes. Weakest beside the neck servo's case screws. The two in front take the hardest pull, so they are longer, with more plastic under their heads |
 | Back cage | 1.7 | passes. The hardest fall is the one on his side and tail at once: the battery then pulls the cage backward and twists it, and one foot takes nearly all of it. Ten screws hold the cage: four from the sides, four from below and two from behind. None carries more than 250 N. In all other falls it holds twice what comes, or nearly. Weakest beside the inserts in the feet. Tight screws don't change much: pressed together, cage and deck hold only about a quarter of that pull by friction |
 | Battery cradle | 1.7 | passes |
-| Battery bar | 2.1 | passes, even if the battery pressed only on its middle. With even pressure it holds 2.9 |
+| Battery bar | 1.7 | passes, even if the battery pressed only on its middle. With even pressure it holds 2.3 |
 | Nod and turn link with its cheek | 1.6 | passes. All that twists the head goes through the four screws of the turn servo's upper horn, for the lower one turns freely. They are the weakest place, everything else holds 1.8 |
-| Neck plates | 1.5 on the right, 1.8 on the left | passes. Weakest on the left at a screw of the neck servo's horn, on the right beside the case screws of the nod servo. Small lips in front of and behind that servo's case catch it before its screws have to |
+| Neck plates | 1.5 on the right, 1.8 on the left | the right one is at its limit and gets stronger. Weakest on the left at a screw of the neck servo's horn, on the right beside the case screws of the nod servo. Small lips in front of and behind that servo's case catch it before its screws have to |
 | Head servo holder | 1.9 | passes |
 | Upper hip blocks | 3.2 | passes |
-| Turn and tilt link with the head yoke | 1.5 | passes, but only if the link is printed tilted, as above. Flat on its face it holds much less, because then the horn's screws pull its layers apart. For the same reason the tilt servo's horn sits turned, so that no screw pulls straight across the layers. In a harder fall the plastic breaks first at the tilt servo's lower horn screws. The head then hangs loose on this link and has to be taken apart: a new link is 16 g of carbon nylon |
+| Turn and tilt link with the head yoke | 1.45 | **a little short, and being strengthened.** It holds that only if the link is printed tilted, as above. Flat on its face it holds much less, because then the horn's screws pull its layers apart. For the same reason the tilt servo's horn sits turned, so that no screw pulls straight across the layers. In a harder fall the plastic breaks first at the tilt servo's lower horn screws. The head then hangs loose on this link and has to be taken apart: a new link is 16 g of carbon nylon |
 
 The wire tray carries nothing but wires. In a knock of 100 times gravity from any side it holds 1.6 times what comes, and moves by 0.7 mm at most, so it can't reach the boards beside it.
 

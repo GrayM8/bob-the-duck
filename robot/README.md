@@ -1,6 +1,6 @@
 # What runs on the robot
 
-So far: driving it from a web page, with live video. There is no real robot yet, so this drives the [simulated one](../training/) around a small living room. The real one will only need its own version of the lowest layer, `robot.py`.
+Driving him from a web page, with live video. There is no real robot yet, so this drives the [simulated one](../training/) around a small living room. The program for the real one is written too, but has never moved a real part: [what works and what doesn't](#the-real-robot-today).
 
 Needs [uv](https://docs.astral.sh/uv/), and [Node.js](https://nodejs.org) 24 or newer to build the page. From this folder:
 
@@ -218,8 +218,33 @@ Nothing is built yet, so nothing here has ever moved a real part.
 | Battery, fuse, heat (`care.py`) | Written, and simulated | All its limits: they come from data sheets and calculations |
 | What he writes down (`diary.py`) | Written | |
 | Motion sensor (`motion_sensor.py`) | Written, tested with a pretend one | Whether 60 cm of thin cable carry it without errors. How well it knows what is down while he walks: the walk was trained with 3 degrees of error. `uv run motion_sensor.py` checks by hand that it sits the right way round |
-| **Walking and getting up without the simulator** | **Missing** | |
-| Camera, depth camera, eyes, sound, lamp on the real computer | Missing | |
+| Standing, walking, sitting, falling and getting up (`mind.py`, `hardware.py`) | Written. The same lines as in the simulator, tested against simulated hardware that only sees the bytes on the wires | That the walk works on his real legs at all. How long a round takes on the Pi 5 |
+| Starting with his computer, and again after a hang (`bob.service`) | Written, never tried | All of it |
+| Camera, depth camera, eyes, sound, lamp on the real computer | Missing. So he doesn't see edges, can't wander, and the page shows a gray picture | |
+| Switching his computer off before the battery is empty | Missing. He sits down and says so, somebody has to press the button | |
+
+### Walking without the simulator
+
+```
+uv run main.py --real --strap    # the first times, while he hangs on a strap
+uv run main.py --real            # he lies on the floor
+uv run round_time.py             # how long he thinks in every round, on this computer
+```
+
+On the strap he asks before each step, on the page and in the window where the program runs. **Carry on** on the page or Enter in the window says yes, Stop and the space bar say no:
+
+1. He wakes up limp, and holds still where his joints are.
+2. He moves slowly into the pose he stands in, at most 30 degrees a second.
+3. He takes steps in the air for 5 seconds.
+4. Somebody lets him down onto the floor. From the next yes on he can be driven.
+
+After any doubt he is limp, wakes up again and asks the same question once more. On the strap he never tries to get up, because he would only kick.
+
+- **Only `hardware.py` holds the servos.** 50 times a second it asks them and the motion sensor, lets `mind.py` think, and tells them where to go. `servo_watch.py` decides whether they may move at all, `control.py` what the driver may do.
+- **On any doubt everything goes limp:** no news from the motion sensor for 0.06 s, a missing leg servo, a program that hung for a moment, or a goal that isn't a number. Without the head's servos he stands still and says so.
+- **He gets up only after somebody said Carry on,** when he was switched on lying down. After a fall while driving he gets up by himself, as in the simulator.
+- **The same goals for the same readings:** a test runs the simulator's robot and the real one's program side by side through a walk, a shove, a fall, getting up and sitting, and compares what arrives in all 14 servos in every round. Walking 8 s behind the pretend wires, he gets as far as in the simulator within 2 % and sways as much.
+- **A round takes 7 to 8 of the 20 ms on a PC:** 1 to 2 to think, depending on what else the PC does, and 6 for the bytes, which is calculated. **For the Pi 5 our estimate is 9 to 13 ms,** because we take it as 2.5 to 3.5 times slower than that PC (2.5 in Geekbench 6, and more to be careful). The slowest round in a hundred would take 13 to 20, which can be too long. Only the Pi itself can tell: run `round_time.py` there first. In simulation he walks just as well when every round takes 19 ms, and with a few lost bytes and wrong bits on top.
 
 ## The real servos
 
@@ -262,14 +287,15 @@ uv run main.py --diary FOLDER  # the simulated robot keeps one only when it is t
 
 ## What is where
 
+- `mind.py`: what he does with his joints: standing, walking, sitting, letting go, getting up. The simulator and the real robot run the same lines.
+- `hardware.py`: the real robot, see above. `pretend_robot.py` is the simulated hardware for its tests.
 - `servos.py`, `antennas.py`: the drivers for the real servos, see above. `servo_bus.py` has the messages, `servo_numbers.py` gives servos their numbers, `switch_on.py` is the program for the first switch-on.
-
 - `servo_watch.py`: what to do when a servo is missing, and how to wake the servos up without a jerk. `power_board.toml` has the numbers and the reasons.
 - `judge_servos.py`: pulls every servo and plug in turn, 20 times each while the simulated robot stands, walks and turns, and counts what happens.
 - `steps.py`: counts how fast the robot really walks, from the angles of its legs and the motion sensor. `blocked.py` uses that to notice that something is in the way, and `judge_blocked.py` tests it with walls, a door frame, a chair leg, a caught foot and a hand, and on rugs, door sills and after shoves. With `--compare` it tries other limits for the rule on the same walks.
 - `falling.py`: notices a fall from the motion sensor, early enough to let go. The simulator runs the same code, and [`judge_safety.py`](../training/) tests its limits.
 - `servo_settings.toml`: what the robot has to write into its servos after every power-up, with the reason and the source for each value. The driver for the real servos and the simulator both read it.
-- `robot.py`: what the rest may ask of a robot. `simulated.py` answers it with the simulator, in the room from `room.py`.
+- `robot.py`: what the rest may ask of a robot. `simulated.py` answers it with the simulator, in the room from `room.py`, and `hardware.py` with the real one.
 - `motion_sensor.py`: how fast he turns and which way is down, from the real sensor. When a reading is missing, late, frozen or impossible, the last one gets older, and at 0.06 s he lets go. Then it frees the wire and starts the sensor again.
 - `diary.py`: what he writes down while he is used, see above. `care.py`: when he sits down or lets go, see above.
 - `control.py`: the rules above. It runs in the robot's own thread, together with the walking.
@@ -290,4 +316,4 @@ uv run pytest
 cd page && npm test
 ```
 
-`test_control.py` has the safety rules, `test_servos.py` and `test_servo_numbers.py` the real servos, `test_motion_sensor.py` the motion sensor, `test_diary.py` what he writes down, `test_care.py` when he sits down or lets go, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.
+`test_control.py` has the safety rules, `test_servos.py` and `test_servo_numbers.py` the real servos, `test_motion_sensor.py` the motion sensor, `test_hardware.py` the real robot's whole loop, `test_diary.py` what he writes down, `test_care.py` when he sits down or lets go, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.

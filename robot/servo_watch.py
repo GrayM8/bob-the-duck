@@ -140,6 +140,13 @@ class ServoWatch:
             self.rest(why)
             self.go("gave up", self.clock)
 
+    def start_over(self):
+        """Somebody else has a doubt. Everything goes limp and, when nobody calls this any more, wakes up as usual."""
+        if self.doing in ("waking up", "holding", "ready", "standing"):
+            settled = self.settled or self.doing != "waking up"
+            self.go("waking up", self.clock)
+            self.settled = settled
+
     def try_again(self):
         """Somebody had a look and wants to go on."""
         if self.doing == "gave up":

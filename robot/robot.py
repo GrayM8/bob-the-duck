@@ -12,6 +12,12 @@ import numpy as np
 from nearby import Sight
 
 
+X264 = (  # ffmpeg's encoder for the video, and its options. A Pi 5 has no hardware for it either
+    "libx264",
+    {"preset": "veryfast", "tune": "zerolatency", "threads": "2", "level": "31", "maxrate": "2500k", "bufsize": "500k"},
+)
+
+
 @dataclass(frozen=True)
 class State:
     doing: str  # "standing", "walking", "sitting", "fallen" or "getting up"
@@ -26,6 +32,7 @@ class State:
     problem: str = ""  # with its servos, in words for whoever drives
     warning: str = ""  # the same, but it needn't stop for it
     stay: bool = False  # because of that it may stand, but not walk
+    asks: bool = False  # the problem is a question, and it waits until somebody presses Carry on
 
     @property
     def down(self) -> bool:
@@ -94,6 +101,9 @@ class Robot(Protocol):
 
     def let_go(self) -> None:
         """Take the power from all servos at once, until the next drive(). It sinks down."""
+
+    def close(self) -> None:
+        """The program ends. Nothing may move after that."""
 
     # Another thread calls this one, and only while somebody is watching.
 

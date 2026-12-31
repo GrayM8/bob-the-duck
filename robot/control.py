@@ -81,7 +81,7 @@ class Control:
         self.number = -1  # of its last command
         self.stopped = False
         self.down = False
-        self.problem = ""
+        self.problem, self.asked = "", False
         self.walk = np.zeros(3)
         self.look = np.zeros(2)
         self.look_goal = np.zeros(2)
@@ -131,7 +131,13 @@ class Control:
 
     def carry_on(self, page):
         with self.lock:
-            if page is self.driver and self.care.carry_on():
+            if page is self.driver:
+                self.confirm()
+
+    def confirm(self):
+        """Carry on, also from the keyboard of the robot's own computer."""
+        with self.lock:
+            if self.care.carry_on():
                 self.stopped = False
 
     def walk_on(self, page):
@@ -180,7 +186,9 @@ class Control:
             # A servo that he can stand without: he stops until the driver has read it.
             if state.stay or (state.problem and not self.problem and not state.down):
                 self.stopped = True
-            self.problem = state.problem
+            if state.asks and not self.asked:
+                self.stopped = True
+            self.problem, self.asked = state.problem, state.asks
             if self.driver is not None and now - self.wishes["app"].heard > GIVE_UP:
                 self.let_go(self.driver)
 

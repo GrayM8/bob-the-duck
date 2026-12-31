@@ -1,6 +1,10 @@
-"""Starts the robot and the page to drive it: uv run main.py
+"""Starts the robot and the page to drive it.
 
-There is only the simulated robot so far, so that is the one it starts.
+    uv run main.py                   # the simulated robot
+    uv run main.py --real --strap    # on the robot's own computer, the first times, while he hangs on a strap
+    uv run main.py --real            # he lies on the floor, and gets up when somebody presses Carry on
+
+With --real, Enter in this window does the same as Carry on. Ctrl+C lets go of all his servos: he falls down.
 """
 
 import argparse
@@ -9,6 +13,8 @@ import json
 import logging
 import shutil
 import subprocess
+import sys
+import threading
 from pathlib import Path
 
 from aiohttp import web
@@ -29,7 +35,6 @@ def main():
     # Imported late, so a wrong option doesn't have to wait for them.
     from diary import FOLDER, Diary
     from server import Server, new_loop
-    from simulated import SimulatedRobot
 
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     listen, names, video_from = options.listen, {options.listen}, [options.listen]
@@ -40,11 +45,15 @@ def main():
         names.add(name)
         video_from += addresses
 
-    print("Starting the simulated robot ...", flush=True)
-    robot = SimulatedRobot(options.table, options.pull, options.battery)
+    print(f"Starting the {'real' if options.real else 'simulated'} robot ...", flush=True)
+    robot = real_robot(options.strap) if options.real else simulated_robot(options)
     # A simulated robot's hours don't belong in the real one's diary
     folder = options.diary or (None if robot.SIMULATED else FOLDER)
     server = Server(robot, BUILT, names, video_from, Diary(folder) if folder else None)
+
+    if options.real:
+        sys.setswitchinterval(0.001)  # so that the page never holds up his round for long
+        threading.Thread(target=keyboard, args=(server.control,), daemon=True).start()
 
     def tell(_):
         at = "localhost" if listen == THIS_COMPUTER else url_host(listen)
@@ -70,6 +79,29 @@ def main():
         raise SystemExit(1)
 
 
+def simulated_robot(options):
+    from simulated import SimulatedRobot
+
+    return SimulatedRobot(options.table, options.pull, options.battery)
+
+
+def real_robot(strap: bool):
+    from hardware import RealRobot
+    from motion_sensor import I2C, MotionSensor
+    from servos import open_port
+
+    try:
+        return RealRobot(open_port(), MotionSensor(I2C()), strap)
+    except (OSError, ImportError) as error:
+        raise SystemExit(f"This isn't the robot's own computer, or its pins aren't set up as robot/pins.toml says: {error}")
+
+
+def keyboard(control):
+    """Enter is Carry on, for whoever stands beside him."""
+    for _ in sys.stdin:
+        control.confirm()
+
+
 def arguments():
     parser = argparse.ArgumentParser(description="Starts the robot and the page to drive it.")
     where = parser.add_mutually_exclusive_group()
@@ -91,13 +123,18 @@ def arguments():
         help="after 15 s this plug comes off for 10 s, to see the robot let go and wake up again: "
         f"power, {', '.join(PLUGS)}, or a single servo like left hip yaw. program: it hangs for 1 s",
     )
+    parser.add_argument("--real", action="store_true", help="the real robot, on its own computer")
+    parser.add_argument("--strap", action="store_true", help="with --real: he hangs on a strap and asks before every new step")
     parser.add_argument(
         "--battery", type=float, default=90, metavar="PERCENT", help="how full it is. With 5 he soon sits down"
     )
     parser.add_argument(
         "--diary", type=Path, metavar="FOLDER", help="write down how the simulated robot is doing, see diary.py"
     )
-    return parser.parse_args()
+    options = parser.parse_args()
+    if options.strap and not options.real:
+        parser.error("--strap is only for the real robot, together with --real")
+    return options
 
 
 def one_address(text: str) -> str:
