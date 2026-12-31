@@ -1,7 +1,7 @@
 """The lowest layer: what the rest of the code may ask of a robot, real or simulated.
 
-simulated.py is the only one so far. The real one will talk to the servos, the motion
-sensor and the camera, and run the same walking policies.
+simulated.py is the only one so far. The real one will talk to the servos (servos.py has
+their driver), the motion sensor and the camera, and run the same walking policies.
 """
 
 from dataclasses import dataclass

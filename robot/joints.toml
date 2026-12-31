@@ -1,0 +1,32 @@
+# The 16 servos: which number each one has, and how far its joint turns.
+#
+# servo_numbers.py gives a servo its number, servos.py talks to it. The first digit says where it is: 1 left leg, 2 right leg,
+# 3 neck, 4 antennas. The second counts along the cable. No servo keeps the number 1 it comes with, so a new one can
+# never be mistaken for one of his.
+#
+# least, most and stand are in rad and the same as in training/sim.py, and test_servos.py compares them. 0 is in the
+# middle of a servo's turn, at 2048 of 4096 steps. Which way each horn turns is in shared/servos.json.
+# zero is a correction in degrees, for a joint that stands visibly off once he is built: a horn only fits every 3.6
+# degrees, so it can sit up to 1.8 wrong. Positive if the joint has to turn further to be right.
+
+counts_up = "clockwise" # looking straight at the horn. By the data sheets of both servos, and by three kinds of joints of another biped with STS3215 (https://github.com/chrisking1981/sts3215-biped, joint_map.json with biped_v4.py). servo_numbers.py asks about it at the first servo
+
+[joints]
+left_hip_yaw = { number = 11, least = -0.35, most = 0.35, stand = 0.0, zero = 0.0 }
+left_hip_roll = { number = 12, least = -0.35, most = 0.35, stand = 0.0, zero = 0.0 }
+left_hip_pitch = { number = 13, least = -1.222, most = 0.21, stand = -0.541, zero = 0.0 }
+left_knee = { number = 14, least = -0.74, most = 1.571, stand = 1.0, zero = 0.0 }
+left_ankle = { number = 15, least = -0.94, most = 1.04, stand = -0.459, zero = 0.0 }
+right_hip_yaw = { number = 21, least = -0.35, most = 0.35, stand = 0.0, zero = 0.0 }
+right_hip_roll = { number = 22, least = -0.35, most = 0.35, stand = 0.0, zero = 0.0 }
+right_hip_pitch = { number = 23, least = -0.21, most = 1.222, stand = 0.541, zero = 0.0 }
+right_knee = { number = 24, least = -0.74, most = 1.571, stand = 1.0, zero = 0.0 }
+right_ankle = { number = 25, least = -0.94, most = 1.04, stand = -0.459, zero = 0.0 }
+neck_pitch = { number = 31, least = -0.349, most = 0.58, stand = 0.0, zero = 0.0 }
+head_pitch = { number = 32, least = -0.785, most = 0.785, stand = 0.0, zero = 0.0 }
+head_yaw = { number = 33, least = -1.9, most = 1.9, stand = 0.0, zero = 0.0 }
+head_roll = { number = 34, least = -0.524, most = 0.524, stand = 0.0, zero = 0.0 }
+
+[antennas] # on an adapter of their own, with 5 V. forward: which way its count goes when the rod tips forward
+left_antenna = { number = 41, forward = "down" }
+right_antenna = { number = 42, forward = "up" }

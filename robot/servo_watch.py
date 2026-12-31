@@ -23,8 +23,8 @@ Four rules, all from power_board.toml:
   joint is going bad: that's a warning, and he carries on.
 
 This is only the thinking. Every 20 ms the driver tells step() what it heard and does what comes
-back. step() and may_send() want the time of a clock that never jumps, time.monotonic(). There is no
-driver for real servos yet, only the simulated robot in simulated.py.
+back. step() and may_send() want the time of a clock that never jumps, time.monotonic(). The driver
+for real servos is in servos.py, the one for the simulated robot in simulated.py.
 """
 
 import math
@@ -77,6 +77,7 @@ class Heard:
     on_feet: bool = True  # it stands or walks
     standing: bool = False  # on its feet, and nobody told it to walk
     volts: dict[str, float | None] = field(default_factory=dict)  # that each servo gets, if they were asked
+    unsettled: tuple = ()  # joints whose servo read back something else than their settings
 
 
 @dataclass(frozen=True)
@@ -271,7 +272,9 @@ class ServoWatch:
             joint = beyond[0].replace("_", " ")
             problem = f"The {joint} reads {math.degrees(reading[beyond[0]]):.0f} degrees, more than it can turn. Check its horn and its zero."
         elif now - self.since > SLOW:
-            problem = "Waiting until nobody moves his joints." if self.settled else "A servo doesn't keep its settings."
+            problem = "Waiting until nobody moves his joints."
+            if not self.settled:
+                problem = f"No good answer about the settings from the {named(heard.unsettled) or 'servos'}. Is a plug loose?"
         send = ("limp", "read") if self.settled else ("limp", "settings", "read")
         return Do(send=send, problem=problem)
 

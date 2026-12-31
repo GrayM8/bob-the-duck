@@ -61,7 +61,7 @@ The page only says where the controls are. Everything that keeps the robot safe 
   | A hip's swing, a knee, an ankle, two servos or a whole plug | Lets go of all joints and sinks down |
 
   A single servo that comes back is woken up alone, while the robot stands. If it tips over meanwhile, it lets go like in any fall.
-- When all servos get their power back, they stay limp until all 14 have their settings and lie still. Then they hold their place with a force that grows over 2 s, and it gets up slowly. `uv run main.py --pull "left knee"`, `--pull "head yaw"` or `--pull power` shows all this: after 15 s the plug comes off for 10 s. Without power for longer than 2 s it gives up until somebody presses Stop and Carry on. **Not connected to real servos yet either.**
+- When all servos get their power back, they stay limp until all 14 have their settings and lie still. Then they hold their place with a force that grows over 2 s, and it gets up slowly. `uv run main.py --pull "left knee"`, `--pull "head yaw"` or `--pull power` shows all this: after 15 s the plug comes off for 10 s. Without power for longer than 2 s it gives up until somebody presses Stop and Carry on. The [driver for the real servos](#the-real-servos) runs the same rules, but nobody has a real servo yet.
 - When its own program hangs for more than 0.25 s, not one more message goes to the servos. The power board takes their power away then, and a program that simply carried on would send goals to servos that have lost their settings. So it looks at the clock before every single message, says nothing for a second, and wakes them all up as above. The robot sinks down and gets up again. `--pull program` shows it. Shorter pauses change nothing.
 - Every servo tells how many volts it gets. One that gets 3 V less than the best counts as missing. With 0.5 V less, over 10 s of standing, the page warns that a plug or a joint is going bad and names the place, and the robot carries on. Both numbers are guesses until somebody has compared 14 real servos. Two cables swapped on the power board can't be noticed like this, only the fuse's name would be wrong.
 - After a fall it gets up by itself and ignores the driver until it stands and the controls have been let go.
@@ -192,13 +192,35 @@ A two-legged robot sways left and right with every step, and a head that sways w
 
 `Settings` says how much it counters and how far ahead of the late servos it aims. The second one depends on the real servos and on the rhythm of the walk, so check it again when either changes: `uv run level_head.py` in [`training/`](../training/) measures the head's share of the lean, its timing and whether it ever leans the other way. What it costs is in [the decisions](../docs/decisions.md).
 
+## The real servos
+
+`servos.py` talks to the 14 big servos over the three thin wires to the power board. It has the same place as the simulated ones: `servo_watch.py` says what to do, and every message asks it first. `antennas.py` does it for the two small ones, on their own adapter. `joints.toml` says which number each servo has.
+
+**Nobody has tried any of this on a real servo.** The tests talk to pretend ones (`pretend_servos.py`), which answer like the makers' documents say, lose bytes, garble their answers, go silent, have the same number as another, and forget their settings without power.
+
+The first switch-on, with him hanging on a strap and a hand at the key:
+
+```
+uv run switch_on.py            # all 14 wake up and hold still. Ctrl+C lets go
+uv run switch_on.py --stand    # then they move slowly into the pose he stands in
+```
+
+- **A round takes about 5 of the 20 ms** in a tick, by calculation: goals to all 14, their answers, and a look at the settings of one of them. When a whole hip goes silent, it takes 15 for the first tenth of a second, and then 9.
+- **The force limit goes out before the goal,** so no servo hears a goal without its limit. A limp one only ever hears "off", because a goal would turn its force on.
+- **A servo whose volts dipped starts again without its settings.** He looks at one servo per round, notices that within 0.3 s, and writes them again.
+- **A wrong bit** shows in the checksum, but one in 256 slips through. A joint that seems to turn faster than 20 rad/s is not believed.
+
+What only real ones can show: whether all 14 answer to one question, one after the other, and still do when one of them is missing (an open rewrite of their program does). How fast they answer. That a servo's count grows clockwise (two sources say so). The unit of its speed. Whether the adapter sends back what it is told, which would do no harm.
+
 ## What is where
+
+- `servos.py`, `antennas.py`: the drivers for the real servos, see above. `servo_bus.py` has the messages, `switch_on.py` is the program for the first switch-on.
 
 - `servo_watch.py`: what to do when a servo is missing, and how to wake the servos up without a jerk. `power_board.toml` has the numbers and the reasons.
 - `judge_servos.py`: pulls every servo and plug in turn, 20 times each while the simulated robot stands, walks and turns, and counts what happens.
 - `steps.py`: counts how fast the robot really walks, from the angles of its legs and the motion sensor. `blocked.py` uses that to notice that something is in the way, and `judge_blocked.py` tests it with walls, a door frame, a chair leg, a caught foot and a hand, and on rugs, door sills and after shoves. With `--compare` it tries other limits for the rule on the same walks.
 - `falling.py`: notices a fall from the motion sensor, early enough to let go. The simulator runs the same code, and [`judge_safety.py`](../training/) tests its limits.
-- `servo_settings.toml`: what the robot has to write into its servos after every power-up, with the reason and the source for each value. The driver for the real servos will read it, and the simulator already does.
+- `servo_settings.toml`: what the robot has to write into its servos after every power-up, with the reason and the source for each value. The driver for the real servos and the simulator both read it.
 - `robot.py`: what the rest may ask of a robot. `simulated.py` answers it with the simulator, in the room from `room.py`.
 - `control.py`: the rules above. It runs in the robot's own thread, together with the walking.
 - `steady.py`: keeps the head calm, see above. The simulator and the training use the same file.
@@ -218,4 +240,4 @@ uv run pytest
 cd page && npm test
 ```
 
-`test_control.py` has the safety rules, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.
+`test_control.py` has the safety rules, `test_servos.py` the drivers for the real servos, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.
