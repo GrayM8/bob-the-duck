@@ -8,11 +8,12 @@ wanted neck angles to the neck angles for the servos. Servos and sensors are lat
 for where the body will be a moment later.
 
 The same formula runs on the robot, in the simulator and, for thousands of robots at once, in
-the training. It takes numpy arrays, or torch tensors with xp=torch. The last axis is the
-sensor's x, y, z or the four neck joints. Angles in rad, left, back and up are positive, tilting
+the training. It takes numpy arrays, or torch tensors with xp=torch, or a single robot's with xp=Plain,
+which is ten times as fast for one. The last axis is the sensor's x, y, z or the four neck joints. Angles in rad, left, back and up are positive, tilting
 to the left too.
 """
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -22,6 +23,21 @@ TILT, NOD = 0.524, 0.785  # as far as these joints turn
 TURN = 1.9
 TICK = 0.02  # s between two calls of Steady.step()
 BACK, FRONT, BOTH = np.radians([30, 55, 60]).tolist()
+
+
+class Plain:
+    """What the formula needs of numpy, for plain numbers."""
+
+    cos, sin, abs, minimum, maximum, stack = math.cos, math.sin, abs, min, max, staticmethod(lambda parts, _: np.array(parts))
+
+    @staticmethod
+    def clip(value, low, high):
+        value = value if low is None or value > low else low
+        return value if high is None or value < high else high
+
+    @staticmethod
+    def where(this, yes, no):
+        return yes if this else no
 
 
 @dataclass(frozen=True)
@@ -44,12 +60,19 @@ def steady(look, down, turning, swung, want=Settings(), xp=np, leans=0.0):
     look: the wanted ones, in the same order. down: which way is down, seen from the body, 1 long.
     turning: how fast the body turns, in rad/s, from the gyro. swung: how far it will have swung
     to the left of its course. leans: how far it leans forward on average, as the sine."""
-    neck, nod, turn, tilt = (look[..., i] for i in range(4))
+    if xp is Plain:
+        neck, nod, turn, tilt = look.tolist()
+        down, turning = down.tolist(), turning.tolist()
+        (right, forward, up), (tilting, nodding) = (-down[1], down[0], -down[2]), turning[:2]
+    else:
+        neck, nod, turn, tilt = (look[..., i] for i in range(4))
+        right, forward, up = -down[..., 1], down[..., 0], -down[..., 2]
+        tilting, nodding = turning[..., 0], turning[..., 1]
     # How far the body leans to the right and forward, a moment from now.
-    right = want.ahead * turning[..., 0] - down[..., 1]
-    forward = want.ahead * turning[..., 1] + down[..., 0]
+    right = want.ahead * tilting + right
+    forward = want.ahead * nodding + forward
     # When it falls, the head should not flail: full up to 20 degrees of lean, nothing from 35.
-    standing = xp.clip((-down[..., 2] - 0.82) / 0.12, 0, 1)
+    standing = xp.clip((up - 0.82) / 0.12, 0, 1)
 
     # What each joint has to do about it. The more the head looks to the side, the less the tilt
     # can do against a lean to the side. Past 60 degrees it stops trying harder.
@@ -97,9 +120,10 @@ class Steady:
 
     def step(self, look, down, turning, asked):
         """asked: how fast the body is meant to turn left, in rad/s."""
-        extra = turning[..., 2] - asked
+        lean, spin = (float(down[0]), float(turning[2])) if self.xp is Plain else (down[..., 0], turning[..., 2])
+        extra = spin - asked
         self.swung = (self.swung + extra * TICK) * (1 - TICK / self.COURSE)
-        self.leans = self.leans + (self.xp.clip(down[..., 0], -self.MOST, self.MOST) - self.leans) * TICK / self.LASTING
+        self.leans = self.leans + (self.xp.clip(lean, -self.MOST, self.MOST) - self.leans) * TICK / self.LASTING
         self.on = min(self.on + TICK / self.START, 1.0)
         soon = self.swung + self.want.ahead * extra
         neck = steady(look, down, turning, soon, self.want, self.xp, self.leans)

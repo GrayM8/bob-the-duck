@@ -8,6 +8,7 @@ With --real, Enter in this window does the same as Carry on. Ctrl+C lets go of a
 """
 
 import argparse
+import gc
 import ipaddress
 import json
 import logging
@@ -53,6 +54,7 @@ def main():
 
     if options.real:
         sys.setswitchinterval(0.001)  # so that the page never holds up his round for long
+        gc.freeze()  # nor does Python, when it looks for memory to free
         threading.Thread(target=keyboard, args=(server.control,), daemon=True).start()
 
     def tell(_):

@@ -9,6 +9,7 @@ may call round(), never a helper thread: the power board takes the servos' power
 
 import json
 import math
+import struct
 import time
 import tomllib
 from collections.abc import Callable
@@ -44,9 +45,15 @@ AT_ONCE = 20.0  # rad/s. No joint turns faster than this, so a jump beyond it is
 MODEL, ITS_NUMBER = 3, 5
 SWITCH, GOAL, LIMIT = 40, 42, 48
 ANGLE, SPEED, LOAD, VOLTS, CELSIUS, STATUS, CURRENT, END = 56, 58, 60, 62, 63, 65, 69, 71
+ANSWER = struct.Struct("<HHHBBxB3xH")  # what stands from ANGLE to END: those seven
 AMPS = 0.0065  # A for each step of CURRENT
 STS3215, SCS0009 = (9, 3), (5, 4)  # what registers 3 and 4 say, by LeRobot's list: 777 and 1284
 TROUBLE = {0: "volts", 1: "angle sensor", 2: "too hot", 3: "too much current", 5: "let go"}  # the error bits
+
+
+def signed(value: int) -> int:
+    """The highest bit says that it is below 0."""
+    return 32768 - value if value & 32768 else value
 
 
 def to_steps(joint: str, angle: float) -> int:
@@ -243,17 +250,15 @@ class Servos:
             return {}
 
     def understand(self, joint: str, values: bytes) -> Reading:
-        def number(register, size=2, sign=None):
-            return self.bus.unpack(values[register - ANGLE :][:size], sign)
-
+        angle, speed, load, volts, celsius, status, current = ANSWER.unpack(values)
         return Reading(
-            angle=to_angle(joint, number(ANGLE, sign=15)),
-            speed=UP[joint] * number(SPEED, sign=15) * STEP,
-            load=abs(number(LOAD, sign=10)) / 1000,
-            volts=number(VOLTS, 1) / 10,
-            celsius=number(CELSIUS, 1),
-            amps=abs(number(CURRENT, sign=15)) * AMPS,
-            trouble=tuple(what for bit, what in TROUBLE.items() if number(STATUS, 1) >> bit & 1),
+            angle=to_angle(joint, signed(angle)),
+            speed=UP[joint] * signed(speed) * STEP,
+            load=(load & 1023) / 1000,
+            volts=volts / 10,
+            celsius=celsius,
+            amps=(current & 32767) * AMPS,
+            trouble=tuple(what for bit, what in TROUBLE.items() if status >> bit & 1) if status else (),
         )
 
     def believe(self, joint: str, reading: Reading, now: float) -> Reading | None:
