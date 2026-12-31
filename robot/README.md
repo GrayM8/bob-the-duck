@@ -222,7 +222,8 @@ Nothing is built yet, so nothing here has ever moved a real part.
 | Standing, walking, sitting, falling and getting up (`mind.py`, `hardware.py`) | Written. The same lines as in the simulator, tested against simulated hardware that only sees the bytes on the wires | That the walk works on his real legs at all. How long a round takes on the Pi 5 |
 | Starting with his computer, and again after a hang (`bob.service`) | Written, never tried | All of it |
 | Depth camera, for the edges and the wandering (`depth_camera.py`, `seeing.py`) | Written, tested with a pretend camera in a simulated room, with holes, sun and late pictures | That it works over USB 2 at all: its maker doesn't say. That it says when a picture was taken. `uv run depth_camera.py` shows both |
-| Camera, eyes, sound, lamp on the real computer | Missing. The page shows a gray picture | |
+| Color camera, for the page (`color_camera.py`) | Written, tested with a stand-in for Raspberry Pi's program | That the camera is found, stands upright and shows its whole width. How late the picture is |
+| Eyes, sound, lamp on the real computer | Missing | |
 | Wandering | Tested in many simulated homes, but nothing on the page starts it yet, not in the simulator either | |
 | Switching his computer off before the battery is empty (`care.py`, `bob.service`) | Written, tested up to the point where the program ends | That systemd then really switches it off. At how many volts the battery's own protection cuts in: the shop doesn't say |
 
@@ -234,11 +235,13 @@ The depth camera and the map have a process of their own (`seeing.py`), because 
 - When the camera's program crashes, it starts again. When pictures come back, he looks around first, as after a fall.
 - `uv run depth_camera.py` shows what the camera sees, how old it is, and how much of it is empty.
 
+**The picture on the page** comes from the color camera: 640 x 360, 15 pictures a second, 102 degrees wide. Raspberry Pi's own program reads and encodes it, with a low priority, and his program only passes it on. A slow connection gets a third of that, 8 pictures a second. The camera is only on while somebody watches, and nothing gets saved. `uv run color_camera.py` says whether pictures come.
+
 ### His computer, once
 
 Not tried yet. The reasons are in [pins.toml](pins.toml), [power_board.toml](power_board.toml) and the [power board's page](../hardware/power-board-v3/README.md#when-the-battery-is-empty).
 
-- In `/boot/firmware/config.txt`: `dtoverlay=uart4-pi5`, `dtparam=i2c_arm=on,i2c_arm_baudrate=400000` and `dtparam=uart0`
+- In `/boot/firmware/config.txt`: `dtoverlay=uart4-pi5`, `dtparam=i2c_arm=on,i2c_arm_baudrate=400000`, `dtparam=uart0`, and for the [color camera](https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/12MP-IMX708/) `camera_auto_detect=0` and `dtoverlay=imx708`
 - With `sudo rpi-eeprom-config --edit`: `POWER_OFF_ON_HALT=1` and `PSU_MAX_CURRENT=5000`
 - In `/etc/systemd/system.conf`: `RuntimeWatchdogSec=5`
 - `99-realsense-libusb.rules` from the depth camera maker's [SDK](https://github.com/realsenseai/librealsense/tree/master/config) into `/etc/udev/rules.d`
@@ -311,6 +314,7 @@ uv run main.py --diary FOLDER  # the simulated robot keeps one only when it is t
 - `mind.py`: what he does with his joints: standing, walking, sitting, letting go, getting up. The simulator and the real robot run the same lines.
 - `hardware.py`: the real robot, see above. `pretend_robot.py` is the simulated hardware for its tests.
 - `depth_camera.py`: the driver for the depth camera. `seeing.py`: its pictures' way into the map, in a process of its own. `pretend_camera.py` stands in for it in the tests.
+- `color_camera.py`: the color camera's pictures for the page. `pretend_rpicam.py` stands in for Raspberry Pi's program in the tests.
 - `servos.py`, `antennas.py`: the drivers for the real servos, see above. `servo_bus.py` has the messages, `servo_numbers.py` gives servos their numbers, `switch_on.py` is the program for the first switch-on.
 - `servo_watch.py`: what to do when a servo is missing, and how to wake the servos up without a jerk. `power_board.toml` has the numbers and the reasons.
 - `judge_servos.py`: pulls every servo and plug in turn, 20 times each while the simulated robot stands, walks and turns, and counts what happens.
@@ -338,4 +342,4 @@ uv run pytest
 cd page && npm test
 ```
 
-`test_control.py` has the safety rules, `test_servos.py` and `test_servo_numbers.py` the real servos, `test_motion_sensor.py` the motion sensor, `test_hardware.py` the real robot's whole loop, `test_seeing.py` the depth camera, `test_diary.py` what he writes down, `test_care.py` when he sits down or lets go, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.
+`test_control.py` has the safety rules, `test_servos.py` and `test_servo_numbers.py` the real servos, `test_motion_sensor.py` the motion sensor, `test_hardware.py` the real robot's whole loop, `test_seeing.py` the depth camera, `test_color_camera.py` the color camera, `test_diary.py` what he writes down, `test_care.py` when he sits down or lets go, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.

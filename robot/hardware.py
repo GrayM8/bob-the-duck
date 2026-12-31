@@ -18,10 +18,11 @@ import time
 
 import numpy as np
 
+import color_camera
 from care import percent_at
 from mind import JOINTS, LEGS, TICK, Commanded, Mind
 from motion_sensor import LOST, MotionSensor, Trouble
-from robot import X264, Said, State
+from robot import Said, State
 from seeing import Seeing
 from servo_watch import Heard
 from servos import Servos
@@ -57,9 +58,9 @@ class RealMind(Mind):
 
 class RealRobot(Commanded):
     SIMULATED = False
-    VIEW = 62
+    VIEW = color_camera.VIEW
     DEPTH = True
-    ENCODER = X264
+    ENCODER = None  # its camera's own program does it
 
     def __init__(self, port, sensor: MotionSensor, strap: bool = False, clock=time.monotonic, sleep=time.sleep, seeing: Seeing | None = None):
         """port: the servos' serial port. strap: he hangs on one, for the first times. seeing: None without a depth camera."""
@@ -236,12 +237,8 @@ class RealRobot(Commanded):
     def sights(self) -> list:
         return self.seeing.new() if self.seeing else []
 
-    def picture(self) -> np.ndarray:
-        time.sleep(0.1)
-        return np.full((480, 640, 3), 60, np.uint8)
-
-    def camera_off(self):
-        pass
+    def encoded(self, bit_rate, watched):
+        return color_camera.pictures(bit_rate, watched)
 
     def switch_off(self):
         return True
