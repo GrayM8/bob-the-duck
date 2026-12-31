@@ -11,7 +11,7 @@ A simple board, 84 x 44 mm, that shares out Bob's power. Every part has wire leg
 - **Lets the computer cut the servos' power, by going silent.** They only have power while the computer sends messages. Program frozen, crashed or cable out: off within 0.7 s.
 - **Has a second way to cut them:** the key on Bob's back is two switches in one. One half works the main switch, the other feeds the timer behind the servos' own switch. Letting go of either half is enough. If a hard step shakes a contact open, both hold on for about 0.02 s.
 
-**About $58 for one robot, or $67 with the main switch board:** [prices.md](prices.md) has the parts, links and guesses, how to buy the boards, and what it would cost assembled.
+**About $65 for one robot, or $74 with the main switch board:** [prices.md](prices.md) has the parts, links and guesses, how to buy the boards, and what it would cost assembled.
 
 An engineer who reviews it gets [handout/](handout/), or all of it as [handout.zip](handout.zip). What the robot's program has to do: [robot/power_board.toml](../../robot/power_board.toml).
 
@@ -121,11 +121,11 @@ After each step cut off the wires, 2 mm at most, and look at every joint through
 
 1. **Flat parts:** the five 4 A fuses F3 to F7, 1 mm above the board, so that a cutter fits under them later. U2 with its notch to the back.
 2. **Resistors, D3 and D5,** standing up. Measure each resistor first: the colors are easy to mix up.
-3. **Small parts:** C3, C4, C6 to C8, F2 and F8. F2 is marked for 0.05 A and F8 for 0.1 A: don't swap them. Then Q2, Q4 and U3 with their flat side as printed. They look the same, so read their names. D4 with its short leg to the square hole.
-4. **Q1** lies on its back on the bare copper. Bend its legs 4 mm from the body, hold it with the nylon screw, solder the legs, then the tab's front edge. The tab carries the servos' voltage, so no metal screw.
+3. **Small parts:** C3, C4, C6 to C8, F2 and F8. C3, C6 and C7 have their legs 2.5 mm apart, C4 and C8 5 mm. C7 touches R11: lean it away a little. F2 is marked for 0.05 A and F8 for 0.1 A: don't swap them. Then Q2, Q4 and U3 with their flat side as printed. They look the same, so read their names. D4 with its short leg to the square hole.
+4. **Q1** lies on its back on the bare copper. Bend its legs 4 mm from the body, hold it with the nylon screw from below and the nut on top (below there are only 3 mm of room), solder the legs, then the tab's front edge. The tab carries the servos' voltage, so no metal screw.
 5. **Tall parts:** D1 and D2, the capacitors C5, C9, C1 and C2 with their + side as printed (the long leg), then Q3, which stands.
 6. **Sockets:** servos, J9, J12, tail, head, and the fuse holder. Solder one pin, look whether it sits flat, then the others.
-7. **The main switch module, 2815:** set its slider to OFF first. Then its two rows of pins and four bits of 1 mm copper wire in the big holes. It stands 2.5 mm above the board.
+7. **The main switch module, 2815:** set its slider to OFF first. Then its two rows of pins and four bits of 1 mm wire in the big holes: the legs of the second 1.5KE15A, each cut in two. It stands 2.5 mm above the board.
 8. **Wires:** the neck's ground wire goes down through the bare hole behind J10, then up into its pad from below. The battery's wires go into their pads from above, then straight back over the edge, under the cable tie. Red is the one nearer the tail socket.
 9. **Look for shorts, before the fuse goes in.** Meter on beep, one tip on the black battery wire:
    - It must **stay silent** at the red wire, at both fuse clips, at Q1's tab, at the middle pin of every servo socket, and at the tail socket's charger pin (3). A short chirp is only a capacitor filling.

@@ -93,6 +93,14 @@ name = "JLCPCB"
 ships = 0.00
 note = "Makes the bare power boards. Shipping is in their price."
 [[shop]]
+name = "Zoro"
+ships = 5.00
+free_from = 50
+[[shop]]
+name = "Walmart"
+ships = 7.00
+note = "Bought online, partly from other sellers there, so it may come in several parcels."
+[[shop]]
 name = "Any hardware store"
 ships = 0.00
 near = true
@@ -363,9 +371,13 @@ group = "Eyes and ears"
 name = "Resistor, 5.6 ohm, 2 W, Vishay PR02"
 for = "Keeps the headlamp from burning out. On the head's little board."
 count = 1
-packs = [[1, 0.30]]
+packs = [[1, 0.39]]
 shop = "DigiKey"
-how = "guess"
+code = "PR02000205608JA100"
+link = "https://octopart.com/part/vishay/PR02000205608JA100"
+read = 2026-12-31
+how = "search"
+note = "The link shows what shops ask for it: take DigiKey's."
 
 # ---------------------------------------------------------------- power
 [[part]]
@@ -493,10 +505,11 @@ group = "Power"
 name = "Littelfuse RUEF110"
 for = "A fuse that resets itself, for the antennas' 5 V. On the head's little board."
 count = 1
-packs = [[1, 0.60]]
+packs = [[1, 0.56]]
 shop = "DigiKey"
 link = "https://www.digikey.com/en/products/detail/littelfuse-inc/RUEF110/5015995"
-how = "guess"
+read = 2026-12-31
+how = "search"
 
 [[part]]
 group = "Power"
@@ -514,38 +527,78 @@ group = "Power"
 name = "Capacitor 470 uF, 10 V, Panasonic EEU-FR1A471"
 for = "Keeps the antennas' 5 V steady. On the head's little board."
 count = 1
-packs = [[1, 0.70]]
+packs = [[1, 0.71]]
 shop = "DigiKey"
 link = "https://www.digikey.com/en/products/detail/panasonic-industry/EEU-FR1A471/9921021"
-how = "guess"
+read = 2026-12-31
+how = "search"
 
 [[part]]
 group = "Power"
-name = "Resistors, 1/4 W: 100 ohm, 470 ohm, 1 k and 10 k"
-for = "Three go onto the pin guard, the 10 k onto the head's little board. One of each."
-count = 4
+name = "Resistor 100 ohm, 1/4 W"
+for = "Goes onto the pin guard."
+count = 1
 packs = [[1, 0.10]]
 shop = "DigiKey"
-how = "guess"
+link = "https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-100R/14795"
+read = 2026-12-31
+how = "search"
 
+[[part]]
+group = "Power"
+name = "Resistor 470 ohm, 1/4 W"
+for = "Goes onto the pin guard."
+count = 1
+packs = [[1, 0.10]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/yageo/MFR-25FBF52-470R/9138172"
+read = 2026-12-31
+how = "search"
+
+[[part]]
+group = "Power"
+name = "Resistor 1 k, 1/4 W"
+for = "Goes onto the pin guard."
+count = 1
+packs = [[1, 0.10]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-1K/14891"
+read = 2026-12-31
+how = "search"
+
+[[part]]
+group = "Power"
+name = "Resistor 10 k, 1/4 W"
+for = "Goes onto the head's little board."
+count = 1
+packs = [[1, 0.10]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-10K/14626"
+read = 2026-12-31
+how = "search"
 [[part]]
 group = "Power"
 name = "Vishay BAT85S-TAP diode"
 for = "On the pin guard: they keep a crushed neck cable from killing the computer."
 count = 2
-packs = [[1, 0.25]]
+packs = [[1, 0.50]]
 shop = "DigiKey"
-how = "guess"
+link = "https://www.digikey.com/en/products/detail/vishay-general-semiconductor-diodes-division/BAT85S-TAP/3104127"
+read = 2026-12-31
+how = "search"
 
 [[part]]
 group = "Power"
 name = "Socket with 2 x 10 holes, 2.54 mm apart, 8.5 mm tall"
-note = "Sullins PPTC102LFBN-RC should be one. Check its height before you order."
+note = "DigiKey doesn't say how tall it is. Check that in its data sheet before you order."
 for = "Plugs the pin guard onto the computer's pins."
 model = ["pin_guard"]
-packs = [[1, 1.10]]
+packs = [[1, 1.32]]
 shop = "DigiKey"
-how = "guess"
+link = "https://www.digikey.com/en/products/detail/sullins-connector-solutions/PPTC102LFBN-RC/S7078-ND/810216"
+code = "PPTC102LFBN-RC"
+read = 2026-12-31
+how = "search"
 
 # ---------------------------------------------------------------- wires and plugs
 [[part]]
@@ -596,7 +649,7 @@ cable = ["jack", "button"]
 count = 1
 packs = [[1, 0.51]]
 shop = "DigiKey"
-link = "https://www.trustedparts.com/en/part/molex/43025-0600"
+link = "https://www.digikey.com/en/products/detail/molex-llc/43025-0600/WM1785-ND/252498"
 read = 2026-12-30
 how = "search"
 
@@ -619,10 +672,11 @@ name = "Harwin M20-1070700 plug for 2 x 7 pins"
 for = "Goes onto the computer's first 14 pins, so that nothing can be plugged in shifted."
 cable = ["computer_power", "motion_sensor", "eyes_data", "lamp_switch"]
 model = ["pin_plug"]
-packs = [[1, 0.50]]
+packs = [[1, 0.70]]
 shop = "DigiKey"
 link = "https://www.digikey.com/en/products/detail/harwin-inc/M20-1070700/3724361"
-how = "guess"
+read = 2026-12-31
+how = "search"
 
 [[part]]
 group = "Wires and plugs"
@@ -632,7 +686,9 @@ cable = ["servo_link"]
 count = 1
 packs = [[1, 0.15]]
 shop = "DigiKey"
-how = "guess"
+link = "https://www.digikey.com/en/products/detail/harwin-inc/M20-1060300/3728192"
+read = 2026-12-31
+how = "search"
 
 [[part]]
 group = "Wires and plugs"
@@ -676,14 +732,28 @@ how = "search"
 
 [[part]]
 group = "Wires and plugs"
-name = "JST PHR-4 plug with its contacts SPH-002T-P0.5S"
+name = "JST PHR-4 plug, 4 wires"
 for = "The hearing board's 5 V and USB in one plug."
 cable = ["ears_power", "ears_usb"]
 count = 1
-packs = [[1, 0.50]]
+packs = [[1, 0.10]]
 shop = "DigiKey"
-how = "guess"
+link = "https://www.digikey.com/en/products/detail/jst-sales-america-inc/PHR-4/608606"
+read = 2026-12-31
+how = "search"
 
+[[part]]
+group = "Wires and plugs"
+name = "JST SPH-002T-P0.5S contact"
+for = "Four go into that plug."
+cable = ["ears_power", "ears_usb"]
+count = 4
+reserve = 0.5
+packs = [[1, 0.10]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/jst-sales-america-inc/SPH-002T-P0-5S/527359"
+read = 2026-12-31
+how = "search"
 [[part]]
 group = "Wires and plugs"
 name = "Slot Car Corner SW-10300, 22 AWG with 168 thin strands, 10 feet"
@@ -742,16 +812,19 @@ note = "Color: not decided yet. The shop sells whole meters, and two of them lea
 
 [[part]]
 group = "Wires and plugs"
-name = "Wire 24 AWG, UL1061, at most 1.2 mm thick, by the meter"
+name = "Wire 24 AWG, UL1061, 1.1 mm thick, 25 feet"
 for = "5 V and ground for the hearing board, the power button, and to lengthen the cables of speaker, lamp and right antenna. With a thicker cover it can't turn below the hearing board's plug."
 cable = ["ears_power", "button", "speaker", "lamp", "right_antenna"]
 # more: 2 x 50 mm for the lamp, 3 x 70 for the antenna, and 0.2 for bits. The speaker's counts in the 3D model
 wire = { thick = "24 AWG", more = 0.5 }
 reserve = 0.2
-packs = [[1, 0.60]]
-shop = "DigiKey"
-how = "guess"
+packs = [[7.62, 18.79]]
+shop = "Zoro"
+link = "https://www.zoro.com/remington-industries-24-awg-gauge-ul1061-stranded-hook-up-wire-300v-0044-diameter-black-25-ft-length-24ul1061strbla25/i/G907453388/"
+read = 2026-12-31
+how = "search"
 
+note = "The smallest roll we found. If somebody gives you 1.5 m of stranded 24 AWG wire that is at most 1.2 mm thick, that will do."
 [[part]]
 group = "Wires and plugs"
 name = "4XEM 4XUSBCUSB2A3, USB 2 cable, A to C, 3 feet"
@@ -820,24 +893,54 @@ how = "page"
 
 [[part]]
 group = "Wires and plugs"
-name = "Waxed cord, flat, 0.4 to 0.5 mm thick, 2 m"
+name = "Waxed cord, flat, 0.8 mm wide, 284 yards"
 for = "Ties two cables to each upper hip block, where a cable tie would be too thick."
 everywhere = true
 count = 1
-packs = [[1, 6.00]]
-shop = "Any hardware store"
-how = "guess"
-note = "It's sold as waxed thread for leather, in rolls far longer than that."
+packs = [[1, 11.65]]
+shop = "Walmart"
+link = "https://www.walmart.com/ip/0-8mm-Waxed-Thread-Leather-Sewing-284-Yards-150D-Flat-Wax-String-Sewing-Thread-Waxed-Cord-Bracelet-Making-Bookbinding-Shoe-Repairing-Leather-Projects/20449313961"
+read = 2026-12-31
+how = "search"
+note = "Two meters are enough, but it only comes in rolls. It's sold as waxed thread for leather. It should be 0.4 to 0.5 mm thick, which the page doesn't say."
+[[part]]
+group = "Wires and plugs"
+name = "Cable ties, 4 inches, 18 pounds, 100 pieces"
+for = "Hold the wires where nothing pinches them, and the battery's wires on the power board."
+everywhere = true
+count = 1
+packs = [[1, 6.03]]
+shop = "Walmart"
+link = "https://www.walmart.com/ip/Monoprice-4-inch-Cable-Tie-100pcs-Pack-18-lbs-Max-Weight-Black/40808134"
+read = 2026-12-31
+how = "search"
+flag = "You may have this"
+note = "They have to be 2.5 mm wide, as those for 18 pounds usually are. The page doesn't say."
 
 [[part]]
 group = "Wires and plugs"
-name = "Cable ties 2.5 mm, woven sleeve 6 mm and cloth tape"
-for = "Hold the wires where nothing pinches them. Sleeve and tape keep them off the carbon nylon, which conducts."
+name = "Woven sleeve, 1/4 inch, 10 feet"
+for = "Keeps the wires off the carbon nylon, which conducts, and the battery's wires from rubbing through."
 everywhere = true
 count = 1
-packs = [[1, 15.00]]
-shop = "Any hardware store"
-how = "guess"
+packs = [[1, 6.49]]
+shop = "Walmart"
+link = "https://www.walmart.com/ip/1-4-PET-Expandable-Braided-Sleeving-Color-Black-Length-10FT/192381286"
+read = 2026-12-31
+how = "search"
+
+[[part]]
+group = "Wires and plugs"
+name = "Cloth tape for cables, 3/4 inch, 2 rolls"
+for = "Goes over edges that wires lie on, such as the ramp in the neck."
+everywhere = true
+count = 1
+packs = [[1, 8.99]]
+shop = "Walmart"
+link = "https://www.walmart.com/ip/Automotive-Cloth-Anti-Abrasion-Tape-2-Rolls-3-4x50ft-Wire-Harness-Cloth-Tape-Strong-Adhesion-High-Temp-Wiring-Loom-Harness-Protection-Insulation-Blac/5521702612"
+read = 2026-12-31
+how = "search"
+flag = "You may have this"
 
 # ---------------------------------------------------------------- screws, bearings and the like
 [[part]]
@@ -1181,13 +1284,16 @@ note = "Self-tapping, not a machine screw: it cuts its own thread into the servo
 
 [[part]]
 group = "Screws and small metal parts"
-name = "Aluminum sheet, 1.5 mm, a hand's size"
+name = "Aluminum plate, 4 x 4 inches, 1 mm thick, Hammond 1434-6"
 for = "Carries the heat of the depth camera and the headlamp away."
 model = ["heat_plate"]
-packs = [[1, 6.00]]
-shop = "Any hardware store"
-how = "guess"
+packs = [[1, 8.28]]
+shop = "DigiKey"
+link = "https://www.digikey.com/en/products/detail/hammond-manufacturing/1434-6/248004"
+read = 2026-12-31
+how = "search"
 
+note = "Cut the heat plate out of it and bend its tab. It's a lid for a metal box, 0.04 inch thick."
 [[part]]
 group = "Screws and small metal parts"
 name = "Heat-conducting tape, 80 x 80 mm, Adafruit 1468"
@@ -1201,13 +1307,28 @@ how = "page"
 
 [[part]]
 group = "Screws and small metal parts"
-name = "Black foam tape, 0.5 and 1.5 mm thick"
-for = "Round the eyes, the depth camera, the speaker and the battery, and thin strips between the body's covers, so that they don't rattle."
-model = ["*_foam"]
+name = "Black foam tape, 0.5 mm thick, 5 mm wide, 10 m"
+for = "Round the eyes, and in thin strips between the body's covers, so that they don't rattle."
+model = ["*_eye_foam"]
 once = true
-packs = [[1, 8.00]]
-shop = "Any hardware store"
-how = "guess"
+packs = [[1, 7.31]]
+shop = "Walmart"
+link = "https://www.walmart.com/ip/1pcs-5mm-x-0-5mm-Self-Adhesive-Shock-Resistant-Anti-noise-Foam-Tape-10M-Length/748909799"
+read = 2026-12-31
+how = "search"
+note = "It comes in black and green."
+
+[[part]]
+group = "Screws and small metal parts"
+name = "Black foam tape, 1 mm thick, 10 mm wide, 10 m"
+for = "Round the depth camera and the speaker. With the thin one on top it makes the 1.5 mm round the battery."
+model = ["depth_foam", "speaker_foam"]
+once = true
+packs = [[1, 7.49]]
+shop = "Walmart"
+link = "https://www.walmart.com/ip/10mm-Width-1mm-Thickness-Single-Side-Sponge-Foam-Tape-Black-10-Meter-Length/803719510"
+read = 2026-12-31
+how = "search"
 
 # ---------------------------------------------------------------- plastic
 [[part]]
@@ -1280,11 +1401,14 @@ note = "Enough for one set. A whole spool costs $30.99."
 
 [[part]]
 group = "Plastic for printing"
-name = "Clear PETG, a hand's length of filament"
+name = "Prusament PETG, clear, 25 g sample"
 for = "The strip that lets the light over the key shine through."
 plastic = ["*PETG*"]
-packs = [[25, 3.00]]
-how = "guess"
+packs = [[25, 2.49]]
+shop = "Prusa"
+link = "https://www.prusa3d.com/product/prusament-petg-clear-25g-sample/"
+read = 2026-12-31
+how = "page"
 note = "Any clear leftover does. Ask somebody with a printer."
 
 # ---------------------------------------------------------------- spares, all of them optional
@@ -1360,20 +1484,25 @@ name = "Multimeter"
 for = "Finds shorts on the power board, and checks every plug before the battery goes on."
 count = 1
 packs = [[1, 21.50]]
-shop = "Any hardware store"
-how = "guess"
+shop = "RobotShop"
+link = "https://www.robotshop.com/products/digital-basic-multimeter"
+read = 2026-12-31
+how = "search"
 
+flag = "You may have this"
 [[part]]
 group = "Tools"
 name = "Digital calipers, 150 mm"
 for = "Measure the small fit test, and how far apart a servo's two horns sit."
 count = 1
-packs = [[1, 20.00]]
-shop = "Any hardware store"
-also = { shop = "SparkFun", price = 19.95, link = "https://www.sparkfun.com/6-digital-calipers.html" }
-how = "guess"
-note = "If you have a pair, take that."
+packs = [[1, 19.95]]
+shop = "RobotShop"
+link = "https://www.robotshop.com/products/6-digital-vernier-calipers"
+read = 2026-12-31
+how = "search"
+note = "They have to be right to 0.03 mm or better. These are, by their maker."
 
+flag = "You may have this"
 [[part]]
 group = "Tools"
 name = "Crimping pliers SN-2549"
@@ -1404,11 +1533,11 @@ name = "Vibra-Tite VC-3, 5 ml"
 for = "Keeps the screws in the brass inserts from shaking loose. Brush it onto the thread the evening before, away from the plastic."
 count = 1
 packs = [[1, 6.59]]
-shop = "Any hardware store"
+shop = "Zoro"
 link = "https://www.zoro.com/vibra-tite-reusable-threadlocker-vibra-tite-vc-3-red-high-liquid-016-fl-oz-tube-21305/i/G6282127"
 read = 2026-12-30
 how = "search"
-note = "The price and the link are from Zoro. In a store near you it saves the shipping. No other threadlocker: the usual liquid ones, such as Loctite 243, can crack his plastic."
+note = "No other threadlocker: the usual liquid ones, such as Loctite 243, can crack his plastic."
 
 [[part]]
 group = "Tools"
@@ -1425,23 +1554,41 @@ note = "Bondhus, sold one by one. All but the smallest have a ball end. 1.27 mm 
 
 [[part]]
 group = "Tools"
-name = "Small Phillips screwdriver and hot glue gun"
-for = "The screws from the servos' boxes, and a drop of glue on every plug that could shake loose."
+name = "Phillips screwdriver #0, 4 inches long"
+for = "The screws from the servos' boxes."
 count = 1
-packs = [[1, 15.00]]
+packs = [[1, 6.94]]
 shop = "Any hardware store"
-how = "guess"
-note = "The screwdriver's blade may be 3.6 mm thick at most and has to be 10 cm long."
+link = "https://www.lowes.com/pd/TEKTON-0-High-Torque-Phillips-Screwdriver/5014573903"
+read = 2026-12-31
+how = "search"
+flag = "You may have this"
+note = "The link is an example, from Lowe's. Its blade may be 3.6 mm thick at most and has to be 10 cm long. The page doesn't say how thick it is."
 
+[[part]]
+group = "Tools"
+name = "Hot glue gun, small"
+for = "A drop of glue on every plug that could shake loose."
+count = 1
+packs = [[1, 10.99]]
+shop = "Any hardware store"
+link = "https://www.harborfreight.com/high-temperature-mini-glue-gun-68337.html"
+read = 2026-12-31
+how = "page"
+flag = "You may have this"
+note = "The link is an example, from Harbor Freight. Its glue sticks cost $4.99 more there."
 [[part]]
 group = "Tools"
 name = "9 V block"
 for = "Plays a wrong charger, and tries out the guard for the computer's pins."
 count = 1
-packs = [[1, 3.00]]
-shop = "Any hardware store"
-how = "guess"
+packs = [[1, 1.50]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/1321"
+read = 2026-12-31
+how = "page"
 
+flag = "You may have this"
 [[part]]
 group = "Tools"
 name = "Adafruit 4473, USB cable, A to C, 1 foot"
@@ -1481,9 +1628,13 @@ note = "Six will do, from any shop."
 
 [[part]]
 group = "Tools"
-name = "Car bulb, 12 V and 21 W"
+name = "Car bulb 7506, 12 V and 21 W, 2 pieces"
 for = "Sits in the battery's wire until the power board and the head's 5 volts are checked, so that a mistake only lights it up."
 count = 1
-packs = [[1, 4.00]]
+packs = [[2, 6.29]]
 shop = "Any hardware store"
-how = "guess"
+link = "https://www.autozone.com/p/sylvania-basic-multi-purpose-light-bulb-7506/165372"
+read = 2026-12-31
+how = "search"
+
+note = "The link is an example, from AutoZone. No LED: it wouldn't do the job."
