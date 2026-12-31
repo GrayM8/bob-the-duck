@@ -168,7 +168,7 @@ class Robot:
     def __init__(self, model):
         self.mover = Mover(model)
         self.parts = []  # (object, the link it is on, its place at rest)
-        about = export_model()
+        self.about = about = export_model()
         bpy.ops.import_scene.gltf(filepath=str(MODEL / "_out" / "robot.glb"))
         # The importer expects y up and turns everything, so this turns it back, from mm to m.
         upright = Matrix.Scale(0.001, 4) @ Matrix.Rotation(math.radians(-90), 4, "X")
@@ -187,7 +187,7 @@ class Robot:
     def copy(self) -> "Robot":
         """Another one of the same, to pose on its own."""
         twin = object.__new__(Robot)
-        twin.mover, twin.parts = self.mover, []
+        twin.mover, twin.about, twin.parts = self.mover, self.about, []
         for thing, link, rest in self.parts:
             new = thing.copy()
             bpy.context.scene.collection.objects.link(new)
@@ -196,6 +196,20 @@ class Robot:
 
     def __getitem__(self, name: str):
         return next(thing for thing, *_ in self.parts if thing.name == name)
+
+    def take_covers_off(self):
+        """Hide the covers, and the screws and washers that hold nothing else. The head's floor, the antennas and the feet stay."""
+        stay = ("head_tray", "left_antenna", "right_antenna", "left_foot", "right_foot", "left_toe", "right_toe", "left_sole", "right_sole")
+        gone = {name for name, part in self.about.items() if part["layer"] == "shell" and not name.startswith(stay)}
+        small = {name for name, part in self.about.items() if part["layer"] == "screw" or "washer" in name}
+        holds = {}
+        for name in set(self.about) - small:
+            for screw in self.about[name]["held_by"]:
+                holds.setdefault(screw, set()).add(name)
+        gone |= {screw for screw in small if holds.get(screw) and holds[screw] <= gone}
+        gone |= {name for name in small if gone & set(self.about[name]["held_by"]) and not holds.get(name, set()) - gone}  # the washers go with them
+        for thing, *_ in self.parts:
+            thing.hide_render = thing.hide_render or thing.name in gone
 
     def pose(self, places: dict, aside=0.0, up=0.0):
         """Put every part where its link is: what Mover returns, moved to the left and up by m."""

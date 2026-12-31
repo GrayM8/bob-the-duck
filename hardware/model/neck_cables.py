@@ -469,7 +469,7 @@ def ribbon() -> dict:
 
 
 def main():
-    every = [*LOOPS, *RIDES, "bundle", *LEADS]
+    every = ["bundle", *(name for name in LOOPS if name not in TOGETHER), *RIDES, *LEADS, *TOGETHER]  # those four make room for all the others
     chosen = [name for name in every if name in sys.argv[1:]] or every
     for name in chosen:
         known = read(FILE) | ribbon()
