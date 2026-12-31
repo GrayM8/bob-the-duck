@@ -53,6 +53,7 @@ def trunk_top_front(roof=81.09, floor=48.89, neck=(16.2, -16.0), grip={"servo fr
         part -= rod((-19, y, 40), (-19, y, 46.1), 23.4) + block((-19, y - 11.7, 40), (0, y + 11.7, 46.1))   # room for the cone of the hip below
         for d in (10.25, -10.25): part -= block((-27.3, y + d - 2.4, 40), (0, y + d + 2.4, 46.74))   # and for the front screws' heads
         if slot: part -= block((-36.1, y - 10.1, 70), (-30.2, y + 10.1, 90))
+        s = np.sign(y); part -= block((-60, 44.6 * s, 81.5), (-54.7, 51 * s, 90)) + block((-60, 49.9 * s, 81), (0, 51 * s, 90))   # the middle cover sits in these corners and closes round the roof's edge
         part += block((-12, 13 * np.sign(y), 44.79), (18, 22 * np.sign(y), 54.6)); part -= rod((-49, 13 * np.sign(y), 40), (-49, 13 * np.sign(y), 50), 3.4)
     part -= block((-60, -wall, 48.89), (-38.5, wall, 72.6))   # the foot of trunk_top_back goes in here
     for y in (1, -1): part -= block((-60, 22.4 * y, 54), (-49, 60 * y, 75))   # the way to the four screws from the sides

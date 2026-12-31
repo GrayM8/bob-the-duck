@@ -18,12 +18,12 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 
 | | Version | Since | What changed last |
 |---|---|---|---|
-| [Head](#head) | **v4.13** | Dec 30, 2026, 18:50 | Looks the same as v4.12. The small pad inside on the head's floor, where the thin wires from the neck are tied down, sits 3 mm farther forward, so that they pass the regulator's wires. |
+| [Head](#head) | **v4.14** | Dec 31, 2026, 06:58 | The springs that hold the two lever connectors have a bent end, so the connectors can't slide out. |
 | [Face](#face) | **v6.2** | Dec 30, 2026, 12:51 | The two upper screws sit a little lower and further in, because the recess of each head left a wall of only 0.1 mm at the upper edge, too thin to print. |
 | [Neck](#neck) | **v4.6** | Dec 30, 2026, 23:20 | Neck links v2.6. |
 | [Neck links](#neck-links) | **v2.7** | Dec 31, 2026, 00:11 | One corner of the wire tray is cut off, so that the post slides onto the turn link straight. |
-| [Body](#body) | **v3.11** | Dec 31, 2026, 06:57 | Inner frame v1.8 and battery cradle v3.4. |
-| [Tail cover](#tail-cover) | **v4.2** | Dec 31, 2026, 00:11 | The black catch is screwed on from inside with two M2 x 6. Before, nothing held it. |
+| [Body](#body) | **v4** | Dec 31, 2026, 06:58 | Every cover is screwed or hooked on. Before, they only lay on each other. A hit on his back now goes into the front deck and the hip carrier, not into the battery's cradle. |
+| [Tail cover](#tail-cover) | **v5** | Dec 31, 2026, 06:58 | One screw holds it now. It stays in the cover, and the key goes through a small hole in the black catch. The cover goes on and off along a slope of 45 degrees, because the power button's key stands out there. The catch lies 2.5 mm behind the white face, so that the wide face lands first when he falls on his back. |
 | [Inner frame](#inner-frame) | **v1.8** | Dec 31, 2026, 06:57 | The body's covers push on the hip carrier and the back cage now, no longer on the battery, and both have brass inserts for the covers' screws. A long steel screw lies in each foot of the back cage, like a bar in concrete, because in a fall on the back the battery pulls the feet's layers apart. All four parts hold 1.5 times what comes in 99 of 100 falls and at least 1.2 times in the hardest. |
 | [Battery cradle](#battery-cradle) | **v3.4** | Dec 31, 2026, 06:57 | Its back plate is lower and beveled, so that it is out of the tail's way when he lands on it. No cover touches it. It holds 1.5 times the hardest fall. |
 | [Hips](#hips) | **v4.3** | Dec 30, 2026, 22:32 | Hip bracket v1.5. |
@@ -39,7 +39,7 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 | [Walk](#walk) | **v3.2** | Dec 30, 2026, 23:58 | Hardly falls at edges and is easy on the gears: at home 2 falls in 6.4 hours (v2 14), on four soles 2 in 4 hours (v2 25), 417 hard hits in 10 minutes (v2 4337). Worse at hard shoves: 2.6 of 100 fewer survived, 6.8 on a sole four times as stiff, 7.1 on the plain floor. Up to a fifth more current when he walks slowly. The mean of five states of its training, v32j-6400 to v32k-6600. |
 | [Get-up](#get-up) | **v4** | Dec 30, 2026, 16:11 | Trained on from v3 on springs like his soft sole, moving the same way. There it's up in all of 200 falls, v3 in 187, and needs a second go 11 times, not 52. With the head as heavy as a slicer counted: 196 of 200, 17 second goes. The hardest hit on the floor is 8 % harder, 511 N. |
 | [Head steadying](#head-steadying) | **v4.1** | Dec 30, 2026, 04:39 | It also takes out a lean forward or back that stays, within about 2 seconds, so that he looks straight ahead however the walk holds his body. With walk v2 that is up to 5 degrees, when he walks backward. Against the sway it works as in v4. |
-| [Power button](#power-button) | **v1.1** | Dec 30, 2026, 04:28 | The housing sits 0.2 mm further in and the LED has more room in its hole, so that parts that come out a little too big still fit. |
+| [Power button](#power-button) | **v1.2** | Dec 31, 2026, 06:58 | Its housing is 1.5 mm shorter in front, so that the tail's wall can bend in without touching it. |
 
 ## Head
 
@@ -51,7 +51,8 @@ The whole head: covers, inside, and the parts that hold the electronics. The fac
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.13 | Dec 30, 2026, 18:50, [`933f0df`](https://github.com/GrayM8/bob-the-duck/commit/933f0df) | **in use** | Looks the same as v4.12. The small pad inside on the head's floor, where the thin wires from the neck are tied down, sits 3 mm farther forward, so that they pass the regulator's wires. |
+| v4.14 | Dec 31, 2026, 06:58 | **in use** | The springs that hold the two lever connectors have a bent end, so the connectors can't slide out. |
+| v4.13 | Dec 30, 2026, 18:50, [`933f0df`](https://github.com/GrayM8/bob-the-duck/commit/933f0df) | replaced | Looks the same as v4.12. The small pad inside on the head's floor, where the thin wires from the neck are tied down, sits 3 mm farther forward, so that they pass the regulator's wires. |
 | v4.12 | Dec 30, 2026, 17:38, [`a9ffa47`](https://github.com/GrayM8/bob-the-duck/commit/a9ffa47) | replaced | The two lower screws of the face sit 3.5 mm farther in, because only 2 of the 6 mm of plastic that their brass inserts need were there. The nuts of the two upper ones lie behind the carrier now and pull it against the face, instead of in front of it. The model counts all brass inserts and nuts in the head, 14 g more. |
 | v4.11 | Dec 30, 2026, 16:48, [`8086f93`](https://github.com/GrayM8/bob-the-duck/commit/8086f93) | replaced | Looks the same as v4.10 and weighs 24 g less. The back turns on a 6704ZZ bearing, 20 x 27 x 4 mm, which weighs 6 g instead of 18, in a smaller holder. The deck, the carrier behind the face and the middle of the black floor lost plastic that no fall uses. In 100 hard falls a cover cracks 8 to 43 times instead of 13 to 56. |
 | v4.10 | Dec 30, 2026, 14:12, [`7b54fab`](https://github.com/GrayM8/bob-the-duck/commit/7b54fab) | replaced | Looks the same as v4.9. The antennas' servo board stands 8 mm farther back, so that the plugs of both antenna servos stay clear of the neck's coming wider wire tray at every tilt. Its rear screw is 4 mm long instead of 6, one block for the USB cables moved with it, and the bearing holder's edges slope longer where those cables turn. |
@@ -141,7 +142,8 @@ The covers of the body: chest, middle, belly, tail and neck collar.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.11 | Dec 31, 2026, 06:57 | **in use** | Inner frame v1.8 and battery cradle v3.4. |
+| v4 | Dec 31, 2026, 06:58 | **in use** | Every cover is screwed or hooked on. Before, they only lay on each other. A hit on his back now goes into the front deck and the hip carrier, not into the battery's cradle. |
+| v3.11 | Dec 31, 2026, 06:57 | replaced | Inner frame v1.8 and battery cradle v3.4. |
 | v3.10 | Dec 30, 2026, 19:08, [`956ddf8`](https://github.com/GrayM8/bob-the-duck/commit/956ddf8) | replaced | Inner frame v1.7: a back cage that holds half as much again. |
 | v3.9 | Dec 30, 2026, 16:04, [`757ba03`](https://github.com/GrayM8/bob-the-duck/commit/757ba03) | replaced | Battery cradle v3.3. |
 | v3.8 | Dec 30, 2026, 12:51, [`1ab050b`](https://github.com/GrayM8/bob-the-duck/commit/1ab050b) | replaced | The three slots in the front belly rise by 45 degrees toward the inside. So they print without supports, and nobody sees in. |
@@ -161,9 +163,14 @@ The covers of the body: chest, middle, belly, tail and neck collar.
 
 The white back of the body, with the openings for the power button and the charging plug.
 
+| v5 |
+|---|
+| ![Tail cover v5](versions/tail-cover-v5.jpg) |
+
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.2 | Dec 31, 2026, 00:11, [`9797e55`](https://github.com/GrayM8/bob-the-duck/commit/9797e55) | **in use** | The black catch is screwed on from inside with two M2 x 6. Before, nothing held it. |
+| v5 | Dec 31, 2026, 06:58 | **in use** | One screw holds it now. It stays in the cover, and the key goes through a small hole in the black catch. The cover goes on and off along a slope of 45 degrees, because the power button's key stands out there. The catch lies 2.5 mm behind the white face, so that the wide face lands first when he falls on his back. |
+| v4.2 | Dec 31, 2026, 00:11, [`9797e55`](https://github.com/GrayM8/bob-the-duck/commit/9797e55) | replaced | The black catch is screwed on from inside with two M2 x 6. Before, nothing held it. |
 | v4.1 | Dec 30, 2026, 04:28, [`3b7956f`](https://github.com/GrayM8/bob-the-duck/commit/3b7956f) | replaced | 0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before. |
 | v4 | Dec 30, 2026, 02:55, [`580c5f3`](https://github.com/GrayM8/bob-the-duck/commit/580c5f3) | replaced | Smooth, without the dish: only the key of the power button and its slit of light look out. |
 | v3 | Dec 29, 2026, 22:21, [`e8761c3`](https://github.com/GrayM8/bob-the-duck/commit/e8761c3) | replaced | A dish around the power switch, so that a fingertip reaches it instead of a fingernail. |
@@ -409,5 +416,6 @@ The key on his back that turns him on and off, with its switch, its light and wh
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.1 | Dec 30, 2026, 04:28, [`3b7956f`](https://github.com/GrayM8/bob-the-duck/commit/3b7956f) | **in use** | The housing sits 0.2 mm further in and the LED has more room in its hole, so that parts that come out a little too big still fit. |
+| v1.2 | Dec 31, 2026, 06:58 | **in use** | Its housing is 1.5 mm shorter in front, so that the tail's wall can bend in without touching it. |
+| v1.1 | Dec 30, 2026, 04:28, [`3b7956f`](https://github.com/GrayM8/bob-the-duck/commit/3b7956f) | replaced | The housing sits 0.2 mm further in and the LED has more room in its hole, so that parts that come out a little too big still fit. |
 | v1 | Dec 30, 2026, 02:55, [`580c5f3`](https://github.com/GrayM8/bob-the-duck/commit/580c5f3) | replaced | A small black key, 11 x 7 mm with cut corners, flush with the back while he is on, and a slit of light over it. It stays in when pressed, sits in its own guide, and can't fall out. **Approved** Dec 30, 2026, 00:04, [`29e85db`](https://github.com/GrayM8/bob-the-duck/commit/29e85db): The look. |

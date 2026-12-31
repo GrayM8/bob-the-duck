@@ -157,7 +157,7 @@ grams = 79.1
 file = "shell/head_tray.obj"
 on = "head_assembly"
 color = "#17181a"
-grams = 77.6
+grams = 88.3
 
 [part.head_face]
 file = "shell/head_face.obj"
@@ -169,43 +169,43 @@ grams = 18.1
 file = "shell/pan_front.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 45.2
+grams = 50.3
 
 [part.pan_rear]
 file = "shell/pan_rear.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 42.3
+grams = 49.6
 
 [part.battery_latch]
 file = "shell/battery_latch.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 2.7
+grams = 2.0
 
 [part.trunk_front]
 file = "shell/trunk_front.obj"
 on = "trunk_assembly"
 color = "#e6e5e0"
-grams = 53.6
+grams = 54.2
 
 [part.trunk_mid]
 file = "shell/trunk_mid.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 50.9
+grams = 55.0
 
 [part.trunk_tail]
 file = "shell/trunk_tail.obj"
 on = "trunk_assembly"
 color = "#e6e5e0"
-grams = 83.5
+grams = 92.8
 
 [part.neck_collar]
 file = "shell/neck_collar.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 9.5
+grams = 9.9
 
 [part.battery_cradle]
 file = "shell/battery_cradle.obj"
@@ -361,7 +361,7 @@ grams = 0.7
 file = "shell/button_housing.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 4.0
+grams = 3.7
 
 [part.light_bar]
 file = "shell/light_bar.obj"
