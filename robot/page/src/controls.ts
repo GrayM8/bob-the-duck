@@ -43,9 +43,9 @@ export const walkPad = ([right, up]: [number, number]) => ({ forward: up, turn_l
 export const lookPad = ([right, up]: [number, number]) => ({ look_up: up, look_left: -right });
 
 // Where things are on an Xbox controller, which browsers call the standard layout.
-const A = 0, B = 1, Y = 3, LB = 4, RB = 5, RIGHT_STICK = 11;
+const A = 0, B = 1, Y = 3, LB = 4, RB = 5, MENU = 9, RIGHT_STICK = 11;
 
-export type Pressed = { go: boolean; stop: boolean; ahead: boolean; light: boolean };
+export type Pressed = { go: boolean; stop: boolean; ahead: boolean; light: boolean; wander: boolean };
 
 export function fromGamepad(pad: Pick<Gamepad, "axes" | "buttons">): Sticks & Pressed {
   const [x = 0, y = 0, look_x = 0, look_y = 0] = pad.axes;
@@ -58,6 +58,7 @@ export function fromGamepad(pad: Pick<Gamepad, "axes" | "buttons">): Sticks & Pr
     stop: down(B),
     ahead: down(RIGHT_STICK),
     light: down(Y),
+    wander: down(MENU), // nobody hits that one by accident
   };
 }
 

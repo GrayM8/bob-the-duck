@@ -14,10 +14,12 @@ from blocked import Blocked
 from care import Care
 from edges import Edges
 from nearby import Sight
+from roaming import BLIND, CARRIED, ON_A_TABLE, TIME_UP, Roaming
 from robot import Said, State
 
 # When several want something, the first of these that is still sending gets it. Stop beats
-# them all. Only the app exists so far. The others should send only while they want control.
+# them all. The app and the wandering exist so far. The app always sends, so while he wanders it only
+# gets control by moving a stick, and that ends the wandering.
 SOURCES = ("controller", "app", "voice", "wandering")
 
 SILENCE = 0.3  # s without a command until it stops walking
@@ -75,6 +77,7 @@ class Control:
         """edges: what keeps it from walking off things, if the robot has a depth camera."""
         self.lock = threading.RLock()
         self.edges = edges
+        self.roaming = Roaming(edges.nearby) if edges else None  # it needs the same eyes
         self.blocked = Blocked()
         self.care = Care()
         self.wishes = {source: Wish() for source in SOURCES}
@@ -88,6 +91,10 @@ class Control:
         self.look = np.zeros(2)
         self.look_goal = np.zeros(2)
         self.last_step = None
+
+    @property
+    def wandering(self) -> bool:
+        return bool(self.roaming and self.roaming.on)
 
     # --- What pages can do
 
@@ -130,6 +137,7 @@ class Control:
     def stop(self):
         with self.lock:
             self.stopped = True
+            self.stop_wandering()
 
     def carry_on(self, page):
         with self.lock:
@@ -145,7 +153,7 @@ class Control:
     def walk_on(self, page):
         """Past what edges.py takes for an edge, for a few seconds and slowly."""
         with self.lock:
-            if page is self.driver and self.edges:
+            if page is self.driver and self.edges and not self.wandering:
                 self.edges.walk_on()
 
     def on_table(self, page, on: bool):
@@ -154,11 +162,34 @@ class Control:
         with self.lock:
             if page is self.driver and self.edges:
                 self.edges.on_table = on
+                if on:
+                    self.stop_wandering(ON_A_TABLE)
 
     def switch_light(self, page, on: bool):
         with self.lock:
             if page is self.driver:
                 self.light = on
+
+    def wander(self, page, on: bool, minutes: float):
+        """He walks around by himself for a while."""
+        with self.lock:
+            if page is not self.driver or not self.roaming:
+                return
+            if not on:
+                self.stop_wandering()
+            elif not self.saw:
+                self.roaming.say(BLIND)
+            elif self.edges.on_table:
+                self.roaming.say(ON_A_TABLE)
+            elif not self.stopped and not self.down:
+                self.wishes["wandering"].forget()
+                self.roaming.start(minutes)
+
+    def stop_wandering(self, why: str = ""):
+        if self.wandering:
+            self.roaming.end(why)
+            self.wishes["wandering"].forget()
+            self.look_goal[:] = 0  # he had looked down
 
     # --- What the robot does with it
 
@@ -169,6 +200,8 @@ class Control:
             wish.heard = now
             if np.abs(wish.walk).max() < CENTRED and not self.stopped and not self.down:
                 wish.ready = True
+            if source != "wandering" and max(np.abs(wish.walk).max(), np.abs(wish.look).max()) >= CENTRED:
+                self.stop_wandering()
 
     def see(self, sight: Sight):
         """A new picture from the depth camera."""
@@ -178,6 +211,8 @@ class Control:
 
     def in_charge(self, now: float) -> str | None:
         """The first source that is still sending."""
+        if self.wandering:
+            return "wandering"
         fresh = (one for one, wish in self.wishes.items() if now - wish.heard < SILENCE)
         return next(fresh, None)
 
@@ -207,6 +242,9 @@ class Control:
             if self.stopped or self.down:
                 self.walk[:] = 0
                 self.blocked.forget()
+                self.stop_wandering()
+                if self.roaming:
+                    self.roaming.rest(passed)
                 for wish in self.wishes.values():
                     wish.ready = False
                 if self.down:  # the head comes up looking straight ahead
@@ -219,6 +257,8 @@ class Control:
                     return Orders(self.walk.copy(), self.look.copy(), self.care.wants)
                 return None if self.stopped else Orders(self.walk.copy(), self.look.copy())
 
+            if self.roaming:
+                self.roam(state, now, passed)
             for wish in self.wishes.values():
                 if now - wish.heard > PAUSE:
                     wish.ready = False
@@ -258,6 +298,23 @@ class Control:
             self.look = towards(self.look, look, LOOK_SPEED * passed)
             return Orders(self.walk.copy(), self.look.copy())
 
+    def roam(self, state: State, now: float, passed: float):
+        """What the wandering wants, if it is on. It asks like a driver would."""
+        roaming, wish = self.roaming, self.wishes["wandering"]
+        if not state.sees or state.lifted:
+            self.stop_wandering(CARRIED if state.sees else BLIND)
+        if not roaming.on or not passed:
+            roaming.rest(passed)
+            return
+        bump = self.blocked.way - state.where[2] if self.blocked.way is not None else None
+        walk, up = roaming.step(state.where, bump, passed, self.edges.held, self.walk[2])
+        if roaming.left <= 0:
+            self.stop_wandering(TIME_UP)
+            return
+        if not wish.ready:
+            walk = np.zeros(3)  # let go once before walking on, like anybody
+        self.wish("wandering", walk / FASTEST, (np.array([up, 0.0]) - self.look_goal) / (LOOK_SPEED * passed), now)
+
     def held_back(self) -> str:
         if self.blocked.way is not None:
             return "blocked"
@@ -280,6 +337,7 @@ class Control:
                 "let_go_first": bool(not wish.ready and np.abs(wish.walk).max() >= CENTRED),
                 "held_back": self.held_back(),
                 "on_table": bool(self.edges and self.edges.on_table),
+                "wandering": self.roaming.report() if self.roaming else {"on": False, "minutes_left": 0, "says": ""},
                 "look_up": round(float(up), 1),
                 "look_left": round(float(left), 1),
             }

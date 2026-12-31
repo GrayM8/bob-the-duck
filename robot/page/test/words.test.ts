@@ -5,7 +5,7 @@ import { mainButton, notice, quality } from "../src/words.ts";
 
 const state: State = {
   type: "state", time: 1, doing: "standing", driver: "you", stopped: false, let_go_first: false,
-  held_back: "", on_table: false, light: false, speed: 0, tilt: 0, look_up: 0, look_left: 0, battery: 80,
+  held_back: "", on_table: false, light: false, wandering: { on: false, minutes_left: 0, says: "" }, speed: 0, tilt: 0, look_up: 0, look_left: 0, battery: 80,
   hottest: { joint: "left knee", celsius: 30 }, camera: true, watching: 1, problem: "",
   warning: "",
 };
@@ -39,6 +39,15 @@ test("says what matters most", () => {
   assert.match(notice({ ...fine, state: worn }), /left ankle/);
   assert.match(notice({ ...fine, state: { ...worn, battery: 5 } }), /battery/);
   assert.match(notice({ ...fine, state: { ...worn, problem: "No answer from the head turn servo." } }), /head turn/);
+});
+
+test("what to know while he wanders", () => {
+  const wandering = { on: true, minutes_left: 9, says: "" };
+  assert.equal(notice({ ...fine, state: { ...state, wandering } }), "");
+  assert.match(notice({ ...fine, state: { ...state, driver: "nobody", wandering } }), /by himself/);
+  const says = "He wandered for as long as you said.";
+  assert.equal(notice({ ...fine, state: { ...state, wandering: { on: false, minutes_left: 0, says } } }), says);
+  assert.match(notice({ ...fine, state: { ...state, stopped: true, wandering: { ...wandering, says } } }), /Stopped/);
 });
 
 test("Bob is a he", () => {

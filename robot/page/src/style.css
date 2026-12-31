@@ -70,7 +70,7 @@ main {
   inset: 0;
   height: 100dvh;
   display: grid;
-  grid-template: "view" auto "facts" auto "stop" auto "walk" minmax(0, 1fr) / 100%;
+  grid-template: "view" auto "facts" auto "stop" auto "switches" auto "walk" minmax(0, 1fr) / 100%;
   gap: 12px;
   padding: env(safe-area-inset-top) 0 max(12px, env(safe-area-inset-bottom));
 }
@@ -123,18 +123,19 @@ video {
   box-shadow: 0 0 7px var(--lit);
 }
 #simulated { top: 10px; right: 10px; }
-.switches {
+#switches {
   position: absolute;
   top: 50px;
   left: 10px;
+  right: 10px;
   z-index: 2; /* above the look pad */
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-wrap: wrap;
   gap: 8px;
   pointer-events: none;
 }
-.switches button {
+#switches span { display: flex; }
+#switches :is(button, select) {
   padding: 7px 12px;
   border: 2px solid var(--shell);
   border-radius: 6px;
@@ -142,8 +143,10 @@ video {
   opacity: 0.75;
   pointer-events: auto;
 }
-.switches button[hidden] { display: none; }
-.switches button[aria-pressed="true"] {
+#switches :is(button, select, span)[hidden] { display: none; }
+#wander:has(+ select:not([hidden])) { border-radius: 6px 0 0 6px; }
+#minutes { border-left: 0; border-radius: 0 6px 6px 0; color: inherit; font: inherit; }
+#switches button[aria-pressed="true"] {
   background: var(--shell);
   color: var(--joint);
   font-weight: 700;
@@ -305,6 +308,13 @@ body:not(.driving) .walk .pad { visibility: hidden; }
 @media (hover: hover) and (pointer: fine) {
   .keys { display: block; text-align: center; color: var(--quiet); line-height: 1.6; }
   #stop .keys { color: inherit; }
+}
+
+/* Upright, the picture is too small for the switches, so app.ts moves them under the stop button */
+@media (max-aspect-ratio: 1/1) {
+  #switches { position: static; grid-area: switches; padding: 0 var(--edge); gap: 6px; font-size: 15px; }
+  #switches :is(button, select) { padding: 7px; font-size: inherit; border-color: var(--ink); background: var(--back); color: var(--ink); opacity: 1; }
+  #switches button[aria-pressed="true"] { background: var(--ink); color: var(--back); }
 }
 
 /* Upright, the whole picture is the look pad, and a ring shows where the thumb went down */

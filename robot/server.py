@@ -202,6 +202,8 @@ class Server:
                 self.control.on_table(page, message["on"])
             case "light":
                 self.control.switch_light(page, message["on"])
+            case "wander":
+                self.control.wander(page, message["on"], message["minutes"])
             case "ping":
                 await page.send_json({"type": "pong", "sent": message["sent"]})
             case "watch":  # takes a while, and a stop must not have to wait for it

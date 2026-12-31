@@ -23,7 +23,7 @@ let number = 0;
 const keys = new Set<string>();
 const walk = new Pad(at("walk"));
 const look = new Pad(at("look"));
-let pressed: Pressed = { go: false, stop: false, ahead: false, light: false };
+let pressed: Pressed = { go: false, stop: false, ahead: false, light: false, wander: false };
 
 const link = new Link(version, {
   open() {
@@ -81,6 +81,13 @@ function light() {
   if (link.state?.driver === "you") link.send({ type: "light", on: !link.state.light });
 }
 
+/** Lets him walk around by himself, or ends that. */
+function wander() {
+  const { state } = link;
+  if (state?.driver !== "you" || state.stopped) return;
+  link.send({ type: "wander", on: !state.wandering.on, minutes: Number(at<HTMLSelectElement>("minutes").value) });
+}
+
 function take(take_over: boolean) {
   drives = true;
   link.send({ type: "take_control", take_over });
@@ -94,12 +101,13 @@ function readGamepad(): Partial<Sticks> {
   // only let a page read it over HTTPS.
   const pad = document.hasFocus() && navigator.getGamepads?.().find((one) => one?.connected);
   if (!pad) return {};
-  const { go: goes, stop: stops, ahead, light: lights, ...sticks } = fromGamepad(pad);
+  const { go: goes, stop: stops, ahead, light: lights, wander: wanders, ...sticks } = fromGamepad(pad);
   const before = pressed;
-  pressed = { go: goes, stop: stops, ahead, light: lights };
+  pressed = { go: goes, stop: stops, ahead, light: lights, wander: wanders };
   if (stops && !before.stop) stop();
   if (ahead && !before.ahead) lookAhead();
   if (lights && !before.light) light();
+  if (wanders && !before.wander) wander();
   if (goes && !before.go && mainButton(link.state) !== "Take over") go();
   return sticks;
 }
@@ -139,6 +147,8 @@ addEventListener("keydown", (event) => {
     onTable();
   } else if (event.code === "KeyF" && !event.repeat) {
     light();
+  } else if (event.code === "KeyR" && !event.repeat) {
+    wander();
   } else if (event.code === "Enter" && !(event.target instanceof HTMLButtonElement)) {
     go();
   }
@@ -154,6 +164,8 @@ at("main").addEventListener("click", go);
 at("walk-on").addEventListener("click", walkOn);
 at("on-table").addEventListener("click", onTable);
 at("light").addEventListener("click", light);
+at("wander").addEventListener("click", wander);
+at("minutes").addEventListener("change", () => at("walk").focus()); // so that the keys drive again
 at("facing").addEventListener("click", lookAhead);
 addEventListener("contextmenu", (event) => {
   if ((event as PointerEvent).pointerType !== "mouse") event.preventDefault(); // a resting thumb
@@ -176,6 +188,11 @@ document.addEventListener("visibilitychange", () => {
 
 // --- What the page shows
 
+const upright = matchMedia("(max-aspect-ratio: 1/1)");
+const placeSwitches = () => document.querySelector(upright.matches ? "main" : ".view")!.append(at("switches"));
+upright.addEventListener("change", placeSwitches);
+placeSwitches();
+
 function follow(state: State) {
   if (state.driver === "you") {
     drives = true;
@@ -194,7 +211,8 @@ function show() {
   const { age: picture, missing } = camera;
   camera.check();
 
-  const why = performance.now() - held.at < REMEMBER ? held.why : "";
+  const wandering = !lost && !!state?.wandering.on;
+  const why = !wandering && performance.now() - held.at < REMEMBER ? held.why : "";
   const text = notice({ state, lost, outdated, delay, picture, missing, takenOver, held: why });
   say("notice", text);
   const stuck = why === "edge" || why === "unseen";
@@ -232,9 +250,14 @@ function show() {
     button.disabled = lost || state.driver !== "you";
     button.hidden = button.disabled && !on; // others only see what is on
   }
+  at("wandering").hidden = !wandering && (lost || state.driver !== "you" || state.stopped);
+  at("minutes").hidden = wandering;
+  at<HTMLButtonElement>("wander").disabled = lost || state.driver !== "you";
+  at("wander").ariaPressed = `${wandering}`;
+  say("wander", wandering ? `Wandering, ${state.wandering.minutes_left} min` : "Wander");
   say("battery-name", link.simulated ? "Simulated battery" : "Battery");
   say("heat-name", link.simulated ? "Simulated heat" : "Hottest servo");
-  faces(state.look_left, state.look_up);
+  faces(state.look_left, wandering ? 0 : state.look_up); // then he always looks down a little
 }
 
 const mark = (id: string, on: boolean) => at(id).classList.toggle("watch-out", on);

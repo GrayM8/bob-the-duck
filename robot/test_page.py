@@ -356,6 +356,28 @@ def test_stops_at_the_edge_of_a_table_and_says_why(running, visit):
     wait_for(lambda: server.robot.duck.position[2] < 0.6, 15)  # that is what it asked for
 
 
+def test_he_wanders_until_somebody_moves_a_stick(running, visit):
+    server = running(SimulatedRobot())
+    page = visit(server.url)
+    button = page.locator("#wander")
+    expect(button).to_be_hidden()  # only the driver can say so
+    start_driving(page)
+    page.locator("#minutes").select_option("20")
+    button.click()
+    expect(button).to_have_text("Wandering, 20 min")
+    expect(page.locator("#notice")).to_contain_text("doesn't know where thick rugs are")
+    expect(page.locator("#doing")).to_have_text("Walking", timeout=15_000)
+    page.keyboard.down("s")
+    expect(button).to_have_text("Wander")
+    page.keyboard.up("s")
+    expect(page.locator("#doing")).to_have_text("Standing")
+    page.keyboard.press("r")
+    expect(button).to_have_attribute("aria-pressed", "true")
+    page.keyboard.press("Space")
+    expect(page.locator("#notice")).to_contain_text("Stopped")
+    assert not server.server.control.wandering
+
+
 def test_the_driver_can_say_that_it_stands_on_a_table(running, visit):
     server = running(SimulatedRobot(on_table=True))
     page = visit(server.url)
@@ -368,3 +390,17 @@ def test_the_driver_can_say_that_it_stands_on_a_table(running, visit):
     page.keyboard.press("t")
     expect(button).to_have_attribute("aria-pressed", "false")
     assert not server.server.control.edges.on_table
+
+
+def test_the_headlamp(running, visit):
+    server = running(SimulatedRobot())
+    page = visit(server.url)
+    button = page.get_by_role("button", name="Lamp")
+    expect(button).to_be_hidden()
+    start_driving(page)
+    button.click()
+    expect(button).to_have_attribute("aria-pressed", "true")
+    assert server.robot.lamp
+    page.keyboard.press("f")
+    expect(button).to_have_attribute("aria-pressed", "false")
+    assert not server.robot.lamp
