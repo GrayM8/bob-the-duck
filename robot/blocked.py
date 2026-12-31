@@ -24,9 +24,9 @@ class Blocked:
     LEAST = 0.06  # m/s, slower walks can't be told from standing
     START = 0.8  # s it has to get going, or to change direction
     SHARE = 0.3  # of the walk it was told. If it gets less than this, it gets nowhere
-    # The same to the side. At a wall walk v2's feet slide there, and that counts as walking. It fits only a walk that
-    # goes sideways about as fast as it is told: test_steps.py says so if a new one doesn't.
-    SIDEWAYS = 0.7
+    # The same to the side, for walk v3.1. Told 0.15 m/s it counts 57 % or more when it is free, and mostly 20 to 30 %
+    # at a wall. Another walk needs another number: test_steps.py says so if one is too slow for this.
+    SIDEWAYS = 0.4
     FOR = 1.0  # s that has to last
     AWAY = math.radians(60)  # this far off the way it was blocked is another direction
 

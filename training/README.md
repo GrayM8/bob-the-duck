@@ -33,6 +33,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `judge.py`: measures a trained policy. It can also try other servos, less servo force (`--limit 80`), more weight, late sensors or a slippery floor: `uv run judge.py --help`
 - `judge_edges.py`: walks at rugs and door sills, straight and slanted, and sets off in every direction from standing, after walking and turning, and in front of a wall. A walk can be bad at both although its speeds, gears and shoves look fine: that kept a candidate for walk v3 out.
 - `judge_safety.py`: the limits that keep him and his gears safe were found in simulation: when a fall can't be caught any more, how soon to let go without a servo, how slowly he may get up, and the servos' gain. This tries each of them against others with a new walk, and marks one that doesn't hold any more.
+- `swing.py`: how close to the edge of his foot his swing to the side carries him, for one walk or several
 - `compare.py`: the same 576 hard shoves and 850 walks over rugs and uneven tiles for two walks, and how often only one of them made it. For differences too small for `judge.py`: `uv run compare.py new.onnx`
 - `conditions.py`: one walk under some twenty conditions, such as a heavier head, an empty battery or a slippery floor
 - `sole.py`: how the soft sole pushes back, up and sideways, for `judge.py --sole` and for the training. The numbers come from [`squeeze_sole.py`](../hardware/body/frame/squeeze_sole.py).
@@ -46,7 +47,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `clearance.py`: gaps between moving parts, exact to the real shapes. `sim_shapes.py` takes those shapes out of the simulator, for this and the tools in `hardware/body/`.
 - `rooms.py`: furnished homes to wander in, a different one for every number, with what is hard for a small robot: thin legs, gaps under the sofa and bed, cables, rugs, slippers, somebody's feet and a glass door
 - `sensors.py`: what the depth camera (RealSense D421) and the small distance sensor (ST VL53L8CX) would report in them, with their noise, gaps and blind spots. Every number has its source next to it. The wandering that uses them is in [`robot/`](../robot/).
-- `learn/`: how the walk and the get-up are trained
+- `learn/`: how the walk and the get-up are trained. `over_edges.py` there drives a thousand robots at once over sills and rugs, to sort out many states in minutes, and `play_falls.py` starts the training's simulator in the moments before falls that `robot/keep_falls.py` has kept.
 - `open_duck/`: files from the Open Duck Mini project, unchanged. See [IMPORTS.md](../IMPORTS.md).
 
 **The simulated robot weighs what the [3D model](../hardware/model/) says,** section by section, with every screw, wire and servo. It has the shapes of our printed parts from there too: `printed/` holds all that `hardware/body/shell/` doesn't have as it is today. After a change there, `uv run simulation.py --write` in `hardware/model/` puts the new weights, places and shapes in, and a test fails until that is done. Differences of up to 1 mm or 5% of a part's volume don't count. Only soles, servos, horns and bearings are still those of the published robot. The policies were trained with every section 10 % lighter to 22 % heavier, so a few grams don't matter. After more than that, judge them again.
@@ -68,69 +69,73 @@ So far: the sensors are perfect, nothing is delayed, the floor is flat and hard,
 
 ## How the walk was judged
 
-December 29, 2026, with `judge.py` on the robot as drawn that day (3.1 kg), the measured servo and a battery at 11.1 V. What the versions are: [`docs/versions.md`](../docs/versions.md#walk).
+December 30, 2026, on the robot with the weights a slicer counted (3.26 kg), the measured servo, a battery at 11.1 V and his own soft sole, v2.1: each simulated foot stands on springs with the sole's calculated force, up and sideways, and with ribs that push on each other when squeezed flat (`sole.py`). What the versions are: [`docs/versions.md`](../docs/versions.md#walk).
 
-**Hits on the gears above 3 N·m, a minute,** with a floor that gives way about as much as sole v1.1 (`--hard-floor 0.016`):
-
-| Asked for | Walk v1.1 | Walk v2 | Walk v2 really does |
+| On sole v2.1 | Walk v2 | Walk v3.2 | It has to reach |
 |---|---|---|---|
-| Ahead, 0.25 or 0.30 m/s | 198 to 234 | **0** | 0.26 to 0.27 m/s |
-| Ahead at 0.2 m/s and turning at 0.7 rad/s | 360 to 390 | 24 to 60 | as asked |
-| Turning on the spot, 0.5 / 0.8 rad/s | 342 / 282 to 366 | 120 / 132 to 216 | 0.6 / 0.9 rad/s |
-| Sideways, 0.05 / 0.10 / 0.15 m/s | 240 / 240 / 282 to 378 | 0 / 72 / 210 to 234 | 0.06 / 0.13 / 0.19 m/s |
-| Backward, 0.05 / 0.10 m/s | 390 / 396 | 324 / 438 | 0.08 / 0.12 m/s |
+| Hits on the gears above 3 N·m a minute, all 13 ways to walk / the worst one | 423 / 648 | **5 / 47** | worst 60 |
+| Hardest landing | 103 N | **89 N** | 90 N |
+| Shoves survived, of 1,152 | **1052** | 1022 | 1018 |
+| Got up and walked off after he was pushed over, of 300 (get-up v4) | 293 | 295 | |
+| Speed when asked for 0.10 / 0.25 / 0.30 m/s | 0.10 / 0.27 / 0.27 | 0.15 / 0.30 / 0.31 | 80 % |
+| Sideways when asked for 0.15 m/s | **0.16** | 0.13 | 65 % |
+| Turning on the spot when asked for 0.8 rad/s | 0.85 | 0.90 | 80 % |
+| Leans from side to side at 0.10 / 0.25 m/s, end to end | 9 / 4 degrees | **3 / 5 degrees** | 7 |
+| Hangs for 2 s at a rug of 8 mm / a sill of 10 mm, of 48 | 24 / 24 | 20 / 25 | 27 / 35 |
+| Gets over them within 15 s, of 96 | 47 / 65 | **63** / 61 | |
 
-Our goal was less than 50 in every direction. Only walking ahead and in curves reaches it, and in the stricter test below not even those. **Nobody knows how long the gears last with the rest.** So walk backward only briefly, and turn while walking where there is room. The limits in `robot/control.py` come from this table.
+**On four soles,** because nobody will measure the printed one before he walks on it (`robot/judge_soles.py`). Falls in one hour of being driven over sills of 10 mm and rugs of 8 mm:
 
-**The sole matters as much as the walk.** One that is twice as stiff as drawn brings 370 to 480 hits a minute even straight ahead. One that is half as stiff brings none there, and less than 50 while turning.
-
-**On the drawn sole.** The simulated floor only gives way straight down, so it can't show a foot that tilts or slips on a soft sole. With `--sole v2.1 --servo measured` each simulated foot stands on springs with the sole's own calculated force, up and sideways, and with ribs that push on each other when squeezed flat (`sole.py`). That is stricter than the floor above, so these numbers don't compare with the ones above. Walk v2, 3.16 kg:
-
-| | Sole v2 | Sole v2.1 |
+| Sole | Walk v2 | Walk v3.2 |
 |---|---|---|
-| Shoves survived, of 288 | 265 | 263 |
-| Hits above 3 N·m a minute, ahead at 0.10 / 0.25 / 0.30 m/s | 270 / 372 / 540 | 408 / 276 / 240 |
-| Backward at 0.10 m/s | 6 | 474 |
-| Sideways at 0.15 m/s | 120 | 240 |
-| On the spot at 0.5 / 0.8 rad/s | 456 / 222 | 570 / 504 |
-| Hardest landing | 91 N | 89 N |
-| An edge gets squeezed by, in the middle, ahead at 0.10 / 0.25 m/s | 4.2 / 5.4 mm | 2.8 / 5.0 mm |
-| Gets up after a fall, of 200 (get-up v3) | | 195 |
+| v2.1 as planned | 10 | **0** |
+| Twice as stiff | 8 | **1** |
+| Four times as stiff | 4 | **0** |
+| Worn, ribs half as high | 3 | **1** |
+| Hung at edges | 311 of 2866 | **83 of 3158** |
 
-**So the gears take hard hits in every direction,** far more than the floor above shows. The softer sole v2 brings fewer hits in most directions, but its edges get squeezed about 1 mm further, and from about 5 mm on they are hard. That's why v2.1 has thicker ribs.
+**In 96 simulated homes** with rugs of 8 mm and sills of 8 mm, 6.4 hours for each walk, both in the same ones (`robot/judge_wander.py --sole v2.1`):
 
-This page used to compare sole v2 with v1.1. Those numbers came from a calculation that was too coarse: it made v2 nearly as stiff as v2.1 really is.
-
-**Walk v3, tried and not taken.** It learned on these springs and spares the gears, but gets stuck at the edges of rugs and door sills. In a home that weighs more. It's in [`tried/walk-v3.onnx`](tried/). Both on sole v2.1, averages of six conditions (`pick_walk.py`):
-
-| | Walk v2 | Walk v3 |
+| | Walk v2 | Walk v3.2 |
 |---|---|---|
-| Hits above 3 N·m a minute, all ways to walk / the worst one | 384 / 586 | **5 / 38** |
-| Shoves survived, of 288 | 264 | 265 |
-| Speed when asked for 0.10 / 0.25 m/s | 0.10 / 0.26 | 0.10 / 0.24 |
-| Sideways when asked for 0.15 m/s | 0.16 | **0.07** |
-| Sways ahead at 0.10 / 0.25 m/s | 9.4 / 3.5° | 3.2 / 5.4° |
-| Lifts its feet while turning on the spot | 14 to 16 mm | 16 to 18 mm |
-| Hardest landing | 101 N | 80 N |
-| Hangs for 2 s at a rug of 6 / 8 mm, of 48 tries (`judge_edges.py`) | 4 / 8 | **9 / 19** |
-| At a sill of 6 / 10 mm, of 48 | 4 / 13 | **9 / 31** |
-| Doesn't set off within 2 s, of 192 | 0 | 4, all backward |
-| Gets up after a fall, of 200, with get-up v3 | 195 | 194 |
+| Falls | 14 | **2** |
+| Turned back at edges | 44 of 845 | 32 of 853 |
+| Hard hits on the gears in 10 minutes | 4337 | **417** |
+| Got stuck | 2 | 4, in 2 homes |
 
-At an edge it steps onto it with one foot and falls back off, because it holds its body 5 to 8 degrees back. In its own homes test it hung 94 times at 553 edges of 8 mm rugs, walk v2 12 times at 485 (`robot/judge_blocked.py`).
+**What is weaker than with walk v2:** he survives fewer hard shoves of 0.3 to 0.6 m/s.
 
-**Edges are much harder on his soft sole than on MuJoCo's plain floor,** and nobody had looked until December 30. The soft sole is closer to the real robot, so it now decides in `pick_walk.py`. Walk v2, on the robot with his real printed parts:
+| Shoves survived | Walk v2 | Walk v3.2 | Fewer, of 100 |
+|---|---|---|---|
+| Sole v2.1 as planned, 1,152 shoves | 1052 | 1022 | 3 |
+| Four times as stiff, 576 | 523 | 484 | 7 |
+| MuJoCo's plain floor, 576 | 554 | 513 | 7 |
 
-| Walk v2 | Plain floor | Sole v2.1 |
-|---|---|---|
-| Hangs for 2 s at a rug of 8 mm, of 48 tries | 8 | **27** |
-| At a sill of 10 mm, of 48 | 14 | **35** |
-| Driven about over rugs of 8 mm (`robot/judge_blocked.py`): hung / edges crossed / falls | 7 / 472 / 0 | **38 / 269 / 1** |
-| Over sills of 10 mm | 23 / 243 / 0 | **41 / 104 / 4** |
+Most of those he falls after come straight from behind or from the side at 0.6 m/s, and mostly he is down within a second. It went in all the same, because at home he meets edges all the time and a shove that hard perhaps once a day: in the simulated homes nobody shoves him, and walk v2 still fell twice an hour. At edges he stands still for nothing more often when somebody drives him: on the plain floor 18 times at 479 edges of rugs and 30 times at 252 sills, walk v2 once at 418 and 9 times at 220. He takes a tenth more current while he walks. Sideways he is a little slower. Told to go slowly, he goes faster than asked, 0.15 instead of 0.10 m/s. And by himself he would drift to one side on some floors, so the program keeps him straight now, see [`robot/course.py`](../robot/README.md#going-straight).
 
-In one hang we followed step by step, his foot stood on the edge tipped back by 10 degrees, his body leaned back 7, and his weight stayed behind the edge. Then he stepped on the spot. A real rug also gives way, which neither floor does. On the plain floor, turning 20 degrees for 1.5 s gets him over most edges, and while he wanders he does that by himself.
+**How the walk learned not to tip over a foot.** V3.1, the state before this one, fell sideways over the outer edge of the foot he stood on, in 26 of 28 falls, mostly just after that foot had come off an edge. Two things were behind that:
 
-**On the way to walk v3.1.** It should spare the gears like v3 without hanging at edges. The best state so far, [`tried/walk-v31c-4300.onnx`](tried/), passes all tests of `pick_walk.py`: 269 of 288 shoves, at most 26 hits a minute, 86 N at landing, 80 % of the asked speed sideways. **It wasn't taken because of the sills:** driven about on the soft sole it hung 79 times at 124 of them, walk v2 41 times at 104. At rugs it was 48 at 319, walk v2 38 at 269. It never fell there, walk v2 5 times. What was tried, on from walk v3:
+- **The training was blind at edges** on the plain floor, see [below](#if-you-change-a-shape-in-the-training). Nothing there had taught him to fear them.
+- **He swung too fast to the side.** When a foot comes off a sill it lands 10 mm lower, a moment later than the clock expects, and until then he keeps swinging. V3.1 came down at 0.27 m/s to the side, walk v2 at 0.18. `swing.py` measures how close to the edge of his foot that carries him. Since that costs him in the training, he fell like that once in 4 hours on the four soles, and v3.1 in 26 of 28 falls.
+
+| Changed on the way from v3.1 to v3.2 | What came of it |
+|---|---|
+| **Rugs and sills where they should be, and the drawn feet** | On the plain floor 0 to 3 falls in 30 minutes over sills instead of 11 to 21 |
+| **Falls cost more, and so does a foot that stands tipped** | Part of the same |
+| Louder trying with bigger steps of learning | Rough: 170 to 190 hits a minute backward, and he fell. Given up |
+| Loads on the gears count a third more | 9 to 39 hits instead of 65, but he hung at one edge in seven instead of one in eighteen |
+| **Soles from half to four times as stiff, and worn ones** | No fewer falls by itself. It stayed in, because nobody knows how stiff the printed sole will be |
+| **A cost for swinging too far to the side** | The falls at sills on the graphics card, 4 hours on each sole: 14 instead of 22 on one twice as stiff, 11 instead of 37 on one four times as stiff |
+| **Hard steps and loads count twice when he walks backward** | The hardest landing went from 106 to 91 N |
+| **Beyond 2.3 times his weight a hard step counts six times** | No clear change, 92 to 93 N |
+| **The mean of five states, 50 steps apart** | It lands softer than each of them, with 89 N instead of 91 to 100, and the worst single robot gets 66 hits instead of 96 to 324. The worst way, 47, lies between theirs |
+| Shoves up to 0.7 m/s instead of 0.5 | No better at shoves, and landings of up to 122 N |
+| Half of the shoves about as hard as he can just take, from any side | No better at shoves, but it lands softer, with 77 to 87 N |
+| Walking backward more often | 27 hits instead of 47, but 8 of 576 shoves fewer |
+
+The ones in bold are in walk v3.2.
+
+**How v3.1 was trained:** on from walk v3 in steps, with these changes along the way.
 
 | Changed | What came of it |
 |---|---|
@@ -142,8 +147,12 @@ In one hang we followed step by step, his foot stood on the edge tipped back by 
 | The same at 60 % of the cost | Driven about on the soft sole it hung 6 times at 266 rugs' edges and 35 at 77 sills, never fell, and is better than walk v2 there. But 157 hits a minute in curves, and 100 N |
 | A cost for standing on a tipped foot | Much worse: it hung at 25 of 48 rugs instead of 13 |
 | More trying again, or the average of four states | No better |
+| **Smaller steps of learning** (a KL of 0.0025 instead of 0.01) | Before, a good state was gone 100 steps later. With small steps the hits fell steadily, from 155 to 27 in the worst direction |
+| **Loads on the gears count half again as much on the even floor as at edges** | Quieter walking, and he still pushes over edges |
+| **Told to walk backward more often** | That was the direction with the most hits, about 200. Now about 20 |
+| More practice at walls, with a pause before going back | Didn't help on the plain floor, and brought back the hits: 74 to 109 |
 
-The ones in bold stay in `learn/walk.py`.
+The ones in bold are in walk v3.1.
 
 What was tried on the way from walk v2 to v3, each for 50 to 250 steps:
 
@@ -159,29 +168,11 @@ What was tried on the way from walk v2 to v3, each for 50 to 250 steps:
 
 The ones in bold are in walk v3.
 
-**What walk v2 copes with,** on the floor of the first table (`conditions.py --sole none` tries all of these in one go):
-
-| | Shoves survived, of 288 | Speed when asked for 0.25 m/s |
-|---|---|---|
-| The robot as drawn | 281 | 0.26 |
-| Sole twice or half as stiff | 279, 281 | 0.26 |
-| Head 150 g heavier or 100 g lighter | 280, 281 | 0.26 |
-| Feet 2 mm further back or forward | 281, 280 | 0.26 |
-| 10 % heavier all over | 282 | 0.26 |
-| Servo motors 40 % heavier or lighter to turn | 282, 280 | 0.25 to 0.26 |
-| Slippery (0.3) or grippy (1.0) floor | 284, 279 | 0.26 |
-| Sensors 20 ms late | 283 | 0.27 |
-| Battery nearly empty (9.6 V) or full (12.6 V) | 279, 281 | 0.24, 0.28 |
-| 40 % more friction in the servos | 282 | 0.26 |
-| Head 150 g heavier, 10 % heavier all over, 20 ms late and slippery, all at once | 285 | 0.26 |
-
-With 10 % more weight the hits above 3 N·m come back while walking ahead, about 200 a minute, just above the limit. On the slippery floor there are about 550.
+**What walk v2 coped with** in the same way, on MuJoCo's plain floor: soles twice or half as stiff, the head 150 g heavier, 10 % more weight, late sensors, a slippery floor and a nearly empty battery cost it at most 6 of 288 shoves (`conditions.py --sole none`). Not repeated for v3.1 yet.
 
 **Rugs and uneven floors:** at 0.25 m/s it gets over the edge of an 8 mm rug in 24 of 24 tries, and over 12 mm in only 12 of 24 (walk v1.1: 17). At 0.35 m/s it is 20 of 24 with 10 mm. With the soles' own force it is fewer, see above. So up to 6 mm is fine, 8 mm sometimes takes another try, and the robot slows down to 0.25 m/s when the camera sees an edge. Thick rugs get moved or marked as a place he doesn't go.
 
-Training this walk on, with the full weight, rugs up to 18 mm that are soft and hold on to the toes, and a higher lift of the feet (goal 42 mm instead of 34), didn't help within 100 iterations: 14 of 24 over 8 mm, 13 over 12 mm, and 276 shoves. We stopped at 220, so it isn't known whether more time would have changed that.
-
-**Current from the battery** (`currents.py`): 1.6 A while walking at 0.25 m/s, a fifth more than walk v1.1. Getting up takes up to 6.5 A over 0.1 s, about half of the 12 A at which the first power board would cut off.
+**Current from the battery** (`level_head.py --all`): 2.0 A while walking at 0.25 m/s, with walk v2 1.8 on the same robot. That shortens his walking time by about 6 minutes, to 46.
 
 ## How the get-up was judged
 
@@ -212,7 +203,7 @@ There are two models of it, and `model` in `our_robot.toml` picks one:
 
 What the measured one adds: the servo pushes with a share of the battery's voltage, so an empty battery makes it weaker and slower. Turning brakes its motor twice as much as we thought. Its gears rub more the more they carry, which helps to hold a leg up and hinders lifting it. And it heats up with the current in its motor, not with the force at its shaft.
 
-What that means for the battery, calculated for three 3.5 Ah cells, 10 W for the head and with a fifth of it kept back: 1 hour 40 minutes standing, or 55 minutes walking at 0.25 m/s ([empty.py](../hardware/power-board-v3/empty.py)). More than half of what the servos take while standing is only for being switched on. The most they take is 6.5 A over 0.1 s, while getting up. `currents.py` has all of it. No current of a moving STS3215 has been published, so all of this is calculated.
+What that means for the battery, calculated for three 3.5 Ah cells, 10 W for the head and with a fifth of it kept back: 1 hour 40 minutes standing, or 46 minutes walking at 0.25 m/s ([empty.py](../hardware/power-board-v3/empty.py)). More than half of what the servos take while standing is only for being switched on. The most they take is 6.5 A over 0.1 s, while getting up. `currents.py` has all of it. No current of a moving STS3215 has been published, so all of this is calculated.
 
 What it can't tell: how much its gears survive. Other people have broken some, see the [evidence](#what-breaks-the-gears).
 
@@ -228,7 +219,7 @@ Nobody has published the current of a moving STS3215, and the heat of the joints
 
 ## Training a walk
 
-This needs Linux or WSL and an NVIDIA graphics card. About 8,000 copies of the robot practice at once with [mjlab](https://github.com/mujocolab/mjlab), each with slightly different weights, servos, battery, floor grip, soles and delays, and its own rugs and door sills to walk over. Three quarters of them stand on the springs of `sole.py`, the others on MuJoCo's own soft floor. They get shoved now and then, harder as they get better. One run of 4,000 steps takes about four hours on an RTX 4070 SUPER, and two or three times as long when the processor is busy with something else.
+This needs Linux or WSL and an NVIDIA graphics card. About 8,000 copies of the robot practice at once with [mjlab](https://github.com/mujocolab/mjlab), each with slightly different weights, servos, battery, floor grip, soles and delays, and its own rugs and door sills to walk over. A little more than half of them stand on the springs of `sole.py`, from half to four times as stiff as drawn and some of them worn, the others on MuJoCo's own soft floor. They get shoved now and then, harder as they get better. One run of 4,000 steps takes about four hours on an RTX 4070 SUPER, and two or three times as long when the processor is busy with something else.
 
 ```
 cd learn
@@ -237,9 +228,9 @@ uv run walk.py
 
 `uv run walk.py 2>&1 | tee walk.log` keeps what it prints, and `python progress.py walk.log` says how far it is, how long it still takes and how it has developed.
 
-The result lands in `learn/logs/rsl_rl/walk/`: a state every 100 steps, and the newest one as an `.onnx` file. `uv run export.py` makes one from any other state. Let `pick_walk.py` find the best of them, copy it over `walk.onnx`, then run the tests and take it for a drive. To go on from a saved state: `uv run walk.py --agent.resume True --agent.load-run <folder> --agent.load-checkpoint model_3950.pt`.
+The result lands in `learn/logs/rsl_rl/walk/`: a state every 100 steps, and the newest one as an `.onnx` file. `uv run export.py` makes one from any other state, or from the mean of several. Let `pick_walk.py` find the best of them, copy it over `walk.onnx`, then run the tests and take it for a drive. To go on from a saved state: `uv run walk.py --agent.resume True --agent.load-run <folder> --agent.load-checkpoint model_3950.pt`.
 
-What the walk is rewarded for is in `learn/walk.py`: following the speed it was asked for, stepping in time, lifting its feet, staying upright, and keeping its body calm. It loses points for hard steps, for loading the gears above 2.5 N·m, for hot servos, for soles squeezed flat, for feet too close together, for swaying and leaning back, and for making no progress. Things to know before changing them:
+What the walk is rewarded for is in `learn/walk.py`: following the speed it was asked for, stepping in time, lifting its feet, staying upright, and keeping its body calm. It loses points for hard steps, for loading the gears above 2.5 N·m, for hot servos, for soles squeezed flat, for feet too close together, for standing on a tipped foot, for swinging too far over the foot he stands on, for swaying and leaning back, and for making no progress. Things to know before changing them:
 
 - **Too many costs and it stands still.** Standing costs nothing, so check speed and walking backward every few hundred steps, not only the total. The cost on the gears starts small for that reason.
 - **It practices everything twice,** once as seen in a mirror, so neither side can become special and it walks straight.
@@ -249,7 +240,7 @@ What the walk is rewarded for is in `learn/walk.py`: following the speed it was 
 - **A walk leans on what the tests don't look at.** While hits on the gears didn't count at the edges of rugs, it got over them, but it took 180 hits a minute everywhere.
 - **One kind of floor isn't enough.** Trained on the springs alone, it walked in circles on MuJoCo's plain floor.
 
-Walk v3 was trained in steps: on from walk v2 at step 1,600 to step 3,950, with the costs changing along the way. `walk.py` has them as they are for the next one, v3.1. The same recipe from nothing has not been tried yet.
+Walk v3 was trained in steps: on from walk v2 at step 1,600 to step 3,950, with the costs changing along the way. V3.1 went on from there to step 6,000 and v3.2 to 6,600, in the same way. `walk.py` has the costs as they were at the end. The same recipe from nothing has not been tried yet.
 
 ### If you change a shape in the training
 

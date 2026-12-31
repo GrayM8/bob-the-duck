@@ -1,6 +1,6 @@
 """Films walks or get-ups beside each other: all are told the same, on the soft sole, with every part of the 3D model.
 
-    uv run --with pillow python side_by_side.py walks.mp4 "walk v2=old.onnx" "walk v3.1=walk.onnx"
+    uv run --with pillow python side_by_side.py walks.mp4 "walk v2=old.onnx" "walk v3.2=walk.onnx"
     uv run --with pillow python side_by_side.py getups.mp4 --getup "get-up v3=getup.onnx" "get-up v4=new.onnx"
 
 Walks go ahead, turn, and cross a rug and a door sill. Get-ups start from the same four falls, and are seen from

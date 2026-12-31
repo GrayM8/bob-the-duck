@@ -2,6 +2,10 @@
 exports its newest one.
 
     uv run export.py logs/rsl_rl/walk/<folder>/model_3950.pt walk-3950.onnx
+    uv run export.py model_6400.pt model_6450.pt model_6500.pt walk-mean.onnx
+
+Of several states of one training it makes the mean. While it learns, a walk wanders around the best one without ever
+standing on it, so the mean of some neighbors often is better than each of them. Walk v3.2 is one.
 """
 
 import sys
@@ -27,8 +31,9 @@ class Policy(nn.Module):
 
 
 def main():
-    saved, onnx = sys.argv[1:]
-    policy = Policy(torch.load(saved, map_location="cpu", weights_only=False)["actor_state_dict"])
+    *files, onnx = sys.argv[1:]
+    states = [torch.load(file, map_location="cpu", weights_only=False)["actor_state_dict"] for file in files]
+    policy = Policy({name: sum(state[name] for state in states) / len(states) for name in states[0]})
     nothing = torch.zeros(1, policy.mean.shape[-1])
     torch.onnx.export(policy, nothing, onnx, input_names=["obs"], output_names=["actions"], opset_version=18, dynamo=False)
 

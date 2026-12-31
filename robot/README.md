@@ -52,7 +52,7 @@ The page only says where the controls are. Everything that keeps the robot safe 
 - Commands that come out of order, or that answer news older than 0.5 s, don't count.
 - **Stop** beats everything, and anybody watching may press it. It lasts until the driver presses Carry on. While the robot is down, it also keeps it from getting up.
 - One page drives and the others watch. Taking over takes one press, and stops the robot first.
-- In a fall it takes the force out of its servos, about 0.12 s before it would count as fallen, so that its legs give way instead of passing the hit on to their gears (`falling.py`). In simulation with walk v2 that takes a quarter off the hardest hits (above 6 N·m). Staying 3 degrees away from the joints' end stops helps far more: with both it is 1.5 a fall instead of 7.6, and 2.2 instead of 4.7 on springs like sole v2.1. Neither costs a shove: he survives 282 of 288 with and without. **Not connected to real servos yet: try it on the bench before the robot first walks.**
+- In a fall it takes the force out of its servos, about 0.12 s before it would count as fallen, so that its legs give way instead of passing the hit on to their gears (`falling.py`). In simulation with walk v3.2 that takes two fifths off the hardest hits (above 6 N·m). Staying 3 degrees away from the joints' end stops helps far more: with both it is 2.2 a fall instead of 11.8. On springs like sole v2.1 it was 2.2 instead of 4.7 with walk v2. Neither costs a shove: he survives 264 of 288 with and without. **Not connected to real servos yet: try it on the bench before the robot first walks.**
 - When it wants to walk and gets nowhere, because something is in its way or holds it, it stands and says so, see [below](#when-something-is-in-the-way).
 - When a servo hasn't answered for 0.2 s, the page says which one is missing and which plug to check (`servo_watch.py`). What the robot does depends on which one:
 
@@ -87,32 +87,32 @@ The camera is on only while somebody watches, and the page says so.
 
 ## When something is in the way
 
-`steps.py` counts from the angles of the legs and the motion sensor how fast the robot really walks. If that is less than 30 % of what it was told for a whole second, something is in its way or holds it (70 % when it walks sideways, because walk v2's feet slide there). `blocked.py` then lets it stand, and the page says so. Let go of the controls and it tries again, or drive another way. The wandering uses the same rule, steps back and goes around.
+`steps.py` counts from the angles of the legs and the motion sensor how fast the robot really walks. If that is less than 30 % of what it was told for a whole second, something is in its way or holds it (40 % when it walks sideways, because its feet slide a little there). `blocked.py` then lets it stand, and the page says so. Let go of the controls and it tries again, or drive another way. The wandering uses the same rule, steps back and goes around.
 
-Simulated with **walk v2** and the measured servo (`uv run judge_blocked.py`), 20 tries each at 0.10 / 0.25 / 0.30 m/s, sideways at 0.15 at most:
+Simulated with **walk v3.2** and the measured servo (`uv run judge_blocked.py`), 20 tries each at 0.10 / 0.25 / 0.30 m/s, sideways at 0.15 at most:
 
 | In its way | Stayed up | Really got nowhere | Noticed |
 |---|---|---|---|
-| Held somewhere between hips and neck | 60 of 60 | 20 / 20 / 20 | 19 / 20 / 20 |
-| One foot caught | 60 of 60 | 0 / 13 / 20 | 0 / 6 / 19 |
-| Wall ahead | 60 of 60 | 16 / 20 / 20 | 14 / 19 / 20 |
-| Wall at an angle | 60 of 60 | 3 / 10 / 14 | 3 / 9 / 12 |
-| Wall at its side | 60 of 60 | 20 / 20 / 20 | 20 / 20 / 20 |
-| Door frame that catches one side | 60 of 60 | 1 / 3 / 6 | 1 / 3 / 6 |
-| Chair leg between its feet | 60 of 60 | 16 / 18 / 20 | 15 / 17 / 20 |
+| Held somewhere between hips and neck | 60 of 60 | 20 / 20 / 20 | 20 / 20 / 20 |
+| One foot caught | 60 of 60 | 0 / 16 / 20 | 0 / 11 / 20 |
+| Wall ahead | 60 of 60 | 18 / 20 / 20 | 18 / 20 / 20 |
+| Wall at an angle | 60 of 60 | 4 / 16 / 17 | 4 / 16 / 17 |
+| Wall at its side | 60 of 60 | 20 / 20 / 20 | 19 / 20 / 20 |
+| Door frame that catches one side | 60 of 60 | 2 / 8 / 7 | 2 / 7 / 7 |
+| Chair leg between its feet | 60 of 60 | 17 / 20 / 20 | 17 / 20 / 20 |
 | Hand that pushes from the side | 60 of 60 | 0 / 0 / 0 | 0 / 0 / 0 |
 
 - Where it didn't get stuck, it slid along the wall, or walked around the caught foot.
-- It mostly notices 1.3 to 1.7 s after touching. Sooner isn't possible without many stops for nothing: the edge of a rug holds it up for up to a second as well.
-- Other limits aren't better (`uv run judge_blocked.py --compare`): with 40 % instead of 30 it would notice 15 % more often, but stop for nothing 1.7 times as often at rugs and sills.
+- It mostly notices 1.2 to 1.7 s after touching. Sooner isn't possible without many stops for nothing: the edge of a rug holds it up for up to a second as well.
+- Other limits aren't better (`uv run judge_blocked.py --compare`): with 40 % instead of 30 it would notice 9 % more often, but stop for nothing 1.2 times as often at rugs and sills.
 
 | Nothing in its way, 30 minutes each | Stops for nothing |
 |---|---|
 | Flat floor | 0 |
 | Turning | 0 |
-| A shove every 3 to 5 s | 0 |
-| Rugs of 8 mm, 472 edges | 9 |
-| Hard door sills of 10 mm, 243 of them | 20 |
+| A shove every 3 to 5 s | 1 |
+| Rugs of 8 mm, 479 edges | 18 |
+| Hard door sills of 10 mm, 252 of them | 30 |
 
 **On his soft sole, edges are much harder** (`--tries 0 --minutes 16 --only rugs sills --sole v2.1`): walk v2 really hung 38 times at 269 edges of rugs and 41 times at 104 sills, and fell 5 times. On the plain floor above it was 7 times at 472 and 23 at 243, without a fall. The next walk is being trained for that.
 
@@ -151,8 +151,8 @@ In the simulator, driven in eight ways on small and large tables, beds, steps an
 
 | | Fell off |
 |---|---|
-| Without the guard | 158 of 240 |
-| With it | 2 of 240, both after a shove |
+| Without the guard | 521 of 800 |
+| With it | 23 of 800, all after a shove |
 | With it, when nothing comes back to the camera from below | 12 of 200, 8 of them after a shove |
 | The same, with **On a table** switched on | 6 of 200, all after a shove |
 
@@ -163,7 +163,7 @@ In the simulator, driven in eight ways on small and large tables, beds, steps an
 - **A shove.** Nothing here can catch the robot when somebody bumps into it at an edge.
 - **A dark, shiny floor below an edge.** The camera gets nothing back from there, and that looks the same as a black spot on the floor. So switch on **On a table** before it walks on anything raised, and stay close.
 - **On a glossy black table,** or one hardly larger than itself, it mostly refuses to walk.
-- **All of this is simulated,** with the walk of December 29, 2026. A new walk stops and steps back differently, so run `judge_edges.py` again for it. How badly the real camera sees dark and shiny floor is a guess. Try it first with a hand under the robot.
+- **All of this is simulated,** the first two lines of the table with walk v3.2, the rest with walk v2. A new walk stops and steps back differently, so run `judge_edges.py` again for it. How badly the real camera sees dark and shiny floor is a guess. Try it first with a hand under the robot.
 
 ## Wandering
 
@@ -209,13 +209,19 @@ A small distance sensor (VL53L8CX) next to the camera made no difference that co
 
 A two-legged robot sways left and right with every step, and a head that sways with it makes the picture hard to watch. So the neck turns against the sway, 50 times a second, with one short formula in `steady.py`. It takes which way is down and how fast the body turns, both from the motion sensor, and the direction somebody wants to look in.
 
-- **The head leans the same way as the body, only a bit less:** about 70 % of it, at the same moment. It should never lean the other way, because that looks odd. A level head would be better for the picture, but it looks stiff, and it is so close to leaning the other way that a slightly quicker servo is enough to get there.
-- **A lean forward or back that stays, it takes out fully.** Every walk holds the body a little forward or back: walk v2 up to 5 degrees back when it walks backward, and another one we tried 8. The neck learns that lean within about 2 seconds, so slowly that nobody sees it, and looks straight ahead again.
+- **The head leans the same way as the body, only a bit less:** about 70 % of it, at the same moment. When the body leans only 2 or 3 degrees, as with walk v3.2, it's more, 80 to 97 %. It should never lean the other way, because that looks odd. A level head would be better for the picture, but it looks stiff, and it is so close to leaning the other way that a slightly quicker servo is enough to get there.
+- **A lean forward or back that stays, it takes out fully.** Every walk holds the body a little forward or back: walk v3.2 up to 6 degrees forward when it walks slowly and 3 back when it walks backward, and another one we tried 8. The neck learns that lean within about 2 seconds, so slowly that nobody sees it, and looks straight ahead again.
 - **The driver and the wandering stay in charge of where it looks.** The neck only counters the sway around that direction. Looking far to the side, past about 60 degrees, it can do little against leaning left and right, because no neck joint turns that way.
 - It never moves the head further than [the shells allow](../hardware/body/README.md), and eases off before it gets there.
 - It lets go when the body leans more than 20 degrees, and is off while the robot lies, gets up, sits or has its servos switched off. Whoever moves the neck then calls `reset()` once, and the steadying comes back within half a second of walking again.
 
 `Settings` says how much it counters and how far ahead of the late servos it aims. The second one depends on the real servos and on the rhythm of the walk, so check it again when either changes: `uv run level_head.py` in [`training/`](../training/) measures the head's share of the lean, its timing and whether it ever leans the other way. What it costs is in [the decisions](../docs/decisions.md).
+
+## Going straight
+
+Every walk turns a little by itself, and differently on every floor. V3.1, for one, went straight on its soft sole, but on MuJoCo's plain floor it drifted by up to 7 degrees a second. The motion sensor feels that, and `course.py` asks the walk to turn the other way: 1 degree a second for every degree he is off course, at most 11. It does so slowly, because he also swings a little with every step and shouldn't answer that. With it he drifts 2 degrees a second at most, and it costs neither shoves nor hits on the gears.
+
+It is off whenever he is told to turn, and when somebody turns him by hand. Then he goes on from wherever he looks. Only when he is turned very slowly, less than 23 degrees a second, he turns back afterwards, by 11 degrees at most.
 
 ## The real robot today
 
@@ -339,6 +345,7 @@ uv run main.py --diary FOLDER  # the simulated robot keeps one only when it is t
 - `motion_sensor.py`: how fast he turns and which way is down, from the real sensor. When a reading is missing, late, frozen or impossible, the last one gets older, and at 0.06 s he lets go. Then it frees the wire and starts the sensor again.
 - `diary.py`: what he writes down while he is used, see above. `care.py`: when he sits down or lets go, see above.
 - `control.py`: the rules above. It runs in the robot's own thread, together with the walking.
+- `course.py`: keeps him going straight, see above. The simulator uses the same file.
 - `steady.py`: keeps the head calm, see above. The simulator and the training use the same file.
 - `server.py`: the web server and one WebSocket per page. Messages are defined in [`shared/`](../shared/).
 - `video.py`: the camera, encoded once as H.264 and sent to everybody watching with WebRTC. Sound can go over the same connection later.

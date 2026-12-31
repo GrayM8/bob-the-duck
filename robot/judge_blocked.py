@@ -45,6 +45,7 @@ FREE = ("flat", "rugs", "sills", "turning", "shoves")
 SPEEDS = 0.10, 0.25, 0.30  # m/s. Sideways never more than 0.15
 RUGS, SILLS = 30.0, 60.0  # m, where in the simulated world those are
 RUG, SILL = (1.3, 0.4, 0.004), (1.0, 0.03, 0.005)  # m: from one to the next, half as wide, half as high
+GRIP = (0.4, 1.0)  # of rugs and sills. A guess: nobody seems to have measured soft plastic on varnished wood.
 AWAY = 5.0  # m under the floor, for what isn't needed
 STUCK = 2.0  # s
 IN_USE = Blocked.SHARE, Blocked.FOR
@@ -76,7 +77,7 @@ def lay_out(spec: mujoco.MjSpec):
     for start, (apart, half, high), stuff in ((RUGS, RUG, plush), (SILLS, SILL, wood)):
         for i in range(-4, 5):
             spec.worldbody.add_geom(
-                type=box, size=[half, 4, high], pos=[start + apart * i, 0, high], material=stuff, **solid
+                type=box, size=[half, 4, high], pos=[start + apart * i, 0, high], material=stuff, priority=1, **solid
             )
 
 
@@ -154,6 +155,9 @@ class Driven:
         heavier = rng.uniform(1.0, 1.06)
         bob.model.body_mass[:], bob.model.body_inertia[:] = (heavier * usual for usual in bob.usual)
         bob.model.geom("floor").friction[0] = rng.uniform(0.45, 0.8)
+        world, floor = bob.model.geom_bodyid == 0, bob.model.geom("floor").id
+        edges = np.flatnonzero(world & (np.arange(bob.model.ngeom) != floor))
+        bob.model.geom_friction[edges, 0] = np.random.default_rng(one.seed).uniform(*GRIP)
         bob.servos.stiff = rng.normal(1, 0.05, bob.model.nu)
         bob.servos.rough = np.full(bob.model.nu, rng.uniform(0.8, 1.3))
         bob.servos.battery = Battery(rng.uniform(10.5, 12.4))

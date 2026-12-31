@@ -99,8 +99,8 @@ def leaning(level, seconds=5, **command):
 
 
 def test_the_head_leans_with_the_body_but_less():
-    body, head, told = leaning(Bob.LEVEL, forward=-0.1)  # it sways most walking backward
-    assert np.ptp(body) > 6
+    body, head, told = leaning(Bob.LEVEL, forward=0.3)  # it sways most when it walks fast, about 4 degrees
+    assert np.ptp(body) > 3
     assert 0.45 < np.ptp(head) / np.ptp(body) < 0.85
     assert np.corrcoef(body, head)[0, 1] > 0.7  # at the same moment, but for small wobbles
     assert (-head * np.sign(body)).max() < 1  # and never the other way

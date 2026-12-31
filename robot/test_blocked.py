@@ -43,7 +43,7 @@ def test_stops_when_it_gets_nowhere(walk, way):
 
 def test_sideways_its_feet_slide_and_count_as_steps(walk):
     assert walk.run(5, (0, 0.15, 0), 0.9) is None
-    assert walk.run(5, (0, 0.15, 0), 0.5) > 1
+    assert walk.run(5, (0, 0.15, 0), 0.35) > 1
     assert walk.rule.way == pytest.approx(math.pi / 2)
 
 

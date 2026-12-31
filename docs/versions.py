@@ -4,6 +4,7 @@ Add a version in one line, commit versions.json and versions.md with your change
 
     python docs/versions.py add head "The hood is 2 mm lower, so that he looks less stern." --state "in use"
     python docs/versions.py add head "Stiffer screw posts." --state "in use" --small      # v4.2 instead of v5: nobody would notice
+    python docs/versions.py add walk "Calmer." --state tried --of v3                     # v3.1, although v2 is in use
 
 --state is "in use", "being worked on" or "tried, not used". What was in use before becomes "replaced" by itself. The number and
 the date are filled in for you, and the commit as soon as the change is on main. If your change is on main already, its last
@@ -316,11 +317,12 @@ def set_state(thing: dict, one: dict, state: str):
     one["state"] = state
 
 
-def next_version(thing: dict, small: bool) -> str:
+def next_version(thing: dict, small: bool, of: int = 0) -> str:
+    """of: the big number that a small change belongs to, if not to what is in use."""
     known = [number(one["version"]) for one in thing["versions"]]
     if not small:
         return f"v{max((big for big, _ in known), default=0) + 1}"
-    big = number(in_use(thing)["version"])[0] if in_use(thing) else known[-1][0]
+    big = of or (number(in_use(thing)["version"])[0] if in_use(thing) else known[-1][0])
     return f"v{big}.{max((least for b, least in known if b == big), default=0) + 1}"
 
 
@@ -374,7 +376,7 @@ def merge(before: dict, main: dict, mine: dict) -> tuple[dict, list[str]]:
             old = next((v for v in was["versions"] if v["version"] == one["version"]), None)
             now = next((v for v in there["versions"] if v["version"] == one["version"]), None)
             if old is None and not (now and now["what"] == one["what"]):
-                new = {**one, "version": next_version(there, "." in one["version"]) if now else one["version"]}
+                new = {**one, "version": next_version(there, "." in one["version"], number(one["version"])[0]) if now else one["version"]}
                 if now:
                     said.append(f"{name} {one['version']} is now {new['version']}, because somebody else's {one['version']} came first.")
                 there["versions"].append(new)
@@ -399,6 +401,8 @@ def add(data: dict, args) -> str:
     else:
         name = find(data, args.name)
     thing = data[name]
+    if args.of and args.of not in [one["version"] for one in thing["versions"]]:
+        sys.exit(f"There is no {name} {args.of}.")
     base = in_use(thing)
     if args.small and (not base or base["version"] == "stock"):
         sys.exit(f"Nothing of ours is in use for {name}, so there is nothing to change a little. Leave out --small.")
@@ -406,7 +410,7 @@ def add(data: dict, args) -> str:
     same = [one["version"] for one in thing["versions"] if made.get("commit", "") == one.get("commit")]
     if same and not args.commit:
         sys.exit(f"{name} {same[-1]} already comes from this commit. If that is right, say so with --commit {made['commit']}.")
-    version = next_version(thing, args.small)
+    version = next_version(thing, args.small or bool(args.of), number(args.of)[0] if args.of else 0)
     one = {"version": version, **made, "state": args.state, "what": args.what}
     if args.picture:
         one["picture"] = args.picture
@@ -426,6 +430,7 @@ def main():
     one.add_argument("what", help="one plain line: what changed and why")
     one.add_argument("--state", type=state_of, required=True)
     one.add_argument("--small", action="store_true", help="nobody would notice: v2.1 instead of v3")
+    one.add_argument("--of", metavar="V3", help="a small change to this version, not to the one in use")
     one.add_argument("--commit", help="the commit on main it comes from, if it isn't your last one")
     one.add_argument("--picture", help="its name in docs/versions/")
     one.add_argument("--new", action="store_true", help="something that has no history so far")
