@@ -41,6 +41,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `servo_data.py`: downloads other people's recordings of real servos and checks `servo.py` against them
 - `servo_fit.py`: finds the numbers in `servo.py` from those recordings: `uv run --with cma servo_fit.py`
 - `currents.py`: what the servos take from the battery while standing, walking, falling, getting up and pushing at a wall, and how close each of the power board's servo cables comes to its fuse and to a ground that rises too far
+- `day_current.py`: what his servos take on a usual day, and how much of that is for standing by, for the motors' heat and for moving
 - `measure_loads.py`: records what every joint and shell part has to carry in walks, shoves, falls and drops, and writes `hardware/model/loads.json`. `uv run judge_frame.py` in `hardware/model` runs it when it is needed
 - `same_runs.py`: after a change to the simulation or the control program that shouldn't change how he moves, shows whether nine runs still come out the same to the last digit. If they do, the recorded loads count for the changed program too.
 - `record_joints.py`: records how the joints move while he walks and looks around, for [`wire_life.py`](../hardware/model/wire_life.py), which says how long his cables last. Run it after every new walk
@@ -186,6 +187,26 @@ The ones in bold are in walk v3.
 **Rugs and uneven floors:** at 0.25 m/s it gets over the edge of an 8 mm rug in 24 of 24 tries, and over 12 mm in only 12 of 24 (walk v1.1: 17). At 0.35 m/s it is 20 of 24 with 10 mm. With the soles' own force it is fewer, see above. So up to 6 mm is fine, 8 mm sometimes takes another try, and the robot slows down to 0.25 m/s when the camera sees an edge. Thick rugs get moved or marked as a place he doesn't go.
 
 **Current from the battery** while he is told to walk at 0.25 m/s: 1.7 A on his soft sole, with walk v2 1.9. On MuJoCo's plain floor it's the other way round, 2.0 and 1.7. So on one charge he walks for 54 minutes, with walk v2 49, and on a hard floor 46 and 52. Told to walk slowly he takes more than with v2, 1.4 instead of 1.2 A at 0.10 m/s, but he is also faster then.
+
+### Less current, only as a trial
+
+On December 31, 2026 the training went on for six hours with a cost for every watt from the battery. Nothing of it is used: each state that took less either hung more often at edges, fell more often or survived fewer shoves. All simulated on sole v2.1.
+
+| | Current on his day | One charge lasts | Hung | Falls | Shoves survived, of 1152 | Hard hits, worst way | Hardest landing |
+|---|---|---|---|---|---|---|---|
+| **Walk v3.2** | **1.16 A** | **73 minutes** | **558** | **15** | **1022** | **47** | **89 N** |
+| Walk v2 | 1.04 A | 78 | 457 | 92 | 1052 | 648 | 103 N |
+| A cost for the current | 1.09 A | 76 | 805 | 30 | 1034 | 43 | 81 N |
+| The same, but not at edges, and more against swinging too far | 1.07 A | 77 | 967 | 4 | 1045 | 83 | 97 N |
+| Slower steps, 0.58 s instead of 0.5 | 1.06 A | 77 | 619 | 47 | 941 | 25 | 86 N |
+| Slower steps, and still more against falls | 1.12 A | 74 | 635 | 26 | not measured | 33 | 102 N |
+
+- **His day** is a guess: 40 % standing, the rest mostly slow walking, some curves and turning (`day_current.py`). The current is that of the 14 servos on the battery. The minutes count the head's 9 W too, and end when he sits down.
+- **Hung and falls** are from `learn/over_edges.py` on the sole as planned and on one four times as stiff, about 12,000 edges for each walk.
+- **For the first of the four** `judge_blocked.py` says the same: in four hours on four soles he hung 242 times instead of 133 and fell twice instead of never.
+- **Where the current goes:** the servos take 4.6 W for only being switched on. Standing adds 2.3 W, walking about 11 to 14, a third or more of that in the joints that swing the legs forward and back.
+- **What would help more:** each watt less in the head is worth about 4 minutes, as much as the best of these walks.
+- **The second state is the best start for the next walk,** because it survives more shoves than v3.2 and hardly falls. It has to get softer and hang less. The recipe, the four walks and all measurements are in the branch [`less-current-try`](https://github.com/GrayM8/bob-the-duck/tree/less-current-try).
 
 ### A sole cut from a sheet, only as a trial
 
