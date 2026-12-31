@@ -10,8 +10,9 @@
     uv run judge_frame.py --threads 40           on a bigger computer: records with 40 processors, and
                                                  solves several parts at once, with 6 for each
 
-1. If the robot, its walk or its sole has changed, it records again what every joint has to carry: 766 walks, shoves,
-   falls and drops (training/measure_loads.py). Then it writes loads.json.
+1. If the robot, its walk or its sole has changed, a quarter of the runs shows first whether he is still loaded alike. If not,
+   it records again what every joint has to carry: 766 walks, shoves, falls and drops (training/measure_loads.py). Then it writes
+   loads.json. The falls so far go on counting.
 2. It draws the parts and solves each one that has changed (strength.py).
 3. It judges each of them in every single walk, get-up and fall, as it happened and mirrored (worst_falls.py). The table names
    the one that decides.
@@ -31,7 +32,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from loads import CASES, data, recording, single_events
+from loads import CASES, data, earlier, recording, single_events
 
 HERE = Path(__file__).parent
 sys.path.append(str(HERE.parents[1] / "docs"))
@@ -103,7 +104,12 @@ def record(threads: int, minutes: float) -> bool:
     tool = ["uv", "run", "measure_loads.py"]
     if subprocess.run([*tool, "fresh"], cwd=TRAINING).returncode == 0 and single_events():
         return True
-    found = subprocess.run([*tool, "record", "--workers", str(threads), "--minutes", str(minutes)], cwd=TRAINING).returncode
+    how = ["--workers", str(threads), "--minutes", str(minutes)]
+    if single_events():  # a quarter of the runs may show that he is still loaded alike
+        found = subprocess.run([*tool, "compare", *how], cwd=TRAINING).returncode
+        if found in (0, 3):
+            return found == 0
+    found = subprocess.run([*tool, "record", *how], cwd=TRAINING).returncode
     if found == 3:
         return False
     assert found == 0, "the recording failed, see above"
@@ -116,6 +122,8 @@ def stamp(part: str) -> str:
     found = hashlib.sha256(shape(part).read_bytes().split(b"DATA;", 1)[-1] + PARTS[part][0].encode() + recording().encode())
     for name in ("strength.py", "worst_falls.py", "frame_parts.py", "loads.py"):
         found.update((HERE / name).read_bytes())
+    for older in earlier():
+        found.update(f"{older.name} {older.stat().st_size}".encode())
     return found.hexdigest()
 
 

@@ -34,10 +34,14 @@ def test_a_rug_is_softer_until_it_is_flat():
     assert push(rug, 40) == pytest.approx(push(hard, 35))
 
 
+def body_like_his() -> dict:
+    sections = {name: [100.0, -50.0, 0.0, 45.0] for some in measure_loads.MAY_CHANGE.values() for names in some for name in names}
+    return dict(sections=sections, parts=dict(tail=[[-150.0, -60.0, 6.0, -62.0, 60.0, 110.0]]))
+
+
 def test_loads_hold_for_small_changes_only():
-    body = dict(sections=dict(trunk=[971.0, -50.0, 0.0, 45.0]), parts=dict(tail=[[-150.0, -60.0, 6.0, -62.0, 60.0, 110.0]]))
+    body = body_like_his()
     new = copy.deepcopy(body)
-    new["sections"]["trunk"][0] += 4
     new["parts"]["tail"][0][0] -= 2
     assert measure_loads.close(body, new)
     new["parts"]["tail"][0][0] -= 2
@@ -46,9 +50,28 @@ def test_loads_hold_for_small_changes_only():
     assert not measure_loads.close({}, body)
 
 
+@pytest.mark.parametrize("section, grams", [("base", 100), ("head_assembly", 50), ("knee_and_ankle_assembly", 40), ("foot_assembly", 20)])
+def test_a_foot_may_change_less_than_the_trunk(section, grams):
+    body = body_like_his()
+    new = copy.deepcopy(body)
+    new["sections"][section][0] += grams - 1
+    assert measure_loads.close(body, new)
+    new["sections"][section][0] += 2
+    assert not measure_loads.close(body, new)
+
+
+def test_a_new_recording_keeps_the_older_falls(tmp_path):
+    events = tmp_path / "single_events.json"
+    for recording in ("one", "two", "two", "three"):
+        measure_loads.keep_older(tmp_path, recording)
+        events.write_text(json.dumps({"recording": recording}), encoding="utf-8")
+    kept = [json.loads(p.read_text(encoding="utf-8"))["recording"] for p in (tmp_path / "earlier").glob("*.json")]
+    assert sorted(kept) == ["one", "two"] and json.loads(events.read_text(encoding="utf-8"))["recording"] == "three"
+
+
 def test_loads_can_count_for_a_second_robot():
     """compare() writes the robot down that turned out to be loaded alike."""
-    body = dict(sections=dict(trunk=[971.0, -50.0, 0.0, 45.0]), parts=dict(tail=[[-150.0, -60.0, 6.0, -62.0, 60.0, 110.0]]))
+    body = body_like_his()
     kept = dict(robot="first", body=body)
     assert measure_loads.holds(kept, "first", body) and not measure_loads.holds(kept, "second", body)
     kept["also"] = [dict(robot="second", body=body)]

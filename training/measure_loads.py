@@ -578,7 +578,10 @@ def stall(r: Recorder, poses=60) -> list[dict]:
     return out
 
 
-MANY = dict(falls=400, shoves=200, drops=50)  # the runs behind loads.json
+# The runs behind loads.json. Another seed draws other walks, shoves and falls. Take the next one for a new recording: the same falls
+# again would hit the same places, and all recordings count together, see LOADS.md. Record again only when walk or get-up
+# change, or weights by more than MAY_CHANGE and compare() says so: every new draw finds a new hardest fall
+MANY = dict(falls=400, shoves=200, drops=50, seed=1)
 
 
 FROM_SHAPES = "mesh_", "bvh_", "geom_", "oct_"  # numbers of the model that come from the parts' shapes
@@ -632,14 +635,26 @@ def fingerprint() -> tuple[str, dict]:
     return found.hexdigest()[:12], dict(sections=sections, parts=parts)
 
 
+# How many g may come or go in every piece of him before the loads need another look. 100 g on a foot matter far more than in the trunk
+MAY_CHANGE = {
+    100: [("base",)],
+    50: [("neck_pitch_assembly", "head_pitch_to_yaw", "neck_yaw_assembly", "head_assembly", "left_antenna_holder", "right_antenna_holder")],
+    40: [("hip_roll_assembly", "left_roll_to_pitch_assembly", "knee_and_ankle_assembly"), ("hip_roll_assembly_2", "right_roll_to_pitch_assembly", "knee_and_ankle_assembly_3")],
+    20: [("knee_and_ankle_assembly_2", "foot_assembly"), ("knee_and_ankle_assembly_4", "foot_assembly_2")],
+}
+
+
 def close(one: dict, two: dict) -> bool:
-    """Are these two bodies so alike that the loads of one hold for the other? 3 mm and 5 g are far below what one recording
-    differs from the next."""
+    """Are these two bodies so alike that the loads of one hold for the other? No part reaches 3 mm farther, no middle of mass has moved
+    3 mm, and trunk, neck with head, thighs with hips and feet with shins weigh the same, within MAY_CHANGE."""
     if not one or any({k: np.shape(v) for k, v in one[x].items()} != {k: np.shape(v) for k, v in two[x].items()} for x in ("sections", "parts")):
         return False
+    grams = {name: abs(one["sections"][name][0] - two["sections"][name][0]) for name in one["sections"]}
+    pieces = [(most, names) for most, some in MAY_CHANGE.items() for names in some]
+    assert sorted(grams) == sorted(name for _, names in pieces for name in names), "he has other sections now: see MAY_CHANGE"
     off = lambda x: np.concatenate([np.ravel(np.subtract(one[x][k], two[x][k])) for k in one[x]])
-    grams = np.reshape(off("sections"), (-1, 4))[:, 0]
-    return abs(grams).max() < 5 and abs(np.reshape(off("sections"), (-1, 4))[:, 1:]).max() < 3 and abs(off("parts")).max() < 3
+    light = all(sum(grams[name] for name in names) <= most for most, names in pieces)
+    return light and abs(np.reshape(off("sections"), (-1, 4))[:, 1:]).max() < 3 and abs(off("parts")).max() < 3
 
 
 def folder_of(robot: str, body: dict) -> Path:
@@ -879,11 +894,21 @@ def write(out: Path):
     study = out / "settings.json"
     result["study"] = json.loads(study.read_text(encoding="utf-8")) if study.exists() else before.get("study", {})
     save(result)
-    (MODEL / "_out").mkdir(exist_ok=True)
     loads.data.cache_clear()
+    keep_older(MODEL / "_out", loads.recording())
     text = json.dumps({"recording": loads.recording(), "sections": single}, separators=(",", ":"))
     (MODEL / "_out" / "single_events.json").write_text(text, encoding="utf-8")
     print(f"loads.json is written from {len(runs)} runs")
+
+
+def keep_older(out: Path, now: str):
+    """The falls so far go on counting: they move into _out/earlier, named after their day, and come in as "fall 12 of Dec 31"."""
+    (out / "earlier").mkdir(parents=True, exist_ok=True)
+    before = out / "single_events.json"
+    if before.exists() and json.loads(before.read_text(encoding="utf-8"))["recording"] != now:
+        day = time.strftime("%b %d", time.localtime(before.stat().st_mtime))
+        names = [day] + [f"{day} no {n}" for n in range(2, 99)]
+        before.replace(next(p for p in (out / "earlier" / f"{name}.json" for name in names) if not p.exists()))
 
 
 def save(result: dict):
@@ -910,14 +935,16 @@ def harder(now: dict, before: dict) -> dict:
     return {joint: [now[case][joint]["Nm"][k] / before[case][joint]["Nm"][k] for case, k, _ in ALIKE.values()] for joint in joints}
 
 
-def compare(robot: str, body: dict, workers: int) -> bool:
+def compare(robot: str, body: dict, workers: int, minutes: float | None = None) -> bool | None:
     """The first walks and falls with the robot as it is now, against loads.json. If no joint is bent much harder, loads.json
-    counts for this robot too. The runs are the first ones of a full recording, which goes on from there if they aren't alike."""
+    counts for this robot too. The runs are the first ones of a full recording, which goes on from there if they aren't alike.
+    None if there is more to run."""
     out = folder_of(robot, body)
     kinds = [job[1] for job in jobs(PHYSICAL, **MANY)]
     falls = [n for n, kind in enumerate(kinds) if kind == "fall"]
     some = {n for n, kind in enumerate(kinds) if kind not in ("shove", "fall", "drop")} | set(falls[: len(falls) * 2 // 5])
-    simulate(PHYSICAL, out / "runs", workers, some=some, **MANY)
+    if not simulate(PHYSICAL, out / "runs", workers, minutes, some=some, **MANY):
+        return None
     kept = json.loads((MODEL / "loads.json").read_text(encoding="utf-8"))
     times = harder(summary(*saved(PHYSICAL, out / "runs")), kept["summary"])
     print("\nBending now / in loads.json: " + "; ".join(f"{name} (up to {limit} is alike)" for name, (*_, limit) in ALIKE.items()))
@@ -937,7 +964,7 @@ def main():
     parser = argparse.ArgumentParser(description="What every joint and printed part has to carry")
     parser.add_argument("what", choices=("record", "write", "fresh", "compare", "settings"))
     parser.add_argument("--workers", type=int, default=9, help="how many processors it may use")
-    parser.add_argument("--minutes", type=float, help="record: stop after this long, and go on next time")
+    parser.add_argument("--minutes", type=float, help="record and compare: stop after this long, and go on next time")
     args = parser.parse_args()
     robot, body = fingerprint()
     if args.what == "fresh":
@@ -947,7 +974,7 @@ def main():
         print("loads.json " + ("still holds" if holds(kept, robot, body) else f"is for another robot: {why}"))
         sys.exit(not holds(kept, robot, body))
     if args.what == "compare":
-        sys.exit(not compare(robot, body, args.workers))
+        sys.exit({True: 0, False: 1, None: 3}[compare(robot, body, args.workers, args.minutes)])
     out = folder_of(robot, body)
     done = simulate(PHYSICAL, out / "runs", args.workers, args.minutes, **MANY) if args.what == "record" else True
     if args.what == "settings":

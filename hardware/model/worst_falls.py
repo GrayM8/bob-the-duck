@@ -153,7 +153,9 @@ def main():
     part, body = ALL[args.part], open_solved(HERE / "_out" / "solved" / f"{args.part}.pkl")
     often = S.as_judged(body, part, PARTS[args.part][0])
     found, short, of = hardest(body, part.loads, args.case, often if CASES[args.case].often else 1.0)
-    print(f"{args.part}, {args.case}, needs {CASES[args.case].needs}: {short} of {of} are too hard, both ways counted")
+    case = CASES[args.case]
+    allowed = f", {may_miss(args.case, of)} may be, and the hardest one needs {case.hardest}" if case.hardest else ""
+    print(f"{args.part}, {args.case}: {short} of {of} are below {case.needs}{allowed}. Both ways counted")
     for event in found:
         print(f"{event.result['margin_elsewhere']:5.2f}  {event.name}, {event.way}, at {event.result['at_elsewhere']}")
         for name, w in event.moment.items():
