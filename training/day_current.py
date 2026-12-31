@@ -43,8 +43,8 @@ def drive(task) -> dict:
             bob.tick()
     bob.drive(*DAY[way][0])
     names = [bob.model.actuator(i).name for i in range(bob.model.nu)]
-    ours = [i for i, name in enumerate(names) if "antenna" not in name]  # those hang on the head's 5 V
     servos, once, seen = bob.servos, bob.servos.step, []
+    ours = np.flatnonzero(servos.on_battery)
 
     def step():
         servo, amps, speed = servos.servo, servos.servo.amps(servos.motor())[ours], servos.data.qvel[servos.dof][ours]

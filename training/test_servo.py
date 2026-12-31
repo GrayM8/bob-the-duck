@@ -127,6 +127,18 @@ def test_a_tired_battery_makes_it_slower_and_sags(bob):
     assert found[1] < 0.85 * found[0]
 
 
+def test_the_antennas_servos_take_nothing_from_the_battery(bob):
+    """They hang on the head's 5 V. With the other 14 without power nothing is left."""
+    servos = bob.servos
+    assert servos.on_battery.sum() == len(JOINTS) == 14
+    bob.reset()
+    servos.live = np.where(servos.on_battery, 0.0, 1.0)
+    servos.step()
+    assert servos.supply_amps == 0
+    bob.reset()
+    servos.live = np.ones(bob.model.nu)
+
+
 def test_gears_hold_the_leg_up_without_power():
     """0.2 N·m stays up when the motor lets go, 0.6 N·m falls, as on the test benches."""
     for load, falls in ((0.2, False), (0.6, True)):
