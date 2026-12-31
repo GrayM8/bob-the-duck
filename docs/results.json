@@ -1887,6 +1887,21 @@
      "note": "Now with the floor's hits on tail and belly.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "inner frame v1.8",
+      "head v4.13",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.00 in the hardest one",
+     "measured": false,
+     "passed": false,
+     "note": "Too weak for one new fall, onto the tail's rear right corner with 1,960 N. It gets stronger, don't print it from this version. The number for 99 of 100 falls isn't there yet.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2007,6 +2022,21 @@
      "note": "Now with the floor's hits on the tail. The battery pulls at its two feet, each has a long steel screw inside.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "inner frame v1.8",
+      "head v4.13",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.69 and 1.13",
+     "measured": false,
+     "passed": false,
+     "note": "Too weak for the same fall. It gets stronger, don't print it from this version.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2412,6 +2442,21 @@
      "note": "Short in one fall of 856, in which an antenna's hub hits the floor with 614 N.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "neck links v2.7",
+      "head v4.13",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.57 and 1.15",
+     "measured": false,
+     "passed": false,
+     "note": "Short in one fall of 859, in which an antenna's hub hits the floor with 614 N. Accepted, because it doesn't break in that one either.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2902,6 +2947,21 @@
      "note": "The hardest of 732 get-ups, half of them mirrored.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "hip bracket v1.5",
+      "head v4.13",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.97",
+     "measured": false,
+     "passed": false,
+     "note": "In one get-up of 749. Accepted: 2.0 is there for loads that come back thousands of times.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -5953,7 +6013,8 @@
      "got": "19.2 to 19.4 N·m with every cap, 19.2 without",
      "measured": false,
      "note": "The nod joint at the head gets 12.1 N·m instead of 9.4 with the cap as planned, and up to 13.0 with a softer one.",
-     "from": "hardware/model/LOADS.md"
+     "from": "hardware/model/LOADS.md",
+     "commit": "7042d5e"
     }
    ]
   }

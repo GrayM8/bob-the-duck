@@ -1,4 +1,5 @@
 """Are the loads in loads.json complete, balanced and the same for both legs?"""
+import json
 import re
 import numpy as np
 import pytest
@@ -81,6 +82,16 @@ def test_every_single_event_counts_both_ways(monkeypatch):
     one, other = (loads.events_on({"horn": On(f"{side}_knee", "child")}, "fall") for side in ("left", "right"))
     assert one["fall 3", "as it was"][0]["horn"][0] == 1 and one["fall 3", "mirrored"][0]["horn"][0] == 2
     assert other["fall 3", "as it was"][0]["horn"] == pytest.approx(loads.mirror(one["fall 3", "mirrored"][0]["horn"]))
+
+
+def test_earlier_recordings_count_too(tmp_path, monkeypatch):
+    monkeypatch.setattr(loads, "HERE", tmp_path); monkeypatch.setattr(loads, "recording", lambda: "today")
+    (tmp_path / "_out" / "earlier").mkdir(parents=True); write = lambda name, recording, row: (tmp_path / "_out" / name).write_text(json.dumps({"recording": recording, "sections": {"trunk": {"fall 3": [row]}}}))
+    write("single_events.json", "today", [1.0] * 6); write("earlier/the night.json", "older", [2.0] * 6); loads.single_events.cache_clear()
+    assert loads.single_events() == {"trunk": {"fall 3": [[1.0] * 6], "fall 3 of the night": [[2.0] * 6]}}
+    write("single_events.json", "someone else's", [1.0] * 6); loads.single_events.cache_clear()
+    assert loads.single_events() is None
+    loads.single_events.cache_clear()
 
 
 def test_the_selection_alone_is_no_verdict(monkeypatch, capsys):

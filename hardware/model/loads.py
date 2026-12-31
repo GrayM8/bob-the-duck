@@ -248,10 +248,24 @@ def recording() -> str:
 @cache
 def single_events() -> dict | None:
     """Every single walk, get-up and fall of that recording: {"trunk": {"fall 12": rows, ...}, "left_shin": ...}. The right leg's rows are
-    mirrored to the left. measure_loads.py writes them into _out, for they are too large for the repo. None if they aren't there."""
+    mirrored to the left. measure_loads.py writes them into _out, for they are too large for the repo. None if they aren't there.
+    All recordings of the same robot count together. So copy an older single_events.json into _out/earlier, as `the night.json`, and its
+    events come in as "fall 12 of the night"."""
     file = HERE / "_out" / "single_events.json"
     found = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
-    return found["sections"] if found.get("recording") == recording() else None
+    if found.get("recording") != recording():
+        return None
+    for older in earlier():
+        for section, events in json.loads(older.read_text(encoding="utf-8"))["sections"].items():
+            wide = {len(rows[0]) for rows in (*events.values(), *found["sections"][section].values())}
+            assert len(wide) == 1, f"{older.name} has other joints in `{section}`, so it's from another robot"
+            found["sections"][section] |= {f"{event} of {older.stem}": rows for event, rows in events.items()}
+    return found["sections"]
+
+
+def earlier() -> list[Path]:
+    """Older recordings of the same robot that count too."""
+    return sorted((HERE / "_out" / "earlier").glob("*.json"))
 
 
 def side_of(name: str) -> tuple[str, str]:
