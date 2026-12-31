@@ -24,6 +24,7 @@ import numpy as np
 
 from depth_camera import CameraTrouble, Small
 from nearby import Nearby, Sight, feet_of_gaps, wide_gaps
+from own_core import elsewhere
 from steps import sole
 
 log = logging.getLogger("seeing")
@@ -147,7 +148,8 @@ class Seeing:
         self.there = np.frombuffer(memory).reshape(shape)
         self.line, far = many.Pipe()
         self.process = many.Process(target=work, args=(far, memory, self.camera), name="seeing", daemon=True)
-        self.process.start()
+        with elsewhere():  # when it has to start again, the round does it
+            self.process.start()
         far.close()  # so that it shows when the process ends
 
     def close(self):

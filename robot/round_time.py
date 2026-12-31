@@ -2,13 +2,18 @@
 
     uv run round_time.py            # somebody drives him, without a depth camera
     uv run round_time.py --wander   # he wanders through a room, with the edge guard and a pretend depth camera
+    uv run round_time.py --wander --busy    # the check on his own computer, see "An own core for his round" in README.md
 
 It runs the real loop against simulated hardware for a minute, most of it walking, and leaves out what the simulated
 hardware needs. The bytes on the wires come on top. That part is calculated, from how many there are. Both together have
 to fit into 20 ms. It also runs on the robot's own computer, which is the only place where the numbers really count.
+
+With --busy the round gets its own core, begins every 20 ms as in real life, and three other programs work as hard as they
+can beside it, on the processor and on the memory.
 """
 
 import argparse
+import multiprocessing
 import os
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -22,6 +27,7 @@ from control import Control
 from edges import Edges
 from hardware import RealRobot
 from motion_sensor import MotionSensor
+from own_core import take
 from pretend_robot import Hardware
 from seeing import Seeing
 
@@ -50,7 +56,15 @@ class Watch:
         return run
 
 
-def main(seconds: float = 60.0, wander: bool = False) -> dict[str, np.ndarray]:
+def work_hard():
+    """Another program that never rests: it copies more than fits into the processor's own memory."""
+    full = np.random.default_rng(1).random(4_000_000)
+    while True:
+        full[:] = full[::-1].copy()
+
+
+def main(seconds: float = 60.0, wander: bool = False, beat: float = 0.0) -> dict[str, np.ndarray]:
+    """beat: s from one round to the next. 0: as fast as they come."""
     hardware = Hardware(home=room.home(False), start=(-1.0, 0.0, 0.0)) if wander else Hardware()
     clock, watch = hardware.time, Watch()
     on_wires = []  # ms
@@ -75,7 +89,11 @@ def main(seconds: float = 60.0, wander: bool = False) -> dict[str, np.ndarray]:
         watch.on("elsewhere too", seeing.line.mapmaker, "add")
     rounds = {name: [] for name in [*watch.took, "a whole round"]}
     standing = 0  # rounds
+    due = time.perf_counter()
     while clock.now < seconds:
+        if beat:  # rests a little in any case, or the kernel would hold up a thread with this priority
+            due = max(due + beat, time.perf_counter() + 0.1 * beat)
+            time.sleep(due - time.perf_counter())
         watch.took = dict.fromkeys(watch.took, 0.0)
         start, began = time.perf_counter(), clock.now
         control.take(page, True, clock.now)
@@ -115,7 +133,17 @@ def main(seconds: float = 60.0, wander: bool = False) -> dict[str, np.ndarray]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--wander", action="store_true")
-    found = main(wander=parser.parse_args().wander)
+    parser.add_argument("--busy", action="store_true")
+    options = parser.parse_args()
+    if options.busy:
+        for _ in range(3):
+            multiprocessing.Process(target=work_hard, daemon=True).start()
+        time.sleep(2)  # until they work
+        take()
+    found = main(wander=options.wander, beat=0.02 if options.busy else 0.0)
     print(f"{'ms in every round while he walks':46} middle   worst 1 %")
     for name, took in found.items():
         print(f"{name:46} {np.median(took):6.2f} {np.percentile(took, 99):9.2f}")
+    if options.busy:
+        whole = found["a whole round"] + found["the bytes on the wires, calculated"]
+        print(f"{np.sum(whole > 20)} of {len(whole)} rounds took longer than 20 ms with their bytes")

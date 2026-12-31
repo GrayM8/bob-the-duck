@@ -15,6 +15,13 @@ WorkingDirectory=/home/bob/bob-the-duck/robot
 ExecStart=/home/bob/.local/bin/uv run main.py --real
 TimeoutStartSec=60
 WatchdogSec=1
+# Core 3 is only for his 20 ms round, and no other program gets the round's priority. The program puts that one thread there
+# itself, see own_core.py. All the rest of it, and what it starts, stays on the other three cores, ahead of other programs.
+# Never set CPUSchedulingPolicy here: the page and the cameras would get the round's priority too.
+CPUAffinity=0 1 2
+LimitRTPRIO=40
+Nice=-10
+Environment=OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 Restart=always
 RestartSec=1
 # When the battery is empty, the program ends with 64, and the computer switches itself off
