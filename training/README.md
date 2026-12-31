@@ -217,6 +217,19 @@ What the measured one adds: the servo pushes with a share of the battery's volta
 
 What that means for the battery, calculated for three 3.5 Ah cells, 10 W for the head and with a fifth of it kept back: 1 hour 40 minutes standing, or 54 minutes walking at 0.25 m/s ([empty.py](../hardware/power-board-v3/empty.py)). More than half of what the servos take while standing is only for being switched on. The most they take is 6.5 A over 0.1 s, while getting up. `currents.py` has all of it. No current of a moving STS3215 has been published, so all of this is calculated.
 
+**Tried and not used: letting the walk sleep while he stands.** His legs would hold still until something touches him. In the simulator that takes more, not less. Heat of all his motors, with walk v3.2 on sole v2.1:
+
+| | After 10 s | 1 minute | 2 minutes |
+|---|---|---|---|
+| The walk stays awake | 2.0 W | 2.2 W | 2.2 W |
+| It sleeps, and he holds the pose he stood in | 2.2 W | 2.3 W | 2.4 W |
+| It sleeps, and he goes into the drawn pose | 1.9 W | 2.5 W | 2.7 W |
+
+- **What it could bring:** put down in the drawn pose with relaxed servos, he starts at 0.8 W, because the friction in his gears carries part of him. After two minutes that is 2.4 W too: in the simulator a loaded joint creeps until its motor carries everything. How fast it creeps is a setting there, nobody has measured it. With gears that hold firmly it stays at 0.5 W, and he could stand about 8 % longer.
+- **Easing the servos off slowly** gets there from standing, too. But with creeping gears he woke himself again and again, took 1.7 W, and after two minutes leaned 8 degrees forward instead of 4.
+- **Safety didn't speak against it, as far as it was tried:** in 336 pushes, on the planned sole only, he fell 40 times when his legs held still until the touch, and 41 times with the walk awake. Not tried: easing off, a stiffer sole, the head at its limits, a foot on a rug's edge.
+- **He will show it himself:** when he sits, his goals stay fixed. If his gears creep like the simulated ones, his knees bend by about 1.2 degrees within a minute and the current in his [diary](../robot/diary.py) climbs. If they hold, it is less than 0.1. Then this is worth another try. The prototype is in the branch [`dozing-try`](https://github.com/GrayM8/bob-the-duck/tree/dozing-try/dozing-try).
+
 What it can't tell: how much its gears survive. Other people have broken some, see the [evidence](#what-breaks-the-gears).
 
 The robot has to set its servos up after every power-up. What to write, why, and who measured it is in [`robot/servo_settings.toml`](../robot/servo_settings.toml), and the simulator reads the same file. `judge.py` can try both models and other settings: `--servo measured --volts 9.9 --p 32`.
