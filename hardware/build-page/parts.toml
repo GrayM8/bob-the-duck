@@ -1146,7 +1146,7 @@ note = "We found no shop on this list that has it."
 [[part]]
 group = "Screws and small metal parts"
 name = "2 x 8 self-tapping screw for plastic, 50 pieces"
-for = "Six servo screws that go through thicker plastic: two each at the neck servo, the nod servo and the turn servo."
+for = "Eight servo screws that go through thicker plastic: four at the nod servo, two each at the neck servo and the turn servo."
 model = ["servo_case_screw_2x8"]
 reserve = 0.1
 packs = [[50, 5.00]]
