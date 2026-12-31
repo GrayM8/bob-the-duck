@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
@@ -283,6 +285,20 @@ def test_a_thick_rug_is_in_the_way_but_not_when_it_stands_on_it(thick, stays_off
         for _ in range(6):
             nearby.add(sight)
         assert (len(nearby.things(0, 0)[0]) > 0) == in_the_way
+
+
+@pytest.mark.parametrize("nose, touched, held", [
+    ([9] * 40, True, []),  # 0.8 s is only a stumble
+    ([9] * 70, True, [1.38]),
+    ([9] * 40 + [3] * 10 + [9] * 40, True, [1.78]),
+    ([9] * 70, False, []),  # nobody was there
+])
+def test_the_judge_counts_how_often_a_shoe_holds_it(nose, touched, held):
+    one = SimpleNamespace(held=[], leaning=None, touching={"person": 0} if touched else {}, bob=SimpleNamespace(fallen=False))
+    for i, down in enumerate([0] * 50 + nose + [0] * 50):
+        one.now, one.bob.nose = i * 0.02, np.radians(down)
+        Wandering.count_held(one)
+    assert one.held == pytest.approx(held)
 
 
 def test_a_new_walk_may_turn_back_a_bit_more_often_but_not_fall_or_hit_harder():

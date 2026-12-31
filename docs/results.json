@@ -3840,7 +3840,8 @@
      "measured": false,
      "passed": false,
      "note": "The two foot covers are stopped by an ankle screw after 6 mm. They may have to be tilted: not looked at yet.",
-     "from": "hardware/model/README.md"
+     "from": "hardware/model/README.md",
+     "commit": "c01e9e0"
     }
    ]
   },
@@ -5511,7 +5512,8 @@
      "measured": false,
      "passed": true,
      "note": "1 is where the plastic cracks. If one hand holds nothing but one side of the tail, it is 1.1.",
-     "from": "hardware/body/README.md"
+     "from": "hardware/body/README.md",
+     "commit": "c01e9e0"
     }
    ]
   },
@@ -5531,7 +5533,8 @@
      "got": "at about 500 N on the tail's face, 370 N on its corner, 430 N on the belly's back edge and 225 N on the belly's side",
      "measured": false,
      "note": "The hardest falls push harder than that, so covers can crack there. None comes off.",
-     "from": "hardware/body/README.md"
+     "from": "hardware/body/README.md",
+     "commit": "c01e9e0"
     }
    ]
   },
@@ -5554,7 +5557,8 @@
      "measured": false,
      "passed": true,
      "note": "Before, the tail, middle, collar, both bellies and the chest only lay on each other.",
-     "from": "hardware/model/README.md"
+     "from": "hardware/model/README.md",
+     "commit": "c01e9e0"
     }
    ]
   },
@@ -5576,7 +5580,28 @@
      "got": "in 521 of 525 poses",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/README.md"
+     "from": "hardware/model/README.md",
+     "commit": "c01e9e0"
+    }
+   ]
+  },
+  "wander-shoe": {
+   "group": "wandering",
+   "name": "Trips over somebody's shoe",
+   "what": "60 homes, 4 hours on the soft sole, with somebody who keeps walking past his feet, far more than a real person would. Falls, and how often a shoe held him with his nose down for longer than a second.",
+   "run": "cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 60 --first 930 --minutes 4 --set busy=1 rugs=8 sills=8",
+   "results": [
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "fell 3 times, held 9 times",
+     "measured": false,
+     "note": "Tried and not used: when the first side doesn't get him over an edge, he takes it for a shoe and steps back, and he stops when his nose goes down. With both he fell once and was held once, but at edges he turned back 1.4 to 1.7 times as often.",
+     "from": "robot/README.md"
     }
    ]
   }

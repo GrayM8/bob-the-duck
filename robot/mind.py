@@ -153,6 +153,11 @@ class Mind:
         return -float(self.sense()[1][2])
 
     @property
+    def nose(self) -> float:
+        """How far he leans ahead, his nose down, in rad."""
+        return math.asin(min(1.0, max(-1.0, float(self.sense()[1][0]))))
+
+    @property
     def fallen(self) -> bool:
         return self.upright < 0.5
 
