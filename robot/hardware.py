@@ -22,11 +22,14 @@ from care import percent_at
 from mind import JOINTS, LEGS, TICK, Commanded, Mind
 from motion_sensor import LOST, MotionSensor, Trouble
 from robot import X264, Said, State
+from seeing import Seeing
 from servo_watch import Heard
 from servos import Servos
 from steps import Steps
 
 SENSOR_LOST = "He doesn't feel which way is up, so he let go. Check the motion sensor's cable, and hold him still for a moment."
+GONE_BLIND = "His depth camera has gone silent, so he stopped. He doesn't notice edges and stairs any more. Carry on lets you drive him without it."
+BLIND = "His depth camera is silent, so he doesn't notice edges and stairs. Take care."
 NOT_A_NUMBER = "His walk said something that isn't a number, so he let go."
 
 # On the strap. Each one waits for Carry on
@@ -55,11 +58,11 @@ class RealMind(Mind):
 class RealRobot(Commanded):
     SIMULATED = False
     VIEW = 62
-    DEPTH = False  # its cameras come later
+    DEPTH = True
     ENCODER = X264
 
-    def __init__(self, port, sensor: MotionSensor, strap: bool = False, clock=time.monotonic, sleep=time.sleep):
-        """port: the servos' serial port. strap: he hangs on one, for the first times."""
+    def __init__(self, port, sensor: MotionSensor, strap: bool = False, clock=time.monotonic, sleep=time.sleep, seeing: Seeing | None = None):
+        """port: the servos' serial port. strap: he hangs on one, for the first times. seeing: None without a depth camera."""
         self.clock, self.sleep = clock, sleep
         self.servos, self.sensor = Servos(port, clock), sensor
         self.watch = self.servos.watch
@@ -68,6 +71,7 @@ class RealRobot(Commanded):
         self.heard = Heard(False, dict.fromkeys(JOINTS))
         self.do = self.watch.step(clock(), self.heard)
         self.doubt = ""
+        self.seeing, self.saw, self.gone_blind = seeing, False, False
         self.angles, self.speeds = self.mind.stand.copy(), np.zeros(len(JOINTS))
         self.known = {}  # the last thing every servo said
         self.volts, self.amps = None, 0.0  # over 10 s
@@ -132,6 +136,8 @@ class RealRobot(Commanded):
             self.steps.reset()
             self.going = np.zeros(2)
         self.follow(motion.turning)
+        if self.seeing:
+            self.seeing.remember(self.angles[mind.head], self.angles[legs], motion.down, self.where)
         if self.doubt:
             return None
         return dict(zip(JOINTS, mind.targets.tolist(), strict=True)), mind.effort
@@ -176,7 +182,7 @@ class RealRobot(Commanded):
 
     def drive(self, forward, left, turn_left):
         if self.stopped:  # until now, so somebody had a look
-            self.stopped = False
+            self.stopped = self.gone_blind = False
             self.watch.try_again()
         if self.asked:  # somebody pressed Carry on
             self.asked, self.stage_for = False, 0.0
@@ -200,6 +206,8 @@ class RealRobot(Commanded):
             share = 1.0 if self.volts is None else TICK / 10
             self.volts = volts if self.volts is None else self.volts + (volts - self.volts) * share
             self.amps += (amps - self.amps) * share
+        sees = bool(self.seeing and self.seeing.fresh())
+        self.gone_blind, self.saw = (self.gone_blind or self.saw) and not sees, sees
         hottest = max(self.known, key=lambda joint: self.known[joint].celsius, default=LEGS[0])
         return State(
             doing=self.doing,
@@ -211,7 +219,8 @@ class RealRobot(Commanded):
             where=tuple(self.where),
             going=tuple(self.going),
             problem=self.problem(),
-            warning=self.do.warning,
+            warning=self.do.warning or ("" if sees else BLIND),
+            sees=sees,
             stay=self.do.stay,
             asks=self.asked,
         )
@@ -219,13 +228,13 @@ class RealRobot(Commanded):
     def problem(self) -> str:
         limp = self.watch.doing in ("resting", "gave up", "switching on")  # then the servos are the first thing to look at
         first, second = (self.do.problem, self.doubt) if limp else (self.doubt, self.do.problem)
-        return first or second or (self.question if self.asked else "")
+        return first or second or (GONE_BLIND if self.gone_blind else "") or (self.question if self.asked else "")
 
     def said(self) -> Said:
         return self.servos.said()
 
     def sights(self) -> list:
-        return []
+        return self.seeing.new() if self.seeing else []
 
     def picture(self) -> np.ndarray:
         time.sleep(0.1)
@@ -240,3 +249,5 @@ class RealRobot(Commanded):
     def close(self):
         """The last thing: all servos limp, and not a word more."""
         self.servos.stop()
+        if self.seeing:
+            self.seeing.close()

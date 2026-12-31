@@ -92,12 +92,15 @@ def simulated_robot(options):
 
 
 def real_robot(strap: bool):
+    from depth_camera import D421
     from hardware import RealRobot
     from motion_sensor import I2C, MotionSensor
+    from seeing import Seeing
     from servos import open_port
 
     try:
-        return RealRobot(open_port(), MotionSensor(I2C()), strap)
+        port, sensor = open_port(), I2C()
+        return RealRobot(port, MotionSensor(sensor), strap, seeing=Seeing(D421))
     except (OSError, ImportError) as error:
         raise SystemExit(f"This isn't the robot's own computer, or its pins aren't set up as robot/pins.toml says: {error}")
 
