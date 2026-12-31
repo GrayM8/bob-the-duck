@@ -11,7 +11,7 @@ board's, and from 0.6 V their answers can be misread. How long and thick the wir
 their plugs add, is in hardware/power-board/ground_rise.py. Those ohms are guesses.
 
 Uses the measured servo in servo.py. Its currents fit two readings on a real servo that was held
-still, and nobody has published any for one that moves, so check them on the bench first.
+still, and nobody has published any for one that moves.
 """
 
 import argparse

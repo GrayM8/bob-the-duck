@@ -43,10 +43,6 @@ class Row:
     how: str = "guess"
     note: str = ""
     flag: str = ""  # what somebody should know before buying it
-    first: float = 0  # how much of the cost comes first, for the tests
-    first_name: str = ""  # what that is, such as "1 x Breadboard"
-    first_shop: str = ""
-    test: str = ""  # which test needs it
 
     @property
     def count(self) -> int:
@@ -163,25 +159,8 @@ def rows(robot: Robot) -> list[Row]:
             row.cost = round(sum(n * price for n, _, price in row.packs), 2)
             row.guessed = row.cost if row.how == "guess" else 0
         if row.need:
-            before_the_rest(part, row)
             found.append(row)
     return found + missing(robot)
-
-
-def before_the_rest(part: dict, row: Row):
-    """What of this row gets bought first, for the tests."""
-    first = part.get("first")
-    if not first:
-        return
-    row.test = first["test"]
-    if "refs" in first:
-        placed, listed = board().parts(), board().PARTS
-        row.first = round(sum(listed[placed[ref].buy].price for ref in first["refs"]), 2)
-        row.first_name, row.first_shop = first["name"], "DigiKey"
-    else:
-        row.first = round(first["count"] * first.get("price", row.each), 2)
-        row.first_name = f"{first['count']} x {row.name}" if first["count"] > 1 or row.need > 1 and not row.unit else row.name
-        row.first_shop = row.shop
 
 
 def missing(robot: Robot) -> list[Row]:
@@ -217,15 +196,12 @@ def shipping(bought: dict[str, float]) -> float:
     return round(sum(known[name]["ships"] for name, spent in bought.items() if spent < known[name].get("free_from", 1e9)), 2)
 
 
-def spent_at(listed: list[Row], first: bool = False) -> dict[str, float]:
-    """How much we spend at each shop: for the tests, or for the rest."""
+def spent_at(listed: list[Row]) -> dict[str, float]:
+    """How much we spend at each shop. The power board's parts come from several, and count as nothing here."""
     spent = Counter()
     for row in listed:
-        if first and row.first:
-            spent[row.first_shop] += row.first
-        elif not first and row.cost > row.first:
-            for shop in row.shops or [row.shop]:
-                spent[shop] += 0 if row.shops else row.cost - row.first
+        for shop in row.shops or [row.shop]:
+            spent[shop] += 0 if row.shops else row.cost
     return {shop: round(cost, 2) for shop, cost in spent.items() if shop}
 
 
@@ -234,11 +210,10 @@ def totals(listed: list[Row]) -> dict:
     needed = [row for row in listed if not row.optional]
     robot, tools = [row for row in needed if row.group != "Tools"], [row for row in needed if row.group == "Tools"]
     add = lambda some, what: round(sum(getattr(row, what) for row in some), 2)
-    first, rest = spent_at(needed, first=True), spent_at(needed)
+    spent = spent_at(needed)
     near = {shop["name"] for shop in load()["shop"] if shop.get("near")}
-    said = {"robot": add(robot, "cost"), "tools": add(tools, "cost"), "guessed": add(needed, "guessed"), "optional": add([row for row in listed if row.optional], "cost")}
-    said |= {"first": add(needed, "first"), "first_ships": shipping(first), "rest": round(add(needed, "cost") - add(needed, "first"), 2), "rest_ships": shipping(rest)}
-    return said | {"ships": round(said["first_ships"] + said["rest_ships"], 2), "shops": len((first.keys() | rest.keys()) - near), "all": round(said["robot"] + said["tools"] + said["first_ships"] + said["rest_ships"], 2)}
+    said = {"robot": add(robot, "cost"), "tools": add(tools, "cost"), "ships": shipping(spent), "guessed": add(needed, "guessed"), "optional": add([row for row in listed if row.optional], "cost")}
+    return said | {"shops": len(spent.keys() - near), "all": round(said["robot"] + said["tools"] + said["ships"], 2)}
 
 
 def amount(row: Row) -> str:
@@ -275,7 +250,6 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     everything = rows(Robot())
     print(text(everything))
-    print("\nFirst, for the tests:", *(f"  {row.first:7.2f}  {row.first_name}" for row in everything if row.first), sep="\n")
     print("\nSpent at:", spent_at(everything))
     print()
     print(totals(everything))

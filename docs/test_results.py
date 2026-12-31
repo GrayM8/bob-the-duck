@@ -108,6 +108,15 @@ def test_a_new_test_keeps_its_place(data):
     assert list(results.merge(data, main, mine)[0]["tests"]) == ["shoves", "wire", "one-servo", "theirs"]
 
 
+def test_a_test_that_was_taken_out_stays_out(data):
+    """Whoever took it out, unless the other one has a new result of it."""
+    without = {"tests": {"shoves": copy.deepcopy(data["tests"]["shoves"])}}
+    assert results.merge(data, data, without)[0] == without and results.merge(data, without, data)[0] == without
+    tried = copy.deepcopy(data)
+    tried["tests"]["one-servo"]["results"].append({"day": "2027-01-01", "on": [], "got": "0.4 A", "measured": True, "passed": True, "note": "With a watt meter."})
+    assert "one-servo" in results.merge(data, tried, without)[0]["tests"] and "one-servo" in results.merge(data, without, tried)[0]["tests"]
+
+
 @pytest.fixture
 def run(tmp_path):
     """Runs the command in a small repo with the small list."""

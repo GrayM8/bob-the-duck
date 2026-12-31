@@ -233,7 +233,7 @@ How it was judged, on 30 December: `uv run head_falls.py`. Five separate parts w
 
 **No spares are printed ahead.** Expect a crack now and then, and print a new hood (4.6 h) or back (4 h) when one breaks: [how to change them](../body/README.md#changing-the-hood-or-the-back).
 
-**The displays in the eyes** are what we know least about. In a typical fall on a hard floor they feel about 46 g for a hundredth of a second, in a bad one 61 g, in the hardest of 88 falls 102 g, and 12 g getting up. Small displays are usually tested with [30 g for 11 ms](https://www.elecrow.com/download/product/DLP33050B/5.0inch_Specification.pdf) or 60 g for 6 ms; ours has no published test. A test only says that they survive at least that much. **Foam under them doesn't help:** to feel less than 40 g, an eye would have to move about 14 mm on its foam in a typical fall and 30 mm in a hard one. Foam with less room makes it worse, up to 1.5 times, because the eye bounces on it. So screwed on firmly is right, and the thin foam ring in front only keeps the glass off hard edges. A [bench test](../../docs/results.md) with a spare one comes before the first real fall.
+**The displays in the eyes** are what we know least about. In a typical fall on a hard floor they feel about 46 g for a hundredth of a second, in a bad one 61 g, in the hardest of 88 falls 102 g, and 12 g getting up. Small displays are usually tested with [30 g for 11 ms](https://www.elecrow.com/download/product/DLP33050B/5.0inch_Specification.pdf) or 60 g for 6 ms; ours has no published test. A test only says that they survive at least that much. **Foam under them doesn't help:** to feel less than 40 g, an eye would have to move about 14 mm on its foam in a typical fall and 30 mm in a hard one. Foam with less room makes it worse, up to 1.5 times, because the eye bounces on it. So screwed on firmly is right, and the thin foam ring in front only keeps the glass off hard edges.
 
 **Where the floor hits,** and what each place takes in careful numbers until a point is over its strength:
 
@@ -343,7 +343,8 @@ What it leaves out:
 - Right at a screw or bearing (within 1 mm) it doesn't judge. Follow the hole and wall sizes there.
 - It knows nothing about blows that shatter, bad prints or creep.
 
-## What only a test can settle
-1. **Layers:** print five 10 x 4 mm bars standing up in each plastic, and hang weight on them until they break. This is the biggest unknown: makers measure 11 to 32 MPa for ASA.
-2. **An insert** pulled out of an ASA and a carbon nylon boss, standing and lying.
-3. **One shin plate** in the final shape on a real knee servo, clamped below: hang 4.5 N·m on it, then run the servo back and forth against a spring overnight. Look for white lines at the screws and the edges.
+## What stays unknown
+Nobody breaks parts to find out, so this is what we don't know, and what to do about it:
+1. **How strong the layers are.** The biggest unknown: makers measure 11 to 32 MPa for ASA. If a part splits between its layers, our numbers were too kind: print it again, thicker at that place.
+2. **How hard an insert can be pulled out.** If one comes loose, print that part again.
+3. **Whether the shin plates tire.** Look for white lines at their screws and edges when you look at the knee cables, about every 20 hours of walking.

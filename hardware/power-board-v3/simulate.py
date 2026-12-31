@@ -8,7 +8,7 @@
 
 Simple models: the battery is a voltage behind a resistor, Q1 follows the numbers in its data sheet, a fuse melts after
 its I2t. Anything marked "guess" isn't from a data sheet. It says whether an idea can work, not that the board does:
-the bench tests in README.md do that.
+the checklist in README.md does that.
 """
 
 from pathlib import Path

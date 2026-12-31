@@ -10,11 +10,11 @@ A small walking robot, based on the look of [Open Duck Mini v2](https://github.c
 
 Drawn from the robot's own model by `hardware/model/wiring_picture.py`, so it stays up to date. Nothing in it is built yet.
 
-**Look at the hip cables now and then.** Every step bends them, and copper tires from that. With the wire and the ways we chose, they last at least 1,500 hours of walking [by our calculation](hardware/model/bending_wire.md). That is not measured yet. Until the [bench test](docs/results.md#to-do-on-the-real-parts) has shown how many bends the wire really takes, look and feel for kinks, soft spots and worn covers at both hips after every 20 hours. Switch him off and take the battery out first. A break takes the force out of a leg, so he falls. This only holds for cables made from the wire with 168 thin strands: with ordinary wire, look after every 5 hours.
+**Look at the hip and knee cables about every 20 hours of walking.** Every step bends them, and copper tires from that. With the wire and the ways we chose, they last at least 1,500 hours [by our calculation](hardware/model/bending_wire.md), but nobody has measured it, and the shop doesn't say how thin the wire's strands are. So look and feel for kinks, soft spots and worn covers at both hips and knees. Switch him off and take the battery out first. A break takes the force out of a leg, so he falls. This only holds for cables made from the wire with 168 thin strands: with ordinary wire, look after every 5 hours.
 
 ## What to buy
 
-Nothing yet. Five tests come before the big orders. The [build sheet](hardware/build-page/) says which, lists every part with its price, shop and the day of the price, and has the build steps. It is made from the 3D model, so it fits the robot as he is drawn now.
+Nothing yet. The [build sheet](hardware/build-page/) lists every part with its price, shop and the day of the price, and has the build steps and the [four checks](docs/results.md#to-do-on-the-real-parts) that come with them. It is made from the 3D model, so it fits the robot as he is drawn now.
 
 ## Versions
 
@@ -32,7 +32,7 @@ Every part and program has a number, listed in [docs/versions.md](docs/versions.
 
 ## Test results
 
-[docs/results.md](docs/results.md) has what came out of everything we have tested: how well he walks, gets up and wanders, which parts hold, what falls short, and what still has to be tried on real parts. So far all of it is calculated or simulated. Older results stay, so versions can be compared. Whoever tests something adds it: `python docs/results.py add shoves "282 of 288" --on "walk v2" --from training/README.md`.
+[docs/results.md](docs/results.md) has what came out of everything we have tested: how well he walks, gets up and wanders, which parts hold, what falls short, and the four things to check on the real parts. So far all of it is calculated or simulated. Older results stay, so versions can be compared. Whoever tests something adds it: `python docs/results.py add shoves "282 of 288" --on "walk v2" --from training/README.md`.
 
 ## How a change gets in
 
@@ -53,7 +53,7 @@ Before you clear a temp folder or a borrowed computer, `python tools/not_in_git.
 | `shared/` | What both sides must agree on: messages, joint names, limits, robot model |
 | `training/` | Simulation and walking policies |
 | `hardware/` | 3D files, wiring, parts list, build sheet |
-| `tools/` | Getting changes into `main`, releases, setup, calibration, bench tests, deploying to the robot |
+| `tools/` | Getting changes into `main`, releases, setup, calibration, deploying to the robot |
 | `docs/` | Decisions, versions, test results and notes |
 
 A folder appears once something goes in it.

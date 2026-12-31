@@ -43,10 +43,10 @@ why = "A frozen program goes silent, and the servos let go. A helper thread woul
 [stop]
 do = "tell all servos force off (register 40 = 0), then send nothing. The power goes 0.3 to 0.65 s later"
 why = "Bob falls down: use it only for a real emergency or once he sits."
-not_covered = "A program that goes wild and keeps talking keeps the power on. Then only the key on his back helps, or the battery's plug. So he hangs on a strap or stands on a stand in all first tests, with somebody's hand at the key."
+not_covered = "A program that goes wild and keeps talking keeps the power on. Then only the key on his back helps, or the battery's plug. So he hangs on a strap when he is switched on for the first time, with somebody's hand at the key."
 
 [too_much_current]
-sum = "current (register 69) x duty (register 60), added up over all 14 servos"  # they probably report the motor's current: at half voltage twice what the battery gives. Check it once on the bench, see hardware/power-board-v3/README.md
+sum = "current (register 69) x duty (register 60), added up over all 14 servos"  # they probably report the motor's current: at half voltage twice what the battery gives. Nobody has checked it
 stuck_above = 6.0  # A, for 2 s without a break: all servos limp, and say why
 warm_above = 3.5  # A, the mean of the last 60 s: sit down and rest for 2 minutes
 why = "The main fuse is slow just above its 7.5 A. In simulation he needs 3.8 A for 1 s while getting up and 1.6 A in the mean while walking, a quarter more with a nearly empty battery. All servos stuck take 12 A or more. At 3.5 A the board's switches reach about 80 C in 45 C air, by calculation."
@@ -83,8 +83,8 @@ neck = "F7"
 
 [low_volts]
 read = "register 62 of every servo, in the same answer as its angle (registers 56 to 63). It counts in steps of 0.1 V"
-gone_below = 3.0  # V under the highest of all 14: counts as silent. A guess, compare on the bench
-worn_below = 0.5  # V under the highest, in the mean over 10 s while he stands: a warning, never a stop. A guess, compare on the bench
+gone_below = 3.0  # V under the highest of all 14: counts as silent. A guess
+worn_below = 0.5  # V under the highest, in the mean over 10 s while he stands: a warning, never a stop. A guess
 over = 10.0  # s
 battery_empty = 9.0  # V. The highest counts as at least this much, so all 14 can be too low as well
 name = "the whole cable if all its servos are low, otherwise the place from which on they are low"

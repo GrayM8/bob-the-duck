@@ -1,6 +1,6 @@
 # The build sheet
 
-What to test first, what to buy and how Bob goes together, on one page. Nobody keeps it up to date by hand: counts, plastic, wire lengths, build steps and versions come from the [3D model](../model/), and prices from `parts.toml`. So the finished page isn't in the repo. Make it like this:
+What to buy, what to check and how Bob goes together, on one page. Nobody keeps it up to date by hand: counts, plastic, wire lengths, build steps and versions come from the [3D model](../model/), prices from `parts.toml`, and the checks from [docs/results.json](../../docs/results.md#to-do-on-the-real-parts). So the finished page isn't in the repo. Make it like this:
 
 ```
 cd hardware/model
@@ -9,7 +9,7 @@ uv run ../build-page/build_page.py        # writes hardware/build-page/_out/inde
 
 | File | What it does |
 |---|---|
-| `parts.toml` | What to buy: where, for how much, and on which day somebody looked. Also the shops, and what has to be tested first |
+| `parts.toml` | What to buy: where, for how much, and on which day somebody looked. Also the shops |
 | `shopping.py` | Works out how many of each, the cheapest packs, shipping and the sums. On its own it prints them as text |
 | `prices.py` | `python prices.py` looks at the shops' pages again and says what has changed, `--write` puts that into `parts.toml`. Some shops don't let programs read their prices. Those keep their old day |
 | `build_page.py`, `page.css`, `page.js` | The page |
