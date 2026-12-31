@@ -96,7 +96,8 @@ class Server:
                     warning=" ".join(filter(None, (self.state.warning, care.warning))),
                 )  # fmt: skip
                 if self.diary:
-                    self.diary.step(self.state, said, now - before)
+                    roaming = self.control.roaming
+                    self.diary.step(self.state, said, now - before, roaming.wander.touches if roaming else 0)
                 before = now
                 self.robot.rest_camera(self.control.camera_rests)
                 if self.control.light != self.state.lamp:

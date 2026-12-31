@@ -44,6 +44,12 @@ def lines(diary) -> list[dict]:
     return [json.loads(line) for file in days(diary.folder) for line in file.read_text(encoding="utf-8").splitlines()]
 
 
+def test_something_at_his_foot_gets_a_line(diary):
+    for touches in (0, 1, 1, 2):
+        diary.step(WALKING, Said(), 0.02, touches)
+    assert [line["touched"] for line in lines(diary)] == 2 * ["something at his foot"]
+
+
 def test_a_minute_becomes_one_line(diary):
     hot = dataclasses.replace(QUIET, amps=2.0, load=1.0, celsius=61.0, volts=11.1)
     diary.run(30, WALKING)

@@ -100,17 +100,20 @@ class Diary:
         self.minute = Minute()
         self.doing, self.told = "", {"problem": "", "warning": ""}
         self.fell = None  # s since he did
-        self.tries = 0
+        self.tries = self.touches = 0
         self.warning = ""
         self.lines = queue.SimpleQueue()
         self.total = read_total(folder)
         self.writer = threading.Thread(target=self.write, name="diary", daemon=True)
         self.writer.start()
 
-    def step(self, state: State, said: Said, passed: float):
-        """passed: s since the last round."""
+    def step(self, state: State, said: Said, passed: float, touches: int = 0):
+        """passed: s since the last round. touches: how often his foot has met something while he wandered."""
         self.minute.add(state, said, passed)
         self.events(state, passed)
+        if touches != self.touches:
+            self.touches = touches
+            self.say({"touched": "something at his foot"}, touched=1)
         if self.minute.on >= EVERY:
             self.turn_over(said)
 

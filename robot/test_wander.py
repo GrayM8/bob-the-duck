@@ -175,6 +175,39 @@ def test_walks_askew_when_it_hangs_at_an_edge():
     assert did[-1][0] == "backing off" and wander.felt  # each side only once
 
 
+def test_stands_when_its_nose_goes_down_and_steps_back_the_second_time():
+    wander = at_an_edge(edge=2.0)
+    did = []
+    for i in range(200):
+        nose = np.radians(8 if i in (10, 60) else 3)
+        walk = wander.step(np.array([0, 0, 0]), None, 0.02, nose=nose)
+        did.append(wander.doing)
+        if i in (10, 60):
+            assert walk[0] <= 0
+    assert did[11] == "waiting" and did[50] == "walking" and did[60] == "backing off"
+    assert wander.touches == 1 and wander.felt
+
+
+def test_stuck_at_a_shoe_it_keeps_trying_to_get_away():
+    """It leans on the shoe and can't step back at once. So it has to stand in between, or blocked.py never lets go."""
+    wander = at_an_edge(edge=2.0)
+    walks, did = [], []
+    for _ in range(500):
+        bump = np.pi if wander.backing > 0 and did[-20:].count("backing off") == 20 else None
+        walks.append(wander.step(np.array([0, 0, 0]), bump, 0.02, nose=np.radians(22))[0])
+        did.append(wander.doing)
+    tries = sum(before != "backing off" and now == "backing off" for before, now in zip(did, did[1:]))
+    assert 3 <= tries <= 8 and did.count("waiting") > 250 and max(walks[60:]) <= 0.25
+    assert wander.touches == 1
+
+
+def test_two_stumbles_far_apart_are_two_different_things():
+    wander = at_an_edge(edge=2.0)
+    for i in range(200):
+        wander.step(np.array([0.3 * (i >= 60), 0, 0]), None, 0.02, nose=np.radians(8 if i in (10, 60) else 3))
+    assert wander.touches == 0 and not wander.felt
+
+
 def test_starting_over_somewhere_else_is_no_hanging():
     wander = at_an_edge()
     hang(wander, 0.7)  # not long enough yet

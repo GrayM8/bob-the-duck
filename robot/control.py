@@ -329,7 +329,7 @@ class Control:
             roaming.rest(passed)
             return
         bump = self.blocked.way - state.where[2] if self.blocked.way is not None else None
-        walk, up = roaming.step(state.where, bump, passed, self.edges.held, self.walk[2])
+        walk, up = roaming.step(state.where, bump, passed, self.edges.held, self.walk[2], state.nose)
         if roaming.left <= 0:
             self.stop_wandering(TIME_UP)
             return

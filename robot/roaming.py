@@ -20,6 +20,7 @@ TIME_UP = "He wandered for as long as you said."
 BLIND = "He doesn't wander without his depth camera's pictures."
 ON_A_TABLE = "He doesn't wander on a table."
 UNREACHABLE = "He had no network for a minute, so nobody could stop him. He stopped wandering and sat down. Press Carry on, and he gets up."
+TOUCHED = "He touched something at his foot, so he steps back and goes round it."
 CARRIED = "Somebody picked him up, so he doesn't wander any more."
 SAY_FOR = 15.0  # s
 ALONE = 60.0  # s without a network, an open page or a controller, until he stops. A page that was only closed is no reason
@@ -87,8 +88,9 @@ class Roaming:
         self.wander.map.now = self.wander.now
         self.tell(passed)
 
-    def step(self, where, bump: float | None, passed: float, held: float, turning: float) -> tuple[np.ndarray, float]:
-        """How to walk, in m/s and rad/s, and how far up to look, in rad. turning: what he was told last, in rad/s."""
+    def step(self, where, bump: float | None, passed: float, held: float, turning: float, nose: float = 0.0) -> tuple[np.ndarray, float]:
+        """How to walk, in m/s and rad/s, and how far up to look, in rad. turning: what he was told last, in rad/s. nose:
+        how far he leans ahead, in rad."""
         self.left -= passed
         if self.held(turning, where[2], passed):
             self.stand_for = STAND
@@ -98,7 +100,11 @@ class Roaming:
             self.rest(passed)
             return np.zeros(3), self.wander.head()
         self.tell(passed)
-        return self.wander.step(np.asarray(where, float), bump, passed, held), self.wander.head()
+        before = self.wander.touches
+        walk = self.wander.step(np.asarray(where, float), bump, passed, held, nose)
+        if self.wander.touches > before:
+            self.say(TOUCHED)
+        return walk, self.wander.head()
 
     def tell(self, passed: float):
         self.say_for -= passed

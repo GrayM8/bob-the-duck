@@ -234,6 +234,7 @@ class RealRobot(Commanded):
             doing=doing,
             speed=float(self.speed),
             tilt=float(np.arccos(np.clip(self.mind.upright, -1, 1))),
+            nose=self.mind.nose,
             battery=percent_at(self.volts, self.amps) if self.volts else 0.0,
             hottest=CALLED[hottest],
             celsius=float(self.known[hottest].celsius) if self.known else 0.0,

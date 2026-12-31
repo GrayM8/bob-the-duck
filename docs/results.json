@@ -5545,6 +5545,19 @@
      "measured": false,
      "note": "96 homes, 6.4 hours, with head v4.6. 810 hard hits on the gears in 10 minutes. The mark for the next walk.",
      "run": "cd robot && uv run judge_wander.py --with depth --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "at 28 of 543",
+     "measured": false,
+     "note": "60 homes, 4 hours on the soft sole, now that he stops when his nose goes down. Without that at 22 of 545. That many more come by chance in 8 of 100 cases, just above the 5 that were set as the limit beforehand. No fall and never stuck, with it and without.",
+     "from": "robot/README.md",
+     "run": "cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 60 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8"
     }
    ]
   },
@@ -6012,6 +6025,18 @@
      "note": "Tried and not used: when the first side doesn't get him over an edge, he takes it for a shoe and steps back, and he stops when his nose goes down. With both he fell once and was held once, but at edges he turned back 1.4 to 1.7 times as often.",
      "from": "robot/README.md",
      "commit": "2e4b183"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "never fell, held once",
+     "measured": false,
+     "note": "He stops when his nose goes down, and the second time he steps back. Without that, on the same robot and computer, he fell twice and was held 11 times. Held that much less often comes by chance in 2 of 100 cases, the falls alone in 25.",
+     "from": "robot/README.md"
     }
    ]
   },
@@ -6053,7 +6078,8 @@
      "got": "touches the cradle at about 1,500 N and starts to tear through at about 1,900 N",
      "measured": false,
      "note": "By the plastic maker's strength, with a stiff frame behind it and nothing pushing on the belly.",
-     "from": "hardware/model/README.md"
+     "from": "hardware/model/README.md",
+     "commit": "acfbc6e"
     }
    ]
   }

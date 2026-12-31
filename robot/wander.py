@@ -52,6 +52,13 @@ class Wander:
     ASKEW, ASKEW_FOR, OVER = math.radians(20), 1.5, 0.06
     ASIDE = 0.4  # m it needs to that side
     STEP, HANGS = 0.03, 0.8
+    # Somebody's shoe right beside its feet is out of the camera's sight. When it walks against it,
+    # its nose goes down, and while it just walks that hardly ever reaches TIPS. Then it stands for CATCH.
+    # When it happens again within so many m and s, something is there: it steps back and stands
+    # still a bit longer, because people walk on. Then it goes round.
+    TIPS, CATCH, STAND_STILL = math.radians(7), 0.6, 1.0
+    AGAIN, SOON = 0.10, 5.0
+    ANOTHER = 10.0  # s without any of that, until it counts as something else that it touched
     HELD = 1.5  # s. When the edge guard holds it back for so long, there is no way on
     ROOM_TO_TURN = 0.22  # its back and feet reach 0.16 while it turns
     STANDS = 0.12  # what it bumps into is at least 0.17 from its middle
@@ -74,6 +81,10 @@ class Wander:
         self.back = np.zeros(3)  # and how it walks meanwhile
         self.tries = []  # to get over an edge: to which side, -1 is right. The first is under way
         self.trying = 0.0  # s left of it
+        self.standing = 0.0  # s it stands still once it has stepped back
+        self.touches = 0  # how often its feet met something that it didn't see
+        self.touched = -math.inf  # when it last did
+        self.tipped = (math.inf, 0.0, 0.0)  # where and when its nose went down
         self.hung = (0.0, 0.0, 0.0)  # where, and which way it wanted to go
         self.further = (0.0, 0.0, 0.0)  # where and when it last got a step further
         self.waiting = 0.0  # s left
@@ -88,16 +99,25 @@ class Wander:
         self.felt.clear()
         self.way, self.spin, self.stood, self.backing = None, 0, None, 0.0
         self.tries.clear()
+        self.standing = 0.0
+        self.tipped = (math.inf, 0.0, 0.0)
 
-    def step(self, at: np.ndarray, bump: float | None, passed: float, held=0.0) -> np.ndarray:
+    def step(self, at: np.ndarray, bump: float | None, passed: float, held=0.0, nose=0.0) -> np.ndarray:
         """How to walk now: ahead and left in m/s, turning left in rad/s.
 
         bump: where something keeps it from walking on, in rad from straight ahead. blocked.py
         notices that. None is nowhere.
-        held: for how many s the edge guard has held it back (edges.py). That comes first."""
+        held: for how many s the edge guard has held it back (edges.py). That comes first.
+        nose: how far it leans ahead, in rad."""
         self.now += passed
         self.map.now = self.now
         x, y, facing = at
+        if nose > self.TIPS and self.walk.any() and self.backing <= 0 and self.standing <= 0:
+            self.tips(x, y, facing)
+        if self.standing > 0 and self.backing <= 0:
+            self.standing -= passed
+            self.doing, self.walk = "waiting", np.zeros(3)
+            return self.walk
         if held > 0:
             self.tries.clear()
         elif not self.tries and self.hangs(x, y, facing, bump):
@@ -119,6 +139,23 @@ class Wander:
             self.next_thought = self.now + self.THINK
             self.think(x, y, facing)
         return self.walk
+
+    def tips(self, x, y, facing):
+        """Its nose goes down, so its feet can't get past something."""
+        from_x, from_y, when = self.tipped
+        again = math.dist((x, y), (from_x, from_y)) < self.AGAIN and self.now - when < self.SOON
+        self.tipped, self.standing = (x, y, self.now), self.CATCH
+        if again:
+            self.tries.clear()
+            self.feel(x, y, facing, 0.0)
+            self.touch()
+
+    def touch(self):
+        """That was somebody's shoe, or something like it. Once it has stepped back, it stands still
+        for a moment."""
+        self.standing = self.STAND_STILL
+        self.touches += self.now - self.touched > self.ANOTHER
+        self.touched = self.now
 
     def hangs(self, x, y, facing, bump) -> bool:
         """Whether it walks and hasn't got any further for a moment, with the edge of a rug or a
