@@ -314,9 +314,9 @@ def test_says_which_plug_came_off(running, visit, monkeypatch):
 
 def test_a_missing_neck_servo_stops_it_until_carry_on(running, visit, monkeypatch):
     monkeypatch.setattr(SimulatedRobot, "PULLED", (4.0, 1e9))
-    page = visit(running(SimulatedRobot(pull="head yaw")).url)
+    page = visit(running(SimulatedRobot(pull="head turn servo")).url)
     start_driving(page)
-    expect(page.locator("#notice")).to_contain_text("No answer from head yaw", timeout=20_000)
+    expect(page.locator("#notice")).to_contain_text("No answer from the head turn servo", timeout=20_000)
     expect(page.locator("#doing")).to_have_text("Standing")
     page.get_by_role("button", name="Carry on").click()
     page.wait_for_timeout(300)

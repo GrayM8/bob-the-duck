@@ -21,7 +21,7 @@ from pathlib import Path
 
 from aiohttp import web
 
-from servo_watch import PLUGS, SERVOS
+from servo_watch import CALLED, PLUGS
 
 HERE = Path(__file__).parent
 PAGE = HERE / "page"
@@ -140,9 +140,9 @@ def arguments():
         "--table", action="store_true", help="start on a table, to see it stop at the edge"
     )
     parser.add_argument(
-        "--pull", choices=["power", "program", *PLUGS, *SERVOS], metavar="PLUG",
+        "--pull", choices=["power", "program", *PLUGS, *(f"{name} servo" for name in CALLED.values())], metavar="PLUG",
         help="after 15 s this plug comes off for 10 s, to see the robot let go and wake up again: "
-        f"power, {', '.join(PLUGS)}, or a single servo like left hip yaw. program: it hangs for 1 s",
+        f"power, {', '.join(PLUGS)}, or a single servo, for example \"left hip turn servo\". program: it hangs for 1 s",
     )
     parser.add_argument("--real", action="store_true", help="the real robot, on its own computer")
     parser.add_argument("--strap", action="store_true", help="with --real: he hangs on a strap and asks before every new step")

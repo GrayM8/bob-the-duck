@@ -299,7 +299,7 @@ def test_without_a_knee(drill):
 def test_without_the_heads_turn_he_stands(drill):
     drill.hardware.servos["head_yaw"].unplugged = True
     drill.run(3)
-    assert drill.state.doing == "standing" and "head yaw" in drill.state.problem and drill.control.stopped
+    assert drill.state.doing == "standing" and "head turn" in drill.state.problem and drill.control.stopped
     assert drill.on() == {*BY_CABLE} - {"head_yaw"}
 
 

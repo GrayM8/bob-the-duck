@@ -25,8 +25,8 @@ test("says what matters most", () => {
   const resting = { ...state, doing: "sitting", stopped: true, problem: "The battery is almost empty, so he sat down." } as const;
   assert.match(notice({ ...fine, state: resting }), /so he sat down/);
   assert.match(notice({ ...fine, state: { ...resting, stopped: false, problem: "" } }), /gets up from his rest/);
-  const walking = { ...state, problem: "No answer from head yaw." };
-  assert.match(notice({ ...fine, state: walking }), /head yaw/);
+  const walking = { ...state, problem: "No answer from the head turn servo." };
+  assert.match(notice({ ...fine, state: walking }), /head turn/);
   assert.match(notice({ ...fine, state: walking, held: "edge" }), /floor ends/);
   assert.match(notice({ ...fine, state, held: "blocked" }), /in his way/);
   assert.match(notice({ ...fine, held: "edge" }), /floor ends/);
@@ -38,7 +38,7 @@ test("says what matters most", () => {
   const worn = { ...state, warning: "Low voltage at left ankle." };
   assert.match(notice({ ...fine, state: worn }), /left ankle/);
   assert.match(notice({ ...fine, state: { ...worn, battery: 5 } }), /battery/);
-  assert.match(notice({ ...fine, state: { ...worn, problem: "No answer from head yaw." } }), /head yaw/);
+  assert.match(notice({ ...fine, state: { ...worn, problem: "No answer from the head turn servo." } }), /head turn/);
 });
 
 test("Bob is a he", () => {

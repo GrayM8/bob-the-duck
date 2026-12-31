@@ -87,22 +87,22 @@ def test_something_in_its_way_stops_it_until_a_new_command(me):
 
 def test_a_servo_he_can_walk_without_stops_him_until_carry_on(me):
     assert me.run(1, forward=1).walk[0] > 0
-    me.trouble = {"problem": "No answer from head yaw."}
+    me.trouble = {"problem": "No answer from the head turn servo."}
     assert me.run(1, forward=1) is None
     me.control.carry_on("me")
     assert me.run(0.5, forward=1).walk[0] == 0  # the controls have to be let go first
     me.run(0.1)
     assert me.run(1, forward=1).walk[0] > 0  # although it is still missing
-    me.trouble = {"problem": "The head yaw servo answers again."}
+    me.trouble = {"problem": "The head turn servo answers again."}
     assert me.run(0.5, forward=1).walk[0] > 0
     me.trouble = {}
     assert me.run(0.5, forward=1).walk[0] > 0
-    me.trouble = {"problem": "No answer from head yaw."}  # and the next time again
+    me.trouble = {"problem": "No answer from the head turn servo."}  # and the next time again
     assert me.run(0.1, forward=1) is None
 
 
 def test_no_walking_without_a_hip_servo_whatever_anybody_presses(me):
-    me.trouble = {"problem": "No answer from left hip yaw.", "stay": True}
+    me.trouble = {"problem": "No answer from the left hip turn servo.", "stay": True}
     me.run(0.1)
     for _ in range(3):
         me.control.carry_on("me")

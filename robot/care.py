@@ -134,7 +134,7 @@ class Care:
             self.want("sit", ALMOST_EMPTY, final=True)
         hottest = max(there, key=lambda joint: there[joint].celsius)
         if there[hottest].celsius >= HEAT["sit_above"]:
-            heat = f"The {named([hottest])} servo is {there[hottest].celsius:.0f} °C hot, so he sat down."
+            heat = f"{named([hottest]).capitalize()} is {there[hottest].celsius:.0f} °C hot, so he sat down."
             self.want("sit", heat, rest=HEAT["rest"])
         if len(self.amps) == self.amps.maxlen and sum(self.amps) / len(self.amps) > CURRENT["warm_above"]:
             self.want("sit", "He worked hard for a whole minute, so he sat down.", rest=CURRENT["rest"])
@@ -164,8 +164,8 @@ class Care:
 
     def dipped(self, said: Said) -> str:
         again = [joint for joint, count in said.forgot.items() if count]
-        return f"The {named(again)} servo started again by itself, because its volts dipped. Check its plugs soon." if again else ""
+        return f"{named(again).capitalize()} started again after the volts dipped. Check the plugs there soon." if again else ""
 
     def gave_way(self, there: dict) -> str:
         let_go = [joint for joint, reading in there.items() if "let go" in reading.trouble]
-        return f"The {named(let_go)} servo pushed against something for 2 s and gave way." if let_go else ""
+        return f"{named(let_go).capitalize()} pushed against something for 2 s and gave way." if let_go else ""

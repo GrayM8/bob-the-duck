@@ -118,7 +118,7 @@ def test_stands_without_a_hip_servo_and_walks_again_once_it_is_back(robot):
         robot.drive(0.25, 0, 0)  # nobody stops driving
         run(robot, 0.1)
     state, at = robot.read(), robot.duck.position
-    assert state.doing == "standing" and state.stay and "right hip yaw" in state.problem
+    assert state.doing == "standing" and state.stay and "right hip turn" in state.problem
     run(robot, 2)
     assert np.linalg.norm(robot.duck.position - at) < 0.05
 
@@ -142,7 +142,7 @@ def test_lets_go_when_he_tips_over_without_a_hip_servo_and_waits_for_it(robot):
     run(robot, 2)
     assert robot.read().doing == "fallen" and robot.duck.limp
     run(robot, 5)
-    assert robot.read().doing == "fallen" and "left hip roll" in robot.read().problem
+    assert robot.read().doing == "fallen" and "left hip side" in robot.read().problem
     robot.board.pulled.clear()
     run(robot, 12)
     assert robot.read().doing == "standing" and not robot.read().problem
@@ -153,7 +153,7 @@ def test_leaves_its_head_alone_without_one_of_its_servos(robot):
     run(robot, 1.5)
     robot.board.pulled.add("head_roll")
     run(robot, 0.5)
-    assert not robot.read().stay and "head roll" in robot.read().problem
+    assert not robot.read().stay and "head tilt" in robot.read().problem
     turned = robot.duck.targets[robot.duck.head].copy()
     robot.look(-0.3, -0.8)
     robot.drive(0.25, 0, 0)  # what Carry on allows
@@ -233,7 +233,7 @@ def test_a_program_that_hung_starts_his_servos_anew(robot, pause):
     assert robot.read().doing == "walking" and not robot.read().problem
 
 
-@pytest.mark.parametrize("plug, says", [("neck", "neck plug"), ("power", "power"), ("program", "hung")])
+@pytest.mark.parametrize("plug, says", [("neck", "neck plug"), ("neck servo", "neck servo"), ("power", "power"), ("program", "hung")])
 def test_main_can_pull_a_plug(monkeypatch, plug, says):
     monkeypatch.setattr(SimulatedRobot, "HANGS", 0.3)
     monkeypatch.setattr(SimulatedRobot, "PULLED", (0.5, 1.2))
