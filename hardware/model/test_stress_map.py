@@ -1,0 +1,70 @@
+"""The colors of the viewer's Stress button: does a map say what strength.py found, and does it notice when it's out of date?"""
+
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+import check
+import shapes
+import stress_map
+from robot import robot
+
+
+@pytest.fixture
+def bar():
+    """A bar of 40 x 4 x 4 mm, cut into tetrahedra. Something touches its left end. The share used grows along it, from 0 to 1."""
+    x, y, z = (np.arange(n) * 2.0 for n in (21, 3, 3))
+    P = np.stack(np.meshgrid(x, y, z, indexing="ij"), -1).reshape(-1, 3)
+    corner = lambda i, j, k: (i * 3 + j) * 3 + k  # noqa: E731
+    cubes = [[corner(i + a, j + b, k + c) for a in (0, 1) for b in (0, 1) for c in (0, 1)] for i in range(20) for j in range(2) for k in range(2)]
+    T = np.array([[cube[n] for n in one] for cube in cubes for one in ((0, 1, 3, 7), (0, 1, 5, 7), (0, 2, 3, 7), (0, 2, 6, 7), (0, 4, 5, 7), (0, 4, 6, 7))])
+    gap = P[:, 0]  # mm from what touches it
+    edges = np.array([(corner(0, j, k), corner(1, j, k)) for j in range(3) for k in range(3)])
+    body = SimpleNamespace(P=P, T=T, gap=gap, rim=(edges, np.full(9, 0.5)), elsewhere=lambda used: None)
+    return body, P[:, :1] / 40
+
+
+def test_a_box_keeps_the_highest_value_in_it(bar):
+    body, used = bar
+    found, first = stress_map.in_boxes(body, used)
+    along = found[0].max((1, 2))
+    right = np.minimum((np.arange(len(along)) + 1 + first[0]) * stress_map.BOX, 40) / 40  # the value at each box's right side
+    assert along == pytest.approx(right, abs=0.013) and (along <= right + 1e-6).all()
+
+
+def test_beside_a_screw_there_are_no_values(bar):
+    body, used = bar
+    found, _ = stress_map.in_boxes(body, 1 - used)  # highest where something touches it
+    assert found.max() == pytest.approx(1 - 1 / 40), "at 1 mm, where the values begin to count, and not at 0"
+
+
+def test_the_edge_round_a_part_has_its_colors():
+    steps = np.zeros((4, 3, 3, 3), np.uint8)
+    steps[:, 1, 1, 1] = 50
+    wide = stress_map.with_edge(steps)
+    assert wide.shape == (4, 7, 7, 7) and wide[0, 3, 3, 1] == 50 and wide[0, 0, 0, 0] == 0
+
+
+def test_the_other_leg_is_a_mirror_image():
+    ids = {"left_shin_plate", "right_shin_plate", "neck_left_plate", "nod_cheek", "neck_head_link"}
+    assert stress_map.shown_by("right_shin_plate", ids) == [("right_shin_plate", False), ("left_shin_plate", True)]
+    assert stress_map.shown_by("neck_left_plate", ids) == [("neck_left_plate", False)]
+    assert stress_map.shown_by("nod_link", ids) == [("neck_head_link", False), ("nod_cheek", False)]
+
+
+def test_it_notices_a_part_that_looks_different():
+    part = next(item for item in robot().items if item.id == "right_shin_plate")
+    solid = check.Solid(part.id, shapes.build(part.part).bodies, part)
+    points, sides = solid.pieces[0]
+    skin = stress_map.skin(SimpleNamespace(P=points, tris=sides))
+    assert not stress_map.another_shape(skin, [solid])
+    assert stress_map.another_shape(skin + [0, 0, 1.5], [solid])
+
+
+def test_every_part_in_the_maps_is_judged_and_in_the_robot():
+    from judge_frame import PARTS
+
+    items = {item.id for item in robot().items}
+    assert {file.stem for file in stress_map.MAPS.glob("*.npz")} <= set(PARTS)
+    assert all(stress_map.shown_by(part, items) for part in PARTS)

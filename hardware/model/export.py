@@ -1,8 +1,8 @@
 """Writes the model for the viewer and for CAD programs into _out.
 
-    uv run export.py              robot.json and robot.glb
+    uv run export.py              robot.json, robot.glb and stress.json
     uv run export.py --step       robot.step too
-    uv run export.py --to folder  robot.json and robot.glb into another folder
+    uv run export.py --to folder  the three files into another folder
 """
 
 import argparse
@@ -18,6 +18,7 @@ import numpy as np
 import check
 import joints
 import shapes
+import stress_map
 from core import Item, Loop, Part, Robot, Wire, turned
 from robot import robot
 
@@ -287,7 +288,8 @@ def main(folder: Path = shapes.OUT):
         "steps": [{"title": s.title, "text": s.text, "tool": s.tool, "adds": list(s.adds)} for s in model.steps],
     }
     (folder / "robot.json").write_text(json.dumps(about, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    size = sum((folder / name).stat().st_size for name in ("robot.glb", "robot.json")) / 1e6
+    (folder / "stress.json").write_text(json.dumps(stress_map.for_viewer(model), separators=(",", ":")), encoding="utf-8")
+    size = sum((folder / name).stat().st_size for name in ("robot.glb", "robot.json", "stress.json")) / 1e6
     print(f"{len(model.items)} items, {size:.1f} MB, {time.time() - start:.1f} s -> {folder}")
     if "--step" in sys.argv:
         start = time.time()

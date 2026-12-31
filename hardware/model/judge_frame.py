@@ -15,7 +15,7 @@
    loads.json. The falls so far go on counting.
 2. It draws the parts and solves each one that has changed (strength.py).
 3. It judges each of them in every single walk, get-up and fall, as it happened and mirrored (worst_falls.py). The table names
-   the one that decides.
+   the one that decides. Each part's map for the viewer goes into stress/ (stress_map.py). Commit it with the verdict.
 
 Stop it whenever you like. It saves the recording once a minute and every part when it is done, and starts again from
 there. With 4 processors the recording takes one to two hours, and a part two to fifteen minutes:
@@ -149,10 +149,11 @@ def solved(part: str) -> Path:
 
 
 def judge(part: str, threads: int, keep: bool):
-    """Solve and judge one part in a process of its own, so that a crash of the mesh program costs one part only."""
+    """Solve and judge one part in a process of its own, so that a crash of the mesh program costs one part only. stress_map.py runs
+    strength.py and also writes how loaded each spot is, for the viewer."""
     now, answer = stamp(part), OUT / f"{part}.part"
     answer.unlink(missing_ok=True)
-    command = ["uv", "run", "strength.py", part, "--shape", str(shape(part)), "--material", PARTS[part][0], "--keep", "--json", str(answer)]
+    command = ["uv", "run", "stress_map.py", part, "--shape", str(shape(part)), "--material", PARTS[part][0], "--keep", "--json", str(answer)]
     done = subprocess.run(command, cwd=HERE, env=os.environ | {"THREADS": str(threads)}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
     print(done.stdout, flush=True)
     found = json.loads(answer.read_text(encoding="utf-8"))[part] if answer.exists() else {}
