@@ -4,7 +4,7 @@ simulated.py is the only one so far. The real one will talk to the servos (servo
 their driver), the motion sensor and the camera, and run the same walking policies.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 import numpy as np
@@ -32,6 +32,34 @@ class State:
         return self.doing in ("fallen", "getting up")
 
 
+@dataclass(frozen=True)
+class Reading:
+    """What one servo says about itself."""
+
+    angle: float  # rad, of the joint
+    speed: float  # rad/s
+    load: float  # share of the voltage its motor gets, 0 to 1
+    volts: float
+    celsius: float
+    amps: float  # through its motor
+    trouble: tuple = ()  # what it complains about, such as "too hot" or "let go"
+
+    @property
+    def from_battery(self) -> float:
+        """A. A motor at half the voltage takes half its current from the battery. Nobody has checked it."""
+        return self.amps * self.load
+
+
+@dataclass(frozen=True)
+class Said:
+    """What all servos said in the last tick, by joint."""
+
+    readings: dict[str, Reading | None] = field(default_factory=dict)  # None: no answer, or a garbled one
+    asked: dict[str, int] = field(default_factory=dict)  # how often, since the program started
+    bad: dict[str, int] = field(default_factory=dict)  # how many of these answers were missing or garbled
+    forgot: dict[str, int] = field(default_factory=dict)  # how often it had lost its settings, so its volts had dipped
+
+
 class Robot(Protocol):
     SIMULATED: bool
     VIEW: float  # how wide the camera sees, in degrees
@@ -44,6 +72,8 @@ class Robot(Protocol):
         """Walk, balance or get up for one more tick, and wait until the next is due."""
 
     def read(self) -> State: ...
+
+    def said(self) -> Said: ...
 
     def sights(self) -> list[Sight]:
         """The pictures from the depth camera that have arrived since the last time."""

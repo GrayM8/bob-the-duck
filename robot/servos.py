@@ -11,9 +11,9 @@ import json
 import math
 import time
 import tomllib
-from dataclasses import dataclass
 from pathlib import Path
 
+from robot import Reading, Said
 from servo_bus import Bus, NoAnswer, TooLate
 from servo_watch import EASY, LONGEST, RULES, Do, Heard, ServoWatch
 
@@ -46,23 +46,6 @@ ANGLE, SPEED, LOAD, VOLTS, CELSIUS, STATUS, CURRENT, END = 56, 58, 60, 62, 63, 6
 AMPS = 0.0065  # A for each step of CURRENT
 STS3215, SCS0009 = (9, 3), (5, 4)  # what registers 3 and 4 say, by LeRobot's list: 777 and 1284
 TROUBLE = {0: "volts", 1: "angle sensor", 2: "too hot", 3: "too much current", 5: "let go"}  # the error bits
-
-
-@dataclass(frozen=True)
-class Reading:
-    """What one servo said about itself."""
-
-    angle: float  # rad, of the joint
-    speed: float  # rad/s
-    load: float  # share of the voltage its motor gets, 0 to 1
-    volts: float
-    celsius: float
-    amps: float  # through its motor. What it takes from the battery is about amps x load
-    trouble: tuple = ()  # of TROUBLE
-
-    @property
-    def from_battery(self) -> float:
-        return self.amps * self.load
 
 
 def to_steps(joint: str, angle: float) -> int:
@@ -289,6 +272,15 @@ class Servos:
             for register, one in self.should_have(joint):
                 self.bus.write_many(register, {NUMBER[joint]: one})
             self.on.discard(joint)  # so its force gets switched on again, with the next goal
+
+    def said(self) -> Said:
+        bus, numbers = self.bus, NUMBER.items()
+        return Said(
+            readings=self.readings,
+            asked={joint: bus.asked[number] for joint, number in numbers},
+            bad={joint: bus.silent[number] + bus.garbled[number] + self.jumps[joint] for joint, number in numbers},
+            forgot=dict(self.forgot),
+        )
 
     def stop(self):
         """All force off, and not a word more. The board takes their power away then. He falls down."""
