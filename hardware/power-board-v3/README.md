@@ -126,8 +126,8 @@ Nobody needs a bench supply. Each thing gets its first volts from something that
 | Each servo alone, to get its number | The 12.6 V charger, in the round socket of the bought adapter. It gives 2 A at most |
 | This board alone | The battery through a **12 V, 21 W car bulb** |
 | The 5 V regulator in the head, with nothing plugged in behind it | The same, by way of this board |
+| The two antenna servos, one at a time | The head's 5 V, still through the bulb. The computer runs on its own USB-C charger, with its black plug off. **Never the 12.6 V charger:** 12 V kills these two |
 | The computer and all the rest of the head | The battery itself. The bulb lets 6 to 9 W through, and the head usually needs about 10 |
-| The two antenna servos, one at a time | The head's 5 V. **Never the charger:** 12 V kills them |
 | All 14 servos together | The battery itself, [on a strap](#the-first-switch-on) |
 
 **Never clip anything to the battery itself.** It has no switch, and only its own protection stands before a short. Pull its plug after each of these.
@@ -159,10 +159,10 @@ If it doesn't find `/dev/ttyAMA4`, the line `dtoverlay=uart4-pi5` is missing in 
 
 ## The first switch-on
 
-Hang him on a strap so that his feet touch nothing, with a hand at the key on his back. The key takes the servos' power away at once.
+Hang him on a strap so that his feet touch nothing, with a hand at the key on his back. The key takes the servos' power away at once. Press it, let the computer start, and run [`uv run switch_on.py`](../../robot/README.md#the-real-servos) in robot/: it wakes the servos and holds every joint where it is.
 
 - [ ] **All 14 servos come on,** and the main fuse stays whole.
-- [ ] **They let go when the program is frozen:** `kill -STOP` and its number, 2 seconds later `kill -CONT`. The light goes out in between, and nothing jerks when it comes back.
+- [ ] **They let go when the program is frozen:** from a second window `kill -STOP` and the number the program shows, 2 seconds later `kill -CONT`. The light goes out in between, and nothing jerks when it comes back.
 - [ ] **Nothing gets hot.** After five minutes, feel each servo and hold a finger close to the power board.
 
 Everything else he shows in use. What to do then:

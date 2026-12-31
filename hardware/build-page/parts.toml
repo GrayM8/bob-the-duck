@@ -1411,7 +1411,7 @@ shop = "PiShop"
 link = "https://www.pishop.us/product/raspberry-pi-27w-usb-c-power-supply-black-us/"
 read = 2026-12-30
 how = "page"
-note = "Any USB-C charger with 15 W or more does it, too, for example a phone's. Never plug it in while the robot's own 5 V is on."
+note = "Any USB-C charger with 15 W or more does it, too, for example a phone's. Never plug it in while the black plug with the robot's own 5 V is on the computer's pins."
 optional = true
 
 [[part]]
