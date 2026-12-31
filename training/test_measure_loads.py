@@ -2,6 +2,9 @@
 
 import copy
 import json
+import subprocess
+import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -58,3 +61,15 @@ def test_a_comparison_finds_harder_falls():
     now["fall"]["knee"]["Nm"][1] *= 1.5
     times = measure_loads.harder(now, before)
     assert len(times) == 9 and times["knee"] == pytest.approx([1, 1, 1, 1.5]) and times["ankle"] == [1, 1, 1, 1]
+
+
+def test_the_mark_is_the_same_whoever_asks():
+    """same_runs.py enters it in loads.json, and measure_loads.py reads it there."""
+    asks = Path("_asks.py")
+    asks.write_text("from multiprocessing import Pool\nimport measure_loads\nprint(measure_loads.fingerprint()[0])\n", encoding="utf-8")
+    try:
+        one = subprocess.run([sys.executable, "_asks.py"], capture_output=True, text=True, check=True).stdout
+        two = subprocess.run([sys.executable, "-c", "import measure_loads; print(measure_loads.fingerprint()[0])"], capture_output=True, text=True, check=True).stdout
+    finally:
+        asks.unlink()
+    assert one == two

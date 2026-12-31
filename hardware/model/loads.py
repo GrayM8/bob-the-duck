@@ -17,6 +17,7 @@ The simulated loads are in loads.json as they came out, without any safety facto
 training/measure_loads.py writes loads.json.
 """
 
+import hashlib
 import json
 import sys
 from dataclasses import dataclass
@@ -45,6 +46,8 @@ CASES = {
     "drop10": Case("dropped 10 cm onto its feet", 1.5, normal=False),
     "drop20": Case("dropped 20 cm onto its feet: may bend, must not break", 1.0, normal=False),
 }
+
+ONE_BY_ONE = "walk", "getup", "fall"  # what normal use brings, again and again: here every single event counts
 
 STALL = 3.09  # N*m, STS3215-C018: 30 kg*cm at 12 V, on a full 12.6 V battery
 
@@ -77,6 +80,7 @@ SECTIONS = {
 }
 BEARING = ("left_hip_yaw", "right_hip_yaw", "head_roll")  # their second support is a ball bearing
 LEGS = ("hip", "bracket", "thigh", "shin", "foot")
+OTHER = {"left": "right", "right": "left"}
 SIX = np.array([1, 1, 1, 1000, 1000, 1000])  # N and N*m to N and N*mm
 
 
@@ -118,29 +122,84 @@ def split(w, joint: str) -> dict:
     return {"drive": np.r_[first, np.cross(p, first) + twist], "second": np.r_[second, np.cross(q, second)], "both": w}
 
 
-def one_by_one() -> dict:
-    """The same for every single fall, get-up and hard walk: cases such as "fall 12". measure_loads.py writes it next to the pictures."""
-    return json.loads((HERE / "_out" / "one_by_one.json").read_text(encoding="utf-8"))
+def recording() -> str:
+    """Names the recording loads.json came from, so that nobody takes the single events of another one."""
+    return hashlib.sha256(json.dumps(data()["sections"]).encode()).hexdigest()[:12]
 
 
-def sections(name: str, case: str, among: dict | None = None) -> list[dict]:
-    """Every moment kept for one moving section: {joint: six numbers}. All joints of a row happen at the same time."""
-    side = name.split("_")[0] if name.split("_")[0] in ("left", "right") else ""
-    key = name.removeprefix(f"{side}_") if side else name
-    names = [f"{side}_{j}" if side else j for j, _ in SECTIONS[key]]
-    rows = [np.array(r, float).reshape(-1, 6) * SIX for r in (among or data())["sections"][key][case]]
-    return [{j: mirror(w) if side == "right" else w for j, w in zip(names, row)} for row in rows]
+@cache
+def single_events() -> dict | None:
+    """Every single walk, get-up and fall of that recording: {"trunk": {"fall 12": rows, ...}, "left_shin": ...}. The right leg's rows are
+    mirrored to the left. measure_loads.py writes them into _out, for they are too large for the repo. None if they aren't there."""
+    file = HERE / "_out" / "single_events.json"
+    found = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+    return found["sections"] if found.get("recording") == recording() else None
 
 
-def on_part(loads: dict, case: str, among: dict | None = None) -> list[dict]:
-    """{connection: On(...) or [On, On] or REST} turned into a list of {connection: six numbers}. REST is left out."""
-    wants = {k: [v] if isinstance(v, On) else v for k, v in loads.items() if v != REST}
-    need = {(o.joint, o.side) for v in wants.values() for o in v}
+def side_of(name: str) -> tuple[str, str]:
+    """"left_shin" is "left" and "shin", "trunk" is "" and "trunk"."""
+    side, _, rest = name.partition("_")
+    return (side, rest) if side in OTHER else ("", name)
+
+
+def turned(name: str) -> str:
+    """The same joint or section on the other side of the robot."""
+    side, rest = side_of(name)
+    return f"{OTHER[side]}_{rest}" if side else name
+
+
+def moments(name: str, rows: list, other_way=False) -> list[dict]:
+    """Rows of a moving section as {joint: six numbers}. All joints of a row happen at the same time. other_way: in the mirror image."""
+    side, key = side_of(name)
+    joints = [f"{side}_{j}" if side else j for j, _ in SECTIONS[key]]
+    if other_way:
+        joints = [turned(j) for j in joints]
+    flip = mirror if (side == "right") != other_way else np.asarray
+    return [{j: flip(w) for j, w in zip(joints, np.array(row, float).reshape(-1, 6) * SIX)} for row in rows]
+
+
+def sections(name: str, case: str) -> list[dict]:
+    """Every moment kept in loads.json for one moving section: {joint: six numbers}."""
+    return moments(name, data()["sections"][side_of(name)[1]][case])
+
+
+def section_of(loads: dict) -> str:
+    """The moving section that has all the joints which load a part."""
+    need = {(o.joint, o.side) for v in loads.values() if v != REST for o in (v if isinstance(v, list) else [v])}
     for key, joints in SECTIONS.items():
         for side in ("left_", "right_") if key in LEGS else ("",):
             if need <= {(side + j, s) for j, s in joints}:
-                return [{k: sum(split(row[o.joint], o.joint)[o.end] for o in v) for k, v in wants.items()} for row in sections(side + key, case, among)]
+                return side + key
     raise ValueError(f"no moving section has all of {sorted(need)}")
+
+
+def shared(loads: dict, moment: dict) -> dict:
+    """{connection: On(...) or [On, On] or REST} and a moment of its section turned into {connection: six numbers}. REST is left out."""
+    wants = {k: v if isinstance(v, list) else [v] for k, v in loads.items() if v != REST}
+    return {k: sum(split(moment[o.joint], o.joint)[o.end] for o in v) for k, v in wants.items()}
+
+
+def on_part(loads: dict, case: str) -> list[dict]:
+    """The hardest moments of a case, each as {connection: six numbers}. In the body, neck and head also their mirror images: he may
+    fall to either side, and those parts aren't the same on both. For a leg, loads.json has the moments of both legs."""
+    name = section_of(loads)
+    rows = data()["sections"][side_of(name)[1]][case]
+    found = moments(name, rows) + ([] if side_of(name)[0] else moments(name, rows, other_way=True))
+    return [shared(loads, moment) for moment in found]
+
+
+def events_on(loads: dict, case: str) -> dict[tuple[str, str], list[dict]]:
+    """Every single event of a case as this part gets it, {("fall 12", "as it was"): [{connection: six numbers}, ...], ...}, and in the
+    mirror image. For a leg that is what the other leg got."""
+    name, events = section_of(loads), single_events()
+    leg = side_of(name)[0]
+    ways = {"as it was": (name, False), "mirrored": (turned(name), False) if leg else (name, True)}
+    return {
+        (event, way): [shared(loads, moment) for moment in moments(name, rows, other_way=turn)]
+        for way, (where, turn) in ways.items()
+        for event, rows in events[where].items()
+        if event.split()[0] == case
+    }
 
 
 def pushes(part: str, case: str) -> list[tuple]:
