@@ -24,6 +24,7 @@ FIT = .15            # least room between a servo's case and a wall beside it, e
 TURN = .5            # least room to anything that moves
 SCREW = {            # hole (least, aim, most), largest head (across, tall), room for head and driver, radius the head presses at, thinnest wall round the hole
     "M3": dict(hole=(3.3, 3.4, 3.8), head=(5.6, 3.1), room=6.1, press=2.35, wall=WALL),
+    "M3 countersunk": dict(hole=(3.3, 3.4, 3.8), head=(5.6, 1.01), room=6.9, press=2.35, wall=WALL, cone=1.01),   # the head lies in its cone. cone: how far its top is above the ring at `press`
     "PA2": dict(hole=(2.3, 2.5, 2.8), head=(3.7, 1.9), room=4.4, press=1.65, wall=1.2),   # the servo's own 2 x 6 self-tappers
     "M2.5": dict(hole=(2.0, 2.15, 2.3), deep=5, wall=1.4),   # cuts its own thread in the plastic: the hole is the pilot
 }
@@ -80,8 +81,11 @@ class Screw:
     gap: how far our part's face may stay off the meeting face. round: how much of the way round the hole has to be solid.
     washer: how thick a metal washer under the head is. It keeps the plastic from giving way under the screw.
     middle, thick: a third part that the screw passes on its way and clamps, and its thickness there.
-    lengths: if not the usual ones for what it goes into."""
-    id: str; at: tuple; way: tuple; into: str; through: str | None; hold: str | None; step: int; gap: tuple = (-.02, .06); round: float = .9; washer: float = 0; middle: str | None = None; thick: float = 0.0; lengths: tuple = ()
+    lengths: if not the usual ones for what it goes into.
+    sunk: a countersunk head, level with the plastic. Its length counts from the top of the head."""
+    id: str; at: tuple; way: tuple; into: str; through: str | None; hold: str | None; step: int; gap: tuple = (-.02, .06); round: float = .9; washer: float = 0; middle: str | None = None; thick: float = 0.0; lengths: tuple = (); sunk: bool = False
+    @property
+    def kind(s): return INTO[s.into][0] + " countersunk" * s.sunk
 
 
 def back(v): return tuple(-x for x in v)
@@ -104,6 +108,8 @@ SCREWS = [
     *[Screw(f"J1.{i + 3}", (-49, y, 44.79), (0, 0, 1), "insert", "trunk_bottom", "trunk_top_back", 5, middle="trunk_top_front", thick=4.1) for i, y in enumerate((13, -13))],
     *[Screw(f"J2.{i + 1}", (-59.11, y, 76.5), (1, 0, 0), "insert", "trunk_top_back", "trunk_top_front", 1) for i, y in enumerate((12.5, -12.5))],
     *[Screw(f"J3.{i + 1}", (-43, y, 48.89), (0, 0, 1), "insert", "trunk_top_front", "trunk_top_back", 1) for i, y in enumerate((5, -5))],   # from below, before the carrier goes on
+    # two on each side, through the deck's wall into the foot of trunk_top_back. The gap is the room the foot needs to slide in; the deck's wall bends that little
+    *[Screw(f"J4.{i + 1}", (-53.5, k * 19.55, z), (0, -k, 0), "insert", "trunk_top_front", "trunk_top_back", 1, (-.02, .12), lengths=(8,), sunk=True) for i, (k, z) in enumerate(grid((1, -1), (60, 68.5)))],
     *[Screw(f"P{i + 1}", (x, y, 79.5), (0, 0, -1), "insert", None, "trunk_top_back", 6) for i, (x, y) in enumerate(grid((-69, -102), (21.5, -21.5)))],   # power board, or a plate with ready-made modules
     # neck servo: all four that lie in its pocket. The rear pair can only be reached while the hip servos are out, but without it the front pair tears out in a hard fall
     *servo_screws("N-front-", "neck", "trunk_top_front", 2, "servo front", (2, 3), (2,)), *servo_screws("N-back-", "neck", "trunk_top_front", 2, "servo back", (2, 3), (2,)),
@@ -118,7 +124,7 @@ SCREWS = [
     *[Screw(f"P{n}{i}{k + 1}", (x, y * far, z), (0, y * way, 0), "insert", f"{side}_foot_{arm}_arm", f"{side}_foot_plate", 1) for n, side, y in LEGS for i, far, way, arm in (("", FOOT_OUT, -1, "outer"), ("i", FOOT_IN, 1, "inner")) for k, (x, z) in enumerate(((-52.56, -183.4), (-17.56, -183.4), (-35.06, -178.6)))],
     *[Screw(f"B{i + 1}", (-45.3, y, 214.6), (0, 0, -1), "insert", "head_cowl", "bearing_mount", 1) for i, y in enumerate((23.5, -23.5))],
 ]
-FREE = {"J1": "the joint between trunk_bottom and trunk_top_front", "J2": "the joint between the two top parts", "J3": "the same joint, from below", "B": "the joint between bearing_mount and the head shell", "C": "the feet of the battery cradle", "sensor": "the motion sensor"}   # ours to move, if both sides agree
+FREE = {"J1": "the joint between trunk_bottom and trunk_top_front", "J2": "the joint between the two top parts", "J3": "the same joint, from below", "J4": "the same joint, from the sides", "B": "the joint between bearing_mount and the head shell", "C": "the feet of the battery cradle", "sensor": "the motion sensor"}   # ours to move, if both sides agree
 ORDER = {   # what is on the bench when a screw of that step goes in, besides the parts of earlier steps
     1: ("trunk_top_front", "trunk_top_back", "*_shin_servo*", "*_thigh_servo*", "*_thigh_*_sheet", "neck_yaw_*", "head_roll_bearing"),
     2: ("trunk_servo_1",), 3: ("trunk_servo_[23]",), 4: ("*_hip_roll_motor*", "*_hip_servo*", "*_hip_*palonier"), 5: ("trunk_bottom", "trunk_roll_bearing*", "*_bracket_*"), 6: ("battery_cradle", "charging_jack", "button_*"),

@@ -42,6 +42,7 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 | J1.3-4 | trunk_bottom, through trunk_top_front's floor (4.1), to trunk_top_back | x -49, y ±13, z 44.79 | +z | M3 x 16 | 4.6 + 4.1 | Insert in trunk_top_back's feet. These two hold all three parts together |
 | J2.1-2 | trunk_top_back to trunk_top_front | x -59.11, y ±12.5, z 76.5 | +x | M3 x 10 | 3 to 3.3: longer heads reach under the power board | Insert in trunk_top_front |
 | J3.1-2 | trunk_top_front's floor to trunk_top_back | x -43, y ±5, z 44.79 | +z | M3 x 10 | 4.1 | Insert in trunk_top_back. The heads hang into the hollow column of trunk_bottom. The battery hangs far below J2, so its pull in a fall is doubled at the feet: J1.3-4 and these two share it |
+| J4.1-4 | trunk_top_front's walls to trunk_top_back | x -53.5, y ±19.55, z 60 and 68.5 | toward the middle | M3 x 8 countersunk | 2.8, the head in it | Insert in trunk_top_back's feet. From inside the bays, before the hip servos go in, and level with the wall: the servo lies against it. When he falls on his side and tail at once, the battery twists the back part, and the pull at J1.3-4 was too much |
 | YL/YR-front-a, b | trunk_top_front | x -27.3, y ±(24.75, 45.25), z 48.99 | +z | PA2 x 6 | 2.2 to 2.35 | Yaw servo, drive side |
 | YL/YR-front-c, d | trunk_top_front | x -48.0, same y, z 48.99 | +z | PA2 x 6 | 2.2 to 3.0 | Yaw servo, drive side |
 | YL/YR-back-c, d | trunk_top_front | x -51.75, same y, z 80.99 | -z | PA2 x 6 | 2.0 to 3.0 | Yaw servo, rear side |
@@ -68,7 +69,7 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 
 **How deep into a servo:** every screw reaches 3 to 3.8 mm into its case. Nearly all are the PA2 x 6 from its box. Two each at the neck servo, the nod servo and the head's turn servo are PA2 x 8, and there the plastic under the head is 2 mm thicker. A PA2 x 8 anywhere else would reach the gears.
 
-J1, J2, J3 and C join our own parts, so they can move if both sides agree: give the checker `--moved`. So can the motion sensor and B.
+J1, J2, J3, J4 and C join our own parts, so they can move if both sides agree: give the checker `--moved`. So can the motion sensor and B.
 
 ## Part by part
 The three trunk parts are drawn: [`../frame/`](../frame/README.md). What they have to do:
@@ -155,7 +156,7 @@ Where sources disagree:
 **Before the big parts:** print the [small fit test](../../model/FIT_TEST.md) in both hard plastics, and measure one servo with both horns on.
 
 ## Building order
-1. Inserts and bearings in. Back part onto front part (J2, J3).
+1. Inserts and bearings in. Back part onto front part (J2, J3, J4).
 2. Neck servo in from above, two screws from each side through the empty hip bays, then neck_plate with six.
 3. Yaw servos in from the front with their driven horn on, five screws each, plugs in. The sixth hole, at the front and toward the middle, stays empty: the plastic beside it would be too thin.
 4. Hip parts onto the yaw horns from below.

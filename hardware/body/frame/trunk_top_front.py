@@ -5,7 +5,8 @@ stays inside the layers. Seen from behind it is three tubes side by side: two ba
 open in front, and a hollow middle for wires. The neck servo stands in a pocket at the front end of the middle tube.
 The neck shakes it hard sideways, so a stout post stands in front of each side wall, right on the front screws of trunk_bottom,
 and neck_plate ties the two posts together: a ridge on each post sits in a groove of the plate, so the screws only hold it on.
-Two screws on each side keep the servo down. The rear ones can only be reached while the bays of the hip servos are empty.
+Two screws on each side keep the servo down. The rear ones can only be reached while the bays of the hip servos are empty,
+and so can the four that hold the feet of trunk_top_back from the sides.
 """
 from trunk_shapes import *
 
@@ -26,6 +27,8 @@ PLATE_SCREWS = [(k * y, z) for k in (1, -1) for y, z in ((19.2, 66), (19.2, 73),
 J1_FRONT, J1_REAR = [(13, 17.5), (13, -17.5)], [(-49, 13), (-49, -13)]
 J2 = [(12.5, 76.5), (-12.5, 76.5)]   # y, z on the back face
 J3 = [(-43, 5), (-43, -5)]           # x, y of two screws from below into trunk_top_back. Their heads hang into the hollow column of trunk_bottom
+J4 = [(-53.5, 60.0), (-53.5, 68.5)]  # x, z of two on each side, from the servo's bay through this wall into the foot of trunk_top_back. Countersunk, because the servo lies against the wall
+SUNK = 22.42                         # how far out the mouth of its cone is. The head ends 0.1 lower
 TIE = -46, 8.5                       # x, y of two slots in the roof: a cable tie holds the head's wires flat on it
 
 
@@ -106,6 +109,10 @@ def build():
         cuts.append(lying(4.2, (x, y, FLOOR - 1), (x, y, FLOOR + 7.6), UP))
     for x, y in J1_REAR + J3:
         cuts.append(lying(3.4, (x, y, FLOOR - 1), (x, y, BAY_FLOOR + 1), UP))
+    head = rules.FLAT["M3"].d + .2
+    for x, z, k in ((x, z, k) for x, z in J4 for k in (1, -1)):
+        cuts += [lying(3.4, (x, k * 18, z), (x, k * 24, z), UP), rod(head, (x, k * SUNK, z), (x, k * 24, z)),
+                 Pos(x, k * (SUNK - (head - 3.4) / 4), z) * Rot(-k * 90, 0, 0) * Cone(1.7, head / 2, (head - 3.4) / 2)]
     for y, z in J2:
         cuts.append(rod(4.2, (BACK - 1, y, z), (BACK + 7.2, y, z)))
     for k in (1, -1):

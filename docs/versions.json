@@ -159,7 +159,8 @@
         "version": "v4.13",
         "date": "2026-12-30 18:50",
         "state": "in use",
-        "what": "Looks the same as v4.12. The small pad inside on the head's floor, where the thin wires from the neck are tied down, sits 3 mm farther forward, so that they pass the regulator's wires."
+        "what": "Looks the same as v4.12. The small pad inside on the head's floor, where the thin wires from the neck are tied down, sits 3 mm farther forward, so that they pass the regulator's wires.",
+        "commit": "933f0df"
       }
     ]
   },
@@ -525,9 +526,15 @@
       {
         "version": "v3.9",
         "date": "2026-12-30 16:04",
-        "state": "in use",
+        "state": "replaced",
         "what": "Battery cradle v3.3.",
         "commit": "757ba03"
+      },
+      {
+        "version": "v3.10",
+        "date": "2026-12-30 19:08",
+        "state": "in use",
+        "what": "Inner frame v1.7: a back cage that holds half as much again."
       }
     ]
   },
@@ -638,9 +645,15 @@
       {
         "version": "v1.6",
         "date": "2026-12-30 12:16",
-        "state": "in use",
+        "state": "replaced",
         "what": "The front deck holds the hardest fall 1.7 times over instead of 1.5, with two longer screws at the neck servo. The neck plate has no walls left that are too thin to print.",
         "commit": "88e0f14"
+      },
+      {
+        "version": "v1.7",
+        "date": "2026-12-30 19:08",
+        "state": "in use",
+        "what": "Four more screws hold the back cage's feet, two on each side, from the bays of the hip servos. In the hardest fall the cage now holds 1.7 times what comes. Before it was 1.05. Its corners are rounder, and the front deck has four holes for the screws. 4 g more."
       }
     ]
   },
@@ -1284,7 +1297,8 @@
         "version": "v6",
         "date": "2026-12-30 18:50",
         "state": "in use",
-        "what": "All wires have a real way now, also the seven thin ones from the motion sensor and the servo board to the computer. The four cables that cross where the head tilts pass each other without touching, and those up the neck no longer go through the collar when he leans his neck far back. None bends too sharply any more. In the wider tray each lasts at least 119,000 looks to both sides, by calculation."
+        "what": "All wires have a real way now, also the seven thin ones from the motion sensor and the servo board to the computer. The four cables that cross where the head tilts pass each other without touching, and those up the neck no longer go through the collar when he leans his neck far back. None bends too sharply any more. In the wider tray each lasts at least 119,000 looks to both sides, by calculation.",
+        "commit": "933f0df"
       }
     ]
   },

@@ -27,6 +27,8 @@ def trunk_top():
     face = box(x - .15, x + .01, -60, 60, 40, 90) - both(box(x - 1, x + 1, cage.INSIDE, cage.TUBE + .1, 40, cage.POST + .1) + box(x - 1, x + 1, 5.9, cage.TUBE + .1, 40, 56.4))
     for y, z in cage.J2:
         face -= rod(11, (x - 9, y, z), (x + 9, y, z))
+    # the screws from the sides press the cage's feet and the deck's walls together, over a gap of a tenth of a millimeter
+    sides = both(sum((rod(8, (a, cage.TUBE, z), (a, 20, z)) - rod(4.2, (a, 19, z), (a, 21, z)) for a, z in cage.J4), start=Part()))
     # neck_plate, joined at its screws and along its two grooves
     n, (a, b, _) = deck.NOSE, deck.RIDGE
     front = box(n - .01, n + .15, -60, 60, 40, 90) - both(box(n - 1, n + 9, a - .2, b + .2, 49, deck.POST - 2))
@@ -34,7 +36,7 @@ def trunk_top():
     for y, z in deck.PLATE_SCREWS:
         front -= rod(5.4, (n - 9, y, z), (n + 9, y, z))
     grooves = both(box(n - .01, n + deck.RIDGE[2] + .3, a - .2, b + .2, 49, deck.POST - 2))
-    both_parts = deck.build() + (cage.build() - floor - face) + (deck.neck_plate() + grooves - front)
+    both_parts = deck.build() + (cage.build() - floor - face) + sides + (deck.neck_plate() + grooves - front)
     return max(both_parts.solids(), key=lambda s: s.volume)
 
 

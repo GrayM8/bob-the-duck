@@ -52,7 +52,7 @@ WAYS = {
     "adapter_data": Way("servo_adapter.servo 1", "power_board.servo data", 1.5, half=1.55, soft=7.2, long=150),  # a bit longer than it has to be, for a wide bend into the board's low socket
     "adapter_talk": Way("servo_adapter.serial", "power_board.talk", 1.3, half=0.65, soft=5.6),
     "servo_link": Way("servo_adapter.serial", d=0.8, half=0.8, soft=5, by=((50, 14, 80), (38, 20, 82)), sides=(None, Z), **_deck("servo_link")),  # these two go on up the neck, on top of the regulator's wires
-    "sensor_cable": Way("motion_sensor.qwiic b", d=0.8, half=1.2, soft=6, long=78, sides=(Z, Z), **_deck("sensor_cable")),
+    "sensor_cable": Way("motion_sensor.qwiic b", d=0.8, half=1.2, soft=3.4, long=78, sides=(Z, Z), **_deck("sensor_cable")),  # up through the slot in the back cage, right behind its plug: there is no room for a wider bend
     "jack_minus": Way("charging_jack.minus", "power_board.ground", 1.7),
     "jack_plus": Way("charging_jack.plus", "power_board.charger plus", 1.7),
     "button_on": Way("button_board.on", "power_board.on", 1.4, by=((-125, -6, 60), (-118, -6, 66), (-114, 0, 74), (-117, 6, 79))),

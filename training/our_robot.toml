@@ -121,7 +121,7 @@ at = [101.7, -14.0, 195.6]
 [[printed]]
 name = "trunk_top_back"
 on = "trunk_assembly"
-grams = 52.0
+grams = 52.5
 layer = "frame"
 color = "#17181a"
 
@@ -142,7 +142,7 @@ color = "#17181a"
 [[printed]]
 name = "trunk_top_front"
 on = "trunk_assembly"
-grams = 64.3
+grams = 64.1
 layer = "frame"
 color = "#2a2c30"
 
@@ -498,8 +498,8 @@ color = "#17181a"
 
 [section.trunk_assembly]
 name = "trunk"
-grams = 1006.7
-at = [-51.1, -0.1, 46.7]
+grams = 1010.9
+at = [-51.2, -0.1, 46.8]
 
 [section.hip_roll_assembly]
 name = "left hip"
