@@ -25,6 +25,10 @@ class Sight:
     gaps: np.ndarray | None = None  # which readings are the foot of a gap, see below
     blank: np.ndarray | None = None  # which are in a wide gap, see below
 
+    def add_to(self, nearby: "Nearby"):
+        nearby.move_to(*self.at[:2])
+        nearby.add(self)
+
 
 def feet_of_gaps(empty: np.ndarray) -> np.ndarray:
     """Black and shiny things leave gaps in a depth camera's picture. Where a gap starts
@@ -70,7 +74,12 @@ class Nearby:
     # Spots all over that circle, close enough together to hit every square in it
     UNDER = np.mgrid[-FEET : FEET + 0.01 : 0.03, -FEET : FEET + 0.01 : 0.03].reshape(2, -1)
 
+    # What the map consists of, to send it to another process and back: see seeing.py
+    LAYERS = ("there", "floor", "drop", "solid", "tall", "rug", "trips", "blank", "came")
+    LAYERS_SHAPE = (len(LAYERS), MANY, MANY)
+
     def __init__(self):
+        self.mark = object()  # another one after it forgot everything
         # Set this where it could fall off something. Then it believes less in floor that it
         # doesn't see any more. At home that would only make it hesitate at black furniture.
         self.careful = False
@@ -90,12 +99,26 @@ class Nearby:
     def forget_all(self):
         self.__init__()
 
+    def save(self, layers: np.ndarray) -> dict:
+        """Writes the map there, and returns the rest of what it knows."""
+        for i, name in enumerate(self.LAYERS):
+            layers[i] = getattr(self, name)
+        return {"middle": self.middle, "tilt": self.tilt, "now": self.now, "careful": self.careful}
+
+    def load(self, layers: np.ndarray, rest: dict):
+        """Takes over a map from save()."""
+        for i, name in enumerate(self.LAYERS):
+            setattr(self, name, layers[i] > 0.5 if getattr(self, name).dtype == bool else layers[i].copy())
+        self.middle, self.tilt, self.now, self.careful = rest["middle"], rest["tilt"], rest["now"], rest["careful"]
+
     def cells(self, xy: np.ndarray) -> np.ndarray:
         return np.floor(xy / self.CELL).astype(int)
 
     def move_to(self, x: float, y: float):
         """Empties the squares that come into reach when the robot moves."""
-        middle = self.cells(np.array([x, y]))
+        self.recenter(self.cells(np.array([x, y])))
+
+    def recenter(self, middle: np.ndarray):
         if self.middle is None:
             self.middle = middle
         for axis in (0, 1):

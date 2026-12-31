@@ -62,8 +62,7 @@ class Edges:
         self.held = 0.0  # s it has been held back without a break
 
     def see(self, sight: Sight):
-        self.nearby.move_to(*sight.at[:2])
-        self.nearby.add(sight)
+        sight.add_to(self.nearby)
         edge = (self.nearby.drop > self.nearby.SURE).sum() >= self.EDGE
         self.nearby.careful = self.on_table or edge
 

@@ -20,7 +20,7 @@
 | [Power and battery](#power-and-battery) | 15 | 11 | 0 | 4 |
 | [Sole](#sole) | 1 | 1 | 0 | 0 |
 | [The servo in the simulation](#the-servo-in-the-simulation) | 1 | 0 | 0 | 1 |
-| [Seeing and hearing](#seeing-and-hearing) | 2 | 0 | 0 | 2 |
+| [Seeing and hearing](#seeing-and-hearing) | 3 | 1 | 0 | 2 |
 
 On real parts: **0 of 4** tests done. [The list](#to-do-on-the-real-parts) says in which order.
 
@@ -1162,6 +1162,7 @@ Cameras, microphones and speaker.
 |---|---|---|---|
 | **Is a second, small distance sensor worth it?.** Bumps while wandering with the depth camera alone and with the small sensor beside it, 480 minutes each. | none set | **15 bumps without it, 24 with it**<br>120 of the 480 minutes with walk v2, the rest with v1.1. Within chance of each other, so it was left out. Into glass doors: 54 and 70. | Walk v1.1, walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **Does nodding further help him see the floor?.** Bumps while wandering in the same 24 homes, 2 hours each. | none set | **25 bumps with the nod, 37 without**<br>Now in 96 homes, 8 hours each. That can still be chance, but the nod costs nothing, so it stays. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
+| **He knows where his depth camera was.** For every picture he works out from his servos, his motion sensor and his steps where the camera was when it was taken. How far that is off while he walks. | under 12 mm and 1 degree in 95 of 100 pictures | **1.3 mm and 0.15 degrees**<br>passes<br>The middle one. The worst was 4 mm and 1 degree. With servos and a sensor that are as exact as their data sheets say. Real horns and a real mount will add a degree or so. | Walk v3, get-up v4<br>Calculated [Dec 30, 2026](../robot/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -1179,6 +1180,8 @@ Cameras, microphones and speaker.
 cd robot && uv run judge_wander.py --homes 96 --minutes 5 --set stroll=1
 # Does nodding further help him see the floor?
 cd robot && uv run judge_wander.py --with depth --homes 24 --minutes 5 --set stroll=1
+# He knows where his depth camera was
+cd robot && uv run pytest test_seeing.py -s -k camera_was
 ```
 
 </details>

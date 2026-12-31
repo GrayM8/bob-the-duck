@@ -81,7 +81,7 @@ class Control:
         self.number = -1  # of its last command
         self.stopped = False
         self.down = False
-        self.problem, self.asked = "", False
+        self.problem, self.asked, self.saw = "", False, True
         self.walk = np.zeros(3)
         self.look = np.zeros(2)
         self.look_goal = np.zeros(2)
@@ -183,6 +183,9 @@ class Control:
             if self.care.wants:
                 self.stopped = True
             self.down = state.down
+            if self.edges and self.saw and not state.sees:
+                self.edges.forget()  # when it sees again, it looks around first
+            self.saw = state.sees
             # A servo that he can stand without: he stops until the driver has read it.
             if state.stay or (state.problem and not self.problem and not state.down):
                 self.stopped = True
@@ -221,7 +224,11 @@ class Control:
                 np.clip(self.look_goal, -LOOK_LIMIT, LOOK_LIMIT, out=self.look_goal)
 
             look = self.look_goal
-            if self.edges:
+            if not state.sees and (source == "wandering" or self.edges and self.edges.on_table):
+                if self.edges:
+                    self.edges.why = "unseen" if walk.any() else ""
+                walk = np.zeros(3)
+            elif self.edges and state.sees:
                 if state.lifted:
                     self.edges.forget()
                 walk = self.edges.limit(walk, state.where, passed)

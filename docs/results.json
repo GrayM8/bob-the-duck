@@ -4887,6 +4887,27 @@
      "commit": "018654f"
     }
    ]
+  },
+  "camera-pose": {
+   "group": "seeing and hearing",
+   "name": "He knows where his depth camera was",
+   "what": "For every picture he works out from his servos, his motion sensor and his steps where the camera was when it was taken. How far that is off while he walks.",
+   "goal": "under 12 mm and 1 degree in 95 of 100 pictures",
+   "run": "cd robot && uv run pytest test_seeing.py -s -k camera_was",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v3",
+      "get-up v4"
+     ],
+     "got": "1.3 mm and 0.15 degrees",
+     "measured": false,
+     "passed": true,
+     "note": "The middle one. The worst was 4 mm and 1 degree. With servos and a sensor that are as exact as their data sheets say. Real horns and a real mount will add a degree or so.",
+     "from": "robot/README.md"
+    }
+   ]
   }
  }
 }
