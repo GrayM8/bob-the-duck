@@ -253,6 +253,7 @@ The depth camera and the map have a process of their own (`seeing.py`), because 
 - **Without pictures for half a second he stops** and says so, and he never wanders without them. Carry on lets somebody drive him anyway, with a warning, because then nothing keeps him from walking off an edge. On a table he doesn't walk blind at all.
 - When the camera's program crashes, it starts again. When pictures come back, he looks around first, as after a fall.
 - `uv run depth_camera.py` shows what the camera sees, how old it is, and how much of it is empty.
+- **It rests when nobody has wanted anything for 10 s.** Then it throws no infrared dots and nothing goes into the map, which we guess spares 0.8 W. It goes on sending 5 pictures a second, so a loose plug still shows. Any push on a stick wakes it, and he waits for two new pictures in his map before he walks: 0.25 s in simulation, a second at most. Where he could fall off something it never rests.
 
 **The picture on the page** comes from the color camera: 640 x 360, 15 pictures a second, 102 degrees wide. Raspberry Pi's own program reads and encodes it, with a low priority, and his program only passes it on. A slow connection gets a third of that, 8 pictures a second. The camera is only on while somebody watches, and nothing gets saved. `uv run color_camera.py` says whether pictures come.
 

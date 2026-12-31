@@ -35,6 +35,7 @@ class State:
     lamp: bool = False  # its headlamp is on
     online: bool = True  # it has a network, so somebody could reach it
     sees: bool = True  # its depth camera sends pictures. Without them nothing keeps it from walking off an edge
+    rests: bool = False  # that camera rests or is just waking up, so it may not walk yet
     asks: bool = False  # the problem is a question, and it waits until somebody presses Carry on
 
     @property
@@ -107,6 +108,9 @@ class Robot(Protocol):
 
     def light(self, on: bool) -> None:
         """Its headlamp."""
+
+    def rest_camera(self, on: bool) -> None:
+        """Its depth camera may rest, because nobody wants to walk."""
 
     def switch_off(self) -> bool:
         """The battery is empty. Whether the program should end now, so that the computer can switch itself off."""

@@ -84,7 +84,7 @@ class D421:
         wanted.enable_stream(rs.stream.depth, *PIXELS, rs.format.z16, RATE)
         try:
             started = self.pipe.start(wanted)
-            sensor = started.get_device().first_depth_sensor()
+            sensor = self.sensor = started.get_device().first_depth_sensor()
             self.unit = sensor.get_depth_scale()
             for option, value in ((rs.option.emitter_enabled, 1), (rs.option.global_time_enabled, 1), (rs.option.frames_queue_size, 1)):
                 if sensor.supports(option):
@@ -114,6 +114,15 @@ class D421:
             return now - ON_ITS_WAY
         return now - min(max(time.time() - frame.get_timestamp() / 1000, 0.0), 1.0)
 
+    def project(self, on: bool):
+        """The pattern of infrared dots it throws ahead. Without it, it sees little of a plain floor or wall."""
+        try:
+            if self.sensor.supports(self.rs.option.emitter_enabled):
+                self.sensor.set_option(self.rs.option.emitter_enabled, int(on))
+        except RuntimeError as error:
+            self.stop()
+            raise CameraTrouble(f"its dots don't switch: {error}")
+
     def stop(self):
         try:
             self.pipe.stop()
@@ -135,6 +144,9 @@ class Wall:
         picture = np.zeros((PIXELS[1], PIXELS[0]), np.uint16)
         picture[: self.blocks.shape[0] * BLOCK] = np.kron(ahead * 1000, np.ones((BLOCK, BLOCK)))
         return self.blocks(picture, 0.001, time.monotonic() - 0.05)
+
+    def project(self, on: bool):
+        pass
 
 
 def main():

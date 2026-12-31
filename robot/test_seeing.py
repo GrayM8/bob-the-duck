@@ -16,7 +16,8 @@ from depth_camera import BLOCK, D421, PIXELS, Blocks, CameraTrouble, Lens, Wall
 from edges import Edges
 from hardware import BLIND, GONE_BLIND
 from nearby import Nearby
-from seeing import Glance, Seeing, camera_at
+from control import CAMERA_RESTS
+from seeing import Eye, Glance, Seeing, camera_at
 from sensors import mount
 from sim import HEAD, JOINTS, LIMITS, TICK, Bob, build_model, our_robot
 
@@ -163,6 +164,96 @@ def test_a_picture_nobody_wants_holds_up_nothing():
     assert drill.state.doing == "fallen" and drill.state.sees and seeing.count["pictures"] > 60 and not seeing.asked
 
 
+# --- When nobody wants anything
+
+
+@pytest.fixture(scope="module")
+def idle():
+    """He has stood in the room for a while, facing the table's leg."""
+    drill = standing(start=(-1.0, 0.0, 0.0))
+    drill.wish[0] = 0.8
+    drill.run(6)  # he has looked around, and walked a little
+    drill.wish[0] = 0
+    drill.run(CAMERA_RESTS + 2)
+    return drill
+
+
+def test_the_camera_rests_while_he_only_stands_and_wakes_before_he_walks(idle):
+    drill, seeing, camera = idle, idle.robot.seeing, idle.hardware.camera
+    nearby = drill.control.edges.nearby
+    assert not camera.dots and drill.state.rests and drill.state.sees and not drill.state.warning and not drill.state.problem
+    before, pictures = nearby.there.copy(), seeing.count["pictures"]
+    drill.run(3)
+    assert (nearby.there == before).all() and seeing.count["pictures"] - pictures <= 1 and drill.state.sees
+
+    drill.wish[0] = 0.8
+    began, mapped = drill.time.now, []
+    take = seeing.mapped
+    seeing.mapped = lambda rest: (mapped.append(drill.time.now), take(rest))[1]
+    assert drill.run(2, lambda drill: drill.control.walk.any())
+    print(f"walks {drill.time.now - began:.2f} s after somebody pushed the stick, with {len(mapped)} new pictures in his map")
+    assert camera.dots and len(mapped) >= module.ENOUGH and drill.time.now - began < 0.5
+    drill.run(1)
+    assert drill.state.doing == "walking" and not drill.state.rests
+    seeing.mapped = take
+    drill.wish[0] = 0
+
+
+@pytest.mark.parametrize("wish, look", [([0, 0, 0], [0, 0.5]), ([0, 0, 0.5], [0, 0])])
+def test_it_wakes_for_every_stick(idle, wish, look):
+    drill = idle
+    drill.wish[:] = 0
+    drill.run(CAMERA_RESTS + 1)
+    assert drill.state.rests
+    drill.control.wish("controller", wish, look, drill.time.now)
+    drill.round()
+    assert drill.hardware.camera.dots
+
+
+def test_it_never_rests_where_he_could_fall_off():
+    drill = standing(on_table=True, start=(-0.7, 0.9, 0.0), high=0.72)
+    drill.control.edges.on_table = True
+    drill.run(CAMERA_RESTS + 3)
+    assert drill.hardware.camera.dots and not drill.state.rests
+
+
+def test_a_camera_that_goes_silent_at_rest_still_shows():
+    drill = standing(start=(-1.0, 0.0, 0.0))
+    drill.run(CAMERA_RESTS + 1)
+    assert drill.state.rests
+    drill.hardware.camera.gone = True
+    drill.run(0.7)
+    assert not drill.state.sees and not drill.state.rests and drill.state.problem == GONE_BLIND
+
+
+def test_after_a_rest_it_waits_until_its_pictures_are_as_full_as_before():
+    small = lambda taken, full: types.SimpleNamespace(taken=taken, reach=np.where(np.arange(100) < full, 1.0, np.nan))  # noqa: E731
+    coming, dots = [], []
+    eye = Eye(types.SimpleNamespace(read=lambda: coming.pop(0), project=dots.append))
+    coming[:] = small(0.0, 90), small(1.0, 20)
+    good = lambda: (eye.read(), eye.good)[1]  # noqa: E731
+    assert good()
+    eye.rest(True)
+    assert eye.read().taken == 1.0 and not eye.good  # it is still there
+    eye.rest(False)
+    coming[:] = small(2.0, 20), None, small(2.1, 60), small(2.2, 80)
+    assert [good() for _ in range(4)] == [False, False, False, True] and dots == [False, True]
+    eye.rest(True), eye.rest(False)
+    coming[:] = small(3.0, 30), small(3.9, 30), small(4.0, 30)  # somebody has hung a cloth over it
+    assert [good() for _ in range(3)] == [False, False, True]
+
+
+def test_a_camera_that_takes_long_to_wake_isnt_taken_for_silent(idle):
+    drill = idle
+    drill.wish[:] = 0
+    drill.run(CAMERA_RESTS + 1)
+    drill.hardware.camera.sun = 0.9  # so hardly a spot has an answer any more
+    drill.wish[0], began = 0.8, drill.time.now
+    assert drill.run(2, lambda drill: drill.control.walk.any() or not drill.state.sees)
+    print(f"{drill.time.now - began:.2f} s")
+    assert drill.state.sees and drill.time.now - began == pytest.approx(module.AT_MOST + 0.2, abs=0.15)
+
+
 # --- The process of its own
 
 
@@ -191,6 +282,21 @@ def test_works_in_its_own_process(monkeypatch):
         seeing.count.clear()
         wait_for(lambda: round_() and seeing.count["started again"] == 1, 60)
         assert seeing.fresh()
+
+        seeing.rest(True)
+        wait_for(lambda: (round_(), seeing.told)[1], 10)
+        pictures, still = seeing.count["pictures"], time.monotonic() + 1
+        while time.monotonic() < still:
+            round_()
+            assert seeing.fresh() and seeing.rests
+        assert seeing.count["pictures"] == pictures
+        seeing.rest(False)
+        began = time.monotonic()
+        wait_for(lambda: round_() and not seeing.rests, 10)
+        print(f"awake after {time.monotonic() - began:.2f} s")
+        seeing.answer("wake")  # one too many does no harm
+        pictures = seeing.count["pictures"]
+        wait_for(lambda: round_() and seeing.count["pictures"] > pictures + 5, 10)
     finally:
         seeing.close()
 
@@ -296,6 +402,11 @@ def test_the_real_cameras_class(maker):
     assert time.monotonic() - camera.read().taken == pytest.approx(0.05, abs=0.01)  # a guess, when it can't say
     with pytest.raises(CameraTrouble, match="same picture"):
         camera.read()
+    camera.project(False)
+    assert "emitter" not in log["options"]  # this one can't switch them
+    camera.rs.option.emitter_enabled = "dots"
+    camera.project(False)
+    assert log["options"]["dots"] == 0
     frame.number, frame.age = 2, 60
     with pytest.raises(CameraTrouble, match="no picture"):
         camera.read()

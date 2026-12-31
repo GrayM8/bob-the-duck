@@ -25,6 +25,7 @@ SOURCES = ("controller", "app", "voice", "wandering")
 SILENCE = 0.3  # s without a command until it stops walking
 PAUSE = 1.0  # s without a command until the controls have to be let go before it walks on
 LATE = 0.5  # s, commands based on older news than this are dropped
+CAMERA_RESTS = 10.0  # s without anybody wanting anything, then his depth camera may rest
 LIGHT_ALONE = 60.0  # s that the headlamp stays on when nobody drives any more
 GIVE_UP = 5.0  # s without a command until somebody else can drive without taking over
 CENTRED = 0.05  # controls closer to the middle than this count as let go
@@ -87,6 +88,7 @@ class Control:
         self.down = False
         self.problem, self.asked, self.saw = "", False, True
         self.watched = False  # whether any page is connected. The server says so
+        self.camera_rests, self.idle = False, 0.0  # for how many s nobody has wanted anything
         self.light, self.alone = False, 0.0  # the headlamp, and for how many s nobody has been driving
         self.walk = np.zeros(3)
         self.look = np.zeros(2)
@@ -226,6 +228,7 @@ class Control:
             if self.care.wants:
                 self.stopped = True
             self.down = state.down
+            self.rest_camera(state, now, passed)
             self.alone = 0.0 if self.driver is not None else self.alone + passed
             self.light = self.light and self.alone < LIGHT_ALONE
             if self.edges and self.saw and not state.sees:
@@ -273,6 +276,8 @@ class Control:
                 self.look_goal += wish.look * LOOK_SPEED * passed
                 np.clip(self.look_goal, -LOOK_LIMIT, LOOK_LIMIT, out=self.look_goal)
 
+            if state.rests:  # it takes a moment until its camera is awake
+                walk = np.zeros(3)
             look = self.look_goal
             if not state.sees and (source == "wandering" or self.edges and self.edges.on_table):
                 if self.edges:
@@ -298,6 +303,17 @@ class Control:
             self.walk = towards(self.walk, walk, np.where(braking, SLOW_DOWN, SPEED_UP) * passed)
             self.look = towards(self.look, look, LOOK_SPEED * passed)
             return Orders(self.walk.copy(), self.look.copy())
+
+    def rest_camera(self, state: State, now: float, passed: float):
+        """His depth camera rests when nobody wants anything, but never where he could fall off something."""
+        if not self.edges:
+            return
+        wishes = [wish for wish in self.wishes.values() if now - wish.heard < SILENCE]
+        wanted = any(max(np.abs(wish.walk).max(), np.abs(wish.look).max()) >= CENTRED for wish in wishes)
+        careful = self.edges.on_table or self.edges.nearby.careful
+        busy = wanted or self.wandering or self.walk.any() or state.lifted or careful
+        self.idle = 0.0 if busy else self.idle + passed
+        self.camera_rests = self.idle > CAMERA_RESTS
 
     def roam(self, state: State, now: float, passed: float):
         """What the wandering wants, if it is on. It asks like a driver would."""

@@ -265,6 +265,9 @@ class SimulatedRobot(Commanded):
         new, self.new = self.new, []
         return new
 
+    def rest_camera(self, on: bool):
+        pass  # it costs nothing here
+
     def light(self, on: bool):
         self.lamp = on
         self.duck.model.light("headlamp").active[0] = on
