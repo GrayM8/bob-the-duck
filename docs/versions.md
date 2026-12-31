@@ -26,8 +26,8 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 | [Tail cover](#tail-cover) | **v4.1** | Dec 30, 2026, 04:28 | 0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before. |
 | [Inner frame](#inner-frame) | **v1.7** | Dec 30, 2026, 19:08 | Four more screws hold the back cage's feet, two on each side, from the bays of the hip servos. In the hardest fall the cage now holds 1.7 times what comes. Before it was 1.05. Its corners are rounder, and the front deck has four holes for the screws. 4 g more. |
 | [Battery cradle](#battery-cradle) | **v3.3** | Dec 30, 2026, 16:04 | A strip beside the bar's slot grows out of the wall at 45 degrees now, because it would have started in the air while printing. It holds as much as before. |
-| [Hips](#hips) | **v4.2** | Dec 30, 2026, 10:34 | Hip bracket v1.4. |
-| [Hip bracket](#hip-bracket) | **v1.4** | Dec 30, 2026, 10:34 | About a tenth stronger, for 0.5 g more. The weakest place was the cutout for the hip side servo's plugs, where the arm's pull goes round a hollow corner and tears at the layers. That corner is much rounder now, with more plastic beside it. The thin web beside the lower screw of the hip swing servo got a foot. |
+| [Hips](#hips) | **v4.3** | Dec 30, 2026, 22:32 | Hip bracket v1.5. |
+| [Hip bracket](#hip-bracket) | **v1.5** | Dec 30, 2026, 22:32 | The holes in the middle of both arms are as wide as the head of the horn's middle screw, and a slanted groove lets the servo's rear shaft pass: without them the leg could not be put on in any order. As strong as v1.4 in all three cases. |
 | [Hip blocks](#hip-blocks) | **v3.1** | Dec 30, 2026, 07:30 | A finger behind each upper block holds two of the hip's cables right above their plugs, so that they twist when the leg turns and don't bend at the plug. |
 | [Legs](#legs) | **v3.2** | Dec 30, 2026, 04:04 | Inner thigh plate with more plastic under the spacer's two screws, outer one with more air in the bracket's opening. Thigh cover v4.2. |
 | [Thigh cover](#thigh-cover) | **v4.2** | Dec 30, 2026, 04:04 | Thinner inside by 0.4 mm at one spot under its roof, where the hip bracket swings past. |
@@ -138,7 +138,7 @@ The covers of the body: chest, middle, belly, tail and neck collar.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.10 | Dec 30, 2026, 19:08 | **in use** | Inner frame v1.7: a back cage that holds half as much again. |
+| v3.10 | Dec 30, 2026, 19:08, [`956ddf8`](https://github.com/GrayM8/bob-the-duck/commit/956ddf8) | **in use** | Inner frame v1.7: a back cage that holds half as much again. |
 | v3.9 | Dec 30, 2026, 16:04, [`757ba03`](https://github.com/GrayM8/bob-the-duck/commit/757ba03) | replaced | Battery cradle v3.3. |
 | v3.8 | Dec 30, 2026, 12:51, [`1ab050b`](https://github.com/GrayM8/bob-the-duck/commit/1ab050b) | replaced | The three slots in the front belly rise by 45 degrees toward the inside. So they print without supports, and nobody sees in. |
 | v3.7 | Dec 30, 2026, 12:16, [`88e0f14`](https://github.com/GrayM8/bob-the-duck/commit/88e0f14) | replaced | The black collar round the neck has a small round notch behind, 16 mm wide and 0.8 mm deep, so that two thin cables don't rub on its edge when he leans forward. Inner frame v1.6. |
@@ -171,7 +171,7 @@ The black frame inside the body that holds the servos of hips and neck and carri
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.7 | Dec 30, 2026, 19:08 | **in use** | Four more screws hold the back cage's feet, two on each side, from the bays of the hip servos. In the hardest fall the cage now holds 1.7 times what comes. Before it was 1.05. Its corners are rounder, and the front deck has four holes for the screws. 4 g more. |
+| v1.7 | Dec 30, 2026, 19:08, [`956ddf8`](https://github.com/GrayM8/bob-the-duck/commit/956ddf8) | **in use** | Four more screws hold the back cage's feet, two on each side, from the bays of the hip servos. In the hardest fall the cage now holds 1.7 times what comes. Before it was 1.05. Its corners are rounder, and the front deck has four holes for the screws. 4 g more. |
 | v1.6 | Dec 30, 2026, 12:16, [`88e0f14`](https://github.com/GrayM8/bob-the-duck/commit/88e0f14) | replaced | The front deck holds the hardest fall 1.7 times over instead of 1.5, with two longer screws at the neck servo. The neck plate has no walls left that are too thin to print. |
 | v1.5 | Dec 30, 2026, 08:09, [`09e2ac3`](https://github.com/GrayM8/bob-the-duck/commit/09e2ac3) | replaced | The back cage now holds the hardest of 439 falls 1.5 times over instead of 1.1. Its two feet are one block with two more screws from below, the hip carrier's two rear screws sit in the middle of the feet, and the slot for the motion sensor's cable is narrower. The shield under the power board is closed. |
 | v1.4 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | replaced | The hip carrier's bearing rings are slimmer outside, so that the hip bracket passes with 1.1 mm of air instead of 0.4 when the leg leans in. |
@@ -200,7 +200,8 @@ Everything between the body and the thigh: bracket and hip blocks. Both have the
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.2 | Dec 30, 2026, 10:34, [`bb36439`](https://github.com/GrayM8/bob-the-duck/commit/bb36439) | **in use** | Hip bracket v1.4. |
+| v4.3 | Dec 30, 2026, 22:32 | **in use** | Hip bracket v1.5. |
+| v4.2 | Dec 30, 2026, 10:34, [`bb36439`](https://github.com/GrayM8/bob-the-duck/commit/bb36439) | replaced | Hip bracket v1.4. |
 | v4.1 | Dec 30, 2026, 07:30, [`ac271ef`](https://github.com/GrayM8/bob-the-duck/commit/ac271ef) | replaced | Hip blocks v3.1 and hip bracket v1.3. |
 | v4 | Dec 30, 2026, 06:07, [`ec3c47b`](https://github.com/GrayM8/bob-the-duck/commit/ec3c47b) | replaced | Hip blocks v3. No published part is left in the hips. |
 | v3.1 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | replaced | Hip bracket v1.2 and hip blocks v2.1. |
@@ -215,7 +216,8 @@ The thick black part between the servo that leans the leg and the one that swing
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.4 | Dec 30, 2026, 10:34, [`bb36439`](https://github.com/GrayM8/bob-the-duck/commit/bb36439) | **in use** | About a tenth stronger, for 0.5 g more. The weakest place was the cutout for the hip side servo's plugs, where the arm's pull goes round a hollow corner and tears at the layers. That corner is much rounder now, with more plastic beside it. The thin web beside the lower screw of the hip swing servo got a foot. |
+| v1.5 | Dec 30, 2026, 22:32 | **in use** | The holes in the middle of both arms are as wide as the head of the horn's middle screw, and a slanted groove lets the servo's rear shaft pass: without them the leg could not be put on in any order. As strong as v1.4 in all three cases. |
+| v1.4 | Dec 30, 2026, 10:34, [`bb36439`](https://github.com/GrayM8/bob-the-duck/commit/bb36439) | replaced | About a tenth stronger, for 0.5 g more. The weakest place was the cutout for the hip side servo's plugs, where the arm's pull goes round a hollow corner and tears at the layers. That corner is much rounder now, with more plastic beside it. The thin web beside the lower screw of the hip swing servo got a foot. |
 | v1.3 | Dec 30, 2026, 07:30, [`ac271ef`](https://github.com/GrayM8/bob-the-duck/commit/ac271ef) | replaced | A clip behind the wall holds the swing servo's cable where it bends the least, and the second cable tie on the roof is turned by 50 degrees. Both let the cables last much longer. The cable's slot in the wall is closed again, and the rear arm is 0.5 mm thicker. |
 | v1.2 | Dec 30, 2026, 04:04, [`ee44322`](https://github.com/GrayM8/bob-the-duck/commit/ee44322) | replaced | Stronger for getting up: the rear arm is 0.9 mm thicker where it meets the wall, and there is more plastic under and beside the three small screws that hold the swing servo. The slot for that servo's cable is 2 mm wider with round edges, because the cable moves there with every step. |
 | v1.1 | Dec 29, 2026, 21:35, [`6e13b1b`](https://github.com/GrayM8/bob-the-duck/commit/6e13b1b) | replaced | A fuller middle in its arms, and one dot on the right one, two on the left one, to tell them apart. |

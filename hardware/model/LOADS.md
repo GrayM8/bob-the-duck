@@ -291,7 +291,7 @@ Judged on the evening of 30 December with the loads above, printed solid. The nu
 | Nod link v2.2, `nod_link` | PA612-CF15 | 6.60 | 6.32 | 2.77 | 1.94 | **1.56** | 2.15 |
 | Outer shin plate, `right_shin_plate` | PA612-CF15 | 3.06 | 4.37 | 3.33 | 3.56 | **1.59** | 1.58 |
 | Back cage of inner frame v1.7, `trunk_top_back` | ASA | 8.94 | 22.9 | 3.60 | - | **1.67** | 6.81 |
-| Hip bracket v1.4, `left_hip_bracket` | PA612-CF15 | 2.97 | **2.15** | 2.51 | 2.01 | 1.69 | 1.12 |
+| Hip bracket v1.5, `left_hip_bracket` | PA612-CF15 | 2.72 | **2.14** | 2.51 | 1.96 | 1.69 | 1.10 |
 | Battery cradle v3.3, `battery_cradle` | ASA | 17.0 | 30.1 | 3.87 | - | **1.71** | 9.12 |
 | Front deck and neck plate of inner frame v1.7, `trunk_top` | PA612-CF15 | 5.87 | 6.15 | 3.76 | 2.48 | **1.83** | 2.35 |
 | Left neck plate v2.2, `neck_left_plate` | PA612-CF15 | 5.95 | 7.78 | 3.28 | 2.18 | **1.85** | 2.26 |
@@ -308,7 +308,7 @@ Judged on the evening of 30 December with the loads above, printed solid. The nu
 
 - **The turn link is short in 4 of 160 falls,** 1.45 instead of 1.5, at the edge of the tilt servo's lower horn screw. **The right neck plate** is at its limit, at the rear case screw of the nod servo. Neither would break, but they have no reserve left. Nod link, inner thigh plate and outer shin plate have little more, so neck and head shouldn't get any heavier.
 - **The back cage had been short.** With the robot's true weights, that of inner frame v1.6 held only 1.1 in one of 100 falls: he lands hard on one side of his tail, and the battery behind the cage's feet turns its cradle sideways. In v1.7 two more screws on each side hold the feet in the deck's walls. The same fall is still the hardest of 441, and it was judged to both sides.
-- **The hip bracket carries the most in everyday life too,** and not just in rare falls. In v1.3 the pull went round the hollow corner on top of its rear arm, beside the servo's plugs, and tore at the layers there: 1.88 when he gets up, too little. With a rounder corner v1.4 holds 2.51, and with get-up v4 the hardest walking decides instead, with 2.15.
+- **The hip bracket carries the most in everyday life too,** and not just in rare falls. In v1.3 the pull went round the hollow corner on top of its rear arm, beside the servo's plugs, and tore at the layers there: 1.88 when he gets up, too little. With a rounder corner v1.4 and v1.5 hold 2.51, and with get-up v4 the hardest walking decides instead, with 2.15.
 - **The battery stays in.** The bar behind it, 7 g of carbon nylon, holds 2.3 times the 220 N with which the battery pushes backward in the hardest of all falls, and 1.7 times if it pressed only on the bar's middle (`uv run battery_bar.py`). An earlier 2.9 here was for the bar's shape of the day before. The cradle around it holds 1.71.
 - **In the neck, falls decide,** because the whole head hangs on it. Before v2.2 its parts held only 1.1 to 1.5 of the 1.5 they need. The servo's free horn turns without holding anything, so all that twists the head goes through the driving one. The calculation counts that right since v2.2.
 - Tight screws don't make the back cage much stronger: pressed together, cage and deck hold only about a quarter of the battery's pull by friction. How well the plastic holds under the heads of its four side screws was only worked out by hand.

@@ -23,9 +23,11 @@ jobs:
             run: pytest test_neck_wires.py
           - name: Cables, legs, build sheet
             run: pytest test_wire_life.py test_leg_room.py test_build_page.py
-          # Everything the three above don't name, so a new file is always in. tools/test_which_tests.py compares the names
+          - name: Building steps
+            run: pytest test_build_order.py test_head_floor.py
+          # Everything the jobs above don't name, so a new file is always in. tools/test_which_tests.py compares the names
           - name: All others
-            run: pytest --ignore=test_wire_check.py --ignore=test_neck_wires.py --ignore=test_wire_life.py --ignore=test_leg_room.py --ignore=test_build_page.py
+            run: pytest --ignore=test_wire_check.py --ignore=test_neck_wires.py --ignore=test_wire_life.py --ignore=test_leg_room.py --ignore=test_build_page.py --ignore=test_build_order.py --ignore=test_head_floor.py
     defaults:
       run:
         working-directory: hardware/model

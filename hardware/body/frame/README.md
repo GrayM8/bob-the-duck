@@ -124,14 +124,14 @@ The full list of steps comes with the 3D model. In short:
 6. Neck, on the bench. First the head's side: the tilt servo's horn onto the turn and tilt link, then the turn servo into the link from behind.
 7. Then the post: stand the nod and turn link up, and put the wire tray over it from above, opening to the front. Lead the wires up behind the post, past the tongue and round the tray, and tie them. Lower the yoke over the post and screw the tray to it.
 8. Slide the post onto the turn servo from behind. Yoke's screws, horns' screws, and last the middle screw of the upper horn. Then the nod servo, and the cheek last: it slides in under the tray.
-9. A neck plate on each side of the nod servo, two screws each. Its cables go straight down through the slot in the right plate.
-10. Set the neck onto the neck servo's horns, four screws on each side, then the neck cover.
+9. The two neck plates onto the neck servo's horns, from the sides, four screws each. Then the neck collar round them: it is a closed ring, and later neither head nor wires let it pass.
+10. Lower the neck between the plates and screw them to the nod servo, two screws each. Its cables go straight down outside the right plate and inside the collar. Then the neck cover.
 11. The holder on the tilt servo, four small screws. The head's deck is screwed to it from below.
 
 To change something later:
 
 - **A hip turn servo:** take off the hip carrier and that leg's hip block, undo five screws, and it slides out forward.
-- **The neck servo:** both hip turn servos have to come out first, because they hide its two rear screws. That is 34 screws in all: 8 at the neck, 4 at the hip carrier, 8 at the hip blocks, 10 at the hip servos and its own 4. With only its two front screws the servo would be easy to change, but its pocket would break in a hard fall.
+- **The neck servo:** both hip turn servos have to come out first, because they hide its two rear screws. That is 38 screws in all: 12 at the neck, 4 at the hip carrier, 8 at the hip blocks, 10 at the hip servos and its own 4. With only its two front screws the servo would be easy to change, but its pocket would break in a hard fall.
 - **The nod servo:** the neck plates, its horns and the cheek. The rest of the neck stays together.
 - **The battery:** one screw, pull the bar out to the robot's left, slide the battery out backward.
 - **A bearing:** push it up from below with a finger. It isn't pressed or glued in. Nothing can creep loose, and with the leg on, the hip block above keeps it in. If one ever gets loose, wrap it with one turn of thin polyimide tape.
