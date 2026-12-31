@@ -7,14 +7,17 @@
 "5 V" = [2, 4]
 ground = [6, 14]
 
-[motion_sensor]  # I2C port 1, 400 kHz, sensor at address 0x6B
+[motion_sensor]  # I2C port 1, 400 kHz, sensor at address 0x6B: `dtparam=i2c_arm=on,i2c_arm_baudrate=400000`
+axes = ["-x", "+y", "-z"]  # which of the sensor's own axes point ahead, left and up. It hangs under the back cage, upside down
 "3.3 V" = 1
 SDA = 3
 SCL = 5
 ground = 9
 resistors = "all stay: 1.8 k in the Pi and 2.2 k on the sensor board, 0.99 k together. Below 0.97 k isn't allowed"
 wires = "about 60 cm of 30 AWG, see [neck]"
-lost = "no reading for 0.06 s (a guess): take the force out of all servos, free the bus with nine clock pulses, start the sensor again"
+lost = 0.06  # s without a good reading, a guess: take the force out of all servos, free the bus with nine clock pulses, start the sensor again
+code = "robot/motion_sensor.py. Try it: uv run motion_sensor.py"
+way_out = "If the long cable makes errors: 100 kHz first. Then SPI, which has a wire for each direction and isn't pulled up by resistors. The sensor's board has holes for it (SCL, SDA, POCI, CS), but it needs two more wires up the neck and pins 19, 21, 23 and 24, where the servos' guard board sits now"
 
 [servos]  # serial port 4, 1,000,000 baud, /dev/ttyAMA4: `dtoverlay=uart4-pi5`
 sends = 32  # GPIO12, through the guard board to TX on the servo adapter and J12 on the power board
