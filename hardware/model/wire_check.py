@@ -25,6 +25,7 @@ from wire_shape import STEPS, curve, places
 PLUG = 9.0  # mm from a socket that belong to its plug
 BESIDE = {"button_on": "button_switch", "button_on_2": "button_switch", "neck_ground": "head_roll_servo", "computer_5v": "pin_plug", "computer_ground": "pin_plug"}  # ends in or right beside this part, so it may touch it there
 EDGE = 0.1  # mm. Less than this could be either way
+BITS = 8  # so many of a wire's bits are first tried together
 CLOSE = 0.4  # mm from one looked-at point of a wire to the next, where wires are held against wires
 
 
@@ -141,6 +142,11 @@ def hits(robot: Robot, wires: list[Wire], count: int = 64, room: float = 0.0, pa
             reach = sides[-1] + size / 2
             low, high = np.minimum(line[:-1], line[1:]) - reach, np.maximum(line[:-1], line[1:]) + reach
             near = (low[:, None] < highs).all(2) & (high[:, None] > lows).all(2)
+            balls = []  # round a few bits at a time: what doesn't touch the ball can't touch them
+            for a in range(0, len(line) - 1, BITS):
+                some = line[a : a + BITS + 1]
+                at_once = (some.min(0) + some.max(0)) / 2
+                balls.append(fcl.CollisionObject(fcl.Sphere(np.linalg.norm(some - at_once, axis=1).max() + reach), fcl.Transform(at_once)))
 
             def touches(k, b, d):
                 """Where this bit of the wire, d thick, meets the part, or None."""
@@ -157,7 +163,9 @@ def hits(robot: Robot, wires: list[Wire], count: int = 64, room: float = 0.0, pa
                 part = parts[k]
                 if on[k] not in fresh:
                     continue
-                for b in np.flatnonzero(near[:, k]):
+                close = np.flatnonzero(near[:, k])
+                close = [b for a in np.unique(close // BITS) if fcl.collide(balls[a], there[k], fcl.CollisionRequest(), fcl.CollisionResult()) for b in close[close // BITS == a]]
+                for b in close:
                     if part.id in (wire.start.partition(".")[0], BESIDE.get(wire.id)) and far[b] - long[b] < PLUG or part.id in (wire.end.partition(".")[0], BESIDE.get(wire.id)) and far[b] > far[-1] - PLUG:
                         continue
                     at = touches(k, b, size)
