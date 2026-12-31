@@ -138,5 +138,5 @@ To change something later:
 - **A hip turn servo:** take off the hip carrier and that leg's hip block, undo five screws, and it slides out forward.
 - **The neck servo:** both hip turn servos have to come out first, because they hide its two rear screws. That is 38 screws in all: 12 at the neck, 4 at the hip carrier, 8 at the hip blocks, 10 at the hip servos and its own 4. With only its two front screws the servo would be easy to change, but its pocket would break in a hard fall.
 - **The nod servo:** the neck plates, its horns and the cheek. The rest of the neck stays together.
-- **The battery:** one screw, pull the bar out to the robot's left, slide the battery out backward.
+- **The battery:** [take off the tail](../README.md#battery-charging-and-power-button), then one screw, pull the bar out to the robot's left, slide the battery out backward.
 - **A bearing:** push it up from below with a finger. It isn't pressed or glued in. Nothing can creep loose, and with the leg on, the hip block above keeps it in. If one ever gets loose, wrap it with one turn of thin polyimide tape.

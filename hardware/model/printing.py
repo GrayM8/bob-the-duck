@@ -113,9 +113,9 @@ WAY = {
     "button_housing": Way((-0.7071, 0, 0.7071), "its open back"),
     "light_bar": Way((-0.7071, 0, 0.7071), "its wide side", brim=True),
     "trunk_front": Way(down(Z), "its top, upside down", brim=True),
-    "trunk_mid": Way(down(Z), "its top, upside down", support="Low, under the slanted rear of the roof, and under the edges of the two raised covers over the hips", brim=True),
-    "trunk_tail": Way((0.2588, 0, -0.9659), "its slanted top, upside down", "One edge of the pocket behind the latch starts 0.65 mm out in the air. It gets a little rough there, but the latch covers it"),
-    "battery_latch": Way(down(X), "its outer face"),
+    "trunk_mid": Way(down(Z), "its top, upside down", support="Low, under the slanted rear of the roof and the two blocks beside it, and under the edges of the two raised covers over the hips", brim=True),
+    "trunk_tail": Way((0.2588, 0, -0.9659), "its slanted top, upside down", support="In the recess for the black catch, under its lower edge, and inside under the thicker wall beside the button and the two ribs"),
+    "battery_latch": Way(X, "its outer face"),
     "pan_front": Way(Z, "its floor, as it sits on the robot", brim=True),
     "pan_rear": Way((0.7071, 0, 0.7071), "its slanted back", brim=True),
     # ---- legs

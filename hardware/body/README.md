@@ -14,6 +14,15 @@
 
 `battery_cradle` holds all three, so the tail comes off without any wires on it.
 
+**To change the battery,** switch him off and take off the tail:
+
+1. Find the small hole at the right end of the black catch on his back. If the head hangs in front of it, lift it a little.
+2. Put a 2 mm hex key through it, 40 mm deep, and turn the screw behind it until it comes free. It stays in the tail.
+3. Pull the tail back and up, along a slope of 45 degrees.
+4. Unplug the battery: its yellow plug leans under the power button. Then unscrew `battery_bar`, pull it out to his left, and slide the battery out.
+
+Back on it goes the same way. Turn the tail's screw hand-tight and no more: it sits in a brass insert, and has to last for years of this.
+
 - The cradle hangs under the back cage on four M3x16 screws from above, into heat-set inserts in its feet. Put it in before `pan_rear`.
 - The battery slides in from the back, with 1.5 mm of foam on every side. `battery_bar` goes across behind it, from the robot's left, with one M3x10 screw. The plug sits behind the bar: pull it out on its wires, then unplug it.
 - The charging jack (Same Sky PJ-005A) goes through the back plate from the inside, with its washer and nut on the outside.
@@ -22,6 +31,22 @@
 - Keep the light off the white shell: the housing is black, with its own shaft for the LED. Blacken the pocket behind the slit with a permanent marker before the clear bead goes in.
 
 Print the cradle standing on its back plate, without supports.
+
+## How the body's covers hold
+
+All screws are M3 with a round head, for a 2 mm hex key, in brass inserts. All but the tail's are reachable while he stands on his feet.
+
+| Cover | Held by |
+|---|---|
+| Middle, `trunk_mid` | Four hooks that snap under the edges of the front deck's roof |
+| Collar round the neck, `neck_collar` | A hook on the left under the middle's rear edge, and two tongues under the chest |
+| Front and rear belly, `pan_front`, `pan_rear` | One screw each from below, into the hip carrier |
+| Chest, `trunk_front` | Two screws low in front, into the front belly, and one on each side, into the middle |
+| Tail, `trunk_tail` | Four tongues under the middle's edge, and one screw into the right tower of the back cage. The screw has a washer and 1 mm of play across, so that it only holds the tail back and doesn't pry on the cage in a fall |
+
+The chest's two upper recesses are empty. Behind a skin of 0.4 mm each has a hole that an M3x6 cuts its own thread into, if screws are wanted there later.
+
+**In a fall onto his back** the wide white face lands first: the catch lies 2.5 mm behind it. The push goes through the middle cover into the rear edge of the front deck's roof, and through the rear belly into the hip carrier. Next to nothing reaches the battery's cradle: the belly keeps off it, and the tail's wall touches its back plate only from a hit of about 600 N on, with 71 N at 1,000. The covers may crack in a hard fall. [`../model/cover_strength.py`](../model/cover_strength.py) calculates it, and [`../model/held.py`](../model/held.py) looks for parts that nothing real holds.
 
 ## The head in numbers
 
@@ -159,4 +184,4 @@ In 8,000 random poses inside this rule nothing touched. `head_may()` in [`model/
 
 The legs stay 3 mm away from the body's covers at every hip angle that the joint rules in [`training/sim.py`](../../training/sim.py) allow. Two parts of the frame inside come closer: about 1.1 mm between the hip bracket and the hip carrier's bearing ring, only with the leg leaned all the way in, and 1.9 mm at the battery cradle. `uv run leg_room.py` in [`hardware/model/`](../model/) tries some 100,000 poses. `design.py` also checks it in our own walk. The simulated robot still wears the first body, which was tighter: in 200 runs of random commands and shoves, a thigh touched the tail in 2 of them (`uv run clearance.py drive --runs 200` in [`training/`](../../training/)).
 
-**Not ready to print.** The body covers, the shin covers and the foot covers have no mounts yet, some walls are too thin, and the camera and sensor sizes are guesses until we have the real boards.
+The sizes of the cameras and sensors are guesses until we have the real boards. [PRINTING.md](../model/PRINTING.md) says which parts to wait with.

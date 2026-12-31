@@ -74,6 +74,10 @@ CLOSE: tuple[Close, ...] = (
     Close("head_cowl", "*_antenna_horn", 0.65, "The horn turns in the middle of a round opening, on a servo that hangs on the same back."),
     Close("head_cowl", "head_screw_horn_*", 0.55, "The tips turn with the horn. The hub lies flat on it and the screws are bought, so they can't reach much deeper than drawn."),
     Close("head_cowl", "*_antenna", 0.9, "Only with an antenna turned to its limit of 60 degrees. If both are 0.2 mm too big, they still miss each other by half a millimeter."),
+    # ---- body covers
+    Close("trunk_mid", "power_board", 0.45, "The block that pushes on the front deck in a fall. It moves forward then, away from the board, and the board is screwed to the back cage."),
+    Close("trunk_mid", "*_hip_yaw_servo", 0.55, "The hooks reach into the openings of the front deck beside the servo's case. The deck's edge that they lie on keeps them there."),
+    Close("trunk_tail", "battery_cradle", 0.65, "The room of the tail's screw beside the button's seat. In a fall on his back the tail moves by 0.4 mm there."),
     # ---- battery cradle and power button: nothing moves here but the key
     Close("battery_cradle", "trunk_bottom", 0.55, "Neither moves: the carrier is screwed to the front deck, and the cradle hangs on the rear one."),
     Close("battery_cradle", "jack_nut", 0.5, "The nut sits inside the tail cover. Nothing moves there once the tail is on, and a cradle that is 0.2 mm too long leaves 0.3 mm."),
@@ -81,9 +85,7 @@ CLOSE: tuple[Close, ...] = (
     Close("battery_cradle", "pan_rear", 0.65, "Neither moves, and if both are 0.2 mm too big, 0.2 mm or more are left to slide the belly on."),
     Close("button_housing", "button_light", 0.4, "The LED goes into its hole together with its board and never moves again. A hole that is 0.2 mm too tight still lets it in."),
     Close("button_housing", "button_switch", 0.55, "The switch sits on the board in the housing, and neither moves."),
-    Close("button_housing", "light_bar", 0.65, "The bead sits in the tail's slit and can only go inward. The housing close behind keeps it there."),
     Close("trunk_tail", "button_key", 0.45, "The key's guide in the housing has only 0.2 mm of air, so the key touches there first and never the tail."),
-    Close("trunk_tail", "button_housing", 0.6, "The tail slides over the housing and stays there. If both are 0.2 mm too big, it still goes on."),
 )
 
 

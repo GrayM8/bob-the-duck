@@ -231,13 +231,6 @@ layer = "shell"
 color = "#e6e5e0"
 
 [[printed]]
-name = "head_tray"
-on = "head_assembly"
-grams = 73.8
-layer = "shell"
-color = "#17181a"
-
-[[printed]]
 name = "head_deck"
 on = "head_assembly"
 grams = 19.6
@@ -498,8 +491,8 @@ color = "#17181a"
 
 [section.trunk_assembly]
 name = "trunk"
-grams = 1022.5
-at = [-51.1, -0.1, 46.7]
+grams = 1050.5
+at = [-50.6, -0.1, 46.7]
 
 [section.hip_roll_assembly]
 name = "left hip"
@@ -568,7 +561,7 @@ at = [15.2, 0.6, 196.5]
 
 [section.head_assembly]
 name = "head"
-grams = 761.6
+grams = 761.8
 at = [32.2, -2.6, 206.1]
 
 [section.left_antenna_holder]

@@ -28,7 +28,7 @@ from robot import robot
 
 # The bench pieces that get to their place in each step. "body" is what all others are put on.
 BRINGS = {"Neck onto the body": ("head",), "Legs onto the hips": ("left leg", "right leg"), "Left lower leg": ("left foot",), "Right lower leg": ("right foot",), "Battery cradle": ("cradle",),
-          "Neck post onto the turn servo": ("neck post",), "Head floor": ("head's floor",), "Back onto the head": ("back of the head",), "Face onto the head": ("face",), "Body covers": ("tail",), "Leg covers": ("covers",)}  # fmt: skip
+          "Neck post onto the turn servo": ("neck post",), "Head floor": ("head's floor",), "Back onto the head": ("back of the head",), "Face onto the head": ("face",), "Tail onto the body": ("tail",), "Leg covers": ("covers",)}  # fmt: skip
 PLUGGED = {"head_yaw_servo.a": "Head turn servo", "left_hip_pitch_servo.a": "Left hip swing servo", "right_hip_pitch_servo.b": "Right hip swing servo"}  # plugs that go in before the step of their cable
 OWN = {"Neck post with its wire tray": "neck post"}  # steps on a shared bench whose parts still are a piece of their own
 TURNED = {"Head nod servo": {"head_yaw": -100.0}}  # steps that ask for a turned joint
@@ -46,8 +46,12 @@ WAYS = {
     "left_knee_servo": [(0, 8.5, -8.5, 0, 0, 0), (0, 210, -8.5, 0, 0, 0)],  # the hip servo's rear shaft leaves through a groove at 45 degrees
     "right_knee_servo": [(0, -8.5, -8.5, 0, 0, 0), (0, -210, -8.5, 0, 0, 0)],
     "charging_jack": [(12, 0, 1, 0, 0, 0), (13, 3, 4, 0, 0, 0), (98, 1, 40, 0, 0, 0)],
-    "trunk_mid": [(-32, 0, 35, 0, -39, 0), (-155, 0, 102, 0, -65, 0)],
+    "tail_screw": [(-11.2, 0, 0, 0, 0, 0), (-10.6, 0, -2.2, 0, -22.5, 0), (-9.1, 0, -4, 0, -45, 0), (-24.7, 0, -19.6, 0, -45, 0)],  # back, then its head swings down out of the room with a click
+    "trunk_tail": [(-8, 0, 8, 0, 0, 0), (-150, 0, 150, 0, 0, 0)],  # along the power button's way, whose key stands out when he is off
+    "trunk_mid": [(0, 0, 19, 0, 0, 0), (-32, 0, 39, 0, -30, 0), (-155, 0, 102, 0, -65, 0)],
 }  # fmt: skip
+GIVES = {"trunk_mid": 2.0}  # mm by which its sides spring apart on the first bit of that way, until its hooks are over the deck's edges
+CAPTIVE = {"tail_screw": "trunk_tail"}  # a screw that stays in its part when it is turned out
 SIDES = [np.array(way, float) for way in ((0, 0, 1), (0, 0, -1), (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0))]
 
 
@@ -105,7 +109,7 @@ class Building:
                 spot = np.array(self.items[insert].at)
                 if (solid.low - 1 < spot).all() and (spot < solid.high + 1).all() and host in self.solids:
                     mine.add(host)
-            found[id] = mine
+            found[id] = {CAPTIVE[id]} if id in CAPTIVE else mine
         return found
 
     # -------------------------------------------------------- a part's way out
@@ -158,7 +162,7 @@ class Building:
 
     def on_its_way(self, group: set[str], there: set[str]) -> bool:
         """Whether a group comes out on the way that WAYS has for it."""
-        way = next((WAYS[id] for id in sorted(group) if id in WAYS), None)
+        way = next((WAYS[id] for id in sorted(group) if id in WAYS and not (id in CAPTIVE and len(group) > 1)), None)
         if way is None and (swing := next((id for id in group if id.endswith("_hip_pitch_servo")), None)):
             side = 1 if swing.startswith("left") else -1
             moves = [pull_out.tilted(x, z, tilt, side) for _, (x, z, tilt) in between(((0, 0, 0), *pull_out.TILTED), 7)]
@@ -168,20 +172,27 @@ class Building:
         else:
             middle = np.mean([np.mean(self.box[id], 0) for id in group], 0)
             moves, rub = [], RUB
-            for _, spot in between([(0,) * 6, *way], 1.5):
+            if give := next((GIVES[id] for id in group if id in GIVES), 0):
+                if any(self.meets(group, there - group, (np.eye(3), np.array(way[0][:3], float) * part), give) for part in np.linspace(0.05, 1, 12)):
+                    return False
+            for _, spot in between([way[0] if give else (0,) * 6, *way[give > 0 :]], 1.5):
                 turn = Rotation.from_euler("xyz", spot[3:], degrees=True).as_matrix()
                 moves.append((turn, middle - turn @ middle + spot[:3]))
-        others = there - group
-        for turn, shift in moves:
-            for id in group:
-                a, b = self.at[id]
-                corners = np.array([[self.box[id][k >> j & 1][j] for j in range(3)] for k in range(8)]) @ turn.T + shift
-                low, high = corners.min(0), corners.max(0)
-                here = fcl.CollisionObject(self.solids[id].tree, fcl.Transform(turn @ a, turn @ b + shift))
-                for other in others:
-                    if (self.box[other][0] < high).all() and (self.box[other][1] > low).all() and touching(here, self.object[other]) and self.deep(id, other, (turn, shift), rub):
-                        return False
-        return True
+        return not any(self.meets(group, there - group, move, rub) for move in moves)
+
+    def meets(self, group: set[str], others: set[str], move, rub: float) -> bool:
+        """Whether a group, moved from its place, is in the way of anything."""
+        turn, all_of_it = move
+        for id in group:
+            a, b = self.at[id]
+            shift = all_of_it + (turn @ np.array(WAYS[id][0][:3]) if id in CAPTIVE and len(group) > 1 else 0)  # turned out, but still in its part
+            corners = np.array([[self.box[id][k >> j & 1][j] for j in range(3)] for k in range(8)]) @ turn.T + shift
+            low, high = corners.min(0), corners.max(0)
+            here = fcl.CollisionObject(self.solids[id].tree, fcl.Transform(turn @ a, turn @ b + shift))
+            for other in others:
+                if (self.box[other][0] < high).all() and (self.box[other][1] > low).all() and touching(here, self.object[other]) and self.deep(id, other, (turn, shift), rub):
+                    return True
+        return False
 
     def tied(self, group: set[str], there: set[str]) -> set[str]:
         """Screws that still hold the group to something else, and those that just go along with it."""
@@ -313,7 +324,7 @@ class Building:
             before = len(new) + len(whole)
             for piece in list(whole):
                 hold, along = self.tied(piece, there)
-                if not hold and (self.on_its_way(piece | along, there) or any(not self.blockers(piece | along, there - piece - along, way) for way in SIDES)):
+                if not hold and all(self.key(id, there) for id in piece & set(CAPTIVE)) and (self.on_its_way(piece | along, there) or any(not self.blockers(piece | along, there - piece - along, way) for way in SIDES)):
                     there -= piece | along
                     new -= along
                     whole.remove(piece)
@@ -327,7 +338,7 @@ class Building:
                             tool += f" with {check.told(pose)}"
                             break
                     self.turn_to({})
-                if tool and not self.blockers({id}, there - {id}, way):
+                if tool and (not self.blockers({id}, there - {id}, way) or id in WAYS and self.on_its_way({id}, there)):
                     if tool != "straight":
                         notes.append(f"{id}: {tool}")
                     there.discard(id)

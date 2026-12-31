@@ -256,8 +256,9 @@ def button() -> list[Item]:
     ]
 
 
-# Not to be printed yet, because nothing holds the body's covers so far. The screws and posts for them will change all of these
-NOT_YET = "trunk_front", "trunk_mid", "trunk_tail", "pan_front", "pan_rear", "neck_collar", "trunk_top_front", "trunk_bottom", "battery_cradle"
+# Parts that shouldn't be printed yet, because something about them will still change, and what that is, as a sentence
+NOT_YET: tuple[str, ...] = ()
+WHY_NOT = ""
 
 
 def not_yet(items: list[Item]) -> str:
@@ -265,22 +266,57 @@ def not_yet(items: list[Item]) -> str:
     names = [item.part.name.lower() for item in items if item.id in NOT_YET]
     if not names:
         return ""
-    return f"{', '.join(names[:-1])} and {names[-1]}. Nothing holds the body's covers so far, and the screws for them will change all of these parts."
+    return f"{' and '.join(filter(None, (', '.join(names[:-1]), names[-1])))}. {WHY_NOT}"
 
 
 LATCH_SCREWS = "latch_screw_1", "latch_screw_2"  # from inside, for the whole tail is pulled off by the catch
 
 
+def facing(way) -> tuple:
+    """The turn that points a screw's head or an insert's open end along this direction."""
+    way = np.array(way, float) / np.linalg.norm(way)
+    across = np.cross(way, (0, 1, 0) if abs(way[1]) < 0.9 else (1, 0, 0))
+    return turn_for(across, np.cross(way, across))
+
+
+def cover_screws() -> list[Item]:
+    """What holds the body's covers, besides the hooks and tongues that are part of them: mounts() in hardware/body/design/design.py."""
+    lean, steep = np.array((0, 124, -10)) / np.hypot(124, 10), np.array((1, 0, -np.tan(np.radians(15)))) * np.cos(np.radians(15))
+    side, low = np.array((24, 60 - 60 / 124, 84)), np.array((70 - 39 * np.tan(np.radians(15)), 35, 53))
+    places = []  # screw, its length, the way out, under its head, the insert's open end or its name if new_frame.py puts it in, the cover, and what the insert sits in
+    for name, s in (("left", 1), ("right", -1)):
+        m = np.array((1, s, 1))
+        places += [(f"chest_screw_side_{name}", 8, lean * m, (side - 1.3 * lean) * m, (side - 3.7 * lean) * m, "trunk_front", "trunk_mid"),
+                   (f"chest_screw_low_{name}", 8, steep, (low + 0.2 * steep) * m, (low - 2.6 * steep) * m, "trunk_front", "pan_front")]  # fmt: skip
+    places += [
+        ("belly_screw_front", 8, DOWN, (9, 0, -30), "front_belly_insert", "pan_front", "trunk_bottom"),
+        ("belly_screw_rear", 8, DOWN, (-45, 0, -29.8), "rear_belly_insert", "pan_rear", "trunk_bottom"),
+        ("tail_screw", 12, BACK, (-116.3, -21, 63.0), "tail_insert", "trunk_tail", "trunk_top_back"),
+    ]
+    items = []
+    for id, long, way, seat, face, cover, under in places:
+        way, seat = (tuple(round(float(v), 4) for v in p) for p in (way, seat))
+        brass = face if isinstance(face, str) else id.replace("_screw", "_insert")
+        items.append(Item(id, hardware.screw("M3", long, "button"), "trunk", "body", seat, facing(way), way, 1, may_touch=(cover, under, brass, "tail_washer"), rides="trunk_tail" if id == "tail_screw" else ""))
+        if not isinstance(face, str):
+            face = tuple(round(float(v), 4) for v in face)
+            items.append(Item(brass, hardware.insert("M3"), "trunk", "body", face, facing(way), way, 9, held_by=(under,), may_touch=(cover, under, id), rides=under))
+    # under the tail's screw, whose hole is 5 mm wide: so it holds the tail back, but passes on nothing across in a fall
+    items.append(Item("tail_washer", hardware.washer("M3"), "trunk", "body", (-115.8, -21, 63.0), facing(BACK), DOWN, 2, held_by=("tail_screw",), may_touch=("trunk_tail", "tail_screw"), rides="trunk_tail"))
+    return items
+
+
 def body() -> list[Item]:
     return [
-        Item("trunk_tail", ours("trunk_tail", "Tail cover", "The white back of the body. It slides back, then lifts off, with no wires on it."), "trunk", "body", pull=(-0.707, 0, 0.707), order=2),
+        Item("trunk_tail", ours("trunk_tail", "Tail cover", "The white back of the body. One screw holds it, behind the small hole in its catch. It lifts off backward at 45 degrees, with no wires on it."), "trunk", "body", pull=(-0.707, 0, 0.707), order=2, held_by=("tail_screw",), may_touch=("trunk_mid", "trunk_top_back")),
         Item("battery_latch", ours("battery_latch", "Tail catch", "The black grip on the back that the tail is pulled off by."), "trunk", "body", pull=BACK, order=1, held_by=LATCH_SCREWS, may_touch=("trunk_tail",), rides="trunk_tail"),
-        *(Item(id, hardware.screw("M2", 6, "flat"), "trunk", "body", (-146.4, y, 64.5), turn_for(LEFT, UP), FRONT, 1, may_touch=("trunk_tail", "battery_latch"), rides="trunk_tail") for id, y in zip(LATCH_SCREWS, (-20.5, 20.5))),
-        Item("trunk_front", ours("trunk_front", "Chest", "The white front of the body."), "trunk", "body", pull=FRONT, order=3),
-        Item("neck_collar", ours("neck_collar", "Neck collar", "The black rim around the neck opening."), "trunk", "body", pull=UP, order=1),
-        Item("trunk_mid", ours("trunk_mid", "Middle of the body", "The black band over the hips that the chest and tail lap over."), "trunk", "body", pull=UP, order=6),
-        Item("pan_front", ours("pan_front", "Front belly", "Closes the body from below and lets cooling air in at the front."), "trunk", "body", pull=(0.707, 0, -0.707), order=4),
-        Item("pan_rear", ours("pan_rear", "Rear belly", "Closes the body below the battery."), "trunk", "body", pull=DOWN, order=4),
+        *(Item(id, hardware.screw("M2", 6, "flat"), "trunk", "body", (-140.9, y, 64.5), turn_for(LEFT, UP), FRONT, 1, may_touch=("trunk_tail", "battery_latch"), rides="trunk_tail") for id, y in zip(LATCH_SCREWS, (-12.5, 12.5))),
+        Item("trunk_front", ours("trunk_front", "Chest", "The white front of the body."), "trunk", "body", pull=FRONT, order=3, held_by=("chest_screw_side_left", "chest_screw_side_right", "chest_screw_low_left", "chest_screw_low_right"), may_touch=("trunk_mid", "pan_front", "neck_collar")),
+        Item("neck_collar", ours("neck_collar", "Neck collar", "The black rim around the neck opening."), "trunk", "body", pull=UP, order=4, held_by=("trunk_front",), may_touch=("trunk_mid", "trunk_front")),
+        Item("trunk_mid", ours("trunk_mid", "Middle of the body", "The black band over the hips that the chest and tail lap over. Four hooks hold it on the front deck."), "trunk", "body", pull=UP, order=6, held_by=("trunk_front", "trunk_tail"), may_touch=("trunk_top_front",)),
+        *cover_screws(),
+        Item("pan_front", ours("pan_front", "Front belly", "Closes the body from below and lets cooling air in at the front."), "trunk", "body", pull=(0.707, 0, -0.707), order=4, held_by=("belly_screw_front",), may_touch=("trunk_bottom", "front_belly_insert")),
+        Item("pan_rear", ours("pan_rear", "Rear belly", "Closes the body below the battery."), "trunk", "body", pull=DOWN, order=4, held_by=("belly_screw_rear",), may_touch=("trunk_bottom", "trunk_tail", "rear_belly_insert")),
         Item("battery_bar", trunk.PARTS["battery_bar"], "trunk", "body", pull=LEFT, order=8, may_touch=("battery_cradle",)),
         Item("battery", power.battery(), "trunk", "body", (-92, 0, 20.5), pull=BACK, order=9, held_by=("battery_bar",), after=("battery_plug_male", "battery_plug_female")),
         Item("battery_cradle", trunk.PARTS["battery_cradle"], "trunk", "body", pull=DOWN, order=11, may_touch=("trunk_top_back", "battery_bar", "charging_jack", "button_housing", "button_board", "jack_washer")),
@@ -295,7 +331,7 @@ def body() -> list[Item]:
         Item("adapter_holder", trunk.PARTS["adapter_holder"], "trunk", "body", pull=FRONT, order=17, may_touch=("neck_plate",)),
         Item("servo_adapter", motion.SERVO_ADAPTER, "trunk", "body", (31, 0, 60), turn_for(LEFT, UP), FRONT, 15, may_touch=("adapter_holder",)),
         Item("adapter_blank_plug", motion.ADAPTER_BLANK, "trunk", "body", (31, 0, 60), turn_for(LEFT, UP), FRONT, 1, held_by=("servo_adapter",), may_touch=("servo_adapter",), rides="servo_adapter"),
-        Item("trunk_top_front", trunk.PARTS["trunk_top_front"], "trunk", "body", pull=(-0.707, 0, 0.707), order=21, may_touch=("trunk_top_back", "trunk_bottom"), after=("trunk_top_back", "foot_screw_1", "foot_screw_2")),
+        Item("trunk_top_front", trunk.PARTS["trunk_top_front"], "trunk", "body", pull=(-0.707, 0, 0.707), order=21, after=("trunk_top_back", "foot_screw_1", "foot_screw_2"), may_touch=("trunk_top_back", "trunk_bottom")),
         Item("trunk_bottom", trunk.PARTS["trunk_bottom"], "trunk", "body", pull=DOWN, order=22, may_touch=("trunk_top_front", "left_hip_bearing", "right_hip_bearing")),
         Item("left_hip_bearing", replace(hardware.bearing(), name="Left hip bearing"), "trunk", "body", (-19, 35, -20.39), pull=DOWN, order=23, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "left_hip_lower")),
         Item("right_hip_bearing", replace(hardware.bearing(), name="Right hip bearing"), "trunk", "body", (-19, -35, -20.39), pull=DOWN, order=23, held_by=("trunk_bottom",), may_touch=("trunk_bottom", "right_hip_lower")),
@@ -462,8 +498,10 @@ STEPS = [
     Step("Face onto the head", "Plug the lamp's cable into the little board and the USB cable into the depth camera, its long side toward the left. The color camera's flat cable goes back under that plug and straight up behind the depth camera. Fold it over once at 45 degrees, 64 mm from its wide end, so that it runs to the right, and press the fold flat with a finger. Leave it alone after that: bending the crease back and forth breaks the copper. Then stand the face on the head's floor and put in two screws from below. Lay the cable's spare length in five loose layers in the corner in front of the computer, with a strip of tape round them, and plug its end into the computer's socket CAM/DISP 0, from the right.", ("head_screw_foot_*", "usb_camera_end", "camera_ribbon"), "2.5 mm hex key"),
     Step("Hood", "Plug in both eyes first: once the hood is on, nobody reaches their plugs. Cut the last two threads, and hold the chin up by hand until the two screws from below are in. Put a rubber washer on each of the eight posts with a dot of glue, and the hood over them from above: four screws in the roof, one on each side and two from below, each with a dry coat of Vibra-Tite VC-3. Tighten them only until the washers begin to give, about 0.2 mm, so that the seam stays even. Then screw on the black corner caps.", ("head_hood", "washer_roof_*", "washer_side_*", "washer_low_*", "head_pad_*", "head_screw_roof_*", "head_screw_side_*", "head_screw_low_*", "head_screw_cap_*"), "2 mm hex key"),
     Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the power button stands out by 1 mm, which means off, before you plug it in. Now hang him on his strap for the first switch-on, as the power board's README says, while everything can still be reached.", ("battery", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
-    Step("Tail", "Lay the black catch into its pocket from outside, with the groove for the fingers at the bottom, and screw it on from inside with two small countersunk screws. The whole tail is pulled off by it, so check that it doesn't move. Blacken the pocket behind the slit with a permanent marker, so that the light doesn't shine into the white plastic, and glue the clear bead in from inside with two small drops.", ("trunk_tail", "battery_latch", "latch_screw_*", "light_bar"), "1.3 mm hex key", "tail"),
-    Step("Body covers", "The middle first. It comes from behind: tilt its front edge up by 40 degrees, push it forward under the head until its open side is round the neck, and let the front down over the hips. The neck collar is round the neck already: hold it up under the head meanwhile. Then both halves of the belly, the chest, the collar down into its place, and the tail. With the tail on, nobody reaches the fuse or the power board's plugs for the head and the tail: switch the robot off and take the tail off for them. The power button works from outside.", ("trunk_mid", "pan_front", "pan_rear", "trunk_front", "neck_collar")),
+    Step("Tail", "Lay the black catch into its pocket from outside, with the groove for the fingers at the bottom, and screw it on from inside with two small countersunk screws. The key for the tail's screw goes through the small hole at its right end, so check that it's free. Now the tail's own screw and its washer, in the end of the right rib: push the washer up through the slot at the front of the room there, stick the screw's tip through it from below at a slant, and press its head up until it clicks. Now neither can get lost. Blacken the pocket behind the slit with a permanent marker, so that the light doesn't shine into the white plastic, and glue the clear bead in from inside with two small drops.", ("trunk_tail", "battery_latch", "latch_screw_*", "tail_screw", "tail_washer", "light_bar"), "1.3 and 2 mm hex keys", "tail"),
+    Step("Middle and collar", "The middle comes from behind. First stick strips of the 0.5 mm foam tape on its front and rear lips, where chest and tail will lie over them, so that nothing rattles. Tilt its front edge well up, by about 60 degrees, push it forward over the power board and under the head until its open side is round the neck, and let the front down over the hips. The neck collar is round the neck already: hold it up under the head meanwhile. Press the middle down on both sides until all four hooks snap under the edges of the front deck's roof. Then let the collar down 4 mm too far forward and slide it back: the hook on its left goes under the middle's rear edge.", ("trunk_mid", "neck_collar")),
+    Step("Bellies and chest", "Hold each half of the belly in its place and put in its one screw from below, both into the hip carrier. Then push the chest on from the front, over the collar's two tongues: it keeps the collar where it is. Two screws go in low in front and one on each side. He can stand on his feet for all of it.", ("pan_front", "pan_rear", "trunk_front", "belly_screw_*", "chest_screw_*"), "2 mm hex key"),
+    Step("Tail onto the body", "Bring it down from behind and above, along a slope of 45 degrees, over the power button. Its tongues go under the edge of the middle, and its two ribs onto the ends of the back cage. Then find the small hole at the right end of the black catch: 40 mm in sits the screw that holds the tail. Put a 2 mm hex key through it and turn the screw in hand-tight, no more, because it gets opened for every change of the battery. With the tail on, nobody reaches the fuse or the power board's plugs for the head and the tail: switch the robot off and take the tail off for them. The power button works from outside.", (), "2 mm hex key"),
     Step("Thigh covers", "Screw the two caps to each thigh cover from inside.", ("*_thigh_shell", "*_hip_cap", "*_knee_cap", "*_cap_screw_?"), "1.3 mm hex key", "covers"),
     Step("Leg covers", "Put on the thigh covers, with two screws each into the black posts, then the shin guards.", ("*_shin_guard", "*_shin_guard_screw_*", "*_thigh_cover_screw_*"), "2 mm hex key, small Phillips screwdriver"),
 ]  # fmt: skip

@@ -337,6 +337,7 @@ BACKED = {
     "head_assembly": "the lid of the tilt servo, inside",
     "trunk_assembly": "the lid of the neck servo, inside",
     "speaker_clamp": "inside the head",
+    "battery_latch": "2.5 mm behind the tail's white face, where the floor never gets",
 }
 
 
