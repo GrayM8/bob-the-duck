@@ -69,6 +69,13 @@ def board():
     return module
 
 
+def board_parts(spares: bool) -> list:
+    """How many of each part we buy for the power board, or how many spares."""
+    ours = ("Shipping", "Battery wires")  # our own list has the shipping, and the plug and the wire that these are made of
+    listed = [(bought.spare if spares else n - bought.spare, bought) for n, bought in board().price_list() if not bought.what.startswith(ours)]
+    return [(n, bought) for n, bought in listed if n]
+
+
 def cables(part: dict) -> list:
     """The connections that a row of parts.toml is for."""
     from connections import ALL
@@ -119,15 +126,12 @@ class Robot:
 
 def worked_out(part: dict, robot: Robot, row: Row):
     """The rows whose number or price comes from somewhere else than a count of parts."""
-    design = board()
     if part["work"] == "servo_plugs":
         row.need = 2 * len(robot.made) + robot.blanks
     elif part["work"] == "servo_contacts":
         row.need = 6 * len(robot.made) + robot.blanks
     elif part["work"] in ("board", "board_spares"):
-        spares = part["work"] == "board_spares"
-        ours = ("Shipping", "Battery wires")  # our own list has the shipping, and the plug and the wire that these are made of
-        listed = [(bought.spare if spares else n - bought.spare, bought) for n, bought in design.price_list() if not bought.what.startswith(ours)]
+        listed = board_parts(spares=part["work"] == "board_spares")
         cost = sum(n * bought.price for n, bought in listed)
         row.need, row.packs, row.cost = 1, [(1, 1, round(cost, 2))], round(cost, 2)
         row.guessed = round(sum(n * bought.price for n, bought in listed if "guess" in bought.seen), 2)
