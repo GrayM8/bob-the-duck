@@ -113,7 +113,7 @@ The same drives again with everything that was new in the program by then, and 4
 | Four times as stiff, 576 | 523 | 484 | 7 |
 | MuJoCo's plain floor, 576 | 554 | 513 | 7 |
 
-Most of those he falls after come straight from behind or from the side at 0.6 m/s, and mostly he is down within a second. It went in all the same, because at home he meets edges all the time and a shove that hard perhaps once a day: in the simulated homes nobody shoves him, and walk v2 still fell twice an hour. At edges he stands still for nothing more often when somebody drives him: on the plain floor 18 times at 479 edges of rugs and 30 times at 252 sills, walk v2 once at 418 and 9 times at 220. He takes a tenth more current while he walks. Sideways he is a little slower. Told to go slowly, he goes faster than asked, 0.15 instead of 0.10 m/s. And by himself he would drift to one side on some floors, so the program keeps him straight now, see [`robot/course.py`](../robot/README.md#going-straight).
+Most of those he falls after come straight from behind or from the side at 0.6 m/s, and mostly he is down within a second. It went in all the same, because at home he meets edges all the time and a shove that hard perhaps once a day: in the simulated homes nobody shoves him, and walk v2 still fell twice an hour. At edges he stands still for nothing more often when somebody drives him: on the plain floor 18 times at 479 edges of rugs and 30 times at 252 sills, walk v2 once at 418 and 9 times at 220. He takes a tenth to a fifth more current when he walks slowly. Sideways he is a little slower. Told to go slowly, he goes faster than asked, 0.15 instead of 0.10 m/s. And by himself he would drift to one side on some floors, so the program keeps him straight now, see [`robot/course.py`](../robot/README.md#going-straight).
 
 **How the walk learned not to tip over a foot.** V3.1, the state before this one, fell sideways over the outer edge of the foot he stood on, in 26 of 28 falls, mostly just after that foot had come off an edge. Two things were behind that:
 
@@ -184,7 +184,7 @@ The ones in bold are in walk v3.
 
 **Rugs and uneven floors:** at 0.25 m/s it gets over the edge of an 8 mm rug in 24 of 24 tries, and over 12 mm in only 12 of 24 (walk v1.1: 17). At 0.35 m/s it is 20 of 24 with 10 mm. With the soles' own force it is fewer, see above. So up to 6 mm is fine, 8 mm sometimes takes another try, and the robot slows down to 0.25 m/s when the camera sees an edge. Thick rugs get moved or marked as a place he doesn't go.
 
-**Current from the battery** (`level_head.py --all`): 2.0 A while walking at 0.25 m/s, with walk v2 1.8 on the same robot. That shortens his walking time by about 6 minutes, to 46.
+**Current from the battery** while he is told to walk at 0.25 m/s: 1.7 A on his soft sole, with walk v2 1.9. On MuJoCo's plain floor it's the other way round, 2.0 and 1.7. So on one charge he walks for 54 minutes, with walk v2 49, and on a hard floor 46 and 52. Told to walk slowly he takes more than with v2, 1.4 instead of 1.2 A at 0.10 m/s, but he is also faster then.
 
 ## How the get-up was judged
 
@@ -215,7 +215,7 @@ There are two models of it, and `model` in `our_robot.toml` picks one:
 
 What the measured one adds: the servo pushes with a share of the battery's voltage, so an empty battery makes it weaker and slower. Turning brakes its motor twice as much as we thought. Its gears rub more the more they carry, which helps to hold a leg up and hinders lifting it. And it heats up with the current in its motor, not with the force at its shaft.
 
-What that means for the battery, calculated for three 3.5 Ah cells, 10 W for the head and with a fifth of it kept back: 1 hour 40 minutes standing, or 46 minutes walking at 0.25 m/s ([empty.py](../hardware/power-board-v3/empty.py)). More than half of what the servos take while standing is only for being switched on. The most they take is 6.5 A over 0.1 s, while getting up. `currents.py` has all of it. No current of a moving STS3215 has been published, so all of this is calculated.
+What that means for the battery, calculated for three 3.5 Ah cells, 10 W for the head and with a fifth of it kept back: 1 hour 40 minutes standing, or 54 minutes walking at 0.25 m/s ([empty.py](../hardware/power-board-v3/empty.py)). More than half of what the servos take while standing is only for being switched on. The most they take is 6.5 A over 0.1 s, while getting up. `currents.py` has all of it. No current of a moving STS3215 has been published, so all of this is calculated.
 
 What it can't tell: how much its gears survive. Other people have broken some, see the [evidence](#what-breaks-the-gears).
 

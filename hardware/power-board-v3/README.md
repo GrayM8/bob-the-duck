@@ -39,7 +39,7 @@ Worst first. Nothing here has been tested.
 1. Pull the battery's plug for storage and before touching the board. The key leaves the fuse and the charging side live.
 2. Never power the head's computer through its own USB-C while the board feeds it.
 3. Slider on the Pololu board: always OFF. On ON the key wouldn't switch off the head.
-4. Charge only with the 12.6 V, 2 A charger. The diode against wrong plugs takes a little voltage, so he fills to about 90 percent. That costs him a few of about 46 minutes of walking, and the battery lasts longer for it.
+4. Charge only with the 12.6 V, 2 A charger. The diode against wrong plugs takes a little voltage, so he fills to about 90 percent. That costs him a few of about 54 minutes of walking, and the battery lasts longer for it.
 5. When he says that his battery is empty: press the key out, and charge him within a month.
 
 ## When the battery is empty
@@ -48,8 +48,8 @@ The board has no part that switches off by itself at a low voltage. The program 
 
 | | After | Left | Volts, at rest |
 |---|---|---|---|
-| He walks without a break, then sits down and says why. The servos read 9.6 V | 46 minutes | 27 % | 10.5 |
-| He sits, then lets go. They read 9.2 V | 17 minutes more | 11 % | 9.7 |
+| He walks without a break, then sits down and says why. The servos read 9.6 V | 54 minutes | 23 % | 10.4 |
+| He sits, then lets go. They read 9.2 V | 12 minutes more | 11 % | 9.7 |
 | His computer switches itself off, properly | 1 minute more | 11 % | 9.6 |
 | **The key is still in:** hearing board, eyes and antennas stay on, because they hang on the regulator. Then the battery's own protection cuts everything off | about an hour more | 0 % | 7.5 |
 | Nobody charges him. Then his cells can take harm | 1 to 3 months more | below 0 | below 7.5 |

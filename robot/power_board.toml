@@ -54,7 +54,7 @@ warm_above = 3.5  # A, the mean of the last minute: sit down and rest
 over = 60.0  # s
 rest = 120.0  # s
 code = "robot/care.py, for this one and the next three"
-why = "The main fuse is slow just above its 7.5 A. In simulation he needs 3.8 A for 1 s while getting up and 1.9 A in the mean while walking, a quarter more with a nearly empty battery. All servos stuck take 12 A or more. At 3.5 A the board's switches reach about 80 C in 45 C air, by calculation."
+why = "The main fuse is slow just above its 7.5 A. In simulation he needs 3.8 A for 1 s while getting up and 1.4 to 2.0 A in the mean while walking, a quarter more with a nearly empty battery. All servos stuck take 12 A or more. At 3.5 A the board's switches reach about 80 C in 45 C air, by calculation."
 instead_of = "a leak alarm: this board doesn't measure the battery's current, so it can't compare."
 
 [battery]
