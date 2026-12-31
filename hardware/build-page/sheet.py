@@ -19,6 +19,7 @@ OUT = HERE / "_out" / "sheet.csv"
 HEAD = ["Got it", "Part", "Qty", "Each (USD)", "Total (USD)", "Section", "Where to buy", "Notes"]
 START = 9  # the first part's row in the sheet, below the sums and the head
 LATER = "If needed"  # the section that isn't in the total
+SITES = {"digikey.com": "DigiKey", "octopart.com": "DigiKey, by way of Octopart", "pololu.com": "Pololu", "waveshare.com": "Waveshare", "adafruit.com": "Adafruit", "jlcpcb.com": "JLCPCB", "homedepot.com": "Any hardware store"}
 SOURCE = {"page": "Price read", "search": "Price from a web search,", "ours": "Price from our note of"}
 
 
@@ -30,16 +31,17 @@ def line(name: str, many: float, each: float, section: str, shop: str, notes: li
     return [False, name, many, each, None, section, shop, " ".join(filter(None, notes))]
 
 
+def shop_of(link: str) -> str:
+    """The power board's list has links, and names no shop."""
+    return next(shop for site, shop in SITES.items() if site in link)
+
+
 def board_lines(section: str, spares: bool) -> list[list]:
-    """Every part of the power board by itself. Its list has links, and names no shop."""
+    """Every part of the power board by itself."""
     found = []
     for many, bought in board_parts(spares):
-        shop = next((shop for shop in ("Pololu", "Waveshare", "Adafruit", "JLCPCB") if shop == bought.maker), "DigiKey")
-        direct = shop.lower() in bought.link
-        where = linked(bought.link, shop if direct else f"{shop} (link: the maker's page)") if bought.link else shop
-        name = bought.number if bought.maker in ("any", "made by you:") else f"{bought.maker} {bought.number}"
         notes = ["Power board v3:", f"{bought.what}.", f"Or {bought.also}." if bought.also else "", f"Price: {bought.seen}."]
-        found.append(line(name + (", spare" if spares else ""), many, bought.price, section, where, notes))
+        found.append(line(f"{bought.maker} {bought.number}" + (", spare" if spares else ""), many, bought.price, section, linked(bought.link, shop_of(bought.link)), notes))
     return found
 
 
@@ -51,12 +53,12 @@ def lines(row: Row) -> list[list]:
     unit = f" {row.unit}" if row.unit else ""
     need = f"{row.need:.1f}" if row.unit == "m" else f"{max(row.need, 1):.0f}" if row.unit == "g" else f"{row.need:g}"
     source = "The price is a guess." if row.how == "guess" else f"{SOURCE[row.how]} {build_page.short_day(row.read)}." if row.read else ""
-    where = linked(row.link, row.shop or "No shop yet") + ("" if row.link or not row.code else f", {row.code}")
+    where = linked(row.link, row.shop or "No shop yet")
     found = []
     for n, size, price in row.packs or [(1, 1, 0)]:
         packed = f"Needed: {need}{unit}. One pack holds {size:,g}{unit}." if size > 1 else f"Needed: {need}{unit}." if n != row.need or len(row.packs) > 1 else ""
         name = row.name + ("" if len(row.packs) < 2 else f", pack of {size}" if size > 1 else ", single")
-        code = f"There: {row.code}." if row.code and row.link else ""
+        code = f"Look for {row.code}." if row.code else ""
         found.append(line(name, n, price, section, where, [f"{row.flag}." if row.flag else "", row.why, packed, code, row.note, source]))
     return found
 

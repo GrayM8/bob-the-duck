@@ -116,7 +116,8 @@ def test_every_row_says_where_and_when():
         assert all(shop in shops for shop in part.get("shops", [])), name
         if "packs" in part:
             assert part["how"] in ("page", "search", "ours", "guess"), name
-            assert part["how"] == "guess" or part["link"] and part["read"] <= date.today(), f"{name}: a price needs its page and its day"
+            assert part.get("link"), f"{name}: no row without a page where it can be bought"
+            assert part["how"] == "guess" or part["read"] <= date.today(), f"{name}: a price needs its day"
         for url in filter(None, [part.get("link"), part.get("also", {}).get("link")]):
             assert "amazon." not in url and "amzn." not in url, f"{name}: nothing from Amazon"
 
@@ -224,3 +225,8 @@ def test_the_table_for_a_spreadsheet_costs_the_same(listed):
     assert said["all"] == cost(row for row in parts if row not in later) and said["optional"] == cost(later[:-1])
     assert [row[1] for row in parts if row[0] == "TRUE"] == [bought[1], gone[1]] and parts[-1][2:4] == ["2", "1000.50"]
     assert f"E{sheet.START}:E{sheet.START + len(parts) - 1}" in rows[2][4], "the sum leaves out some rows"
+
+
+def test_every_line_of_the_spreadsheet_leads_to_a_shop(listed):
+    parts = [row for row in sheet.table(listed)[sheet.START - 1 :] if row[5] != "Shipping"]
+    assert not [row[1] for row in parts if "HYPERLINK" not in row[6]]
