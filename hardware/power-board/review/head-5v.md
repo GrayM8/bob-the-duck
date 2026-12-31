@@ -65,7 +65,7 @@ It fits even with both antennas blocked. With XL330s it would be 6.5 A and would
 
 **How the wires split.** The regulator has two 5 V holes, 1.0 mm wide, so 20 AWG is the thickest that fits. We take 22 AWG: it is enough, and the rest of the robot uses it too.
 1. **First hole: only the Pi**, 22 AWG, 240 mm. Each wire ends in two short, equally long pieces, one for each contact: pins 2 and 4, and pins 6 and 14. At 2.2 A it loses about 55 mV there and back.
-2. **Second hole: everything else**, 22 AWG, 270 mm, to a pair of WAGO 221-415 lever connectors, one for 5 V and one for ground. From there 24 AWG to the hearing board and 22 AWG to the head's little board.
+2. **Second hole: everything else**, 22 AWG, 270 mm, to a pair of WAGO 221-415 lever connectors, one for 5 V and one for ground. From there 26 AWG to the hearing board and 22 AWG to the head's little board.
 
 ### What could sleep
 

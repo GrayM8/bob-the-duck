@@ -93,10 +93,6 @@ name = "JLCPCB"
 ships = 0.00
 note = "Makes the bare power boards. Shipping is in their price."
 [[shop]]
-name = "Zoro"
-ships = 5.00
-free_from = 50
-[[shop]]
 name = "Walmart"
 ships = 7.00
 note = "Bought online, partly from other sellers there, so it may come in several parcels."
@@ -576,6 +572,7 @@ shop = "DigiKey"
 link = "https://www.digikey.com/en/products/detail/yageo/MFR-25FRF52-10K/14626"
 read = 2026-12-31
 how = "search"
+
 [[part]]
 group = "Power"
 name = "Vishay BAT85S-TAP diode"
@@ -665,6 +662,7 @@ shop = "DigiKey"
 link = "https://www.digikey.com/en/products/detail/molex/0430300007/252479"
 read = 2026-12-30
 how = "search"
+note = "Made for 20 to 24 AWG: fold the bare end of the button's thinner wires double before you press them in, and pull on each one afterward."
 
 [[part]]
 group = "Wires and plugs"
@@ -716,7 +714,7 @@ shop = "Adafruit"
 link = "https://www.adafruit.com/product/261"
 read = 2026-12-30
 how = "search"
-note = "Both have to be longer than that: solder on a bit of the 24 AWG wire."
+note = "Both have to be longer than that: solder on a bit of the 26 AWG wire."
 
 [[part]]
 group = "Wires and plugs"
@@ -754,6 +752,7 @@ shop = "DigiKey"
 link = "https://www.digikey.com/en/products/detail/jst-sales-america-inc/SPH-002T-P0-5S/527359"
 read = 2026-12-31
 how = "search"
+
 [[part]]
 group = "Wires and plugs"
 name = "Slot Car Corner SW-10300, 22 AWG with 168 thin strands, 10 feet"
@@ -812,19 +811,19 @@ note = "Color: not decided yet. The shop sells whole meters, and two of them lea
 
 [[part]]
 group = "Wires and plugs"
-name = "Wire 24 AWG, UL1061, 1.1 mm thick, 25 feet"
-for = "5 V and ground for the hearing board, the power button, and to lengthen the cables of speaker, lamp and right antenna. With a thicker cover it can't turn below the hearing board's plug."
+name = "Silicone wire 26 AWG, 1.4 mm thick, 2 m, Adafruit 1881"
+for = "5 V and ground for the hearing board, the power button, and to lengthen the cables of speaker, lamp and right antenna."
 cable = ["ears_power", "button", "speaker", "lamp", "right_antenna"]
-# more: 2 x 50 mm for the lamp, 3 x 70 for the antenna, and 0.2 for bits. The speaker's counts in the 3D model
-wire = { thick = "24 AWG", more = 0.5 }
+# more: 2 x 50 mm for the lamp, 3 x 70 for the antenna, 2 x 100 for the speaker, and 0.2 for bits
+wire = { thick = "26 AWG", more = 0.7 }
 reserve = 0.2
-packs = [[7.62, 18.79]]
-shop = "Zoro"
-link = "https://www.zoro.com/remington-industries-24-awg-gauge-ul1061-stranded-hook-up-wire-300v-0044-diameter-black-25-ft-length-24ul1061strbla25/i/G907453388/"
+packs = [[2, 0.95]]
+shop = "Adafruit"
+link = "https://www.adafruit.com/product/1881"
 read = 2026-12-31
-how = "search"
+how = "page"
+note = "Black. Its page says 1.4 mm in one place and 1.5 in another. Measure it: up to 1.5 mm it fits below the hearing board's plug and into its contacts."
 
-note = "The smallest roll we found. If somebody gives you 1.5 m of stranded 24 AWG wire that is at most 1.2 mm thick, that will do."
 [[part]]
 group = "Wires and plugs"
 name = "4XEM 4XUSBCUSB2A3, USB 2 cable, A to C, 3 feet"
@@ -903,6 +902,7 @@ link = "https://www.walmart.com/ip/0-8mm-Waxed-Thread-Leather-Sewing-284-Yards-1
 read = 2026-12-31
 how = "search"
 note = "Two meters are enough, but it only comes in rolls. It's sold as waxed thread for leather. It should be 0.4 to 0.5 mm thick, which the page doesn't say."
+
 [[part]]
 group = "Wires and plugs"
 name = "Cable ties, 4 inches, 18 pounds, 100 pieces"
@@ -1292,8 +1292,8 @@ shop = "DigiKey"
 link = "https://www.digikey.com/en/products/detail/hammond-manufacturing/1434-6/248004"
 read = 2026-12-31
 how = "search"
-
 note = "Cut the heat plate out of it and bend its tab. It's a lid for a metal box, 0.04 inch thick."
+
 [[part]]
 group = "Screws and small metal parts"
 name = "Heat-conducting tape, 80 x 80 mm, Adafruit 1468"
@@ -1488,8 +1488,8 @@ shop = "RobotShop"
 link = "https://www.robotshop.com/products/digital-basic-multimeter"
 read = 2026-12-31
 how = "search"
-
 flag = "You may have this"
+
 [[part]]
 group = "Tools"
 name = "Digital calipers, 150 mm"
@@ -1501,8 +1501,8 @@ link = "https://www.robotshop.com/products/6-digital-vernier-calipers"
 read = 2026-12-31
 how = "search"
 note = "They have to be right to 0.03 mm or better. These are, by their maker."
-
 flag = "You may have this"
+
 [[part]]
 group = "Tools"
 name = "Crimping pliers SN-2549"
@@ -1532,12 +1532,12 @@ group = "Tools"
 name = "Vibra-Tite VC-3, 5 ml"
 for = "Keeps the screws in the brass inserts from shaking loose. Brush it onto the thread the evening before, away from the plastic."
 count = 1
-packs = [[1, 6.59]]
-shop = "Zoro"
-link = "https://www.zoro.com/vibra-tite-reusable-threadlocker-vibra-tite-vc-3-red-high-liquid-016-fl-oz-tube-21305/i/G6282127"
-read = 2026-12-30
+packs = [[1, 13.91]]
+shop = "Walmart"
+link = "https://www.walmart.com/ip/Vibra-Tite-Reusable-Threadlocker-0-16-fl-oz-21305/396624718"
+read = 2026-12-31
 how = "search"
-note = "No other threadlocker: the usual liquid ones, such as Loctite 243, can crack his plastic."
+note = "From another seller there. Zoro has it for $6.59, but then a parcel comes on top. No other threadlocker: the usual liquid ones, such as Loctite 243, can crack his plastic."
 
 [[part]]
 group = "Tools"
@@ -1577,6 +1577,7 @@ read = 2026-12-31
 how = "page"
 flag = "You may have this"
 note = "The link is an example, from Harbor Freight. Its glue sticks cost $4.99 more there."
+
 [[part]]
 group = "Tools"
 name = "9 V block"
@@ -1587,8 +1588,8 @@ shop = "Adafruit"
 link = "https://www.adafruit.com/product/1321"
 read = 2026-12-31
 how = "page"
-
 flag = "You may have this"
+
 [[part]]
 group = "Tools"
 name = "Adafruit 4473, USB cable, A to C, 1 foot"
@@ -1636,5 +1637,4 @@ shop = "Any hardware store"
 link = "https://www.autozone.com/p/sylvania-basic-multi-purpose-light-bulb-7506/165372"
 read = 2026-12-31
 how = "search"
-
 note = "The link is an example, from AutoZone. No LED: it wouldn't do the job."
