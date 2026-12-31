@@ -89,7 +89,7 @@ The wire tray carries nothing but wires. In a knock of 100 times gravity from an
 | An insert pulls out | The hardest pull on one is 330 N, in a fall. LOADS.md plans with 300 N for a hole that stands on the printer and 500 N for one that lies. Nobody has tested our plastics, so that stays unknown | `strength.py` lists every screw |
 | A screw reaches into a servo and shorts it | Each length is chosen for the plastic under it. Only the round-head M3 x 5, x 6, x 8 and x 10 can be mixed up, and the 2 x 6 with the 2 x 8 | `check_frame.py`, `test_new_frame.py` |
 | Carbon touches a circuit board | 5 mm to the power board, 3 mm to the boards in the head, in every pose | `test_new_frame.py` |
-| Wires get cut, or rubbed through | Every wire has a way of its own | `test_wire_check.py` |
+| Wires get cut, or rubbed through | Every wire has a way of its own | `test_wire_check.py`, `test_neck_wires.py` |
 | Something can't be put on or taken off | Each part is slid out in the order of the steps, and a screwdriver is put on each screw | `pull_out.py`, `check.py` |
 | Something starts printing in thin air | Each part stands on enough, and every layer has something below it. Only the nod and turn link and the wire tray's window need supports | `test_new_frame.py`, `check_frame.py` |
 | A moving part rubs | 0.5 mm or more, over the full turn of all joints. Only the end of the turn servo's shaft has 0.35 mm, in a round hole that turns with its own horn | `check.py` |

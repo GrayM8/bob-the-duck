@@ -223,6 +223,7 @@ def cable_list() -> str:
     lines = ["# Every cable of Bob", "", "Written by `uv run wiring.py` from the 3D model, so don't change it by hand. Nothing here is built yet: cut a wire only after laying a string along its real way.", "",
              f"Color of the real wires: {connections.UNDECIDED}. The lengths have room for the bends and 12 mm to strip at each end.", "",
              "**22 AWG fine** is the wire with 168 thin strands, for everything that bends as he moves: [which one and why](bending_wire.md). By our calculation ordinary wire of the same thickness breaks there several times sooner. **29 AWG** is a thin one with 51 strands, for the signals up the neck. All the others can be ordinary silicone wire.", "",
+             "**Every cable gets the multimeter before it goes in:** each wire beeps from one end to the other, and no two of them beep together. A servo cable with plus on the data wire kills servos.", "",
              "## To cut and crimp", "", "| Cable | From | To | Wires | Cut to | First end | Second end |", "|---|---|---|---|---|---|---|"]  # fmt: skip
     notes = []
     for one in connections.ALL:

@@ -973,7 +973,7 @@ cd hardware/model && uv run hip_cables.py --worst
 # How long the wires in the head's tray last
 cd hardware/model && uv run wire_life.py
 # The neck's and the head's wires in small steps
-cd hardware/model && uv run pytest test_wire_check.py
+cd hardware/model && uv run pytest test_neck_wires.py
 ```
 
 </details>

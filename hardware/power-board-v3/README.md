@@ -109,24 +109,45 @@ After each step cut off the wires, 2 mm at most, and look at every joint through
    - Then from Q1's tab: it must **beep** at the middle pin of the five servo sockets. That checks the 4 A fuses. On ohms, the second pin of the adapter's socket shows 2 to 15: that's F8.
    - Meter on ohms, from U2's pin 16 to pin 8: 1,500 to 2,200.
 
-   Only if all of that is right: fuse in, and on to the [checklist](#before-the-battery-goes-on), with the car bulb before the battery.
+   Only if all of that is right: fuse in, and on to the [checklist](#before-the-battery-goes-on), where the battery goes on through a car bulb.
 
 **The adapter's cable:** cut the bought one's far ends off and crimp a servo plug onto three of its wires. Go by the pins, not by the colors, and check with the meter that J9's ground, 12 V and data arrive at G, V and S of that plug. Cut the fourth wire short and cover its end.
 
-**The bought adapter** needs no soldering. Close its second servo socket with an empty plug and a drop of hot glue. Put both yellow caps on A: then it listens to the three wires from the head and not to USB. The board's TX plug, J12, has two wires that get joined into those three, close to the adapter:
+**The bought adapter** needs no soldering. Close its second servo socket with an empty plug and a drop of hot glue. Put both yellow caps on A: then it listens to the three wires from the head and not to USB. (On B while the servos get their numbers.) The board's TX plug, J12, has two wires that get joined into those three, close to the adapter:
 
 ![How the adapter is wired](adapter.png)
 
+## What gets power when
+
+Nobody needs a bench supply. Each thing gets its first volts from something that can't do much harm:
+
+| For the first time | Fed by |
+|---|---|
+| Each servo alone, to get its number | The 12.6 V charger, in the round socket of the bought adapter. It gives 2 A at most |
+| This board alone | The battery through a **12 V, 21 W car bulb** |
+| The 5 V regulator in the head, with nothing plugged in behind it | The same, by way of this board |
+| The computer and all the rest of the head | The battery itself. The bulb lets 6 to 9 W through, and the head usually needs about 10 |
+| The two antenna servos, one at a time | The head's 5 V. **Never the charger:** 12 V kills them |
+| All 14 servos together | The battery itself, [on a strap](#the-first-switch-on) |
+
+**Never clip anything to the battery itself.** It has no switch, and only its own protection stands before a short. Pull its plug after each of these.
+
+**The bulb's lead** goes between the battery's plug and the board's. Take one of the spare XT30 pairs and two pieces of 18 AWG wire, 10 cm each. The black one joins minus to minus. The red one gets cut close to the half that goes onto the battery, and the bulb is soldered in between. Check with the meter that plus arrives at plus. When it lights up, it gets hot: lay it on a plate.
+
+**If the charger gives nothing without a battery:** nobody has tried it. Then the battery feeds the servos, too, through the bulb: solder two bits of wire to a spare XT30 half that fits the lead, and screw them into the adapter's green terminal, plus where it says so. A servo that pulls hard makes the bulb glow and the volts sag, which does no harm.
+
 ## Before the battery goes on
 
-One sitting, for the finished board without servos. You need the meter, a 9 V block, the 12.6 V charger, two clip wires in place of the key, and a **12 V, 21 W car bulb**. The bulb sits where the current would flow, so a mistake only lights it up.
+One sitting, for the finished board without servos. You need the meter, a 9 V block, the 12.6 V charger, clip leads, the bulb's lead, and a stand-in for the tail's plug: five bits of wire, each with a spare Micro-Fit contact crimped on, for the tail socket's pins 1, 2, 3, 4 and 6. "Key in" means pin 2 clipped to pin 1 and to pin 4. Let their bare ends touch nothing else.
 
-- [ ] **The guard for the computer's pins,** before it goes onto the computer. The 9 V block between both of its wires and ground: its contacts for pins 32 and 33 have less than 3 V. About 9 V there means that a diode or the 100 ohm is missing or the wrong way round.
-- [ ] **No short.** The bulb in the battery's plus wire, then the key in: it stays dark, and the head socket has 12 V.
-- [ ] **The timer's light.** The computer lies on the table with the guard on its pins, runs on a USB-C charger, and is joined to J12 and nothing else. Let it send messages for 20 seconds (below). "SERVOS ON" comes on, and goes out 0.3 to 0.7 s after the last one. While it's on, taking off either of the key's two wires turns it off, too.
-- [ ] **Wrong chargers.** The bulb where the battery goes, the key's wires open. It lights up with the 12.6 V charger, and stays fully dark with the 9 V block in series with it, and with the charger the wrong way round.
+- [ ] **The guard for the computer's pins,** before it goes onto the computer. The 9 V block's plus on the two wires that carry the servos' messages, its minus on ground: the guard's contacts for pins 32 and 33 have less than 3 V. About 9 V there means that a diode or the 100 ohm is missing or the wrong way round.
+- [ ] **No short.** The battery through the bulb, then the key in: the bulb stays dark, and the head socket has the battery's volts, 10 to 12.6. With the key out it has none.
+- [ ] **The timer's light.** Battery and bulb stay on, the key is in. The computer lies on the table with the guard on its pins, runs on a USB-C charger, and is joined to J12 and nothing else. Let it send messages for 20 seconds (below). "SERVOS ON" comes on, and goes out 0.3 to 0.7 s after the last one. While it's on, taking off either of the key's two clips turns it off, too.
+- [ ] **Wrong chargers.** Battery off, key open. The bulb sits where the battery goes: join both pins at the free end of its lead with a clip lead. The charger goes to pin 3 (plus) and pin 6 (minus), and the bulb lights up. It stays fully dark when the 9 V block sits in between (its minus on the charger's plus, its plus on pin 3), and when the charger's two wires are swapped.
+  - The charger's plug is hard to clip. In the round socket of the bought adapter it gives the same volts to the green terminal, where two bits of wire are easier.
+  - If the charger gives nothing without a battery, this one can't be done. Then stay with the first charge and see with the meter that the battery's volts rise, and be all the more careful to use only this charger.
 
-All four right: now the battery may go on. If one isn't, look at the solder joints of that part first.
+All four right: the board may go into him. If one isn't, look at the solder joints of that part first.
 
 This sends messages from the computer, a ping to servo 1 twenty times a second:
 
