@@ -217,7 +217,7 @@ Nothing is built yet, so nothing here has ever moved a real part.
 | When servos go silent (`servo_watch.py`) | Written, and simulated many times | How a servo behaves that has only lost its 12 V |
 | Battery, fuse, heat (`care.py`) | Written, and simulated | All its limits: they come from data sheets and calculations |
 | What he writes down (`diary.py`) | Written | |
-| **Motion sensor** | **Missing** | |
+| Motion sensor (`motion_sensor.py`) | Written, tested with a pretend one | Whether 60 cm of thin cable carry it without errors. How well it knows what is down while he walks: the walk was trained with 3 degrees of error. `uv run motion_sensor.py` checks by hand that it sits the right way round |
 | **Walking and getting up without the simulator** | **Missing** | |
 | Camera, depth camera, eyes, sound, lamp on the real computer | Missing | |
 
@@ -270,6 +270,7 @@ uv run main.py --diary FOLDER  # the simulated robot keeps one only when it is t
 - `falling.py`: notices a fall from the motion sensor, early enough to let go. The simulator runs the same code, and [`judge_safety.py`](../training/) tests its limits.
 - `servo_settings.toml`: what the robot has to write into its servos after every power-up, with the reason and the source for each value. The driver for the real servos and the simulator both read it.
 - `robot.py`: what the rest may ask of a robot. `simulated.py` answers it with the simulator, in the room from `room.py`.
+- `motion_sensor.py`: how fast he turns and which way is down, from the real sensor. When a reading is missing, late, frozen or impossible, the last one gets older, and at 0.06 s he lets go. Then it frees the wire and starts the sensor again.
 - `diary.py`: what he writes down while he is used, see above. `care.py`: when he sits down or lets go, see above.
 - `control.py`: the rules above. It runs in the robot's own thread, together with the walking.
 - `steady.py`: keeps the head calm, see above. The simulator and the training use the same file.
@@ -289,4 +290,4 @@ uv run pytest
 cd page && npm test
 ```
 
-`test_control.py` has the safety rules, `test_servos.py` and `test_servo_numbers.py` the real servos, `test_diary.py` what he writes down, `test_care.py` when he sits down or lets go, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.
+`test_control.py` has the safety rules, `test_servos.py` and `test_servo_numbers.py` the real servos, `test_motion_sensor.py` the motion sensor, `test_diary.py` what he writes down, `test_care.py` when he sits down or lets go, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.
