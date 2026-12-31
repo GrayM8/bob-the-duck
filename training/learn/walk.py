@@ -702,7 +702,7 @@ def lift_feet(env, asset_cfg):
     height = env.scene["robot"].data.site_pos_w[:, asset_cfg.site_ids, 2]
     through, up = swing(env)
     miss = (height - FOOT_LIFT * torch.sin(math.pi * through).square()) * up
-    return torch.where(calm(env) > 0, torch.exp(-(miss / 0.02).square().sum(dim=1)), 1.0)
+    return torch.where(calm(env) > 0, torch.exp(-(miss / 0.015).square().sum(dim=1)), 1.0)
 
 
 def low_feet(env, least):
@@ -939,13 +939,15 @@ class ServoHeat:
 
 
 def battery(env):
-    """W the servos take from the battery beyond being switched on. Not while he catches himself after a shove."""
+    """W the servos take from the battery beyond being switched on. Not while he catches himself after a shove,
+    and not at the edge of a rug or a sill: he has to push and lift there, whatever it takes."""
     watts = env.heat_meter.read_watts()
     speed = env.command_manager.get_command("twist")[:, :2].norm(dim=1)
     slow = speed < 0.12
     env.extras["log"]["Metrics/watts_slow"] = watts[slow].mean() if slow.any() else watts.mean()
     env.extras["log"]["Metrics/watts_fast"] = watts[~slow].mean() if (~slow).any() else watts.mean()
-    return watts.clamp(-10, 40) * calm(env)
+    even = ~env.climbing if hasattr(env, "climbing") else 1.0
+    return watts.clamp(-10, 40) * even * calm(env)
 
 
 # --- Practicing left and right at once
@@ -1470,7 +1472,7 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         cfg.rewards["strained_gears"].params["hard"] = 2.7
         cfg.rewards["squeezed_soles"] = RewardTermCfg(func=squeezed_soles, weight=-2.0, params={"most": 3.6})
         # Otherwise it hardly lifts its feet while turning, because that is the easiest way to spare the gears.
-        cfg.rewards["low_feet"] = RewardTermCfg(func=low_feet, weight=-5.0, params={"least": 0.030})
+        cfg.rewards["low_feet"] = RewardTermCfg(func=low_feet, weight=-10.0, params={"least": 0.034})
         cfg.rewards["narrow_feet"] = RewardTermCfg(func=narrow_feet, weight=-3.0, params={"least": 0.165, "asset_cfg": soles})
         cfg.rewards["lift_feet"].weight = 2.5
         cfg.rewards["leaning_back"] = RewardTermCfg(func=leaning_back, weight=-4.0, params={"free": 0.04})
