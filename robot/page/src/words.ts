@@ -32,6 +32,8 @@ export function notice(now: Situation): string {
   if (state.driver === "controller") return "The controller is driving.";
   if (state.stopped && state.driver === "you") return "Stopped. Press Carry on to drive again.";
   if (state.stopped) return "Stopped.";
+  if (state.wandering.says) return state.wandering.says;
+  if (state.wandering.on && state.driver !== "you") return "He is wandering by himself. Stop works from here and with the button on his back.";
   if (state.driver === "someone else") {
     return `Somebody else ${now.takenOver ? "took over" : "is driving"}. You are watching.`;
   }

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Messages",
   "description": "What the robot and a page that drives it say to each other, as JSON over one WebSocket.",
-  "version": 8,
+  "version": 9,
   "definitions": {
     "ToRobot": {
       "title": "ToRobot",
@@ -16,6 +16,7 @@
         { "$ref": "#/definitions/WalkOn" },
         { "$ref": "#/definitions/OnTable" },
         { "$ref": "#/definitions/Light" },
+        { "$ref": "#/definitions/Wander" },
         { "$ref": "#/definitions/Stop" },
         { "$ref": "#/definitions/CarryOn" },
         { "$ref": "#/definitions/Watch" },
@@ -122,6 +123,18 @@
       "properties": { "type": { "const": "light" }, "on": { "type": "boolean" } },
       "additionalProperties": false
     },
+    "Wander": {
+      "title": "Wander",
+      "description": "Lets it walk around by itself for a while. Only the driver may send this. Moving a stick or stop ends it.",
+      "type": "object",
+      "required": ["type", "on", "minutes"],
+      "properties": {
+        "type": { "const": "wander" },
+        "on": { "type": "boolean" },
+        "minutes": { "type": "integer", "minimum": 1, "maximum": 60 }
+      },
+      "additionalProperties": false
+    },
     "Stop": {
       "title": "Stop",
       "description": "Stand still now, and stay that way until the driver sends carry_on. Anybody may send this.",
@@ -195,7 +208,7 @@
       "description": "How the robot is doing, ten times a second.",
       "type": "object",
       "required": [
-        "type", "time", "doing", "driver", "stopped", "let_go_first", "held_back", "on_table", "light", "speed", "tilt",
+        "type", "time", "doing", "driver", "stopped", "let_go_first", "held_back", "on_table", "light", "wandering", "speed", "tilt",
         "look_up", "look_left", "battery", "hottest", "camera", "watching", "problem", "warning"
       ],
       "properties": {
@@ -211,6 +224,17 @@
         },
         "on_table": { "description": "The driver said that it stands on something it can fall off.", "type": "boolean" },
         "light": { "description": "The headlamp is on.", "type": "boolean" },
+        "wandering": {
+          "description": "It walks around by itself.",
+          "type": "object",
+          "required": ["on", "minutes_left", "says"],
+          "properties": {
+            "on": { "type": "boolean" },
+            "minutes_left": { "type": "integer", "minimum": 0 },
+            "says": { "description": "What people should know about it right now, or empty.", "type": "string" }
+          },
+          "additionalProperties": false
+        },
         "speed": { "description": "m/s", "type": "number", "minimum": 0 },
         "tilt": { "description": "Degrees from upright.", "type": "number", "minimum": 0, "maximum": 180 },
         "look_up": { "description": "Degrees.", "type": "number" },

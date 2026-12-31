@@ -1,10 +1,14 @@
-"""How long the real robot's program thinks in every round, on this computer: uv run round_time.py
+"""How long the real robot's program thinks in every round, on this computer.
+
+    uv run round_time.py            # somebody drives him, without a depth camera
+    uv run round_time.py --wander   # he wanders through a room, with the edge guard and a pretend depth camera
 
 It runs the real loop against simulated hardware for a minute, most of it walking, and leaves out what the simulated
 hardware needs. The bytes on the wires come on top. That part is calculated, from how many there are. Both together have
 to fit into 20 ms. It also runs on the robot's own computer, which is the only place where the numbers really count.
 """
 
+import argparse
 import os
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -15,9 +19,13 @@ import time
 import numpy as np
 
 from control import Control
+from edges import Edges
 from hardware import RealRobot
 from motion_sensor import MotionSensor
 from pretend_robot import Hardware
+from seeing import Seeing
+
+import room
 
 
 class Watch:
@@ -42,8 +50,8 @@ class Watch:
         return run
 
 
-def main(seconds: float = 60.0) -> dict[str, np.ndarray]:
-    hardware = Hardware()
+def main(seconds: float = 60.0, wander: bool = False) -> dict[str, np.ndarray]:
+    hardware = Hardware(home=room.home(False), start=(-1.0, 0.0, 0.0)) if wander else Hardware()
     clock, watch = hardware.time, Watch()
     on_wires = []  # ms
 
@@ -51,14 +59,20 @@ def main(seconds: float = 60.0) -> dict[str, np.ndarray]:
         on_wires.append(1000 * (clock.now - began))
         clock.sleep(for_how_long)
 
-    robot = RealRobot(hardware.port, MotionSensor(hardware.sensor, clock, clock.sleep), clock=clock, sleep=sleep)
-    control, page = Control(), object()
+    seeing = Seeing(lambda: hardware.camera, clock, apart=False) if wander else None
+    robot = RealRobot(hardware.port, MotionSensor(hardware.sensor, clock, clock.sleep), clock=clock, sleep=sleep, seeing=seeing)
+    control, page = Control(Edges() if wander else None), object()
     watch.on("wires", hardware.port, "write", "read", "reset_input_buffer")
     watch.on("wires of the sensor", hardware.sensor, "read", "write")
     watch.on("the motion sensor", robot.sensor, "read")
     watch.on("walk, head and fall", robot.mind, "think", "obey")
     watch.on("the servos' messages, and all of the above", robot.servos, "round")
     watch.on("the rules for driving", control, "step")
+    if wander:
+        watch.on("a thought of the wandering", control.roaming.wander, "think")
+        watch.on("handing the map over and back", control, "see")
+        watch.on("elsewhere", seeing.line.eye, "read")  # what the camera's own process does on the robot
+        watch.on("elsewhere too", seeing.line.mapmaker, "add")
     rounds = {name: [] for name in [*watch.took, "a whole round"]}
     standing = 0  # rounds
     while clock.now < seconds:
@@ -66,8 +80,14 @@ def main(seconds: float = 60.0) -> dict[str, np.ndarray]:
         start, began = time.perf_counter(), clock.now
         control.take(page, True, clock.now)
         state = robot.read()
+        for sight in robot.sights():
+            control.see(sight)
         stick = 0.8 if state.doing == "walking" or standing > 50 else 0.0  # let go of it first, as on the page
         standing = standing + 1 if state.doing == "standing" else 0
+        if wander:
+            if stick and not control.wandering:
+                control.wander(page, True, 60)
+            stick = 0.0
         control.wish("app", [stick, 0, 0], [0, 0], clock.now)
         orders = control.step(state, clock.now, robot.said())
         control.confirm()
@@ -82,12 +102,20 @@ def main(seconds: float = 60.0) -> dict[str, np.ndarray]:
     found["the motion sensor"] -= sensor
     found["the servos' messages, and all of the above"] -= wires + sensor
     found["a whole round"] -= wires + sensor
+    if wander:
+        map_, eye = found.pop("elsewhere too"), found.pop("elsewhere")
+        found["handing the map over and back"] -= map_
+        found["a whole round"] -= map_ + eye
+        thoughts = found["a thought of the wandering"]
+        found["a thought of the wandering"] = thoughts[thoughts > 0]
     found["the bytes on the wires, calculated"] = np.array(on_wires[-len(wires) :])
     return found
 
 
 if __name__ == "__main__":
-    found = main()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--wander", action="store_true")
+    found = main(wander=parser.parse_args().wander)
     print(f"{'ms in every round while he walks':46} middle   worst 1 %")
     for name, took in found.items():
         print(f"{name:46} {np.median(took):6.2f} {np.percentile(took, 99):9.2f}")

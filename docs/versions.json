@@ -330,9 +330,16 @@
       {
         "version": "v4.5",
         "date": "2026-12-30 17:56",
-        "state": "in use",
+        "state": "replaced",
         "what": "Neck links v2.5: a head yoke that is 6 g lighter.",
         "commit": "1e9c44c"
+      },
+      {
+        "version": "v4.6",
+        "date": "2026-12-30 23:20",
+        "state": "in use",
+        "what": "Neck links v2.6.",
+        "commit": "53f3997"
       }
     ]
   },
@@ -420,7 +427,14 @@
       },
       {
         "version": "v2.6",
-        "date": "2026-12-30 23:21",
+        "date": "2026-12-30 23:20",
+        "state": "replaced",
+        "what": "The right neck plate now holds the hardest fall 1.65 times over instead of 1.5: more plastic under the nod servo's two screws, which are 2 x 8 now, and rounded corners beside them. The turn link holds it 1.55 times over instead of 1.45, with the tilt servo's horn turned a little further. Weight and looks stay the same.",
+        "commit": "53f3997"
+      },
+      {
+        "version": "v2.7",
+        "date": "2026-12-31 00:11",
         "state": "in use",
         "what": "One corner of the wire tray is cut off, so that the post slides onto the turn link straight."
       }
@@ -589,7 +603,7 @@
       },
       {
         "version": "v4.2",
-        "date": "2026-12-30 23:21",
+        "date": "2026-12-31 00:11",
         "state": "in use",
         "what": "The black catch is screwed on from inside with two M2 x 6. Before, nothing held it."
       }

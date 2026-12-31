@@ -16,8 +16,9 @@ Open the address it prints and press **Drive**. The red book on the floor behind
 | Step sideways | Q and E | LB and RB | |
 | Look around | I J K L | Right stick | Touch the picture and push, or the right pad when the phone is on its side |
 | Look ahead again | O | Press the right stick | The little robot in the corner of the picture |
-| Say that it stands on a table | T | | The button in the picture |
-| Headlamp | F | Y | The button in the picture |
+| Say that it stands on a table | T | | The button under STOP |
+| Lamp | F | Y | The button under STOP |
+| Let him [wander](#wandering), or end that | R | Menu, the button with three lines | The button under STOP, with the minutes next to it |
 | **Stop** | Space bar | B | STOP |
 | Drive, or carry on after a stop | Enter | A | The round button |
 
@@ -139,7 +140,7 @@ uv run main.py --table
 - **A place is safe when the depth camera saw floor there,** at about the height the robot stands on. Floor it hasn't seen isn't safe. It slows down 0.8 s before the end of what is safe, and stands with its toes about 10 to 20 cm from the edge. Stopping from full speed takes it 3 to 6 cm. `uv run judge_stopping.py` measures both.
 - **It remembers what it saw.** That matters because it can't see closer than half a meter with its head level, nor beside itself.
 - **Nothing looks behind it.** Walking backward it only goes onto floor it saw earlier or walked over. Right after it was put down, or after a fall, it doesn't step back at all until it has walked or turned a bit. And it can't notice anything that changed behind it since: a door that opened to the stairs, or a chair somebody pushed there.
-- **At a new place it looks at the floor first,** left, right and ahead, for about 4 s. That is after it was switched on, after a fall, and after somebody carried it. It notices being carried by the load on its knees, but only while it isn't trying to walk.
+- **At a new place it looks at the floor first,** left, right and ahead, for about 4 s. That is after it was switched on, after a fall, and after somebody carried it. It notices being carried by the load on its knees, but only while it isn't trying to walk. The real robot sees that load by how far its knees stay short of where they should be (`hardware.py`). Whether real knees do that as clearly as the simulated ones, nobody knows yet.
 - **When it doesn't see the floor ahead, it looks down there.** Black or shiny floor and bright sunlight can stay empty in the picture. When there is floor at the same height behind that, it goes on, slowly. When there isn't, it stays, because a real edge looks the same. On a glossy black table it doesn't walk at all.
 - **It is stricter on a table.** Once it has seen an edge nearby, or while the driver has **On a table** switched on (T), it no longer trusts floor that it saw earlier but gets nothing back from now. At home it doesn't do that, because it would hesitate at every black couch.
 - **The page says why it stopped,** and the driver can press **Walk on anyway** (Enter, or A on the controller). Then the guard is off for 5 s, at 0.15 m/s at most.
@@ -166,7 +167,17 @@ In the simulator, driven in eight ways on small and large tables, beds, steps an
 
 ## Wandering
 
-`wander.py` lets the robot walk around by itself without bumping into things. It isn't connected to the page yet, so for now it only runs in tests in the simulator:
+`wander.py` lets the robot walk around by itself without bumping into things. **Wander** on the page starts it, for 5 to 40 minutes, in the simulator and on the real robot alike (`roaming.py`):
+
+- It is off after every start, and only the driver can switch it on. It asks for its walk like a driver, so all the rules above hold for it too.
+- Any push on a stick takes over at once. **Stop** ends it, and so do a fall, a battery that makes him sit, trouble with a servo, no pictures from the depth camera, and the end of the time. It never starts again by itself.
+- It goes on when the page is closed. Anybody who opens the page can press Stop. The key on his back takes his power away, so he sinks down.
+- **When he has had no network for a minute, nobody can reach him.** Then he stops, sits down, and the page says why once he is back. An open page counts as reaching him, and so will a controller paired with him, once there is one. `network.py` asks every 5 s whether his Wi-Fi is up and its router still answers.
+- He doesn't wander on a table, if somebody has said that he stands on one.
+- **He doesn't know where the thick rugs are.** The map only knows the nearest 2 m and starts empty every time, so there are no places one can forbid him. The page says so at every start. Move a thick rug or close the door.
+- **Press Stop before you pick him up.** His knees only [tell him](#not-falling-off-things) while he isn't trying to walk, and while he wanders he nearly always is. So when he wants to turn and his motion sensor says that he doesn't, he stands still for 2.5 s. If his knees carry nothing then, he stops wandering, and otherwise he goes on. In simulation that takes about 4 s in somebody's hand. Until then he would walk on wherever somebody puts him down.
+
+This tests how well he does it, in the simulator:
 
 ```
 uv run judge_wander.py --homes 20 --minutes 5
@@ -226,7 +237,7 @@ Nothing is built yet, so nothing here has ever moved a real part.
 | Depth camera, for the edges and the wandering (`depth_camera.py`, `seeing.py`) | Written, tested with a pretend camera in a simulated room, with holes, sun and late pictures | That it works over USB 2 at all: its maker doesn't say. That it says when a picture was taken. `uv run depth_camera.py` shows both |
 | Color camera, for the page (`color_camera.py`) | Written, tested with a stand-in for Raspberry Pi's program | That the camera is found, stands upright and shows its whole width. How late the picture is |
 | Eyes, sound | Missing | |
-| Wandering | Tested in many simulated homes, but nothing on the page starts it yet, not in the simulator either | |
+| [Wandering](#wandering) (`wander.py`, `roaming.py`) | Written, tested in many simulated homes, and with the real robot's program in one simulated room | How well he sees real furniture. Whether [his computer keeps up](#walking-without-the-simulator). Whether he notices when somebody picks him up, or when his Wi-Fi is gone |
 | Switching his computer off before the battery is empty (`care.py`, `bob.service`) | Written, tested up to the point where the program ends | That systemd then really switches it off. At how many volts the battery's own protection cuts in: the shop doesn't say |
 
 ### What he sees
@@ -254,7 +265,7 @@ Not tried yet. The reasons are in [pins.toml](pins.toml), [power_board.toml](pow
 ```
 uv run main.py --real --strap    # the first times, while he hangs on a strap
 uv run main.py --real            # he lies on the floor
-uv run round_time.py             # how long he thinks in every round, on this computer
+uv run round_time.py             # how long he thinks in every round, on this computer. --wander: while he wanders
 ```
 
 On the strap he asks before each step, on the page and in the window where the program runs. **Carry on** on the page or Enter in the window says yes, Stop and the space bar say no:
@@ -270,7 +281,7 @@ After any doubt he is limp, wakes up again and asks the same question once more.
 - **On any doubt everything goes limp:** no news from the motion sensor for 0.06 s, a missing leg servo, a program that hung for a moment, or a goal that isn't a number. Without the head's servos he stands still and says so.
 - **He gets up only after somebody said Carry on,** when he was switched on lying down. After a fall while driving he gets up by himself, as in the simulator.
 - **The same goals for the same readings:** a test runs the simulator's robot and the real one's program side by side through a walk, a shove, a fall, getting up and sitting, and compares what arrives in all 14 servos in every round. Walking 8 s behind the pretend wires, he gets as far as in the simulator within 2 % and sways as much.
-- **A round takes 7 to 8 of the 20 ms on a PC:** 1 to 1.5 to think, depending on what else the PC does, and 6 for the bytes, which is calculated. **For the Pi 5 our estimate is 9 to 12 ms,** because we take it as 2.5 to 3.5 times slower than that PC (2.5 in Geekbench 6, and more to be careful). The slowest round in a hundred would take 11 to 16. Only the Pi itself can tell: run `round_time.py` there first. If it is too slow, the motion sensor could be read while the servos answer, which saves 1.4 ms. In simulation he walks just as well when every round takes 19 ms, and with a few lost bytes and wrong bits on top.
+- **A round takes 7 to 8 of the 20 ms on a PC:** 1 to 1.5 to think, depending on what else the PC does, and 6 for the bytes, which is calculated. **For the Pi 5 our estimate is 9 to 12 ms,** because we take it as 2.5 to 3.5 times slower than that PC (2.5 in Geekbench 6, and more to be careful). The slowest round in a hundred would take 11 to 16. **While he wanders it gets tight:** with the edge guard and the wandering he thinks for 1.8 ms on the PC, and for 3.6 in the slowest round in a hundred. That would be 11 to 13 ms on the Pi, and 15 to 19 in the slowest. Only the Pi itself can tell: run `round_time.py` there first. If it is too slow, the motion sensor could be read while the servos answer, which saves 1.4 ms. In simulation he walks just as well when every round takes 19 ms, and with a few lost bytes and wrong bits on top.
 
 ## The real servos
 
@@ -332,7 +343,7 @@ uv run main.py --diary FOLDER  # the simulated robot keeps one only when it is t
 - `server.py`: the web server and one WebSocket per page. Messages are defined in [`shared/`](../shared/).
 - `video.py`: the camera, encoded once as H.264 and sent to everybody watching with WebRTC. Sound can go over the same connection later.
 - `nearby.py`: the map of the nearest 2 m that the next two share. `edges.py`: not falling off things, see above.
-- `wander.py`: walking around by itself, see above. `senses.py` gives it what the simulated robot senses, and `judge_wander.py` tests it in many homes. `judge_edges.py` does that for the edges, `judge_stopping.py` measures how far it walks on when told to stop and how close its toes get to an edge, and `judge_rugs.py` tries thick rugs. `judge_soles.py` drives him over sills and rugs on harder and worn soles.
+- `wander.py`: walking around by itself, see above. `roaming.py`: when it may. `network.py`: whether anybody could reach him. `senses.py` gives it what the simulated robot senses, and `judge_wander.py` tests it in many homes. `judge_edges.py` does that for the edges, `judge_stopping.py` measures how far it walks on when told to stop and how close its toes get to an edge, and `judge_rugs.py` tries thick rugs. `judge_soles.py` drives him over sills and rugs on harder and worn soles.
 - `processor_time.py`: how much of a processor all of this needs, here or on the Pi.
 - `judge_delay.py`: how old the picture is that the driver sees, and how long a key takes to reach the robot, also over a slow network.
 - `page/`: the page, in TypeScript. `main.py` builds it when it changed.
@@ -345,4 +356,4 @@ uv run pytest
 cd page && npm test
 ```
 
-`test_control.py` has the safety rules, `test_servos.py` and `test_servo_numbers.py` the real servos, `test_motion_sensor.py` the motion sensor, `test_hardware.py` the real robot's whole loop, `test_seeing.py` the depth camera, `test_color_camera.py` the color camera, `test_extras.py` antennas and lamp, `test_diary.py` what he writes down, `test_care.py` when he sits down or lets go, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.
+`test_control.py` has the safety rules, `test_servos.py` and `test_servo_numbers.py` the real servos, `test_motion_sensor.py` the motion sensor, `test_hardware.py` the real robot's whole loop, `test_seeing.py` the depth camera, `test_color_camera.py` the color camera, `test_extras.py` antennas and lamp, `test_roaming.py` what starts and ends the wandering, `test_diary.py` what he writes down, `test_care.py` when he sits down or lets go, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.

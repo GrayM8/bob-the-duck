@@ -69,7 +69,7 @@ PARTS = {
     "light_bar": _printed("light_bar", "Light bead", "The clear bead in the slit over the power button. It shines while he is on.", CLEAR, 0.0335),
     "neck_head_link": _printed("neck_head_link", "Nod and turn link", "Joins the servo that nods the head to the one that turns it. The whole head hangs on its post.", NYLON, 37.8),
     "nod_cheek": _printed("nod_cheek", "Nod cheek", "The right side of the nod and turn link. Take it off to get at the nod servo.", NYLON, 4.0),
-    "head_neck_link": _printed("head_neck_link", "Turn and tilt link", "Joins the servo that turns the head to the one that tilts it.", NYLON, 15.9),
+    "head_neck_link": _printed("head_neck_link", "Turn and tilt link", "Joins the servo that turns the head to the one that tilts it.", NYLON, 16.0),
     "head_yoke": _printed("head_yoke", "Head yoke", "Goes round the post of the nod and turn link and holds the back of the head in its bearing.", NYLON, 18.7),
     "wire_tray": _printed("wire_tray", "Wire tray", "The head's wires lie in it in a flat loop that rolls along as the head turns.", ASA, 8.7),
     "neck_left_plate": _printed("neck_left_plate", "Left neck plate", "Stands on the neck servo's driving horn and holds the nod servo.", NYLON, 11.7),

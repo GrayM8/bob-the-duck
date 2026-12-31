@@ -14,7 +14,7 @@ from parts import hardware, head_shell, stand_ins
 
 HORN = hardware.screw("M3", 6, "button")  # nine of these come with each servo
 CASE = hardware.servo_case_screw(6)  # eight of these too
-LONG_CASE = hardware.servo_case_screw(8)  # only where the plastic under the head is this much thicker. Elsewhere it would reach the servo's gears
+LONG_CASE = hardware.servo_case_screw(8)  # only where the plastic under the head is thicker than 3.5 mm. Elsewhere it would reach the servo's gears
 SUNK = hardware.screw("M2", 6, "flat")  # where a round head would rub on the part that turns behind it
 
 
@@ -31,7 +31,7 @@ def horns() -> dict[str, tuple[str, float, int]]:
         "head_pitch_free_horn": ("nod_cheek", 3.6, 6),
         "head_yaw_horn": ("neck_head_link", 7.5, 10),
         "head_yaw_free_horn": ("neck_head_link", 5.5, 8),
-        "head_roll_horn": ("head_neck_link", 4.1, 8),
+        "head_roll_horn": ("head_neck_link", 4.2, 8),
     }
     for side in ("left", "right"):
         seats |= {
@@ -48,7 +48,7 @@ def cases() -> dict[str, list[tuple[str, tuple[int, ...], float]]]:
     4 to 7 on the back) and how far out the heads rest."""
     seats = {
         "neck_pitch_servo": [("trunk_top_front", (2, 6), 3.0), ("trunk_top_front", (3, 7), 5.0)],
-        "head_pitch_servo": [("neck_left_plate", (2, 3), 5.4), ("neck_right_plate", (6, 7), 3.5)],
+        "head_pitch_servo": [("neck_left_plate", (2, 3), 5.4), ("neck_right_plate", (6, 7), 3.9)],
         "head_yaw_servo": [("head_neck_link", (2, 3), 3.2), ("head_neck_link", (6, 7), 5.3)],
         "head_roll_servo": [("head_servo_mount", (2, 3), 2.3), ("head_servo_mount", (6, 7), 2.7)],
     }
@@ -97,7 +97,7 @@ def servo_screws(items: dict[str, Item], legs) -> list[Item]:
             for i in holes:
                 hole, n = items[servo].part.holes[i], n + 1
                 out = way @ hole.out
-                bolt = SUNK if plate.endswith("hip_lower") else LONG_CASE if seat > 4 else CASE
+                bolt = SUNK if plate.endswith("hip_lower") else LONG_CASE if seat > 3.5 else CASE
                 found.append(screw(f"{servo}_screw_{n}", bolt, items[plate], way @ hole.at + items[servo].at + seat * out, out, (servo,), items[servo].order))
         # The two in the middle hold the horns on the servo.
         drive, free = items[servo.replace("_servo", "_horn")], items.get(servo.replace("_servo", "_free_horn"))

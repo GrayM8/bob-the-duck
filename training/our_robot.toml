@@ -212,7 +212,7 @@ color = "#2a2c30"
 [[printed]]
 name = "head_neck_link"
 on = "neck_yaw_assembly"
-grams = 15.7
+grams = 15.8
 layer = "frame"
 color = "#2a2c30"
 
@@ -553,7 +553,7 @@ at = [-23.2, -91.0, -174.6]
 
 [section.neck_pitch_assembly]
 name = "neck lower"
-grams = 110.3
+grams = 110.4
 at = [1.4, 0.6, 129.3]
 
 [section.head_pitch_to_yaw]
@@ -563,7 +563,7 @@ at = [-3.1, -0.4, 181.3]
 
 [section.neck_yaw_assembly]
 name = "neck yaw"
-grams = 118.6
+grams = 118.7
 at = [15.2, 0.6, 196.5]
 
 [section.head_assembly]

@@ -86,6 +86,7 @@ class Server:
                 for sight in self.robot.sights():
                     self.control.see(sight)
                 now, said = time.perf_counter(), self.robot.said()
+                self.control.watched = bool(self.pages)
                 orders = self.control.step(self.state, now, said)
                 self.state = replace(
                     self.state, problem=care.ending and care.problem or self.state.problem or care.problem,
@@ -202,6 +203,8 @@ class Server:
                 self.control.on_table(page, message["on"])
             case "light":
                 self.control.switch_light(page, message["on"])
+            case "wander":
+                self.control.wander(page, message["on"], message["minutes"])
             case "ping":
                 await page.send_json({"type": "pong", "sent": message["sent"]})
             case "watch":  # takes a while, and a stop must not have to wait for it
