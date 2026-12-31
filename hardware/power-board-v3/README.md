@@ -39,7 +39,32 @@ Worst first. Nothing here has been tested.
 1. Pull the battery's plug for storage and before touching the board. The key leaves the fuse and the charging side live.
 2. Never power the head's computer through its own USB-C while the board feeds it.
 3. Slider on the Pololu board: always OFF. On ON the key wouldn't switch off the head.
-4. Charge only with the 12.6 V, 2 A charger. The diode against wrong plugs takes a little voltage, so he fills to about 90 percent. That costs around 10 of his 90 to 100 minutes of walking, and the battery lasts longer for it.
+4. Charge only with the 12.6 V, 2 A charger. The diode against wrong plugs takes a little voltage, so he fills to about 90 percent. That costs him a few of about 55 minutes of walking, and the battery lasts longer for it.
+5. When he says that his battery is empty: press the key out, and charge him within a month.
+
+## When the battery is empty
+
+The board has no part that switches off by itself at a low voltage. The program does it as far as it can, and the battery's own protection does the rest. Calculated by [empty.py](empty.py), with a curve that somebody measured on this kind of cell. The loads in the head are partly guesses.
+
+| | After | Left | Volts, at rest |
+|---|---|---|---|
+| He walks without a break, then sits down and says why. The servos read 9.6 V | 55 minutes | 22 % | 10.4 |
+| He sits, then lets go. They read 9.2 V | 11 minutes more | 11 % | 9.7 |
+| His computer switches itself off, properly | 1 minute more | 11 % | 9.6 |
+| **The key is still in:** hearing board, eyes and antennas stay on, because they hang on the regulator. Then the battery's own protection cuts everything off | about an hour more | 0 % | 7.5 |
+| Nobody charges him. Then his cells can take harm | 1 to 3 months more | below 0 | below 7.5 |
+
+- **The battery isn't damaged on that day.** LG allows its cells to go down to 2.5 V each, 7.5 V together, and protection like this usually stops there. **The shop doesn't say at which voltage its protection does.** Ask before ordering.
+- **Left empty for a month or more, it can be.** Pressing the key out no longer helps then: the cells lose a little by themselves, and the protection takes some, too.
+- The computer has to switch off by itself. Otherwise the protection would cut it off after 17 minutes in the middle of whatever it does, and its card can break from that.
+- It also switches off when no servo has answered for half an hour. Only they know how full the battery is.
+- The light over the key stays on after that. It means: press the key.
+
+**Cures, the smallest first:**
+1. *Software, done:* he sits, lets go and switches his computer off in time, and says so ([care.py](../../robot/care.py)).
+2. *One setting, once:* `POWER_OFF_ON_HALT=1` in the computer's memory for starting up. Without it, a computer that is off still takes 1.4 W instead of 0.1.
+3. *One resistor for about $0.10, only if he ever starts and dies again and again on an empty battery:* 18 k from EN to ground at the 5 V regulator. The regulator has 100 k to its input already, so it would go off at about 7.9 V and on again at 8.9. Not 15 k or less: then a hard push while he gets up could switch off his head.
+4. *Not worth it:* a cutoff in the key's wire. It would add about 4 weeks to the 1 to 3 months.
 
 ## What it can't do that the shelved board could
 

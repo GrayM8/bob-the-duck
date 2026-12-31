@@ -61,6 +61,9 @@ class PretendRobot:
         self.stop()
         self.be("fallen")
 
+    def switch_off(self):
+        return True
+
     def close(self):
         self.closed = True
 

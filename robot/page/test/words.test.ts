@@ -16,6 +16,7 @@ test("says nothing when all is well", () => assert.equal(notice(fine), ""));
 test("says what matters most", () => {
   const bad = { ...state, doing: "fallen", stopped: true, let_go_first: true, battery: 5 } as const;
   assert.match(notice({ ...fine, state: bad, lost: true }), /No connection/);
+  assert.match(notice({ ...fine, state: { ...state, problem: "The battery is empty." }, lost: true }), /No connection.*The battery is empty\./);
   assert.match(notice({ ...fine, state: bad }), /Carry on to let him get up/);
   assert.match(notice({ ...fine, state: { ...bad, stopped: false } }), /gets up by himself/);
   assert.match(notice({ ...fine, state: { ...state, let_go_first: true } }), /Let go/);
