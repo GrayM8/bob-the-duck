@@ -25,6 +25,8 @@ What the robot should be able to do. This list decides the parts, the software a
 - No-go areas.
 
 ## Talking
+How it could be done is in [a plan for hearing and speaking](hearing-and-speaking.md). It is a proposal, not decided.
+
 - Hold a spoken conversation, using a local or a cloud model.
 - Wake word, detected on the robot. Nothing is recorded or sent before it.
 - A light or sound shows when the mic turns on and off. Once awake, no need to repeat the wake word. After a quiet period the mic turns off with a tone.
