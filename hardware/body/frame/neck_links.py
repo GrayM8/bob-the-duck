@@ -20,7 +20,7 @@ NOD, TILT = 156.0, 193.85                   # heights of the nod and tilt axes
 TURN_SERVO = Servo((*AXIS, 193.95 + RAISE), (0, 0, 1), (1, 0, 0))
 UPPER, LOWER = 212.75 + RAISE, 176.25 + RAISE        # faces of the turn servo's two horns
 LEFT, RIGHT = 18.9, -17.6                   # faces of the nod servo's two horns
-THIN, SEAT, THICK, LONG_SEAT = 2.4, 3.6, 4.1, 5.5       # plastic under the heads of the horns' screws: M3 x 5 in the thin left cheek, M3 x 8 at the tilt servo's horn and at both of the turn servo's, M3 x 6 elsewhere. Any less, and a screw could reach the servo's case
+THIN, SEAT, THICK, LONG_SEAT = 2.4, 3.6, 4.2, 5.5       # plastic under the heads of the horns' screws: M3 x 5 in the thin left cheek, M3 x 8 at the tilt servo's horn and at both of the turn servo's, M3 x 6 elsewhere. Any less, and a screw could reach the servo's case
 ROOT = 2.15                                  # how much deeper the upper arm's root reaches than the horn's face. The case turns by .65 mm below it
 OPENING = 5.3, 3.0, 2.5                     # beside the lower arm that roof would thin out to a sliver and tear, so it's left open: half as wide as this, and how round its outer and its inner corners are
 CLEAR = 1.0                                 # room round everything that turns past the link
@@ -33,7 +33,7 @@ BAR = [(13, 169.8), (21.7, 169.8), (23.5, 168), (23.5, 161), (20, 157.5), (13, 1
 FRONT, STOP = 42.2, 36.8                    # face of the tilt servo's horn, and where the yoke's arms end in front
 HEADS = 3.0                                 # radius of the seats at the tilt servo's horn
 TOP_SEAT, TOP_TURNED = 7.5, 45              # plastic under the heads at the turn servo's upper horn, M3 x 10, and how far that horn is turned. Four screws carry all that twists the head, so they need a long hold
-HORN_TURNED = 62                            # degrees. Straight up and down, the head of its lowest screw would cut into the floor of the box. At 45 its pull in a fall goes just across the layers, and he'd break there
+HORN_TURNED = 58                            # degrees. Straight up and down, the head of its lowest screw would cut into the floor of the box. At 45 its pull in a fall goes just across the layers, and he'd break there. Of all angles from 28 to 90, 55 to 60 hold best
 BED = 236.0                                 # head_neck_link prints upside down and tilted by 45 degrees, so its layers lie across no big pull. It stands on a flat strip along its upper left edge, where y + z is this
 TIPS = [(233.1, 203, 210, 22.4, 30.8), (216.6, 185, 191.2, 22.4, 34.0)]     # the two tips of its left rail hang beside that strip and need something below them. y + z of a flat edge there, and from where to where: z, z, x, x
 CHANNEL = 7.0, 177.2                        # how wide the way for the tilt servo's cable is under the box, and how far up it goes
@@ -75,7 +75,7 @@ def post_plan(back=BACK, wide=36):
 def horn_holes(face, way, seat, middle, turned=0, sloped=0):
     """What the four screws and the middle screw of a horn need in the part on it. face: a point on the horn's axis and face. way: away from the horn.
     middle: how wide and how deep the hole for the horn's middle screw is. turned: how far the horn is turned, in degrees.
-    sloped: radius at the bottom of the heads' pockets, if they widen from there at 45 degrees. The layers don't tear as easily from a slope as from a sharp corner."""
+    sloped: radius at the bottom of the heads' pockets, if they widen from there by half a millimeter at 45 degrees. The layers don't tear as easily from a slope as from a sharp corner."""
     f, w = Vector(*face), Vector(*way)
     side = Vector(1, 0, 0) if abs(w.X) < .5 else Vector(0, 1, 0)
     other = w.cross(side)
@@ -86,7 +86,7 @@ def horn_holes(face, way, seat, middle, turned=0, sloped=0):
         at = f + d * 7
         s += rod(3.4, at - w, at + w * 30) + rod(2 * sloped or 6.4, at + w * seat, at + w * 30)
         if sloped:
-            s += Pos(*(at + w * seat)) * (Plane((0, 0, 0), z_dir=tuple(w)).location * Cone(sloped, sloped + 1, 1, align=(Align.CENTER, Align.CENTER, Align.MIN))) + rod(2 * sloped + 2, at + w * (seat + 1), at + w * 30)
+            s += Pos(*(at + w * seat)) * (Plane((0, 0, 0), z_dir=tuple(w)).location * Cone(sloped, sloped + .5, .5, align=(Align.CENTER, Align.CENTER, Align.MIN))) + rod(2 * sloped + 1, at + w * (seat + .5), at + w * 30)
     return s
 
 

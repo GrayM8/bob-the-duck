@@ -77,7 +77,7 @@ def joint_name(joint: str) -> str:
 
 # Most servos slide out along their case, and their horns come off first. These don't.
 OUT_ANOTHER_WAY = {"neck_pitch": UP, "head_yaw": BACK, "left_hip_yaw": FRONT, "right_hip_yaw": FRONT, "left_hip_roll": DOWN, "right_hip_roll": DOWN, "left_hip_pitch": DOWN, "right_hip_pitch": DOWN, "left_knee": LEFT, "right_knee": RIGHT, "left_ankle": DOWN, "right_ankle": DOWN}
-HORNS_TURNED = {"head_roll": 28, "head_yaw": 45}  # degrees that a driving horn sits turned on its shaft while the servo is in the middle
+HORNS_TURNED = {"head_roll": 32, "head_yaw": 45}  # degrees that a driving horn sits turned on its shaft while the servo is in the middle
 NO_FREE_HORN = ("left_hip_yaw", "right_hip_yaw", "head_roll")  # nothing hangs on these three free horns, so they stay in the box
 OUT_WITH_HORNS = ("left_hip_yaw", "right_hip_yaw", "left_hip_pitch", "right_hip_pitch", "head_pitch")
 
