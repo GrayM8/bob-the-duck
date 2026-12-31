@@ -121,14 +121,16 @@ After each step cut off the wires, 2 mm at most, and look at every joint through
 
 Nobody needs a bench supply. Each thing gets its first volts from something that can't do much harm:
 
-| For the first time | Fed by |
-|---|---|
-| Each servo alone, to get its number | The 12.6 V charger, in the round socket of the bought adapter. It gives 2 A at most |
-| This board alone | The battery through a **12 V, 21 W car bulb** |
-| The 5 V regulator in the head, with nothing plugged in behind it | The same, by way of this board |
-| The two antenna servos, one at a time | The head's 5 V, still through the bulb. The computer runs on its own USB-C charger, with its black plug off. **Never the 12.6 V charger:** 12 V kills these two |
-| The computer and all the rest of the head | The battery itself. The bulb lets 6 to 9 W through, and the head usually needs about 10 |
-| All 14 servos together | The battery itself, [on a strap](#the-first-switch-on) |
+| For the first time | Fed by | Or an adjustable supply, set to |
+|---|---|---|
+| Each servo alone, to get its number | The 12.6 V charger, in the round socket of the bought adapter. It gives 2 A at most | 12 V, 1 A |
+| This board alone | The battery through a **12 V, 21 W car bulb** | 12 V, 0.5 A |
+| The 5 V regulator in the head, with nothing plugged in behind it | The same, by way of this board | 12 V, 0.5 A |
+| The two antenna servos, one at a time | The head's 5 V, still through the bulb. The computer runs on its own USB-C charger, with its black plug off. **Never the 12.6 V charger:** 12 V kills these two | 12 V, 1 A, into this board, never into the servos |
+| The computer and all the rest of the head | The battery itself. The bulb lets 6 to 9 W through, and the head usually needs about 10 | 12 V, 3 A |
+| All 14 servos together | The battery itself, [on a strap](#the-first-switch-on) | None: servos that brake push current back, which a battery takes and most supplies don't |
+
+Whoever can use **an adjustable supply with a current limit** may take it in place of the charger, the bulb and the battery, with the volts and the limit in the last column: set both before anything is connected, and when it runs into its limit, that says the same as a bulb that lights up. It goes to the adapter's green terminal for the servos, and to this board's battery plug for the rest. The check of the wrong chargers still needs the bulb.
 
 **Never clip anything to the battery itself.** It has no switch, and only its own protection stands before a short. Pull its plug after each of these.
 
