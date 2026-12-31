@@ -89,7 +89,7 @@ SPEEDS = [
     (1600, {"lin_vel_x": (-0.15, 0.36), "lin_vel_y": (-0.18, 0.18), "ang_vel_z": (-1.0, 1.0)}),
 ]
 SHOVES = [(0, 0.3), (500, 0.4), (900, 0.5), (1600, 0.6), (2200, 0.75)]  # m/s forward and sideways, at most
-WATT_COSTS = 0.1  # for every W the servos take from the battery
+WATT_COSTS = float(os.environ.get("WATT", 0.25))  # for every W the servos take from the battery
 HEAT_COUNTS = [(0, 0.05), (400, 0.15)]  # learn to walk first, then to save the servos
 # Too much of this too early, and it would rather stand still than walk.
 GEARS_COUNT = [(0, 0.1), (600, 0.3), (1200, 0.5), (1500, 1.0), (1650, 1.5), (2800, 2.5), (3100, 3.0)]
@@ -790,6 +790,12 @@ def leaning_back(env, free):
     return ((back - free) / free).clamp(0, 2) * at_edge * calm(env)
 
 
+def leaning_ahead(env, free):
+    """How far the body leans ahead beyond so many rad, as a share of that, 0 to 3. The hips have to hold it all the time."""
+    ahead = env.scene["robot"].data.projected_gravity_b[:, 0]
+    return ((ahead - free) / free).clamp(0, 3) * calm(env)
+
+
 def calm(env):
     """Which robots weren't shoved within the last second. While it catches itself, it may be as rough as it has to."""
     if not hasattr(env, "shoved_at"):
@@ -1479,6 +1485,7 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         cfg.rewards["tips_over_foot"] = RewardTermCfg(func=tips_over_foot, weight=-4.0, params={"free": 0.2})
         cfg.rewards["swings_too_far"] = RewardTermCfg(func=swings_too_far, weight=-6.0, params={"inside": 0.036})
         # Feet this far apart make it sway more. 0.035 rad to each side are 4 degrees from end to end.
+        cfg.rewards["leaning_ahead"] = RewardTermCfg(func=leaning_ahead, weight=-1.5, params={"free": 0.035})
         cfg.rewards["battery"] = RewardTermCfg(func=battery, weight=-WATT_COSTS)
         cfg.rewards["sway"] = RewardTermCfg(func=sway, weight=-3.0, params={"free": 0.035})
         cfg.events["floor_hardness"] = EventTermCfg(
