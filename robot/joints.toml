@@ -5,7 +5,8 @@
 # never be mistaken for one of his.
 #
 # called is what the build steps and the labels on the cables say.
-# least, most and stand are in rad and the same as in training/sim.py, and test_servos.py compares them. 0 is in the
+# least, most and stand are in rad: how far a joint turns before parts are in the way, and the pose the walk stands in.
+# The simulator, the training and the real robot all read them here. 0 is in the
 # middle of a servo's turn, at 2048 of 4096 steps. Which way each horn turns is in shared/servos.json.
 # zero is a correction in degrees, for a joint that stands visibly off once he is built: a horn only fits every 3.6
 # degrees, so it can sit up to 1.8 wrong. Positive if the joint has to turn further to be right.

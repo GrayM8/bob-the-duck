@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 import antennas
+import mind
 import servos as driver
 from antennas import Antennas
 from pretend_servos import PretendBoard, PretendPort, PretendServo, PretendTime
@@ -97,12 +98,11 @@ def test_numbers_of_both_kinds():
 # --- The list of joints
 
 
-def test_the_list_says_the_same_as_the_simulator():
+def test_the_list_is_the_simulators_too():
     import simulated  # noqa: F401  it knows where training/ is
     import sim
 
-    assert JOINTS != sim.JOINTS and set(JOINTS) == set(sim.JOINTS)  # the simulator has the neck in the middle
-    assert LIMITS == sim.LIMITS
+    assert LIMITS == sim.LIMITS and list(sim.LIMITS) == sim.JOINTS == mind.JOINTS
     assert STAND == {joint: sim.STAND.get(joint, 0.0) for joint in JOINTS}
     assert JOINTS == [joint for joints in PLUGS.values() for joint in joints]  # along the cables
 

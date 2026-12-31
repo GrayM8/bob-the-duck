@@ -64,7 +64,11 @@ def _measure() -> list[dict]:
 @lru_cache
 def bodies() -> list[dict]:
     """Every moving body with its parent and joint, parents first."""
-    files = (Path(__file__), TRAINING / "sim.py", TRAINING / "open_duck" / "robot_motors.xml", DESIGN / "kit.py")
+    robot = TRAINING.parent / "robot"
+    files = (
+        *(Path(__file__), TRAINING / "sim.py", TRAINING / "open_duck" / "robot_motors.xml", DESIGN / "kit.py"),
+        *(robot / "mind.py", robot / "joints.toml"),
+    )
     mark = hashlib.md5(b"".join(file.read_bytes() for file in files)).hexdigest()
     if SAVED.exists():
         saved = json.loads(SAVED.read_text())

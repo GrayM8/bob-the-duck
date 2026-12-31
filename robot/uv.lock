@@ -152,6 +152,7 @@ dependencies = [
     { name = "av" },
     { name = "fastjsonschema" },
     { name = "numpy" },
+    { name = "onnxruntime" },
     { name = "pyserial" },
     { name = "smbus2", marker = "sys_platform == 'linux'" },
 ]
@@ -163,7 +164,6 @@ dev = [
 ]
 sim = [
     { name = "mujoco" },
-    { name = "onnxruntime" },
 ]
 
 [package.metadata]
@@ -173,6 +173,7 @@ requires-dist = [
     { name = "av" },
     { name = "fastjsonschema", specifier = ">=2.22,<3" },
     { name = "numpy" },
+    { name = "onnxruntime", specifier = ">=1.20" },
     { name = "pyserial", specifier = ">=3.5,<4" },
     { name = "smbus2", marker = "sys_platform == 'linux'", specifier = ">=0.5,<1" },
 ]
@@ -182,10 +183,7 @@ dev = [
     { name = "playwright", specifier = ">=1.66,<2" },
     { name = "pytest", specifier = ">=9.2.0" },
 ]
-sim = [
-    { name = "mujoco", specifier = ">=4.2,<5" },
-    { name = "onnxruntime", specifier = ">=1.20" },
-]
+sim = [{ name = "mujoco", specifier = ">=4.2,<5" }]
 
 [[package]]
 name = "cffi"

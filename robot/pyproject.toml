@@ -9,6 +9,7 @@ dependencies = [
     "av",
     "fastjsonschema>=2.22,<3",
     "numpy",
+    "onnxruntime>=1.20",
     "pyserial>=3.5,<4",
     "smbus2>=0.5,<1; sys_platform == 'linux'",
 ]
@@ -21,7 +22,6 @@ default-groups = ["dev", "sim"]
 # Only the simulated robot needs these, not the real one.
 sim = [
     "mujoco>=4.2,<5",
-    "onnxruntime>=1.20",
 ]
 dev = [
     "playwright>=1.66,<2",

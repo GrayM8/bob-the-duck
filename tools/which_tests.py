@@ -11,12 +11,13 @@ import re
 import subprocess
 import sys
 
-SIMULATOR = ["training/*", "training/open_duck/**", "robot/steady.py", "robot/servo_settings.toml"]  # what `import sim` reads
+MIND = [f"robot/{name}" for name in ("mind.py", "joints.toml", "falling.py", "steady.py", "servo_watch.py", "power_board.toml", "servo_settings.toml")]
+SIMULATOR = ["training/*", "training/open_duck/**", *MIND]  # what `import sim` reads
 MODEL = ["hardware/model/**", "hardware/body/**", "hardware/power-board/*", "docs/versions.py", *SIMULATOR]
 
 TESTS = {
     "body": ["hardware/body/**", "hardware/model/**", *SIMULATOR],
-    "model": [*MODEL, "shared/**", "hardware/build-page/**", "hardware/power-board-v3/design.py", "robot/joints.toml", "robot/pins.toml"],
+    "model": [*MODEL, "shared/**", "hardware/build-page/**", "hardware/power-board-v3/design.py", "robot/pins.toml"],
     "viewer": ["hardware/viewer/**", *MODEL],
     "simulation": ["training/**", "robot/*", "shared/**", "hardware/model/**", "hardware/body/**", "hardware/power-board/*"],
     "driving": ["robot/**", "shared/**", "training/**", "hardware/body/**"],
