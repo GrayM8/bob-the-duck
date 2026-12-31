@@ -173,6 +173,15 @@ def test_walks_askew_when_it_hangs_at_an_edge():
     assert did[-1][0] == "backing off" and wander.felt  # each side only once
 
 
+def test_starting_over_somewhere_else_is_no_hanging():
+    wander = at_an_edge()
+    hang(wander, 0.7)  # not long enough yet
+    assert wander.doing == "walking"
+    wander.start_over()
+    wander.walk, wander.way = np.array([0.25, 0, 0]), 0.0
+    assert "getting over" not in [doing for doing, _ in hang(wander, 0.6)]
+
+
 def test_rocking_at_the_edge_is_no_step_further():
     wander = at_an_edge()
     for i in range(50):
