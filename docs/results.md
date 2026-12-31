@@ -14,7 +14,7 @@
 | [Falls](#falls) | 7 | 3 | 0 | 4 |
 | [Edges and rugs](#edges-and-rugs) | 12 | 2 | **3** | 7 |
 | [Something in the way](#something-in-the-way) | 4 | 2 | 0 | 2 |
-| [Wandering](#wandering) | 11 | 3 | **2** | 6 |
+| [Wandering](#wandering) | 12 | 3 | **2** | 7 |
 | [Strength of the parts](#strength-of-the-parts) | 21 | 17 | **2** | 2 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 10 | 9 | **1** | 0 |
 | [Power and battery](#power-and-battery) | 15 | 11 | 0 | 4 |
@@ -661,6 +661,7 @@ He walks through furnished homes by himself.
 | **Hangs at rugs and door sills.** 20 homes with rugs and door sills of 8 mm, 40 minutes. He stands there although nothing is in his way. | never | **never, over 85 edges**<br>passes<br>Again with the turn at edges, on the robot of December 30. | Walk v2<br>Calculated Dec 30, 2026 |
 | **Turns back at rugs and door sills.** 48 homes with rugs and door sills of 8 mm, 3.2 hours, with a person walking about. How often he doesn't get over the edge and steps back. | none set | **at 11 of 749**<br>96 homes, 6.4 hours, with head v4.6. 810 hard hits on the gears in 10 minutes. The mark for the next walk. | Walk v2<br>Calculated Dec 30, 2026 |
 | **Falls at home on the soft sole.** 96 homes with rugs and door sills of 8 mm, 6.4 hours, with a person walking about, on the springs of sole v2.1. | never | **once in 96 homes**<br>**short**<br>With everything as it is in main since December 31. He fell over the shoe of the person walking past him. Turned back at 25 of 783 edges, 402 hard hits on the gears in 10 minutes, never stuck. Another computer gives slightly other falls. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/30daa29/robot/README.md) |
+| **Trips over somebody's shoe.** 60 homes, 4 hours on the soft sole, with somebody who keeps walking past his feet, far more than a real person would. Falls, and how often a shoe held him with his nose down for longer than a second. | none set | **fell 3 times, held 9 times**<br>Tried and not used: when the first side doesn't get him over an edge, he takes it for a shoe and steps back, and he stops when his nose goes down. With both he fell once and was held once, but at edges he turned back 1.4 to 1.7 times as often. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](../robot/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -761,6 +762,8 @@ cd robot && uv run judge_wander.py --with depth --homes 48 --first 900 --minutes
 cd robot && uv run judge_wander.py --with depth --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
 # Falls at home on the soft sole
 cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
+# Trips over somebody's shoe
+cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 60 --first 930 --minutes 4 --set busy=1 rugs=8 sills=8
 ```
 
 </details>
@@ -1246,7 +1249,7 @@ How far the soft sole gives way.
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
 | **Force at 3 mm.** How hard the sole pushes back when it is squeezed flat by 3 mm. | about 95 N, what the walk was judged with | **89 N**<br>passes<br>35 N at 0.5 mm, 50 at 1 mm, 75 at 2 mm. Calculated twice, the second time twice as fine. | Sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/body/README.md#how-a-lower-leg-works) |
-| **A sole cut from a sheet, only a trial.** Hard hits on the gears in 10 minutes, in all his ways of walking, on soles as foam or sponge rubber could be. He keeps the printed sole. | none set | **0 if it swallows three times as much, 809 if it is half as stiff too**<br>The printed sole has 32. With a straight force line 8, and 212 when it grips like rubber. He fell on none of them. | Walk v3.2, sole v2.1<br>Calculated [Dec 31, 2026](../training/README.md#a-sole-cut-from-a-sheet-only-as-a-trial) |
+| **A sole cut from a sheet, only a trial.** Hard hits on the gears in 10 minutes, in all his ways of walking, on soles as foam or sponge rubber could be. He keeps the printed sole. | none set | **0 if it swallows three times as much, 809 if it is half as stiff too**<br>The printed sole has 32. With a straight force line 8, and 212 when it grips like rubber. He fell on none of them. | Walk v3.2, sole v2.1<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/b1b9b48/training/README.md#a-sole-cut-from-a-sheet-only-as-a-trial) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 

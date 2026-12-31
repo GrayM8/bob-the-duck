@@ -5473,7 +5473,28 @@
      "got": "0 if it swallows three times as much, 809 if it is half as stiff too",
      "measured": false,
      "note": "The printed sole has 32. With a straight force line 8, and 212 when it grips like rubber. He fell on none of them.",
-     "from": "training/README.md#a-sole-cut-from-a-sheet-only-as-a-trial"
+     "from": "training/README.md#a-sole-cut-from-a-sheet-only-as-a-trial",
+     "commit": "b1b9b48"
+    }
+   ]
+  },
+  "wander-shoe": {
+   "group": "wandering",
+   "name": "Trips over somebody's shoe",
+   "what": "60 homes, 4 hours on the soft sole, with somebody who keeps walking past his feet, far more than a real person would. Falls, and how often a shoe held him with his nose down for longer than a second.",
+   "run": "cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 60 --first 930 --minutes 4 --set busy=1 rugs=8 sills=8",
+   "results": [
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "fell 3 times, held 9 times",
+     "measured": false,
+     "note": "Tried and not used: when the first side doesn't get him over an edge, he takes it for a shoe and steps back, and he stops when his nose goes down. With both he fell once and was held once, but at edges he turned back 1.4 to 1.7 times as often.",
+     "from": "robot/README.md"
     }
    ]
   }
