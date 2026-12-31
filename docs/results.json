@@ -4135,6 +4135,21 @@
      "note": "The two foot covers are stopped by an ankle screw after 6 mm. They may have to be tilted: not looked at yet.",
      "from": "hardware/model/README.md",
      "commit": "c01e9e0"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "body v4",
+      "inner frame v1.8",
+      "battery cradle v3.4",
+      "head v4.14",
+      "feet v3.4"
+     ],
+     "got": "720 of 720",
+     "measured": false,
+     "passed": true,
+     "note": "No part has changed since 718 of 720. The program took the foot covers off before the horn screws, which go in after them.",
+     "from": "hardware/model/README.md"
     }
    ]
   },

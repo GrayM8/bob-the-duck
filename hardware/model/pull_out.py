@@ -8,9 +8,12 @@ Shell parts come off the whole robot. For the parts inside, all shells are off a
 as a leg, lies on the bench by itself. A part may rub by as much as it does in its place, and after
 20 mm it is free: from there you can turn it, and a plug sooner. The hip swing servos don't come out in a straight line: they follow
 the tilted way that robot.py's building step describes.
+
+It ends with an error if a part is stuck, and GitHub runs it for every change.
 """
 
 import argparse
+import sys
 
 import numpy as np
 
@@ -116,7 +119,9 @@ def main():
     if unknown := set(args.parts) - known:
         parser.error(f"not in robot.py: {', '.join(unknown)}")
     count = len(args.parts or known)
-    print(f"{count - len(stuck(args.parts))} of {count} come off freely.")
+    caught = len(stuck(args.parts))
+    print(f"{count - caught} of {count} come off freely.")
+    sys.exit(bool(caught))
 
 
 if __name__ == "__main__":

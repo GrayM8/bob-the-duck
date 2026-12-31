@@ -62,7 +62,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `new_legs.py` | Our own lower legs and feet: which part goes where, their screws and the way of the ankles' wires |
 | `feet_apart.py` | How close the two feet come to each other while he walks, is driven about and gets up in simulation |
 | `leg_room.py` | Sweeps the leg past the body with every hip, knee and ankle angle combined, some 100,000 poses, and names everything closer than 3 mm |
-| `pull_out.py` | Slides every part out the way `robot.py` says it comes off, and tells what stops it |
+| `pull_out.py` | Slides every part out the way `robot.py` says it comes off, and tells what stops it. Ends with an error if a part is stuck |
 | `soft_stops.py` | How far the soft pads in hip and knee give way under the servo's push, and when solid parts meet behind them |
 
 `uv run export.py` writes everything into `_out/`. The first run takes about a minute, later ones a few seconds.

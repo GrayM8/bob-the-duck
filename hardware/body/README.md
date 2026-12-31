@@ -155,11 +155,11 @@ Trunk, neck, legs, feet and the head's bearing holder, drawn in `frame/`. The [3
 1. Press in the brass inserts: four in the spacer, eight in the foot plate, three in the foot cover.
 2. Inner shin plate onto the knee's driving horn, with a washer under each screw. Spacer onto it. Plug the ankle's cable into the knee servo's front socket.
 3. Outer shin plate onto the free horn and the spacer.
-4. Horns onto the ankle servo. Slide it up between the plates and hold it with four of its own small screws. Lay its cable into the channel, plug it in, tie it down.
-5. Foot on the bench: arms onto the plate, toe cap onto its two studs, cover over them, three screws from below, sole last.
-6. Foot onto the ankle's horns, four screws with washers on each side. Then ankle cap and shin guard.
+4. Foot on the bench, round the ankle servo: both horns onto the servo, an arm onto each horn, and the foot plate up between the arms with six screws. Slide the toe cap into the cover, lower both over the servo, and put in three screws from below. Then the sole. Last the eight horn screws with their washers, four on each side: the cover doesn't get past their heads.
+5. Slide the servo with the whole foot on it up between the shin plates and hold it with four of its own small screws. Lay its cable into the channel, plug it in, tie it down.
+6. Ankle cap and shin guard.
 
-**To change an ankle servo,** take off ankle cap and shin guard, undo the foot's eight horn screws and the four small ones, unplug it and slide it down. The leg stays on the robot.
+**To change an ankle servo or a foot cover,** take off ankle cap and shin guard, unplug the servo, undo its four small screws, and slide it down with the whole foot. The leg stays on the robot. On the bench, undo the eight horn screws first, then the sole and the three screws under it. Now the cover lifts straight up. For the servo, undo the arms' six screws as well.
 
 The depth camera is tilted 15 degrees down behind the flat face (`LOOK_DOWN` in `../model/parts/head_shell.py`). Standing with the head level, it sees the floor from about 0.47 m on and up to 10 degrees above level. More doesn't fit without making the head bigger: the plugs on the eyes' backs are in the way. The color camera stays level: it sees the floor from about 0.56 m on, and a standing person's face from about 1.9 m away.
 

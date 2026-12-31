@@ -16,7 +16,7 @@
 | [Something in the way](#something-in-the-way) | 4 | 2 | 0 | 2 |
 | [Wandering](#wandering) | 12 | 3 | **2** | 7 |
 | [Strength of the parts](#strength-of-the-parts) | 23 | 19 | **1** | 3 |
-| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 12 | 10 | **2** | 0 |
+| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 12 | 11 | **1** | 0 |
 | [Power and battery](#power-and-battery) | 15 | 11 | 0 | 4 |
 | [Sole](#sole) | 2 | 1 | 0 | 1 |
 | [The servo in the simulation](#the-servo-in-the-simulation) | 1 | 0 | 0 | 1 |
@@ -39,7 +39,6 @@ On real parts: **0 of 4** tests done. [The list](#to-do-on-the-real-parts) says 
 | [Edges and rugs](#edges-and-rugs) | **Falls off where the camera can't see the floor below** | never | 12 of 200 | Walk v2 |
 | [Strength of the parts](#strength-of-the-parts) | **Turn and tilt link with the head yoke** | 1.5 or more in 99 of 100 falls, and 1.2 or more in the hardest one | 1.56 and 1.16 | Neck links v2.7, head v4.13, walk v3.2, get-up v4, sole v2.1 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Gap between leg and body** | 3 mm or more | 1.1 mm | Body v3.6, inner frame v1.4, battery cradle v3.2, hips v4 |
-| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Every part comes off** | all of them | 718 of 720 | Body v4, inner frame v1.8, battery cradle v3.4, head v4.14, feet v3.4 |
 | [Edges and rugs](#edges-and-rugs) | **Hangs at rugs and door sills** | no more often than walk v2, give or take 3 | rugs of 6 and 8 mm 5 and 12 times, sills of 6 and 10 mm 4 and 17 | Walk v3.2, get-up v4 |
 | [Wandering](#wandering) | **Hits on the gears while wandering** | under 50 a minute | 286 a minute | Walk v2, sole v2.1 |
 | [Wandering](#wandering) | **Falls at home on the soft sole** | never | once in 96 homes | Walk v3.2, get-up v4, sole v2.1 |
@@ -1067,7 +1066,7 @@ Checked on the 3D model, with all joints moving.
 | **Wires that bend too sharply.** Each has a smallest radius that doesn't hurt it. | none | **none of 56**<br>passes<br>The regulator's two pairs, the last ones that were too sharp, bend at 6.2 mm or more now, where 5.6 are needed. | Wiring v6<br>Calculated Dec 30, 2026 |
 | **Gap between leg and body.** Every hip, knee and ankle angle the rules allow, combined. | 3 mm or more | **1.1 mm**<br>**short**<br>Between hip carrier and hip bracket, in 56 of 102,564 poses, worst with the hip leaned in by 20 degrees. 1.9 mm at the battery cradle. All else keeps 3 mm. Run on main at ec3c47b. | Body v3.6, inner frame v1.4, battery cradle v3.2, hips v4<br>Calculated Dec 30, 2026 |
 | **Head against neck and body.** 8,000 random poses inside the rule for how far the head may move. | nothing touches | **nothing touched**<br>passes | Head v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/1ab609a/hardware/body/README.md) |
-| **Every part comes off.** Slides each part out the way the building steps say. | all of them | **718 of 720**<br>**short**<br>The two foot covers are stopped by an ankle screw after 6 mm. They may have to be tilted: not looked at yet. | Body v4, inner frame v1.8, battery cradle v3.4, head v4.14, feet v3.4<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/c01e9e0/hardware/model/README.md) |
+| **Every part comes off.** Slides each part out the way the building steps say. | all of them | **720 of 720**<br>passes<br>No part has changed since 718 of 720. The program took the foot covers off before the horn screws, which go in after them. | Body v4, inner frame v1.8, battery cradle v3.4, head v4.14, feet v3.4<br>Calculated [Dec 31, 2026](../hardware/model/README.md) |
 | **How long the hips' cables last.** Hours of walking until the first strand breaks in a cable at the hips or to the knees, by the stricter of two curves for copper. The worst of nine cases for each loop: three lengths, and springy, half soft or fully soft. | 300 hours or more | **1,777 hours**<br>passes<br>To the hip swing servo, with thin strands of 0.05 mm, and 184 hours with ordinary wire. It was 2,944 with walk v2. The knee's cable at the thigh, the weakest until now, went from 1,501 to 3,743. | Wiring v6, hip bracket v1.5, hip blocks v3.1, walk v3.2<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/7b135e2/hardware/model/bending_wire.md) |
 | **How long the wires in the head's tray last.** Looks to both sides, 60 degrees each, until the first strand breaks in a wire of the tray that lets the head turn. | 100,000 looks or more | **119,812 looks**<br>passes<br>The second ground wire, with thin strands of 0.05 mm, 26,167 with ordinary wire. The seven thin wires are in there too and last 139,603 or more. | Wiring v6, neck links v2.5<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/933f0df/hardware/model/bending_wire.md) |
 | **Wires that go through each other.** Pairs of cables that are deeper in each other than half a wire, in 99 poses. Soft cables may lean on each other. | none | **none**<br>passes<br>In 163 poses. Eight pairs lean on each other, by 0.7 mm at most. | Wiring v6<br>Calculated Dec 30, 2026 |
@@ -1115,6 +1114,7 @@ Checked on the 3D model, with all joints moving.
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Body v4, inner frame v1.8, battery cradle v3.4, head v4.14, feet v3.4 | 720 of 720 | passes<br>No part has changed since 718 of 720. The program took the foot covers off before the horn screws, which go in after them. | Calculated [Dec 31, 2026](../hardware/model/README.md) |
 | Body v4, inner frame v1.8, battery cradle v3.4, head v4.14, feet v3.4 | 718 of 720 | **short**<br>The two foot covers are stopped by an ankle screw after 6 mm. They may have to be tilted: not looked at yet. | Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/c01e9e0/hardware/model/README.md) |
 | Head v4.10, neck v4.3, neck links v2.3, body v3.9, inner frame v1.6, battery cradle v3.3, hips v4.2, legs v3.2, feet v3.4 | 659 of 659 | passes<br>All of them, with the wider wire tray. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/757ba03/hardware/model/README.md) |
 | Head v4.6, neck v4, neck links v2, body v3.6, inner frame v1.4, battery cradle v3.2, hips v4, legs v3.2, feet v3.4 | 646 of 646 | passes<br>For the first time all of them. The parts on the head's back, floor and face carrier leave together with it and come apart on the table, as in the building steps. | Calculated Dec 30, 2026 |
