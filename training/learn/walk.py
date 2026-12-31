@@ -1173,7 +1173,7 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         ),
         "hard_steps": RewardTermCfg(
             func=hard_steps,
-            weight=-1.0,
+            weight=-1.4,
             params={"weight": model.body_subtreemass[0] * 9.81, "gentle": 1.5},
         ),
         "strained_gears": RewardTermCfg(
@@ -1477,7 +1477,7 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         cfg.rewards["stalling"] = RewardTermCfg(func=Stalling, weight=-10.0, params={"enough": 0.95, "seconds": 0.5})
         # Without this it slowly turns while it should walk straight ahead.
         cfg.rewards["follow_turn"].weight, cfg.rewards["follow_turn"].params["std"] = 4.0, 0.2
-        cfg.rewards["follow_speed"].weight, cfg.rewards["follow_speed"].params["least"] = 5.0, 0.05
+        cfg.rewards["follow_speed"].weight, cfg.rewards["follow_speed"].params["least"] = 5.0, 0.035
         cfg.rewards["slipping"] = RewardTermCfg(func=slipping, weight=-1.0, params={"asset_cfg": soles})
         cfg.observations["critic"].terms["feet_down"] = ObservationTermCfg(func=feet_down_or_not)
         cfg.events["shove"].func, cfg.events["shove"].interval_range_s = shove, (1.5, 4.5)
