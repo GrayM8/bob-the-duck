@@ -871,7 +871,7 @@ link = "https://www.prusa3d.com/product/heat-set-inserts-m3-standard-100-pcs/"
 also = { shop = "CNC Kitchen, their maker, sold out", price = 10.90, link = "https://cnckitchenus.store/products/heat-set-insert-m3-x-5-7-100-pieces" }
 read = 2026-12-30
 how = "page"
-note = "It has to be the 5.7 mm long one. The robot takes 98 and the two small fit tests eight, so one pack is six short. Each new hood after a fall takes six more."
+note = "It has to be the 5.7 mm long one. The robot takes 105 and the two small fit tests eight, so one pack is 13 short. Each new hood after a fall takes six more."
 
 [[part]]
 group = "Screws and small metal parts"
@@ -1083,6 +1083,19 @@ how = "page"
 
 [[part]]
 group = "Screws and small metal parts"
+name = "M2.5 x 30 screw"
+for = "Two of them lie lengthwise inside the back cage's feet, as a steel bar does in concrete, so that the feet don't break in a fall."
+model = ["screw_m2_5x30_socket"]
+reserve = 0.1
+packs = [[12, 3.95], [50, 12.95]]
+shop = "RTL Fasteners"
+code = "MS1545"
+link = "https://www.rtlfasteners.com/RC/ss4.html"
+read = 2026-12-31
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
 name = "M2 x 6 screw"
 for = "Head."
 model = ["screw_m2x6_socket"]
@@ -1146,7 +1159,7 @@ note = "We found no shop on this list that has it."
 [[part]]
 group = "Screws and small metal parts"
 name = "2 x 8 self-tapping screw for plastic, 50 pieces"
-for = "Eight servo screws that go through thicker plastic: four at the nod servo, two each at the neck servo and the turn servo."
+for = "Ten servo screws that go through thicker plastic: four each at the neck servo and the nod servo, two at the turn servo."
 model = ["servo_case_screw_2x8"]
 reserve = 0.1
 packs = [[50, 5.00]]

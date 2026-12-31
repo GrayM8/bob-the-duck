@@ -1,11 +1,12 @@
 """What holds the trunk frame together: its screws and brass inserts, and those of the boards on it.
 
-The shapes and the places of the screws come from hardware/body/frame/. Five kinds of screws hold everything: M3 x 16,
-M3 x 10, the PA2 x 6 that come with the servos, M2.5 x 6 for the motion sensor and the servo board, and four M3 x 8 with
-countersunk heads, because the hip servos lie right against them.
+The shapes and the places of the screws come from hardware/body/frame/. Six kinds of screws hold everything: M3 x 16,
+M3 x 10, the PA2 x 6 that come with the servos, M2.5 x 6 for the motion sensor and the servo board, four M3 x 8 with
+countersunk heads, because the hip servos lie right against them, and two long M2.5 x 30 that lie inside the back cage's feet.
 """
 
 import sys
+from dataclasses import replace
 
 from core import Item
 from parts import hardware, trunk
@@ -13,6 +14,7 @@ from parts import hardware, trunk
 sys.path.append(str(trunk.FRAME))
 UP, DOWN, FRONT, BACK = (0, 0, 1), (0, 0, -1), (1, 0, 0), (-1, 0, 0)
 LONG, SHORT, SMALL, SUNK = hardware.screw("M3", 16), hardware.screw("M3", 10), hardware.screw("M2.5", 6), hardware.screw("M3", 8, "flat")
+BAR = hardware.screw("M2.5", 30)
 
 
 def places():
@@ -42,6 +44,10 @@ def screws(items: dict[str, Item]) -> list[Item]:
         if face:
             found.append(Item(pocket, hardware.insert("M3"), "trunk", "body", tidy(face), facing(out), items[into].pull, 30, (into,), (into, through, bolt, "trunk_top_front")))
 
+    def cover_insert(name, into, face, out):
+        """For a screw that holds one of the body's covers."""
+        found.append(Item(f"{name}_insert", hardware.insert("M3"), "trunk", "body", tidy(face), facing(out), items[into].pull, 30, (into,), (into,)))
+
     for x, y in carrier.FRONT_SCREWS:
         join("carrier", LONG, "trunk_bottom", "trunk_top_front", (x, y, carrier.FACE - carrier.FRONT_EAR), DOWN, (x, y, carrier.FACE))
     for x, y in carrier.REAR_SCREWS:
@@ -53,6 +59,9 @@ def screws(items: dict[str, Item]) -> list[Item]:
     for x, z in cage.J4:
         for side in (1, -1):
             join("deck", SUNK, "trunk_top_front", "trunk_top_back", (x, side * (deck.SUNK - 0.1), z), (0, side, 0), (x, side * (cage.TUBE + cage.PAD), z))
+    y, z, x, *_ = cage.LONG
+    for n, side in enumerate((1, -1), 1):  # these join nothing. They are in before the cage goes onto the deck, and come off with it
+        found.append(replace(screw(f"foot_screw_{n}", BAR, items["trunk_top_back"], (x, side * y, z), FRONT, ()), rides="trunk_top_back"))
     for y, z in deck.PLATE_SCREWS:
         join("neck_plate", CASE, "neck_plate", "trunk_top_front", (deck.NOSE + deck.UNDER, y, z), FRONT)
     for y, z in holder.SCREWS:
@@ -70,4 +79,7 @@ def screws(items: dict[str, Item]) -> list[Item]:
         join("button", SHORT, "button_housing", "battery_cradle", tuple(seat + button.OUT * button.EAR), tuple(button.OUT), tuple(seat))
     x, y = cradle.EAR
     join("battery_bar", SHORT, "battery_bar", "battery_cradle", (x, y, cradle.PRONGS[0][0] + 3.4), UP, (x, y, cradle.PRONGS[0][0] - 0.05), only=True)
+    for name, x in zip(("front_belly", "rear_belly"), carrier.BELLIES):
+        cover_insert(name, "trunk_bottom", (x, 0, carrier.FOOT), DOWN)
+    cover_insert("tail", "trunk_top_back", (cage.END, *cage.TAIL), BACK)
     return found

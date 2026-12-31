@@ -40,11 +40,13 @@ def cradle():
     out = SIDE + WALL
     s = box(BACK, X1 + WALL, -out, out, Z0 - WALL, Z1 + WALL)                                                    # tube round the battery
     jy, jz = JACK
-    s += prism("front", [(-41, Z1 - 6), (9, Z1 - 6), (9, 54), (6, 57), (-6, 57), (-9, 54), (-9, jz + 7), (-13, jz + 11), (-36, jz + 11), (-41, jz + 6)], BACK, BACK + PLATE)
+    s += prism("front", [(-41, Z1 - 6), (9, Z1 - 6), (9, 54), (6, 57), (-6, 57), (-9, 54), (-9, 52), (-27, 52), (-28.6, jz + 7.6), (-39.4, jz + 7.6), (-41, jz + 6)], BACK, BACK + PLATE)
     # the sloped seat for the power button's housing, on a fin. Tie the wires to the fin through its window
     s += power_button.seat(BACK + PLATE)
     s += prism("side", [(BACK, Z1), (BACK, 51), (-142, 52), (-121, 73), (-121, Z1)], -8.6, -6.2) - prism("side", corners(-137.5, -125, 43, 55.5, 4.5), -9, 0)
     s -= power_button.seat_cuts()
+    # The plate ends low and beveled, because the tail's back may bend in when he falls on it. In the middle it slopes toward the seat, as steeply as still prints without supports
+    s -= prism("side", [(BACK, 51), (-139.8, 58.6), (-139.8, 64), (BACK - 1, 64), (BACK - 1, 51)], -9.01, 10) + prism("side", [(BACK, 50), (BACK + 2, 52), (BACK - 1, 53), (BACK - 1, 50)], -28, -9)
     s += prism("top", [(BACK, SIDE), (BACK, SIDE + 8.5), (BACK + 2.7, SIDE + 11.2), (BAR - .7, SIDE + 11.2), (BAR - .7, SIDE)], Z0 - WALL, PRONGS[0][0] - .05)     # the bar's screw
     # behind the bar's slot the side walls are taller: in a fall on the tail the battery pushes the bar back, and pulls hard on what is above the slot
     # the jack leaves less room on the right, but the left side carries more, for the bar's screw is there
@@ -67,7 +69,7 @@ def cradle():
     # behind the battery the side walls are thicker inside: the battery just passes, without its foam
     s += both(box(BACK, X0 - .1, SIDE - .9, SIDE + .1, Z0 - .1, Z1 + .1))
     s -= prism("side", slot(.25), -50, 50)                                                                         # the bar
-    s -= box(BACK - 1, BAR - .3, 10, 27, Z1 - 1, Z1 + WALL + 1)                                                   # wires up to the button
+    s -= box(BACK - 1, BAR + 1.7, 10, 27, Z1 - 1, Z1 + WALL + 1)                                                  # wires up to the button, and room to pull the battery's plug apart
     s -= rod(JACK_HOLE, (BACK - 1, jy, jz), (BACK + 4, jy, jz)) + rod(16, (BACK + JACK_PLATE, jy, jz), (BACK + 4, jy, jz))
     for x in (-122, -89):                                                                                          # lighter, and lets heat out
         s -= prism("side", corners(x, x + 25, 13, 28, 5), -50, 50)

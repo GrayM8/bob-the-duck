@@ -88,9 +88,7 @@ class Room:
 
     def fill(self, low, high):
         """Nothing may run through this box."""
-        a, b = (np.round((np.array(corner) - self.field.low) / self.field.step).astype(int) for corner in (low, high))
-        self.field.far[tuple(map(slice, a, b))] = 0
-        self.field.__dict__.pop("slopes", None)
+        self.field.shut(low, high)
 
     def outside(self, points: np.ndarray) -> np.ndarray:
         """Those of the points that are not in this space."""
@@ -239,11 +237,15 @@ def find_all(ways: dict[str, Way], file: Path, room: Room):
     """The ways named on the command line, or all, in the order of the list. Those that stay count as solid."""
     wanted = [name for name in ways if name in sys.argv[1:]] or list(ways)
     known = {name: one for name, one in read(file).items() if name in ways and name not in wanted}
+    ends = [one.end for one in ways.values()]
     for name in [*known, *wanted]:
         if name not in known:
             known[name] = solve(name, ways[name], room)
             write({key: one for key, one in read(file).items() if key in ways} | {name: known[name]}, file)
-        room.add(strands(known[name]["points"][0], known[name].get("thin"), ways[name].half), ways[name].d / 2)
+        line = known[name]["points"][0]
+        if ends.count(ways[name].end) > 1:
+            line = line[:-9]  # two wires share this pin, so the other one has to get there too
+        room.add(strands(line, known[name].get("thin"), ways[name].half), ways[name].d / 2)
 
 
 def way(file: Path, wire: str) -> tuple:

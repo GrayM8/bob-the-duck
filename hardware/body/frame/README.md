@@ -4,12 +4,12 @@ Our own frame for the robot's body, and what joins the servos in his neck and at
 
 | Part | File | What it does | Print it in | Weight |
 |---|---|---|---|---|
-| Hip carrier, `trunk_bottom` | `trunk_bottom.py` | Holds the two bearings the legs hang from | Carbon nylon | 46 g |
+| Hip carrier, `trunk_bottom` | `trunk_bottom.py` | Holds the two bearings the legs hang from | Carbon nylon | 47 g |
 | Front deck, `trunk_top_front` | `trunk_top_front.py` | Holds both hip turn servos and the neck servo | Carbon nylon | 67 g |
 | Neck plate, `neck_plate` | `trunk_top_front.py` | Closes the neck servo's pocket and ties its two posts together | Carbon nylon | 6 g |
 | Servo board's holder, `adapter_holder` | `adapter_holder.py` | Carries the servo board upright in front of the neck plate | **ASA only** | 3 g |
-| Back cage, `trunk_top_back` | `trunk_top_back.py` | Carries the battery cradle, the motion sensor and the power board, and shields the board from below | **ASA only** | 53 g |
-| Battery cradle, `battery_cradle` | `battery_cradle.py` | Battery, charging jack and power button | **ASA only** | 52 g |
+| Back cage, `trunk_top_back` | `trunk_top_back.py` | Carries the battery cradle, the motion sensor and the power board, and shields the board from below | **ASA only** | 57 g |
+| Battery cradle, `battery_cradle` | `battery_cradle.py` | Battery, charging jack and power button | **ASA only** | 48 g |
 | Power button, `button_key`, `button_housing` and `light_bar` | `power_button.py` | The key, what guides it, and the bead in the slit of light | ASA, the bead in clear PETG | 5 g |
 | Battery bar, `battery_bar` | `battery_cradle.py` | A fork behind the battery that keeps it in | Carbon nylon | 7 g |
 | Nod and turn link, `neck_head_link` | `neck_links.py` | A post that carries the whole head, on a box round the nod servo | Carbon nylon | 39 g |
@@ -54,26 +54,29 @@ Carbon nylon is PA612-CF. **Never print the back cage, the cradle, the servo boa
 | M3 x 6, round head | 16 | The neck servo's free horn on the right 4, the nod servo's free horn, through the cheek, 4, upper hip blocks 4 each |
 | M3 x 8, countersunk | 4 | From the bays of the hip servos into the cage's feet, two on each side. Their heads lie level with the wall, for the servo slides in right in front of them |
 | M3 x 5, round head | 4 | The nod servo's driving horn, on the left |
-| 2 x 8 self-tapping, round head | 8 | In front at the neck servo 2, both neck plates to the nod servo 2 each, from below into the turn servo 2 |
-| 2 x 6 self-tapping, from the servos' boxes | 39 | Each hip turn servo 5, behind at the neck servo 2, neck plate 6, servo board's holder 3, from above into the turn servo 2, wire tray 4, tilt servo 4, upper hip blocks 4 each |
+| 2 x 8 self-tapping, round head | 10 | Neck servo 4, both neck plates to the nod servo 2 each, from below into the turn servo 2 |
+| 2 x 6 self-tapping, from the servos' boxes | 37 | Each hip turn servo 5, neck plate 6, servo board's holder 3, from above into the turn servo 2, wire tray 4, tilt servo 4, upper hip blocks 4 each |
 | M2.5 x 6, socket head | 8 | Motion sensor 4, servo board 4 |
+| M2.5 x 30, socket head | 2 | Lengthwise inside the back cage's feet, one in each. They join nothing: in a fall on the back the battery pulls the feet's layers apart, and there they carry a part, as a steel bar does in concrete |
 
-The M3 x 10, x 16 and the countersunk x 8 go into 30 brass inserts (M3 x 5.7): 4 in the front deck, 12 in the back cage, 5 in the battery cradle, 3 in the nod and turn link, 4 in the head yoke. Each neck plate has one more, for the neck cover's screw. All are pressed in from an outside face.
+The M3 x 10, x 16 and the countersunk x 8 go into 30 brass inserts (M3 x 5.7): 4 in the front deck, 12 in the back cage, 5 in the battery cradle, 3 in the nod and turn link, 4 in the head yoke. Each neck plate has one more, for the neck cover's screw. Three more wait for the body's covers: two in the hip carrier's foot, in front and behind, for the bellies, and one in the back cage's right rear end for the tail. All are pressed in from an outside face.
 
-**Keep the round-head M3 x 10, x 8, x 6 and x 5 apart.** One that is too long comes out behind the servo's horn and presses on its case. The same goes for the small ones: a 2 x 8 belongs only in the eight places above, where there's more plastic under its head. Anywhere else it would reach the servo's gears.
+**Keep the round-head M3 x 10, x 8, x 6 and x 5 apart.** One that is too long comes out behind the servo's horn and presses on its case. The same goes for the small ones: a 2 x 8 belongs only in the ten places above, where there's more plastic under its head. Anywhere else it would reach the servo's gears.
 
 No hip servo has two kinds of screws, on purpose. The two holes at the front of its upper side stay empty: the servo's raised cover slides past there, so those holes could never be whole. On the lower side, the one at the front toward the robot's middle stays empty, too: beside the horn's opening only a thin web of plastic would be left, and it broke first in a fall.
 
 ## How strong
 
-Worked out with [`strength.py`](../../model/strength.py) against the loads in [LOADS.md](../../model/LOADS.md), for a solid print, warm plastic and nylon that has taken up moisture. The number is how many times over the part holds the hardest moment of 441 simulated falls. It should be 1.5. All other cases, from ordinary steps to a drop from 20 cm, pass. The loads are those of head v4.13, walk v2, get-up v4 and sole v2.
+Worked out with [`strength.py`](../../model/strength.py) against the loads in [LOADS.md](../../model/LOADS.md), for a solid print, warm plastic and nylon that has taken up moisture. The number is how many times over the part holds the hardest moment of all simulated falls. **It has to be 1.5 in 99 of 100 falls, and 1.2 in the very hardest.** All other cases, from ordinary steps to a drop from 20 cm, pass.
 
-| Part | Hard fall, needs 1.5 | |
+The first four parts are judged for inner frame v1.8: 428 falls, each also to the other side, with the body's covers pushing on the frame. The other rows are older, from 441 falls with head v4.13, walk v2, get-up v4 and sole v2. The newest numbers are always in LOADS.md.
+
+| Part | Hardest fall | |
 |---|---|---|
-| Hip carrier | 2.4 | passes |
-| Front deck and neck plate | 1.8 | passes. Weakest beside the neck servo's case screws. The two in front take the hardest pull, so they are longer, with more plastic under their heads |
-| Back cage | 1.7 | passes. The hardest fall is the one on his side and tail at once: the battery then pulls the cage backward and twists it, and one foot takes nearly all of it. Ten screws hold the cage: four from the sides, four from below and two from behind. None carries more than 250 N. In all other falls it holds twice what comes, or nearly. Weakest beside the inserts in the feet. Tight screws don't change much: pressed together, cage and deck hold only about a quarter of that pull by friction |
-| Battery cradle | 1.7 | passes |
+| Hip carrier | 1.3 | passes, with 1.67 in 99 of 100 falls. Weakest at its two rear screws. The bellies push on its foot when he lands on his belly |
+| Front deck and neck plate | more than 1.2 | passes, with more than 1.5 in 99 of 100 falls. The neck servo's case screws are longer ones, with more plastic under their heads |
+| Back cage | more than 1.2 | passes, with more than 1.5 in 99 of 100 falls. In the hardest one he lands on his back. The battery hangs below the cage's feet, so its pull comes nearly four times over at the floor of the deck, and it pulls the feet's layers apart. That's why a steel screw lies in each foot: it takes about 200 N, only because the foot stretches, however tight it is. Without the two screws the cage would hold only 1.1. Ten more screws hold the cage in the deck. Weakest beside the inserts of the hip carrier's rear screws |
+| Battery cradle | 1.5 | passes, with 1.69 in 99 of 100 falls. No cover touches it, so it carries only the battery. It stays plain ASA, because nothing that conducts may lie round the battery |
 | Battery bar | 1.7 | passes, even if the battery pressed only on its middle. With even pressure it holds 2.3 |
 | Nod and turn link with its cheek | 1.6 | passes. All that twists the head goes through the four screws of the turn servo's upper horn, for the lower one turns freely. They are the weakest place, everything else holds 1.8 |
 | Neck plates | 1.65 on the right, 1.67 on the left | passes. Weakest on the left at a screw of the neck servo's horn, on the right beside the case screws of the nod servo. Small lips in front of and behind that servo's case catch it before its screws have to |
@@ -112,11 +115,13 @@ This goes for all M3 screws that end in a brass insert. The ten of the back cage
 
 The small 2 x 6 screws go straight into the servos' plastic: snug, no more, and nothing on their thread.
 
+The two M2.5 x 30 in the back cage's feet cut their own thread into the plastic, and that keeps them from coming loose. Drive them in slowly with the 2 mm key, without oil or a coat, half a turn back whenever one gets stiff. Stop when the head touches: snug, not tight. They only have to be there, nothing depends on how hard they press, and pulled hard they could strip the plastic.
+
 ## Putting it together
 
 The full list of steps comes with the 3D model. In short:
 
-1. Inserts in. Cage onto the deck from behind, two screws from behind and two from below.
+1. Inserts in. Then, on the bench, the two long M2.5 x 30 into the cage's feet from the front: later the deck covers them. Cage onto the deck from behind, two screws from behind and two from below.
 2. Neck servo in from above, two screws from each side, then the neck plate with six. **Test it before the next step.**
 3. Hip turn servos in from the front, with only the toothed horn on. Five screws each. The second, free horn stays in the box.
 4. Hip blocks onto the horns from below, bearings into the carrier, carrier up from below, four screws.

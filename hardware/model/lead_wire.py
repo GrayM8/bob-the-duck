@@ -94,6 +94,13 @@ class Field:
         start, stop = np.maximum(first, 0), np.minimum(last + 1, taken.shape)
         taken[tuple(map(slice, start, stop))] |= alone[tuple(map(slice, start - first, stop - first))]
 
+    def shut(self, low, high):
+        """Counts this box as solid."""
+        lines = [first + self.step * np.arange(count) for first, count in zip(self.low, self.far.shape)]
+        x, y, z = (np.maximum(np.maximum(a - line, line - b), 0).astype(np.float32) ** 2 for a, line, b in zip(low, lines, high))
+        self.far = np.minimum(self.far, np.sqrt(x[:, None, None] + y[None, :, None] + z[None, None, :]))
+        self.__dict__.pop("slopes", None)
+
     @cached_property
     def slopes(self) -> list[np.ndarray]:
         return [slope.astype(np.float32) for slope in np.gradient(self.far, self.step)]

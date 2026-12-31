@@ -54,18 +54,18 @@ from parts.power_board import POWER_BOARD, THICK
 CABLES = Path(__file__).with_name("cables.md")
 MOST_CAPACITANCE = 2000  # uF on the servos' supply. More, and switching on could trip the battery's protection
 
-PLUG_AT: Vec = (-140.5, 18, 42)  # where the two halves of the battery's plug meet
+PLUG_AT: Vec = (-132.7, 14.1, 42.8)  # where the two halves of the battery's plug meet: in the free room under the power button, away from the tail's back, which bends in when he falls on it
 BOARD_AT: Vec = (-85.5, 0, 79.5 + THICK)  # the middle of its top face. The mount's beams meet its underside at 79.5
 
 
 # ---------------------------------------------------------------- places
 def items() -> list[Item]:
     """The parts the wires need, on top of the battery, jack, switch and regulator in robot.py."""
-    plug = turn_for((0, 0, 1), (0, 1, 0))  # upright: the battery's wires come from below and need only one wide turn
+    plug = turn_for((0.6, -0.45, 0.66), (0, 1, 0))  # it leans the way to the power board, so no thick wire needs a tight turn
     return [
         # Behind the battery bar on the left, reached through the back once the tail is off. Pull the pair out on its wires, then unplug it
-        Item("battery_plug_female", power.xt30_female(), "trunk", "body", PLUG_AT, plug, (0, 0, -1), 7, may_touch=("battery_plug_male",), decided=False, rides="battery_plug_male"),
-        Item("battery_plug_male", power.xt30_male(), "trunk", "body", PLUG_AT, plug, (-1, 0, 0), 7, may_touch=("battery_plug_female",), decided=False),
+        Item("battery_plug_female", power.xt30_female(), "trunk", "body", PLUG_AT, plug, (-0.6, 0.45, -0.66), 7, may_touch=("battery_plug_male",), decided=False, rides="battery_plug_male"),
+        Item("battery_plug_male", power.xt30_male(), "trunk", "body", PLUG_AT, plug, (-0.894, 0.447, 0), 7, may_touch=("battery_plug_female",), decided=False),
         # Over the rear deck. Its fuse and servo sockets are on top, the head's and the tail's sockets at the back
         Item("power_board", POWER_BOARD, "trunk", "body", BOARD_AT, (0, 0, 0), (0, 0, 1), 5, may_touch=("trunk_top_back",)),
     ]  # fmt: skip

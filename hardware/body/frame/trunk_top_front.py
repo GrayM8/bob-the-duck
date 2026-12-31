@@ -99,10 +99,10 @@ def build():
     cuts.append(prism("side", [(-9.1, NECK_TOP), (10.3, NECK_TOP), (10.3 + 99 - NECK_TOP, 99), (-9.1, 99)], -30, -14))                      # the neck servo's plugs
     # neck servo: its raised label (left) and cover (right) slide past, and two screws
     cuts += [prism("top", [(-6.2, 10), (-6.2, 17.45), (8.2, 17.45), (9.5, 16.15), (9.5, 10)], NECK_FLOOR, 99), prism("top", [(-8.45, -10), (-8.45, -18.1), (10.45, -18.1), (12.6, -15.95), (12.6, -10)], 60, 99)]
-    for k, z, seat in ((1, 61, 19.1), (-1, 57.25, 18.9)):
+    for k, z, seat in ((1, 61, 20.6), (-1, 57.25, 20.4)):
         for x in (11.25, -9.25)[:SCREWS]:
-            head = seat + (2 if x > 0 else 0)   # in a fall most of the pull is at the front ones, so they are 2 x 8 with thicker plastic. Behind, the hip's servo leaves no room for that
-            cuts += [lying(2.5, (x, k * 10, z), (x, k * 30, z), UP), lying(4.8, (x, k * head, z), (x, k * 30, z), UP)]
+            # 2 x 8 with 4.5 mm of plastic under their heads, for in a fall they pull hard. Any thicker, and the hip's servo couldn't slide in past the front ones and would touch the rear ones
+            cuts += [lying(2.5, (x, k * 10, z), (x, k * 30, z), UP), lying(4.8, (x, k * seat, z), (x, k * 30, z), UP)]
     for y, z in PLATE_SCREWS:
         cuts.append(rod(rules.PILOT_TAPPING["M2"], (NOSE - 5, y, z), (30, y, z)))
     for x, y in J1_FRONT:
