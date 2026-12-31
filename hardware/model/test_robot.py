@@ -94,6 +94,7 @@ KEYS = {  # screw, as its part's id says it: the tool in the build step
     r"m2_5x\d+_socket": "2 mm",
     r"m2x\d+_socket": "1.5 mm",
     r"m2x\d+_flat": "1.3 mm",
+    r"m3x\d+_flat": "2 mm",
     r"servo_case|3x5_wide": "Phillips",
 }
 

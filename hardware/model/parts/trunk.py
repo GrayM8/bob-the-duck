@@ -58,10 +58,10 @@ def _printed(id: str, name: str, purpose: str, material: str, cm3: float) -> Par
 # The volumes are checked in test_new_frame.py. The weight is for a solid print: every wall here is filled up by its loops.
 PARTS = {
     "trunk_bottom": _printed("trunk_bottom", "Hip carrier", "The bottom of the body's frame. It holds the two bearings the legs hang from.", NYLON, 44.9),
-    "trunk_top_front": _printed("trunk_top_front", "Front deck", "The front half of the body's frame. It holds the neck servo and both hip turn servos.", NYLON, 65.2),
+    "trunk_top_front": _printed("trunk_top_front", "Front deck", "The front half of the body's frame. It holds the neck servo and both hip turn servos.", NYLON, 65.0),
     "neck_plate": _printed("neck_plate", "Neck plate", "Closes the neck servo's pocket in front. It takes the servo's push forward.", NYLON, 6.3),
     "adapter_holder": _printed("adapter_holder", "Servo board's holder", "Carries the servo board upright in front of the neck plate, and keeps its bare metal away from the carbon in that plate.", ASA, 3.1),
-    "trunk_top_back": _printed("trunk_top_back", "Back cage", "The back half of the body's frame. It carries the battery cradle, the motion sensor and the power board, and shields the board from below.", ASA, 51.8),
+    "trunk_top_back": _printed("trunk_top_back", "Back cage", "The back half of the body's frame. It carries the battery cradle, the motion sensor and the power board, and shields the board from below.", ASA, 52.3),
     "battery_cradle": _printed("battery_cradle", "Battery cradle", "Holds the battery, the charging jack and the power button, so the tail comes off without wires.", ASA, 49.4),
     "battery_bar": _printed("battery_bar", "Battery bar", "A fork that goes across behind the battery, past its wires, and keeps it in.", NYLON, 6.3),
     "button_key": _printed("button_key", "Power button", "The small black key on the back. Push it in and he is on, push it again and he is off. It is flush while he is on.", ASA, 0.72),

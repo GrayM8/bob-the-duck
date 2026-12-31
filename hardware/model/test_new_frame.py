@@ -57,8 +57,8 @@ def our_screws(items):
     return [item for id, item in items.items() if id.startswith(names)]
 
 
-def test_only_six_kinds_of_screws(items):
-    assert Counter(item.part.name for item in our_screws(items)) == {"M3 x 16 screw": 8, "M3 x 10 screw": 15, "M3 x 10 round-head screw": 3, "Servo case screw 2 x 6": 24, "Servo case screw 2 x 8": 4, "M2.5 x 6 screw": 4}
+def test_only_seven_kinds_of_screws(items):
+    assert Counter(item.part.name for item in our_screws(items)) == {"M3 x 16 screw": 8, "M3 x 10 screw": 15, "M3 x 10 round-head screw": 3, "M3 x 8 countersunk screw": 4, "Servo case screw 2 x 6": 24, "Servo case screw 2 x 8": 4, "M2.5 x 6 screw": 4}
 
 
 def test_every_screw_has_a_hole_and_a_whole_ring_of_plastic_under_its_head(items, solid):
@@ -71,7 +71,10 @@ def test_every_screw_has_a_hole_and_a_whole_ring_of_plastic_under_its_head(items
         part = solid(through)
         assert (tube(screw, 0.05, 1.5, 0, inside) ^ part).volume() < 0.05, f"{screw.id} runs into {through}"
         room = 0.3 if inside > 1.2 else 0.35  # the hole is wider than the screw
-        ring = tube(screw, 0.05, thick, inside + room, outside)
+        near = 0.05
+        if screw.part.name.endswith("countersunk screw"):  # its head lies in a cone, so the ring is below that
+            near, thick, outside = 1.9, 2.6, 3.4
+        ring = tube(screw, near, thick, inside + room, outside)
         assert (ring ^ part).volume() > 0.95 * ring.volume(), f"{screw.id}: the ring under its head is cut open"
 
 

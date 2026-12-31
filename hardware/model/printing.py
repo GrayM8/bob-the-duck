@@ -105,7 +105,7 @@ WAY = {
     "trunk_top_front": Way(X, "its back face", "Tall on narrow walls", brim=True),
     "neck_plate": Way(down(X), "its front face"),
     "adapter_holder": Way(X, "its back"),
-    "trunk_top_back": Way(X, "its back end", brim=True),
+    "trunk_top_back": Way(X, "its back end", "In its file a skin of one layer closes the holes of the two upper screws, so that the seats for their heads come out flat. Each screw breaks its own", brim=True),
     "battery_cradle": Way(X, "its back plate", "The slicer warns of a floating cantilever. It means the bridges over the two openings at its sides, 17 mm long and held at both ends: go on", brim=True),
     "battery_bar": Way(down(X), "its big flat face, the one toward the battery"),
     "button_key": Way((0.7071, 0, -0.7071), "its face"),
@@ -176,7 +176,7 @@ def settings(item: Item) -> tuple[int, float]:
 def special(item: Item):
     """The solid as it goes to the printer, if that isn't the part as it sits on the robot."""
     name = item.part.id.removeprefix("new_")
-    if name not in ("head_neck_link", "left_shin_plate", "right_shin_plate", "soft_pad", "trunk_bottom"):
+    if name not in ("head_neck_link", "left_shin_plate", "right_shin_plate", "soft_pad", "trunk_bottom", "trunk_top_back"):
         return None
     from parts.trunk import FRAME
 
@@ -184,9 +184,10 @@ def special(item: Item):
     import legs
     import neck_links
     import trunk_bottom
+    import trunk_top_back
 
-    if name == "trunk_bottom":
-        return trunk_bottom.build(for_printing=True)
+    if name in ("trunk_bottom", "trunk_top_back"):
+        return {"trunk_bottom": trunk_bottom, "trunk_top_back": trunk_top_back}[name].build(for_printing=True)
     if name == "head_neck_link":
         return neck_links.head_neck_link_to_print()
     return legs.knee_pad() if name == "soft_pad" else legs.spare()[f"{name}_for_printing"]

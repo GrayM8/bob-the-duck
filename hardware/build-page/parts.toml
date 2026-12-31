@@ -1109,6 +1109,19 @@ how = "page"
 
 [[part]]
 group = "Screws and small metal parts"
+name = "M3 x 8 countersunk screw"
+for = "Between the frame and the hip servos, where a normal head would press on the servo."
+model = ["screw_m3x8_flat"]
+reserve = 0.1
+packs = [[12, 4.08], [50, 10.99]]
+shop = "RTL Fasteners"
+code = "F3008"
+link = "https://www.rtlfasteners.com/RC/z.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
 name = "M2 x 4 countersunk screw"
 for = "Caps on the thigh covers."
 model = ["screw_m2x4_flat"]

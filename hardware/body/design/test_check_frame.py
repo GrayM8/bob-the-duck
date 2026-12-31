@@ -15,16 +15,18 @@ import os, sys, tempfile
 from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
-from build123d import Cylinder, Plane, Polygon, Pos, Rot, Shell, export_step, extrude, mirror
+from build123d import Cone, Cylinder, Plane, Polygon, Pos, Rot, Shell, export_step, extrude, mirror
 import check_frame as c
 from check_frame import BAD, block, rod
 
 
+SUNK = 2.87   # from where the parts meet to the mouth of a countersunk screw's cone
 def screw_holes(part, name, grip, hole={"M3": 3.4, "PA2": 2.5}, pocket={"M3": 6.5, "PA2": 4.8}, insert=(4.2, 7)):
     """Cut what the table of screws asks for: a hole with a way in for the driver on one side, an insert's hole on the other."""
     for s in c.SCREWS:
         at, way, kind = np.array(s.at, float), np.array(s.way, float), c.INTO[s.into][0]; g = grip if isinstance(grip, (int, float)) else grip.get(s.into, grip.get(kind))
-        if s.through == name: part = part - rod(at + way, at - way * (g + .01), hole[kind]) - rod(at - way * g, at - way * 75, pocket[kind] + 1.1 * bool(s.washer))
+        if s.through == name and s.sunk: part = part - rod(at + way, at - way * 3, 3.4) - Plane(origin=tuple(at - way * SUNK), z_dir=tuple(way)) * Pos(0, 0, .88) * Cone(3.46, 1.7, 1.76)
+        elif s.through == name: part = part - rod(at + way, at - way * (g + .01), hole[kind]) - rod(at - way * g, at - way * 75, pocket[kind] + 1.1 * bool(s.washer))
         if s.hold == name: part = part - rod(at - way, at + way * insert[1], insert[0])
     return part
 
@@ -42,7 +44,7 @@ def trunk_bottom(bore=32.15, rim=-15.4, insert=(4.2, 7), notch=True, depth=0.0):
     return screw_holes(part, "trunk_bottom", 5.4)
 
 
-def trunk_top_front(roof=81.09, floor=48.89, neck=(16.2, -16.0), grip={"servo front": 2.25, "servo back": 2.9, "M3": 4.1}, insert=(4.2, 7), slot=True, back=-54.3, horn=21.2):
+def trunk_top_front(roof=81.09, floor=48.89, neck=(16.2, -16.0), grip={"servo front": 2.25, "servo back": 2.9, "M3": 4.1}, insert=(4.2, 7), slot=True, back=-54.3, horn=21.2, wall=19.64):
     part = block((-59.11, -22.4, 44.79), (-11.55, 22.4, 85)) + block((-59.11, -50, 44.79), (back, 50, 85)) + block((-12, -19.9, 44.79), (15.5, 19.9, 72.6))
     part -= block((-11.55, neck[1], 54.7), (30, neck[0], 90)) + block((-6.2, 0, 54.7), (8.2, 17.4, 90)) + block((-8.4, -18, 60), (10.4, 0, 90))
     for y in (35, -35):
@@ -52,21 +54,24 @@ def trunk_top_front(roof=81.09, floor=48.89, neck=(16.2, -16.0), grip={"servo fr
         for d in (10.25, -10.25): part -= block((-27.3, y + d - 2.4, 40), (0, y + d + 2.4, 46.74))   # and for the front screws' heads
         if slot: part -= block((-36.1, y - 10.1, 70), (-30.2, y + 10.1, 90))
         part += block((-12, 13 * np.sign(y), 44.79), (18, 22 * np.sign(y), 54.6)); part -= rod((-49, 13 * np.sign(y), 40), (-49, 13 * np.sign(y), 50), 3.4)
-    part -= block((-60, -20.5, 48.89), (-38.5, 20.5, 58))   # the foot of trunk_top_back goes in here
+    part -= block((-60, -wall, 48.89), (-38.5, wall, 72.6))   # the foot of trunk_top_back goes in here
+    for y in (1, -1): part -= block((-60, 22.4 * y, 54), (-49, 60 * y, 75))   # the way to the four screws from the sides
     return screw_holes(part, "trunk_top_front", grip, insert=insert)
 
 
-def trunk_top_back(post=79.5, hole=4.2, sensor=10.16, shelf=8.0):
+def trunk_top_back(post=79.5, hole=4.2, sensor=10.16, shelf=8.0, foot=19.55):
     part = block((-62.3, -17, 47.77), (-59.11, 17, 82)) + block((-109, -34, 55.79 - shelf), (-59.2, 34, 55.79))
     posts = [s.at for s in c.SCREWS if s.id in ("P1", "P2", "P3", "P4")]
     for x, y, z in posts: part += rod((x, y, 52), (x, y, post), 7.4)
-    part += block((-62, -17.5, 48.89), (-39.2, 17.5, 57))
+    part += block((-62, -foot, 48.89), (-39.2, foot, 72.4))
     for x in (-76.94, -97.26):
         for y in (sensor, -sensor): part += rod((x, y, 44.79), (x, y, 50), 5.4)
     for s in c.SCREWS:
         if s.through == "trunk_top_back": at, way = np.array(s.at), np.array(s.way); g = 3.18 if s.id[0] == "J" else 8.02; part -= rod(at + way, at - way * (g + .01), 3.4); part -= rod(at - way * g, at - way * 75, 6.5)
     for x, y, z in posts: part -= rod((x, y, z + 1), (x, y, z - 8), hole)
-    for x, y in ((-49, 13), (-49, -13), (-43, 5), (-43, -5)): part -= rod((x, y, 48), (x, y, 58), 4.2)
+    for x, y in ((-49, 13), (-49, -13), (-43, 5), (-43, -5)): part -= rod((x, y, 48), (x, y, 56.4), 4.2)
+    for y in (19.55, -19.55):
+        for z in (60, 68.5): part -= rod((-53.5, y * 1.1, z), (-53.5, y * .64, z), 4.2)
     for x in (-76.94, -97.26):
         for y in (sensor, -sensor): part -= rod((x, y, 44), (x, y, 50), 2.1)
     return part
@@ -137,6 +142,8 @@ TESTS = {
     "bearing shoulder 0.5 mm low": (lambda: dict(trunk_bottom=B(depth=.5)), {}, None, ("bearing left", "shoulder is -0.5")),
     "shoulder touches the inner ring": (lambda: dict(bearing_mount=M(opening=22)), {}, None, ("bearing", "outer ring only")),
     "round bearing seat, no notch": (lambda: dict(trunk_bottom=B(notch=False)), {}, None, ("MOVING", "left_bracket_left_roll_to_pitch hits"), ("MOVING", "right_bracket_right_roll_to_pitch hits")),
+    "no room for a countersunk head": (lambda: dict(trunk_top_front=F() - rod((-53.5, 20.8, 60), (-53.5, 30, 60), 7)), {}, None, ("J4.1", "ring under the screw head")),
+    "the cage's feet too narrow for the screws from the sides": (lambda: dict(trunk_top_back=K(foot=19.0)), {}, None, ("J4.1 insert", "no flat face")),
     "insert hole too shallow, seen from both parts": (lambda: dict(trunk_bottom=B(), trunk_top_front=F(insert=(4.2, 4))), {}, None, ("J1.1 insert", "4.00 mm deep"), ("J2.1 insert", "4.00 mm deep"), ("J1.1", "reaches")),
     "insert hole too wide": (lambda: dict(trunk_top_front=F(insert=(4.8, 7))), {}, None, ("J1.1 insert", "4.80 mm wide")),
     "servo bay 0.6 mm too low": (lambda: dict(trunk_top_front=F(roof=80.4)), {}, None, ("SERVO left yaw", "doesn't fit")),

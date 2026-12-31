@@ -41,6 +41,8 @@ Carbon nylon is PA612-CF. **Never print the back cage, the cradle, the servo boa
 
 **The small [fit test](../../model/FIT_TEST.md) comes first.** The bearing has to go into its hole and over its pin by thumb. If it doesn't, change the hole compensation of the printer, not the part. **Then the turn and tilt link,** before the big parts: it's small (17 g with its foot) and the only one that stands tilted. If a wall comes loose or a layer slips there, little is lost.
 
+**Where the cage's feet touch the deck's walls,** nothing may keep them apart. Scrape the seams inside the deck's middle tube flat, and press the four brass inserts in the sides of the feet 0.2 mm deeper than level. Melting them in raises a small rim of plastic: cut it off.
+
 ## Screws
 
 | Screw | How many | Where |
@@ -50,12 +52,13 @@ Carbon nylon is PA612-CF. **Never print the back cage, the cradle, the servo boa
 | M3 x 10, round head | 7 | Nod cheek 3, the turn servo's upper horn 4 |
 | M3 x 8, round head | 16 | The tilt servo's horn 4, the turn servo's lower horn 4, the neck servo's driving horn on the left 4, head servo holder to the head's deck 4 |
 | M3 x 6, round head | 16 | The neck servo's free horn on the right 4, the nod servo's free horn, through the cheek, 4, upper hip blocks 4 each |
+| M3 x 8, countersunk | 4 | From the bays of the hip servos into the cage's feet, two on each side. Their heads lie level with the wall, for the servo slides in right in front of them |
 | M3 x 5, round head | 4 | The nod servo's driving horn, on the left |
 | 2 x 8 self-tapping, round head | 6 | In front at the neck servo 2, left neck plate to the nod servo 2, from below into the turn servo 2 |
 | 2 x 6 self-tapping, from the servos' boxes | 41 | Each hip turn servo 5, behind at the neck servo 2, neck plate 6, servo board's holder 3, right neck plate to the nod servo 2, from above into the turn servo 2, wire tray 4, tilt servo 4, upper hip blocks 4 each |
 | M2.5 x 6, socket head | 8 | Motion sensor 4, servo board 4 |
 
-The M3 x 10 and x 16 go into 26 brass inserts (M3 x 5.7): 4 in the front deck, 8 in the back cage, 5 in the battery cradle, 3 in the nod and turn link, 4 in the head yoke. Each neck plate has one more, for the neck cover's screw. All are pressed in from an outside face.
+The M3 x 10, x 16 and the countersunk x 8 go into 30 brass inserts (M3 x 5.7): 4 in the front deck, 12 in the back cage, 5 in the battery cradle, 3 in the nod and turn link, 4 in the head yoke. Each neck plate has one more, for the neck cover's screw. All are pressed in from an outside face.
 
 **Keep the round-head M3 x 10, x 8, x 6 and x 5 apart.** One that is too long comes out behind the servo's horn and presses on its case. The same goes for the small ones: a 2 x 8 belongs only in the six places above, where the plastic under its head is 2 mm thicker. Anywhere else it would reach the servo's gears.
 
@@ -69,7 +72,7 @@ Worked out with [`strength.py`](../../model/strength.py) against the loads in [L
 |---|---|---|
 | Hip carrier | 2.5 | passes |
 | Front deck and neck plate | 1.7 | passes. Weakest beside the neck servo's case screws. The two in front take the hardest pull, so they are longer, with more plastic under their heads |
-| Back cage | 1.5 | passes, right at the limit. In a fall on his tail the battery hangs far below the two upper screws and pulls the cage backward, away from the deck. So two more screws from below hold its feet, and four share the pull. Weakest behind their brass inserts and beside the slot for the motion sensor's cable. Tight screws don't change much: pressed together, cage and deck hold only about a quarter of that pull by friction |
+| Back cage | 1.7 | passes. The hardest fall is the one on his side and tail at once: the battery then pulls the cage backward and twists it, and one foot takes nearly all of it. Ten screws hold the cage: four from the sides, four from below and two from behind. None carries more than 250 N. In all other falls it holds twice what comes, or nearly. Weakest beside the inserts in the feet. Tight screws don't change much: pressed together, cage and deck hold only about a quarter of that pull by friction |
 | Battery cradle | 1.7 | passes |
 | Battery bar, by hand | 2 | passes |
 | Nod and turn link with its cheek | 1.6 | passes. All that twists the head goes through the four screws of the turn servo's upper horn, for the lower one turns freely. They are the weakest place, everything else holds 1.8 |
@@ -100,12 +103,12 @@ The wire tray carries nothing but wires. In a knock of 100 times gravity from an
 
 ## Tightening the screws
 
-This goes for all M3 screws that end in a brass insert. The six of the back cage matter most: two from behind and two from below (M3 x 10), and the two rear ones of the hip carrier (M3 x 16).
+This goes for all M3 screws that end in a brass insert. The ten of the back cage matter most: two from behind and two from below (M3 x 10), four countersunk ones from the sides (M3 x 8), and the two rear ones of the hip carrier (M3 x 16).
 
 1. **The evening before,** brush Vibra-Tite VC-3 round the first 5 mm of thread. Do it away from the robot and let the screws dry overnight. Its data sheet asks for 30 minutes at least. While it's wet, its solvent (MEK) dissolves ASA, so never put it into a hole or on the plastic. Dry, it's only a tough film, and it survives five times in and out. The maker names metal and some plastics. ASA and our nylon aren't on that list, so try it on the small fit test first.
 2. **Turn each screw in by hand** until its head touches. With the coat it turns a little stiffly all the way, so watch the head, not the feel.
 3. **Then an eighth of a turn more,** like a clock hand from 12 to half past one, and no further. By my estimate that presses the parts together with 300 to 450 N, about 0.2 N·m at the key. More could pull an insert out. Nobody has measured it with our plastic, so get the feel for it on an insert in the small fit test.
-4. **After the first two hours of walking,** put the key on the cage's two from behind and on the carrier's two rear ones again. The two from below can't be reached any more, and they have the dry coat. If one turns easily, give it the eighth once more. New plastic gives a little under a screw.
+4. **After the first two hours of walking,** put the key on the cage's two from behind and on the carrier's two rear ones again. The two from below and the four from the sides can't be reached any more, and they have the dry coat. If one turns easily, give it the eighth once more. New plastic gives a little under a screw.
 
 The small 2 x 6 screws go straight into the servos' plastic: snug, no more, and nothing on their thread.
 

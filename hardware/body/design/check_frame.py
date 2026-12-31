@@ -161,7 +161,7 @@ def open_edges(v, f):
 
 def check_head(part, s, notes):
     """The side the screw passes through: hole, seat for the head, wall, and a clear way in for the screwdriver."""
-    kind, lengths, least, most = INTO[s.into]; lengths = s.lengths or lengths; k = SCREW[kind]; at, way = np.array(s.at, float), np.array(s.way, float); around = ring(way); bad = []
+    _, lengths, least, most = INTO[s.into]; kind, lengths = s.kind, s.lengths or lengths; k = SCREW[kind]; at, way = np.array(s.at, float), np.array(s.way, float); around = ring(way); bad = []
     under = [part.runs(at + u * k["press"], way, -45, 6) for u in around]
     near = [min(r, key=lambda q: abs(q[1])) for r in under if r and min(abs(q[1]) for q in r) < 1.5]
     if len(near) < (s.round - .1) * len(around): yield BAD, s.id, f"no solid ring for the screw head at {spot(at)}: {len(near)} of {len(around)} spots {k['press']} mm from the axis have plastic that ends at the meeting face"; return
@@ -175,10 +175,10 @@ def check_head(part, s, notes):
     if narrow < lo - .01: bad.append(f"the hole is only {narrow:.2f} mm round this axis, wants {lo} to {hi} (too small or off by up to {(across - narrow) / 2:.2f} mm)")
     elif wide > hi + .01: bad.append(f"the hole is {wide:.2f} mm wide, wants {lo} to {hi}")
     if (thin := np.quantile(wall, 1 - s.round)) < k["wall"] - .01: bad.append(f"only {thin:.2f} mm of wall round the hole, wants {k['wall']}")
-    grip += s.thick; fits = [L for L in lengths if least - .02 <= L - grip <= (most or 99) + .02]
+    grip += s.thick + k.get("cone", 0); fits = [L for L in lengths if least - .02 <= L - grip <= (most or 99) + .02]
     if most is None: depth = notes.get(("depth", s.id), 6.7); most = depth - .2; fits = [L for L in lengths if least <= L - grip <= most]
     if not fits: L = min(lengths, key=lambda L: abs(L - grip - (least + most) / 2)); bad.append(f"grips {grip:.2f} mm, so a {kind}x{L} reaches {L - grip:.2f} mm into the {s.into}: wants {least} to {most:.1f}")
-    v, c = common(part.solid, driver(s, seat, max(k["room"], WASHER[0] + .3) if s.washer else k["room"]))
+    v, c = common(part.solid, driver(s, seat - k.get("cone", 0), max(k["room"], WASHER[0] + .3) if s.washer else k["room"]))
     if v > .3: bad.append(f"the screw head or driver runs into the part itself ({v:.0f} mm3 round {spot(c)})")
     yield judge(not bad, s.id, "; ".join(bad) or f"{kind}x{fits[0]} into the {s.into}: hole {across:.2f}, grip {grip:.2f}{' with its washer' * bool(s.washer)}, reaches {fits[0] - grip:.2f} mm"); notes["seat", s.id] = seat
     notes.setdefault("heads", {})[s.id] = rod(at + way * seat, at + way * (seat - s.washer - k["head"][1]), k["head"][0])
@@ -219,7 +219,7 @@ def check_way_in(part, name, s, robot, given, notes, order):
     """Nothing already on the robot is in the way of the screwdriver."""
     if ("seat", s.id) not in notes: return
     at, way = np.array(s.at, float) + np.array(s.way, float) * notes["seat", s.id], np.array(s.way, float); hit = set()
-    turn = turned(way); room = SCREW[INTO[s.into][0]]["room"]; tools = [(room / 2 - .1, 54.8, 27.6), (8.9, 59.8, 85)]
+    turn = turned(way); room = SCREW[s.kind]["room"]; tools = [(room / 2 - .1, 54.8, 27.6), (8.9, 59.8, 85)]
     there = [n for k, names in order.items() if k <= s.step for n in names]
     for n, (body, v, f, kind) in robot.around(given).items():
         if n in name.split("+") or not any(fnmatch(body, b) for b in BENCH[PARTS[name.split("+")[0]]]) or not any(fnmatch(n, p) for p in there) or (n in PARTS and n not in given and given != "old"): continue
@@ -471,7 +471,7 @@ def main(args):
         if args[i - 1] == "--swap": n, file = a.split("=", 1); v, f = load(file).mesh; robot.pieces[n] = robot.pieces[n][0], v, f, robot.pieces[n][3]; robot.geo[n] = bvh(v, f); continue
         name, file = a.split("=", 1); file, _, up = file.partition("@"); assert all(n in PARTS for n in name.split("+")), f"{name}: the parts are {', '.join(PARTS)}"; todo[name] = load(file); ups[name] = way_up(up) if up else None
     screws, order, given = rearrange(SCREWS, moved), ORDER, {n: p for name, p in todo.items() for n in name.split("+")}
-    if "--old" in args: screws, order, given, todo = [s for s in SCREWS if s.id[:2] not in ("J1", "J2", "J3")] + spec.OLD_J1 + spec.OLD_J2, spec.OLD_ORDER, "old", {n: old_part(n) for n in OLD}
+    if "--old" in args: screws, order, given, todo = [s for s in SCREWS if s.id[:2] not in ("J1", "J2", "J3", "J4")] + spec.OLD_J1 + spec.OLD_J2, spec.OLD_ORDER, "old", {n: old_part(n) for n in OLD}
     if not todo: sys.exit(__doc__)
     fails = 0
     for name, part in todo.items():

@@ -1,7 +1,8 @@
 """What holds the trunk frame together: its screws and brass inserts, and those of the boards on it.
 
-The shapes and the places of the screws come from hardware/body/frame/. Four kinds of screws hold everything:
-M3 x 16, M3 x 10, the PA2 x 6 that come with the servos, and M2.5 x 6 for the motion sensor and the servo board.
+The shapes and the places of the screws come from hardware/body/frame/. Five kinds of screws hold everything: M3 x 16,
+M3 x 10, the PA2 x 6 that come with the servos, M2.5 x 6 for the motion sensor and the servo board, and four M3 x 8 with
+countersunk heads, because the hip servos lie right against them.
 """
 
 import sys
@@ -11,7 +12,7 @@ from parts import hardware, trunk
 
 sys.path.append(str(trunk.FRAME))
 UP, DOWN, FRONT, BACK = (0, 0, 1), (0, 0, -1), (1, 0, 0), (-1, 0, 0)
-LONG, SHORT, SMALL = hardware.screw("M3", 16), hardware.screw("M3", 10), hardware.screw("M2.5", 6)
+LONG, SHORT, SMALL, SUNK = hardware.screw("M3", 16), hardware.screw("M3", 10), hardware.screw("M2.5", 6), hardware.screw("M3", 8, "flat")
 
 
 def places():
@@ -49,6 +50,9 @@ def screws(items: dict[str, Item]) -> list[Item]:
         join("deck", SHORT, "trunk_top_back", "trunk_top_front", (cage.FACE - cage.EAR, y, z), BACK, (cage.FACE, y, z))
     for x, y in cage.J3:
         join("deck", SHORT, "trunk_top_front", "trunk_top_back", (x, y, carrier.FACE), DOWN, (x, y, cage.FLOOR))
+    for x, z in cage.J4:
+        for side in (1, -1):
+            join("deck", SUNK, "trunk_top_front", "trunk_top_back", (x, side * (deck.SUNK - 0.1), z), (0, side, 0), (x, side * (cage.TUBE + cage.PAD), z))
     for y, z in deck.PLATE_SCREWS:
         join("neck_plate", CASE, "neck_plate", "trunk_top_front", (deck.NOSE + deck.UNDER, y, z), FRONT)
     for y, z in holder.SCREWS:
