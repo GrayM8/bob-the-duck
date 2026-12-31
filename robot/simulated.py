@@ -18,7 +18,7 @@ import room
 from care import volts_at
 from robot import Reading, Said, State
 from senses import Senses
-from servo_watch import EASY, PLUGS, SLOWLY, Do, Heard, ServoWatch
+from servo_watch import PLUGS, Do, Heard, ServoWatch
 
 PICTURE = (960, 720)
 PICTURES_PER_SECOND = 30
@@ -132,24 +132,7 @@ class Wired(Bob):
         if not do.switch and self.board.live.any():
             return False
         self.silent[:] = [heard.angles[joint] is None for joint in JOINTS]
-        if self.limp and "hold" in do.send:
-            self.limp = False
-            self.start("lying")  # it stays the way it lies, and gets up once it has all its force
-            self.targets = np.array([do.hold[joint] for joint in JOINTS])
-            self.slowly = SLOWLY
-        elif not do.force:
-            self.limp = True
-
-        self.strength = np.full(len(JOINTS), do.force)
-        self.instead = {i: self.instead.get(i, self.targets[i]) for i in map(JOINTS.index, do.still)}
-        self.easy = {JOINTS.index(joint): EASY[0] for joint in do.easy}
-        if do.apart:
-            joint = JOINTS.index(do.apart.joint)
-            self.strength[joint] = do.apart.force
-            if do.apart.hold is not None:
-                self.instead[joint] = do.apart.hold
-        if do.stay:
-            self.drive()
+        self.obey(do)
         self.live[:] = self.board.live
         self.push()
         return True
