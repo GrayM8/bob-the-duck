@@ -178,8 +178,8 @@ def wires(today: list[Wire], items: dict[str, Item]) -> list[Wire]:
 
 ABOUT = """Which way each servo's driving horn turns when its joint's angle grows, looking straight at that horn. The left \
 knee and ankle servos sit turned round, so those two turn the other way than in the published robot. Written by \
-hardware/model/new_legs.py. Still to measure on the first real servo: which way its position count grows, and whether \
-that is the same for every joint."""
+hardware/model/new_legs.py. The servo's position count grows clockwise, by its data sheet: robot/joints.toml has that, and \
+robot/servo_numbers.py asks about it at the first real servo."""
 
 
 def main():

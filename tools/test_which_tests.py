@@ -24,6 +24,7 @@ WORKFLOW = (HERE.parent / ".github" / "workflows" / "tests.yml").read_text(encod
         ("hardware/viewer/src/app.ts", {"viewer"}),
         ("robot/page/src/app.ts", {"driving"}),
         ("robot/servo_settings.toml", set(TESTS)),
+        ("robot/joints.toml", {"model", "simulation", "driving"}),
         ("training/walk.onnx", set(TESTS)),
         ("training/learn/walk.py", set()),
         ("shared/servos.json", {"model", "simulation", "driving"}),

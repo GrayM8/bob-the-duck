@@ -156,7 +156,9 @@ def test_the_force_grows_evenly():
 
 def test_goals_reach_the_joints_and_never_leave_their_range(robot):
     robot.goals = dict(STAND) | {"head_yaw": 9.0, "left_knee": -9.0}
-    robot.run(1.5)
+    robot.run(0.1)
+    assert robot.servos.readings["right_hip_pitch"].speed > 1 and robot.servos.readings["left_knee"].speed < -1
+    robot.run(1.4)
     assert robot.angle("right_hip_pitch") == pytest.approx(STAND["right_hip_pitch"], abs=2 * STEP)
     assert robot.angle("head_yaw") == pytest.approx(LIMITS["head_yaw"][1], abs=2 * STEP)
     assert robot.angle("left_knee") == pytest.approx(LIMITS["left_knee"][0], abs=2 * STEP)

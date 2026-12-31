@@ -48,6 +48,8 @@ class PretendServo:
         self.unplugged = self.mute = False
         self.trouble = 0  # its error bits
         self.stuck = False  # something holds its shaft
+        self.speed_unit = 1  # steps/s for each count of its speed. Some say it can be 50
+        self.moving = 0.0  # steps/s
         self.jerks = []  # how far away its goal was in steps, and with which force, whenever its force went on
         self.wrong_orders = []  # what it should never have been told
         self.start()
@@ -73,15 +75,19 @@ class PretendServo:
         return int.from_bytes(self.now[register : register + size], self.order)
 
     def go_on(self, seconds: float):
+        before = self.at
         limit = self.get(48) if self.kind == "STS3215" else self.get(16)
         if self.live and self.now[40] == 1 and limit and not self.stuck:
             goal = min(max(self.get(42), self.get(9)), self.get(11))
             speed = self.get(46) or FAST
             self.at += min(max(goal - self.at, -speed * seconds), speed * seconds)
+        if seconds:
+            self.moving = (self.at - before) / seconds
 
     def read(self, register: int, size: int) -> bytes:
         load = 200 if self.now[40] == 1 else 0
-        for at, value, long in ((56, round(self.at), 2), (60, load, 2), (62, round(self.volts * 10), 1), (63, self.celsius, 1), (65, self.trouble, 1), (69, load // 4, 2)):
+        speed = round(abs(self.moving) / self.speed_unit) | (self.moving < 0) << 15
+        for at, value, long in ((56, round(self.at), 2), (58, speed, 2), (60, load, 2), (62, round(self.volts * 10), 1), (63, self.celsius, 1), (65, self.trouble, 1), (69, load // 4, 2)):
             self.now[at : at + long] = value.to_bytes(long, self.order)
         return bytes(self.now[register : register + size])
 
