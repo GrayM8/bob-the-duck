@@ -1,0 +1,9 @@
+[project]
+name = "voice-measurements"
+version = "0"
+requires-python = "==3.12.*"
+# sherpa-onnx 2 can't speak with Piper, Kokoro and Kitten by itself any more
+dependencies = ["sherpa-onnx<2", "numpy", "soundfile", "psutil", "sentencepiece", "pypinyin", "onnxruntime", "openwakeword", "livekit-wakeword", "transformers", "av", "pocket-tts"]
+
+[tool.uv]
+package = false
