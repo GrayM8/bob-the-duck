@@ -16,7 +16,7 @@ Our own frame for the robot's body, and what joins the servos in his neck and at
 | Nod cheek, `nod_cheek` | `neck_links.py` | Its right side. Comes off for the nod servo | Carbon nylon | 4 g |
 | Turn and tilt link, `head_neck_link` | `neck_links.py` | Holds the turn servo in front and the tilt servo's horn | Carbon nylon | 16 g |
 | Left and right neck plate, `neck_left_plate`, `neck_right_plate` | `neck_plates.py` | Stand on the neck servo's horns and hold the nod servo between them | Carbon nylon | 12 and 8 g |
-| Head yoke, `head_yoke` | `neck_links.py` | A ring round the post to the bearing at the back of the head, with four arms that the wire tray hangs on | Carbon nylon | 25 g |
+| Head yoke, `head_yoke` | `neck_links.py` | A ring round the post to the bearing at the back of the head, with four arms that the wire tray hangs on. The ring is hollow inside | Carbon nylon | 18 g |
 | Head servo holder, `head_servo_mount` | `head_holder.py` | A cap on the tilt servo that carries the head's deck | Carbon nylon | 19 g |
 | Upper hip blocks, `left_hip_upper`, `right_hip_upper` | `hip_upper.py` | A cap on the servo that leans the leg, under the horn of the servo that turns it. A finger behind holds two of the hip's cables above their plugs, tied with flat waxed cord, the knot between the two pads | Carbon nylon | 9 g each |
 | Wire tray, `wire_tray` | `neck_links.py` | The head's wires lie in it in a flat loop that rolls along as the head turns. It's wider on the left, where they roll, so that they bend less and last | **ASA only** | 9 g |
