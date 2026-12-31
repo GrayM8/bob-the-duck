@@ -114,6 +114,10 @@ class Nearby:
     def cells(self, xy: np.ndarray) -> np.ndarray:
         return np.floor(xy / self.CELL).astype(int)
 
+    def cell(self, x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Where these places are in the layers."""
+        return np.floor(x / self.CELL).astype(int) % self.MANY, np.floor(y / self.CELL).astype(int) % self.MANY
+
     def move_to(self, x: float, y: float):
         """Empties the squares that come into reach when the robot moves."""
         self.recenter(self.cells(np.array([x, y])))
@@ -310,16 +314,20 @@ class Nearby:
 
     def seen(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
         """Whether it knows what is at these places."""
-        cell = tuple(self.cells(np.stack([x, y])) % self.MANY)
+        cell = self.cell(x, y)
         return self.floor[cell] | (self.there[cell] > self.SURE) | (self.drop[cell] > self.SURE)
 
     def rugs(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
         """Whether the edge of a rug is at these places."""
-        return self.rug[tuple(self.cells(np.stack([x, y])) % self.MANY)] > self.SURE
+        return self.rug[self.cell(x, y)] > self.SURE
+
+    def missing(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        """Whether the floor ends at these places."""
+        return self.drop[self.cell(x, y)] > self.SURE
 
     def footing(self, x: np.ndarray, y: np.ndarray) -> tuple:
         """Whether the floor is missing at these places, whether something tall stands there,
         and whether it doesn't know. A gap in the picture is no proof that something stands."""
-        cell = tuple(self.cells(np.stack([x, y])) % self.MANY)
+        cell = self.cell(x, y)
         drop = self.drop[cell] > self.SURE
         return drop, self.tall[cell], ~(drop | self.solid[cell] | self.floor[cell])
