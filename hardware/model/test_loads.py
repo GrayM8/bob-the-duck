@@ -84,7 +84,7 @@ def test_every_single_event_counts_both_ways(monkeypatch):
 
 def test_the_selection_alone_is_no_verdict(monkeypatch, capsys):
     """Where the single falls are missing, judge_frame.py says so instead of "passes"."""
-    fine = {"stamp": "same", "worst": "fall", "singles": False, **{c: {"margin": 9.0, "needs": k.needs} for c, k in loads.CASES.items()}}
+    fine = {"stamp": "same", "worst": "fall", "singles": False, **{c: {"margin": 9.0, "hardest": 9.0, "needs": k.needs} for c, k in loads.CASES.items()}}
     monkeypatch.setattr(judge_frame, "saved", lambda part: fine); monkeypatch.setattr(judge_frame, "stamp", lambda part: "same"); monkeypatch.setattr("sys.argv", ["judge_frame.py", "--table"])
     assert judge_frame.main() == 3 and "ONLY A SELECTION" in capsys.readouterr().out
     fine["singles"] = True
@@ -92,8 +92,24 @@ def test_the_selection_alone_is_no_verdict(monkeypatch, capsys):
 
 
 def test_the_table_names_the_fall_that_decides(monkeypatch):
-    row = {"stamp": "same", "worst": "fall", "singles": True, **{c: {"margin": 9.0, "needs": k.needs} for c, k in loads.CASES.items()}}
-    row["fall"] = {"margin": 1.45, "needs": 1.5, "event": "fall 150, mirrored", "short": 4, "of": 882}
+    row = {"stamp": "same", "worst": "fall", "singles": True, **{c: {"margin": 9.0, "hardest": 9.0, "needs": k.needs} for c, k in loads.CASES.items()}}
+    row["fall"] = {"margin": 1.62, "hardest": 1.16, "needs": 1.5, "event": "fall 150, mirrored", "short": 4, "of": 882}
     monkeypatch.setattr(judge_frame, "saved", lambda part: row); monkeypatch.setattr(judge_frame, "stamp", lambda part: "same")
     line = judge_frame.table(["turn_link"]).splitlines()[2]
-    assert "**1.45, short**" in line and line.endswith("| fall 150, mirrored, 4 of 882 are too hard |")
+    assert "| 1.62 | **1.16, short** |" in line and line.endswith("| fall 150, mirrored. 4 of 882 are below 1.5 |")
+    row["fall"]["hardest"] = 1.25
+    assert "| 1.62 | **1.25** |" in judge_frame.table(["turn_link"])
+
+
+def test_what_hits_a_cover_reaches_the_frame():
+    """The covers' shares are copied by hand from a calculation. Together they have to push as hard as the floor, and the same way. The front
+    belly isn't here: it hangs on one screw and a foot, is hit softly, and only these two are counted."""
+    at = {"tail": (-150, 20, 60), "rear_belly": (-150, 20, 10)}
+    for cover, force in (("tail", (900, 0, 0)), ("tail", (800, -600, 0)), ("rear_belly", (1000, 0, 300)), ("rear_belly", (900, -400, 250))):
+        w = np.r_[force, np.cross(at[cover], force)]
+        there, over = loads.leaning(w, cover), loads.leaning(loads.mirror(w), cover)
+        softer = np.array(force) * [1, loads.SIDE.get(cover, 1), 1]
+        assert np.linalg.norm(sum(push[:3] for push in there.values()) - softer) < 0.15 * np.linalg.norm(force), (cover, force)
+        for place, push in there.items():
+            if place.endswith(("left", "right")):  # a screw has only one place
+                assert over[loads.other_side(place)] == pytest.approx(loads.mirror(push)), (cover, place)

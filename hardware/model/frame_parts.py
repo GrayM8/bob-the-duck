@@ -9,8 +9,8 @@ import math
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from loads import REST, On
-from strength import Contact, Glue, Print, Screw, Seat, Thread
+from loads import PLACES, REST, On
+from strength import Contact, Glue, Print, Screw, Seat, Spot, Thread
 sys.path.append(str(Path(__file__).parents[1] / "body" / "design"))
 from frame_spec import FOOT_FORWARD
 
@@ -156,6 +156,25 @@ def hip_servo(k):
     return [*pa2([(x, k * y, 48) for x, y in ((-27.3, 45.25), (-48, 24.75), (-48, 45.25))], neg(Z)), *pa2([(-51.75, k * y, 82) for y in (24.75, 45.25)], Z),
             Contact((-31, k * 22.63, 65), (0, -k, 0), (22, 1, 14), maybe=True), Contact((-31, k * 47.36, 65), (0, k, 0), (22, 1, 14), maybe=True), *(Contact((-18.5, k * (35 + d), 81.09), Z, (6.5, 1.3, 1)) for d in (11, -11))]
 # What of trunk_top is the back cage: all behind the front deck, and the two feet that stand on the deck's floor
+# The cradle hangs under the back cage and carries only the battery and what is fastened to it. Hits on the covers go past it
+UNDER = On("payload", "parent")
+# Where the trunk's covers lean on the frame, see SHARES in loads.py: on the roof of the front deck, with hooks in the openings of its outer
+# walls, with two ribs on the rear ends of the cage's towers and round their outside, and on the back of the hip carrier. One screw in the
+# right tower holds the tail. In trunk_top the push on the towers' outside goes in at that screw too: there they only pass it on
+ON_CAGE, TOWER_SIDES = {"tail screw": [insert((-109.5, -21, 63), X)]}, {}
+ON_DECK, ON_CARRIER = {}, {"belly screw": [insert((-45, 0, -26.9), Z)], "front belly screw": [insert((9, 0, -26.9), Z)], "foot": [Contact((12.8, 0, -22.8), neg(X), (1, 3.8, 4.1))]}
+for side, k in (("left", 1), ("right", -1)):
+    ON_CAGE |= {f"tower {side}": [Contact((-109.5, k * 21.35, 71.7), X, (1, 3.65, 4.7))]}
+    TOWER_SIDES |= {f"tower side {side}": [Contact((-106.5, k * 25.4, 71.7), (0, -k, 0), (3, 1, 4.7))]}
+    ON_DECK |= {f"roof edge {side}": [Contact((-59.1, k * 41.3, 83.6), X, (1, 3.3, 2))], f"roof side {side}": [Contact((-49.7, k * 49.8, 83.5), (0, -k, 0), (4.2, 1, 2))],
+                f"roof {side}": [Contact((-49.7, k * 48.8, 85.8), neg(Z), (4.3, 1.3, 1))], f"front roof {side}": [Contact((-16.3, k * 48.8, 85.8), neg(Z), (4.3, 1.3, 1))],
+                f"rear hook {side}": [Spot((x, k * 48.7, 27.5 - x), (-1, 0, -1), 2.2) for x in (-51.7, -47.7)], f"front hook {side}": [Spot((x, k * 48.7, x + 94.45), (1, 0, -1), 2.2) for x in (-15.2, -19.3)]}
+    ON_CARRIER |= {f"carrier {side}": [Contact((-43, k * 9.2, -20), X, (1, 3.9, 6.5))]}
+# A steel screw M2.5 x 30 lies lengthwise in each foot of the back cage, like a bar in concrete. Nothing else is fastened to it: it only pulls
+# when the foot stretches between its head and its thread. The last number is how stiff it is, in N/mm
+LONG_SCREWS = {f"long screw {side}": [Screw((-44.5, y, 52), X, 1.35, 2.25, 4.0, 2.5e4), Thread((-64, y, 52), neg(X), 1.1, 10.5, 4.0)] for side, y in (("left", 17.25), ("right", -17.25))}
+def leans(places): return {place: [On(cover, "parent", place) for cover, all_places in PLACES.items() if place in all_places] for place in places}
+UNDER_CAGE = [*(Screw((x, y, 50), Z, 1.7, 2.75) for x in (-101, -73) for y in (29.5, -29.5)), *(Contact((x, y, 47.78), Z, (4.7, 4.5, 1)) for x in (-101, -73) for y in (29.5, -29.5))]
 BACK_CAGE = ("ASA", (((-200, -60, 40), (-59.05, 60, 90)), ((-60, -19.7, 48.95), (-49, 19.7, 90))))
 # The neck servo: four screws, its pocket, and the pad of neck_plate in front of it
 NECK = [*pa2([(x, 17.5, 61) for x in (11.25, -9.25)], Y), *pa2([(x, -17.3, 57.25) for x in (11.25, -9.25)], neg(Y)), Contact((1, 0, 54.69), neg(Z), (12.4, 14.3, 1)), Contact((-11.56, 0, 65), neg(X), (1, 16, 10.5)),
@@ -165,26 +184,29 @@ NEW = {
     # The trunk, from hardware/body/frame/. Its deck and cage only make sense together: bolted.py there joins them into one file
     "trunk_bottom": FramePart("trunk_bottom",
         {**{f"{s}_hip_yaw": [Seat((-19, y, -15.1), neg(Z), 16.07, 5.3)] for s, y in (("left", 35), ("right", -35))},
-         "trunk_top_front": [*(m3((13, y, 40), neg(Z)) for y in (17.5, -17.5)), *(m3((-49, y, 42.5), neg(Z)) for y in (13, -13)), *(Contact((x, 0, 44.79), neg(Z), (half, 30, 1)) for x, half in ((11, 9), (-18, 18), (-46, 9)))]},
-        {**{f"{s}_hip_yaw": On(f"{s}_hip_yaw", "parent", "second") for s in ("left", "right")}, "trunk_top_front": REST}, Print(up=Z, walls=5), mesh=(3.2, .9)),
+         "trunk_top_front": [*(m3((13, y, 40), neg(Z)) for y in (17.5, -17.5)), *(m3((-49, y, 42.5), neg(Z)) for y in (13, -13)), *(Contact((x, 0, 44.79), neg(Z), (half, 30, 1)) for x, half in ((11, 9), (-18, 18), (-46, 9)))],
+         **ON_CARRIER},
+        {**{f"{s}_hip_yaw": On(f"{s}_hip_yaw", "parent", "second") for s in ("left", "right")}, **leans(ON_CARRIER), "trunk_top_front": REST}, Print(up=Z, walls=5), mesh=(3.2, .9)),
     "trunk_top": FramePart("trunk_top",
         {"left_hip_yaw": hip_servo(1), "right_hip_yaw": hip_servo(-1), "neck_pitch": NECK,
          "trunk_bottom": [*(insert((13, y, 44.79), Z) for y in (17.5, -17.5)), *(insert((-49, y, 48.89), Z) for y in (13, -13)), Contact((13, 0, 44.79), Z, (4.6, 22, 1)), Contact((-48, 0, 44.79), Z, (6, 20, 1)), Contact((-18, 0, 44.79), Z, (22, 13.6, 1))],
-         "battery_cradle": [m3((x, y, 50), Z) for x in (-101, -73) for y in (29.5, -29.5)]},
-        {**HIPS, "neck_pitch": On("neck_pitch", "parent", "both"), "battery_cradle": On("payload", "parent"), "trunk_bottom": BEARINGS}, Print(up=X, walls=5, infill=1), mesh=(5, 1.3), second=BACK_CAGE),
+         "battery_cradle": UNDER_CAGE, **ON_CAGE, **ON_DECK},
+        {**HIPS, "neck_pitch": On("neck_pitch", "parent", "both"), "battery_cradle": UNDER, **leans(ON_CAGE), **leans(ON_DECK), "tail screw": [on for place in leans(["tail screw", *TOWER_SIDES]).values() for on in place],
+         "trunk_bottom": [*BEARINGS, *(on for place in leans(ON_CARRIER).values() for on in place)]}, Print(up=X, walls=5, infill=1), mesh=(5, 1.3), second=BACK_CAGE),
     # The back cage of trunk_top by itself, held by its screws and pushed where it touches the front deck. Grown together with the deck it
     # would look too strong: the battery's pull in a fall bends it just there, at the root of its two feet. Tight screws don't help: each
     # foot has to take about 300 N sideways, and friction holds a third of that at most. The deck's walls push where the four screws from the sides pull them on
     "trunk_top_back": FramePart("trunk_top_back",
-        {"battery_cradle": [m3((x, y, 50), Z) for x in (-101, -73) for y in (29.5, -29.5)],
+        {"battery_cradle": UNDER_CAGE, **ON_CAGE, **TOWER_SIDES, **LONG_SCREWS,
          "trunk_top_front": [*(insert((-53.5, y, z), (0, -y / 19.55, 0)) for y in (19.55, -19.55) for z in (60, 68.5)), *(Contact((-53.5, y, 64.25), (0, -y / 19.55, 0), (4.4, 1, 8.65)) for y in (19.55, -19.55)),
                              *(insert((x, y, 48.89), Z) for x, y in ((-49, 13), (-49, -13), (-43, 5), (-43, -5))), *(m3((-59.11, y, 76.5), neg(X)) for y in (12.5, -12.5)), Contact((-49, 0, 48.89), Z, (11, 20, 1)), Contact((-59.11, 0, 65), neg(X), (1, 60, 26))]},
-        {"battery_cradle": On("payload", "parent"), "trunk_top_front": REST}, Print(up=X, walls=5), mesh=(3, .9)),
+        {"battery_cradle": UNDER, **leans({**ON_CAGE, **TOWER_SIDES}), **dict.fromkeys(LONG_SCREWS, []), "trunk_top_front": REST}, Print(up=X, walls=5), mesh=(3, .9)),
     "battery_cradle": FramePart("battery_cradle",
         {"trunk_top_back": [t for x in (-101, -73) for y in (29.5, -29.5) for t in (insert((x, y, 47.77), neg(Z)), Contact((x, y, 47.77), neg(Z), (4.7, 4.5, 1)))],
          "battery": [Contact((-91, 0, 8.5), neg(Z), (36, 29, 1)), Contact((-91, 0, 32.5), Z, (36, 29, 1)), Contact((-91, 30.5, 20.5), Y, (36, 1, 10)), Contact((-91, -30.5, 20.5), neg(Y), (36, 1, 10)),
-                     Contact((-53.2, 0, 20.5), X, (1, 28, 9)), *(Contact((-136.85, y, 21), neg(X), (1, 1.2, 8)) for y in (31.7, -31.7))]},
-        {"battery": On("payload", "parent"), "trunk_top_back": REST}, Print(up=X, walls=5), temp=50, mesh=(3.5, 1)),
+                     Contact((-53.2, 0, 20.5), X, (1, 28, 9)), *(Contact((-136.85, y, 21), neg(X), (1, 1.2, 8)) for y in (31.7, -31.7))],
+         "cradle's back": [Contact((-145.1, -15, 44), X, (1, 8, 6))]},   # the tail's wall, when it bends in
+        {"battery": On("payload", "parent"), "cradle's back": On("tail", "parent", "cradle's back"), "trunk_top_back": REST}, Print(up=X, walls=5), temp=50, mesh=(3.5, 1)),
     # The two links in the neck, from hardware/body/frame/neck_links.py. Each is two parts that bolted.py joins into one
     "nod_link": FramePart("nod_link",
         {"head_pitch": [*horn((1, 18.9, 156), Y, 3.0), *free_horn((1, -17.6, 156), neg(Y), 3.6)], "head_yaw": [*horn((1, .1, 219.25), Z, 3.0, turned=45), *free_horn((1, .1, 182.75), neg(Z), 5.5, hole=None)]},

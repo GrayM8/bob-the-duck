@@ -28,10 +28,10 @@ import strength as S  # first: it limits how many threads the others use
 
 import numpy as np
 
-from loads import CASES, ONE_BY_ONE, events_on
+from loads import CASES, MAY_MISS, ONE_BY_ONE, events_on
 
 HERE = Path(__file__).parent
-FULL = 8  # so many of the hardest events are judged in full
+FULL = 8  # so many of the hardest events are judged in full, or more if more of them may miss
 SAFE = 1.2  # what is left out would be at least this many times too small
 
 
@@ -77,11 +77,17 @@ def size(load: dict, middle: np.ndarray) -> float:
     return sum(np.linalg.norm(w[:3]) + np.linalg.norm(w[3:] - np.cross(middle, w[:3])) / 30 for w in load.values())
 
 
+def may_miss(case: str, events: int) -> int:
+    """How many of so many events may be harder than the part holds `needs` times."""
+    return int(MAY_MISS * events) if CASES[case].hardest else 0
+
+
 def hardest(body: S.Part, loads: dict, case: str, left: float) -> tuple[list[Event], int, int]:
     """The hardest events of a case for a solved part, hardest first, how many are too hard for it, and how many there are."""
     events, needs, middle = events_on(loads, case), CASES[case].needs, body.P.mean(0)
     sizes = {key: np.array([size(load, middle) for load in found]) for key, found in events.items()}
     order = sorted(events, key=lambda key: -sizes[key].max())
+    full = max(FULL, may_miss(case, len(events)) + 1)
 
     def push(loads: list[dict]) -> np.ndarray:
         forces, on = [], None
@@ -101,7 +107,7 @@ def hardest(body: S.Part, loads: dict, case: str, left: float) -> tuple[list[Eve
     while True:
         found, ratio = {}, 0.0  # the largest share in each event, and for a load of size 1
         for key in order:
-            enough = min(sorted(found.values(), reverse=True)[FULL - 1] if len(found) >= FULL else 0, 1 / needs)
+            enough = min(sorted(found.values(), reverse=True)[full - 1] if len(found) >= full else 0, 1 / needs)
             if ratio * SAFE * sizes[key].max() < enough:
                 break
             if key not in kept:
@@ -112,7 +118,7 @@ def hardest(body: S.Part, loads: dict, case: str, left: float) -> tuple[list[Eve
             found[key] = float(shares.max())
             ratio = max(ratio, float((shares / sizes[key][tried]).max()))
         new = False
-        for key in sorted(found, key=lambda key: -found[key])[:FULL]:
+        for key in sorted(found, key=lambda key: -found[key])[:full]:
             if key not in results:
                 results[key] = body.check({case: dict(loads=events[key], left=left)})[case]
             if 1 / results[key]["margin_elsewhere"] > 1.01 * found[key]:
