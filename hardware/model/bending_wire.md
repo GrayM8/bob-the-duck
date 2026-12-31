@@ -6,14 +6,14 @@ What the shops had on 2026-12-30. Nothing is bought yet. Both wires are on the [
 
 Hours of walking until the first strand of a cable breaks, in the worst of nine cases: 3 mm too short, right, or 3 mm too long, and springy, half soft or fully soft.
 
-| Cable | Loops until wiring v5, ordinary wire | Loops of wiring v5.3, ordinary wire (0.08 mm) | Loops of wiring v5.3, thin strands (0.05 mm) |
+| Cable | Loops until wiring v5, ordinary wire | Loops of wiring v6, ordinary wire (0.08 mm) | Loops of wiring v6, thin strands (0.05 mm) |
 |---|---|---|---|
-| To the hip side servo | about 16 | 470 | 2,914 |
-| To the hip swing servo | about 2 | 546 | 2,944 |
-| To the knee, its loop at the thigh | about 17 | 125 | 1,501 |
-| To the knee, its loop at the hip | about 1 | 836 | 3,410 |
+| To the hip side servo | about 16 | 240 | 2,058 |
+| To the hip swing servo | about 2 | 184 | 1,777 |
+| To the knee, its loop at the thigh | about 17 | 871 | 3,743 |
+| To the knee, its loop at the hip | about 1 | 1,344 | 5,601 |
 
-The first column is one case, not the worst of nine. The goal is 300 hours, better 1,000. These are the careful numbers: by a second, milder curve the cables last several times as long.
+The last two columns are with walk v3.2, the first is one case with walk v2, not the worst of nine. The goal is 300 hours, better 1,000. These are the careful numbers: by a second, milder curve the cables last several times as long.
 
 **In the tray that lets the head turn** they last this many looks to both sides, 60 degrees each, again by the careful curve. The goal is 100,000. Until wiring v5.4 the tray was 8 mm narrower on the left, and the first cable there lasted 27,000.
 

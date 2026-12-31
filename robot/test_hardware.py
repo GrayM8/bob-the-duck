@@ -82,7 +82,7 @@ def test_gets_up_only_when_somebody_says_so_and_walks():
     drill.wish[0] = 1.0
     drill.run(6)
     assert drill.state.doing == "walking" and np.linalg.norm(drill.hardware.body.position - start) > 1.0
-    assert drill.state.speed == pytest.approx(0.27, abs=0.06)
+    assert drill.state.speed == pytest.approx(0.31, abs=0.06)
     assert drill.robot.longest < 0.05 and not any(drill.robot.servos.forgot.values())
     assert not drill.hardware.port.unpowered
 

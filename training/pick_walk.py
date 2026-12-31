@@ -5,14 +5,15 @@ learn/export.py makes the .onnx files.
     uv run pick_walk.py                          # the walk in use
     uv run pick_walk.py a.onnx b.onnx --jobs 16  # others, 15 minutes each
     uv run pick_walk.py a.onnx --short           # without shoves and get-ups, for a first look
+    uv run pick_walk.py a.onnx --shoves          # only the shoves
     uv run pick_walk.py a.onnx --others          # the same tests with other tries
 
 Each walk gets 13 ways to go, within the limits of robot/control.py, on the drawn sole and with the measured
 servo: as drawn, 3 % heavier and lighter, on a softer and a harder sole and on one that swallows half as much.
-A few hits on the gears come and go right at the limit, so one condition alone would pick by chance. Then 288
-shoves, 100 get-ups after he was pushed over, and rugs and door sills. Those also on MuJoCo's plain floor, which
-drive.py and the robot's tests use, and there also: does he go straight, and set off when he is told to? GATES has
-what it takes. Whoever tries many states finds one that passes by luck, so test the winner once more with --others.
+A few hits on the gears come and go right at the limit, so one condition alone would pick by chance. Then 1152
+shoves, 100 get-ups after he was pushed over, does he set off when he is told to, and rugs and door sills. Those also
+on MuJoCo's plain floor, which drive.py and the robot's tests use, and there also: does he go straight? GATES has what
+it takes. Whoever tries many states finds one that passes by luck, so test the winner once more with --others.
 """
 
 import argparse
@@ -53,11 +54,17 @@ SIDEWAYS = ["left 0.08", "left 0.15", "right 0.15"]
 
 HARD_EDGES = [("rug", 8), ("sill", 10)]
 
+# rad that every way is turned by, and the first of the 27 moments of a step. 288 shoves each, 8 ways at 4 speeds.
+SHOVE_SETS = [(0, 0), (0, 1), (0, 2), (np.pi / 8, 0)]
+# How many of those walk v2 survives. A new walk may lose at most 3 of 100 more. A fixed number, as it was before, says
+# nothing any more as soon as the robot weighs something else. So count walk v2's again on every new robot.
+V2_SURVIVES = 1052
+
 # What a walk has to reach. The ones for edges and for setting off are what walk v2 does. The soft sole is closer to the
 # real robot, so it decides about edges. On the plain floor he may hang more often than walk v2, with 4, 8, 4 and 13.
 # While he wanders he turns a little when he hangs, and gets over most of them.
 GATES = {
-    "shoves survived, of 288": (">=", 260),
+    "shoves survived, of 1152": (">=", V2_SURVIVES - 34),
     "share of the asked speed, slowest way": (">=", 0.8),
     "share of the asked speed, sideways": (">=", 0.65),  # 0.8 is the goal for later
     "hits a minute, worst way": ("<=", 60),
@@ -77,6 +84,13 @@ GATES = {
 }
 
 
+def shoves(setup: Setup, pool) -> int:
+    sets = [product([setup], turned + np.arange(8) * np.pi / 4, SHOVES, range(first, 27, 3)) for turned, first in SHOVE_SETS]
+    stood = [sum(stands for stands, _ in pool.map(survives, tries, chunksize=2)) for tries in sets]
+    print(f"   {Path(setup.walk).name} survives {' + '.join(map(str, stood))} = {sum(stood)} of {288 * len(sets)} shoves", flush=True)
+    return sum(stood)
+
+
 def judge(file: str, jobs: int, short: bool, others: bool):
     setup = Setup(file, str(GETUP), servo="measured", sole=IN_USE)
     plain, found, changes = replace(setup, sole=None), {}, OTHERS if others else CHANGES
@@ -84,14 +98,13 @@ def judge(file: str, jobs: int, short: bool, others: bool):
     with ProcessPoolExecutor(jobs) as pool:
         got = list(pool.map(walk, [(replace(setup, **change), way) for way in WAYS for change in changes]))
         on_plain = list(pool.map(walk, [(plain, way) for way in STRAIGHT]))
-        took = starts(plain, pool, others)
+        took = starts(setup, pool, others)
         found |= {f"hung at a {thing} of {mm} mm, of 48": one["hung"] for (thing, mm), one in edges(plain, pool, others=others).items()}
         found |= {f"hung at a {thing} of {mm} mm on the soft sole, of 48": one["hung"]
                   for (thing, mm), one in edges(setup, pool, HARD_EDGES, others).items()}
         found["didn't set off within 2 s, of 192"] = sum(int((times > HUNG).sum()) for times in took.values())
         if not short:
-            shoves = product([setup], np.arange(8) * np.pi / 4, SHOVES, range(others, 27, 3))
-            found["shoves survived, of 288"] = sum(stands for stands, _ in pool.map(survives, shoves, chunksize=2))
+            found["shoves survived, of 1152"] = shoves(setup, pool)
             fallen = [one for one in pool.map(get_up, [(setup, "shove", 10_000 + 1000 * others + i, True) for i in range(100)]) if one]
             found["got up after a push, of 100"] = 100 - sum(not one.get("walks off") for one in fallen)
 
@@ -145,10 +158,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("walks", nargs="*", default=[str(WALK)], help=".onnx files")
     parser.add_argument("--short", action="store_true", help="without shoves and get-ups")
+    parser.add_argument("--shoves", action="store_true", help="only the shoves")
     parser.add_argument("--others", action="store_true", help="other robots, moments and falls than usual")
     parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 4))
     args = parser.parse_args()
     for file in args.walks:
+        if args.shoves:
+            with ProcessPoolExecutor(args.jobs) as pool:
+                shoves(Setup(file, str(GETUP), servo="measured", sole=IN_USE), pool)
+            continue
         judge(file, args.jobs, args.short, args.others)
 
 

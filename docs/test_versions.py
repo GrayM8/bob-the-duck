@@ -94,6 +94,15 @@ def test_a_new_version_in_one_line(repo):
     assert code == 0 and "approved" in data["head"]["versions"][-1]
 
 
+def test_a_small_change_to_one_that_is_not_in_use(repo):
+    was = versions.in_use(versions.load()["head"])["version"]
+    code, said, data = run(repo, "add", "head", "The first head, only tried again.", "--state", "tried", "--of", "v1")
+    assert code == 0 and data["head"]["versions"][-1]["version"].startswith("v1."), said
+    assert versions.in_use(data["head"])["version"] == was
+    code, said, _ = run(repo, "add", "head", "Of nothing.", "--state", "tried", "--of", "v99")
+    assert code and "There is no head v99" in said
+
+
 def test_two_lists_become_one():
     before = {"sole": {"name": "Sole", "about": "Soft.", "parts": [], "versions": [{"version": "v1", "state": "in use", "what": "First."}]}}
     first, main, mine = before["sole"]["versions"][0], copy.deepcopy(before), copy.deepcopy(before)

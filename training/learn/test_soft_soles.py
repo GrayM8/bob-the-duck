@@ -12,7 +12,8 @@ from sole import SOLES, Springs
 
 def test_thousands_push_like_one():
     rng = np.random.default_rng(0)
-    stiffness, damping, grip = rng.uniform(0.6, 1.6, 5), rng.uniform(0.2, 1.8, 5), rng.uniform(0.3, 1.0, 5)
+    stiffness, damping, grip = rng.uniform(0.5, 4.0, 5), rng.uniform(0.2, 1.8, 5), rng.uniform(0.3, 1.0, 5)
+    left = rng.uniform(0.5, 1.0, 5)
 
     def array(values):
         return torch.tensor(np.array(values), dtype=torch.float64)
@@ -20,8 +21,11 @@ def test_thousands_push_like_one():
     def each(values):
         return array(values).view(-1, 1, 1)
 
-    many = Springs(SOLES["v2.1"], 0.006, 5, each(grip), each(stiffness), each(damping), torch, array)
-    single = [Springs(SOLES["v2.1"], 0.006, 1, *settings) for settings in zip(grip, stiffness, damping, strict=True)]
+    many = Springs(SOLES["v2.1"], 0.006, 5, each(grip), each(stiffness), each(damping), torch, array, each(left))
+    single = [
+        Springs(SOLES["v2.1"], 0.006, 1, *settings, left=share)
+        for *settings, share in zip(grip, stiffness, damping, left, strict=True)
+    ]
     place = np.zeros((5, 2, 3)) + [0, 0, 0.036]
     turn = np.stack([np.stack([[[1.0, 0, 0], [0, 0, -1], [0, 1, 0]]] * 2)] * 5)
 

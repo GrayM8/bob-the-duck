@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 
-MIND = [f"robot/{name}" for name in ("mind.py", "joints.toml", "falling.py", "steady.py", "servo_watch.py", "power_board.toml", "servo_settings.toml")]
+MIND = [f"robot/{name}" for name in ("mind.py", "course.py", "joints.toml", "falling.py", "steady.py", "servo_watch.py", "power_board.toml", "servo_settings.toml")]
 SIMULATOR = ["training/*", "training/open_duck/**", *MIND]  # what `import sim` reads
 MODEL = ["hardware/model/**", "hardware/body/**", "hardware/power-board/*", "docs/versions.py", *SIMULATOR]
 

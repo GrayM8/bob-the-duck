@@ -44,11 +44,14 @@ STEPS = 4  # the springs are stiff, so every step of the simulation is cut into 
 class Springs:
     """The springs under both feet of one robot, or with xp=torch of thousands.
 
-    Arrays go by robot, foot and spring. grip, stiffness and damping (times the usual) can be
-    different for each robot, as arrays of the shape (robots, 1, 1)."""
+    Arrays go by robot, foot and spring. grip, stiffness and damping (times the usual) and left can be different for
+    each robot, as arrays of the shape (robots, 1, 1). left: the share of its height that a worn sole still has. It
+    gives way that much less, so the hard block above it (fit) must come down with it."""
 
-    def __init__(self, sole: Sole, forward=0.0, robots=1, grip=0.6, stiffness=1.0, damping=1.0, xp=np, array=np.array):
-        self.xp, self.grip, self.stiffness = xp, grip, stiffness
+    def __init__(
+        self, sole: Sole, forward=0.0, robots=1, grip=0.6, stiffness=1.0, damping=1.0, xp=np, array=np.array, left=1.0
+    ):
+        self.xp, self.grip, self.stiffness, self.left = xp, grip, stiffness, left
         self.damping = damping * sole.damping
         ways = np.sign(np.round(SPRINGS - SOLE, 4))
         ways[2:-2, 0] = 0  # only the springs at the ends reach further along the foot
@@ -57,7 +60,7 @@ class Springs:
         mm, newtons = np.array(sole.mm, float), np.array(sole.newtons, float)
         self.starts, self.slopes = array(mm[:-1]), array(np.diff(newtons) / np.diff(mm))
         self.lengths = array(np.append(np.diff(mm)[:-1], 1e6))
-        self.along, self.across = (1000 * k * stiffness / len(SPRINGS) for k in (sole.along, sole.across))  # N/m each
+        self.along, self.across = (1000 * k * stiffness / left / len(SPRINGS) for k in (sole.along, sole.across))  # N/m each
         none = np.zeros((robots, 2, len(SPRINGS)))
         self.before = array(np.zeros((robots, 2, len(FLANK) * len(SPRINGS), 3)))
         self.rim = array(none)  # which part of the flank touches the floor
@@ -94,7 +97,7 @@ class Springs:
         if floor:
             high = floor(p[..., 0], p[..., 1])
             over = deep + high
-            enters = (high > self.under + 0.1) & (over > RIM) & ~stuck
+            enters = (high > self.under + 0.1) & (over > RIM * self.left) & ~stuck
             self.gate = xp.where(enters[..., None], xy, self.gate)
             stuck = (stuck | enters) & (high > 0) & (over > 0)
             deep = xp.where(stuck, deep, over)
@@ -102,7 +105,7 @@ class Springs:
 
         # Up: every spring takes its share of the whole sole's force.
         on = deep > 0
-        up = (self.slopes * xp.minimum((deep[..., None] - self.starts).clip(0), self.lengths)).sum(-1)
+        up = (self.slopes * xp.minimum(((deep / self.left)[..., None] - self.starts).clip(0), self.lengths)).sum(-1)
         up = up * self.stiffness * (1 - self.damping * speed[..., 2]).clip(0, 2) / len(SPRINGS)
 
         # Along the floor: a spring holds on where it first touched, until the floor's grip gives way.

@@ -9,7 +9,7 @@
 | | Tests | Reach the goal | Fall short | Without a goal |
 |---|---|---|---|---|
 | [Walking](#walking) | 19 | 7 | **5** | 7 |
-| [A calm head](#a-calm-head) | 5 | 2 | 0 | 3 |
+| [A calm head](#a-calm-head) | 5 | 1 | **1** | 3 |
 | [Getting up](#getting-up) | 5 | 2 | **1** | 2 |
 | [Falls](#falls) | 7 | 3 | 0 | 4 |
 | [Edges and rugs](#edges-and-rugs) | 12 | 2 | **3** | 7 |
@@ -33,15 +33,16 @@ On real parts: **0 of 4** tests done. [The list](#to-do-on-the-real-parts) says 
 | [Walking](#walking) | **Hits on the gears, sideways** | under 50 a minute | 0, 72 and up to 234 a minute | Walk v2 |
 | [Walking](#walking) | **Hits on the gears, backward** | under 50 a minute | 324 to 438 a minute | Walk v2 |
 | [Walking](#walking) | **Legs touching the body** | they never touch | touched in 2 of 200 runs | Walk v1, body v1 |
+| [A calm head](#a-calm-head) | **The head leans with the body** | about 70 % | 80 to 98 % | Walk v3.2, get-up v4 |
 | [Getting up](#getting-up) | **Gets up on a soft sole** | every time | 169 of 200, 10.2 s at worst, with the head as heavy as a slicer counted | Walk v2, get-up v3, sole v2.1 |
-| [Edges and rugs](#edges-and-rugs) | **Falls off a table, a bed or a stair** | never | 2 of 240 | Walk v2 |
+| [Edges and rugs](#edges-and-rugs) | **Falls off a table, a bed or a stair** | never | 23 of 800 | Walk v3.2, get-up v4 |
 | [Edges and rugs](#edges-and-rugs) | **Falls off where the camera can't see the floor below** | never | 12 of 200 | Walk v2 |
 | [Strength of the parts](#strength-of-the-parts) | **Neck plates** | 1.5 or more in the hardest of 400 falls | 1.50 | Neck links v2.5, head v4.13, walk v2, get-up v4, sole v2.1 |
 | [Strength of the parts](#strength-of-the-parts) | **Turn and tilt link with the head yoke** | 1.5 or more in the hardest of 400 falls | 1.45 | Neck links v2.5, head v4.13, walk v2, get-up v4, sole v2.1 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Gap between leg and body** | 3 mm or more | 1.1 mm | Body v3.6, inner frame v1.4, battery cradle v3.2, hips v4 |
-| [Edges and rugs](#edges-and-rugs) | **Driven about over rugs and sills, on the soft sole** | no falls | 5 falls. Hung 38 times at 269 edges of rugs and 41 times at 104 sills | Walk v2, sole v2.1 |
+| [Edges and rugs](#edges-and-rugs) | **Hangs at rugs and door sills** | no more often than walk v2, give or take 3 | rugs of 6 and 8 mm 5 and 12 times, sills of 6 and 10 mm 4 and 17 | Walk v3.2, get-up v4 |
 | [Wandering](#wandering) | **Hits on the gears while wandering** | under 50 a minute | 286 a minute | Walk v2, sole v2.1 |
-| [Wandering](#wandering) | **Falls at home on the soft sole** | never | 25 times, in 20 of 96 homes | Walk v2, sole v2.1 |
+| [Wandering](#wandering) | **Falls at home on the soft sole** | never | 2 times, in 2 of 96 homes | Walk v3.2, get-up v4, sole v2.1 |
 
 ## Walking
 
@@ -49,8 +50,8 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
-| **Shoves survived.** 288 shoves from all sides while he walks. | none set | **282 of 288** | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
-| **Shoves survived on a soft sole.** The same 288 shoves, with springs under his feet that push back as hard as the drawn sole. Stricter than a plain floor. | none set | **265 of 288** | Walk v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/80d32b5/training/README.md#how-the-walk-was-judged) |
+| **Shoves survived.** 288 shoves from all sides while he walks. | none set | **513 of 576**<br>Two sets of 288. 7 of 100 fewer than walk v2, and the price for hardly falling at edges. | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| **Shoves survived on a soft sole.** The same 288 shoves, with springs under his feet that push back as hard as the drawn sole. Stricter than a plain floor. | none set | **1022 of 1152**<br>Four sets of 288, 2.6 of 100 fewer than walk v2. On a sole four times as stiff 484 of 576, 6.8 of 100 fewer. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
 | **Shoves survived when something is off.** The same 288 shoves with a heavier or lighter head, other soles, a slippery floor, late sensors, a nearly empty battery or more friction in the servos. | none set | **279 to 285 of 288**<br>Fifteen changes, one by one, and four of them at once. | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | **Speed he really walks.** He is told to walk at 0.10, 0.25 and 0.50 m/s. | none set | **0.11, 0.26 and 0.26 m/s**<br>Walk v2 doesn't get faster than 0.27 m/s. | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **Sway.** How far his body leans from left to right at 0.25 m/s, end to end. | none set | **3 degrees** | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
@@ -60,14 +61,14 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 | **Hits on the gears, turning on the spot.** At 0.5 and 0.8 rad/s. | under 50 a minute | **120 to 216 a minute**<br>**short** | Walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | **Hits on the gears, sideways.** At 0.05, 0.10 and 0.15 m/s. | under 50 a minute | **0, 72 and up to 234 a minute**<br>**short** | Walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | **Hits on the gears, backward.** At 0.05 and 0.10 m/s. | under 50 a minute | **324 to 438 a minute**<br>**short** | Walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
-| **Hits on the gears, on a soft sole.** On springs like the drawn sole, ahead at 0.25 m/s and backward at 0.10. Stricter than the ones above. | under 50 a minute | **0 ahead, 0 backward**<br>passes<br>Turning left on the spot at 0.5 rad/s he still has 60 a minute, 38 on average over six conditions, which is the worst direction. All directions together have 5. | Walk v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/80d32b5/training/README.md#how-the-walk-was-judged) |
+| **Hits on the gears, on a soft sole.** On springs like the drawn sole, ahead at 0.25 m/s and backward at 0.10. Stricter than the ones above. | under 50 a minute | **0 ahead, 5 backward**<br>passes<br>47 in a curve, which is the worst way. Walk v2 has 499 and 405 on the same robot. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
 | **Heat of the servos.** The hottest leg servo at 0.25 m/s, against what it can take for long. | under 1 | **0.51**<br>passes | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
-| **A servo of the neck, or a hip's turn or lean, goes silent.** He has to stop and stay on his feet. Each servo 60 times, while he stood, walked and turned. | he never falls | **never fell in 480 tries**<br>passes<br>Without any other servo or a whole plug he let go at once in 660 of 660 tries, and always stood again once it was back. | Walk v2, get-up v3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/power_board.toml) |
+| **A servo of the neck, or a hip's turn or lean, goes silent.** He has to stop and stay on his feet. Each servo 60 times, while he stood, walked and turned. | he never falls | **never fell in 480 tries**<br>passes<br>Without any other servo or a whole plug he let go at once in 660 of 660 tries, and stood again in 656. | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../robot/power_board.toml) |
 | **Legs touching the body.** Random driving with shoves, 200 runs. | they never touch | **touched in 2 of 200 runs**<br>**short**<br>A thigh touched the tail. The simulated robot still wears body v1. | Walk v1, body v1<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/02363dc/hardware/body/README.md) |
-| **How stiffly the servos hold.** Hits above 3 N·m a minute at 0.25 m/s, with the gain we use (20) and the factory's (32). | none set | **0 against 240**<br>The joints shake 38 % less with 20, and he survives 117 of 120 shoves against 113. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/servo_settings.toml) |
+| **How stiffly the servos hold.** Hits above 3 N·m a minute at 0.25 m/s, with the gain we use (20) and the factory's (32). | none set | **0 against 378**<br>He survives 104 of 120 shoves against 105. | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../robot/servo_settings.toml) |
 | **Sets off when he is told to.** In 7 directions after standing, walking, turning and in front of a wall. The slowest start of 288. | under 1.5 s | **1.0 s**<br>passes<br>Backward in front of a wall. | Walk v2<br>Calculated Dec 30, 2026 |
 | **The program for the real robot.** It walks a simulated body that it only reaches through the bytes on the servos' and the motion sensor's wires. How much its way differs from the simulator's own over 8 s. | 15 % at most | **1.5 %**<br>passes<br>He leans as much as there, 4 degrees at most. No real part has seen this program yet. | Walk v3, get-up v4, head steadying v4.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/66c33eb/robot/README.md) |
-| **One round of his program.** He asks all servos and the motion sensor, thinks, and tells the servos where to go, 50 times a second. | under 20 ms | **8 ms on a PC while he wanders**<br>passes<br>With the edge guard. 1.8 ms to think, measured on a PC with a Ryzen 9 5950X, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 11 to 13, and 15 to 19 in the slowest round of 100, which is tight. The depth camera and the map have a process of their own and aren't in it. | Walk v3, get-up v4<br>Calculated [Dec 30, 2026](../robot/README.md) |
+| **One round of his program.** He asks all servos and the motion sensor, thinks, and tells the servos where to go, 50 times a second. | under 20 ms | **8 ms on a PC while he wanders**<br>passes<br>With the edge guard. 1.8 ms to think, measured on a PC with a Ryzen 9 5950X, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 11 to 13, and 15 to 19 in the slowest round of 100, which is tight. The depth camera and the map have a process of their own and aren't in it. | Walk v3, get-up v4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/03a22b3/robot/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -75,6 +76,8 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4 | 513 of 576 | Two sets of 288. 7 of 100 fewer than walk v2, and the price for hardly falling at edges. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v2, get-up v4 | 554 of 576 | Two sets of 288, on the same robot as walk v3.2. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
 | Walk v2, get-up v3 | 282 of 288 |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | Walk v1.1, get-up v1.1 | 266 of 288 |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | Walk v1 | 277 of 288 |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
@@ -84,6 +87,8 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4, sole v2.1 | 1022 of 1152 | Four sets of 288, 2.6 of 100 fewer than walk v2. On a sole four times as stiff 484 of 576, 6.8 of 100 fewer. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v2, get-up v4, sole v2.1 | 1052 of 1152 | Four sets of 288. On a sole four times as stiff 523 of 576. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
 | Walk v3, sole v2.1 | 265 of 288 |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/80d32b5/training/README.md#how-the-walk-was-judged) |
 | Walk v2, sole v2.1 | 263 of 288 |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/822aa28/training/README.md#how-the-walk-was-judged) |
 | Walk v2, sole v2 | ~~264 of 288~~ | No longer valid: the table with sole v2's force was calculated too coarsely: at 3 mm it said 95 N, and the sole gives 62. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
@@ -150,6 +155,7 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4, sole v2.1 | 0 ahead, 5 backward | passes<br>47 in a curve, which is the worst way. Walk v2 has 499 and 405 on the same robot. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
 | Walk v3, sole v2.1 | 0 ahead, 0 backward | passes<br>Turning left on the spot at 0.5 rad/s he still has 60 a minute, 38 on average over six conditions, which is the worst direction. All directions together have 5. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/80d32b5/training/README.md#how-the-walk-was-judged) |
 | Walk v2, sole v2.1 | 276 ahead, 474 backward | **short** | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/822aa28/training/README.md#how-the-walk-was-judged) |
 | Walk v2, sole v2 | ~~122 ahead, 514 backward~~ | No longer valid: the table with sole v2's force was calculated too coarsely: at 3 mm it said 95 N, and the sole gives 62. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
@@ -169,9 +175,17 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4 | never fell in 480 tries | passes<br>Without any other servo or a whole plug he let go at once in 660 of 660 tries, and stood again in 656. | Calculated [Dec 30, 2026](../robot/power_board.toml) |
 | Walk v2, get-up v3 | never fell in 480 tries | passes<br>Without any other servo or a whole plug he let go at once in 660 of 660 tries, and always stood again once it was back. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/power_board.toml) |
 | Walk v2, get-up v3, sole v2.1 | never fell in 90 tries | passes<br>While he stood. Told to walk on without the neck's lowest servo he fell in 6 of 15, so now he only stands without it. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/power_board.toml) |
 | Walk v1.1, get-up v1.1 | never fell | passes<br>Without one of the neck he then walked on in 240 of 240 tries. | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/power_board.toml) |
+
+**How stiffly the servos hold** (goal: none set)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4 | 0 against 378 | He survives 104 of 120 shoves against 105. | Calculated [Dec 30, 2026](../robot/servo_settings.toml) |
+| Walk v2 | 0 against 240 | The joints shake 38 % less with 20, and he survives 117 of 120 shoves against 113. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/servo_settings.toml) |
 
 **Sets off when he is told to** (goal: under 1.5 s)
 
@@ -184,7 +198,7 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v3, get-up v4 | 8 ms on a PC while he wanders | passes<br>With the edge guard. 1.8 ms to think, measured on a PC with a Ryzen 9 5950X, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 11 to 13, and 15 to 19 in the slowest round of 100, which is tight. The depth camera and the map have a process of their own and aren't in it. | Calculated [Dec 30, 2026](../robot/README.md) |
+| Walk v3, get-up v4 | 8 ms on a PC while he wanders | passes<br>With the edge guard. 1.8 ms to think, measured on a PC with a Ryzen 9 5950X, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 11 to 13, and 15 to 19 in the slowest round of 100, which is tight. The depth camera and the map have a process of their own and aren't in it. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/03a22b3/robot/README.md) |
 | Walk v3, get-up v4 | 7.5 ms on a PC | passes<br>1 to 1.5 ms to think, measured on a PC with a Ryzen 9 5950X, a third less than before, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 9 to 12, and 11 to 16 in the slowest round of 100. In simulation he still walks with 19 ms in every round. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/018654f/robot/README.md) |
 | Walk v3, get-up v4 | 8 ms on a PC | passes<br>1 to 2 ms to think, measured on a PC with a Ryzen 9 5950X, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 9 to 13, and 13 to 20 in the slowest round of 100, which can be too long. In simulation he still walks with 19 ms in every round. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/8e52e0e/robot/README.md) |
 | Walk v3, get-up v4 | ~~7 ms on a PC~~ | No longer valid: the motion sensor's own bytes were missing, 1.4 ms.<br>2 ms to think, measured on a PC with a Ryzen 9 5950X, and 5 for the bytes, calculated. For the Raspberry Pi 5 we estimate 10 to 12, and up to 19 in the slowest round of 100. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/66c33eb/robot/README.md) |
@@ -202,10 +216,14 @@ cd training && uv run judge.py walk --sole v1.1
 cd training && uv run judge.py walk --sole v2.1 --servo measured
 # Shoves survived on a soft sole, walk v3, sole v2.1; Hits on the gears, on a soft sole, walk v3, sole v2.1
 cd training && uv run pick_walk.py tried/walk-v3.onnx
+# Shoves survived on a soft sole, walk v2, get-up v4, sole v2.1; Shoves survived on a soft sole, walk v3.2, get-up v4, sole v2.1
+cd training && uv run pick_walk.py --shoves
 # Shoves survived when something is off
 cd training && uv run judge.py walk --head 150 --weight 10 --delay 20 --grip 0.3
 # Hits on the gears, straight ahead; Hits on the gears, in a curve; Hits on the gears, turning on the spot; Hits on the gears, sideways; Hits on the gears, backward
 cd training && uv run judge.py walk --hard-floor 0.016
+# Hits on the gears, on a soft sole, walk v3.2, get-up v4, sole v2.1
+cd training && uv run pick_walk.py --short
 # A servo of the neck, or a hip's turn or lean, goes silent
 cd robot && uv run judge_servos.py
 # A servo of the neck, or a hip's turn or lean, goes silent, walk v2, get-up v3, sole v2.1
@@ -234,18 +252,39 @@ The neck takes away a little of the body's sway, so that the head leans with the
 
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
-| **The head leans with the body.** The head's lean to the sides, as a share of the body's. | about 70 % | **66 to 79 %**<br>passes | Head steadying v4, walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
-| **Never the other way.** How often the head leans the other way by more than 1 degree, also after shoves. | never | **never**<br>passes | Head steadying v4, walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
-| **How calm the camera's picture is.** How fast it turns at 0.25 m/s, on average. | none set | **24 degrees a second**<br>28 with a still neck. At 0.1 m/s it is 27 instead of 37. | Head steadying v4, walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
+| **The head leans with the body.** The head's lean to the sides, as a share of the body's. | about 70 % | **80 to 98 %**<br>**short**<br>His body only leans 5 degrees at most with this walk, so there is less to take out. | Walk v3.2, get-up v4<br>Calculated Dec 30, 2026 |
+| **Never the other way.** How often the head leans the other way by more than 1 degree, also after shoves. | never | **never**<br>passes | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../robot/README.md#a-calm-head) |
+| **How calm the camera's picture is.** How fast it turns at 0.25 m/s, on average. | none set | **22 degrees a second**<br>24 with walk v2 on the same robot. | Walk v3.2, get-up v4<br>Calculated Dec 30, 2026 |
 | **What it costs him.** Current from the battery at 0.25 m/s. | none set | **1.60 A with it, 1.59 without** | Head steadying v4, walk v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **Does calming the head cost him his balance?.** 576 hard shoves and 850 walks over thick rugs and uneven tiles, each with a calm head and with a still neck. | none set | **shoves 525 with it and 523 without, floors 191 and 185**<br>Differences that small are luck. | Head steadying v4, walk v2<br>Calculated Dec 30, 2026 |
 
-<details><summary>How to run these tests again</summary>
+<details><summary>Older results, and how to run these tests again</summary>
+
+**The head leans with the body** (goal: about 70 %)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4 | 80 to 98 % | **short**<br>His body only leans 5 degrees at most with this walk, so there is less to take out. | Calculated Dec 30, 2026 |
+| Head steadying v4, walk v2 | 66 to 79 % | passes | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
+
+**Never the other way** (goal: never)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4 | never | passes | Calculated [Dec 30, 2026](../robot/README.md#a-calm-head) |
+| Head steadying v4, walk v2 | never | passes | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
+
+**How calm the camera's picture is** (goal: none set)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4 | 22 degrees a second | 24 with walk v2 on the same robot. | Calculated Dec 30, 2026 |
+| Head steadying v4, walk v2 | 24 degrees a second | 28 with a still neck. At 0.1 m/s it is 27 instead of 37. | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 
 **To run them again,** from the top folder:
 
 ```
-# The head leans with the body; Never the other way; How calm the camera's picture is; What it costs him
+# The head leans with the body; The head leans with the body, walk v3.2, get-up v4; Never the other way; Never the other way, walk v3.2, get-up v4; How calm the camera's picture is; How calm the camera's picture is, walk v3.2, get-up v4; What it costs him
 cd training && uv run level_head.py --all
 # Does calming the head cost him his balance?
 cd training && uv run compare.py walk.onnx walk.onnx,level=None
@@ -263,7 +302,7 @@ After a fall he gets up by himself, with his legs and his head.
 | **How long it takes.** From lying until he stands, in the middle and at worst. | none set | **2.7 s, 8.8 s at worst** | Walk v2, get-up v4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a3130f7/training/README.md#how-the-get-up-was-judged) |
 | **Push on his head.** He props himself on his forehead. The hardest push while getting up. | none set | **196 N** | Walk v2, get-up v4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a3130f7/training/README.md#how-the-get-up-was-judged) |
 | **Gets up on a soft sole.** 100 tries on springs like the drawn sole. | every time | **169 of 200, 10.2 s at worst, with the head as heavy as a slicer counted**<br>**short** | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/ccc41e0/training/README.md#how-the-get-up-was-judged) |
-| **Gets up with slow goals.** After the servos lost their power, his goals move at 2 rad/s at most until he stands. | every time | **24 of 24**<br>passes | Walk v2, get-up v4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a3130f7/robot/power_board.toml) |
+| **Gets up with slow goals.** After the servos lost their power, his goals move at 2 rad/s at most until he stands. | every time | **24 of 24**<br>passes | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../robot/power_board.toml) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -311,6 +350,7 @@ After a fall he gets up by himself, with his legs and his head.
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4 | 24 of 24 | passes | Calculated [Dec 30, 2026](../robot/power_board.toml) |
 | Walk v2, get-up v4 | 24 of 24 | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a3130f7/robot/power_board.toml) |
 | Walk v2, get-up v3 | 24 of 24 | passes<br>23 of 24 with 1.5 rad/s, once with 1. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/power_board.toml) |
 
@@ -337,11 +377,11 @@ What a fall does to him.
 
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
-| **Notices a fall in time.** 600 shoves while he walks, some too hard to catch. How long before he lies on the floor he lets go of his joints. | none set | **0.12 s before**<br>300 shoves. 0.10 s with a nearly empty battery and late sensors. | Walk v2, sole v2.1<br>Calculated Dec 30, 2026 |
-| **Gives up too early.** The same shoves. How often he lets go although he would have caught himself. | at most 1 in 100 | **0 of 153**<br>passes<br>0 of 137 with a nearly empty battery and late sensors. | Walk v2, sole v2.1<br>Calculated Dec 30, 2026 |
-| **Hardest hits on the gears in a fall.** How often a leg servo carries more than 6 N·m, in 70 falls while he walks. | none set | **2.2 a fall**<br>In 35 falls. 4.7 when he holds himself stiff and may aim right at the end stops of his joints, 3.9 when he only lets go. | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/README.md) |
-| **Shoves lost by letting go.** 288 shoves with and without letting go in a fall. How many he only survives without. | none | **none**<br>passes | Walk v2, get-up v3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/README.md) |
-| **A leg servo or cable loses its power.** How soon he falls at the soonest if he just walks on. He lets go of all joints after 0.2 s, so it has to take clearly longer. | 0.4 s or more | **0.62 s**<br>passes<br>Without a knee plug. With one dead knee 1.6 s. | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/power_board.toml) |
+| **Notices a fall in time.** 600 shoves while he walks, some too hard to catch. How long before he lies on the floor he lets go of his joints. | none set | **0.14 s before**<br>600 shoves. 0.12 s with a nearly empty battery and late sensors. | Walk v3.2, get-up v4<br>Calculated Dec 30, 2026 |
+| **Gives up too early.** The same shoves. How often he lets go although he would have caught himself. | at most 1 in 100 | **0 of 347**<br>passes<br>0 of 323 with a nearly empty battery and late sensors. | Walk v3.2, get-up v4<br>Calculated Dec 30, 2026 |
+| **Hardest hits on the gears in a fall.** How often a leg servo carries more than 6 N·m, in 70 falls while he walks. | none set | **2.2 a fall**<br>11.8 when he holds himself stiff and may aim right at the end stops of his joints. On MuJoCo's plain floor. | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../robot/README.md) |
+| **Shoves lost by letting go.** 288 shoves with and without letting go in a fall. How many he only survives without. | none | **none**<br>passes<br>264 of 288 with and without. | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../robot/README.md) |
+| **A leg servo or cable loses its power.** How soon he falls at the soonest if he just walks on. He lets go of all joints after 0.2 s, so it has to take clearly longer. | 0.4 s or more | **0.5 s**<br>passes<br>Without a knee plug. With one dead knee 1.2 s. | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../robot/power_board.toml) |
 | **Cracks in the head's covers.** In how many falls onto a hard floor one of the covers gets a crack of 5 mm or more. | none set | **8 to 43 of 100 falls**<br>The first number with the filament maker's strengths, the second with careful ones. | Head v4.11, walk v2, get-up v4, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/8086f93/hardware/model/LOADS.md#the-new-head) |
 | **The same on a rug.** In how many falls onto a rug one of the head's covers gets a crack of 5 mm or more. | none set | **0 to 9 of 100 falls** | Head v4.4, walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/c18799d/hardware/model/LOADS.md#the-new-head) |
 
@@ -351,6 +391,7 @@ What a fall does to him.
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4 | 0.14 s before | 600 shoves. 0.12 s with a nearly empty battery and late sensors. | Calculated Dec 30, 2026 |
 | Walk v2, sole v2.1 | 0.12 s before | 300 shoves. 0.10 s with a nearly empty battery and late sensors. | Calculated Dec 30, 2026 |
 | Walk v2 | 0.12 s before | 0.10 s with a nearly empty battery and sensors that are 20 ms late. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/README.md) |
 
@@ -358,6 +399,7 @@ What a fall does to him.
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4 | 0 of 347 | passes<br>0 of 323 with a nearly empty battery and late sensors. | Calculated Dec 30, 2026 |
 | Walk v2, sole v2.1 | 0 of 153 | passes<br>0 of 137 with a nearly empty battery and late sensors. | Calculated Dec 30, 2026 |
 | Walk v2 | 1 of 365 | passes<br>Counted by training/judge_safety.py. With a nearly empty battery and late sensors 0 of 352. | Calculated Dec 30, 2026 |
 
@@ -365,13 +407,22 @@ What a fall does to him.
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4 | 2.2 a fall | 11.8 when he holds himself stiff and may aim right at the end stops of his joints. On MuJoCo's plain floor. | Calculated [Dec 30, 2026](../robot/README.md) |
 | Walk v2, get-up v3, sole v2.1 | 2.2 a fall | In 35 falls. 4.7 when he holds himself stiff and may aim right at the end stops of his joints, 3.9 when he only lets go. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/README.md) |
 | Walk v2, get-up v3 | 1.5 a fall | 7.6 when he holds himself stiff and may aim right at the end stops of his joints, 5.6 when he only lets go. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/README.md) |
+
+**Shoves lost by letting go** (goal: none)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4 | none | passes<br>264 of 288 with and without. | Calculated [Dec 30, 2026](../robot/README.md) |
+| Walk v2, get-up v3 | none | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/README.md) |
 
 **A leg servo or cable loses its power** (goal: 0.4 s or more)
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4 | 0.5 s | passes<br>Without a knee plug. With one dead knee 1.2 s. | Calculated [Dec 30, 2026](../robot/power_board.toml) |
 | Walk v2, get-up v3, sole v2.1 | 0.62 s | passes<br>Without a knee plug. With one dead knee 1.6 s. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/power_board.toml) |
 | Walk v2, get-up v3 | 0.54 s | passes<br>Without a knee plug. With one dead knee 1.4 s. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/power_board.toml) |
 
@@ -388,7 +439,7 @@ What a fall does to him.
 **To run them again,** from the top folder:
 
 ```
-# Notices a fall in time; Gives up too early
+# Notices a fall in time; Notices a fall in time, walk v3.2, get-up v4; Gives up too early; Gives up too early, walk v3.2, get-up v4
 cd training && uv run judge_safety.py fall
 # Notices a fall in time, walk v2, sole v2.1; Gives up too early, walk v2, sole v2.1
 cd training && uv run judge_safety.py fall --sole v2.1 --tries 0.5
@@ -398,7 +449,7 @@ cd training && uv run judge_safety.py gears
 cd training && uv run judge_safety.py gears --sole v2.1 --tries 0.5
 # Shoves lost by letting go
 cd training && uv run judge_safety.py shoves
-# A leg servo or cable loses its power
+# A leg servo or cable loses its power; A leg servo or cable loses its power, walk v3.2, get-up v4
 cd training && uv run judge_safety.py power
 # A leg servo or cable loses its power, walk v2, get-up v3, sole v2.1
 cd training && uv run judge_safety.py power --sole v2.1 --tries 0.5
@@ -419,15 +470,15 @@ Rugs and door sills he has to get over, and tables and stairs he must not fall o
 | **Over the edge of an 8 mm rug.** 24 tries at 0.25 m/s. | none set | **24 of 24** | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **Over the edge of a 12 mm rug.** 24 tries at 0.25 m/s. Rugs this thick are no-go zones, so he doesn't need it. | none set | **12 of 24** | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **Rugs on a soft sole.** 8 mm in 48 tries and 12 mm in 24, on springs like the drawn sole. | none set | **42 of 48, and 11 of 24** | Walk v2, sole v1.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
-| **Falls off a table, a bed or a stair.** Driven in eight ways by somebody who doesn't watch, 240 tries. | never | **2 of 240**<br>**short**<br>Both after a shove, which nothing here can stop. 158 without the guard. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#not-falling-off-things) |
+| **Falls off a table, a bed or a stair.** Driven in eight ways by somebody who doesn't watch, 240 tries. | never | **23 of 800**<br>**short**<br>All after a shove, which nothing here can stop. 521 without the guard. | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../robot/README.md#not-falling-off-things) |
 | **Falls off where the camera can't see the floor below.** Nothing comes back to the depth camera from below the edge, as with a dark, shiny floor. 200 tries. | never | **12 of 200**<br>**short**<br>8 of them after a shove. 6 with the setting "On a table", all after a shove. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#not-falling-off-things) |
 | **Stands still for nothing at home.** Driven at full speed through 27 furnished homes for 54 minutes. | never | **never**<br>passes<br>He slowed down 24 times in 10 minutes, mostly for less than 0.1 s. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#not-falling-off-things) |
-| **Hangs at rugs and door sills.** 48 tries each at 0.10 to 0.25 m/s, straight and slanted: how often he gets no further for 2 s. | no more often than walk v2, give or take 3 | **rugs of 6 and 8 mm 3 and 10 times, sills of 6 and 10 mm 3 and 15**<br>passes<br>Another run gave 4, 8, 4 and 13. | Walk v2<br>Calculated Dec 30, 2026 |
-| **Hangs at rugs and door sills, on the soft sole.** The same 48 tries each on springs like the drawn sole, which is closer to the real robot: how often he gets no further for 2 s. A new walk mustn't hang more often than walk v2. | none set | **27 at a rug of 8 mm, 35 at a sill of 10 mm**<br>On MuJoCo's plain floor it's 8 and 14. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/eb7e944/training/README.md) |
-| **Driven about over rugs and sills, on the soft sole.** Somebody drives him over rugs of 8 mm and sills of 10 mm for 16 minutes each, at any angle and in slight curves. A new walk may hang at most a quarter more often than walk v2. | no falls | **5 falls. Hung 38 times at 269 edges of rugs and 41 times at 104 sills**<br>**short**<br>On MuJoCo's plain floor, in 30 minutes each, 7 at 472, 23 at 243 and no fall. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/eb7e944/robot/README.md) |
-| **Driven over the edge of a 10 mm rug.** How often he falls, 72 tries for each speed: straight ahead and in curves. | none set | **2 of 72 at 0.25 m/s, 7 of 72 at 0.30** | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1e2cf2d/robot/README.md) |
-| **How far he walks on after he's told to stop.** From full speed, 24 tries. | none set | **3 to 6 cm** | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1e2cf2d/robot/README.md) |
-| **Driven over sills and rugs on harder and worn soles.** Falls in one hour each on sole v2.1 as planned, twice as stiff, four times as stiff and worn to half its ribs. Nobody measures the printed sole, so its stiffness stays unknown until he walks. That's why a walk is judged on all four alike: a new one may not fall more often than the one in use on each, on the three hard ones together and on all four, as far as chance lets us tell. | none set | **12 / 6 / 5 / 2 falls**<br>Planned / twice / four times as stiff / worn. A state of walk v3.1, v31p-6000, had 0 / 15 / 9 / 4: by chance alone as many more in 40 of 100 cases on all four, but in 3 of 100 on the three hard ones. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b537f61/robot/README.md) |
+| **Hangs at rugs and door sills.** 48 tries each at 0.10 to 0.25 m/s, straight and slanted: how often he gets no further for 2 s. | no more often than walk v2, give or take 3 | **rugs of 6 and 8 mm 5 and 12 times, sills of 6 and 10 mm 4 and 17**<br>**short**<br>Walk v2 on the same robot 1, 7, 1 and 16. On the soft sole, which decides, v3.2 hangs less. | Walk v3.2, get-up v4<br>Calculated Dec 30, 2026 |
+| **Hangs at rugs and door sills, on the soft sole.** The same 48 tries each on springs like the drawn sole, which is closer to the real robot: how often he gets no further for 2 s. A new walk mustn't hang more often than walk v2. | none set | **20 at a rug of 8 mm, 25 at a sill of 10 mm**<br>Walk v2 on the same robot 24 and 24. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| **Driven about over rugs and sills, on the soft sole.** Somebody drives him over rugs of 8 mm and sills of 10 mm for 16 minutes each, at any angle and in slight curves. A new walk may hang at most a quarter more often than walk v2. | no falls | **no falls. Hung 6 times at 255 edges of rugs and 40 times at 137 sills**<br>passes<br>He also stopped for nothing, 28 times at the rugs and 35 at the sills. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 30, 2026](../robot/README.md#when-something-is-in-the-way) |
+| **Driven over the edge of a 10 mm rug.** How often he falls, 72 tries for each speed: straight ahead and in curves. | none set | **0 of 72 at 0.25 m/s, 0 of 72 at 0.30** | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../robot/README.md) |
+| **How far he walks on after he's told to stop.** From full speed, 24 tries. | none set | **5 to 8 cm** | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../robot/README.md#not-falling-off-things) |
+| **Driven over sills and rugs on harder and worn soles.** Falls in one hour each on sole v2.1 as planned, twice as stiff, four times as stiff and worn to half its ribs. Nobody measures the printed sole, so its stiffness stays unknown until he walks. That's why a walk is judged on all four alike: a new one may not fall more often than the one in use on each, on the three hard ones together and on all four, as far as chance lets us tell. | none set | **0 / 1 / 0 / 1 falls**<br>As planned, twice and four times as stiff, worn. Hung at 83 of 3158 edges. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -456,6 +507,7 @@ Rugs and door sills he has to get over, and tables and stairs he must not fall o
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4 | 23 of 800 | **short**<br>All after a shove, which nothing here can stop. 521 without the guard. | Calculated [Dec 30, 2026](../robot/README.md#not-falling-off-things) |
 | Walk v2 | 2 of 240 | **short**<br>Both after a shove, which nothing here can stop. 158 without the guard. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#not-falling-off-things) |
 | Walk v2 | 0 of 240 | passes<br>160 without the guard. Being pushed over an edge isn't in this. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#not-falling-off-things) |
 | Walk v1.1 | 0 of 240 | passes<br>150 without the guard. | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/0f77320/robot/README.md) |
@@ -472,8 +524,45 @@ Rugs and door sills he has to get over, and tables and stairs he must not fall o
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4 | rugs of 6 and 8 mm 5 and 12 times, sills of 6 and 10 mm 4 and 17 | **short**<br>Walk v2 on the same robot 1, 7, 1 and 16. On the soft sole, which decides, v3.2 hangs less. | Calculated Dec 30, 2026 |
 | Walk v2 | rugs of 6 and 8 mm 3 and 10 times, sills of 6 and 10 mm 3 and 15 | passes<br>Another run gave 4, 8, 4 and 13. | Calculated Dec 30, 2026 |
 | Walk v3 | rugs of 6 and 8 mm 9 and 19 times, sills of 6 and 10 mm 9 and 31 | **short**<br>Driven about freely for 30 minutes he hung 94 times at 553 edges of 8 mm rugs, walk v2 7 times at 472. | Calculated Dec 30, 2026 |
+
+**Hangs at rugs and door sills, on the soft sole** (goal: none set)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4, sole v2.1 | 20 at a rug of 8 mm, 25 at a sill of 10 mm | Walk v2 on the same robot 24 and 24. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v2, sole v2.1 | 27 at a rug of 8 mm, 35 at a sill of 10 mm | On MuJoCo's plain floor it's 8 and 14. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/eb7e944/training/README.md) |
+
+**Driven about over rugs and sills, on the soft sole** (goal: no falls)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4, sole v2.1 | no falls. Hung 6 times at 255 edges of rugs and 40 times at 137 sills | passes<br>He also stopped for nothing, 28 times at the rugs and 35 at the sills. | Calculated [Dec 30, 2026](../robot/README.md#when-something-is-in-the-way) |
+| Walk v2, sole v2.1 | 5 falls. Hung 38 times at 269 edges of rugs and 41 times at 104 sills | **short**<br>On MuJoCo's plain floor, in 30 minutes each, 7 at 472, 23 at 243 and no fall. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/eb7e944/robot/README.md) |
+
+**Driven over the edge of a 10 mm rug** (goal: none set)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4 | 0 of 72 at 0.25 m/s, 0 of 72 at 0.30 |  | Calculated [Dec 30, 2026](../robot/README.md) |
+| Walk v2 | 2 of 72 at 0.25 m/s, 7 of 72 at 0.30 |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1e2cf2d/robot/README.md) |
+
+**How far he walks on after he's told to stop** (goal: none set)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4 | 5 to 8 cm |  | Calculated [Dec 30, 2026](../robot/README.md#not-falling-off-things) |
+| Walk v2 | 3 to 6 cm |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1e2cf2d/robot/README.md) |
+
+**Driven over sills and rugs on harder and worn soles** (goal: none set)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4, sole v2.1 | 0 / 1 / 0 / 1 falls | As planned, twice and four times as stiff, worn. Hung at 83 of 3158 edges. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v2, get-up v4, sole v2.1 | 10 / 8 / 4 / 3 falls | As planned, twice and four times as stiff, worn. Hung at 311 of 2866 edges. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v2, sole v2.1 | 12 / 6 / 5 / 2 falls | Planned / twice / four times as stiff / worn. A state of walk v3.1, v31p-6000, had 0 / 15 / 9 / 4: by chance alone as many more in 40 of 100 cases on all four, but in 3 of 100 on the three hard ones. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b537f61/robot/README.md) |
 
 **To run them again,** from the top folder:
 
@@ -492,6 +581,8 @@ cd robot && uv run judge_edges.py --homes
 cd training && uv run judge_edges.py
 # Hangs at rugs and door sills, walk v3
 cd training && uv run judge_edges.py tried/walk-v3.onnx
+# Hangs at rugs and door sills, walk v3.2, get-up v4; Hangs at rugs and door sills, on the soft sole, walk v3.2, get-up v4, sole v2.1
+cd training && uv run pick_walk.py --short
 # Hangs at rugs and door sills, on the soft sole
 cd training && uv run pick_walk.py
 # Driven about over rugs and sills, on the soft sole
@@ -512,17 +603,25 @@ He has to notice when a wall, a chair leg or a hand stops him, and stand.
 
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
-| **Stays up when something stops him.** Held, a foot caught, walls, a door frame, a chair leg, a hand from the side: 480 tries. | always | **480 of 480**<br>passes<br>Added up from the table there. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#when-something-is-in-the-way) |
-| **Notices it.** How often he noticed, of the tries in which he really got nowhere. | none set | **283 of 300**<br>Counted again after the step counter changed. Mostly 1.3 to 1.7 s after touching. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/README.md#when-something-is-in-the-way) |
-| **Stops although nothing is there.** 30 minutes each on a flat floor, while turning, with shoves, and over 485 edges of 8 mm rugs. | none set | **0, 0, 0 and 9 times**<br>Counted again after the step counter changed. Over 472 edges, and 20 times at 243 hard door sills of 10 mm. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/README.md#when-something-is-in-the-way) |
+| **Stays up when something stops him.** Held, a foot caught, walls, a door frame, a chair leg, a hand from the side: 480 tries. | always | **480 of 480**<br>passes | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../robot/README.md#when-something-is-in-the-way) |
+| **Notices it.** How often he noticed, of the tries in which he really got nowhere. | none set | **318 of 325**<br>Mostly 1.2 to 1.7 s after touching. | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../robot/README.md#when-something-is-in-the-way) |
+| **Stops although nothing is there.** 30 minutes each on a flat floor, while turning, with shoves, and over 485 edges of 8 mm rugs. | none set | **0, 0, 1 and 18 times**<br>Over 479 edges, and 30 times at 252 hard door sills of 10 mm. Walk v2 on the same robot 0, 0, 0 and 1, and 9 at 220 sills. | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../robot/README.md#when-something-is-in-the-way) |
 | **Building steps that work in their order.** Every step taken apart again: ways out, keys and plugs, with only the parts on him that are on by then. | all | **all 41**<br>passes<br>Steps that add parts. Before, four could not work: neck, legs, feet and neck collar. The first hip turn servo rubs 0.16 mm past a screw's head. | Hip bracket v1.5<br>Calculated Dec 30, 2026 |
 
 <details><summary>Older results, and how to run these tests again</summary>
+
+**Stays up when something stops him** (goal: always)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4 | 480 of 480 | passes | Calculated [Dec 30, 2026](../robot/README.md#when-something-is-in-the-way) |
+| Walk v2 | 480 of 480 | passes<br>Added up from the table there. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#when-something-is-in-the-way) |
 
 **Notices it** (goal: none set)
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4 | 318 of 325 | Mostly 1.2 to 1.7 s after touching. | Calculated [Dec 30, 2026](../robot/README.md#when-something-is-in-the-way) |
 | Walk v2 | 283 of 300 | Counted again after the step counter changed. Mostly 1.3 to 1.7 s after touching. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/README.md#when-something-is-in-the-way) |
 | Walk v2 | 289 of 305 | Added up from the table there. Mostly 1.4 s after touching. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#when-something-is-in-the-way) |
 
@@ -530,6 +629,7 @@ He has to notice when a wall, a chair leg or a hand stops him, and stand.
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4 | 0, 0, 1 and 18 times | Over 479 edges, and 30 times at 252 hard door sills of 10 mm. Walk v2 on the same robot 0, 0, 0 and 1, and 9 at 220 sills. | Calculated [Dec 30, 2026](../robot/README.md#when-something-is-in-the-way) |
 | Walk v2 | 0, 0, 0 and 9 times | Counted again after the step counter changed. Over 472 edges, and 20 times at 243 hard door sills of 10 mm. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/README.md#when-something-is-in-the-way) |
 | Walk v2 | 0, 0, 1 and 6 times | And 30 times at 246 hard door sills of 10 mm. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#when-something-is-in-the-way) |
 
@@ -560,7 +660,7 @@ He walks through furnished homes by himself.
 | **Hits on the gears while wandering.** How often a minute the gears carry more than 3 N·m, on the springs of the soft sole. | under 50 a minute | **286 a minute**<br>**short**<br>291 when he only turns on the spot. Straight ahead it is already about 270. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 | **Hangs at rugs and door sills.** 20 homes with rugs and door sills of 8 mm, 40 minutes. He stands there although nothing is in his way. | never | **never, over 85 edges**<br>passes<br>Again with the turn at edges, on the robot of December 30. | Walk v2<br>Calculated Dec 30, 2026 |
 | **Turns back at rugs and door sills.** 48 homes with rugs and door sills of 8 mm, 3.2 hours, with a person walking about. How often he doesn't get over the edge and steps back. | none set | **at 11 of 749**<br>96 homes, 6.4 hours, with head v4.6. 810 hard hits on the gears in 10 minutes. The mark for the next walk. | Walk v2<br>Calculated Dec 30, 2026 |
-| **Falls at home on the soft sole.** 96 homes with rugs and door sills of 8 mm, 6.4 hours, with a person walking about, on the springs of sole v2.1. | never | **25 times, in 20 of 96 homes**<br>**short**<br>Mostly forward at a sill or a rug. 4192 hard hits on the gears in 10 minutes, turned back at 60 of 889 edges. A state of walk v3.1, v31p-6000: 2 falls, 389 hits, 38 of 1011 edges. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b537f61/robot/README.md) |
+| **Falls at home on the soft sole.** 96 homes with rugs and door sills of 8 mm, 6.4 hours, with a person walking about, on the springs of sole v2.1. | never | **2 times, in 2 of 96 homes**<br>**short**<br>Both forward, with the person touching him. Turned back at 32 of 853 edges, 417 hard hits on the gears in 10 minutes, stuck 4 times in 2 homes. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -632,6 +732,14 @@ He walks through furnished homes by himself.
 |---|---|---|---|
 | Walk v2 | at 11 of 749 | 96 homes, 6.4 hours, with head v4.6. 810 hard hits on the gears in 10 minutes. The mark for the next walk. | Calculated Dec 30, 2026 |
 | Walk v2 | at 7 of 353 |  | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/91c9ec0/robot/README.md) |
+
+**Falls at home on the soft sole** (goal: never)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4, sole v2.1 | 2 times, in 2 of 96 homes | **short**<br>Both forward, with the person touching him. Turned back at 32 of 853 edges, 417 hard hits on the gears in 10 minutes, stuck 4 times in 2 homes. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v2, get-up v4, sole v2.1 | 14 times | **short**<br>On the same robot as walk v3.2. Turned back at 44 of 845 edges, 4337 hard hits on the gears in 10 minutes. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v2, sole v2.1 | 25 times, in 20 of 96 homes | **short**<br>Mostly forward at a sill or a rug. 4192 hard hits on the gears in 10 minutes, turned back at 60 of 889 edges. A state of walk v3.1, v31p-6000: 2 falls, 389 hits, 38 of 1011 edges. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b537f61/robot/README.md) |
 
 **To run them again,** from the top folder:
 
@@ -930,7 +1038,7 @@ Checked on the 3D model, with all joints moving.
 | **Gap between leg and body.** Every hip, knee and ankle angle the rules allow, combined. | 3 mm or more | **1.1 mm**<br>**short**<br>Between hip carrier and hip bracket, in 56 of 102,564 poses, worst with the hip leaned in by 20 degrees. 1.9 mm at the battery cradle. All else keeps 3 mm. Run on main at ec3c47b. | Body v3.6, inner frame v1.4, battery cradle v3.2, hips v4<br>Calculated Dec 30, 2026 |
 | **Head against neck and body.** 8,000 random poses inside the rule for how far the head may move. | nothing touches | **nothing touched**<br>passes | Head v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/1ab609a/hardware/body/README.md) |
 | **Every part comes off.** Slides each part out the way the building steps say. | all of them | **659 of 659**<br>passes<br>All of them, with the wider wire tray. | Head v4.10, neck v4.3, neck links v2.3, body v3.9, inner frame v1.6, battery cradle v3.3, hips v4.2, legs v3.2, feet v3.4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/757ba03/hardware/model/README.md) |
-| **How long the hips' cables last.** Hours of walking until the first strand breaks in a cable at the hips or to the knees, by the stricter of two curves for copper. The worst of nine cases for each loop: three lengths, and springy, half soft or fully soft. | 300 hours or more | **1,501 hours**<br>passes<br>The knee's cable at the thigh, with thin strands of 0.05 mm, and 125 hours with ordinary wire. The hip swing servo's cable went from 2,262 to 2,944. | Wiring v5.3, hip bracket v1.4, hip blocks v3.1, walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a654ce0/hardware/model/bending_wire.md) |
+| **How long the hips' cables last.** Hours of walking until the first strand breaks in a cable at the hips or to the knees, by the stricter of two curves for copper. The worst of nine cases for each loop: three lengths, and springy, half soft or fully soft. | 300 hours or more | **1,777 hours**<br>passes<br>To the hip swing servo, with thin strands of 0.05 mm, and 184 hours with ordinary wire. It was 2,944 with walk v2. The knee's cable at the thigh, the weakest until now, went from 1,501 to 3,743. | Wiring v6, hip bracket v1.5, hip blocks v3.1, walk v3.2<br>Calculated [Dec 31, 2026](../hardware/model/bending_wire.md) |
 | **How long the wires in the head's tray last.** Looks to both sides, 60 degrees each, until the first strand breaks in a wire of the tray that lets the head turn. | 100,000 looks or more | **119,812 looks**<br>passes<br>The second ground wire, with thin strands of 0.05 mm, 26,167 with ordinary wire. The seven thin wires are in there too and last 139,603 or more. | Wiring v6, neck links v2.5<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/933f0df/hardware/model/bending_wire.md) |
 | **Wires that go through each other.** Pairs of cables that are deeper in each other than half a wire, in 99 poses. Soft cables may lean on each other. | none | **none**<br>passes<br>In 163 poses. Eight pairs lean on each other, by 0.7 mm at most. | Wiring v6<br>Calculated Dec 30, 2026 |
 | **The neck's and the head's wires in small steps.** The loose loops, looked at in 660 leans and nods of the neck, and at every degree of the head's tilt, also with the head turned. The 99 poses of the other tests are far apart, and a loop could go through a part between them. | none goes through a part, and the four cables at the tilt joint don't touch each other | **none, and at least 0.1 mm of air at the tilt joint**<br>passes<br>0.2 to 0.3 mm of air between most of them. | Wiring v6, neck links v2.5<br>Calculated Dec 30, 2026 |
@@ -984,6 +1092,7 @@ Checked on the 3D model, with all joints moving.
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Wiring v6, hip bracket v1.5, hip blocks v3.1, walk v3.2 | 1,777 hours | passes<br>To the hip swing servo, with thin strands of 0.05 mm, and 184 hours with ordinary wire. It was 2,944 with walk v2. The knee's cable at the thigh, the weakest until now, went from 1,501 to 3,743. | Calculated [Dec 31, 2026](../hardware/model/bending_wire.md) |
 | Wiring v5.3, hip bracket v1.4, hip blocks v3.1, walk v2 | 1,501 hours | passes<br>The knee's cable at the thigh, with thin strands of 0.05 mm, and 125 hours with ordinary wire. The hip swing servo's cable went from 2,262 to 2,944. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a654ce0/hardware/model/bending_wire.md) |
 | Wiring v5.2, hip bracket v1.3, hip blocks v3.1, walk v2 | 1,501 hours | passes<br>The knee's cable at the thigh, with thin strands of 0.05 mm. With ordinary wire 125 hours. The first strand broke after about 2 with the loops of wiring v5 and ordinary wire. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/ac271ef/hardware/model/bending_wire.md) |
 
@@ -1037,9 +1146,9 @@ Currents, fuses, heat, and how long the battery lasts.
 
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
-| **Hours of walking.** At 0.25 m/s on one charge, with 6 W for the electronics. | none set | **0.9 hours**<br>Without a break, until he sits down with a fifth left. With 10 W for the head instead of 6, and the measured curve of his cells. The servos' share is still from walk v2. | Walk v3, get-up v4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a4c3f7b/hardware/power-board-v3/README.md) |
+| **Hours of walking.** At 0.25 m/s on one charge, with 6 W for the electronics. | none set | **0.8 hours**<br>46 minutes, until he sits down with a quarter left. Walk v3.2 takes a tenth more current than v2. | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md) |
 | **Hours of standing.** On one charge. | none set | **1.7 hours**<br>Until he sits down with a sixth left. With 10 W for the head instead of 6, and the measured curve of his cells. | Walk v3, get-up v4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a4c3f7b/hardware/power-board-v3/README.md) |
-| **Current while walking.** From the battery at 0.25 m/s, only the servos. | none set | **1.6 A** | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
+| **Current while walking.** From the battery at 0.25 m/s, only the servos. | none set | **2.0 A**<br>Walk v2 takes 1.8 on the same robot. | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
 | **Highest current.** Over 20 ms, 0.1 s and 1 s, with 2.7 A for the head. | the 7.5 A fuse holds: it carries 10.1 A for at least 0.75 s | **10.2, 9.2 and 6.5 A**<br>passes | Walk v2, get-up v3, power board v3.2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board-v3/README.md#numbers) |
 | **Ground at the third hip servo.** How far a strong current lifts it. Too far, and the servos' answers get misread. With worn plugs. | under 0.6 V | **0.45 V**<br>passes<br>0.27 V with good plugs. | Walk v2, get-up v3, wiring v3.2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board/README.md#order-of-tests) |
 | **Ground at the ankle's servo.** The same for the cable to knee and ankle. | under 0.6 V | **0.30 V**<br>passes | Walk v2, get-up v3, wiring v3.2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board/README.md#order-of-tests) |
@@ -1059,6 +1168,7 @@ Currents, fuses, heat, and how long the battery lasts.
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4 | 0.8 hours | 46 minutes, until he sits down with a quarter left. Walk v3.2 takes a tenth more current than v2. | Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md) |
 | Walk v3, get-up v4 | 0.9 hours | Without a break, until he sits down with a fifth left. With 10 W for the head instead of 6, and the measured curve of his cells. The servos' share is still from walk v2. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a4c3f7b/hardware/power-board-v3/README.md) |
 | Walk v2, get-up v3 | 1.5 hours |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | Walk v1.1, get-up v1.1 | 1.7 hours |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
@@ -1069,6 +1179,13 @@ Currents, fuses, heat, and how long the battery lasts.
 |---|---|---|---|
 | Walk v3, get-up v4 | 1.7 hours | Until he sits down with a sixth left. With 10 W for the head instead of 6, and the measured curve of his cells. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a4c3f7b/hardware/power-board-v3/README.md) |
 | Walk v2, get-up v3 | almost 3 hours |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#the-servo) |
+
+**Current while walking** (goal: none set)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4 | 2.0 A | Walk v2 takes 1.8 on the same robot. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v2, get-up v3 | 1.6 A |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 
 **A servo cable gets shorted** (goal: only the cable's fuse opens)
 
@@ -1105,6 +1222,8 @@ Currents, fuses, heat, and how long the battery lasts.
 cd training && uv run currents.py
 # Hours of walking, walk v3, get-up v4; Hours of standing, walk v3, get-up v4
 cd hardware/power-board-v3 && uv run empty.py
+# Current while walking, walk v3.2, get-up v4
+cd training && uv run level_head.py --all
 # Ground at the third hip servo; Ground at the ankle's servo; Ground at the last neck servo
 cd training && uv run python ../hardware/power-board/ground_rise.py
 # A servo cable gets shorted; All servos stuck; Switched on into a short; The long wire from the head; The servo adapter breaks
