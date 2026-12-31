@@ -711,7 +711,13 @@ def low_feet(env, least):
     through, up = swing(env)
     lowest = env.soles.springs.lowest.amin(-1)
     middle = up & (through > 0.3) & (through < 0.7)
-    return ((least - lowest) / least).clamp(0, 1).mul(middle).sum(dim=1) * calm(env)
+    return ((least - lowest) / least).clamp(0, 1).mul(middle).sum(dim=1) * calm(env) * sideways(env, 0.3)
+
+
+def sideways(env, share):
+    """This share for robots told to walk sideways, 1 for the others. It's rare, and dear or high steps make him fall there."""
+    told = env.command_manager.get_command("twist")
+    return torch.where(told[:, 1].abs() > told[:, 0].abs() + 0.02, share, 1.0)
 
 
 def narrow_feet(env, least, asset_cfg):
@@ -947,9 +953,7 @@ def battery(env):
     env.extras["log"]["Metrics/watts_slow"] = watts[slow].mean() if slow.any() else watts.mean()
     env.extras["log"]["Metrics/watts_fast"] = watts[~slow].mean() if (~slow).any() else watts.mean()
     even = ~env.climbing if hasattr(env, "climbing") else 1.0
-    told = env.command_manager.get_command("twist")
-    sideways = torch.where(told[:, 1].abs() > told[:, 0].abs() + 0.02, 0.2, 1.0)  # rare, and he falls over it otherwise
-    return watts.clamp(-10, 40) * even * sideways * calm(env)
+    return watts.clamp(-10, 40) * even * sideways(env, 0.2) * calm(env)
 
 
 # --- Practicing left and right at once
