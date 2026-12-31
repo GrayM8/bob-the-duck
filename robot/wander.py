@@ -82,7 +82,9 @@ class Wander:
         self.doing = "looking"
 
     def start_over(self):
-        """After a fall it doesn't know exactly where things are any more."""
+        """After a fall, or when somebody carried it, it doesn't know exactly where things are any
+        more. Also call it when the wandering is switched on again."""
+        self.doing = "looking"  # so that hangs() starts to count anew
         self.felt.clear()
         self.way, self.spin, self.stood, self.backing = None, 0, None, 0.0
         self.tries.clear()
