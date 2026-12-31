@@ -25,7 +25,7 @@ OURS = sole.SOLES[sole.IN_USE]
 SWALLOWS = replace(OURS, damping=3 * OURS.damping)
 SOFT = replace(SWALLOWS, newtons=tuple(n / 2 for n in OURS.newtons), along=OURS.along / 2, across=OURS.across / 2)
 # As hard as ours when it is squeezed by 3 mm. There it carries 89 N, about as much as his hardest landings
-STRAIGHT = replace(SWALLOWS, newtons=tuple(OURS.newtons[OURS.mm.index(3)] / 3 * mm for mm in OURS.mm))
+STRAIGHT = replace(SWALLOWS, newtons=tuple(OURS.newtons[OURS.mm.index(3)] / 3 * mm for mm in OURS.mm), strips=())  # a sheet has no walls at its ends
 SHEETS = {
     "a": ("ours, v2.1", OURS, None),
     "b": ("ours with three times the damping", SWALLOWS, None),

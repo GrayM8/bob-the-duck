@@ -25,26 +25,11 @@ from pathlib import Path
 
 import numpy as np
 
-from judge import COMMANDS, SHOVES, Setup, get_up, survives, walk
+from judge import COMMANDS, SHOVES, WAYS, Setup, get_up, survives, walk
 from judge_edges import HUNG, edges, starts
 from sim import GETUP, WALK
 from sole import IN_USE
 
-WAYS = {
-    "forward 0.10": (0.1, 0, 0),
-    "forward 0.25": (0.25, 0, 0),
-    "forward 0.30": (0.3, 0, 0),
-    "backward 0.05": (-0.05, 0, 0),
-    "backward 0.10": (-0.1, 0, 0),
-    "left 0.08": (0, 0.08, 0),
-    "left 0.15": (0, 0.15, 0),
-    "right 0.15": (0, -0.15, 0),
-    "turn left 0.5": (0, 0, 0.5),
-    "turn left 0.8": (0, 0, 0.8),
-    "turn right 0.8": (0, 0, -0.8),
-    "curve": (0.2, 0, 0.7),
-    "stop and go": (0.25, 0, 0),
-}
 COMMANDS |= WAYS
 CHANGES = [{}, {"weight": 3}, {"weight": -3}, {"sole_stiffness": 0.8}, {"sole_stiffness": 1.25}, {"sole_damping": 0.5}]
 OTHERS = [{"weight": 1.5}, {"weight": -2}, {"sole_stiffness": 0.9}, {"sole_stiffness": 1.15}, {"friction": 0.8}, {"friction": 1.3}]
@@ -58,7 +43,7 @@ HARD_EDGES = [("rug", 8), ("sill", 10)]
 SHOVE_SETS = [(0, 0), (0, 1), (0, 2), (np.pi / 8, 0)]
 # How many of those walk v2 survives. A new walk may lose at most 3 of 100 more. A fixed number, as it was before, says
 # nothing any more as soon as the robot weighs something else. So count walk v2's again on every new robot.
-V2_SURVIVES = 1052
+V2_SURVIVES = 1051  # on December 31, 2026, with the sole corrected at heel and toe
 
 # What a walk has to reach. The ones for edges and for setting off are what walk v2 does. The soft sole is closer to the
 # real robot, so it decides about edges. On the plain floor he may hang more often than walk v2, with 4, 8, 4 and 13.
