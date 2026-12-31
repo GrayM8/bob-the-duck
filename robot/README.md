@@ -80,7 +80,7 @@ The page only says where the controls are. Everything that keeps the robot safe 
 
   Sitting is a crouch, 2.5 cm lower, with the servos on. In simulation it takes as little current as standing (0.6 A), is just as steady, and nobody has to pick him up. Without force he can't sit: he tips over onto his front from nearly all of 500 poses we tried, with hits of 6 to 9 N·m on his gears. `uv run main.py --battery 3` shows it after ten seconds. [What happens to the battery after that](../hardware/power-board-v3/README.md#when-the-battery-is-empty)
 - After a fall it gets up by itself and ignores the driver until it stands and the controls have been let go.
-- Speeds, and how fast they change, stay below what the walk can do, to [spare its gears](../training/#how-the-walk-was-judged). It goes slower still over the edge of a rug and while wandering. At a rug that matters: over 10 mm it fell in 2 of 72 tries at 0.25 m/s, and in 7 of 72 at 0.30 (`uv run judge_rugs.py --drive 10`). Those numbers are together at the top of the file.
+- Speeds, and how fast they change, stay below what the walk can do, to [spare its gears](../training/#how-the-walk-was-judged). It goes slower still over the edge of a rug and while wandering. At a rug that mattered with walk v2: over 10 mm it fell in 2 of 72 tries at 0.25 m/s, and in 7 of 72 at 0.30. Walk v3.2 fell in none (`uv run judge_rugs.py --drive 10`). Those numbers are together at the top of the file.
 - When several things want to drive, the order is controller, app, voice, wandering. Only the app exists so far.
 
 The camera is on only while somebody watches, and the page says so.
@@ -137,7 +137,7 @@ A stop counts as "for nothing" if it would have got going again by itself within
 uv run main.py --table
 ```
 
-- **A place is safe when the depth camera saw floor there,** at about the height the robot stands on. Floor it hasn't seen isn't safe. It slows down 0.8 s before the end of what is safe, and stands with its toes about 10 to 20 cm from the edge. Stopping from full speed takes it 3 to 6 cm. `uv run judge_stopping.py` measures both.
+- **A place is safe when the depth camera saw floor there,** at about the height the robot stands on. Floor it hasn't seen isn't safe. It slows down 0.8 s before the end of what is safe, and stands with its toes about 9 to 15 cm from the edge. Stopping from full speed takes it 5 to 8 cm. `uv run judge_stopping.py` measures both.
 - **It remembers what it saw.** That matters because it can't see closer than half a meter with its head level, nor beside itself.
 - **Nothing looks behind it.** Walking backward it only goes onto floor it saw earlier or walked over. Right after it was put down, or after a fall, it doesn't step back at all until it has walked or turned a bit. And it can't notice anything that changed behind it since: a door that opened to the stairs, or a chair somebody pushed there.
 - **At a new place it looks at the floor first,** left, right and ahead, for about 4 s. That is after it was switched on, after a fall, and after somebody carried it. It notices being carried by the load on its knees, but only while it isn't trying to walk. The real robot sees that load by how far its knees stay short of where they should be (`hardware.py`). Whether real knees do that as clearly as the simulated ones, nobody knows yet.
@@ -209,7 +209,7 @@ A small distance sensor (VL53L8CX) next to the camera made no difference that co
 
 A two-legged robot sways left and right with every step, and a head that sways with it makes the picture hard to watch. So the neck turns against the sway, 50 times a second, with one short formula in `steady.py`. It takes which way is down and how fast the body turns, both from the motion sensor, and the direction somebody wants to look in.
 
-- **The head leans the same way as the body, only a bit less:** about 70 % of it, at the same moment. When the body leans only 2 or 3 degrees, as with walk v3.2, it's more, 80 to 97 %. It should never lean the other way, because that looks odd. A level head would be better for the picture, but it looks stiff, and it is so close to leaning the other way that a slightly quicker servo is enough to get there.
+- **The head leans the same way as the body, only a bit less:** about 70 % of it, at the same moment. When the body leans only 2 or 3 degrees, as with walk v3.2, it's more, 80 to 98 %. It should never lean the other way, because that looks odd. A level head would be better for the picture, but it looks stiff, and it is so close to leaning the other way that a slightly quicker servo is enough to get there.
 - **A lean forward or back that stays, it takes out fully.** Every walk holds the body a little forward or back: walk v3.2 up to 6 degrees forward when it walks slowly and 3 back when it walks backward, and another one we tried 8. The neck learns that lean within about 2 seconds, so slowly that nobody sees it, and looks straight ahead again.
 - **The driver and the wandering stay in charge of where it looks.** The neck only counters the sway around that direction. Looking far to the side, past about 60 degrees, it can do little against leaning left and right, because no neck joint turns that way.
 - It never moves the head further than [the shells allow](../hardware/body/README.md), and eases off before it gets there.
