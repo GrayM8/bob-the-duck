@@ -61,21 +61,25 @@ async function fromServer(progress: (share: number) => void): Promise<[string, A
   return [await json.text(), all.buffer];
 }
 
+/** Runs a script that lies beside the page. */
+export const run = (name: string) => new Promise<void>((done, fail) => {
+  const script = document.createElement("script");
+  script.src = name;
+  script.onload = () => done();
+  script.onerror = () => fail(new Error(`${name} is missing`));
+  document.head.append(script);
+});
+/** Zipped bytes that came as text. */
+export const unpack = (packed: string) => {
+  const bytes = Uint8Array.from(atob(packed), (letter) => letter.charCodeAt(0));
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")));
+};
+
 /** A page opened straight from a folder can't fetch files, but it can run a script. Some servers also refuse .glb files. */
 async function fromScript(): Promise<[string, ArrayBuffer]> {
-  await new Promise<void>((done, fail) => {
-    const script = document.createElement("script");
-    script.src = "robot.js";
-    script.onload = () => done();
-    script.onerror = () => fail(new Error("The robot's files are missing"));
-    document.head.append(script);
-  });
+  await run("robot.js");
   const { json, glb } = window.robotFiles!;
   delete window.robotFiles;
-  const unpack = (packed: string) => {
-    const bytes = Uint8Array.from(atob(packed), (letter) => letter.charCodeAt(0));
-    return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")));
-  };
   return [await unpack(json).text(), await unpack(glb).arrayBuffer()];
 }
 

@@ -131,10 +131,10 @@ def told(verdict: dict) -> dict:
     for kind, cases in KINDS.items():
         case = min(cases, key=lambda case: verdict[case]["margin"] / CASES[case].needs)
         found, one = verdict[case], CASES[case]
-        kinds[kind] = {"holds": round(found["margin"], 2), "needs": one.needs, "at": json.loads(found["at"])}
-        if one.hardest and "hardest" in found:
-            kinds[kind] |= {"hardest": round(found["hardest"], 2), "hardest_needs": one.hardest}
-    return {"kinds": kinds, "worst": next(kind for kind, cases in KINDS.items() if verdict["worst"] in cases), "all_events": bool(verdict["singles"])}
+        kinds[kind] = {"holds": round(found["margin"], 3), "needs": one.needs, "at": json.loads(found["at"])}
+        if one.hardest:
+            kinds[kind] |= {"hardest": round(found["hardest"], 3), "hardest_needs": one.hardest}
+    return {"kinds": kinds, "worst": next(kind for kind, cases in KINDS.items() if verdict["worst"] in cases)}
 
 
 def commit() -> str:
@@ -143,15 +143,27 @@ def commit() -> str:
     return asked.stdout.strip()[:7]
 
 
-def write(part: str, heard: Listener, verdict: dict, folder: Path = MAPS) -> Path:
-    """Writes one part's map."""
+def falls() -> str:
+    """Which recording of his falls we use, such as falls-2."""
+    from fetch_falls import RELEASE
+
+    return RELEASE.rsplit("/", 1)[-1]
+
+
+def write(part: str, heard: Listener, verdict: dict, folder: Path = MAPS) -> Path | None:
+    """Writes one part's map, but only if it was tried with every single fall. A selection misses the hardest ones: the front deck of
+    inner frame v1.8 held 1.36 times the falls of the selection, and only 0.80 times the hardest of all."""
     from judge_frame import called
 
+    if not verdict["singles"]:
+        print("nothing for the viewer: that takes every single fall, not a selection. fetch_falls.py gets them")
+        return None
     used = np.stack([np.max([heard.used[case] for case in cases], axis=0) for cases in KINDS.values()], axis=1)
     highest, first = in_boxes(heard.body, used)
     steps = np.where(highest < 0, 0, np.clip(np.round(highest * FINE) + 1, 1, 255)).astype(np.uint8)
-    about = {"part": part, "version": called(part).rsplit("`, ", 1)[-1], "when": time.strftime("%Y-%m-%d"), "commit": commit(), "carries": carries(part), **told(verdict)}
+    about = {"part": part, "version": called(part).rsplit("`, ", 1)[-1], "when": time.strftime("%Y-%m-%d"), "commit": commit(), "falls": falls(), "carries": carries(part), **told(verdict)}
     file = folder / f"{part}.npz"
+    print("for the viewer:", file, flush=True)
     folder.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(file, steps=steps, first=first, skin=np.round(skin(heard.body) * 100).astype(np.int16), about=json.dumps(about))
     return file
@@ -170,24 +182,28 @@ def shown_by(part: str, ids) -> list[tuple[str, bool]]:
     return [one for one in found + [(other, True)] * (other in ids and other not in PARTS) if one[0] in ids]
 
 
-def another_shape(points: np.ndarray, solids: list) -> bool:
-    """Do these points on a part's skin lie off the shapes that it has now?"""
+def off(point, solid) -> float:
+    """How far a point is from a part's skin, in mm. 0 inside."""
     import fcl
 
-    dots = [fcl.CollisionObject(fcl.Sphere(0.01), fcl.Transform(point)) for point in points]
-    now = [fcl.CollisionObject(solid.tree) for solid in solids]
-    off = [min(fcl.distance(dot, one, fcl.DistanceRequest(), fcl.DistanceResult()) for one in now) > OFF for dot in dots]
-    return bool(np.mean(off) > MANY)
+    return max(0, fcl.distance(fcl.CollisionObject(fcl.Sphere(0.01), fcl.Transform(point)), fcl.CollisionObject(solid.tree), fcl.DistanceRequest(), fcl.DistanceResult()))
+
+
+def another_shape(points: np.ndarray, solids: list) -> bool:
+    """Do these points on a part's skin lie off the shapes that it has now?"""
+    return bool(np.mean([min(off(point, solid) for solid in solids) > OFF for point in points]) > MANY)
 
 
 def with_edge(steps: np.ndarray) -> np.ndarray:
-    """The same boxes with two more on all sides, where empty ones next to the part get the value of the nearest full one. So the
-    viewer can look up a color anywhere on the part's skin."""
-    from scipy.ndimage import distance_transform_edt
+    """The same boxes, ready to look up a color anywhere on the part's skin. There are two more on all sides, and empty ones next to
+    the part get the value of the nearest full one. Then each takes the highest value of its six neighbors, if that is higher:
+    colors in between are mixed, and a small red spot would turn yellow otherwise."""
+    from scipy.ndimage import distance_transform_edt, generate_binary_structure, maximum_filter
 
     steps = np.pad(steps, ((0, 0), (2, 2), (2, 2), (2, 2)))
     far, nearest = distance_transform_edt(steps[0] == 0, return_indices=True)
-    return np.where(far < 2.9, steps[:, *nearest], 0).astype(np.uint8)
+    filled = np.where(far < 2.9, steps[:, *nearest], 0).astype(np.uint8)
+    return np.stack([maximum_filter(kind, footprint=generate_binary_structure(3, 1)) for kind in filled])
 
 
 def for_viewer(robot, folder: Path = MAPS) -> dict:
@@ -207,8 +223,14 @@ def for_viewer(robot, folder: Path = MAPS) -> dict:
         if not ids:
             continue
         own = [id for id, mirrored in ids if not mirrored]
-        old = ["shape"] * another_shape(saved["skin"] / 100, [check.Solid(id, shapes.build(items[id].part).bodies, items[id]) for id in (*own, *ALSO.get(part, ()))])
-        old += ["loads"] * (about["carries"] != carries(part))
+        solids = [check.Solid(id, shapes.build(items[id].part).bodies, items[id]) for id in (*own, *ALSO.get(part, ()))]
+        old = ["shape"] * another_shape(saved["skin"] / 100, solids)
+        for found in about["kinds"].values():  # of parts that are solved together, the one with the weakest spot
+            found["on"] = min(solids[: len(own)], key=lambda solid: off(found["at"], solid)).id
+        if about["carries"] != carries(part):
+            old.append("loads")
+        else:  # the first maps don't say which falls. Theirs are today's then
+            about.setdefault("falls", falls())
         steps = with_edge(saved["steps"])
         for id, mirrored in ids:
             parts[id] = {"map": len(maps), "mirrored": mirrored}
@@ -226,20 +248,19 @@ def main():
             answer = Path(sys.argv[sys.argv.index("--json") + 1])
             if heard.used and answer.exists():
                 part = sys.argv[1]
-                print("for the viewer:", write(part, heard, json.loads(answer.read_text(encoding="utf-8"))[part]), flush=True)
+                write(part, heard, json.loads(answer.read_text(encoding="utf-8"))[part])
         return
     parser = argparse.ArgumentParser(description="How much of its strength every spot of a solved part uses, as a file for the viewer")
     parser.add_argument("part")
     parser.add_argument("--solved", type=Path, required=True, help="the solved part")
-    parser.add_argument("--quick", action="store_true", help="only the selection of moments in loads.json, not every single fall")
     args = parser.parse_args()
     from judge_frame import PARTS
     from stress_pictures import open_solved
 
     heard = Listener()
-    found = strength.judge(args.part, material=PARTS[args.part][0], picture=False, body=open_solved(args.solved), singles=not args.quick)
+    found = strength.judge(args.part, material=PARTS[args.part][0], picture=False, body=open_solved(args.solved))
     strength.report(args.part, found)
-    print("for the viewer:", write(args.part, heard, strength.short(found)))
+    write(args.part, heard, strength.short(found))
 
 
 if __name__ == "__main__":

@@ -3,7 +3,8 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Joint, Layer, Part, Port, RobotFile, Truth, Vec } from "../src/format.ts";
+import { gzipSync } from "node:zlib";
+import type { Joint, Layer, Part, Port, RobotFile, Strength, StressFile, StressMap, Truth, Vec } from "../src/format.ts";
 
 type Solid = { points: number[]; normals: number[]; faces: number[]; color: string; metal?: boolean; glows?: boolean };
 
@@ -119,6 +120,33 @@ const file: RobotFile = {
   ],
 };
 
+// --- stress.json: two frame parts, each more loaded toward one end. The other shin is the mirror image, and the deck has no numbers
+
+const BOX = 2;
+const loaded: number[] = [];
+/** How loaded a part is: `share` for a spot from 0 to 1 along z, in each kind of moment. */
+function stressed(id: string, share: (z: number) => [number, number, number, number], kinds: [Strength, Strength, Strength, Strength], more: Partial<StressMap> = {}): StressMap {
+  const [low, high] = parts.find(({ part }) => part.id === id)!.part.box;
+  const first = low.map((side) => Math.floor(side / BOX) - 2) as Vec;
+  const size = high.map((side, k) => Math.ceil(side / BOX) + 2 - first[k]!) as Vec;
+  for (const kind of [0, 1, 2, 3]) {
+    for (let z = 0; z < size[2]; z++) {
+      const at = Math.min(1, Math.max(0, ((z + 0.5 + first[2]) * BOX - low[2]) / (high[2] - low[2])));
+      loaded.push(...Array(size[0] * size[1]).fill(1 + Math.round(share(at)[kind]! * 100)));
+    }
+  }
+  const [walk, getup, fall, stall] = kinds;
+  return { first, size, version: "sample v1", when: "2026-12-31", commit: "0000000", kinds: { walk, getup, fall, stall }, worst: "fall", falls: "falls-0", old: [], ...more };
+}
+const maps = [
+  stressed("neck_link", (z) => [z / 4, z / 2, z, 0], [{ holds: 4, needs: 2, at: [2, 0, 128], on: "neck_link" }, { holds: 2.1, needs: 2, at: [2, 0, 128], on: "neck_link" }, { holds: 1.4, needs: 1.5, at: [2, 4, 128], on: "neck_link", hardest: 1, hardest_needs: 1.2 }, { holds: 1000, needs: 1.5, at: [2, 0, 128], on: "neck_link" }]),
+  stressed("left_shin", (z) => [1 - z, 0.2, (1 - z) / 2, 0.1], [{ holds: 2.2, needs: 1.3, at: [8, 60, -118], on: "left_shin" }, { holds: 5, needs: 2, at: [8, 60, -118], on: "left_shin" }, { holds: 2, needs: 1.5, at: [8, 69, -118], on: "left_shin" }, { holds: 10, needs: 1.5, at: [8, 60, -118], on: "left_shin" }], { old: ["loads"] }),
+];
+const stress: StressFile = {
+  box: BOX, fine: 100, maps, without: ["deck"], data: gzipSync(Uint8Array.from(loaded)).toString("base64"),
+  parts: { neck_link: { map: 0, mirrored: false }, left_shin: { map: 1, mirrored: false }, right_shin: { map: 1, mirrored: true } },
+};
+
 // --- robot.glb: one node per part, one piece per solid
 
 const chunks: Buffer[] = [];
@@ -159,5 +187,6 @@ if (folder) {
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, "robot.json"), JSON.stringify(file));
   writeFileSync(join(folder, "robot.glb"), glb);
+  writeFileSync(join(folder, "stress.json"), JSON.stringify(stress));
 }
 export { file };

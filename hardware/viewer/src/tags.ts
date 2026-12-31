@@ -4,7 +4,7 @@ import { Vector3 } from "three";
 import type { Camera } from "three";
 import { at, h } from "./dom.ts";
 
-export type Tag = { at: Vector3; text: string; kind?: "bad" | "end" | "far" | "dot" };
+export type Tag = { at: Vector3; text: string; kind?: "bad" | "end" | "far" | "dot" | "spot" };
 export type Line = { from: Vector3; to: Vector3; home?: boolean };
 
 const point = new Vector3();
@@ -36,7 +36,8 @@ export class Tags {
       // The two ends of a short wire: put one name to the left, so that both can be read
       const other = spots[1 - k];
       const close = tag.kind === "end" && !!other && Math.abs(other.y - y) < 28 && Math.abs(other.x - x) < 220;
-      element.classList.toggle("turned", close && (x < other.x || (x === other.x && k === 0)));
+      const over = tag.kind === "spot" && x + element.offsetWidth + 24 > width;
+      element.classList.toggle("turned", over || (close && (x < other.x || (x === other.x && k === 0))));
     });
     for (const { line, element } of this.lines) {
       const a = spot(line.from), b = spot(line.to);

@@ -2,10 +2,11 @@
 
 import { at, h, icon } from "./dom.ts";
 import type { Icon } from "./dom.ts";
-import { isGuess, LAYERS } from "./format.ts";
-import type { Clash, Layer, Part } from "./format.ts";
+import { isGuess, KINDS, LAYERS } from "./format.ts";
+import type { Clash, Kind, Layer, Part } from "./format.ts";
 import type { PartView, Thing, WireView } from "./robot.ts";
 import type { Cut } from "./state.ts";
+import { NIGHT_SCALE, SCALE, score } from "./stress.ts";
 import type { Tool, Viewer } from "./viewer.ts";
 import * as words from "./words.ts";
 import { many, mm, price, upper, weight } from "./words.ts";
@@ -16,6 +17,7 @@ const TOOLS: [Tool, string, Icon][] = [
   ["move", "Move", "move"],
   ["measure", "Measure", "measure"],
   ["clash", "Clashes", "clash"],
+  ["stress", "Stress", "stress"],
   ["steps", "Build", "steps"],
 ];
 
@@ -113,8 +115,10 @@ export class Panels {
   /** Tells the camera which part of the page is free. */
   fit() {
     const { narrow, viewer } = this;
-    const bottom = innerHeight - at("bottom").getBoundingClientRect().top;
+    let bottom = innerHeight - at("bottom").getBoundingClientRect().top;
     document.body.style.setProperty("--bottom", `${bottom}px`);
+    // On a phone the card would cover the spot that it tells about
+    if (narrow && viewer.robot.stress && !this.card.hidden) bottom += this.card.offsetHeight + 6;
     document.body.classList.toggle("busy", !!viewer.tool);
     viewer.view.inset(narrow
       ? { left: 0, right: 0, top: at("sample").hidden ? 92 : 136, bottom }
@@ -259,18 +263,19 @@ export class Panels {
     const { viewer, card } = this;
     const thing = viewer.tool === "measure" || viewer.tool === "steps" ? undefined : viewer.robot.things.get(viewer.picked);
     const { now } = viewer.history;
-    const key = thing ? `${thing.id} ${now.hidden.has(thing.id)} ${now.ghosts.has(thing.id)} ${now.focus?.ids.has(thing.id)} ${thing.id in now.moved} ${this.wide}` : "";
+    const key = thing ? `${thing.id} ${now.hidden.has(thing.id)} ${now.ghosts.has(thing.id)} ${now.focus?.ids.has(thing.id)} ${thing.id in now.moved} ${this.wide} ${viewer.robot.stress?.has(thing.id) && viewer.kind}` : "";
     if (key === this.cardFor) return;
     const same = key.split(" ")[0] === this.cardFor.split(" ")[0];
     const { scrollTop } = card;
     this.cardFor = key;
     card.hidden = !thing;
-    if (!thing) return;
+    if (!thing) return this.narrow && viewer.tool === "stress" ? this.fit() : undefined;
     if (this.narrow) this.list.hidden = true;
     card.classList.toggle("wide", this.wide);
     card.replaceChildren(
       button("close", "Close", () => viewer.pick(""), { class: "close" }),
       ...(thing.part ? this.partCard(thing) : this.wireCard(thing)));
+    if (this.narrow && viewer.tool === "stress") this.fit();
     if (same) card.scrollTop = scrollTop;
     if (!same && !this.narrow) {
       const row = this.rows.get(thing.id)!;
@@ -313,6 +318,7 @@ export class Panels {
       h("h2", {}, part.name),
       h("p", { class: "where" }, upper(part.area)),
       part.purpose ? h("p", { class: "purpose" }, part.purpose) : null,
+      ...this.strength(part.id),
       h("div", { class: "actions" },
         this.action("Hide", now.hidden.has(part.id), () => viewer.hide(part.id)),
         this.action("See through", now.ghosts.has(part.id), () => viewer.ghost(part.id)),
@@ -338,6 +344,32 @@ export class Panels {
         holders.length ? h("ul", { class: "plugs" }, ...this.byName(holders).map((some) =>
           h("li", {}, h("button", { type: "button", class: "link", onclick: () => viewer.pick(some[0]!.id) }, some.length > 1 ? `${some.length} × ${some[0]!.name}` : some[0]!.name)))) : null),
     ].filter((node) => node !== null);
+  }
+
+  /** How strong a frame part is, while the Stress tool is open. */
+  private strength(id: string): Node[] {
+    const { stress } = this.viewer.robot;
+    if (!stress?.has(id)) return [];
+    const one = stress.parts.get(id);
+    if (!one) return [h("p", { class: "strength" }, "There is no map of this part yet. That doesn't mean it's strong enough.")];
+    const { map } = one;
+    const now = this.viewer.kindOf(id);
+    const old = words.outOfDate(map);
+    const others = stress.piece(id).filter((other) => other !== id), { on } = stress.spot(id, now);
+    return [h("div", { class: "strength" },
+      old ? h("p", { class: "old" }, h("i", { class: "stripes" }), h("span", {}, h("b", {}, "Old numbers. "), old)) : null,
+      h("p", {}, words.strength(now, map.kinds[now]), others.length ? ` Calculated in one piece with the ${others.map((other) => this.nameOf(other).toLowerCase()).join(" and the ")}${on === id ? "" : ", where the weakest spot is"}.` : null),
+      h("div", { class: "rest" }, h("table", {},
+        h("tr", {}, h("th", {}, "When"), h("th", {}, "Holds"), h("th", {}, "Needs")),
+        ...KINDS.map((kind) => {
+          const { holds, needs, hardest, hardest_needs } = map.kinds[kind];
+          const last = hardest && hardest_needs && hardest / hardest_needs < holds / needs;
+          const row = h("tr", {}, h("td", {}, words.KINDS[kind].name + (kind === map.worst ? ", decides" : "")),
+            h("td", {}, words.times(last ? hardest : holds), score(map, kind) < 1 ? h("b", { class: "short" }, " too weak") : null), h("td", {}, (last ? hardest_needs : needs).toFixed(1)));
+          row.classList.toggle("now", kind === now);
+          return row;
+        })),
+      h("small", {}, `1.00 means that it cracks, by our careful numbers. Calculated on ${words.day(map.when)} for ${map.version}${map.commit && `, main at ${map.commit}`}${map.falls ? `, with every fall of ${map.falls}` : ""}.`)))];
   }
 
   private wireCard(view: WireView): Node[] {
@@ -379,12 +411,12 @@ export class Panels {
 
   private refreshTray() {
     const { viewer, tray } = this;
-    const key = `${viewer.tool} ${viewer.measuring} ${this.limb} ${this.area} ${this.clashes}`;
+    const key = `${viewer.tool} ${viewer.measuring} ${this.limb} ${this.area} ${this.clashes} ${viewer.tool === "stress" && `${!!viewer.stress} ${viewer.trouble}`}`;
     if (key !== this.trayFor) {
       this.trayFor = key;
       tray.hidden = !viewer.tool;
       this.update = null;
-      const make = { apart: () => this.apartTray(), cut: () => this.cutTray(), move: () => this.moveTray(), measure: () => this.measureTray(), clash: () => this.clashTray(), steps: () => this.stepsTray() };
+      const make = { apart: () => this.apartTray(), cut: () => this.cutTray(), move: () => this.moveTray(), measure: () => this.measureTray(), clash: () => this.clashTray(), stress: () => this.stressTray(), steps: () => this.stepsTray() };
       tray.className = viewer.tool ?? "";
       tray.replaceChildren(...(viewer.tool ? make[viewer.tool]() : []));
       if (viewer.tool) tray.setAttribute("aria-label", TOOLS.find(([tool]) => tool === viewer.tool)![1]);
@@ -428,16 +460,24 @@ export class Panels {
       viewer.zoomToArea(id);
     });
     const value = () => (this.area ? (history.now.apart[this.area] ?? 0) : history.now.spread);
-    const { input, set } = this.slider("How far apart", 0, 1, 0.002, (far) => {
+    const { row, set } = this.apartSlider((far) => {
       if (this.area) history.set({ apart: { ...history.now.apart, [this.area]: far } }, `apart ${this.area}`);
-      else history.set({ apart: Object.fromEntries(robot.areas.map((area) => [area, far])), spread: far }, "apart");
+      else this.allApart(far);
     });
     const text = h("p", { class: "now", "aria-live": "polite" });
     this.update = () => {
       set(value());
       text.textContent = robot.comingOff(this.area, value()) || (value() > 0 ? "All apart" : "Slide to take it apart. Or click a part, then drag it off.");
     };
-    return [chips.row, h("div", { class: "one-slider" }, h("span", {}, "Whole"), input, h("span", {}, "Apart")), text];
+    return [chips.row, row, text];
+  }
+  private apartSlider(oninput: (far: number) => void) {
+    const { input, set } = this.slider("How far apart", 0, 1, 0.002, oninput);
+    return { row: h("div", { class: "one-slider" }, h("span", {}, "Whole"), input, h("span", {}, "Apart")), set };
+  }
+  private allApart(far: number) {
+    const { history, robot } = this.viewer;
+    history.set({ apart: Object.fromEntries(robot.areas.map((area) => [area, far])), spread: far }, "apart");
   }
 
   private cutTray(): Node[] {
@@ -573,6 +613,35 @@ export class Panels {
   }
   private nextClash = (_way: 1 | -1) => {};
 
+  private stressTray(): Node[] {
+    const { viewer } = this;
+    if (!viewer.stress) return [h("p", { class: "now" }, viewer.trouble || "Getting the numbers …")];
+    const kinds = this.chips([["all", "The worst of each spot"], ...KINDS.map((kind): [string, string] => [kind, words.KINDS[kind].name])], () => viewer.kind, (kind) => viewer.setKind(kind as Kind | "all"));
+    const rest = h("button", { type: "button", class: "switch", onclick: () => viewer.setRest(viewer.rest === "ghost" ? "hidden" : "ghost") }, "Hide the rest");
+    const { row, set } = this.apartSlider((far) => {
+      viewer.goBack();
+      this.allApart(far);
+    });
+    const old = [...viewer.stress.parts.values()].filter(({ map }) => map.old.length).length, none = viewer.stress.without.size;
+    const text = h("p", { class: "now about", "aria-live": "polite" });
+    this.update = () => {
+      kinds.draw();
+      press(rest, viewer.rest === "hidden");
+      set(viewer.history.now.spread);
+      text.textContent = viewer.kind === "all" ? words.ANY_KIND : words.KINDS[viewer.kind].about;
+    };
+    return [
+      kinds.row,
+      h("div", { class: "scale" }, h("i", { style: `background: linear-gradient(90deg, ${SCALE.map((color, k) => `light-dark(${color}, ${NIGHT_SCALE[k]})`).join(", ")})` }),
+        h("span", {}, "Hardly loaded"), h("span", {}, "Half its strength"), h("span", {}, "It cracks")),
+      text,
+      old || none ? h("p", { class: "now" }, old ? h("i", { class: "stripes" }) : null, old ? `${many(old, "striped part has", "striped parts have")} old numbers. ` : null, none ? `${many(none, "gray part has", "gray parts have")} no map yet.` : null) : null,
+      row,
+      h("div", { class: "split" }, rest, h("div", { class: "pair" },
+        h("span", {}, "Weakest"), button("before", "The part before", () => viewer.weakest(-1)), button("next", "The next weakest part", () => viewer.weakest(1)))),
+    ].filter((node) => node !== null);
+  }
+
   private stepsTray(): Node[] {
     const { viewer } = this;
     const { steps } = viewer;
@@ -618,11 +687,11 @@ export class Panels {
       ["Click", "Pick a part. Twice: go closer."],
       ["Drag the picked part", "Pull it off"],
       ["Arrows, + and −", "Turn and zoom"],
-      ["[ and ]", "Part or clash before, and the next one"],
+      ["[ and ]", "Part or clash before, and the next one. In Stress: from the weakest part on"],
       ["H, G, O", "Hide, see through, only this one"],
       ["F", "Closer to the picked part, or all of it"],
       ["1 to 6", "Front, left, back, right, top, below"],
-      ["A, C, M, D, X, B", "Take apart, cut, move, measure, clashes, build"],
+      ["A, C, M, D, X, S, B", "Take apart, cut, move, measure, clashes, stress, build"],
       ["Ctrl+Z, Ctrl+Shift+Z", "Undo, redo"],
       ["P", "Put it all back"],
       ["/", "Find a part"],
@@ -663,7 +732,7 @@ export class Panels {
       return event.preventDefault();
     }
     if (event.altKey) return;
-    const tools: Record<string, Tool> = { a: "apart", c: "cut", m: "move", d: "measure", x: "clash", b: "steps" };
+    const tools: Record<string, Tool> = { a: "apart", c: "cut", m: "move", d: "measure", x: "clash", s: "stress", b: "steps" };
     const { picked } = viewer;
     const isPart = !!viewer.robot.things.get(picked)?.part;
     if (tools[key]) viewer.open(viewer.tool === tools[key] ? null : tools[key]!);
@@ -679,6 +748,7 @@ export class Panels {
       this.search.focus();
     } else if (key === "?") this.help();
     else if ((key === "[" || key === "]") && viewer.tool === "clash") this.nextClash(key === "]" ? 1 : -1);
+    else if ((key === "[" || key === "]") && viewer.tool === "stress") viewer.weakest(key === "]" ? 1 : -1);
     else if (key === "[" || key === "]") this.neighbor(key === "]" ? 1 : -1);
     else if (key === "+" || key === "=") view.zoom(0.85);
     else if (key === "-") view.zoom(1.18);

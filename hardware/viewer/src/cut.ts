@@ -87,8 +87,10 @@ export class Cuts {
     const face = new Mesh(this.plane, material);
     const own = tint(color, thing);
     face.onBeforeRender = () => {
-      material.uniforms.color!.value = own;
-      material.uniformsNeedUpdate = true;
+      const { stress } = this.robot;
+      look.setStress(material, stress?.parts.get(thing.id));
+      if (stress) material.uniforms.back!.value.copy(thing.mesh.matrix).invert();
+      material.uniforms.color!.value = stress?.without.has(thing.id) ? PLAIN : own;
     };
     // Big solids first, so a screw in plastic shows as a screw
     const order = 10 + Math.max(0, 4000 - Math.round(radius * 10)) * 2;
@@ -101,6 +103,8 @@ export class Cuts {
   }
 }
 
+/** For a frame part without a stress map. */
+const PLAIN = new Color("#8f9294");
 const DARK = { shell: 0.3, frame: 0.42, servo: 0.22, electronics: 0.36, wire: 0.3, screw: 0.55 };
 
 /** The cut face: the part's own color, but black parts get grays that tell them apart. */

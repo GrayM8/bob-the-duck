@@ -2,7 +2,7 @@
 
 import { Box3, Matrix4, Mesh, Vector3 } from "three";
 import { Cuts } from "./cut.ts";
-import type { Clash, Step, Vec } from "./format.ts";
+import type { Clash, Kind, Step, Vec } from "./format.ts";
 import type { Loaded } from "./load.ts";
 import * as look from "./look.ts";
 import { Robot } from "./robot.ts";
@@ -10,15 +10,17 @@ import type { PartView, Thing } from "./robot.ts";
 import { Stage } from "./stage.ts";
 import { History, start, withId } from "./state.ts";
 import type { State } from "./state.ts";
+import { chosen, loadStress } from "./stress.ts";
+import type { Stress } from "./stress.ts";
 import { Tags } from "./tags.ts";
 import type { Line } from "./tags.ts";
-import { gap, hit, overlap, tree } from "./touch.ts";
+import { bestView, gap, hit, overlap, tree } from "./touch.ts";
 import type { Hit } from "./touch.ts";
 import { corners, View } from "./view.ts";
 import type { ViewName } from "./view.ts";
-import { clash, mm } from "./words.ts";
+import { clash, mm, times } from "./words.ts";
 
-export type Tool = "apart" | "cut" | "move" | "measure" | "clash" | "steps";
+export type Tool = "apart" | "cut" | "move" | "measure" | "clash" | "stress" | "steps";
 type Measured = { points: { id: string; at: Vector3 }[]; parts: string[] };
 
 const BEATS = Math.PI; // seconds
@@ -37,6 +39,13 @@ export class Viewer {
   measured: Measured = { points: [], parts: [] };
   /** What the last measurement says. */
   result = "";
+  /** The Stress tool: its numbers once they are here, which moments count, what happens to all that isn't frame, and what went wrong. */
+  stress: Stress | null = null;
+  kind: Kind | "all" = "all";
+  rest: "ghost" | "hidden" = "ghost";
+  trouble = "";
+  /** While a weakest spot fills the picture: from how far one sees it. All other parts are gone until the view goes back. */
+  private close = 0;
   /** The build step on screen, from 1. */
   step = 1;
   playing = false;
@@ -90,6 +99,15 @@ export class Viewer {
     const { now } = this.history;
     if (this.tool === "steps") return { ...now, hidden: new Set(), ghosts: new Set(), layers: {}, focus: null, guesses: false, moved: {}, apart: {}, spread: 0 };
     if (this.clash) return { ...now, angles: { ...this.robot.rest, ...this.clash.pose }, cuts: start({}).cuts, focus: { ids: new Set([this.clash.a, this.clash.b]), rest: "ghost" }, guesses: false, moved: {}, apart: {}, spread: 0 };
+    if (this.tool === "stress") {
+      const { stress } = this;
+      const ids = stress && new Set(this.robot.parts.flatMap(({ id }) => (stress.has(id) ? [id] : [])));
+      const piece = ids?.has(this.picked) && new Set(stress!.parts.has(this.picked) ? stress!.piece(this.picked) : [this.picked]);
+      if (piece && this.close) return { ...now, hidden: withId(now.hidden, this.picked, false), layers: {}, focus: { ids: piece, rest: "hidden" }, guesses: false };
+      // A picked part would be hidden behind the others, as long as he is in one piece
+      const most = piece && now.spread < 0.5 ? piece : undefined;
+      return { ...now, focus: now.focus ?? (ids && { ids, rest: this.rest, most }), guesses: false };
+    }
     const wire = this.robot.things.get(this.picked);
     if (wire?.wire) {
       const ends = this.robot.endsOf(wire.id).flatMap((end) => (end ? [end.id] : []));
@@ -101,6 +119,9 @@ export class Viewer {
   refresh() {
     // A picked wire stands out by itself, since the rest fades
     const plain = this.tool === "steps" || this.clash || this.robot.things.get(this.picked)?.wire;
+    this.robot.stress = this.tool === "stress" ? this.stress : null;
+    look.light.ghosts.value = this.robot.stress ? 0.5 : 1;
+    look.light.kinds.value.set(...chosen(this.kind));
     this.robot.picked = new Set(this.tool === "measure" ? this.measured.parts : plain ? [] : [this.picked]);
     this.stale = true;
     this.wake();
@@ -111,22 +132,81 @@ export class Viewer {
     if (this.picked === id) return;
     this.picked = id;
     this.clash = null;
+    if (!id) this.goBack();
+    this.close = 0;
     this.refresh();
   }
 
   open(tool: Tool | null) {
     this.tool = tool;
+    this.close = 0;
     this.clash = null;
     this.playing = false;
     this.measured = { points: [], parts: [] };
     this.result = "";
     this.robot.building = null;
+    if (tool === "stress") {
+      if (this.robot.things.get(this.picked)?.wire) this.picked = "";
+      if (!this.stress) void this.getStress();
+    }
     if (tool === "steps") {
       this.picked = "";
       this.goTo(this.step, true);
     }
     this.refresh();
     if (tool === "steps") this.frameStep();
+  }
+
+  // --- Stress
+
+  private async getStress() {
+    this.trouble = "";
+    try {
+      this.stress = await loadStress();
+    } catch (error) {
+      console.warn(error);
+      this.trouble = "This copy of the page has no numbers for it.";
+    }
+    this.refresh();
+  }
+  setKind(kind: Kind | "all") {
+    this.kind = kind;
+    this.refresh();
+  }
+  setRest(rest: "ghost" | "hidden") {
+    this.rest = rest;
+    this.refresh();
+  }
+  /** The kind of moment to tell about for a part: the one that decides, if none is chosen. */
+  kindOf(id: string): Kind {
+    return this.kind === "all" ? this.stress!.parts.get(id)!.map.worst : this.kind;
+  }
+  /** Goes to the next weakest part, or back. */
+  weakest(way: 1 | -1) {
+    const ids = this.stress?.order(this.kind).filter((id) => this.robot.things.has(id)) ?? [];
+    if (!ids.length) return;
+    const from = ids.indexOf(this.picked);
+    const id = ids[(from < 0 ? (way > 0 ? 0 : ids.length - 1) : from + way + ids.length) % ids.length]!;
+    this.pick(id);
+    this.close = Infinity;
+    this.robot.preview(this.shown);
+    const spot = this.robot.placeOn(id, this.stress!.spot(id, this.kindOf(id)).at);
+    const { around, up } = bestView(this.robot.things.get(id) as PartView, spot, this.view.from.around, this.view.from.up);
+    this.view.turnTo(around, up);
+    this.view.frame(this.robot.cornersOf([id]), 1.4);
+    this.close = this.view.from.far;
+    this.refresh();
+  }
+  /** From a weakest spot back to all of him. */
+  goBack() {
+    if (this.close) this.zoomTo(null);
+  }
+  /** Zooming out brings back what `weakest` took away. */
+  private backAway() {
+    if (this.close && this.view.from.far > this.close * 1.6) {
+      this.close = 0;
+      this.refresh();
+    }
   }
 
   // --- Parts
@@ -141,6 +221,7 @@ export class Viewer {
   }
   only(id: string) {
     const on = this.history.now.focus?.ids.has(id) && this.history.now.focus.ids.size === 1;
+    this.close = 0;
     this.history.set({ focus: on ? null : { ids: new Set([id]), rest: "hidden" } });
     this.zoomTo(on ? null : [id]);
   }
@@ -165,6 +246,10 @@ export class Viewer {
   zoomTo(ids: Iterable<string> | null) {
     // Measure where things will be, not where they are on the way there.
     const { robot } = this;
+    if (!ids && this.close) {
+      this.close = 0;
+      this.refresh();
+    }
     if (ids) this.view.frame(robot.cornersOf(ids), 1.9);
     else this.view.frame(this.settled());
     this.wake();
@@ -280,6 +365,12 @@ export class Viewer {
     if (this.clash) {
       return tags.show([{ at: new Vector3(...this.clash.at), text: clash(this.clash), kind: "bad" }]);
     }
+    if (robot.stress?.parts.has(this.picked)) {
+      const kind = this.kindOf(this.picked);
+      const { holds, hardest } = robot.stress.parts.get(this.picked)!.map.kinds[kind];
+      const { on, at } = robot.stress.spot(this.picked, kind);
+      return tags.show([{ at: robot.placeOn(on, at), text: `Holds ${times(hardest ?? holds)}`, kind: "spot" }]);
+    }
     if (thing?.wire) {
       const [from, to] = robot.endsOf(thing.id);
       return tags.show([
@@ -374,7 +465,7 @@ export class Viewer {
     stage.bounds.copy(robot.bounds);
     if (view.step(dt)) moves = true;
     if (this.pointer && !moves) this.lookUnder();
-    return moves;
+    return moves || this.stale; // something else may be under the pointer now
   }
   private pause = 0;
 
@@ -411,7 +502,9 @@ export class Viewer {
 
   private at(event: { clientX: number; clientY: number }): Hit | null {
     const { left, top, width, height } = this.canvas.getBoundingClientRect();
-    return hit(this.robot, this.stage.camera, ((event.clientX - left) / width) * 2 - 1, 1 - ((event.clientY - top) / height) * 2);
+    const x = ((event.clientX - left) / width) * 2 - 1, y = 1 - ((event.clientY - top) / height) * 2;
+    const { stress } = this.robot;
+    return hit(this.robot, this.stage.camera, x, y) ?? (stress && hit(this.robot, this.stage.camera, x, y, (id) => stress.has(id)));
   }
   private lookUnder() {
     const { pointer } = this;
@@ -485,6 +578,7 @@ export class Viewer {
         view.pan(dx / 2, dy / 2);
         const { left, top } = canvas.getBoundingClientRect();
         if (wide > 0 && now > 0) view.zoom(wide / now, (event.clientX + other.x) / 2 - left, (event.clientY + other.y) / 2 - top);
+        this.backAway();
       } else if (pulling) this.pull(pulling, event.clientX - from.x, event.clientY - from.y);
       else if (event.buttons & 6 || event.shiftKey) view.pan(dx, dy);
       else view.orbit(dx, dy);
@@ -513,6 +607,7 @@ export class Viewer {
       const { left, top } = canvas.getBoundingClientRect();
       const amount = event.deltaMode ? event.deltaY * 30 : event.deltaY;
       view.zoom(Math.exp(Math.max(-120, Math.min(120, amount)) * (event.ctrlKey ? 0.008 : 0.0018)), event.clientX - left, event.clientY - top);
+      this.backAway();
       this.wake();
     }, { passive: false });
   }

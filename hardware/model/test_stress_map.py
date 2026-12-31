@@ -1,5 +1,6 @@
 """The colors of the viewer's Stress button: does a map say what strength.py found, and does it notice when it's out of date?"""
 
+import json
 from types import SimpleNamespace
 
 import numpy as np
@@ -46,6 +47,13 @@ def test_the_edge_round_a_part_has_its_colors():
     assert wide.shape == (4, 7, 7, 7) and wide[0, 3, 3, 1] == 50 and wide[0, 0, 0, 0] == 0
 
 
+def test_a_small_red_spot_stays_red():
+    steps = np.full((4, 5, 5, 5), 30, np.uint8)
+    steps[:, 2, 2, 2] = 100
+    wide = stress_map.with_edge(steps)
+    assert wide[0, 4, 4, 5] == 100 and wide[0, 4, 4, 6] == 30, "its neighbors take it on, and theirs don't"
+
+
 def test_the_other_leg_is_a_mirror_image():
     ids = {"left_shin_plate", "right_shin_plate", "neck_left_plate", "nod_cheek", "neck_head_link"}
     assert stress_map.shown_by("right_shin_plate", ids) == [("right_shin_plate", False), ("left_shin_plate", True)]
@@ -68,3 +76,16 @@ def test_every_part_in_the_maps_is_judged_and_in_the_robot():
     items = {item.id for item in robot().items}
     assert {file.stem for file in stress_map.MAPS.glob("*.npz")} <= set(PARTS)
     assert all(stress_map.shown_by(part, items) for part in PARTS)
+
+
+def test_it_tells_what_the_verdict_says():
+    case = lambda margin, **more: {"margin": margin, "needs": 0, "at": "[1.0, 2.0, 3.0]", "hardest": margin, **more}  # noqa: E731
+    verdict = {"steps": case(2.1), "walk": case(5), "getup": case(2.3), "stall": case(2.2), "fall": case(1.6, hardest=1.23), "worst": "fall", "singles": True}
+    said = stress_map.told(verdict)
+    assert said["worst"] == "fall" and said["kinds"]["fall"] == {"holds": 1.6, "needs": 1.5, "at": [1, 2, 3], "hardest": 1.23, "hardest_needs": 1.2}
+    assert said["kinds"]["walk"]["holds"] == 2.1, "ordinary steps come nearer to their limit than the hardest one"
+
+
+def test_a_selection_of_falls_gives_no_map(tmp_path):
+    assert stress_map.write("turn_link", None, {"singles": False}, tmp_path) is None and not list(tmp_path.iterdir()), "it would look stronger than it is"
+    assert all(json.loads(str(np.load(file)["about"])).get("all_events", True) for file in stress_map.MAPS.glob("*.npz")), "judge it again with every fall"
