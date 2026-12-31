@@ -198,6 +198,18 @@ A two-legged robot sways left and right with every step, and a head that sways w
 
 **Nobody has tried any of this on a real servo.** The tests talk to pretend ones (`pretend_servos.py`), which answer like the makers' documents say, lose bytes, garble their answers, go silent, have the same number as another, and forget their settings without power.
 
+**Before anything is built, every servo gets its number,** one at a time on the loose adapter, with 12.6 V from the battery charger:
+
+```
+uv run servo_numbers.py COM5                       # the 14 big ones, and it says what to plug in next
+uv run servo_numbers.py COM5 --move "neck"         # moves one that has its number slowly both ways
+uv run servo_numbers.py COM5 --antennas            # the two small ones, later, on their own adapter with 5 V
+```
+
+- It writes the number and what stays in the servo for good (`[stored]` in `servo_settings.toml`): most force, both ends of its joint and 5 degrees more, no waiting before it answers. Then it reads all of it back, moves the servo 15 degrees both ways, and leaves it in the middle for its horn.
+- **It stops before it writes anything** when nobody answers, when two do, when the volts are wrong, or when it's the other kind of servo. An antenna servo at 12 V dies, so then it says to pull the charger at once. Two new servos have the same number: that shows because they talk at the same time, and that is garbled.
+- With the first servo it also asks which way it turned, and has you pull its power once: then it must remember its number and forget the rest.
+
 The first switch-on, with him hanging on a strap and a hand at the key:
 
 ```
@@ -214,7 +226,7 @@ What only real ones can show: whether all 14 answer to one question, one after t
 
 ## What is where
 
-- `servos.py`, `antennas.py`: the drivers for the real servos, see above. `servo_bus.py` has the messages, `switch_on.py` is the program for the first switch-on.
+- `servos.py`, `antennas.py`: the drivers for the real servos, see above. `servo_bus.py` has the messages, `servo_numbers.py` gives servos their numbers, `switch_on.py` is the program for the first switch-on.
 
 - `servo_watch.py`: what to do when a servo is missing, and how to wake the servos up without a jerk. `power_board.toml` has the numbers and the reasons.
 - `judge_servos.py`: pulls every servo and plug in turn, 20 times each while the simulated robot stands, walks and turns, and counts what happens.
@@ -240,4 +252,4 @@ uv run pytest
 cd page && npm test
 ```
 
-`test_control.py` has the safety rules, `test_servos.py` the drivers for the real servos, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.
+`test_control.py` has the safety rules, `test_servos.py` and `test_servo_numbers.py` the real servos, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.

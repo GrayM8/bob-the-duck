@@ -2,6 +2,7 @@
 
 import json
 import sys
+import tomllib
 
 import numpy as np
 import pytest
@@ -72,6 +73,12 @@ def test_the_servo_directions_in_shared_are_the_models():
     assert said["directions"] == robot.directions()
     for joint in ("knee", "ankle"):  # one mirrors the other
         assert said["directions"][f"left_{joint}"] != said["directions"][f"right_{joint}"]
+
+
+def test_the_robots_list_of_joints_calls_them_the_same():
+    """robot/joints.toml has the names the page and servo_numbers.py say, and the build steps are ours."""
+    said = tomllib.loads((HERE.parents[1] / "robot" / "joints.toml").read_text(encoding="utf-8"))["joints"]
+    assert {joint: about["called"] for joint, about in said.items()} == {joint: robot.joint_name(joint) for joint in robot.SERVOS}
 
 
 def test_the_loop_at_the_knee_stays_soft_and_under_the_cover():

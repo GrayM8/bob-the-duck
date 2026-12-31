@@ -99,10 +99,15 @@ why = "Percent of the full voltage above which it checks whether it is stuck. Th
 sure = "maker (TABLE) for what it does, firmware for the details. LeRobot's arms also set it below their limit: 25 with a limit of 50"
 not_measured = "Whether it really stays silent at 80, and how it recovers. He shows it in use: a joint that is held still for longer than 2 s has to let go."
 
-# These are stored once, when the servo gets its number, with the lock off (55 = 0) and nothing moving.
+# These are stored once, when the servo gets its number, with the lock off (55 = 0) and nothing moving. servo_numbers.py does it.
 [stored]
 most_torque = { register = 16, bytes = 2, value = 800, why = "Copied to register 48 at power-up, so a robot whose program crashed never has more." }
-number = { register = 5, why = "Every servo comes as 1." }
+number = { register = 5, why = "Every servo comes as 1. joints.toml says which one gets which." }
+least = { register = 9, bytes = 2, why = "Its joint's end, from joints.toml, and 5 degrees more, because a horn can sit a bit wrong. A second wall behind the program's own limits." }
+most = { register = 11, bytes = 2, why = "The other end." }
+answer_delay = { register = 7, value = 0, why = "By LeRobot's program new ones have 250 there, which makes every answer half a millisecond late. That is 7 ms for all 14, a third of a round. The maker's table calls this register reserved." }
+middle_shift = { register = 31, bytes = 2, value = 0, why = "Factory value. A used servo from a robot arm kit may have another one." }
+mode = { register = 33, value = 0, why = "Factory value: it goes to an angle." }
 
 # The two antenna servos are small ones, Feetech SCS0009, with registers of their own: the high byte comes
 # first, and their lock is register 48. Store these once too, before an antenna's hub goes on, because
