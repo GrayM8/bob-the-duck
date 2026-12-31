@@ -3671,43 +3671,6 @@
     }
    ]
   },
-  "fit-print": {
-   "group": "bench",
-   "name": "The small fit test, before the big parts",
-   "what": "Which holes, inserts and gaps really fit, in each plastic. A wrong hole would spoil a part that takes hours to print.",
-   "goal": "the sizes in design_rules.py fit, or get changed to the ones that do",
-   "how": "Print it in both hard plastics, about 18 g each, and try screws, inserts, a bearing and a servo in it.",
-   "run": "cd hardware/model && uv run python fit_test.py",
-   "from": "hardware/model/FIT_TEST.md",
-   "results": []
-  },
-  "servo-horns": {
-   "group": "bench",
-   "name": "One servo with both horns on, before the legs",
-   "what": "How far apart its two horns sit. The free one can slide 0.9 mm on its shaft, and nobody has measured where it ends up.",
-   "goal": "it is 36.85 to 37.1 mm from the outside of one horn to the outside of the other, which is what the printed parts leave",
-   "how": "Two minutes with calipers, on one of the 14: put both horns on, tighten their screws and measure. If it's another number, only the spacer in the thigh gets another length, or a shim goes under the free horn.",
-   "from": "hardware/body/README.md#how-a-lower-leg-works",
-   "results": []
-  },
-  "power-board": {
-   "group": "bench",
-   "name": "The power board, before the battery goes on",
-   "what": "Whether it has a short, cuts the servos' power when the messages stop, blocks a wrong charger, and keeps 12 V away from the computer's pins.",
-   "goal": "all four points of its checklist are right",
-   "how": "One sitting with a meter, a 9 V block and a car bulb in the battery's place, by the checklist on the board's page.",
-   "from": "hardware/power-board-v3/README.md#before-the-battery-goes-on",
-   "results": []
-  },
-  "first-switch-on": {
-   "group": "bench",
-   "name": "The first switch-on, hanging on a strap",
-   "what": "Whether all 14 servos come on, and let go when the program hangs.",
-   "goal": "all 14 answer, they let go when the program is frozen and come back without a jerk, and nothing gets too hot to touch",
-   "how": "Hang him up so that his feet touch nothing, with a hand at the key on his back. Switch him on, freeze the program for 2 seconds, and after five minutes feel whether a servo or the power board gets hot.",
-   "from": "hardware/power-board-v3/README.md#the-first-switch-on",
-   "results": []
-  },
   "long-wire": {
    "group": "power",
    "name": "The long wire from the head",
@@ -4366,7 +4329,8 @@
      "measured": false,
      "passed": true,
      "note": "The second ground wire, with thin strands of 0.05 mm, 26,167 with ordinary wire. The seven thin wires are in there too and last 139,603 or more.",
-     "from": "hardware/model/bending_wire.md"
+     "from": "hardware/model/bending_wire.md",
+     "commit": "933f0df"
     }
    ]
   },
@@ -4458,6 +4422,43 @@
      "note": "0.2 to 0.3 mm of air between most of them."
     }
    ]
+  },
+  "fit-print": {
+   "group": "bench",
+   "name": "The small fit test, before the big parts",
+   "what": "Which holes, inserts and gaps really fit, in each plastic. A wrong hole would spoil a part that takes hours to print.",
+   "goal": "the sizes in design_rules.py fit, or get changed to the ones that do",
+   "how": "Print it in both hard plastics, about 18 g each, and try screws, inserts, a bearing and a servo in it.",
+   "run": "cd hardware/model && uv run python fit_test.py",
+   "from": "hardware/model/FIT_TEST.md",
+   "results": []
+  },
+  "servo-horns": {
+   "group": "bench",
+   "name": "One servo with both horns on, before the legs",
+   "what": "How far apart its two horns sit. The free one can slide 0.9 mm on its shaft, and nobody has measured where it ends up.",
+   "goal": "it is 36.85 to 37.1 mm from the outside of one horn to the outside of the other, which is what the printed parts leave",
+   "how": "Two minutes with calipers, on one of the 14: put both horns on, tighten their screws and measure. If it's another number, only the spacer in the thigh gets another length, or a shim goes under the free horn.",
+   "from": "hardware/body/README.md#how-a-lower-leg-works",
+   "results": []
+  },
+  "power-board": {
+   "group": "bench",
+   "name": "The power board, before the battery goes on",
+   "what": "Whether it has a short, cuts the servos' power when the messages stop, blocks a wrong charger, and keeps 12 V away from the computer's pins.",
+   "goal": "all four points of its checklist are right",
+   "how": "One sitting with a meter, a 9 V block and a car bulb in the battery's place, by the checklist on the board's page.",
+   "from": "hardware/power-board-v3/README.md#before-the-battery-goes-on",
+   "results": []
+  },
+  "first-switch-on": {
+   "group": "bench",
+   "name": "The first switch-on, hanging on a strap",
+   "what": "Whether all 14 servos come on, and let go when the program hangs.",
+   "goal": "all 14 answer, they let go when the program is frozen and come back without a jerk, and nothing gets too hot to touch",
+   "how": "Hang him up so that his feet touch nothing, with a hand at the key on his back. Switch him on, freeze the program for 2 seconds, and after five minutes feel whether a servo or the power board gets hot.",
+   "from": "hardware/power-board-v3/README.md#the-first-switch-on",
+   "results": []
   }
  }
 }
