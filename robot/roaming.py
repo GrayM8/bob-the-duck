@@ -15,11 +15,14 @@ from wander import Wander
 LONGEST = 60  # minutes that one can ask for. The battery lasts about as long
 
 RUGS = "He doesn't know where thick rugs are. Move them or close the door."
+STOPS = "Stop works from here and with the button on his back."
 TIME_UP = "He wandered for as long as you said."
 BLIND = "He doesn't wander without his depth camera's pictures."
 ON_A_TABLE = "He doesn't wander on a table."
+UNREACHABLE = "He had no network for a minute, so nobody could stop him. He stopped wandering and sat down. Press Carry on, and he gets up."
 CARRIED = "Somebody picked him up, so he doesn't wander any more."
 SAY_FOR = 15.0  # s
+ALONE = 60.0  # s without a network, an open page or a controller, until he stops. A page that was only closed is no reason
 
 # In somebody's hand he would go on walking, and then his knees can't tell. But sooner or later he wants to turn, and his
 # motion sensor says that he doesn't: when he should have turned by TURN, at FAST or more, and got less than SHARE of it.
@@ -35,21 +38,26 @@ class Roaming:
         self.on, self.left = False, 0.0  # s
         self.forget_turns()
         self.stand_for = 0.0  # s left
-        self.says, self.say_for = "", 0.0
+        self.lines, self.say_for = [], 0.0  # what the page says, one after the other, and s left of the first
+        self.alone = 0.0  # s that nobody could have reached him
 
     def start(self, minutes: float):
         self.wander.start_over()
         self.forget_turns()
-        self.stand_for = 0.0
+        self.stand_for = self.alone = 0.0
         self.on, self.left = True, 60 * min(minutes, LONGEST)
-        self.say(RUGS)
+        self.say(RUGS, STOPS)
 
     def end(self, why: str = ""):
         self.on, self.left = False, 0.0
-        self.say(why)
+        self.say(*[why] * bool(why))
 
-    def say(self, what: str):
-        self.says, self.say_for = what, SAY_FOR
+    def say(self, *lines: str):
+        self.lines, self.say_for = list(lines), SAY_FOR
+
+    @property
+    def says(self) -> str:
+        return self.lines[0] if self.lines else ""
 
     def forget_turns(self):
         self.turns, self.facing = deque(), None  # how far he should turn and did in every round, in rad, for the last TURN
@@ -95,7 +103,7 @@ class Roaming:
     def tell(self, passed: float):
         self.say_for -= passed
         if self.say_for <= 0:
-            self.says = ""
+            self.lines, self.say_for = self.lines[1:], SAY_FOR
 
     def report(self) -> dict:
         return {"on": self.on, "minutes_left": -int(-self.left // 60), "says": self.says}

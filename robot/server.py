@@ -86,6 +86,7 @@ class Server:
                 for sight in self.robot.sights():
                     self.control.see(sight)
                 now, said = time.perf_counter(), self.robot.said()
+                self.control.watched = bool(self.pages)
                 orders = self.control.step(self.state, now, said)
                 self.state = replace(
                     self.state, problem=care.ending and care.problem or self.state.problem or care.problem,

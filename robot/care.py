@@ -56,7 +56,7 @@ class Care:
     def __init__(self):
         self.wants = ""  # "sit" or "let go". Then he does that until somebody carries on
         self.why, self.warning = "", ""
-        self.left = 0.0  # s he still has to rest
+        self.rest, self.left = 0.0, 0.0  # s he has to rest, and still has to
         self.final = False  # only switching him off helps
         self.off_in = None  # s until his computer switches itself off
         self.silent = 0.0  # s without news from any servo
@@ -75,7 +75,7 @@ class Care:
         if not self.wants or self.final or self.wants == "let go":
             return self.why
         if self.left <= 0:
-            return RESTED
+            return RESTED if self.rest else self.why
         minutes = max(1, round(self.left / 60))
         return f"{self.why} He can get up again in {minutes} minute{'s' * (minutes > 1)}."
 
@@ -147,7 +147,7 @@ class Care:
         if self.wants != what or final:
             self.why = why
         self.wants, self.final = what, final
-        self.left = max(self.left, rest)
+        self.rest, self.left = rest, max(self.left, rest)
 
     # --- Warnings
 

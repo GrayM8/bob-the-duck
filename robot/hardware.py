@@ -25,6 +25,7 @@ from care import percent_at
 from mind import JOINTS, LEGS, TICK, Commanded, Mind
 from extras import Extras
 from motion_sensor import LOST, MotionSensor, Trouble
+from network import Network
 from robot import Said, State
 from seeing import Seeing
 from servo_watch import CALLED, Heard
@@ -71,9 +72,9 @@ class RealRobot(Commanded):
     DEPTH = True
     ENCODER = None  # its camera's own program does it
 
-    def __init__(self, port, sensor: MotionSensor, strap: bool = False, clock=time.monotonic, sleep=time.sleep, seeing: Seeing | None = None, extras: Extras | None = None):
+    def __init__(self, port, sensor: MotionSensor, strap: bool = False, clock=time.monotonic, sleep=time.sleep, seeing: Seeing | None = None, extras: Extras | None = None, network: Network | None = None):
         """port: the servos' serial port. strap: he hangs on one, for the first times. seeing: None without a depth camera.
-        extras: his antennas and headlamp."""
+        extras: his antennas and headlamp. network: knows whether anybody could reach him."""
         self.clock, self.sleep = clock, sleep
         self.servos, self.sensor = Servos(port, clock), sensor
         self.watch = self.servos.watch
@@ -82,7 +83,7 @@ class RealRobot(Commanded):
         self.heard = Heard(False, dict.fromkeys(JOINTS))
         self.do = self.watch.step(clock(), self.heard)
         self.doubt = ""
-        self.extras = extras
+        self.extras, self.network = extras, network
         self.seeing, self.saw, self.gone_blind = seeing, False, False
         self.angles, self.speeds = self.mind.stand.copy(), np.zeros(len(JOINTS))
         self.known = {}  # the last thing every servo said
@@ -241,6 +242,7 @@ class RealRobot(Commanded):
             problem=self.problem(),
             warning=self.do.warning or ("" if sees else BLIND) or (self.extras.warning if self.extras else ""),
             lamp=bool(self.extras and self.extras.lit),
+            online=not self.network or self.network.online,
             sees=sees,
             lifted=len(self.knees) == self.knees.maxlen and sum(self.knees) < CARRIED[0] * len(self.knees),
             stay=self.do.stay,
@@ -275,3 +277,5 @@ class RealRobot(Commanded):
             self.seeing.close()
         if self.extras:
             self.extras.close()
+        if self.network:
+            self.network.close()

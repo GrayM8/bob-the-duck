@@ -44,7 +44,7 @@ test("says what matters most", () => {
 test("what to know while he wanders", () => {
   const wandering = { on: true, minutes_left: 9, says: "" };
   assert.equal(notice({ ...fine, state: { ...state, wandering } }), "");
-  assert.match(notice({ ...fine, state: { ...state, driver: "nobody", wandering } }), /by himself/);
+  assert.match(notice({ ...fine, state: { ...state, driver: "nobody", wandering } }), /by himself.*button on his back/);
   const says = "He wandered for as long as you said.";
   assert.equal(notice({ ...fine, state: { ...state, wandering: { on: false, minutes_left: 0, says } } }), says);
   assert.match(notice({ ...fine, state: { ...state, stopped: true, wandering: { ...wandering, says } } }), /Stopped/);

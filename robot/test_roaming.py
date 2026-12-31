@@ -8,7 +8,8 @@ import pytest
 import care
 from control import Control
 from edges import Edges
-from roaming import BLIND, CARRIED, ON_A_TABLE, RUGS, SAY_FOR, TIME_UP
+from network import Network, router
+from roaming import ALONE, BLIND, CARRIED, ON_A_TABLE, RUGS, SAY_FOR, STOPS, TIME_UP, UNREACHABLE
 from robot import Reading, Said, State
 from test_seeing import standing
 
@@ -58,7 +59,8 @@ def bob():
 def test_wanders_until_the_time_is_up(bob):
     assert bob.wander(minutes=1) and bob.says == RUGS
     assert bob.run(10, lambda: bob.orders.walk[0] > 0.1)
-    bob.run(SAY_FOR)
+    assert bob.run(SAY_FOR, lambda: bob.says == STOPS)
+    bob.run(SAY_FOR + 0.1)
     assert not bob.says and bob.control.report(bob.page, bob.now)["wandering"]["minutes_left"] == 1
     assert bob.orders.look[0] == pytest.approx(np.radians(-13), abs=0.01)  # he looks at what is close
     assert bob.run(60, lambda: not bob.control.wandering) and bob.says == TIME_UP
@@ -122,6 +124,73 @@ def test_goes_on_when_the_page_is_closed_and_anybody_can_stop_it(bob):
     bob.control.stop()
     bob.run(TICK)
     assert not bob.control.wandering
+
+
+def test_without_a_network_he_sits_down_after_a_minute_and_says_why(bob):
+    bob.control.let_go(bob.page)
+    bob.state = replace(bob.state, online=False)
+    bob.run(ALONE - 1)
+    assert bob.control.wandering
+    bob.run(1.2)
+    assert not bob.control.wandering and bob.orders.rest == "sit" and bob.control.care.problem == UNREACHABLE
+    bob.run(100)
+    bob.state = replace(bob.state, online=True)
+    bob.run(5)
+    assert bob.control.stopped and bob.control.care.problem == UNREACHABLE  # still, for whoever comes back
+    bob.control.take(bob.page, False, bob.now)
+    bob.control.carry_on(bob.page)
+    bob.run(1)
+    assert not bob.control.stopped and not bob.control.care.problem and not bob.control.wandering
+
+
+@pytest.mark.parametrize("who", ["a page", "a controller", "gone for a short time"])
+def test_wanders_on_while_somebody_can_reach_him(bob, who):
+    bob.control.let_go(bob.page)
+    bob.state = replace(bob.state, online=False)
+    bob.control.watched = who == "a page"
+    for second in range(150):
+        if who == "a controller":
+            bob.control.wish("controller", [0, 0, 0], [0, 0], bob.now)
+        if who == "gone for a short time":
+            bob.state = replace(bob.state, online=second % 50 == 49)
+        bob.run(0.5)
+    assert bob.control.wandering
+
+
+def test_finds_the_router(tmp_path):
+    """As Linux writes it: the numbers are hex and backwards. The VPN's connection leads to no router."""
+    routes = tmp_path / "route"
+    routes.write_text(
+        "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\n"
+        "tailscale0\t00000000\t00000000\t0001\t0\t0\t0\t00000000\n"
+        "wlan0\t00000000\t0101A8C0\t0003\t0\t0\t600\t00000000\n"
+        "wlan0\t0001A8C0\t00000000\t0001\t0\t0\t600\t00FFFFFF\n"
+    )
+    for name, carrier in (("tailscale0", "1"), ("wlan0", "1")):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "carrier").write_text(carrier + "\n")
+    assert router(routes, tmp_path) == "192.168.1.1"
+    (tmp_path / "wlan0" / "carrier").write_text("0\n")
+    assert router(routes, tmp_path) is None and router(tmp_path / "nothing", tmp_path) is None
+
+
+def test_when_he_has_a_network():
+    there, answers = "192.168.1.1", False
+    network = Network(lambda: there, lambda _: answers)
+    network.look()
+    assert network.online  # this router may never answer a ping
+    answers = True
+    network.look()
+    assert network.online
+    answers = False
+    network.look()
+    assert not network.online  # but this one did, so it hangs
+    answers = True
+    network.look()
+    assert network.online
+    there = None
+    network.look()
+    assert not network.online
 
 
 def test_who_can_start_it_and_when():

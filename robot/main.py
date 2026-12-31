@@ -96,12 +96,13 @@ def real_robot(strap: bool):
     from extras import Extras
     from hardware import RealRobot
     from motion_sensor import I2C, MotionSensor
+    from network import Network
     from seeing import Seeing
     from servos import open_port
 
     try:
         port, sensor = open_port(), I2C()
-        return RealRobot(port, MotionSensor(sensor), strap, seeing=Seeing(D421), extras=Extras().start())
+        return RealRobot(port, MotionSensor(sensor), strap, seeing=Seeing(D421), extras=Extras().start(), network=Network().start())
     except (OSError, ImportError) as error:
         raise SystemExit(f"This isn't the robot's own computer, or its pins aren't set up as robot/pins.toml says: {error}")
 
