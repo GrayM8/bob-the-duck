@@ -16,7 +16,8 @@ from sim import JOINTS, LIMITS, STEPS_PER_TICK, TICK, Bob, build_model, our_robo
 
 import room
 from care import volts_at
-from robot import Reading, Said, State
+from mind import Commanded
+from robot import X264, Reading, Said, State
 from senses import Senses
 from servo_watch import PLUGS, Do, Heard, ServoWatch
 
@@ -138,16 +139,12 @@ class Wired(Bob):
         return True
 
 
-class SimulatedRobot:
+class SimulatedRobot(Commanded):
     SIMULATED = True
     VIEW = 62
     DEPTH = True
     LOOKS_DOWN = math.radians(15)  # its depth camera
-    ENCODER = (
-        "libx264",
-        {"preset": "veryfast", "tune": "zerolatency", "threads": "2", "level": "31",
-         "maxrate": "2500k", "bufsize": "500k"},
-    )
+    ENCODER = X264
 
     PULLED = 15.0, 25.0  # s after the start, for the plug named by main.py --pull
     HANGS = 1.0  # s, his program with --pull program
@@ -157,6 +154,7 @@ class SimulatedRobot:
         robot = our_robot()
         self.on_table = on_table
         self.duck = Wired(build_model(robot, lambda spec: furnish(spec, robot, on_table)))
+        self.mind, self.watch = self.duck, self.duck.watch
         self.board = self.duck.board  # pull its plugs to see what he does
         self.pull = pull
         self.put_back()
@@ -228,16 +226,8 @@ class SimulatedRobot:
     def read(self) -> State:
         duck = self.duck
         hottest = int(self.heat.argmax())
-        if duck.doing == "getting up":
-            doing = "getting up"
-        elif duck.doing == "sitting" and not duck.fallen:
-            doing = "sitting"
-        elif duck.down:
-            doing = "fallen"
-        else:
-            doing = "walking" if np.abs(duck.command).max() > 0.03 else "standing"
         return State(
-            doing=doing,
+            doing=self.doing,
             speed=float(self.speed),
             tilt=math.acos(min(1.0, max(-1.0, duck.upright))),
             battery=float(100 * self.charge / BATTERY),
@@ -271,27 +261,8 @@ class SimulatedRobot:
         new, self.new = self.new, []
         return new
 
-    def drive(self, forward, left, turn_left):
-        if self.duck.hold:  # after a stop, so somebody had a look
-            self.duck.watch.try_again()
-        self.duck.hold = self.duck.rest = False
-        self.duck.drive(forward, left, turn_left)
-
-    def look(self, up, left):
-        if not self.duck.down:
-            self.duck.head_pose[1:3] = up, left
-
-    def stop(self):
-        self.duck.drive()
-        self.duck.hold = True
-
-    def sit(self):
-        self.stop()
-        self.duck.rest = True
-
-    def let_go(self):
-        self.stop()
-        self.duck.watch.give_up()
+    def close(self):
+        pass
 
     def picture(self) -> np.ndarray:
         model = self.duck.model

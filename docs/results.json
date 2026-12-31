@@ -4475,7 +4475,8 @@
      "got": "12 / 6 / 5 / 2 falls",
      "measured": false,
      "note": "Planned / twice / four times as stiff / worn. A state of walk v3.1, v31p-6000, had 0 / 15 / 9 / 4: by chance alone as many more in 40 of 100 cases on all four, but in 3 of 100 on the three hard ones.",
-     "from": "robot/README.md"
+     "from": "robot/README.md",
+     "commit": "b537f61"
     }
    ]
   },
@@ -4496,6 +4497,50 @@
      "measured": false,
      "passed": false,
      "note": "Mostly forward at a sill or a rug. 4192 hard hits on the gears in 10 minutes, turned back at 60 of 889 edges. A state of walk v3.1, v31p-6000: 2 falls, 389 hits, 38 of 1011 edges.",
+     "from": "robot/README.md",
+     "commit": "b537f61"
+    }
+   ]
+  },
+  "real-program": {
+   "group": "walking",
+   "name": "The program for the real robot",
+   "what": "It walks a simulated body that it only reaches through the bytes on the servos' and the motion sensor's wires. How much its way differs from the simulator's own over 8 s.",
+   "goal": "15 % at most",
+   "run": "cd robot && uv run pytest test_hardware.py -s -k like_the_simulated",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v3",
+      "get-up v4",
+      "head steadying v4.1"
+     ],
+     "got": "1.5 %",
+     "measured": false,
+     "passed": true,
+     "note": "He leans as much as there, 4 degrees at most. No real part has seen this program yet.",
+     "from": "robot/README.md"
+    }
+   ]
+  },
+  "round-time": {
+   "group": "walking",
+   "name": "One round of his program",
+   "what": "He asks all servos and the motion sensor, thinks, and tells the servos where to go, 50 times a second.",
+   "goal": "under 20 ms",
+   "run": "cd robot && uv run round_time.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v3",
+      "get-up v4"
+     ],
+     "got": "7 ms on a PC",
+     "measured": false,
+     "passed": true,
+     "note": "2 ms to think, measured on a PC with a Ryzen 9 5950X, and 5 for the bytes, calculated. For the Raspberry Pi 5 we estimate 10 to 12, and up to 19 in the slowest round of 100.",
      "from": "robot/README.md"
     }
    ]

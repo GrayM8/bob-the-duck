@@ -109,6 +109,7 @@ class Server:
             self.loop.call_soon_threadsafe(give_up)
         finally:
             self.robot.stop()
+            self.robot.close()
             if self.diary:
                 self.diary.close(self.robot.said())
 

@@ -109,4 +109,5 @@ not_covered = "Two servo cables swapped on the board: no servo can notice that. 
 [watchdog]
 systemd = "WatchdogSec=1, fed by the control loop"
 hardware = "RuntimeWatchdogSec=5, the computer's own"
+code = "robot/bob.service and alive() in robot/hardware.py. The computer's own still has to be switched on, in /etc/systemd/system.conf"
 why = "The board's timer lets the legs go, but nobody restarts the program. These two do."
