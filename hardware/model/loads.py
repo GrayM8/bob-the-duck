@@ -86,37 +86,102 @@ SECTIONS = {
     "neck_yaw": (("head_yaw", "child"), ("head_roll", "parent")),
     "head": (("head_roll", "child"),),
 }
-# Where the trunk's covers push on the frame when the floor hits them, in N for each N of the hit. From strength.py, with tail, middle and
-# rear belly as one piece that leans on a stiff frame. cover: {place: (a point on the robot's left, the push there if the hit is on the left
-# too, the push there if it's on the right)}. A screw has only one place. "tail" is a hit straight from behind, "tail corner" one at 38
-# degrees from the side, and what is between them gets a share of both. "rear_belly side" is for the sideways part of a hit on the belly
+# Where the trunk's covers push on the frame when the floor hits them, in N for each N of the hit, with tail, middle and rear belly as one
+# piece that leans on a stiff frame. cover: {place: (a point on the robot's left, the push there if the hit is on the left too, the push there
+# if it's on the right)}. A screw has only one place. They come from cover_break.py, with large bends and at the force of the hardest falls,
+# 760 to 990 N. The tail doesn't touch the battery cradle there.
+# - "tail" and "rear_belly" are hits straight from behind. Both at once simply add up.
+# - "tail edge" and "rear_belly edge" are hits at 22 degrees from the side, and "tail corner" one at 38. What is between two of them gets a
+#   share of both. On the edge tail and belly lean differently together than one after the other, so "some belly" and "more belly" have both
+#   hits in them, see TOGETHER.
+# - "rear_belly up" and "rear_belly edge up" are for each N upward beyond UP. Most hits on the belly point up by about a third. The hooks
+#   slope, so it pushes them forward too and takes load off the hip carrier.
+# - "rear_belly side" is for what a hit on the belly has sideways beyond its edge's 22 degrees. This one is still a linear calculation.
 SHARES = {
     "tail": {
-        "roof edge": ((-59.1, 41.3, 83.6), (0.292, 0, 0), (0.157, 0, 0)),
-        "rear hook": ((-49.7, 48.7, 77.2), (0.239, 0, 0.239), (0.02, 0, 0.02)),
-        "roof": ((-49.7, 48.8, 85.8), (0, 0, -0.244), (0, 0, 0)),
-        "roof side": ((-49.7, 49.8, 83.5), (0, -0.1, 0), (0, 0.042, 0)),
-        "tower": ((-109.5, 21.35, 71.7), (0.103, 0, 0), (0, 0, 0)),
-        "tower side": ((-106.5, 25.4, 68.5), (0, -0.029, 0), (0, 0, 0)),
-        "carrier": ((-43, 9.2, -20), (0.169, 0, 0), (0, 0, 0)),
-        "tail screw": ((-109.5, -21, 63), (0, 0, 0)),
+        "roof edge": ((-59.1, 41.3, 83.6), (0.225, 0, 0), (0.224, 0, 0)),
+        "rear hook": ((-49.7, 48.7, 77.2), (0.137, 0, 0.137), (0.135, 0, 0.135)),
+        "roof": ((-49.7, 48.8, 85.8), (0, 0, -0.092), (0, 0, -0.088)),
+        "front roof": ((-16.3, 48.8, 85.8), (0, 0, -0.013), (0, 0, -0.014)),
+        "roof side": ((-49.7, 49.8, 83.5), (0, -0.039, 0), (0, 0.039, 0)),
+        "carrier": ((-43, 9.2, -20), (0.148, 0, 0), (0.146, 0, 0)),
         "cradle's back": ((-145.1, -15, 44), (0, 0, 0)),  # see TOUCHES
     },
+    "tail edge": {
+        "roof edge": ((-59.1, 41.3, 83.6), (0.252, 0, 0), (0.196, 0, 0)),
+        "rear hook": ((-49.7, 48.7, 77.2), (0.167, 0, 0.167), (0.045, 0, 0.045)),
+        "roof": ((-49.7, 48.8, 85.8), (0, 0, -0.105), (0, 0, -0.037)),
+        "front roof": ((-16.3, 48.8, 85.8), (0, 0, -0.028), (0, 0, -0.02)),
+        "roof side": ((-49.7, 49.8, 83.5), (0, -0.164, 0), (0, 0, 0)),
+        "tower side": ((-106.5, 25.4, 68.5), (0, -0.089, 0), (0, 0, 0)),
+        "carrier": ((-43, 9.2, -20), (0.068, 0, 0), (0.189, 0, 0)),
+        "tail screw": ((-109.5, -21, 63), (-0.033, 0, 0)),
+        "belly screw": ((-45, 0, -26.9), (0.042, -0.13, -0.001)),
+    },
+    "tail edge, some belly": {
+        "roof edge": ((-59.1, 41.3, 83.6), (0.274, 0, 0), (0.206, 0, 0)),
+        "rear hook": ((-49.7, 48.7, 77.2), (0.226, 0, 0.226), (0.069, 0, 0.069)),
+        "roof": ((-49.7, 48.8, 85.8), (0, 0, -0.15), (0, 0, -0.075)),
+        "front roof": ((-16.3, 48.8, 85.8), (0, 0, -0.014), (0, 0, -0.012)),
+        "roof side": ((-49.7, 49.8, 83.5), (0, -0.186, 0), (0, 0, 0)),
+        "tower side": ((-106.5, 25.4, 68.5), (0, -0.097, 0), (0, 0, 0)),
+        "carrier": ((-43, 9.2, -20), (0.11, 0, 0), (0.318, 0, 0)),
+        "tail screw": ((-109.5, -21, 63), (-0.034, 0, 0)),
+        "belly screw": ((-45, 0, -26.9), (0.075, -0.23, -0.007)),
+    },
+    "tail edge, more belly": {
+        "roof edge": ((-59.1, 41.3, 83.6), (0.412, 0, 0), (0.329, 0, 0)),
+        "rear hook": ((-49.7, 48.7, 77.2), (0.382, 0, 0.382), (0.095, 0, 0.095)),
+        "roof": ((-49.7, 48.8, 85.8), (0, 0, -0.157), (0, 0, -0.078)),
+        "front roof": ((-16.3, 48.8, 85.8), (0, 0, 0), (0, 0, -0.012)),
+        "roof side": ((-49.7, 49.8, 83.5), (0, -0.269, 0), (0, 0, 0)),
+        "tower side": ((-106.5, 25.4, 68.5), (0, -0.15, 0), (0, 0, 0)),
+        "carrier": ((-43, 9.2, -20), (0.194, 0, 0), (0.591, 0, 0)),
+        "tail screw": ((-109.5, -21, 63), (-0.064, 0, 0)),
+        "belly screw": ((-45, 0, -26.9), (0.157, -0.47, -0.003)),
+    },
     "tail corner": {
-        "roof edge": ((-59.1, 41.3, 83.6), (0.236, 0, 0), (0.206, 0, 0)),
-        "rear hook": ((-49.7, 48.7, 77.2), (0.139, 0, 0.139), (0.095, 0, 0.095)),
-        "roof": ((-49.7, 48.8, 85.8), (0, 0, -0.088), (0, 0, -0.131)),
-        "roof side": ((-49.7, 49.8, 83.5), (0, -0.286, 0), (0, 0, 0)),
-        "tower": ((-109.5, 21.35, 71.7), (0.179, 0, 0), (0, 0, 0)),
-        "tower side": ((-106.5, 25.4, 68.5), (0, -0.283, 0), (0, 0, 0)),
-        "carrier": ((-43, 9.2, -20), (0.136, 0, 0), (0, 0, 0)),
-        "tail screw": ((-109.5, -21, 63), (-0.244, 0, 0)),
+        "roof edge": ((-59.1, 41.3, 83.6), (0.163, 0, 0), (0.226, 0, 0)),
+        "rear hook": ((-49.7, 48.7, 77.2), (0, 0, 0), (0.131, 0, 0.131)),
+        "front hook": ((-17.25, 48.7, 77.2), (-0.026, 0, 0.026), (0, 0, 0)),
+        "roof": ((-49.7, 48.8, 85.8), (0, 0, -0.022), (0, 0, -0.126)),
+        "front roof": ((-16.3, 48.8, 85.8), (0, 0, -0.047), (0, 0, -0.014)),
+        "roof side": ((-49.7, 49.8, 83.5), (0, -0.23, 0), (0, 0, 0)),
+        "tower": ((-109.5, 21.35, 71.7), (0, 0, 0), (0.049, -0.038, -0.004)),
+        "tower side": ((-106.5, 25.4, 68.5), (0, -0.162, 0), (0, 0, 0)),
+        "carrier": ((-43, 9.2, -20), (0.005, 0, 0), (0.26, 0, 0)),
+        "tail screw": ((-109.5, -21, 63), (-0.083, 0, 0)),
+        "belly screw": ((-45, 0, -26.9), (0.06, -0.188, -0.001)),
     },
     "rear_belly": {
-        "roof edge": ((-59.1, 41.3, 83.6), (0.16, 0, 0), (0.076, 0, 0)),
-        "rear hook": ((-49.7, 48.7, 77.2), (0.197, 0, 0.197), (0.089, 0, 0.089)),
-        "carrier": ((-43, 9.2, -20), (0.293, 0, 0), (0.127, 0, 0)),
-        "belly screw": ((-45, 0, -26.9), (0.02, 0, 0)),
+        "roof edge": ((-59.1, 41.3, 83.6), (0.132, 0, 0), (0.132, 0, 0)),
+        "rear hook": ((-49.7, 48.7, 77.2), (0.03, 0, 0.03), (0.03, 0, 0.03)),
+        "roof side": ((-49.7, 49.8, 83.5), (0, -0.015, 0), (0, 0.015, 0)),
+        "carrier": ((-43, 9.2, -20), (0.34, 0, 0), (0.333, 0, 0)),
+    },
+    "rear_belly edge": {
+        "roof edge": ((-59.1, 41.3, 83.6), (0.162, 0, 0), (0.095, 0, 0)),
+        "rear hook": ((-49.7, 48.7, 77.2), (0.074, 0, 0.074), (0, 0, 0)),
+        "front hook": ((-17.25, 48.7, 77.2), (-0.009, 0, 0.009), (0, 0, 0)),
+        "roof": ((-49.7, 48.8, 85.8), (0, 0, 0), (0, 0, -0.021)),
+        "roof side": ((-49.7, 49.8, 83.5), (0, -0.08, 0), (0, 0, 0)),
+        "tower side": ((-106.5, 25.4, 68.5), (0, -0.014, 0), (0, 0, 0)),
+        "carrier": ((-43, 9.2, -20), (0.187, 0, 0), (0.328, 0, 0)),
+        "belly screw": ((-45, 0, -26.9), (0.091, -0.282, -0.003)),
+    },
+    "rear_belly up": {
+        "roof edge": ((-59.1, 41.3, 83.6), (0.03, 0, 0), (0.03, 0, 0)),
+        "rear hook": ((-49.7, 48.7, 77.2), (0.43, 0, 0.43), (0.43, 0, 0.43)),
+        "carrier": ((-43, 9.2, -20), (-0.47, 0, 0), (-0.47, 0, 0)),
+        "belly screw": ((-45, 0, -26.9), (0, 0, 0.14)),
+    },
+    "rear_belly edge up": {
+        "roof edge": ((-59.1, 41.3, 83.6), (0.06, 0, 0), (0.3, 0, 0)),
+        "rear hook": ((-49.7, 48.7, 77.2), (0.7, 0, 0.7), (0, 0, 0)),
+        "tower side": ((-106.5, 25.4, 68.5), (0, -0.22, 0), (0, 0, 0)),
+        "carrier": ((-43, 9.2, -20), (-0.45, 0, 0), (-0.43, 0, 0)),
+        "tail screw": ((-109.5, -21, 63), (-0.12, 0, 0)),
+        "belly screw": ((-45, 0, -26.9), (-0.07, 0.22, 0.21)),
     },
     "rear_belly side": {
         "front hook": ((-17.25, 48.7, 77.2), (-0.746, 0, 0.746), (0, 0, 0)),
@@ -139,6 +204,12 @@ SHARES = {
 # In the recording a cover is as stiff from every side. But the rear belly gives 2.5 times as much sideways as forward, 180 N/mm instead of 460,
 # so the sideways part of a hit is only as hard as the root of that
 SIDE = {"rear_belly": 0.63}
+EDGE, CORNER = 0.415, 0.787  # sideways part of a hit on the tail's edge and corner, for each N forward. The belly's edge has the same as the tail's
+UP = 0.06  # N upward for each N forward that the hits behind SHARES have in them
+# Between the belly's feet and the hip carrier's back there are 0 to 0.7 mm of air, depending on how it's screwed on. SHARES have 0.1 mm.
+# With 0.6 mm this much of what presses on the back stays there, goes to the belly's screw, and to the roof's edges
+LOOSE = {"carrier": 0.18, "belly screw": 0.79, "roof edge": 0.06}
+TOGETHER = (("tail edge", 0.0), ("tail edge, some belly", 0.346), ("tail edge, more belly", 1.29))  # N on the belly for each N on the tail
 TOUCHES = ("tail", "cradle's back", 600, 0.18)  # above 600 N the tail's wall bends in until it touches there, and passes on 18% of the rest
 HIT_FROM = {"tail": -150, "rear_belly": -150, "front_belly": 60, "top_covers": 60}  # x of the cover's outside
 HANGS_ON = {  # what holds a cover that isn't pushed from there
@@ -189,43 +260,82 @@ def place_of(name: str) -> np.ndarray:
 
 PLACES = {}  # cover: every place it can lean on or hang from
 for _cover in HANGS_ON:
-    _all = {**SHARES[_cover], **SHARES.get(f"{_cover} side", {})}  # a corner has no places of its own
+    _all = {place: at for hit, places in SHARES.items() if hit.startswith(_cover) for place, at in places.items()}
     PLACES[_cover] = [name for place, (_, *pushes) in _all.items() for name in ((f"{place} left", f"{place} right") if len(pushes) == 2 else (place,))]
 
 
-def leaning(w, cover: str) -> dict:
-    """What a hit on a cover does at every place where it leans on the frame: {"roof edge left": six numbers, ...}. See SHARES."""
+def hit_at(w, cover: str) -> np.ndarray:
+    """Where the line of a push passes a cover's outside."""
     force, moment = np.asarray(w[:3], float), np.asarray(w[3:], float)
+    outside = np.array([HIT_FROM[cover], 0, 0])
+    return outside + np.cross(force, moment - np.cross(outside, force)) / (force @ force)
+
+
+def on_edge(w, cover: str) -> float:
+    """How many N of a push from behind count as a hit on the edge. The rest is a hit straight from behind, on the corner or from the side."""
+    if w is None or w[0] <= 0:
+        return 0.0
+    slant, most = abs(w[1]) / w[0] / EDGE, CORNER / EDGE
+    if cover == "tail":
+        return float(np.linalg.norm(w[:3]) * np.interp(slant, (0, 1, most), (0, 1, 0)))
+    return float(np.linalg.norm([w[0], min(abs(w[1]), EDGE * w[0]), UP * w[0]]) * min(slant, 1))
+
+
+def together(tail, belly) -> tuple[dict, float]:
+    """Hits on the edges of tail and rear belly at the same moment: {shares: N on the tail}, and how many N on the belly are left over."""
+    on_tail, on_belly = on_edge(tail, "tail"), on_edge(belly, "rear_belly")
+    if not on_tail or not on_belly or hit_at(tail, "tail")[1] * hit_at(belly, "rear_belly")[1] <= 0:
+        return {"tail edge": on_tail}, on_belly
+    names, much = zip(*TOGETHER)
+    mix = np.interp(on_belly / on_tail, much, range(len(much)))
+    return {name: on_tail * max(1 - abs(mix - k), 0) for k, name in enumerate(names)}, max(on_belly - much[-1] * on_tail, 0)
+
+
+def leaning(w, cover: str, other=None, loose=False) -> dict:
+    """What a hit on a cover does at every place where it leans on the frame: {"roof edge left": six numbers, ...}. See SHARES. other: for the
+    tail the push on the rear belly at the same moment, and for the rear belly the one on the tail. What both do together is in the tail's.
+    loose: with much air between the belly's feet and the hip carrier, see LOOSE."""
+    force = np.asarray(w[:3], float)
     pushes = {name: np.zeros(3) for name in PLACES[cover]}
     if force[0] * HIT_FROM[cover] >= 0:  # nothing pushes it onto the frame
         for name in HANGS_ON[cover]:
             pushes[name] += force / len(HANGS_ON[cover])
     else:
-        outside = np.array([HIT_FROM[cover], 0, 0])
-        hit = outside + np.cross(force, moment - np.cross(outside, force)) / (force @ force)  # the line of the push, where it passes there
-        size, side, on_left = np.linalg.norm(force), abs(force[1]) * SIDE.get(cover, 1), hit[1] >= 0
+        size, on_left = np.linalg.norm(force), hit_at(w, cover)[1] >= 0
         if cover == "tail":
-            slant = min(side / abs(force[0]) / 0.787, 1)
-            hits = [("tail", size * (1 - slant), on_left), ("tail corner", size * slant, on_left)]
+            corner = size - on_edge(w, cover) if abs(force[1]) > EDGE * force[0] else 0.0
+            straight = size - on_edge(w, cover) - corner
+            hits = [("tail", straight, on_left), ("tail corner", corner, on_left)]
+            hits += [(shares, much, on_left) for shares, much in together(w, other)[0].items()]
         elif cover == "rear_belly":
-            hits = [(cover, np.hypot(force[0], force[2]), on_left), (f"{cover} side", side, force[1] < 0)]  # pushed to the right: hit from the left
+            aside = max(abs(force[1]) - EDGE * force[0], 0) * SIDE[cover]
+            up, edge = max(force[2] - UP * force[0], 0), min(abs(force[1]) / force[0] / EDGE, 1)
+            hits = [(cover, force[0] * np.hypot(1, UP) * (1 - edge), on_left), ("rear_belly edge", together(other, w)[1], on_left)]
+            hits += [("rear_belly up", up * (1 - edge), on_left), ("rear_belly edge up", up * edge, on_left)]
+            hits += [("rear_belly side", aside, force[1] < 0)]  # pushed to the right: hit from the left
         else:
             hits = [(cover, size, on_left)]
-        for shares, size, on_left in hits:
+        for shares, much, on_left in hits:
             for place, (_, *near_and_far) in SHARES[shares].items():
                 names = (f"{place} left", f"{place} right") if len(near_and_far) == 2 else (place,)
                 for name, share in zip(names, near_and_far):
-                    pushes[name if on_left else other_side(name)] += np.array(share) * ([1, 1, 1] if on_left else [1, -1, 1]) * size
+                    pushes[name if on_left else other_side(name)] += np.array(share) * ([1, 1, 1] if on_left else [1, -1, 1]) * much
         touched, place, air, share = TOUCHES
         if touched == cover:
             pushes[place][0] = share * max(hits[0][1] - air, 0)
+        if loose:
+            for side in ("left", "right"):
+                if (back := f"carrier {side}") in pushes:
+                    much, pushes[back] = pushes[back], pushes[back] * LOOSE["carrier"]
+                    pushes["belly screw"] = pushes["belly screw"] + much * LOOSE["belly screw"]
+                    pushes[f"roof edge {side}"] = pushes[f"roof edge {side}"] + much * LOOSE["roof edge"]
     return {name: np.r_[push, np.cross(place_of(name), push)] for name, push in pushes.items()}
 
 
-def split(w, joint: str) -> dict:
-    """A joint's load, shared between its two ends."""
+def split(w, joint: str, moment: dict = {}, loose=False) -> dict:
+    """A joint's load, shared between its two ends. moment: the loads of all joints at that time. loose: see leaning()."""
     if joint in HANGS_ON:
-        return {"both": w, **leaning(w, joint)}
+        return {"both": w, **leaning(w, joint, moment.get({"tail": "rear_belly", "rear_belly": "tail"}.get(joint)), loose)}
     if joint not in JOINT_ENDS:
         return {"both": w}
     p, q = (np.array(x, float) for x in JOINT_ENDS[joint])
@@ -305,11 +415,17 @@ def section_of(loads: dict) -> str:
     raise ValueError(f"no moving section has all of {sorted(need)}")
 
 
-def shared(loads: dict, moment: dict) -> dict:
+def shared(loads: dict, moment: dict, loose=False) -> dict:
     """{connection: On(...) or [On, On] or REST} and a moment of its section turned into {connection: six numbers}. REST is left out."""
     wants = {k: v if isinstance(v, list) else [v] for k, v in loads.items() if v != REST}
-    ends = {joint: split(moment[joint], joint) for joint in {o.joint for v in wants.values() for o in v}}
+    ends = {joint: split(moment[joint], joint, moment, loose) for joint in {o.joint for v in wants.values() for o in v}}
     return {k: sum((ends[o.joint][o.end] for o in v), np.zeros(6)) for k, v in wants.items()}  # an empty list: nothing pushes on it
+
+
+def airs(loads: dict) -> tuple:
+    """Every moment counts twice for a part that the belly's feet or screw push on, or the roof's edges: with little and with much air at
+    the feet. The harder one decides."""
+    return (False, True) if any(o.end.startswith(tuple(LOOSE)) for v in loads.values() if v != REST for o in (v if isinstance(v, list) else [v])) else (False,)
 
 
 def on_part(loads: dict, case: str) -> list[dict]:
@@ -318,7 +434,7 @@ def on_part(loads: dict, case: str) -> list[dict]:
     name = section_of(loads)
     rows = data()["sections"][side_of(name)[1]][case]
     found = moments(name, rows) + ([] if side_of(name)[0] else moments(name, rows, other_way=True))
-    return [shared(loads, moment) for moment in found]
+    return [shared(loads, moment, loose) for moment in found for loose in airs(loads)]
 
 
 def events_on(loads: dict, case: str) -> dict[tuple[str, str], list[dict]]:
@@ -328,7 +444,7 @@ def events_on(loads: dict, case: str) -> dict[tuple[str, str], list[dict]]:
     leg = side_of(name)[0]
     ways = {"as it was": (name, False), "mirrored": (turned(name), False) if leg else (name, True)}
     return {
-        (event, way): [shared(loads, moment) for moment in moments(name, rows, other_way=turn)]
+        (event, way): [shared(loads, moment, loose) for moment in moments(name, rows, other_way=turn) for loose in airs(loads)]
         for way, (where, turn) in ways.items()
         for event, rows in events[where].items()
         if event.split()[0] == case

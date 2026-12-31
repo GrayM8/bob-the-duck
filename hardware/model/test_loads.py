@@ -122,11 +122,52 @@ def test_the_table_says_which_version_was_judged():
     assert found["turn_link"] == f"Turn link, `turn_link`, neck links {links}"
 
 
+def test_tail_and_belly_hit_together_reach_the_frame():
+    """The same for both at once, with more or less on the belly. The two pushes that were worked out have to come back as they were."""
+    push = lambda size, z: np.r_[f := size * np.array([0.92, 0.385, 0.05]), np.cross((-150, -45, z), f)]
+    for on_tail, on_belly in ((900, 0), (900, 200), (986, 341), (700, 500), (592, 763), (300, 900), (0, 760)):
+        tail, belly = push(on_tail, 47), push(on_belly, 5)
+        moment = {"tail": tail, "rear_belly": belly}
+        there = [loads.split(w, cover, moment) for cover, w in moment.items() if w.any()]
+        total = sum(push[:3] for ends in there for name, push in ends.items() if name != "both")
+        assert np.linalg.norm(total - tail[:3] - belly[:3]) < 0.08 * (on_tail + on_belly), (on_tail, on_belly, total)
+        carrier = sum(ends.get("carrier left", np.zeros(6))[0] for ends in there)
+        for case, known in {(986, 341): 314, (592, 763): 350, (0, 760): 249}.items():
+            assert (on_tail, on_belly) != case or carrier == pytest.approx(known, rel=0.05)
+
+
+def test_tail_and_belly_straight_from_behind_add_up():
+    """Worked out together, the hip carrier got 345 and 336 N, and the roof's edges with the rear hooks 679 N."""
+    push = lambda size, z: np.r_[f := np.array([size, 0, 0.06 * size]), np.cross((-150, 0, z), f)]
+    moment = {"tail": push(601, 47), "rear_belly": push(761, 5)}
+    there = [loads.split(w, cover, moment) for cover, w in moment.items()]
+    forward = lambda *places: sum(ends.get(f"{place} {side}", np.zeros(6))[0] for ends in there for place in places for side in ("left", "right"))
+    assert forward("carrier") == pytest.approx(681, rel=0.05) and forward("roof edge", "rear hook") == pytest.approx(679, rel=0.05)
+
+
+def test_a_hit_on_the_belly_from_below_and_with_air_at_its_feet():
+    """Four more runs of cover_break.py, in N: forward at both sides of the hip carrier's back, at the rear hooks, and at the belly's screw."""
+    runs = [((720, 0, 230), 0, False, 311, 205, 0), ((680, -280, 220), 48, False, 229, 176, 54), ((986, 0, 60), 0, True, 140, 60, 510), ((706, -286, 45), 48, True, 51, 56, 396)]
+    for force, y, loose, carrier, hooks, screw in runs:
+        w = np.r_[force, np.cross((-150, y, 5), force)]
+        there = loads.leaning(w, "rear_belly", loose=loose)
+        both = lambda place: there[f"{place} left"][0] + there[f"{place} right"][0]
+        assert np.linalg.norm(sum(push[:3] for push in there.values()) - force) < 0.08 * np.linalg.norm(force), force
+        assert (both("carrier"), both("rear hook"), there["belly screw"][0]) == pytest.approx((carrier, hooks, screw), abs=25), force
+
+
+def test_a_steep_hit_on_the_belly_pulls_at_one_hook():
+    """The steepest hard hit there is, 0.6 N upward for each N forward: worked out with cover_break.py at 0.7 times its force."""
+    w = np.r_[force := np.array([902, -269, 545]), np.cross((-150, 45, 3), force)]
+    there = loads.leaning(w, "rear_belly")
+    assert there["rear hook left"][:3] == pytest.approx((370, 0, 370), rel=0.1) and there["rear hook right"][0] == pytest.approx(60, abs=25)
+
+
 def test_what_hits_a_cover_reaches_the_frame():
     """The covers' shares are copied by hand from a calculation. Together they have to push as hard as the floor, and the same way. The front
     belly isn't here: it hangs on one screw and a foot, is hit softly, and only these two are counted."""
     at = {"tail": (-150, 20, 60), "rear_belly": (-150, 20, 10)}
-    for cover, force in (("tail", (900, 0, 0)), ("tail", (800, -600, 0)), ("rear_belly", (1000, 0, 300)), ("rear_belly", (900, -400, 250))):
+    for cover, force in (("tail", (900, 0, 0)), ("tail", (800, -330, 0)), ("tail", (800, -600, 0)), ("rear_belly", (1000, 0, 300)), ("rear_belly", (900, -200, 100)), ("rear_belly", (900, -370, 60)), ("rear_belly", (900, -500, 100))):
         w = np.r_[force, np.cross(at[cover], force)]
         there, over = loads.leaning(w, cover), loads.leaning(loads.mirror(w), cover)
         softer = np.array(force) * [1, loads.SIDE.get(cover, 1), 1]

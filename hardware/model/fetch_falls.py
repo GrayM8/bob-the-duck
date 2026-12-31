@@ -2,12 +2,12 @@
 
     uv run fetch_falls.py
 
-They are 859 falls with 749 get-ups and 473 walks and shoves, from two recordings of 31 December 2026 (LOADS.md says more). It
+They are 861 falls with 751 get-ups and 471 walks and shoves, from two recordings of 31 December 2026 (LOADS.md says more). It
 checks that each file is the right one and puts them where judge_frame.py looks: _out/single_events.json and _out/earlier/.
 judge_frame.py does this by itself when they are missing.
 
 To change the set after a new recording (training/measure_loads.py record, then write): pack the files with --pack FOLDER, put them
-into a new release, `falls-2`, and copy the lines it prints into RELEASE and FALLS below.
+into a new release, `falls-3`, and copy the lines it prints into RELEASE and FALLS below.
 """
 
 import argparse
@@ -19,10 +19,10 @@ import urllib.request
 from pathlib import Path
 
 OUT = Path(__file__).parent / "_out"
-RELEASE = "https://github.com/GrayM8/bob-the-duck/releases/download/falls-1"
+RELEASE = "https://github.com/GrayM8/bob-the-duck/releases/download/falls-2"
 FALLS = {  # name in the release: (where it belongs, its SHA-256)
-    "day.json.gz": ("single_events.json", "b9f1b08e62eeda26baa3055ea913e48c65ccf368cb989f77d0294c472ef0baa8"),
-    "night.json.gz": ("earlier/the night.json", "3ea024e8a4892aa5248fa4ac805cc8c91293f9d4212eb7306b7988df0808529c"),
+    "day.json.gz": ("single_events.json", "5eb64e460cf411dd188eebd5660515c2d19110c35b5c19389a078158eaf92fa4"),
+    "night.json.gz": ("earlier/the night.json", "38642e4b58e254284482429d435a60159a53985397c6c11a537a94bdf58a5372"),
 }
 
 
