@@ -34,6 +34,10 @@ from pathlib import Path
 from loads import CASES, data, recording, single_events
 
 HERE = Path(__file__).parent
+sys.path.append(str(HERE.parents[1] / "docs"))
+
+import versions  # noqa: E402
+
 FRAME = HERE.parent / "body" / "frame"
 TRAINING = HERE.parents[1] / "training"
 OUT = HERE / "_out" / "judged"
@@ -60,6 +64,29 @@ PARTS = {
     "right_foot_inner_arm": ("PA-CF", "feet.py"),
     "right_foot_plate": ("PA-CF", "feet.py"),
     "bearing_mount": ("ASA", "bearing.py"),
+}
+# what the table calls each of them, and its id in the 3D model where that is another one. The version comes from docs/versions.json
+NAMES = {
+    "trunk_bottom": ("Hip carrier",),
+    "trunk_top": ("Front deck and neck plate", "trunk_top_front"),
+    "trunk_top_back": ("Back cage",),
+    "battery_cradle": ("Battery cradle",),
+    "nod_link": ("Nod link", "neck_head_link"),
+    "turn_link": ("Turn link", "head_neck_link"),
+    "neck_left_plate": ("Left neck plate",),
+    "neck_right_plate": ("Right neck plate",),
+    "head_servo_mount": ("Head servo holder",),
+    "left_hip_upper": ("Upper hip block",),
+    "left_hip_bracket": ("Hip bracket",),
+    "left_hip_lower": ("Lower hip block",),
+    "right_thigh_outer_plate": ("Outer thigh plate",),
+    "right_thigh_inner_plate": ("Inner thigh plate",),
+    "right_shin_plate": ("Outer shin plate",),
+    "right_shin_inner_plate": ("Inner shin plate",),
+    "right_foot_outer_arm": ("Outer foot arm",),
+    "right_foot_inner_arm": ("Inner foot arm",),
+    "right_foot_plate": ("Foot plate",),
+    "bearing_mount": ("Bearing holder in the head", "head_bearing_mount"),
 }
 WORDS = {"steps": "ordinary steps", "walk": "hardest walking", "getup": "getting up", "stall": "blocked servo", "fall": "a fall", "drop10": "10 cm drop", "drop20": "20 cm drop"}
 
@@ -124,6 +151,13 @@ def score(result: dict, case) -> float:
     return min(result["margin"] / case.needs, result.get("hardest", 9e9) / case.hardest if case.hardest else 9e9)
 
 
+def called(part: str) -> str:
+    """What the table calls a part, with the version in use: "Turn link, `turn_link`, neck links v2.7"."""
+    name, *id = NAMES[part]
+    version = versions.of(*id or [part]).split(", ")[-1]  # the last one is the closest: "hip bracket v1.5" and not "hips v4.3"
+    return f"{name}, `{part}`, {version[0].lower()}{version[1:]}"
+
+
 def table(parts: list[str]) -> str:
     """One line for each part, the weakest first, as in LOADS.md. Bold is the case that decides, and every one that is short. The last
     column names the single event that decides, and which way he went. Drops stand last, because normal use doesn't need them."""
@@ -137,11 +171,11 @@ def table(parts: list[str]) -> str:
     for part in parts:
         r = saved(part)
         if "worst" not in r:
-            rest.append(f"| `{part}` | {PARTS[part][0]} | {'failed, see above' if r else 'not judged yet'} |" + " |" * (len(head) - 3))
+            rest.append(f"| {called(part)} | {PARTS[part][0]} | {'failed, see above' if r else 'not judged yet'} |" + " |" * (len(head) - 3))
             continue
         doubt = "" if r.get("singles") else ", ONLY A SELECTION"
         old = "" if shape(part).exists() and r["stamp"] == stamp(part) else ", but something has changed since"
-        cells = [f"`{part}`{doubt}{old}", PARTS[part][0]]
+        cells = [f"{called(part)}{doubt}{old}", PARTS[part][0]]
         for c, k in CASES.items():
             for name, needs in (("margin", k.needs), ("hardest", k.hardest))[: 2 if k.hardest else 1]:
                 holds = r[c].get(name, r[c]["margin"])  # a verdict from before 31 December has only the hardest one, as its margin
