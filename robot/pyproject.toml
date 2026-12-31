@@ -9,6 +9,7 @@ dependencies = [
     "av",
     "fastjsonschema>=2.22,<3",
     "numpy",
+    "pyserial>=3.5,<4",
 ]
 
 [tool.uv]

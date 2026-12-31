@@ -7,6 +7,7 @@
 # There is no wire that switches the power, and none that says whether it is on.
 
 [switch_on]
+port = "/dev/ttyAMA4"
 order = ["open the port with 1,000,000 baud", "throw away what it has heard so far: the adapter sleeps while the servos have no power, and that sounds like nonsense", "send a ping to servo after servo, one every 0.05 s, until one answers"]
 within = 1.5  # s. The first ping starts the board's timer, 0.2 to 0.5 s later the servos' supply rises for about 0.2 s, then the servos start. Later than this: say so and stop
 why = "Send nothing but pings until then: a servo without power takes current through its data wire."
