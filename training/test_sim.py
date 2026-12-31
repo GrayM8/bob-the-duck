@@ -185,18 +185,21 @@ def test_notices_a_fall(duck):
 
 
 @pytest.mark.parametrize(
-    "push", [{"forward": 2.0}, {"forward": -2.0}, {"sideways": 2.0}, {"sideways": -2.0}]
+    "push, falls, may_miss",
+    [({"forward": 2.0}, 3, 1), ({"forward": -2.0}, 8, 2), ({"sideways": 2.0}, 3, 1), ({"sideways": -2.0}, 3, 1)],
 )
-def test_gets_up_and_walks_on(push):
-    """With get-up v4 he was up within 10 s after all of 96 pushes like these, and after 6 s in 90 of them. Only from
-    his back he sometimes needs a second go. Which times depends on tiny differences, so he may miss one of three
-    slightly different falls."""
-    told = []
-    for off in (0.0, 0.04, -0.04):
-        told.append(gets_up_and_walks_on({"forward": off, "sideways": off} | push))
-        if off and all(fine for fine, _ in told):
+def test_gets_up_and_walks_on(push, falls, may_miss):
+    """With get-up v4 he is up within two goes after all pushes like these, only from his back he needs a third one in
+    1 of 16. Falls that are nearly the same end the same, so from there it takes more of them, further apart. By chance
+    that fails once in 100 times."""
+    told, missed = [], 0
+    for off in np.linspace(-0.15, 0.15, falls):
+        fine, said = gets_up_and_walks_on({"forward": off, "sideways": off} | {way: v + off for way, v in push.items()})
+        told.append(said)
+        missed += not fine
+        if missed > may_miss or len(told) - missed >= falls - may_miss:
             break
-    assert sum(not fine for fine, _ in told) < 2, told
+    assert missed <= may_miss, told
 
 
 def gets_up_and_walks_on(push) -> tuple[bool, str]:

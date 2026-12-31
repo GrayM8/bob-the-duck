@@ -180,7 +180,7 @@ def test_the_simulation_has_the_same_parts_and_weights():
     assert not lines, "\n".join(lines + ["Put it right with `uv run simulation.py --write`."])
 
 
-NECK_AND_HEAD = 1074  # g, with servos, screws, inserts and wires. When something up there gets lighter, take this down with it
+NECK_AND_HEAD = 1069  # g, with servos, screws, inserts and wires. When something up there gets lighter, take this down with it
 
 
 def test_neck_and_head_do_not_creep_up():

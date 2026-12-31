@@ -145,7 +145,8 @@
         "version": "v4.11",
         "date": "2026-12-30 16:48",
         "state": "replaced",
-        "what": "Looks the same as v4.10 and weighs 24 g less. The back turns on a 6704ZZ bearing, 20 x 27 x 4 mm, which weighs 6 g instead of 18, in a smaller holder. The deck, the carrier behind the face and the middle of the black floor lost plastic that no fall uses. In 100 hard falls a cover cracks 8 to 43 times instead of 13 to 56."
+        "what": "Looks the same as v4.10 and weighs 24 g less. The back turns on a 6704ZZ bearing, 20 x 27 x 4 mm, which weighs 6 g instead of 18, in a smaller holder. The deck, the carrier behind the face and the middle of the black floor lost plastic that no fall uses. In 100 hard falls a cover cracks 8 to 43 times instead of 13 to 56.",
+        "commit": "8086f93"
       },
       {
         "version": "v4.12",
@@ -314,8 +315,16 @@
       {
         "version": "v4.4",
         "date": "2026-12-30 16:48",
+        "state": "replaced",
+        "what": "Pockets inside both halves of the cover, 4.9 g together. Outside it looks the same, with 2 mm of wall there. And neck links v2.4.",
+        "commit": "8086f93"
+      },
+      {
+        "version": "v4.5",
+        "date": "2026-12-30 17:56",
         "state": "in use",
-        "what": "Pockets inside both halves of the cover, 4.9 g together. Outside it looks the same, with 2 mm of wall there. And neck links v2.4."
+        "what": "Neck links v2.5: a head yoke that is 6 g lighter.",
+        "commit": "1e9c44c"
       }
     ]
   },
@@ -390,8 +399,16 @@
       {
         "version": "v2.4",
         "date": "2026-12-30 16:48",
+        "state": "replaced",
+        "what": "The head servo holder is 3.5 g lighter: two short shelves on each side instead of one long one, and thinner side walls. It still holds 1.87 times the hardest fall. The yoke's pin has a narrower shoulder for the head's smaller bearing.",
+        "commit": "8086f93"
+      },
+      {
+        "version": "v2.5",
+        "date": "2026-12-30 17:58",
         "state": "in use",
-        "what": "The head servo holder is 3.5 g lighter: two short shelves on each side instead of one long one, and thinner side walls. It still holds 1.87 times the hardest fall. The yoke's pin has a narrower shoulder for the head's smaller bearing."
+        "what": "The head yoke weighs 6 g less: its ring is hollow inside, with walls of 1.8 mm, and the bearing's pin is hollow and as short as the flat 6704 bearing. As strong as before.",
+        "commit": "1e9c44c"
       }
     ]
   },

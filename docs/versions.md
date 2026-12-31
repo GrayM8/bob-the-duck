@@ -20,8 +20,8 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 |---|---|---|---|
 | [Head](#head) | **v4.12** | Dec 30, 2026, 17:38 | The two lower screws of the face sit 3.5 mm farther in, because only 2 of the 6 mm of plastic that their brass inserts need were there. The nuts of the two upper ones lie behind the carrier now and pull it against the face, instead of in front of it. The model counts all brass inserts and nuts in the head, 14 g more. |
 | [Face](#face) | **v6.2** | Dec 30, 2026, 12:51 | The two upper screws sit a little lower and further in, because the recess of each head left a wall of only 0.1 mm at the upper edge, too thin to print. |
-| [Neck](#neck) | **v4.4** | Dec 30, 2026, 16:48 | Pockets inside both halves of the cover, 4.9 g together. Outside it looks the same, with 2 mm of wall there. And neck links v2.4. |
-| [Neck links](#neck-links) | **v2.4** | Dec 30, 2026, 16:48 | The head servo holder is 3.5 g lighter: two short shelves on each side instead of one long one, and thinner side walls. It still holds 1.87 times the hardest fall. The yoke's pin has a narrower shoulder for the head's smaller bearing. |
+| [Neck](#neck) | **v4.5** | Dec 30, 2026, 17:56 | Neck links v2.5: a head yoke that is 6 g lighter. |
+| [Neck links](#neck-links) | **v2.5** | Dec 30, 2026, 17:58 | The head yoke weighs 6 g less: its ring is hollow inside, with walls of 1.8 mm, and the bearing's pin is hollow and as short as the flat 6704 bearing. As strong as before. |
 | [Body](#body) | **v3.9** | Dec 30, 2026, 16:04 | Battery cradle v3.3. |
 | [Tail cover](#tail-cover) | **v4.1** | Dec 30, 2026, 04:28 | 0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before. |
 | [Inner frame](#inner-frame) | **v1.6** | Dec 30, 2026, 12:16 | The front deck holds the hardest fall 1.7 times over instead of 1.5, with two longer screws at the neck servo. The neck plate has no walls left that are too thin to print. |
@@ -52,7 +52,7 @@ The whole head: covers, inside, and the parts that hold the electronics. The fac
 | Version | Made | State | What changed and why |
 |---|---|---|---|
 | v4.12 | Dec 30, 2026, 17:38 | **in use** | The two lower screws of the face sit 3.5 mm farther in, because only 2 of the 6 mm of plastic that their brass inserts need were there. The nuts of the two upper ones lie behind the carrier now and pull it against the face, instead of in front of it. The model counts all brass inserts and nuts in the head, 14 g more. |
-| v4.11 | Dec 30, 2026, 16:48 | replaced | Looks the same as v4.10 and weighs 24 g less. The back turns on a 6704ZZ bearing, 20 x 27 x 4 mm, which weighs 6 g instead of 18, in a smaller holder. The deck, the carrier behind the face and the middle of the black floor lost plastic that no fall uses. In 100 hard falls a cover cracks 8 to 43 times instead of 13 to 56. |
+| v4.11 | Dec 30, 2026, 16:48, [`8086f93`](https://github.com/GrayM8/bob-the-duck/commit/8086f93) | replaced | Looks the same as v4.10 and weighs 24 g less. The back turns on a 6704ZZ bearing, 20 x 27 x 4 mm, which weighs 6 g instead of 18, in a smaller holder. The deck, the carrier behind the face and the middle of the black floor lost plastic that no fall uses. In 100 hard falls a cover cracks 8 to 43 times instead of 13 to 56. |
 | v4.10 | Dec 30, 2026, 14:12, [`7b54fab`](https://github.com/GrayM8/bob-the-duck/commit/7b54fab) | replaced | Looks the same as v4.9. The antennas' servo board stands 8 mm farther back, so that the plugs of both antenna servos stay clear of the neck's coming wider wire tray at every tilt. Its rear screw is 4 mm long instead of 6, one block for the USB cables moved with it, and the bearing holder's edges slope longer where those cables turn. |
 | v4.9 | Dec 30, 2026, 13:18, [`341ea62`](https://github.com/GrayM8/bob-the-duck/commit/341ea62) | replaced | Looks the same as v4.8. The computer's cooler was drawn turned round and covered the camera's socket; now it sits as in the maker's drawing, and the fan is right behind the hood's vent. The pin guard has three rows of holes instead of four, because the fan begins beside it. |
 | v4.8 | Dec 30, 2026, 12:51, [`1ab050b`](https://github.com/GrayM8/bob-the-duck/commit/1ab050b) | replaced | With face v6.2. |
@@ -98,7 +98,8 @@ The black cover around the neck, and the two plates under it that carry the head
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.4 | Dec 30, 2026, 16:48 | **in use** | Pockets inside both halves of the cover, 4.9 g together. Outside it looks the same, with 2 mm of wall there. And neck links v2.4. |
+| v4.5 | Dec 30, 2026, 17:56, [`1e9c44c`](https://github.com/GrayM8/bob-the-duck/commit/1e9c44c) | **in use** | Neck links v2.5: a head yoke that is 6 g lighter. |
+| v4.4 | Dec 30, 2026, 16:48, [`8086f93`](https://github.com/GrayM8/bob-the-duck/commit/8086f93) | replaced | Pockets inside both halves of the cover, 4.9 g together. Outside it looks the same, with 2 mm of wall there. And neck links v2.4. |
 | v4.3 | Dec 30, 2026, 16:04, [`757ba03`](https://github.com/GrayM8/bob-the-duck/commit/757ba03) | replaced | Neck links v2.3. |
 | v4.2 | Dec 30, 2026, 12:16, [`88e0f14`](https://github.com/GrayM8/bob-the-duck/commit/88e0f14) | replaced | Neck links v2.2. The left half of the cover is hollower inside, for the thicker plate behind it. Outside it looks the same. |
 | v4.1 | Dec 30, 2026, 08:09, [`09e2ac3`](https://github.com/GrayM8/bob-the-duck/commit/09e2ac3) | replaced | Neck links v2.1. |
@@ -115,7 +116,8 @@ The three parts between the neck plates and the head: they join the servos that 
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v2.4 | Dec 30, 2026, 16:48 | **in use** | The head servo holder is 3.5 g lighter: two short shelves on each side instead of one long one, and thinner side walls. It still holds 1.87 times the hardest fall. The yoke's pin has a narrower shoulder for the head's smaller bearing. |
+| v2.5 | Dec 30, 2026, 17:58, [`1e9c44c`](https://github.com/GrayM8/bob-the-duck/commit/1e9c44c) | **in use** | The head yoke weighs 6 g less: its ring is hollow inside, with walls of 1.8 mm, and the bearing's pin is hollow and as short as the flat 6704 bearing. As strong as before. |
+| v2.4 | Dec 30, 2026, 16:48, [`8086f93`](https://github.com/GrayM8/bob-the-duck/commit/8086f93) | replaced | The head servo holder is 3.5 g lighter: two short shelves on each side instead of one long one, and thinner side walls. It still holds 1.87 times the hardest fall. The yoke's pin has a narrower shoulder for the head's smaller bearing. |
 | v2.3 | Dec 30, 2026, 16:04, [`757ba03`](https://github.com/GrayM8/bob-the-duck/commit/757ba03) | replaced | The tray for the head's wires is wider on the left, where they roll as the head turns, so that they can bend less and last longer. Their new ways through it come in a change of their own. The tray hangs on four arms of the head yoke instead of two. With them the turn link still holds the hardest fall 1.6 times over. |
 | v2.2 | Dec 30, 2026, 12:16, [`88e0f14`](https://github.com/GrayM8/bob-the-duck/commit/88e0f14) | replaced | The neck now holds the hardest of 439 falls 1.6 times over. A finer calculation had found as little as 1.1 in the nod and turn link: all that twists the head goes through the four screws on top of the turn servo, for the horn below turns freely. They have more plastic under them now. Also stronger: the left neck plate, the turn and tilt link and the ring to the rear bearing. |
 | v2.1 | Dec 30, 2026, 08:09, [`09e2ac3`](https://github.com/GrayM8/bob-the-duck/commit/09e2ac3) | replaced | A little more plastic under two screws of the right neck plate, so that it holds 1.7 times the hardest of 439 falls instead of 1.5. |
