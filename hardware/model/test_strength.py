@@ -267,4 +267,6 @@ def test_the_quick_search_finds_the_hardest_falls(tmp_path, monkeypatch):
     found, short, of = worst_falls.hardest(body, part.loads, "fall", 1.0); order = sorted(each, key=each.get)
     assert (found[0].name, found[0].way) == order[0] and found[0].result["margin_elsewhere"] == pytest.approx(each[order[0]], rel=1e-3)
     assert [(e.name, e.way) for e in found[:4]] == order[:4]
+    places = worst_falls.weak_places(body, found, 1.1 * found[0].result["margin_elsewhere"]); holds = [holds for holds, *_ in places]
+    assert holds == sorted(holds) and holds[0] == pytest.approx(found[0].result["margin_elsewhere"], rel=.15) and places[0][2] is found[0]
     assert of == 120 and short == pytest.approx(sum(m < CASES["fall"].needs for m in each.values()), abs=1)
