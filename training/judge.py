@@ -54,6 +54,22 @@ COMMANDS = {  # forward and sideways m/s, turn rad/s
 }
 # Things that lie or stand across his way: how long their tiles are in m, and how many of them they fill.
 STRIPS = {"rug": (0.2, 4), "sill": (0.06, 1), "wall": (0.1, 1)}
+# Within the limits of robot/control.py. pick_walk.py and ../robot/judge_soles.py try them all.
+WAYS = {
+    "forward 0.10": (0.1, 0, 0),
+    "forward 0.25": (0.25, 0, 0),
+    "forward 0.30": (0.3, 0, 0),
+    "backward 0.05": (-0.05, 0, 0),
+    "backward 0.10": (-0.1, 0, 0),
+    "left 0.08": (0, 0.08, 0),
+    "left 0.15": (0, 0.15, 0),
+    "right 0.15": (0, -0.15, 0),
+    "turn left 0.5": (0, 0, 0.5),
+    "turn left 0.8": (0, 0, 0.8),
+    "turn right 0.8": (0, 0, -0.8),
+    "curve": (0.2, 0, 0.7),
+    "stop and go": (0.25, 0, 0),
+}
 SHOVES = (0.3, 0.4, 0.5, 0.6)  # m/s
 FAST = (0.25, 0.35, 0.5)  # m/s
 FLOORS = [("rug edge", mm) for mm in (6, 8, 12)] + [("uneven", mm) for mm in (10, 15, 20)]

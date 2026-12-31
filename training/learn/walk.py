@@ -487,9 +487,7 @@ class SoftSoles:
         lower = HARD / 1000 * (1 - self.left[:, 0]) * ~env.plain.unsqueeze(1)
         tensor(self.model.geom_pos)[:, self.soles, 1] -= lower
         self.springs.places = self.springs.places + torch.stack([forward, 0 * forward, 0 * forward], -1)
-        # So that they don't ring. The block does the rest.
-        stiffer = (stiffness / self.left).unsqueeze(3)
-        self.springs.slopes = torch.minimum(self.springs.slopes, 480 / stiffer)
+        self.springs.soften(480)  # so that they don't ring. The block does the rest.
         for way in ("along", "across"):
             each = getattr(self.springs, way)
             setattr(self.springs, way, each.clamp(max=2 * (each * self.left / stiffness).max()))

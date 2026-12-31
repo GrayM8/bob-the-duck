@@ -37,6 +37,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `compare.py`: the same 576 hard shoves and 850 walks over rugs and uneven tiles for two walks, and how often only one of them made it. For differences too small for `judge.py`: `uv run compare.py new.onnx`
 - `conditions.py`: one walk under some twenty conditions, such as a heavier head, an empty battery or a slippery floor
 - `sole.py`: how the soft sole pushes back, up and sideways, for `judge.py --sole` and for the training. The numbers come from [`squeeze_sole.py`](../hardware/body/frame/squeeze_sole.py).
+- `fit_strips.py`: how hard each strip of the simulated sole pushes back, from heel to toe, made from what `squeeze_sole.py` calculated flat and tilted. Run it again after every change to the sole's shape
 - `judge_sheets.py`: what a sole cut from a sheet of foam or sponge rubber would do, only a trial
 - `soft_hub.py`: whether a soft cap on the antennas' hubs would spare the neck in a fall. It doesn't, so there is none. How hard such a cap pushes back is in [`squeeze_cap.py`](../hardware/body/frame/squeeze_cap.py).
 - `servo_data.py`: downloads other people's recordings of real servos and checks `servo.py` against them
@@ -86,6 +87,28 @@ December 30, 2026, on the robot with the weights a slicer counted (3.26 kg), the
 | Leans from side to side at 0.10 / 0.25 m/s, end to end | 9 / 4 degrees | **3 / 5 degrees** | 7 |
 | Hangs for 2 s at a rug of 8 mm / a sill of 10 mm, of 48 | 24 / 24 | 20 / 25 | 27 / 35 |
 | Gets over them within 15 s, of 96 | 47 / 65 | **63** / 61 | |
+
+**On December 31, 2026 the simulated sole got its heel and toe right.** The numbers above and in the next tables are from before that. Tilted by 8 degrees onto heel or toe and 3 mm deep, its springs had pushed only half as hard as calculated. Flat and on its side edge they were right, and so was sole v2.1 itself. Besides, a landing had counted only the springs, and not the hard block that carries once the sole is squeezed flat, nor the toe cap and the foot's shell. Now each strip of the sole pushes about as hard as calculated, in the simulator and in the training, and a landing counts everything, however short. Walk v3.2, tested with the same tools:
+
+| Walk v3.2 on sole v2.1 | Before | Corrected | It has to reach |
+|---|---|---|---|
+| Hard hits a minute, the worst of 13 ways to walk | 39 | **26** | 60 |
+| Hardest landing, with everything counted | 218 N, for 2.5 ms | **89 N** | 90 N |
+| Hangs for 2 s at a rug of 8 mm / a sill of 10 mm, of 48 | 20 / 25 | **16 / 22** | 27 / 35 |
+| Shoves survived, of 1,152 | 1022, with yesterday's robot | **1008, 9 too few** | 1017 |
+
+The mistake had made his steps look harder than they are. But he misses the limit for shoves: walk v2 survives 1051 of them on the corrected sole, and v3.2 may lose 34 more than that. It loses 43. Get-up v4 is up after 198 of 200 falls on it, and 8 needed a second go.
+
+On harder and worn soles the hits stay high. That's nothing new, but it shows how much depends on the real sole:
+
+| Walk v3.2, corrected | As planned | Twice as stiff | Four times as stiff | Worn |
+|---|---|---|---|---|
+| Hard hits a minute, all 13 ways / the worst one | 5 / 30 | 83 / 306 | 302 / 822 | 77 / 462 |
+| Hardest landing | 76 N | 87 N | 118 N | 252 N |
+| Shoves survived, of 576 | 505 | 483 | 485 | 484 |
+| Falls when a hand pushes for half a second, of 96: 2 N / 3 N / 5 N / 8 N | 0 / 7 / 49 / 83 | 0 / 11 / 52 / 80 | 0 / 11 / 53 / 78 | 0 / 10 / 49 / 82 |
+
+`robot/judge_soles.py --even` and `robot/judge_push.py` make this table. The hand pushes at trunk or head, while he stands and while he walks. All falls at 3 N were pushes at the head.
 
 **On four soles,** because nobody will measure the printed one before he walks on it (`robot/judge_soles.py`). Falls in one hour of being driven over sills of 10 mm and rugs of 8 mm:
 

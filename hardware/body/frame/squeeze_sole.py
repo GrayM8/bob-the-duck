@@ -7,6 +7,7 @@
     uv run --project ../../model feet.py     # first: writes _out/left_sole.step
     uv run squeeze_sole.py whole             # squeezed flat against the floor, to 5 mm. Half an hour or more
     uv run squeeze_sole.py whole --tilt 8    # with the foot tilted 8 degrees to the side
+    uv run squeeze_sole.py whole --pitch 8   # tilted 8 degrees along the foot, onto its toe. -8: onto its heel
     uv run squeeze_sole.py push              # how stiff it is against small pushes: down, to the side, along the foot
     uv run squeeze_sole.py ribs              # what happens once its ribs lie on each other, on a cross-section
 
@@ -32,6 +33,8 @@ MU, LAM = E / 2 / (1 + NU), E * NU / (1 + NU) / (1 - 2 * NU)
 # The cross-section, as in feet.py: half the width at each depth, the bottom, and for each rib its y, how far its knee
 # stands to the side and how thick it is. Then how thick the outer walls are, measured level.
 OUTSIDE, HEIGHT, BOTTOM = [(0, 20.3), (5.0, 14.0), (7.3, 10.6), (8.0, 8.0)], 8.0, 1.6
+STRIPS = 13  # as many as the simulated sole has springs in a row (training/sole.py), each 7.2 mm of the foot long
+LONG = 86.0 / (STRIPS - 1)  # mm
 SECTIONS = {
     "v1.1": ([(0, 2.8, 0.8), (-6, -2.8, 0.8), (6, 2.8, 0.8)], 1.35),
     "v2": ([(0, 2.8, 0.45), (-7, -0.56, 0.5), (7, 0.56, 0.5)], 1.0),
@@ -71,15 +74,15 @@ def settle(a, gf, free, solver, close, tries=40):
     return False
 
 
-def squeeze(a, gf, free, depth, push, solver, close, most, least):
-    """Deeper and deeper, in smaller steps where it gets hard."""
+def squeeze(a, gf, free, depth, push, solver, close, most, least, along=tuple):
+    """Deeper and deeper, in smaller steps where it gets hard. along() gives more numbers to print."""
     keep, mm, step, began = gf.vec.CreateVector(), 0.0, 0.25, time.time()
     while mm < most - 0.01 and step > least:
         keep.data = gf.vec
         depth.Set(mm + step)
         if settle(a, gf, free, solver, close):
             mm += step
-            print(f"  {mm:4.2f} mm {push():6.0f} N   {time.time() - began:.0f} s", flush=True)
+            print(f"  {mm:4.2f} mm {push():6.1f} N   {time.time() - began:.0f} s", *(f"{f:.2f}" for f in along()), flush=True)
             step = min(step * 1.5, 0.25)
         else:
             gf.vec.data = keep
@@ -126,23 +129,28 @@ def load(step, size):
     return Mesh(mesh), points[used]
 
 
-def whole(tilt, step, size):
+def whole(tilt, pitch, step, size, most):
     mesh, points = load(step, size)
     top = points[:, 2].max()
-    lean = math.radians(tilt)
-    up = np.array([0, math.sin(lean), math.cos(lean)])
-    lowest = float((points @ up).min())
+    lean, nod = math.radians(tilt), math.radians(pitch)
+    up = np.array([-math.sin(nod) * math.cos(lean), math.sin(lean), math.cos(nod) * math.cos(lean)])
+    lowest, middle = float((points @ up).min()), (points[:, 0].min() + points[:, 0].max()) / 2
     space = VectorH1(mesh, order=2, dirichlet="top")
     u, gf, depth = space.TrialFunction(), GridFunction(space), Parameter(0.0)
-    height = lambda w: (y + w[1]) * up[1] + (z + w[2]) * up[2] - lowest - depth  # noqa: E731  over the floor
+    height = lambda w: (x + w[0]) * up[0] + (y + w[1]) * up[1] + (z + w[2]) * up[2] - lowest - depth  # noqa: E731  over the floor
     a = BilinearForm(space, symmetric=True)
     a += Variation(energy(u, 3) * dx)
     a += Variation(IfPos(-height(u), E * height(u) ** 2, 0) * ds("free|floor"))
     a += Variation(IfPos(z + u[2] - top, E * (z + u[2] - top) ** 2, 0) * ds("free"))  # short ribs meet the plate
-    push = lambda: Integrate(IfPos(-height(gf), -2 * E * height(gf), 0) * ds("free|floor"), mesh)  # noqa: E731
-    print(f"The whole sole, tilted {tilt:g} degrees, {mesh.ne} tetrahedra, {np.round(np.ptp(points, 0), 1)} mm", flush=True)
+    floor = IfPos(-height(gf), -2 * E * height(gf), 0)
+    push = lambda: Integrate(floor * ds("free|floor"), mesh)  # noqa: E731
+    ends = [-1e3, *(middle + LONG * (i - STRIPS / 2) for i in range(1, STRIPS)), 1e3]
+    each = [IfPos(x - a, IfPos(b - x, floor, 0), 0) for a, b in zip(ends[:-1], ends[1:], strict=True)]
+    along = lambda: [Integrate(one * ds("free|floor", bonus_intorder=6), mesh) for one in each]  # noqa: E731
+    print(f"The whole sole, tilted {tilt:g} degrees to the side and {pitch:g} along the foot, {mesh.ne} tetrahedra, "
+          f"{np.round(np.ptp(points, 0), 1)} mm. After the seconds: N on each strip, from the heel to the toe", flush=True)
     with TaskManager():
-        squeeze(a, gf, space.FreeDofs(), depth, push, "sparsecholesky", 2e-3, 5.0, 0.03)
+        squeeze(a, gf, space.FreeDofs(), depth, push, "sparsecholesky", 2e-3, most, 0.03, along)
 
 
 def push(step, size):
@@ -223,7 +231,9 @@ def ribs(version, tilt, size=0.5, air=1e-4):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("what", choices=["whole", "push", "ribs"])
-    parser.add_argument("--tilt", type=float, default=0, help="degrees")
+    parser.add_argument("--tilt", type=float, default=0, help="degrees to the side")
+    parser.add_argument("--pitch", type=float, default=0, help="degrees along the foot, only for whole. More than 0: onto the toe")
+    parser.add_argument("--most", type=float, default=5.0, help="mm, how deep, only for whole")
     parser.add_argument("--threads", type=int, default=2)
     parser.add_argument("--size", type=float, help="mm, how fine: 1.3 for the whole sole, 0.5 for its cross-section. Halve it to see whether the numbers hold")
     parser.add_argument("--step", type=Path, default=STEP, help="the whole sole's file")
@@ -231,7 +241,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     SetNumThreads(args.threads)
     if args.what == "whole":
-        whole(args.tilt, args.step, args.size or 1.3)
+        whole(args.tilt, args.pitch, args.step, args.size or 1.3, args.most)
     elif args.what == "push":
         push(args.step, args.size or 1.3)
     else:

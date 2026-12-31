@@ -138,6 +138,8 @@ Trunk, neck, legs, feet and the head's bearing holder, drawn in `frame/`. The [3
   |---|---|---|---|---|
   | Force | 35 N | 50 N | 75 N | 89 N |
 
+  Tilted 8 degrees onto its heel or toe it pushes back with 5 N at 1 mm, 15 N at 2 mm and 30 N at 3 mm.
+
   Further down, more roughly calculated: about 130 N at 4 mm and 170 N at 4.5 mm. From about 5 mm on it is hard, because the ribs then lie on each other. While he walks, an edge of the sole gets squeezed by up to 4.8 mm. That comes from the walk test with nearly these numbers.
 
   This is sole v2.1. Sole v2 had thinner ribs, and the first calculation for it was too coarse to let them buckle. It promised 95 N at 3 mm, but really gives about 62 N, and 32 N at 1 mm. So v2.1 was calculated a second time with twice as many pieces. That came out 5 to 7% lower at these four depths, and its numbers are in the table.

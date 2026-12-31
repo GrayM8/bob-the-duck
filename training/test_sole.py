@@ -11,10 +11,10 @@ DT = 0.0005  # s
 FLAT = np.array([[1.0, 0, 0], [0, 0, -1], [0, 1, 0]])  # how a foot is turned when its sole is level: its y axis is up
 
 
-def squeeze(springs, mm, tilt=0.0, aside=0.0, steps=400):
-    """N and N·m on one foot that is held still like this."""
-    c, s = np.cos(tilt), np.sin(tilt)
-    turn = np.array([[1, 0, 0], [0, c, -s], [0, s, c]]) @ FLAT
+def squeeze(springs, mm, tilt=0.0, aside=0.0, steps=400, pitch=0.0):
+    """N and N·m on one foot that is held still like this. tilt: to the side, pitch: onto its toe."""
+    c, s, d, t = np.cos(tilt), np.sin(tilt), np.cos(pitch), np.sin(pitch)
+    turn = np.array([[d, 0, t], [0, 1, 0], [-t, 0, d]]) @ np.array([[1, 0, 0], [0, c, -s], [0, s, c]]) @ FLAT
     middle = turn @ sole.SOLE
     place = np.array([0, aside, -mm / 1000]) - middle
     for _ in range(steps):
@@ -58,6 +58,31 @@ def test_tilted_it_pushes_about_as_hard_as_calculated():
     for mm, newtons in ((1, 25), (1.5, 33), (2, 38), (3, 68), (4, 113)):
         middle = mm - 1000 * edge * np.sin(lean)
         assert squeeze(sole.Springs(sole.SOLES["v2.1"]), middle, lean)[2] == pytest.approx(newtons, rel=0.15)
+
+
+@pytest.mark.parametrize("degrees", [4, 8, -4, -8])
+def test_on_heel_and_toe_it_pushes_about_as_hard_as_calculated(degrees):
+    """Until December 31, 2026 it was only half as hard there. From squeeze_sole.py whole --pitch 4, 8 and -8, less 5 % for its
+    coarse mesh, as flat on the floor. At 15 degrees the springs push half as hard as calculated, but he hardly ever loads a foot
+    like that: 0.4 % of what heels and toes carry while he walks."""
+    calculated = {4: ((1, 7.1), (1.5, 13.6), (2, 21.5), (2.5, 29.4), (3, 41.7)), 8: ((1, 4.6), (1.5, 9.6), (2, 15.2), (2.5, 23.9), (3, 30.2))}
+    lean, springs = np.radians(degrees), sole.Springs(sole.SOLES["v2.1"])
+    up = FLAT.T @ [-np.sin(lean), 0, np.cos(lean)]
+    above = 1000 * (sole.SOLE @ up - (np.asarray(springs.places) @ up).min())  # mm, the sole's middle over its lowest end
+    for mm, newtons in calculated[abs(degrees)]:
+        assert squeeze(sole.Springs(sole.SOLES["v2.1"]), mm - above, pitch=lean)[2] == pytest.approx(newtons, rel=0.2)
+
+
+def test_counts_what_holds_the_foot_besides_the_springs():
+    """He stands on soles that have no force left: on the hard blocks. The springs feel nothing, but his weight is there."""
+    robot = judge.robot_for(judge.Setup(str(WALK), None, servo="measured", sole="v2.1", sole_stiffness=1e-6))
+    robot.reset()
+    down = []
+    for _ in range(60):
+        robot.tick()
+        down.append(robot.soles.down.copy())
+    weight = robot.model.body_mass.sum() * 9.81
+    assert robot.soles.springs.down.sum() < 0.1 and np.sum(down[30:], 1).mean() == pytest.approx(weight, rel=0.03)
 
 
 @pytest.mark.parametrize("setup", [{"sole": "v2.1"}, {"sole": "v2.1", "floor": ("rug edge", 6)}])

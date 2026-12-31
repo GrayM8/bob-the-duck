@@ -3,6 +3,7 @@ harder ones and on a worn one. It counts the falls, because the real sole may co
 
     uv run judge_soles.py --save old.json                      # the walk in use, two hours with 8 jobs
     uv run judge_soles.py --walk new.onnx --against old.json   # may a new walk replace it?
+    uv run judge_soles.py --even                               # on an even floor: hard hits, landings and shoves, 20 minutes
 
 The same number gives the same course for every walk. A new walk may not fall more often than the one in use, on each
 sole, on the three hard ones together and on all four. More falls only count when chance alone gives as many in fewer than 5 of 100
@@ -13,13 +14,15 @@ import argparse
 import json
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
+from itertools import product
 from pathlib import Path
 
 import judge_blocked
 import numpy as np
 
+import judge
 import sole
-from sim import WALK
+from sim import GETUP, WALK
 
 PLANNED = "as planned"
 HARD = "twice as stiff", "four times as stiff", "worn"
@@ -46,6 +49,25 @@ def drive(one: judge_blocked.Try) -> dict:
     found = judge_blocked.one_try(one)
     return {"sole": one.sole, "thing": one.scene, "number": one.seed, "falls": int(found["falls"]),
             "crossed": int(found["crossed"]), "hung": int(found["hung"][0])}
+
+
+def wear(kind: str):
+    put_on(kind)
+    judge.STEPS = sole.STEPS
+    judge.COMMANDS |= judge.WAYS
+
+
+def on_even_floor(walk: str, kind: str, jobs: int) -> dict:
+    """All the ways of pick_walk.py, and half of its shoves."""
+    setup = judge.Setup(walk, str(GETUP), servo="measured", sole=kind)
+    tries = list(product([setup], np.arange(8) * np.pi / 4, judge.SHOVES, [moment for moment in range(27) if moment % 3 < 2]))
+    with ProcessPoolExecutor(jobs, initializer=wear, initargs=(kind,)) as pool:
+        walks = dict(zip(judge.WAYS, pool.map(judge.walk, [(setup, way) for way in judge.WAYS])))
+        stood = sum(stands for stands, _ in pool.map(judge.survives, tries, chunksize=4))
+    fine = {way: one for way, one in walks.items() if "fell" not in one}
+    landings = [newtons for one in fine.values() for _, _, newtons in one["landings"]]
+    return {"hits": {way: one["hits"] for way, one in fine.items()}, "landings": landings, "stood": stood, "shoves": len(tries),
+            "hardest": {way: max(newtons for _, _, newtons in one["landings"]) for way, one in fine.items()}, "fell": sorted(set(walks) - set(fine))}
 
 
 def by_chance(new: list[dict], old: list[dict]) -> float:
@@ -86,10 +108,23 @@ def main():
     parser.add_argument("--minutes", type=int, default=30, help="over sills, and as many over rugs, on each sole")
     parser.add_argument("--first", type=int, default=1000, help="number of the first course")
     parser.add_argument("--jobs", type=int, default=8)
+    parser.add_argument("--even", action="store_true", help="on an even floor instead: hard hits, landings and shoves")
     parser.add_argument("--save", help="file to write everything to, as JSON")
     parser.add_argument("--against", metavar="FILE",
                         help="what --save wrote with the walk in use. Fails if the new one falls more")
     args = parser.parse_args()
+
+    if args.even:
+        found = {}
+        for kind in args.soles:
+            one = found[kind] = on_even_floor(str(Path(args.walk).resolve()), kind, args.jobs)
+            hits, hard = one["hits"], one["hardest"]
+            print(f"{kind:20} hard hits a minute {np.mean(list(hits.values())):4.0f}, worst {max(hits.values()):4} ({max(hits, key=hits.get)}). "
+                  f"Hardest landing {max(hard.values()):4.0f} N ({max(hard, key=hard.get)}), {sum(n > 90 for n in one['landings'])} of "
+                  f"{len(one['landings'])} above 90 N. Survives {one['stood']} of {one['shoves']} shoves", *(f"FALLS: {way}" for way in one["fell"]), flush=True)
+        if args.save:
+            Path(args.save).write_text(json.dumps(found), encoding="utf-8")
+        return
 
     results = []
     for kind in args.soles:
