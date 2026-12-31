@@ -9,7 +9,7 @@ Where [FRAME.md](../body/design/FRAME.md) says something else about loads or pla
 | [`strength.py`](strength.py) | Checks a part against all of it |
 | [`quick_strength.py`](quick_strength.py) | Compares several shapes of a part quickly, in its worst moments only |
 | [`stress_pictures.py`](stress_pictures.py) | Close-ups of a part's weakest places, with the screws that cause them |
-| [`worst_falls.py`](worst_falls.py) | The hardest single falls, get-ups and walks for a part, to both sides. Every verdict comes from it |
+| [`worst_falls.py`](worst_falls.py) | The hardest single falls, get-ups and walks for a part, to both sides, and every weak place in them. Every verdict comes from it |
 | [`cover_falls.py`](../../training/cover_falls.py) | How hard the floor hits the trunk's covers when they are softer, stiffer or sit farther in |
 | [`battery_bar.py`](battery_bar.py) | Whether the bar behind the battery holds |
 | [`judge_frame.py`](judge_frame.py) | Does everything on this page for the whole frame, in one command |
@@ -43,7 +43,7 @@ It prints a margin for each case, the weakest spot, how far the part bends and t
 
 **If a part is too weak,** look first and change it after that. The true weak place often lies beside the one its coordinates make you think of.
 
-1. Solve it with `strength.py ... --keep`, or `judge_frame.py --keep PART`. Then `uv run stress_pictures.py right_shin_inner_plate` shows its weakest places from near, how the plastic is pulled there and which screw does it.
+1. Solve it with `strength.py ... --keep`, or `judge_frame.py --keep PART`. Then `uv run stress_pictures.py right_shin_inner_plate` shows its weakest places from near, how the plastic is pulled there and which screw does it. `uv run worst_falls.py right_shin_inner_plate` lists every weak place in the hardest falls. Strengthen all of them at once: whoever rounds off only the weakest finds the next one beside it.
 2. Draw a few changes and compare them: `uv run quick_strength.py right_shin_inner_plate thicker.step rounder.step`. That takes a minute or two for each, and with small changes the numbers come close to the full ones: within 2% for the hip bracket and the left neck plate.
 3. Judge the best one in full with `strength.py`.
 

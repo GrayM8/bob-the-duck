@@ -9,7 +9,7 @@
 for every verdict.
 
     uv run judge_frame.py --same-loads --keep trunk_top_back     solves a part and keeps it
-    uv run worst_falls.py trunk_top_back                          its hardest falls, with the full load of the worst moment
+    uv run worst_falls.py trunk_top_back                          its hardest falls, with the full load of the worst moment, and all weak places
     uv run worst_falls.py turn_link --case getup
 
 loads.json holds the hardest moments of all events, but only a selection, and each one just as it happened. A part may do up to a tenth
@@ -129,6 +129,18 @@ def hardest(body: S.Part, loads: dict, case: str, left: float) -> tuple[list[Eve
     return [Event(*key, results[key], events[key][results[key]["load"]]) for key in best], sum(share > 1 / needs for share in found.values()), len(events)
 
 
+def weak_places(body: S.Part, events: list[Event], needs: float, apart: float = 8.0) -> list[tuple[float, list, Event]]:
+    """Every place that holds less than `needs` in one of these events, weakest first: how much it holds, where, and the event. Whoever
+    strengthens only the weakest one finds the next one in the next round, so look at all of them. apart: mm between two places."""
+    used = np.array([event.result["used"] for event in events]) * body.away()
+    most, which, found = used.max(0), used.argmax(0), []
+    while most.max() > 1 / needs:
+        k = int(most.argmax())
+        found.append((float(1 / most[k]), body.P[k].round(1).tolist(), events[which[k]]))
+        most[np.linalg.norm(body.P - body.P[k], axis=1) < apart] = 0
+    return found
+
+
 def main():
     from frame_parts import ALL
     from judge_frame import PARTS
@@ -146,6 +158,9 @@ def main():
         print(f"{event.result['margin_elsewhere']:5.2f}  {event.name}, {event.way}, at {event.result['at_elsewhere']}")
         for name, w in event.moment.items():
             print(f"       {name}: {np.round(np.asarray(w) / [1, 1, 1, 1000, 1000, 1000], 1).tolist()}")
+    print("\nEvery weak place in these events:")
+    for holds, at, event in weak_places(body, found, CASES[args.case].needs):
+        print(f"{holds:5.2f}  at {at}, {event.name}, {event.way}")
 
 
 if __name__ == "__main__":
