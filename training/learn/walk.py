@@ -1489,9 +1489,9 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         cfg.rewards["slipping"] = RewardTermCfg(func=slipping, weight=-1.0, params={"asset_cfg": soles})
         cfg.observations["critic"].terms["feet_down"] = ObservationTermCfg(func=feet_down_or_not)
         cfg.events["shove"].func, cfg.events["shove"].interval_range_s = shove, (1.5, 4.5)
-        cfg.rewards["fall"].weight, cfg.rewards["wobble"].weight = -400.0, -0.4
-        cfg.rewards["tips_over_foot"] = RewardTermCfg(func=tips_over_foot, weight=-10.0, params={"free": 0.2})
-        cfg.rewards["swings_too_far"] = RewardTermCfg(func=swings_too_far, weight=-18.0, params={"inside": 0.042})
+        cfg.rewards["fall"].weight, cfg.rewards["wobble"].weight = -700.0, -0.4
+        cfg.rewards["tips_over_foot"] = RewardTermCfg(func=tips_over_foot, weight=-16.0, params={"free": 0.2})
+        cfg.rewards["swings_too_far"] = RewardTermCfg(func=swings_too_far, weight=-30.0, params={"inside": 0.046})
         # Feet this far apart make it sway more. 0.035 rad to each side are 4 degrees from end to end.
         cfg.rewards["leaning_ahead"] = RewardTermCfg(func=leaning_ahead, weight=-1.5, params={"free": 0.035})
         cfg.rewards["battery"] = RewardTermCfg(func=battery, weight=-WATT_COSTS)
