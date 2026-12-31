@@ -15,7 +15,7 @@
 | [Edges and rugs](#edges-and-rugs) | 12 | 2 | **3** | 7 |
 | [Something in the way](#something-in-the-way) | 4 | 2 | 0 | 2 |
 | [Wandering](#wandering) | 12 | 3 | **2** | 7 |
-| [Strength of the parts](#strength-of-the-parts) | 23 | 15 | **5** | 3 |
+| [Strength of the parts](#strength-of-the-parts) | 24 | 15 | **5** | 4 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 12 | 11 | **1** | 0 |
 | [Power and battery](#power-and-battery) | 15 | 11 | 0 | 4 |
 | [Sole](#sole) | 2 | 1 | 0 | 1 |
@@ -780,7 +780,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
-| **Hip carrier.** Holds the two bearings the legs hang from. | 1.5 or more in 99 of 100 falls, and 1.2 or more in the hardest one | **about 1.14 in the hardest one**<br>**short**<br>A first number for fall 141, onto the tail's rear right corner: more of it goes into the hip carrier than we thought. It gets stronger, don't print it from this version. | Inner frame v1.8, head v4.13, walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Hip carrier.** Holds the two bearings the legs hang from. | 1.5 or more in 99 of 100 falls, and 1.2 or more in the hardest one | **about 1.14 in the hardest one**<br>**short**<br>A first number for fall 141, onto the tail's rear right corner: more of it goes into the hip carrier than we thought. It gets stronger, don't print it from this version. | Inner frame v1.8, head v4.13, walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/0f2bc07/hardware/model/LOADS.md#our-parts-weakest-first) |
 | **Front deck with the neck plate.** Holds the neck servo and both hip turn servos. | 1.5 or more in 99 of 100 falls, and 1.2 or more in the hardest one | **1.00 in the hardest one**<br>**short**<br>Too weak for one new fall, onto the tail's rear right corner with 1,960 N. It gets stronger, don't print it from this version. The number for 99 of 100 falls isn't there yet. | Inner frame v1.8, head v4.13, walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/b554634/hardware/model/LOADS.md#our-parts-weakest-first) |
 | **Back cage.** Carries battery, motion sensor and power board. | 1.5 or more in 99 of 100 falls, and 1.2 or more in the hardest one | **1.69 and 1.13**<br>**short**<br>Too weak for the same fall. It gets stronger, don't print it from this version. | Inner frame v1.8, head v4.13, walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/b554634/hardware/model/LOADS.md#our-parts-weakest-first) |
 | **Battery cradle.** Holds battery, charging jack and switch. | 1.5 or more in 99 of 100 falls, and 1.2 or more in the hardest one | **1.69 and 1.51**<br>passes<br>The covers go past it now. | Battery cradle v3.4, head v4.13, walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/433d443/hardware/model/LOADS.md#our-parts-weakest-first) |
@@ -803,6 +803,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 | **Is the strength program right?.** Against a held beam and a plate with a hole from the textbook, and against bearing rings and bars calculated by hand. | none set | **within 5 % of the textbook, on coarse and fine meshes**<br>A hole, a shoulder and a beam on a screw, each on three meshes. Before, a coarse mesh made a sharp corner look 24 % stronger, and next to a screw the answer changed by up to 15 % with the mesh. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/10743f9/hardware/model/LOADS.md#how-far-to-trust-strengthpy) |
 | **The body's covers, lifted by them.** Three times his weight in two hands, one at the front half of the body and one at the back. | 1.2 or more | **2.8**<br>passes<br>1 is where the plastic cracks. If one hand holds nothing but one side of the tail, it is 1.1. | Body v4, tail cover v5<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/c01e9e0/hardware/body/README.md) |
 | **Hit at which the back's covers begin to crack.** The floor hits the tail or the rear belly. They may crack, the frame behind them may not. | none set | **at about 500 N on the tail's face, 370 N on its corner, 430 N on the belly's back edge and 225 N on the belly's side**<br>The hardest falls push harder than that, so covers can crack there. None comes off. | Body v4, tail cover v5<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/c01e9e0/hardware/body/README.md) |
+| **Hit at which the tail's corner breaks through.** The floor pushes on the rear right corner of the tail until the cover tears. From where it touches the battery's cradle, the cradle gets the push too. | none set | **touches the cradle at about 1,500 N and starts to tear through at about 1,900 N**<br>By the plastic maker's strength, with a stiff frame behind it and nothing pushing on the belly. | Body v4, tail cover v5<br>Calculated [Dec 31, 2026](../hardware/model/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -810,7 +811,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Inner frame v1.8, head v4.13, walk v3.2, get-up v4, sole v2.1 | about 1.14 in the hardest one | **short**<br>A first number for fall 141, onto the tail's rear right corner: more of it goes into the hip carrier than we thought. It gets stronger, don't print it from this version. | Calculated [Dec 31, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Inner frame v1.8, head v4.13, walk v3.2, get-up v4, sole v2.1 | about 1.14 in the hardest one | **short**<br>A first number for fall 141, onto the tail's rear right corner: more of it goes into the hip carrier than we thought. It gets stronger, don't print it from this version. | Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/0f2bc07/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Inner frame v1.8, head v4.13, walk v3.2, get-up v4, sole v2.1 | 1.67 and 1.33 | passes<br>Now with the floor's hits on tail and belly. | Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/433d443/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Inner frame v1.7, head v4.13, walk v2, get-up v4, sole v2.1 | ~~2.42~~ | No longer valid: the floor's hits on tail and belly were missing from its loads. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/7f6919b/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Inner frame v1.5, walk v2, get-up v3, sole v2.1 | 2.53 | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/38f989e/hardware/model/LOADS.md#our-parts-weakest-first) |
@@ -1063,6 +1064,8 @@ cd hardware/model && uv run --group dev pytest test_strength.py
 cd hardware/model && uv run cover_shapes.py _out/covers && uv run cover_strength.py _out/covers
 # Hit at which the back's covers begin to crack
 cd hardware/model && uv run cover_shapes.py _out/covers && uv run cover_strength.py _out/covers --hits
+# Hit at which the tail's corner breaks through
+cd hardware/model && uv run cover_shapes.py _out/covers && uv run cover_break.py _out/covers corner --middle --step 0.25 --to 5 --until 2000 --size 8 --fine 3
 ```
 
 </details>

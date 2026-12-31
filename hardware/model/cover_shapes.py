@@ -3,7 +3,8 @@
     uv run cover_shapes.py FOLDER
 
 Besides each cover alone, two groups that hold each other up in a fall: the front half is chest and front belly, joined by the chest's
-two lower screws. The back half is tail, middle and rear belly, joined where their edges lean on each other.
+two lower screws. The back half is tail, middle and rear belly, joined where their edges lean on each other. behind.npz has the frame
+parts behind them as triangles, for cover_break.py.
 """
 
 import sys
@@ -15,6 +16,7 @@ from build123d import Box, Circle, GeomType, Plane, Pos, export_step, extrude
 from robot import robot
 
 COVERS = "trunk_front", "trunk_mid", "trunk_tail", "battery_latch", "pan_front", "pan_rear", "neck_collar"
+BEHIND = "battery_cradle", "trunk_top_back"
 STEEP = np.array((0.9659, 0, -0.2588))  # the way the chest's lower screws point
 RIM = -62.0  # x of the tail's front edge. The middle's edge is 0.4 mm in front of it
 
@@ -46,6 +48,11 @@ def main():
     for name, shape in {**solid, "front_half": front_half(solid), "back_half": back_half(solid)}.items():
         export_step(shape, str(folder / f"{name}.step"))
         print(f"{name}: {shape.volume / 1000:.1f} cm3")
+    triangles = {}
+    for id in BEHIND:
+        points, corners = items[id].part.bodies()[0].solid.tessellate(0.05)
+        triangles |= {f"{id}|v": np.array([tuple(p) for p in points]), f"{id}|f": np.array(corners)}
+    np.savez(folder / "behind.npz", **triangles)
 
 
 if __name__ == "__main__":

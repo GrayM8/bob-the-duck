@@ -1785,7 +1785,8 @@
      "measured": false,
      "passed": false,
      "note": "A first number for fall 141, onto the tail's rear right corner: more of it goes into the hip carrier than we thought. It gets stronger, don't print it from this version.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "0f2bc07"
     }
    ]
   },
@@ -6034,6 +6035,25 @@
      "note": "The nod joint at the head gets 12.1 N·m instead of 9.4 with the cap as planned, and up to 13.0 with a softer one.",
      "from": "hardware/model/LOADS.md",
      "commit": "7042d5e"
+    }
+   ]
+  },
+  "covers-break": {
+   "group": "strength",
+   "name": "Hit at which the tail's corner breaks through",
+   "what": "The floor pushes on the rear right corner of the tail until the cover tears. From where it touches the battery's cradle, the cradle gets the push too.",
+   "run": "cd hardware/model && uv run cover_shapes.py _out/covers && uv run cover_break.py _out/covers corner --middle --step 0.25 --to 5 --until 2000 --size 8 --fine 3",
+   "results": [
+    {
+     "day": "2026-12-31",
+     "on": [
+      "body v4",
+      "tail cover v5"
+     ],
+     "got": "touches the cradle at about 1,500 N and starts to tear through at about 1,900 N",
+     "measured": false,
+     "note": "By the plastic maker's strength, with a stiff frame behind it and nothing pushing on the belly.",
+     "from": "hardware/model/README.md"
     }
    ]
   }
