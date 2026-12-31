@@ -4428,7 +4428,7 @@
    "name": "The small fit test, before the big parts",
    "what": "Which holes, inserts and gaps really fit, in each plastic. A wrong hole would spoil a part that takes hours to print.",
    "goal": "the sizes in design_rules.py fit, or get changed to the ones that do",
-   "how": "Print it in both hard plastics, about 18 g each, and try screws, inserts, a bearing and a servo in it.",
+   "how": "Print the one for each hard plastic, together 9 g and half an hour, and try inserts, screws, the bearings and a servo in it. It also has a screw hole that a thin skin closes, as many big parts do.",
    "run": "cd hardware/model && uv run python fit_test.py",
    "from": "hardware/model/FIT_TEST.md",
    "results": []

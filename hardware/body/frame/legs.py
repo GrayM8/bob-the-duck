@@ -36,7 +36,6 @@ ROOM = 0.2  # beside the servo
 THICK = 5.4
 GRIP = THICK - 0.5  # under the horn screws' washers, so M3 x 8 reaches 2.6 into a horn
 OUT_THICK = 6.0  # the outer plate
-SKIN = 0.2  # one printed layer
 SUNK = 3.4  # under its horn screws' washers: M3 x 6 reaches 2.1, as deep as the free horn's thread, and the heads lie below the face, so the wires can't rub on them
 WASHER = 7.6  # width of the washers' seats
 GRIP_CASE = 2.65  # under the heads of the servo's own 2 x 6 screws
@@ -71,7 +70,7 @@ def screw_holes(spots, seat, head=rules.BUTTON["M3"].d + rules.HEAD_ROOM, thick=
     return sum((rod(u, w, rules.CLEARANCE["M3"], -20, 20) + rod(u, w, head, seat, thick + 20) for u, w in spots[1:]), rod(*spots[0], rules.CLEARANCE["M3"], -20, 20) + rod(*spots[0], head, seat, thick + 20))
 
 
-def outer(for_printing=False):
+def outer():
     """On the free horn. An eight-sided head on a narrow neck, because the knee servo's two plugs swing past it. All
     its edges are straight, at 45 degrees where they turn, like the rest of the body."""
     step = -OUTER + SERVO - spec.LAND
@@ -90,9 +89,6 @@ def outer(for_printing=False):
         out = [side * 8 for side in (u / 7, w / 7)]
         if w >= 0:
             shape -= box(*sorted((u - WASHER / 2 * abs(w / 7), u + out[0] + WASHER / 2 * abs(w / 7))), SUNK, OUT_THICK + 1, *sorted((w - WASHER / 2 * abs(u / 7), w + out[1] + WASHER / 2 * abs(u / 7))))
-    if for_printing:  # a skin of one layer closes each horn hole, so the seat over it needs no support. A screw breaks it
-        for u, w in HORN:
-            shape += rod(u, w, 5, SUNK - SKIN, SUNK)
     for u, w, long, turn in ((-21.7, -12.8, 9, 0), (-16.95, -18.55, 14, -45), (-16.4, -6.5, 14, 45)):  # bevels where it passes the thigh cover's edge
         shape -= Pos(u, OUT_THICK, w) * Rot(0, turn, 0) * Rot(0, 0, 45) * Box(1.7, 1.7, long)
     shape -= rod(0, 0, 8.2, -1, OUT_THICK + 1)  # the end of the servo's rear shaft and its screw
@@ -170,9 +166,9 @@ def knee_pad():
 
 
 def spare():
-    """What isn't on the robot: the outer plate as it goes to the printer, the aluminum version of the inner plate, and a
+    """What isn't on the robot: the aluminum version of the inner plate, and a
     shim. The left metal plate is the right one turned over."""
-    right = {"shin_plate_for_printing": place(outer(for_printing=True), OUTER, -1), "shin_metal_plate": place(metal_plate(), INNER, 1), "shin_metal_pad": place(metal_pad(), INNER, 1)}
+    right = {"shin_metal_plate": place(metal_plate(), INNER, 1), "shin_metal_pad": place(metal_pad(), INNER, 1)}
     return {"horn_shim": shim(), "knee_pad": knee_pad()} | {f"right_{name}": solid for name, solid in right.items()} | {f"left_{name}": flipped(solid) for name, solid in right.items()}
 
 

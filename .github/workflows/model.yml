@@ -10,7 +10,7 @@ jobs:
   model:
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 12 # each should stay under half of it. When one grows, move a file to another
+    timeout-minutes: 12 # each should stay under half of it, also on GitHub's slow days: the same job takes up to 1.7 times as long then
     strategy:
       fail-fast: false
       matrix:
@@ -18,12 +18,14 @@ jobs:
           - name: Check
             run: check.py
           - name: Wires
-            run: pytest test_wire_check.py test_wire_life.py
-          - name: Neck and legs
-            run: pytest test_neck_wires.py test_leg_room.py
-          # Everything the two above don't name, so a new file is always in. tools/test_which_tests.py compares the names
+            run: pytest test_wire_check.py
+          - name: Neck's wires
+            run: pytest test_neck_wires.py
+          - name: Cables, legs, build sheet
+            run: pytest test_wire_life.py test_leg_room.py test_build_page.py
+          # Everything the three above don't name, so a new file is always in. tools/test_which_tests.py compares the names
           - name: All others
-            run: pytest --ignore=test_wire_check.py --ignore=test_wire_life.py --ignore=test_neck_wires.py --ignore=test_leg_room.py
+            run: pytest --ignore=test_wire_check.py --ignore=test_neck_wires.py --ignore=test_wire_life.py --ignore=test_leg_room.py --ignore=test_build_page.py
     defaults:
       run:
         working-directory: hardware/model

@@ -32,7 +32,6 @@ J3 = [(-43, 5), (-43, -5)]          # two more from below through trunk_top_fron
 J4 = [(-53.5, 60.0), (-53.5, 68.5)] # x, z of two on each side, from the bay of the hip servo through the deck's wall. When he falls on his side and tail at once, the battery twists the cage, and out there they hold that best. Both at the rear edge: one farther in front would carry little
 PAD = .1                            # round J4 the foot is this much wider, so that tightening it hardly bends the deck's wall
 HOLLOW = 5.0, -57.9                 # radius, and where it leaves the foot: the corner between foot and rail. The deck's wall starts right in front of it, so it is cut backward into the rail
-SKIN = .2                           # one printed layer
 BEVEL = .6                          # of the cable slot's lower edge
 EAR = 3.2                           # plastic under J2's heads. They must stay in front of the power board, which starts at -65.5
 
@@ -81,8 +80,7 @@ def half():
     return s + (prism("top", [(-67, 12), (-67, 6), (GAP, 6), (-50, 11.6), (-50, 12)], FLOOR + .2, 53) & prism("side", [(-66, FLOOR), (-66, hi - .2), (-64, 53), (-50, 53), (-50, FLOOR)], 0, 20))
 
 
-def build(for_printing=False):
-    """for_printing: with a skin of one layer over the holes of the two upper screws, so that the seats for their heads don't droop. The screws break it."""
+def build():
     s = both(half())
     # the motion sensor's cable: up through the shelf, then past the front edge of the shield. The slot is narrow because the battery pulls along it in a fall. The plug, 5 x 3 mm, goes through lengthwise
     slot = outline([(-74, -2.8, 2.79), (-74, 2.8, 2.79), (-67.5, 2.8, 2.79), (-67.5, -2.8, 2.79)])
@@ -108,8 +106,6 @@ def build(for_printing=False):
             s -= lying(4.2, (x, k * (TUBE + 1), z), (x, k * (TUBE - 6.8), z), UP)
     for y, z in J2:   # the pocket for the head is open at the top
         s -= rod(3.4, (-64, y, z), (-50, y, z)) + rod(6.5, (-90, y, z), (FACE - EAR, y, z)) + box(-90, FACE - EAR, y - 3.25, y + 3.25, z, z + 9)
-        if for_printing:
-            s += rod(3.8, (FACE - EAR, y, z), (FACE - EAR + SKIN, y, z))
     # the feet clear the rounded corners of trunk_top_front's floor. The shelf in front of the rails is cut back below in the same line:
     # a step right behind the feet would be where they tear off in a fall
     low, edge = FLOOR + 2.55, [(TUBE - 1.65, FLOOR - .1), (TUBE + 1, FLOOR + 2.55)]

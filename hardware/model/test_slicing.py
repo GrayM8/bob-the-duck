@@ -1,5 +1,6 @@
 """Our settings for the slicer have to be the ones the strength was calculated for, and the covers weigh what it says. None of this needs the slicer."""
 
+import math
 import re
 
 import pytest
@@ -103,3 +104,27 @@ def test_it_finds_a_wall_that_is_left_out():
 def test_a_plastic_keeps_its_name():
     assert slicing.process(printing.items()["head_hood"]) == "Bob cover" and slicing.process(printing.items()["trunk_top_back"]) == "Bob solid"
     assert printing.items()["trunk_top_back"].part.material == ASA
+
+
+def test_no_screws_head_sits_on_rings_laid_in_the_air():
+    """printing.py closes the hole over such a pocket with a skin, and then the slicer lays straight lines across."""
+    fine = {"button_housing",  # the hole for the button's shaft: nothing presses on its rim
+            "new_left_shin_guard", "new_right_shin_guard"}  # the wall round its small bosses is laid in rings, and the innermost one lies just inside the pocket. The skin spans the rest
+    assert {id for id, one in sliced().items() if one["rings"]} <= fine
+
+
+def test_it_finds_a_ring_that_is_laid_in_the_air():
+    import manifold3d
+
+    def loop(corners, stretch):
+        return [(*one, *two, 0.5, stretch) for one, two in zip(corners, corners[1:] + corners[:1])]
+
+    def around(radius, stretch):
+        return loop([(10 + radius * math.cos(k * math.pi / 12), 10 + radius * math.sin(k * math.pi / 12)) for k in range(24)], stretch)
+
+    edge, plate = loop([(0.25, 0.25), (19.75, 0.25), (19.75, 19.75), (0.25, 19.75)], 1), manifold3d.Manifold.cube([20, 20, 0.4])
+    hole = manifold3d.Manifold.cylinder(1, 1.7, circular_segments=48).translate((10, 10, 0))
+    for under, rings in ((3.3, 1), (1.7, 0)):  # a pocket below the hole, or none
+        part = Layers(plate - hole - manifold3d.Manifold.cylinder(0.2, under, circular_segments=48).translate((10, 10, 0)), (0, 0, 1))
+        lines = {0: {"Outer wall": edge + around(under + 0.25, 2)}, 1: {"Outer wall": edge + around(1.95, 3)}}
+        assert len(slicing.hanging(part, lines)) == rings

@@ -106,7 +106,7 @@ def test_each_build_step_names_the_keys_its_screws_need(model):
         done |= {item.id for item in new}
         needs = {tool for item in new if item.part.kind == "screw" for screw, tool in KEYS.items() if re.search(screw, item.part.id)}
         named = {f"{size} mm" for size in re.findall(r"(?<![\d.])(\d(?:\.\d)?)(?= mm|,| and| or)", step.tool)} & set(KEYS.values())
-        assert named == needs - {"Phillips"}, step.title
+        assert named == needs - {"Phillips"} or not new, step.title  # without a new part the keys are for something else
         assert "Phillips" not in needs or "screwdriver" in step.tool, step.title
 
 
