@@ -204,6 +204,7 @@ def cable_notch(s):
     cut = fuse(prism("side", way, *sorted((s * 30, s * 75))), flare(way, 0, -1))
     # outside, the wall has three levels: the plain one, the lip along its lower edge, and the raised cover of the hip block
     return fuse(cut, flare([(x0, 24), *way[1:3], (-48.4, top), (-48.4, 24)], 2.41, 1), flare([(x0, -40), (x0, 27), (-50, 27), (-50, -40)], 3.6, 1), flare([(-50, -40), (-50, top), *way[3:5], (x1, -40)], 5.9, 1))
+LATCH_SCREWS, LATCH_TOP = ((-20.5, 64.5), (20.5, 64.5)), -146.4   # y and z of the tail catch's two screws, and x of their flat heads' tops
 def trunk():
     """Leaves 3 mm of room for the legs at every hip angle that the rules in training/sim.py allow."""
     front_x, arch_x, lean, flat = 25.5, 7, 24, 35.5   # front edge of the hip opening, front end of its flat top, how far the rear belly leans in, half the width of its flat floor
@@ -241,7 +242,8 @@ def trunk():
         for k in range(4): tail = fuse(tail, TRUNK.skin(R(rectp(-124 + k * 7, -120.6 + k * 7, 34, 62)), -1, 1.4))
         front = screws(TRUNK, front, "side", [(24, 84)], lo, hi)
     LT = Region("front", cut45(-24, 24, 57, 73, 5), -200, -118)
-    put("battery_latch", "trunk", TRUNK.skin(LT, -1.4, 3.4, -.5) - TRUNK.skin(Region("front", rectp(-18, 18, 59, 62.5), -200, -118), 1.6, 5), ACCENT); tail = fuse(tail, TRUNK.skin(LT, -3.6, -2.3, 2)) - TRUNK.skin(LT, -1.5, 5)
+    put("battery_latch", "trunk", TRUNK.skin(LT, -1.4, 3.4, -.5) - TRUNK.skin(Region("front", rectp(-18, 18, 59, 62.5), -200, -118), 1.6, 5) - fuse(*[disc("front", c, .9, -152.5, -140) for c in LATCH_SCREWS]), ACCENT); tail = fuse(tail, TRUNK.skin(LT, -3.6, -2.3, 2)) - TRUNK.skin(LT, -1.5, 5)
+    for y, z in LATCH_SCREWS: tail = tail - disc("front", (y, z), 1.25, -160, -140) - ring("front", (LATCH_TOP, y, z), [(0, 2), (2.0, 2), (2.0, 0), (1.25, -.75), (0, -.75)])   # two small screws from inside hold it, because the whole tail is pulled off by it
     tail = tail - power_button.opening()   # the power button and its light look out here
     tail = fuse(tail, slab("front", cut45(JACK[0] - 11.5, JACK[0] + 11.5, JACK[1] - 10.5, JACK[1] + 12.5, 6), -149, -151.4, 1.2)) - disc("front", (JACK[0], JACK[1] + 1), 8.7, -160, -140)   # raised rim round the charging port, open wide enough for a 14 mm plug
     mark = extrude(Plane((-170, 30, 47), x_dir=(0, -1, 0), z_dir=(-1, 0, 0)) * Text("02", font_size=15, font_path="C:/Windows/Fonts/bahnschrift.ttf"), amount=40, dir=(1, 0, 0))   # unit marking, engraved

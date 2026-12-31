@@ -28,7 +28,7 @@ from robot import robot
 
 # The bench pieces that get to their place in each step. "body" is what all others are put on.
 BRINGS = {"Neck onto the body": ("head",), "Legs onto the hips": ("left leg", "right leg"), "Left lower leg": ("left foot",), "Right lower leg": ("right foot",), "Battery cradle": ("cradle",),
-          "Neck post onto the turn servo": ("neck post",), "Head floor": ("head's floor",), "Back onto the head": ("back of the head",), "Face onto the head": ("face",), "Leg covers": ("covers",)}  # fmt: skip
+          "Neck post onto the turn servo": ("neck post",), "Head floor": ("head's floor",), "Back onto the head": ("back of the head",), "Face onto the head": ("face",), "Body covers": ("tail",), "Leg covers": ("covers",)}  # fmt: skip
 PLUGGED = {"head_yaw_servo.a": "Head turn servo", "left_hip_pitch_servo.a": "Left hip swing servo", "right_hip_pitch_servo.b": "Right hip swing servo"}  # plugs that go in before the step of their cable
 OWN = {"Neck post with its wire tray": "neck post"}  # steps on a shared bench whose parts still are a piece of their own
 TURNED = {"Head nod servo": {"head_yaw": -100.0}}  # steps that ask for a turned joint
@@ -45,11 +45,9 @@ SOON = {**pull_out.PLUGS, "pin_plug": 10, "head_tray": 45}  # mm: these are out 
 WAYS = {
     "left_knee_servo": [(0, 8.5, -8.5, 0, 0, 0), (0, 210, -8.5, 0, 0, 0)],  # the hip servo's rear shaft leaves through a groove at 45 degrees
     "right_knee_servo": [(0, -8.5, -8.5, 0, 0, 0), (0, -210, -8.5, 0, 0, 0)],
-    "wire_tray": [(-10.5, 0, 0, 0, 0, 0), (-12, 0.75, 0, 0, 0, 0), (-13.5, 1, 0, 0, 0, 2), (-23, 1, 0, 0, 0, 2), (-210, 1, 0, 0, 0, 2)],
     "charging_jack": [(12, 0, 1, 0, 0, 0), (13, 3, 4, 0, 0, 0), (98, 1, 40, 0, 0, 0)],
     "trunk_mid": [(-32, 0, 35, 0, -39, 0), (-155, 0, 102, 0, -65, 0)],
 }  # fmt: skip
-GIVES = {"wire_tray": 0.6}  # mm: its wall is thin enough to bend that far
 SIDES = [np.array(way, float) for way in ((0, 0, 1), (0, 0, -1), (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0))]
 
 
@@ -169,7 +167,7 @@ class Building:
             return False
         else:
             middle = np.mean([np.mean(self.box[id], 0) for id in group], 0)
-            moves, rub = [], next((GIVES[id] for id in sorted(group) if id in GIVES), RUB)
+            moves, rub = [], RUB
             for _, spot in between([(0,) * 6, *way], 1.5):
                 turn = Rotation.from_euler("xyz", spot[3:], degrees=True).as_matrix()
                 moves.append((turn, middle - turn @ middle + spot[:3]))

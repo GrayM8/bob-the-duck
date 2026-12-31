@@ -414,9 +414,15 @@
       {
         "version": "v2.5",
         "date": "2026-12-30 17:58",
-        "state": "in use",
+        "state": "replaced",
         "what": "The head yoke weighs 6 g less: its ring is hollow inside, with walls of 1.8 mm, and the bearing's pin is hollow and as short as the flat 6704 bearing. As strong as before.",
         "commit": "1e9c44c"
+      },
+      {
+        "version": "v2.6",
+        "date": "2026-12-30 23:21",
+        "state": "in use",
+        "what": "One corner of the wire tray is cut off, so that the post slides onto the turn link straight."
       }
     ]
   },
@@ -577,9 +583,15 @@
       {
         "version": "v4.1",
         "date": "2026-12-30 04:28",
-        "state": "in use",
+        "state": "replaced",
         "what": "0.5 mm of air round the power button instead of 0.35, and a shallow pocket inside where the tail slides over the button's housing. The bevel you see is as big as before.",
         "commit": "3b7956f"
+      },
+      {
+        "version": "v4.2",
+        "date": "2026-12-30 23:21",
+        "state": "in use",
+        "what": "The black catch is screwed on from inside with two M2 x 6. Before, nothing held it."
       }
     ]
   },
@@ -780,7 +792,8 @@
         "version": "v4.3",
         "date": "2026-12-30 22:32",
         "state": "in use",
-        "what": "Hip bracket v1.5."
+        "what": "Hip bracket v1.5.",
+        "commit": "6065a67"
       }
     ]
   },
@@ -837,7 +850,8 @@
         "version": "v1.5",
         "date": "2026-12-30 22:32",
         "state": "in use",
-        "what": "The holes in the middle of both arms are as wide as the head of the horn's middle screw, and a slanted groove lets the servo's rear shaft pass: without them the leg could not be put on in any order. As strong as v1.4 in all three cases."
+        "what": "The holes in the middle of both arms are as wide as the head of the horn's middle screw, and a slanted groove lets the servo's rear shaft pass: without them the leg could not be put on in any order. As strong as v1.4 in all three cases.",
+        "commit": "6065a67"
       }
     ]
   },

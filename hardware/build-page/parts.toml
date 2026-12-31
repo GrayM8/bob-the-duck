@@ -1136,7 +1136,7 @@ how = "page"
 [[part]]
 group = "Screws and small metal parts"
 name = "M2 x 6 countersunk screw, 12 pieces"
-for = "Where a round head would rub on the part behind it."
+for = "Where a round head would rub on the part behind it, and for the tail catch."
 model = ["screw_m2x6_flat"]
 reserve = 0.1
 packs = [[12, 4.00]]
