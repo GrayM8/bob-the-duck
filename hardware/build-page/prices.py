@@ -107,6 +107,12 @@ def in_table(page: str, code: str) -> float | None:
     return float(found[1].replace(",", "")) if found else None
 
 
+def together(page: str, codes: str, size: str = "") -> float | None:
+    """The same for a row of the list that is several things, such as four keys: what they cost in all."""
+    each = [in_table(page, code + size) for code in codes.split(", ")]
+    return round(sum(each), 2) if all(each) else None
+
+
 def now(part: dict, pages: dict) -> tuple[list[float] | None, str]:
     """Today's price of each pack, or why nobody can tell."""
     url, packs = part["link"], part["packs"]
@@ -117,7 +123,7 @@ def now(part: dict, pages: dict) -> tuple[list[float] | None, str]:
                 time.sleep(1)
         except (OSError, ValueError) as wrong:
             return None, type(wrong).__name__
-        found = [in_table(pages[url], part["code"] + (f"-{size}" if i else "")) for i, (size, _) in enumerate(packs)]
+        found = [together(pages[url], part["code"], f"-{size}" if i else "") for i, (size, _) in enumerate(packs)]
         return (found, "") if all(found) else (None, "its code isn't in the table")
     if len(packs) > 1:
         return None, "several packs, look by hand"
