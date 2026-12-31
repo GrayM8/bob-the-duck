@@ -2,7 +2,7 @@
 
 What the shops had on 2026-12-30. Nothing is bought yet. Both wires are on the [build sheet's list](../build-page/parts.toml), the thin one without a price, because the shop doesn't show it to a program. Which cable is made of which wire is in [cables.md](cables.md): there it's called "22 AWG fine".
 
-**Why other wire.** Copper breaks after many bends, and thin strands take more of them than thick ones. Ordinary 22 AWG silicone wire has 60 strands of 0.08 mm. All numbers here are calculated, by [`wire_life.py`](wire_life.py) and `uv run hip_cables.py --worst`. Nobody has tested any of it yet: that is [test "How many bends the cables take"](../../docs/results.md#to-do-on-the-real-parts).
+**Why other wire.** Copper breaks after many bends, and thin strands take more of them than thick ones. Ordinary 22 AWG silicone wire has 60 strands of 0.08 mm. All numbers here are calculated, by [`wire_life.py`](wire_life.py) and `uv run hip_cables.py --worst`. Nobody has tested any of it, and the shop doesn't say how thin the strands of its wire are. **So look at the hip and knee cables about every 20 hours of walking:** kinks, soft spots, worn covers.
 
 Hours of walking until the first strand of a cable breaks, in the worst of nine cases: 3 mm too short, right, or 3 mm too long, and springy, half soft or fully soft.
 
@@ -28,7 +28,7 @@ The first column is one case, not the worst of nine. The goal is 300 hours, bett
 
 The seven thin wires are the 29 AWG wire below, with strands of 0.04 mm. All the others are the 22 AWG wire with strands of 0.05 mm. The wires in the tray stay round: we decided against a flat cable.
 
-**Chosen:** Slot Car Corner SW-10300 for the thick wire. The cables take 10.2 m of it and the bend test 1.2 m, so we buy five packs, 15.2 m. Four would come out exactly full, because a pack is two pieces of 5 ft, and one spoiled cable would mean a second order. For the seven thin wires up the neck McMaster 9564T2, about 5 m.
+**Chosen:** Slot Car Corner SW-10300 for the thick wire. The cables take 10.3 m of it, so we buy four packs, 12.2 m. A pack is two pieces of 5 ft, and cut well, one whole piece is left over. That is enough to make any one cable again, except the longest, the one to the head's turn servo. For the seven thin wires up the neck McMaster 9564T2, about 5 m.
 
 **The ankles' cables may stay the ready-made ones,** although they pass the knee and nobody says how thin their strands are. While he walks, the knee only turns about 9 degrees, and their loop bends a ninth as much as the knee cable's. Even strands of 0.127 mm take that.
 
@@ -42,7 +42,7 @@ Not one maker of single wire says how many bends at what radius its wire takes. 
 
 | Wire | Strands | Cover, outside | Price and smallest amount | From |
 |---|---|---|---|---|
-| **[Slot Car Corner SW-10300](https://slotcarcorner.com/products/sw-10300-slot-car-corner)** | 168, bare copper. The shop doesn't say how thick: 0.05 mm is what 22 AWG in 168 strands comes to | Silicone, 1.4 mm | $7.99 for 10 ft, 5 ft black and 5 ft yellow, in stock. Five packs are 15.2 m for $39.95, shipping not included | **All search copy, and there is no data sheet.** [Another seller](https://gtslotcars.com/sw-10300-slot-car-corner-super-flexible-silicone-motor-lead-wire-1-32-slot-car-part/) says tinned and 1.25 mm |
+| **[Slot Car Corner SW-10300](https://slotcarcorner.com/products/sw-10300-slot-car-corner)** | 168, bare copper. The shop doesn't say how thick: 0.05 mm is what 22 AWG in 168 strands comes to | Silicone, 1.4 mm | $7.99 for 10 ft, 5 ft black and 5 ft yellow, in stock. Four packs are 12.2 m for $31.96, shipping not included | **All search copy, and there is no data sheet.** [Another seller](https://gtslotcars.com/sw-10300-slot-car-corner-super-flexible-silicone-motor-lead-wire-1-32-slot-car-part/) says tinned and 1.25 mm |
 | [Daburn 2619/22](https://www.daburn.com/2619-Ultra-Flexible-High-Strand-Silicone-Rubber-Wire-300V-150-C.aspx) | 168 x 0.05 mm, tinned | Silicone, 150 °C, 1.575 mm | No price. 1,000 ft at least on the page. The data sheet has rolls of 100 ft: call them | Read, with [data sheet](http://www.daburn.com/specs/2619_Spec_Sheet_12-15-2015.pdf): "designed for continuous flexing applications" |
 | [Cooner AS999-22](https://www.coonerwire.com/silicone-hookup-wire/) | 168 x 0.05 mm in the catalog, 150 on the web page. Bare copper; AS155-22 is the same with silver on it | Silicone, 150 °C (AS155: 200 °C), 1.30 mm | Only on request, and no smallest amount named | Read, with [catalog](https://www.coonerwire.com/wp-content/uploads/2024/04/cooner_catalog_rev9-8.pdf) |
 | [Daburn 2671/22](https://www.daburn.com/2671UltraFlexibleSub-MiniatureWire-U/LSTYLE15681692.aspx) | 168 x 0.05 mm, bare copper | **PVC,** 105 °C, 1.35 mm. Not for the 12 V cables: they need silicone, which takes the heat of a short | [DigiKey](https://www.digikey.com/en/products/filter/single-conductor-cables-hook-up-wire/daburn-electronics/474?s=N4IgjCBcoLQdIDGUBmBDANgZwKYBoQA3AOygBcAnAV3xAHsoBtEAFgE4QBdAgBzKhABlSgEtiAcxABfGUA) cuts it: $2.56 a foot, so 33 ft for $84.48 | Wire: read. Price: search copy |
@@ -77,6 +77,6 @@ We don't use one: the wires up the neck stay round. This is what we found, in ca
 - Mueller WI-M-22: no data sheet found.
 - Cicoil's single wires: 5.8 mm thick.
 
-## When the wire arrives
+## If it isn't what we think
 
-It comes with the first order. Measure the strands before any cable is made from it, then let the test servo bend one overnight: `wire-strands` and `wire-bends-bench` in the [list of tests on real parts](../../docs/results.md#to-do-on-the-real-parts).
+If the strands are thicker than 0.05 mm, the cables tire sooner: with ordinary 0.08 mm the first strand breaks after 125 hours by the careful numbers above. A break takes the force out of a leg, so he falls. When a cable at a hip or knee feels soft or kinked, make it again.

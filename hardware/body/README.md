@@ -36,7 +36,7 @@ Print the cradle standing on its back plate, without supports.
 | screws, nuts and 32 brass inserts | 46 |
 | wires, estimated | 20 |
 
-**It gives a little in a fall.** Ten rubber washers, 9.2 mm wide and 2 mm thick, printed in TPU 85A, sit under the hood's eight screws and under the two long ones in the back. Tighten those only until the washers begin to give, with a drop of thread locker. The hood has solid blocks behind the face's lower corners, and the wall round each antenna ends 0.3 mm behind the antenna's hub, so the shell takes a blow there and not the servo's shaft. [LOADS.md](../model/LOADS.md) says how strong it is.
+**It gives a little in a fall.** Ten rubber washers, 9.2 mm wide and 2 mm thick, printed in TPU 85A, sit under the hood's eight screws and under the two long ones in the back. Tighten those only until the washers begin to give, with a [dry coat of Vibra-Tite VC-3](frame/README.md#tightening-the-screws) on their thread. The hood has solid blocks behind the face's lower corners, and the wall round each antenna ends 0.3 mm behind the antenna's hub, so the shell takes a blow there and not the servo's shaft. [LOADS.md](../model/LOADS.md) says how strong it is.
 
 **The wires in the head** are held with 2.5 mm cable ties: two slots at the rear and two at the front of each of the deck's rails, a small bridge in front of each lever connector, a shelf right in front of the regulator's inputs that takes the pull of the neck's wires, and a mast beside the regulator for its 5 V wires.
 
@@ -117,8 +117,8 @@ Trunk, neck, legs, feet and the head's bearing holder, drawn in `frame/`. The [3
 
   This is sole v2.1. Sole v2 had thinner ribs, and the first calculation for it was too coarse to let them buckle. It promised 95 N at 3 mm, but really gives about 62 N, and 32 N at 1 mm. So v2.1 was calculated a second time with twice as many pieces. That came out 5 to 7% lower at these four depths, and its numbers are in the table.
 
-  The same TPU can be half or twice as stiff, depending on brand and heat. So print one sole first and press it onto a bathroom scale with a board: 7 to 8 kg should squeeze it by about 2 mm. If it takes more than 11 kg, it is too hard: make the ribs (`RIBS`) and the walls (`SIDE`, `END`) in `feet.py` thinner. Too soft is the smaller mistake, because hard soles wear out the gears. Once he stands on two of them, push him gently from the side: the foot should neither slip nor roll over its edge. In simulation he slips no more than on sole v1.1, but only from calculated numbers.
-- **Horn height** is the one size nobody has measured. The free horn slides 0.9 mm on its shaft, and that covers the sizes we found. If it doesn't, only the spacer has to be printed again, in another length, or a shim goes under the free horn's plate and arm.
+  The same TPU can be half or twice as stiff, depending on brand and heat, and nobody knows it before he walks. If he walks badly, print the soles softer or harder: thinner or thicker ribs (`RIBS`) and walls (`SIDE`, `END`) in `feet.py`. Too soft is the smaller mistake, because hard soles wear out the gears.
+- **Horn height** is the one size nobody has measured. So put both horns on one servo and measure it with calipers before you print the legs: 36.85 to 37.1 mm from outside to outside is what they leave. The free horn slides 0.9 mm on its shaft, and that covers the sizes we found. If it doesn't, only the spacer has to be printed again, in another length, or a shim goes under the free horn's plate and arm.
 
 ### Printing
 

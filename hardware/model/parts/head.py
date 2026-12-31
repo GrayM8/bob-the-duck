@@ -472,7 +472,7 @@ def speaker():
             0.5,
             "How thick the ears and their ribs are is measured off the drawing. The two rubber rings in the ears are left out: take them out, the head holds the case itself. "
             "Its wire is 65 mm long with a JST GH plug, so it needs a longer one with a PH plug for the hearing board. It gets quiet below about 500 Hz. "
-            "The hearing board's echo canceling was tuned for the Seeed 114993346 (50 x 45 x 22 mm, 5 W, $2.00): buy one too, and compare the two.",
+            "The hearing board's echo canceling was tuned for the Seeed 114993346 (50 x 45 x 22 mm, 5 W, $2.00). If he hears badly while he speaks, try that one.",
         ),
         grams=27,
         maker="Same Sky CES-603318-24PM",

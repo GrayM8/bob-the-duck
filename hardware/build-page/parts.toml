@@ -17,7 +17,6 @@
 # flag               what somebody should know before buying it. "No price yet" goes with a price of 0, and the page says so
 # once               one is enough, however many places use it
 # optional           nice to have. It stays out of the sums
-# first              what of it gets bought first: how many, for which test, and the price if a single one costs another
 # shop, code         where, and the code to type in where one page sells many sizes. The shops themselves are listed below
 # link, also         the page for exactly this part, and at most one other shop
 # read, how          the day of the price, and from where: "page" the shop's own page, "search" as a web search showed it that day
@@ -46,6 +45,7 @@ free_from = 100
 [[shop]]
 name = "Adafruit"
 ships = 7.00
+note = "Order here last: two flat cables wait for a look at the camera and the hearing board."
 [[shop]]
 name = "Pololu"
 ships = 7.00
@@ -75,9 +75,6 @@ free_from = 100
 name = "TH3D Studio"
 ships = 7.00
 [[shop]]
-name = "GigaParts"
-ships = 7.00
-[[shop]]
 name = "McMaster-Carr"
 ships = 7.00
 [[shop]]
@@ -94,38 +91,6 @@ note = "Makes the bare power boards. Shipping is in their price."
 name = "Any hardware store"
 ships = 0.00
 near = true
-
-# What has to be tested before the big orders
-[[test]]
-id = "servo"
-name = "One servo"
-do = "Measure how far apart its two horns sit. Let it work on the bench and look how hot it gets and how much current it takes. Then wear out its gears on purpose."
-why = "He needs 14 of them, and nobody knows yet how long their gears last."
-link = "https://github.com/GrayM8/bob-the-duck/tree/main/training#how-the-walk-was-judged"
-[[test]]
-id = "wire"
-name = "The wire for everything that bends"
-do = "First wind one of its strands 20 times round a needle: the turns should be at most 1.1 mm wide. Then crimp a servo cable of 40 cm from it and let the test servo bend it overnight between two smooth 6 mm rods, such as the ends of two drill bits. It should last at least 2,800 bends."
-why = "The cables at the hips and in the neck rest on this. The shop doesn't say how thin the strands are, and our two calculations of their life are far apart."
-link = "https://github.com/GrayM8/bob-the-duck/blob/main/hardware/model/bending_wire.md"
-[[test]]
-id = "sole"
-name = "One printed sole"
-do = "Press it onto a bathroom scale with a board: 7 to 8 kg should squeeze it by about 2 mm. If it takes more than 11 kg, it is too hard."
-why = "The same soft plastic can come out half or twice as stiff, and the walk was trained for one stiffness."
-link = "https://github.com/GrayM8/bob-the-duck/tree/main/hardware/body"
-[[test]]
-id = "board"
-name = "The power board's timer, on a breadboard"
-do = "Send it messages, then stop. Its light must go out 0.3 to 0.7 seconds after the last one, and also when the 9 V block comes off."
-why = "This timer cuts the servos' power when the computer goes silent. Only then does the board's drawing go to the factory."
-link = "https://github.com/GrayM8/bob-the-duck/tree/main/hardware/power-board-v3#tests"
-[[test]]
-id = "camera"
-name = "The depth camera over USB 2"
-do = "Plug the camera into any ordinary computer with a USB 2 cable that carries data, because some can only charge. Let RealSense's own viewer show its pictures, 480 x 270 and 15 a second, for an hour. The viewer has to say that it runs over USB 2, and the camera must never sign off."
-why = "Its maker doesn't say whether it can do that, and we planned a thin USB 2 cable for it. If it can't, he needs another cable. The same test with his own computer and the real cable comes later, before the head is printed."
-link = "https://github.com/GrayM8/bob-the-duck/blob/main/hardware/power-board/review/head-5v.md#the-three-usb-cables"
 
 # What needs no row of its own: it comes with something else. `each`: how many come with one `of`
 [[with]]
@@ -173,7 +138,6 @@ for = "Moves one joint each: five for each leg, four for neck and head."
 cable = ["neck", "*_ankle"]
 ready = true
 model = ["sts3215"]
-first = { count = 1, price = 15.99, test = "servo" }
 packs = [[1, 15.99], [5, 74.95], [10, 139.90]]
 shop = "WowRobo"
 link = "https://shop.wowrobo.com/products/feetech-sts3215-servo-12v-30kg-high-torque-servo-for-so-arm100"
@@ -203,7 +167,6 @@ name = "Waveshare Bus Servo Adapter (A)"
 for = "Lets the computer talk to the two antenna servos."
 model = ["servo_adapter"]
 paid = 1
-first = { count = 1, test = "servo" }
 packs = [[1, 4.99]]
 shop = "Waveshare"
 link = "https://www.waveshare.com/bus-servo-adapter-a.htm"
@@ -255,12 +218,12 @@ group = "Eyes and ears"
 name = "RealSense D421 depth camera, 82635DSD421"
 for = "Measures how far away everything ahead is, so that he bumps into nothing and falls off nothing."
 model = ["depth_camera"]
-first = { count = 1, test = "camera" }
 packs = [[1, 85.94]]
 shop = "DigiKey"
 link = "https://www.digikey.com/en/products/detail/realsense/82635DSD421/24775599"
 read = 2026-12-29
 how = "ours"
+note = "Its maker doesn't say whether it works over USB 2, the cable we planned. It gets no test of its own: you find out when you put him together. If it shows nothing or signs off, it needs the other cable, see StarTech below."
 
 [[part]]
 group = "Eyes and ears"
@@ -434,7 +397,6 @@ ready = true
 model = ["power_board"]
 work = "board"
 shops = ["DigiKey", "Pololu", "Waveshare", "Adafruit", "JLCPCB"]
-first = { name = "The parts of power board v3 that go on the breadboard", refs = ["U2", "U3", "R3", "R10", "R11", "R12", "R21", "C5", "C6", "C7", "C8"], test = "board" }
 link = "https://github.com/GrayM8/bob-the-duck/blob/main/hardware/power-board-v3/prices.md"
 note = "You solder it yourself. With the Pololu 2815 main switch and the servo adapter for the 14 big servos. Its own page lists each part."
 
@@ -587,7 +549,6 @@ name = "Molex 50-37-5033 plug"
 for = "For the servo cables we make ourselves, two for each, and one that closes a free socket."
 cable = ["*_hip", "*_knee", "*_hip_roll", "*_hip_pitch", "nod", "turn", "tilt", "neck_ground"]
 work = "servo_plugs"
-first = { count = 4, test = "wire" }
 model = ["blank_plug"]
 reserve = 0.15
 packs = [[1, 0.14]]
@@ -602,7 +563,6 @@ name = "Molex 08-70-1040 contact"
 for = "Three go into each of these plugs."
 cable = ["*_hip", "*_knee", "*_hip_roll", "*_hip_pitch", "nod", "turn", "tilt", "neck_ground"]
 work = "servo_contacts"
-first = { count = 12, test = "wire" }
 reserve = 0.25
 packs = [[1, 0.23]]
 shop = "DigiKey"
@@ -724,15 +684,14 @@ group = "Wires and plugs"
 name = "Slot Car Corner SW-10300, 22 AWG with 168 thin strands, 10 feet"
 for = "Everything that bends as he moves: the servo cables we make, and 12 V and ground up the neck. By our calculation ordinary wire breaks there several times sooner."
 cable = ["*_hip", "*_knee", "*_hip_roll", "*_hip_pitch", "nod", "turn", "tilt", "neck_ground", "regulator"]
-# more: 1.2 for the test that bends a cable until it breaks, and 1.8 for mistakes and for what is left over: a pack is two pieces of 5 feet
-wire = { thick = "22 AWG fine", more = 3.0 }
-first = { count = 5, test = "wire" }
+# more: for mistakes and for what is left over. A pack is two pieces of 5 feet, and cut well, one whole piece of the eight stays
+wire = { thick = "22 AWG fine", more = 1.8 }
 packs = [[3.048, 7.99]]
 shop = "Slot Car Corner"
 link = "https://slotcarcorner.com/products/sw-10300-slot-car-corner"
 read = 2026-12-30
 how = "search"
-note = "Half of each pack is black, half yellow. The shop doesn't say how thin the strands are: measure them before you make a cable. Other wire we found, and why this one: hardware/model/bending_wire.md in the repo."
+note = "Half of each pack is black, half yellow. The shop doesn't say how thin the strands are, so look at the hip and knee cables about every 20 hours of walking. Other wire we found, and why this one: hardware/model/bending_wire.md in the repo."
 
 [[part]]
 group = "Wires and plugs"
@@ -747,7 +706,7 @@ shop = "McMaster-Carr"
 link = "https://www.mcmaster.com/product/9564T2/"
 read = 2026-12-30
 how = "page"
-note = "Look up the price: the shop doesn't show it to a program. Neither the wire nor its shipping is in the sums. It comes in black, green, red or white, and in 10 and 50 feet too."
+note = "Look up the price: the shop doesn't show it to a program. It isn't in the sums, only a guess for its shipping. It comes in black, green, red or white, and in 10 and 50 feet too."
 
 [[part]]
 group = "Wires and plugs"
@@ -810,12 +769,11 @@ cable = ["depth_camera"]
 ready = true
 model = ["usb_angled_c"]
 packs = [[1, 17.99]]
-flag = "After the camera's first test"
 shop = "CDW"
 link = "https://www.cdw.com/product/startech-1m-usb-to-usb-c-right-angle/4700985"
 read = 2026-12-30
 how = "search"
-note = "Buy it after the camera's first test: if the camera needs USB 3, take Newnex U3S7AS1CR5-010 instead. Its maker gives no thickness and no size of the plug, so measure both when it arrives. There is room for 3.5 mm and 34 mm."
+note = "If the camera doesn't work over it, it needs USB 3: take Newnex U3S7AS1CR5-010 then. The maker gives no thickness and no size of the plug, so measure both when it arrives. There is room for 3.5 mm and 34 mm."
 
 [[part]]
 group = "Wires and plugs"
@@ -1259,7 +1217,6 @@ group = "Plastic for printing"
 name = "Siraya Tech Flex TPU 85A, black, 1 kg"
 for = "The soles, the toe caps, and the washers under the hood."
 plastic = ["*85A*"]
-first = { count = 1, test = "sole" }
 reserve = 0.3
 packs = [[1000, 39.99]]
 shop = "MatterHackers"
@@ -1267,7 +1224,7 @@ link = "https://www.matterhackers.com/store/l/siraya-tech-flex-tpu-85a-filament/
 also = { shop = "SnoLabs", price = 29.99, link = "https://snolabs.com/black-1-75-tpu85a/" }
 read = 2026-12-30
 how = "page"
-note = "How hard a print of 85A gets differs a lot, so the first sole is a test."
+note = "How hard a print of 85A gets differs a lot. If he walks badly, print the soles softer or harder: the spool has plenty."
 
 [[part]]
 group = "Plastic for printing"
@@ -1294,15 +1251,15 @@ note = "Any clear leftover does. Ask somebody with a printer."
 # ---------------------------------------------------------------- spares, all of them optional
 [[part]]
 group = "Spares"
-name = "Two more STS3215-C018"
-for = "One wears out its gears in a test, the other waits. Two more later are early enough."
-count = 2
+name = "One more STS3215-C018"
+for = "If one dies, he doesn't have to wait for a parcel."
+count = 1
 packs = [[1, 15.99]]
 shop = "WowRobo"
 link = "https://shop.wowrobo.com/products/feetech-sts3215-servo-12v-30kg-high-torque-servo-for-so-arm100"
 read = 2026-12-30
 how = "page"
-note = "A pack of five instead of single ones, for these and the last of the 14, saves $5."
+note = "15 of them are a pack of ten and one of five. That saves $5."
 
 [[part]]
 group = "Spares"
@@ -1360,10 +1317,9 @@ how = "page"
 
 [[part]]
 group = "Tools"
-name = "Multimeter with a 10 A range"
-for = "Checks every plug before the battery goes on, and measures the test servo's current."
+name = "Multimeter"
+for = "Finds shorts on the power board, and checks every plug before the battery goes on."
 count = 1
-first = { count = 1, test = "servo" }
 packs = [[1, 21.50]]
 shop = "Any hardware store"
 how = "guess"
@@ -1371,9 +1327,8 @@ how = "guess"
 [[part]]
 group = "Tools"
 name = "Digital calipers, 150 mm"
-for = "Measure the wire's strands, and what fits after the printer's fit test."
+for = "Measure the small fit test, and how far apart a servo's two horns sit."
 count = 1
-first = { count = 1, test = "wire" }
 packs = [[1, 20.00]]
 shop = "Any hardware store"
 also = { shop = "SparkFun", price = 19.95, link = "https://www.sparkfun.com/6-digital-calipers.html" }
@@ -1385,7 +1340,6 @@ group = "Tools"
 name = "Crimping pliers SN-2549"
 for = "Press the contacts onto the servo cables."
 count = 1
-first = { count = 1, test = "wire" }
 packs = [[1, 17.99]]
 shop = "TH3D Studio"
 link = "https://www.th3dstudio.com/product/ratcheting-crimping-tool-for-dupont-jst-te-molex-terminals/"
@@ -1399,7 +1353,6 @@ group = "Tools"
 name = "Hakko wire stripper, 20 to 30 AWG"
 for = "Takes the cover off thin wires without cutting them."
 count = 1
-first = { count = 1, test = "wire" }
 packs = [[1, 17.50]]
 shop = "Adafruit"
 link = "https://www.adafruit.com/product/527"
@@ -1408,15 +1361,15 @@ how = "page"
 
 [[part]]
 group = "Tools"
-name = "Loctite 243, 10 ml"
-for = "Keeps metal screws in metal from shaking loose. Never on plastic."
+name = "Vibra-Tite VC-3, 5 ml"
+for = "Keeps the screws in the brass inserts from shaking loose. Brush it onto the thread the evening before, away from the plastic."
 count = 1
-packs = [[1, 16.92]]
+packs = [[1, 6.59]]
 shop = "Any hardware store"
-link = "https://www.rshughes.com/p/Loctite-243-Blue-Threadlocker-IDH-1329837-Medium-Strength-10-Ml-Bottle-43899/079340_43899/"
+link = "https://www.zoro.com/vibra-tite-reusable-threadlocker-vibra-tite-vc-3-red-high-liquid-016-fl-oz-tube-21305/i/G6282127"
 read = 2026-12-30
-how = "page"
-note = "The price and the link are from R.S. Hughes. In a store near you it saves the shipping."
+how = "search"
+note = "The price and the link are from Zoro. In a store near you it saves the shipping. No other threadlocker: the usual liquid ones, such as Loctite 243, can crack his plastic."
 
 [[part]]
 group = "Tools"
@@ -1429,56 +1382,18 @@ how = "guess"
 
 [[part]]
 group = "Tools"
-name = "Breadboard, 400 holes, Adafruit 64"
-for = "The power board's timer gets tried on it before any board is ordered."
-count = 1
-first = { count = 1, test = "board" }
-packs = [[1, 4.95]]
-shop = "Adafruit"
-link = "https://www.adafruit.com/product/64"
-read = 2026-12-30
-how = "page"
-
-[[part]]
-group = "Tools"
-name = "Jumper wires, Adafruit 1956"
-for = "Join the parts on the breadboard."
-count = 1
-first = { count = 1, test = "board" }
-packs = [[1, 1.95]]
-shop = "Adafruit"
-link = "https://www.adafruit.com/product/1956"
-read = 2026-12-30
-how = "page"
-
-[[part]]
-group = "Tools"
 name = "9 V block"
-for = "Feeds the breadboard, and later plays a wrong charger."
-count = 2
-first = { count = 1, test = "board" }
+for = "Plays a wrong charger, and tries out the guard for the computer's pins."
+count = 1
 packs = [[1, 3.00]]
 shop = "Any hardware store"
 how = "guess"
 
 [[part]]
 group = "Tools"
-name = "Power supply 12 V, 5 A, Adafruit 352"
-for = "Runs the test servo on the bench. Put a label on it: its plug fits the robot's charging socket too."
-count = 1
-first = { count = 1, test = "servo" }
-packs = [[1, 24.95]]
-shop = "Adafruit"
-link = "https://www.adafruit.com/product/352"
-read = 2026-12-30
-how = "page"
-
-[[part]]
-group = "Tools"
 name = "Adafruit 4473, USB cable, A to C, 1 foot"
-for = "Joins the depth camera to any ordinary computer for its first test, and the servo board for the servo's. It carries data, not every such cable does."
+for = "Loads the software into the two eyes. It carries data, not every such cable does."
 count = 1
-first = { count = 1, test = "camera" }
 packs = [[1, 3.95]]
 shop = "Adafruit"
 link = "https://www.adafruit.com/product/4473"
@@ -1489,55 +1404,21 @@ note = "A cable you have already does as well, if your phone shows its files on 
 [[part]]
 group = "Tools"
 name = "Raspberry Pi 27 W USB-C power supply, black, US plug"
-for = "Runs the computer on the table, for the camera's second test and for setting it up. In the robot the computer gets its 5 V from the regulator."
+for = "Runs the computer on the table, to set it up and to check the power board."
 count = 1
 packs = [[1, 12.95]]
 shop = "PiShop"
 link = "https://www.pishop.us/product/raspberry-pi-27w-usb-c-power-supply-black-us/"
 read = 2026-12-30
 how = "page"
-note = "With a weaker one the computer gives its USB sockets less current, and the camera's second test would say nothing. Never plug it in while the robot's own 5 V is on."
-
-[[part]]
-group = "Tools"
-name = "Watt meter with bare ends"
-for = "Shows how much current the test servo takes, and later the whole robot."
-count = 1
+note = "Any USB-C charger with 15 W or more does it, too, for example a phone's. Never plug it in while the robot's own 5 V is on."
 optional = true
-packs = [[1, 38.99]]
-shop = "GigaParts"
-link = "https://www.gigaparts.com/dc-inline-watt-meter-w-bare-ends.html"
-also = { shop = "Bioenno Power, other plugs", price = 39.99, link = "https://www.bioennopower.com/products/dc-inline-wattmeter" }
-read = 2026-12-30
-how = "page"
-note = "Sold out on that day. The multimeter does the job too, only slower."
 
 [[part]]
 group = "Tools"
 name = "Car bulb, 12 V and 21 W"
-for = "Stands in for the battery's wire in the power board's first test, so that a mistake only lights it up."
+for = "Sits in the battery's place while you check the power board, so that a mistake only lights it up."
 count = 1
 packs = [[1, 4.00]]
 shop = "Any hardware store"
 how = "guess"
-
-[[part]]
-group = "Tools"
-name = "Thermometer without contact"
-for = "Finds parts of the power board that get too hot."
-count = 1
-packs = [[1, 15.00]]
-shop = "Any hardware store"
-how = "guess"
-
-[[part]]
-group = "Tools"
-name = "Seeed speaker 114993346, 5 W"
-for = "To compare with ours: the ears' board was tuned for this one."
-count = 1
-packs = [[1, 2.50]]
-shop = "DigiKey"
-link = "https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/114993346/24814470"
-read = 2026-12-30
-how = "search"
-optional = true

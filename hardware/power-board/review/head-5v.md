@@ -84,7 +84,7 @@ It fits even with both antennas blocked. With XL330s it would be 6.5 A and would
 
 All three are thin USB 2 cables, the depth camera's too. Our program takes 480 x 270 at 15 pictures a second, about 4 MB/s.
 
-**Not certain yet: whether the depth camera, a RealSense D421, works over USB 2.** The [data sheet of its family](https://www.realsenseai.com/wp-content/uploads/2026/03/RealSense-D400-Series-Datasheet-Mar-2026.pdf) gives up to 60 of these pictures a second over USB 2 for the D410 to D435, but says that the D436 can't do USB 2 at all. The [D421's own](https://www.realsenseai.com/wp-content/uploads/2026/02/D421-Datasheet-v1.4.pdf) doesn't mention it. So it gets [tested](../../../docs/results.md#to-do-on-the-real-parts) in two steps before the head is printed: first at any computer with a bought cable that isn't cut yet, then at the robot's own with the cable made here.
+**Not certain yet: whether the depth camera, a RealSense D421, works over USB 2.** The [data sheet of its family](https://www.realsenseai.com/wp-content/uploads/2026/03/RealSense-D400-Series-Datasheet-Mar-2026.pdf) gives up to 60 of these pictures a second over USB 2 for the D410 to D435, but says that the D436 can't do USB 2 at all. The [D421's own](https://www.realsenseai.com/wp-content/uploads/2026/02/D421-Datasheet-v1.4.pdf) doesn't mention it. It gets no test of its own: we find out when he is put together. If the camera signs off or shows nothing, it gets the other cable, plan B below.
 
 **Why not bought cables:** behind the computer's sockets there are 28 mm up to the regulator. A straight plug and the first bend of its cable need almost 50, and an angled plug runs into the regulator's wires, the roof or the shell. So each cable gets a bare plug, soldered on by hand, and leaves it sideways: it lies across the solder tails. That stands out 12 mm and needs no bend behind it.
 
@@ -100,7 +100,7 @@ All three are thin USB 2 cables, the depth camera's too. Our program takes 480 x
 - Cable: [Newnex U3S7AS1CR5-010](https://newnex.com/documents/U3S7AS1CR5-010.PDF), 1 m, 3.2 mm thick. Its 30 cm version costs $39 and is too short. Its angled USB-C plug is bigger, 34.5 x 15.5 x 6.5 mm, and the room for that is kept free. The camera's cable is drawn 3.5 mm thick, so this one fits its way.
 - Plug at the computer: a bare one with nine contacts, such as [L-com USBCN3-A](https://www.l-com.com/usb-type-a-3.0-connector-male-plug-solder-type-single-usbcn3-a), $4.25. We haven't seen its length. The low USB 2 plug takes 10 of the 28 mm.
 - It has to go into one of the two blue sockets. We think they are the pair farther from the pins, but Raspberry Pi's drawing doesn't say.
-- The risk: nine joints by hand at 5 Gbit/s. Keep each twisted pair twisted up to its joint, and run the same test for an hour.
+- The risk: nine joints by hand at 5 Gbit/s. Keep each twisted pair twisted up to its joint.
 
 The bare plugs are [Adafruit 1827](https://www.adafruit.com/product/1827). Solder red to pin 1, white to 2, green to 3 and black to 4, but measure first which wire is which: not every maker keeps to these colors. Keep the white and green wires twisted up to the last centimeter, and the cables away from the regulator's coil. Then a drop of hot glue over the joints and shrink tube over everything.
 
@@ -109,4 +109,4 @@ The bare plugs are [Adafruit 1827](https://www.adafruit.com/product/1827). Solde
 - **Color camera:** Raspberry Pi's cable with 15 contacts at the camera and 22 at the computer, 300 mm. The one in the camera's box is 150 mm, and 200 mm don't reach either: the shortest way that touches nothing is about 200 mm from socket to socket. The spare 80 mm lie in five loose layers in the free corner in front of the computer. Look at the camera's socket before ordering: if it has 22 contacts, the cable needs 22 at both ends. It's folded once, 64 mm from its wide end, and then left alone. It comes out the right way round: we followed the edge with contact 1 from the camera's socket to the computer's, by [Raspberry Pi's own description](https://www.raspberrypi.com/documentation/accessories/camera.html).
 - **Microphones:** 24 contacts, 0.5 mm apart, 50 mm long. The one in the box is 200 mm long, and there is no room to put the rest away. Buy the short one after a look at that one: the contacts have to be on the same sides.
 
-**To measure:** everything on, both antennas held still by hand, speaker loud. `vcgencmd get_throttled` must stay 0, and the 5 V at the Pi's pins above 4.8 V.
+**If the computer restarts by itself or gets slow:** `vcgencmd get_throttled` says whether its 5 V sagged. It has to be 0.

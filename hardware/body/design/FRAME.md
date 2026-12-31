@@ -152,15 +152,7 @@ Where sources disagree:
 - Plastic: carbon fiber nylon (PA612-CF) for trunk_bottom, trunk_top_front, neck_plate and the shin plates, ASA for the rest. 5 walls and 100 % infill: that is how the strength was worked out. No liquid threadlocker on plastic: only a coat of Vibra-Tite VC-3 that has dried on the screw.
 - STEP, not STL, into the slicer, so round holes stay round.
 
-**One small test print**, in the real material and direction:
-1. Bearing bore 32.0, 32.1, 32.2, 32.3, each 5 deep. Want: pushes in by thumb, stays when turned over.
-2. Insert hole 4.0, 4.1, 4.2, 4.3, standing and lying. Want: square, flush, no bulge.
-3. M3 hole 3.2, 3.3, 3.4, 3.5 and PA2 hole 2.3, 2.4, 2.5, 2.6, standing and lying.
-4. M2.5 pilot 2.0, 2.1, 2.2.
-5. A U that holds one end of a servo: 32.1, 32.2, 32.3 between the faces, 24.9, 25.1 and 25.3 for the sides, with the two proud plates' channels.
-6. A 3.5 thick disc with the horn's four holes, to check the M3 x 6 grips and the horn still turns free.
-
-**Measure on a real servo first:** both horn faces from the mounting faces, the depth of a case hole on each side, the PA2 and washer heads, and the plug.
+**Before the big parts:** print the [small fit test](../../model/FIT_TEST.md) in both hard plastics, and measure one servo with both horns on.
 
 ## Building order
 1. Inserts and bearings in. Back part onto front part (J2, J3).

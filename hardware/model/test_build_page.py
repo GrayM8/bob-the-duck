@@ -95,9 +95,8 @@ def test_a_part_nobody_listed_shows_up(robot):
 def test_the_sums_fit_together(listed):
     said = shopping.totals(listed)
     assert said["robot"] + said["tools"] == pytest.approx(sum(row.cost for row in listed if not row.optional), abs=0.01)
-    assert said["first"] + said["rest"] == pytest.approx(said["robot"] + said["tools"], abs=0.01)
     assert said["all"] == pytest.approx(said["robot"] + said["tools"] + said["ships"], abs=0.01)
-    assert 0 < said["first"] < said["rest"]
+    assert 0 < said["ships"] < said["robot"]
 
 
 def test_shipping_is_free_from_some_sum_on():
@@ -107,13 +106,12 @@ def test_shipping_is_free_from_some_sum_on():
 
 def test_every_row_says_where_and_when():
     data = shopping.load()
-    shops, tests, names = {shop["name"] for shop in data["shop"]}, {test["id"] for test in data["test"]}, Counter(part["name"] for part in data["part"])
+    shops, names = {shop["name"] for shop in data["shop"]}, Counter(part["name"] for part in data["part"])
     assert max(names.values()) == 1
     for part in data["part"]:
         name = part["name"]
         assert part.get("shop") is None or part["shop"] in shops, f"{name}: this shop isn't among the shops above"
         assert all(shop in shops for shop in part.get("shops", [])), name
-        assert part.get("first", {}).get("test") in {None, *tests}, name
         if "packs" in part:
             assert part["how"] in ("page", "search", "ours", "guess"), name
             assert part["how"] == "guess" or part["link"] and part["read"] <= date.today(), f"{name}: a price needs its page and its day"
@@ -123,13 +121,14 @@ def test_every_row_says_where_and_when():
 
 def test_the_page_holds_everything(robot, listed, page):
     assert "Nothing has to be bought yet" in page
+    assert build_page.checks() and all(escape(one["name"]) in page for one in build_page.checks())
     assert page.count('<tr class="one"') == len(listed)
     assert all(escape(f"({row.flag})") in page for row in listed if row.flag), "whoever copies the list has to see the warnings, too"
     ids = re.findall(r'\sid="([^"]+)"', page)
     assert len(ids) == len(set(ids))
     told = [adds for _, _, some in build_page.once(robot.model.steps) for adds in some]
     assert sorted(told) == sorted(id for step in robot.model.steps for id in step.adds)
-    assert page.count('<span class="no">') == len(build_page.once(robot.model.steps))
+    assert page.count('<span class="no">') == len(build_page.once(robot.model.steps)) + len(build_page.checks())
 
 
 def test_the_page_asks_nothing_of_other_sites(page):

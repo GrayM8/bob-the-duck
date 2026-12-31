@@ -32,19 +32,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .figs .all dt,.figs .all dd:not(.note){font:600 clamp(26px,3vw,34px)/1.15 "Space Grotesk",sans-serif}
 @media(min-width:900px){.head{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px}}
 
-/* What to test first */
-.tests{display:grid;gap:0;border-top:2px solid var(--ink)}
-.test{display:grid;gap:6px 32px;padding:18px 0;border-bottom:1px solid var(--rule)}
-.test ul{list-style:none;margin:0;padding:0;font-size:15px}
-.test li span:last-child{flex:none}
-.test li{display:flex;justify-content:space-between;gap:16px;padding:3px 0}
-.test li span:last-child,.n{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.test .why{color:var(--mute);font-size:15px;margin-top:6px}
-@media(min-width:760px){.test{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
-.sumline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding-top:14px;font-weight:600}
-.sumline span:last-child{font-variant-numeric:tabular-nums}
-
 /* The list */
+.n{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .btn{font:500 15px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer}

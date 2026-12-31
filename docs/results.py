@@ -50,7 +50,7 @@ GROUPS = {  # in the order of the page: what each is about
     "sole": ("Sole", "How far the soft sole gives way."),
     "servo": ("The servo in the simulation", "Whether the simulated servo moves like a real one. Everything about walking rests on that."),
     "seeing and hearing": ("Seeing and hearing", "Cameras, microphones and speaker."),
-    BENCH: ("To do on the real parts", "In this order, because the first ones can still change what gets bought or printed."),
+    BENCH: ("To do on the real parts", "Only what is strictly necessary, in this order. Everything else he shows in normal use."),
 }
 VAGUE = re.compile(r"\b(the|our|his) (old|new|previous) (?!one)", re.IGNORECASE)  # "the current" means amps here
 
@@ -259,7 +259,7 @@ def commands(tests: dict) -> list[str]:
 
 def bench_list(tests: dict) -> list[str]:
     lines = [
-        "Whoever does one adds what came out: `python docs/results.py add its-short-name \"what came out\" --on \"sole v2.1\" --passed --note \"what it was measured with.\"`",
+        "Whoever does one adds what came out: `python docs/results.py add its-short-name \"what came out\" --on \"power board v3.3\" --passed --note \"what it was measured with.\"`",
         "", "| | Test | It passes when | Result |", "|---|---|---|---|",
     ]  # fmt: skip
     for number, (id, test) in enumerate(tests.items(), 1):
@@ -345,8 +345,14 @@ def put(tests: dict, id: str, test: dict, after: str | None):
 def merge(before: dict, main: dict, mine: dict) -> tuple[dict, list[str]]:
     """Main's list with what I changed since `before`."""
     both, said, none, last = copy.deepcopy(main), [], {"results": []}, None
+    news = lambda some, id: {key(one) for one in some["tests"][id]["results"]} - {key(one) for one in before["tests"][id]["results"]}
+    for id in before.get("tests", {}):  # taken out by one of us. It only stays if the other one has a new result of it
+        if id in main["tests"] and id not in mine["tests"] and not news(main, id):
+            del both["tests"][id]
     for id, test in mine["tests"].items():
         was = before.get("tests", {}).get(id, none)
+        if id in before.get("tests", {}) and id not in main["tests"] and not news(mine, id):
+            continue
         if id not in both.setdefault("tests", {}):
             put(both["tests"], id, {**test, "results": []}, last)
         there, last = both["tests"][id], id

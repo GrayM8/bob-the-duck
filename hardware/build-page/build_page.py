@@ -1,9 +1,9 @@
-"""Makes the build sheet: what to test, what to buy and how Bob goes together, on one page.
+"""Makes the build sheet: what to buy, what to check and how Bob goes together, on one page.
 
     cd hardware/model && uv run ../build-page/build_page.py     writes hardware/build-page/_out/index.html
 
-Counts, plastic, wire lengths, build steps and versions come from the 3D model, the prices from parts.toml. So nothing here
-has to be kept up to date by hand, and the page itself isn't in the repo.
+Counts, plastic, wire lengths, build steps and versions come from the 3D model, the prices from parts.toml, and the checks from
+docs/results.json. So nothing here has to be kept up to date by hand, and the page itself isn't in the repo.
 """
 
 import base64
@@ -19,6 +19,7 @@ import shopping
 from shopping import HERE, MODEL, Robot, Row, load, rows, spent_at, totals
 
 sys.path.insert(0, str(MODEL.parents[1] / "docs"))
+import results  # noqa: E402
 import versions  # noqa: E402
 
 import connections  # noqa: E402
@@ -139,35 +140,38 @@ def the_list(listed: list[Row]) -> str:
 
 def the_shops(listed: list[Row]) -> str:
     needed = [row for row in listed if not row.optional]
-    first, rest, found = spent_at(needed, first=True), spent_at(needed), []
+    bought, found = spent_at(needed), []
+    unknown = {row.shop for row in needed if row.flag == "No price yet"}
     for shop in load()["shop"]:
-        name, both = shop["name"], [bought for bought in (first, rest) if shop["name"] in bought]
-        if not both or shop.get("near"):
+        name = shop["name"]
+        if name not in bought or shop.get("near"):
             continue
-        ships = shopping.shipping({name: first[name]}) if name in first else 0
-        ships += shopping.shipping({name: rest[name]}) if name in rest else 0
-        spent = round(sum(bought[name] for bought in both), 2)
+        spent, ships = bought[name], shopping.shipping({name: bought[name]})
         words = "free" if not ships and "free_from" in shop else "in the price" if not ships else money(ships)
         guess = "" if shop.get("how") == "page" or not ships else " <span class='tag dash'>guess</span>"
-        notes = ["Two parcels: the tests, then the rest."] if len(both) == 2 and ships else []
-        notes += [f"Free from ${shop['free_from']}."] if not ships and "free_from" in shop else []
+        notes = [f"Free from ${shop['free_from']}."] if not ships and "free_from" in shop else []
         notes += [shop["note"]] if "note" in shop else []
-        found.append((spent, f'<tr><td>{escape(name)}{f"""<span class="small"><br>{escape(" ".join(notes))}</span>""" if notes else ""}</td><td class="n">{money(spent) if spent else "see board"}</td><td class="n">{words}{guess}</td></tr>'))
+        found.append((spent, f'<tr><td>{escape(name)}{f"""<span class="small"><br>{escape(" ".join(notes))}</span>""" if notes else ""}</td><td class="n">{money(spent) if spent else "no price yet" if name in unknown else "see board"}</td><td class="n">{words}{guess}</td></tr>'))
     return "\n".join(row for _, row in sorted(found, key=lambda one: -one[0]))
 
 
-# ---------------------------------------------------------------- what to test first
+# ---------------------------------------------------------------- what to check
 
 
 NUMBERS = ("No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight")
 
 
-def the_tests(listed: list[Row]) -> str:
-    said = []
-    for test in load()["test"]:
-        buys = [row for row in listed if row.test == test["id"] and not row.optional]
-        lines = "".join(f"<li><span>{escape(row.first_name)}</span><span>{money(row.first)}</span></li>" for row in buys)
-        said.append(f'<div class="test"><div><h3>{escape(test["name"])}</h3><p>{escape(test["do"])}</p><p class="why">{escape(test["why"])} {link(test["link"], "More about it")}</p></div><ul>{lines}</ul></div>')
+def checks() -> list[dict]:
+    """Those on real parts in docs/results.json, in their order."""
+    return [test for test in results.load()["tests"].values() if test["group"] == results.BENCH]
+
+
+def the_checks() -> str:
+    said = [
+        f'<li><span class="no">{number}</span><div><h3>{escape(one["name"])}</h3><p>{escape(one["how"])}</p>'
+        f'<p class="meta">It passes when {escape(one["goal"])}. {link(f"{REPO}/blob/main/{one["from"]}", "How to do it")}</p></div></li>'
+        for number, one in enumerate(checks(), 1)
+    ]
     return "\n".join(said)
 
 
@@ -285,7 +289,7 @@ def page(robot: Robot | None = None) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bob the Duck build sheet</title>
-<meta name="claude:search" content="Build sheet for Bob the Duck, a small two-legged companion robot: what to test before ordering, every part to buy with count, price, shop link and the day the price was read, the shops with shipping, labels for both ends of every cable, the build steps with the version of each part, a wiring picture and battery safety. Also called a parts list or bill of materials.">
+<meta name="claude:search" content="Build sheet for Bob the Duck, a small two-legged companion robot: every part to buy with count, price, shop link and the day the price was read, the shops with shipping, four checks on the real parts, labels for both ends of every cable, the build steps with the version of each part, a wiring picture and battery safety. Also called a parts list or bill of materials.">
 <link rel="icon" href="data:,">
 <style>
 {css}</style>
@@ -295,28 +299,18 @@ def page(robot: Robot | None = None) -> str:
 <div>
 <h1>Bob the Duck build sheet</h1>
 <p class="now">{escape(state())}</p>
-<p class="lede">Nothing has to be bought yet. {NUMBERS[len(load()["test"])]} tests come first, for {about(said["first"])}. They show whether the servos, the wire for the moving cables, the soles, the power board and the depth camera work as planned, before the big orders.</p>
+<p class="lede">Nothing has to be bought yet. It's one order, and {NUMBERS[len(checks())].lower()} short checks come with putting him together.</p>
 <p class="lede">{coming()}The list and the steps come from his 3D model.</p>
 </div>
 <dl class="figs">
 <div><dt>Everything for one robot</dt><dd>{about(said["robot"])}</dd></div>
-<div><dt>Tools and test gear</dt><dd>{about(said["tools"])}</dd></div>
+<div><dt>Tools</dt><dd>{about(said["tools"])}</dd></div>
 <div><dt>Shipping from {said["shops"]} shops</dt><dd>{about(said["ships"])}</dd><dd class="note">Mostly a guess, at $7 a parcel</dd></div>
 <div class="all"><dt>In all</dt><dd>{about(said["all"])}</dd><dd class="note">Without tax. {about(said["guessed"])} of it are guesses, shipping aside. Spares and extras would be {about(said["optional"])} more.</dd></div>
 </dl>
 </div></header>
 
 <main>
-<section class="band zone" id="first"><div class="wrap">
-<h2>Test these first</h2>
-<p class="sub">If one of them fails, the drawings change, and parts bought early would be wasted.</p>
-<div class="tests">
-{the_tests(listed)}
-</div>
-<p class="sumline"><span>For the tests, plus about {about(said["first_ships"])} of shipping</span><span>{money(said["first"])}</span></p>
-<p class="sumline"><span>The rest after that, plus about {about(said["rest_ships"])} of shipping</span><span>{money(said["rest"])}</span></p>
-</div></section>
-
 <section class="band" id="buy"><div class="wrap">
 <h2>What to buy</h2>
 <p class="sub">Prices in US dollars, read {span(days)}. Those from a web search can be older than that. A guess is marked as one. Look at the price again before you order.</p>
@@ -351,18 +345,26 @@ def page(robot: Robot | None = None) -> str:
 <div class="danger"><h3>Only this charger</h3><p>Use the 12.6 V charger from the list and put a label on it. Many power supplies have the same round plug: a 15 or 19 V one can set the battery on fire, and a plain 12 V one is no battery charger.</p></div>
 <div class="danger"><h3>Charging</h3><p>Switch him off first, or the charger can't tell when the battery is full. Stand him on something hard that can't burn, {link(NFPA, "never on a bed or couch")}, and {link(FEMA, "not below freezing or above 104 °F")}. Stay awake and near him. Unplug when its light turns green.</p></div>
 <div class="danger"><h3>Stop using the battery</h3><p>If it smells odd, gets too hot, leaks, makes noises, or changes shape or color. If it's safe, {link(NFPA, "move it away from anything that can burn and call 911")}. Don't charge one that was crushed, pierced or wet. Never put it in the trash: {link(EPA, "take it to a drop-off point")}.</p></div>
-<div class="danger"><h3>The first time</h3><p>The power board alone comes first, with a car bulb in the battery's wire, as in {link(REPO + "/tree/main/hardware/power-board-v3#tests", "its tests")}. The fuse goes in last. When his power goes, he collapses, so hold him.</p></div>
+<div class="danger"><h3>The first time</h3><p>The power board alone comes first, with a car bulb in the battery's place, by {link(REPO + "/tree/main/hardware/power-board-v3#before-the-battery-goes-on", "its checklist")}. The fuse goes in last. When his power goes, he collapses, so hold him.</p></div>
 </div>
 </div></section>
 
-<section class="band zone" id="wiring"><div class="wrap">
+<section class="band zone" id="checks"><div class="wrap">
+<h2>{NUMBERS[len(checks())]} checks</h2>
+<p class="sub">Only what is strictly necessary. Everything else he shows in use.</p>
+<ol class="build">
+{the_checks()}
+</ol>
+</div></section>
+
+<section class="band" id="wiring"><div class="wrap">
 <h2>The wiring</h2>
 <p class="sub">Drawn from the same 3D model. The colors only tell the wires apart: which ones the real wires get is not decided yet.</p>
 {the_wiring()}
 <p class="small">{link(REPO + "/blob/main/hardware/model/wiring.png", "The picture in full size")}</p>
 </div></section>
 
-<section class="band" id="labels"><div class="wrap">
+<section class="band zone" id="labels"><div class="wrap">
 <h2>Label both ends of every cable</h2>
 <p class="sub">Do it before a cable goes in. All servo sockets look alike, and the program can't notice two cables that are swapped. {link(PDF, "Print the labels at actual size")}, or write them by hand: each end gets the cable's number and where it goes. J1 to J12 are on the power board, and right and left are his own. {link(REPO + "/blob/main/hardware/model/cables.md", "How long to cut each cable")}</p>
 <table class="labels">
@@ -374,13 +376,13 @@ def page(robot: Robot | None = None) -> str:
 {f'<p class="small">{missing_labels()}</p>' if missing_labels() else ""}
 </div></section>
 
-<section class="band zone" id="build"><div class="wrap">
+<section class="band" id="build"><div class="wrap">
 <h2>How he goes together</h2>
 <p class="sub">Make and {link("#labels", "label the cables")} first. Then in this order, or something will be in the way. Each step names the versions of its parts. {link(REPO + "/blob/main/docs/versions.md", "What changed in each version")}</p>
 {the_steps(robot.model)}
 </div></section>
 
-<section class="band" id="open"><div class="wrap">
+<section class="band zone" id="open"><div class="wrap">
 <h2>Not known yet</h2>
 <ul class="plain">
 {the_questions(robot.model)}
