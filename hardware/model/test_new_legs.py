@@ -81,6 +81,14 @@ def test_the_robots_list_of_joints_calls_them_the_same():
     assert {joint: about["called"] for joint, about in said.items()} == {joint: robot.joint_name(joint) for joint in robot.SERVOS}
 
 
+def test_the_robots_program_knows_how_its_motion_sensor_hangs(items):
+    """robot/pins.toml says which of the sensor's own axes point ahead, left and up."""
+    said = tomllib.loads((HERE.parents[1] / "robot" / "pins.toml").read_text(encoding="utf-8"))["motion_sensor"]["axes"]
+    on_its_board = np.diag([-1, -1, 1])  # its x points to the board's -x and its y to -y, says SparkFun's drawing
+    way = np.round(turned(items["motion_sensor"].turn) @ on_its_board)
+    assert said == [f"{'+' if row.sum() > 0 else '-'}{'xyz'[np.abs(row).argmax()]}" for row in way]
+
+
 def test_the_loop_at_the_knee_stays_soft_and_under_the_cover():
     """Over the knee's whole travel: no tighter than 4 times the wire's thickness, and never past the cover's inside."""
     import wires

@@ -48,17 +48,30 @@ not_covered = "A program that goes wild and keeps talking keeps the power on. Th
 
 [too_much_current]
 sum = "current (register 69) x duty (register 60), added up over all 14 servos"  # they probably report the motor's current: at half voltage twice what the battery gives. Nobody has checked it
-stuck_above = 6.0  # A, for 2 s without a break: all servos limp, and say why
-warm_above = 3.5  # A, the mean of the last 60 s: sit down and rest for 2 minutes
+stuck_above = 6.0  # A
+stuck_for = 2.0  # s without a break: all servos limp, and say why
+warm_above = 3.5  # A, the mean of the last minute: sit down and rest
+over = 60.0  # s
+rest = 120.0  # s
+code = "robot/care.py, for this one and the next three"
 why = "The main fuse is slow just above its 7.5 A. In simulation he needs 3.8 A for 1 s while getting up and 1.6 A in the mean while walking, a quarter more with a nearly empty battery. All servos stuck take 12 A or more. At 3.5 A the board's switches reach about 80 C in 45 C air, by calculation."
 instead_of = "a leak alarm: this board doesn't measure the battery's current, so it can't compare."
 
 [battery]
-volts = "register 62 of a servo that holds still, the highest of all 14, mean over 10 s"
+volts = "register 62, the highest of all 14, mean over 10 s. One of them always holds still enough"
+over = 10.0  # s
+sit_below = 10.0  # V, 3.3 for each cell. While he walks that is about a tenth of it left. A guess
+let_go_below = 9.5  # V. He lets go before the battery's own protection cuts everything off at once, at about 9. A guess
 why = "The board doesn't measure the battery. Between battery and servo about 0.1 V gets lost at 2 A, so the reading is a bit low, which is the safe side."
 
+[too_hot]
+sit_above = 65.0  # C, of any servo. By the maker's table it lets go by itself at 70
+rest = 300.0  # s. A guess, about as long as a servo takes to get warm
+why = "A servo that lets go by itself in the middle of a step means a fall."
+
 [bad_answers]
-count = "for each leg and the neck, over 10 s"
+count = "for each of the board's servo plugs, over 10 s"
+over = 10.0  # s
 warn_above = 0.01  # share of all answers. A guess
 why = "Shows a worn plug or a bad ground before it fails."
 

@@ -593,6 +593,8 @@ class Bob(Duck):
     ACTION_SCALE = 0.25
     STEP_PERIOD = STEP_PERIOD
     MEMORY = 4  # how many past ticks the policies see, now included
+    CROUCH = {"hip_pitch": 0.74, "knee": 1.48, "ankle": -0.78}  # rad, where he rests: 25 mm lower, just as steady
+    CROUCHES_IN = 2.0  # s
     GETUP_FORCE = 0.75  # of that limit, so 60 % of full force, to go easy on the battery
 
     def __init__(
@@ -628,6 +630,13 @@ class Bob(Duck):
 
         self.command = np.zeros(3)  # forward, sideways, turn
         self.hold = False  # True keeps it from getting up, even halfway
+        self.rest = False  # True lets it crouch and hold still, once it stands, until it is False again
+        self.quiet = 0.0  # s since somebody wanted it to walk
+        self.crouch = stand.copy()
+        for joint, angle in self.CROUCH.items():
+            for side in ("left", "right"):
+                away = -1 if (side, joint) == ("left", "hip_pitch") else 1
+                self.crouch[JOINTS.index(f"{side}_{joint}")] = away * angle
         self.limp = False  # True takes the force out of all its servos until it is False again
         self.strength = 1.0  # share of its usual force, or one for each. It only gets up with all
         self.slowly = np.inf  # rad/s, no goal moves faster than this until it stands again
@@ -639,20 +648,21 @@ class Bob(Duck):
         self.start("walking")
 
     def start(self, doing: str):
-        """Walking, falling, lying still after a fall, or getting up."""
+        """Walking (or standing), sitting, falling, lying still after a fall, or getting up."""
         self.doing = doing
         self.fall.reset()
         self.head_pose = np.zeros(4)  # in the order of HEAD, ours to set while walking
         self.action = np.zeros(len(LEGS) if doing == "walking" else len(JOINTS))
         self.time = 0.0
         self.steady = 0.0  # s
+        self.sunk = 0.0  # how far down it is while sitting, up to 1
         self.seen = None
         self.leveler = Steady(self.LEVEL) if self.LEVEL else None
         self.push()
 
     def push(self):
         """Sets how hard its servos may push, from what it is doing and what they are allowed."""
-        share = {"walking": 1.0, "falling": 0.0}.get(self.doing, self.GETUP_FORCE)
+        share = {"walking": 1.0, "sitting": 1.0, "falling": 0.0}.get(self.doing, self.GETUP_FORCE)
         shares, live = np.zeros(self.model.nu), np.ones(self.model.nu)
         shares[self.ctrl] = 0.0 if self.limp else share * self.strength
         live[self.ctrl] = self.live
@@ -716,6 +726,11 @@ class Bob(Duck):
             self.targets = self.keep_off_the_stops(self.stand + GETUP_SCALE * self.action)
             step = self.slowly * TICK
             self.targets = np.clip(self.targets, before - step, before + step)
+        elif self.doing == "sitting":
+            step = TICK / self.CROUCHES_IN
+            self.sunk = float(np.clip(self.sunk + (step if self.rest else -step), 0.0, 1.0))
+            goal = self.stand + (self.crouch - self.stand) * (0.5 - 0.5 * np.cos(np.pi * self.sunk))
+            self.targets = np.clip(goal, before - TICK, before + TICK)  # 1 rad/s
         for joint, slowly in self.easy.items():
             step = slowly * TICK
             self.targets[joint] = np.clip(self.targets[joint], before[joint] - step, before[joint] + step)
@@ -734,16 +749,21 @@ class Bob(Duck):
 
     def choose(self):
         """In a fall: let go until it has come to rest, hold still, get up, then walk on."""
+        self.quiet = self.quiet + TICK if np.abs(self.command).max() < 0.03 else 0.0
         turning = np.linalg.norm(self.data.sensor("gyro").data)
         angles = self.data.qpos[self.qpos]
         if self.limp:
             if self.doing != "falling":
                 self.start("falling")
             self.steady = 0.0
-        elif self.doing == "walking" and self.LET_GO:
+        elif self.doing in ("walking", "sitting") and self.LET_GO:
             spin, down, *_ = self.sense()
             if self.fall.step(down, spin) or self.fallen:
                 self.start("falling")
+            elif self.doing == "walking" and self.rest and self.quiet > 1.0:
+                self.start("sitting")
+            elif self.doing == "sitting" and not self.rest and self.sunk == 0:
+                self.start("walking")
         elif self.doing == "falling":
             self.steady = self.steady + TICK if turning < self.CALM else 0.0
             if self.steady > 0.1 or self.time > 1.5:

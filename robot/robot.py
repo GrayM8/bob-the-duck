@@ -14,7 +14,7 @@ from nearby import Sight
 
 @dataclass(frozen=True)
 class State:
-    doing: str  # "standing", "walking", "fallen" or "getting up"
+    doing: str  # "standing", "walking", "sitting", "fallen" or "getting up"
     speed: float  # m/s over the ground
     tilt: float  # rad from upright
     battery: float  # percent
@@ -29,7 +29,8 @@ class State:
 
     @property
     def down(self) -> bool:
-        return self.doing in ("fallen", "getting up")
+        """Not on its feet and ready to walk."""
+        return self.doing in ("sitting", "fallen", "getting up")
 
 
 @dataclass(frozen=True)
@@ -87,6 +88,12 @@ class Robot(Protocol):
 
     def stop(self) -> None:
         """Hold still until the next drive(): stand, or lie there if it is down."""
+
+    def sit(self) -> None:
+        """Stand still, then crouch and rest, until the next drive()."""
+
+    def let_go(self) -> None:
+        """Take the power from all servos at once, until the next drive(). It sinks down."""
 
     # Another thread calls this one, and only while somebody is watching.
 

@@ -11,9 +11,10 @@ from dataclasses import dataclass
 import numpy as np
 
 from blocked import Blocked
+from care import Care
 from edges import Edges
 from nearby import Sight
-from robot import State
+from robot import Said, State
 
 # When several want something, the first of these that is still sending gets it. Stop beats
 # them all. Only the app exists so far. The others should send only while they want control.
@@ -63,6 +64,7 @@ class Wish:
 class Orders:
     walk: np.ndarray  # m/s, m/s and rad/s
     look: np.ndarray  # rad, up and left
+    rest: str = ""  # "sit" or "let go", instead of both
 
 
 class Control:
@@ -73,6 +75,7 @@ class Control:
         self.lock = threading.RLock()
         self.edges = edges
         self.blocked = Blocked()
+        self.care = Care()
         self.wishes = {source: Wish() for source in SOURCES}
         self.driver = None  # whichever page is driving
         self.number = -1  # of its last command
@@ -128,7 +131,7 @@ class Control:
 
     def carry_on(self, page):
         with self.lock:
-            if page is self.driver:
+            if page is self.driver and self.care.carry_on():
                 self.stopped = False
 
     def walk_on(self, page):
@@ -165,11 +168,14 @@ class Control:
         fresh = (one for one, wish in self.wishes.items() if now - wish.heard < SILENCE)
         return next(fresh, None)
 
-    def step(self, state: State, now: float) -> Orders | None:
+    def step(self, state: State, now: float, said: Said = Said()) -> Orders | None:
         """What to do right now, or None to hold still. Call it about 50 times a second."""
         with self.lock:
             passed = min(now - self.last_step, 0.1) if self.last_step is not None else 0.0
             self.last_step = now
+            self.care.step(said, passed)
+            if self.care.wants:
+                self.stopped = True
             self.down = state.down
             # A servo that he can stand without: he stops until the driver has read it.
             if state.stay or (state.problem and not self.problem and not state.down):
@@ -189,6 +195,8 @@ class Control:
                         self.edges.forget()
                 else:
                     self.look_goal[:] = self.look
+                if self.care.wants:
+                    return Orders(self.walk.copy(), self.look.copy(), self.care.wants)
                 return None if self.stopped else Orders(self.walk.copy(), self.look.copy())
 
             for wish in self.wishes.values():

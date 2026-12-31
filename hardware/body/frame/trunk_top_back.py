@@ -33,6 +33,7 @@ J4 = [(-53.5, 60.0), (-53.5, 68.5)] # x, z of two on each side, from the bay of 
 PAD = .1                            # round J4 the foot is this much wider, so that tightening it hardly bends the deck's wall
 HOLLOW = 5.0, -57.9                 # radius, and where it leaves the foot: the corner between foot and rail. The deck's wall starts right in front of it, so it is cut backward into the rail
 SKIN = .2                           # one printed layer
+BEVEL = .6                          # of the cable slot's lower edge
 EAR = 3.2                           # plastic under J2's heads. They must stay in front of the power board, which starts at -65.5
 
 
@@ -84,7 +85,10 @@ def build(for_printing=False):
     """for_printing: with a skin of one layer over the holes of the two upper screws, so that the seats for their heads don't droop. The screws break it."""
     s = both(half())
     # the motion sensor's cable: up through the shelf, then past the front edge of the shield. The slot is narrow because the battery pulls along it in a fall. The plug, 5 x 3 mm, goes through lengthwise
-    s -= prism("top", [(-74, -2.8, 2.79), (-74, 2.8, 2.79), (-67.5, 2.8, 2.79), (-67.5, -2.8, 2.79)], SHELF[0] - 1, SHELF[1] + RIM + 1)
+    slot = outline([(-74, -2.8, 2.79), (-74, 2.8, 2.79), (-67.5, 2.8, 2.79), (-67.5, -2.8, 2.79)])
+    s -= prism("top", slot, SHELF[0] - 1, SHELF[1] + RIM + 1)
+    # its lower edge in front is beveled, because the cable bends round it right behind its plug. Not farther back: there the battery's pull runs past
+    s -= Pos(-70.29, 0, SHELF[0] + BEVEL / 2) * Cone(2.79 + BEVEL, 2.79, BEVEL) & box(-68.6, -60, -9, 9, 40, 60)
     s -= prism("top", [(-65.2, -6.5, 2), (-65.2, 6.5, 2), (-50, 6.5), (-50, -6.5)], SHIELD[0] - 1, SHIELD[1] + 1)
     for x, y in POWER:
         s += post(x, y)

@@ -26,6 +26,7 @@ export function notice(now: Situation): string {
   if (state.problem && (state.stopped || state.doing === "fallen")) return state.problem;
   if (state.doing === "fallen" && state.stopped) return "He fell. Carry on to let him get up.";
   if (state.doing === "fallen") return "He fell. He gets up by himself in a moment.";
+  if (state.doing === "sitting") return state.stopped ? "He is resting." : "He gets up from his rest. You can drive again after that.";
   if (state.doing === "getting up") return "He is getting up. You can drive again after that.";
   if (state.driver === "controller") return "The controller is driving.";
   if (state.stopped && state.driver === "you") return "Stopped. Press Carry on to drive again.";
