@@ -104,14 +104,14 @@ MADE = {  # servo cables made to length, by the servo they lead to, and why
 }
 NECK = "Lies in the flat bundle up the neck. Both pairs share one locking plug at the board. The regulator sits beside the computer, so its 5 volts don't sag on a long wire."
 TAIL = "On the tail's locking plug."
-KEY = "On the tail's locking plug. It only carries a few thousandths of an ampere. Solder it to the little board behind the key."
+KEY = "On the tail's locking plug. It only carries a few thousandths of an ampere. Solder it to the little board behind the key. Fold its other bare end double before you press the plug's contact on, because the contact is made for thicker wire, and pull on it afterward."
 
 SIGNAL = "The wire with 51 thin strands (bending_wire.md), side by side and flat all the way through the neck. Not twisted: that would be too thick for the tray. Tie them with thread every 2 cm, loosely, so that they can slide a little."
 
 
 def wires() -> list[Wire]:
     def wire(id, name, start, end, carries="11.1 V", note="", gauge="22 AWG", long=None, way=None):
-        return Wire(id, name, start, end, way or board_cables.way(id), {"18 AWG": power.WIRE_18, "22 AWG": 1.7, "24 AWG": 1.4}[gauge], color=connections.color(id), carries=carries, gauge=gauge, long=long, decided=False, note=note)
+        return Wire(id, name, start, end, way or board_cables.way(id), {"18 AWG": power.WIRE_18, "22 AWG": 1.7, "26 AWG": 1.4}[gauge], color=connections.color(id), carries=carries, gauge=gauge, long=long, decided=False, note=note)
 
     def servo(id, name, socket, end, note, part=None, long=None, way=None):
         return Wire(id, name, f"power_board.{socket}", end, way or board_cables.way(id), flat=(4.6, 1.5), color=connections.color(id), carries="11.1 V, ground and servo data", gauge="22 AWG", part=part, long=long, decided=False, note=note)
@@ -124,12 +124,12 @@ def wires() -> list[Wire]:
         wire("board_minus", "Plug to power board, minus", "battery_plug_male.minus", "power_board.battery minus", minus, LEAD, "18 AWG"),
         # The tail's cable, with one plug: seven wires on six pins, because the two ground wires share one
         wire("jack_plus", "Charging jack, plus", "charging_jack.plus", "power_board.charger plus", plus, TAIL + " Charging works while he is switched off."),
-        wire("jack_minus", "Charging jack, minus", "charging_jack.minus", "power_board.ground", minus, TAIL + " Crimp it into one contact together with the button's ground wire."),
-        wire("button_feed", "Power button, supply", "power_board.feed", "button_board.feed", "signal", KEY, "24 AWG"),
-        wire("button_on", "Power button, main switch", "button_board.on", "power_board.on", "signal", KEY, "24 AWG"),
-        wire("button_on_2", "Power button, timer", "button_board.on 2", "power_board.on 2", "signal", KEY, "24 AWG"),
-        wire("button_light_wire", "Power button, light", "power_board.light", "button_board.light", "signal", KEY, "24 AWG"),
-        wire("button_ground", "Power button, ground", "button_board.ground", "power_board.ground", minus, KEY, "24 AWG"),
+        wire("jack_minus", "Charging jack, minus", "charging_jack.minus", "power_board.ground", minus, TAIL + " Solder the button's ground wire onto it a little before the plug: two wires are too thick for one contact."),
+        wire("button_feed", "Power button, supply", "power_board.feed", "button_board.feed", "signal", KEY, "26 AWG"),
+        wire("button_on", "Power button, main switch", "button_board.on", "power_board.on", "signal", KEY, "26 AWG"),
+        wire("button_on_2", "Power button, timer", "button_board.on 2", "power_board.on 2", "signal", KEY, "26 AWG"),
+        wire("button_light_wire", "Power button, light", "power_board.light", "button_board.light", "signal", KEY, "26 AWG"),
+        wire("button_ground", "Power button, ground", "button_board.ground", "power_board.ground", minus, "It only carries a few thousandths of an ampere. Solder one end to the little board behind the key, the other onto the charging jack's ground wire, a little before the tail's plug.", "26 AWG"),
         # Servo cables
         servo("left_cable", "Cable to the left leg", "left hip", "left_hip_yaw_servo.a", SHORT),
         servo("right_cable", "Cable to the right leg", "right hip", "right_hip_yaw_servo.b", SHORT),

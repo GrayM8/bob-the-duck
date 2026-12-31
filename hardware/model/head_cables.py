@@ -93,6 +93,8 @@ WAYS = {
     # thick as the USB 3 cable it may need one day
     "usb_antennas_cable": Way("usb_antennas.cable", "usb_antennas_end.cable", 3.5, by=(behind(-1, 2), behind(1, 2), ((-18, 60, 180.6), (0.95, 0.25, -0.17)), wall(10, 0), wall(52, 0), ((79, 67.2, 196.7), Z), ((60, 66.8, 214.4), (-1, 0, 0)))),
     "usb_camera_cable": Way("usb_camera.cable", "usb_camera_end.cable", 3.5, soft=14.6, by=(behind(-1, 1), behind(1, 1), ((-18, 63.6, 180.6), (0.95, 0.25, -0.17)), wall(10, 1), wall(52, 1))),
+    # The next two and the speaker's were found for wire of 1.15 mm. Today's is 1.4 thick, but soft silicone: it still fits there, even at 1.5, and
+    # bends no tighter than 3.4 times its thickness
     "ears_5v": Way("split_5v.3", "ears_board.usb 5 V", 1.15, soft=4.75, by=(bridge(1, 3), ((85.2, 60.2, 172), (-0.9987, -0.0504, 0)))),
     "ears_ground": Way("split_ground.5", "ears_board.usb GND", 1.15, soft=4.65, by=(bridge(-1, 5), crossing(93.6, 1.15), ((78.3, 61.4, 171.9), (-0.9826, -0.1856, 0)))),
     "board_in_5v": Way("split_5v.2", "head_board.5 V in", 1.7, by=(bridge(1, 2), ((95.5, 34.2, 178.6), (-0.13, 0.97, 0.22)))),
