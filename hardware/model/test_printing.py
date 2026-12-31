@@ -2,12 +2,12 @@
 
 import numpy as np
 import pytest
-from manifold3d import Manifold
+from manifold3d import CrossSection, Manifold
 
 import printing
 from closest import over_all_poses
 from frame_parts import ALL
-from layers import Layers, turn_up
+from layers import HEIGHT, Layers, turn_up
 from overhangs import overhangs
 from thin_walls import thin_skins, thin_walls
 
@@ -124,12 +124,28 @@ def test_every_part_has_a_way_up():
     assert not [id for id in printing.items() if printing.plain(id) not in printing.WAY], "say in printing.py which way is up for them"
 
 
-@pytest.mark.parametrize("id", ["head_neck_link", "new_right_shin_plate", "head_pad_left", "soft_pad"])
+@pytest.mark.parametrize("id", ["head_neck_link", "new_right_shin_plate", "head_pad_left", "soft_pad", "trunk_bottom"])
 def test_the_print_file_is_what_was_checked(id):
     """The same size, standing on the bed."""
     item = printing.items()[id]
     box, size = printing.print_file(item).bounding_box(), printing.lying(item).size
     assert box.min.Z == pytest.approx(0, abs=1e-3) and (box.size.X, box.size.Y, box.size.Z) == pytest.approx(tuple(size), abs=0.1)
+
+
+def test_a_screw_hole_over_a_pocket_is_closed_and_nothing_else_is():
+    """Only for one layer, and only where a screw's head sits."""
+    item = printing.items()["trunk_bottom"]
+    before, after, holes = printing.drawn(item), printing.lying(item), printing.skins(item)
+    assert sorted(hole.screw for hole in holes) == [f"carrier_screw_{k}" for k in (1, 2, 3, 4)]
+    for hole in holes:
+        pen = CrossSection.circle(1.5, 24).translate(hole.spot)
+        layer = round(hole.low / HEIGHT)
+        for part, closed in ((before, (0, 0, 0)), (after, (0, 1, 0))):
+            assert [round((pen ^ part.cuts[layer + k]).area() / pen.area()) for k in (-1, 0, 1)] == list(closed)
+    assert after.solid.volume() - before.solid.volume() == pytest.approx(4 * 0.2 * np.pi * 1.7**2, rel=0.1)
+    assert not printing.skins(printing.items()["trunk_top_front"])  # holes, but no pocket below them
+    button = printing.items()["button_housing"]
+    assert [hole.screw for hole in printing.pockets(button, printing.drawn(button))] == [""]  # its shaft goes through this one
 
 
 def test_the_page_is_up_to_date():

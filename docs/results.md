@@ -1153,7 +1153,7 @@ Whoever does one adds what came out: `python docs/results.py add its-short-name 
 
 <details><summary>How to do each of them</summary>
 
-1. **The small fit test, before the big parts.** Print it in both hard plastics, about 18 g each, and try screws, inserts, a bearing and a servo in it. Program: `cd hardware/model && uv run python fit_test.py`. [More about it](../hardware/model/FIT_TEST.md).
+1. **The small fit test, before the big parts.** Print the one for each hard plastic, together 9 g and half an hour, and try inserts, screws, the bearings and a servo in it. It also has a screw hole that a thin skin closes, as many big parts do. Program: `cd hardware/model && uv run python fit_test.py`. [More about it](../hardware/model/FIT_TEST.md).
 2. **One servo with both horns on, before the legs.** Two minutes with calipers, on one of the 14: put both horns on, tighten their screws and measure. If it's another number, only the spacer in the thigh gets another length, or a shim goes under the free horn. [More about it](../hardware/body/README.md#how-a-lower-leg-works).
 3. **The power board, before the battery goes on.** One sitting with a meter, a 9 V block and a car bulb in the battery's place, by the checklist on the board's page. [More about it](../hardware/power-board-v3/README.md#before-the-battery-goes-on).
 4. **The first switch-on, hanging on a strap.** Hang him up so that his feet touch nothing, with a hand at the key on his back. Switch him on, freeze the program for 2 seconds, and after five minutes feel whether a servo or the power board gets hot. [More about it](../hardware/power-board-v3/README.md#the-first-switch-on).

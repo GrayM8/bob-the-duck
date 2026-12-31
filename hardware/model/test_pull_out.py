@@ -46,6 +46,8 @@ def test_what_is_gone_before_its_turn():
     pin = thing("pin", brick, order=8, held_by=("gear",)).item
     far = thing("far", brick, area="head").item
     rest = thing("rest", brick, order=7).item
-    items = [shell, lid, screw, gear, pin, far, rest]
+    insert = thing("insert_m3", brick, order=8, held_by=("rest",)).item
+    items = [shell, lid, screw, gear, pin, far, rest, insert]
     assert gone_before(gear, items) == {"shell", "lid", "screw", "gear", "pin", "far"}
     assert gone_before(shell, items) == {"lid", "gear", "shell"}
+    assert gone_before(insert, items) == {item.id for item in items}  # it was in before anything else
