@@ -291,9 +291,9 @@ cable("computer", (130.5, 47.2), (130.5, 51.4), (95, 51.4), (95, 92.4), of="serv
 card(93.6, 92.4, 110.4, 97.6, "Pin guard", "Keeps 12 V off the pins", size=11)
 for x in (99, 104):
     cable("computer", (x, 97.6), (x, 99), of="servo_link")
-tag(95, 60, "Three thin wires,\n30 AWG")
+tag(95, 60, "Three thin wires,\n29 AWG")
 cable("sensor", (58.5, 45), (58.5, 54), (74.5, 54), (74.5, 76.5), (92, 76.5), (92, 99), of="motion_sensor")
-tag(74.5, 66, "Four thin wires, 30 AWG,\nsmall plug below,\nthe Pi's pins above")
+tag(74.5, 66, "Four thin wires, 29 AWG,\nsmall plug below,\nthe Pi's pins above")
 
 # 5 V: one way only for the computer, one for all the rest
 card(56, 80.6, 79, 89.6, "5 V regulator", "Turns battery power\ninto 5 V, up to 5.5 A", chip_icon("#1d5fa8"))

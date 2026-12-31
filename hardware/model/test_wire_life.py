@@ -15,12 +15,7 @@ WALKING, LOOKS = 300, 100_000  # hours, and looks to both sides, that every cabl
 
 # Cables that don't yet, and how long they have to last at least, so that they only get better. This list may only get
 # shorter. While a cable is in it, the main README has to say when to look at it.
-KNOWN: dict[tuple[str, str], int] = {  # in the tray that lets the head turn. A flat cable there is being looked at
-    ("look", "head_yaw_servo_cable"): 27_000,
-    ("look", "regulator_plus"): 40_000,
-    ("look", "regulator_minus"): 46_000,
-    ("look", "neck_ground"): 64_000,
-}
+KNOWN: dict[tuple[str, str], int] = {}
 
 
 @pytest.fixture(scope="module")

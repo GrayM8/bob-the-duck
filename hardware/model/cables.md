@@ -4,7 +4,7 @@ Written by `uv run wiring.py` from the 3D model, so don't change it by hand. Not
 
 Color of the real wires: not decided yet. The lengths have room for the bends and 12 mm to strip at each end.
 
-**22 AWG fine** is the wire with 168 thin strands, for everything that bends as he moves: [which one and why](bending_wire.md). By our calculation ordinary wire of the same thickness breaks there several times sooner. All the others can be ordinary silicone wire.
+**22 AWG fine** is the wire with 168 thin strands, for everything that bends as he moves: [which one and why](bending_wire.md). By our calculation ordinary wire of the same thickness breaks there several times sooner. **29 AWG** is a thin one with 51 strands, for the signals up the neck. All the others can be ordinary silicone wire.
 
 ## To cut and crimp
 
@@ -35,11 +35,13 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 | Cable to the right ankle servo | Right knee servo | Right ankle servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the neck | Power board | Neck servo | 3 x 22 AWG | not cut, 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the head nod servo | Neck servo | Head nod servo | 3 x 22 AWG fine | 130 mm | Molex 5264 3-pin | Molex 5264 3-pin |
-| Cable to the head turn servo | Head nod servo | Head turn servo | 3 x 22 AWG fine | 630 mm | Molex 5264 3-pin | Molex 5264 3-pin |
+| Cable to the head turn servo | Head nod servo | Head turn servo | 3 x 22 AWG fine | 640 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Cable to the head tilt servo | Head turn servo | Head tilt servo | 3 x 22 AWG fine | 150 mm | Molex 5264 3-pin | Molex 5264 3-pin |
 | Neck, second ground wire | Power board | Blank plug | 1 x 22 AWG fine | 590 mm | 22 AWG wire, soldered | 22 AWG wire |
 | Regulator, plus (two wires) | Power board | 5 volt regulator | 2 x 22 AWG fine | 520 mm | Micro-Fit 3.0, 4 pins | two solder holes 1.02 mm, 2.54 apart |
-| Regulator, minus (two wires) | Power board | 5 volt regulator | 2 x 22 AWG fine | 510 mm | Micro-Fit 3.0, 4 pins | two solder holes 1.02 mm, 2.54 apart |
+| Regulator, minus (two wires) | Power board | 5 volt regulator | 2 x 22 AWG fine | 520 mm | Micro-Fit 3.0, 4 pins | two solder holes 1.02 mm, 2.54 apart |
+| Servo board to the computer | Servo board | Pin guard | 3 x 29 AWG | 600 mm | 2.54 mm pins | 3 solder holes 1.0 mm |
+| Motion sensor to the computer | Motion sensor | Raspberry Pi 5 with fan | 4 x 29 AWG | 580 mm | SH1.0 4-pin (Qwiic) | crimped contacts in a 2 x 7 housing over pins 1 to 14 |
 | Regulator to computer, 5 V | 5 volt regulator | Raspberry Pi 5 with fan | 1 x 22 AWG | 270 mm | solder hole 1.02 mm | 2 crimped contacts in the 2 x 7 housing over pins 1 to 14 |
 | Regulator to computer, ground | 5 volt regulator | Raspberry Pi 5 with fan | 1 x 22 AWG | 280 mm | solder hole 1.02 mm | 2 crimped contacts in the 2 x 7 housing over pins 1 to 14 |
 | Regulator to lever connector, 5 V | 5 volt regulator | Head's 5 V connector | 1 x 22 AWG | 300 mm | solder hole 1.02 mm | bare wire, 11 mm, 24 to 12 AWG |
@@ -65,7 +67,7 @@ Color of the real wires: not decided yet. The lengths have room for the bends an
 | Lamp's switch | Raspberry Pi 5 with fan | Head's little board | 1 x 29 AWG | 240 mm | 1 crimped contact in the 2 x 7 housing over pins 1 to 14 | solder hole 1.0 mm |
 | Cooler's fan | Raspberry Pi 5 with fan | Raspberry Pi 5 with fan | 4 x its own cable | its own, about 47 mm | SH1.0 4-pin | from inside the fan |
 
-Wire in all, without anything spare: 0.2 m of 18 AWG, 2.4 m of 22 AWG, 10.2 m of 22 AWG fine, 1.2 m of 24 AWG, 0.7 m of 26 AWG, 0.8 m of 28 AWG, 0.5 m of 29 AWG, 0.7 m of thin USB 2 cable, 0.9 m of thin USB 2 cable without its jacket.
+Wire in all, without anything spare: 0.2 m of 18 AWG, 2.4 m of 22 AWG, 10.3 m of 22 AWG fine, 1.2 m of 24 AWG, 0.7 m of 26 AWG, 0.8 m of 28 AWG, 4.6 m of 29 AWG, 0.7 m of thin USB 2 cable, 0.9 m of thin USB 2 cable without its jacket.
 
 ## What to watch for
 
@@ -99,6 +101,8 @@ Wire in all, without anything spare: 0.2 m of 18 AWG, 2.4 m of 22 AWG, 10.2 m of
 - **Neck, second ground wire:** carries ground. Soldered to the board. At the other end one contact in the blank plug, held by a drop of hot glue.
 - **Regulator, plus (two wires):** carries 11.1 V. Lies in the flat bundle up the neck. Both pairs share one locking plug at the board. The regulator sits beside the computer, so its 5 volts don't sag on a long wire.
 - **Regulator, minus (two wires):** carries ground. Lies in the flat bundle up the neck. Both pairs share one locking plug at the board. The regulator sits beside the computer, so its 5 volts don't sag on a long wire.
+- **Servo board to the computer:** carries what the computer sends, ground and what the servos answer. The wire with 51 thin strands (bending_wire.md), side by side and flat all the way through the neck. Not twisted: that would be too thick for the tray. Tie them with thread every 2 cm, loosely, so that they can slide a little. In the turn tray they are tied to the regulator's plus wires. If one breaks, the servos lose their power within 0.7 s and he falls.
+- **Motion sensor to the computer:** carries clock, 3.3 V, data and ground. The wire with 51 thin strands (bending_wire.md), side by side and flat all the way through the neck. Not twisted: that would be too thick for the tray. Tie them with thread every 2 cm, loosely, so that they can slide a little. In this order, so that the two signals don't touch, and with ground beside the 11.1 V wires. In the turn tray they are tied to the regulator's ground wires. The first plug is cut off a ready-made cable, PRT-17258.
 - **Regulator to computer, 5 V:** carries 5 V. Goes up in front of the bar over the regulator and along the right rail of the deck, then round the computer's front edge to its pins. Solder two pieces of the same wire, both 25 mm long, to its end, one for each pin. Like that both pins carry the same. Put a tie round both wires behind the computer, so they can't swing.
 - **Regulator to computer, ground:** carries ground. Goes up in front of the bar over the regulator and along the right rail of the deck, then round the computer's front edge to its pins. Solder two pieces of the same wire, both 25 mm long, to its end, one for each pin. Like that both pins carry the same. Put a tie round both wires behind the computer, so they can't swing.
 - **Regulator to lever connector, 5 V:** carries 5 V. Goes up in front of the bar over the regulator, along the right rail of the deck and down in front.
@@ -128,5 +132,3 @@ Wire in all, without anything spare: 0.2 m of 18 AWG, 2.4 m of 22 AWG, 10.2 m of
 
 | From | To | Wire | Length | Why |
 |---|---|---|---|---|
-| Computer, over a small guard on its pins | Servo board | 3 x 30 AWG | about 670 mm | Its way up the neck, on top of the regulator's wires, is still being worked out. |
-| Motion sensor | Computer | 4 x 30 AWG | about 610 mm | Its way up the neck, on top of the regulator's wires, is still being worked out. |

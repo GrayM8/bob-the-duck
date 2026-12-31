@@ -23,7 +23,6 @@ COLORS = {  # by job: the color, and what the wiring picture calls it
     "ribbon": ("#8fa3b8", "camera picture or sound"),
 }
 UNDECIDED = "not decided yet"  # the real color, for the cable list
-BUSY = "Its way up the neck, on top of the regulator's wires, is still being worked out."
 
 
 @dataclass(frozen=True)
@@ -65,8 +64,8 @@ ALL = [
     Connection("tilt", "Head turn servo", "Head tilt servo", "servo", ("head_roll_servo_cable",)),
     Connection("neck_ground", "Power board", "Blank plug in the head tilt servo", "ground", ("neck_ground",)),
     Connection("regulator", "Power board", "5 V regulator", "battery", ("regulator_plus", "regulator_minus")),
-    Connection("servo_link", "Computer, over a small guard on its pins", "Servo board", "computer", open=BUSY, gauge="3 x 30 AWG", long=670),
-    Connection("motion_sensor", "Motion sensor", "Computer", "sensor", open=BUSY, gauge="4 x 30 AWG", long=610),
+    Connection("servo_link", "Computer, over a small guard on its pins", "Servo board", "computer", ("servo_link",)),
+    Connection("motion_sensor", "Motion sensor", "Computer", "sensor", ("sensor_cable",)),
     # ---- in the head
     Connection("computer_power", "5 V regulator, first hole", "Computer's pins 2, 4, 6 and 14", "5 V", ("computer_5v", "computer_ground")),
     Connection("split_power", "5 V regulator, second hole", "5 V split", "5 V", ("split_in_5v", "split_in_ground")),

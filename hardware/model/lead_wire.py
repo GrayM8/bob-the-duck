@@ -375,12 +375,13 @@ def loop(names, angles, on: str, start, end, long: float, room: float, fields: l
         near = min(shapes, key=lambda other: np.linalg.norm(np.subtract(other, at)), default=None)
         line = spread(guess, len(guess)) if near is None else shapes[near].copy()
         share = np.linspace(0, 1, len(line))[:, None]
-        line = line + (1 - share) * (a - line[0]) + share * (b - line[-1])
+        hold = lambda line: line + (1 - share) * (a - line[0]) + share * (b - line[-1])  # noqa: E731
+        line = hold(line)
         for (was, gap), (now, _) in zip(others(near), others(at)) if near is not None else ():  # stay on the same side of the other wires
             apart = np.linalg.norm(shapes[near][:, None] - was[None], axis=2)
             spot = apart.argmin(1)
             along = shapes[near] + now[np.round(spot * (len(now) - 1) / (len(was) - 1)).astype(int)] - was[spot]
-            line += np.clip(2 - apart.min(1) / gap, 0, 1)[:, None] * (along - line)
+            line = hold(line + np.clip(2 - apart.min(1) / gap, 0, 1)[:, None] * (along - line))
         far = np.minimum(np.arange(len(line)), np.arange(len(line))[::-1]) * long / (len(line) - 1)
         turns = [check.between(moved[on], moved[body])[0] for body in (start[0], end[0])]
         if near is None:

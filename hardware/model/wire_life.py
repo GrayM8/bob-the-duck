@@ -30,6 +30,7 @@ STEPS = Path(__file__).with_name("steps.npz")
 LOOK_TIME = 8.0  # s, as in training/record_joints.py
 FINE = 0.05  # mm, a strand of the wire chosen for the cables that bend: 22 AWG with 168 strands, see bending_wire.md
 ORDINARY = 0.08  # the same for ordinary silicone wire, with 60 strands
+THIN = 0.04  # the same for the 29 AWG wire of the signals up the neck. It only comes with these
 SMALL = 2e-4  # swings below this don't count: far under what copper takes for ever
 
 
@@ -114,6 +115,7 @@ def bends(wire, items: dict, poses: list[dict], moved: list[dict]) -> tuple[np.n
             sides[a + 1 : b] = (np.cos(angle) * loose + np.sin(angle) * np.cross(way[a : b + 1], loose))[1:-1]
         change = np.diff(way, axis=0) / ((long[1:] + long[:-1]) / 2)[:, None]
         found.append(np.stack([(change * sides[:-1]).sum(1), (change * np.cross(way, sides)[:-1]).sum(1)], 1))
+    assert np.isfinite(found).all(), f"{wire.id} turns back on itself somewhere, so its way is wrong"
     return np.array(found), points[1:-1]
 
 
@@ -140,9 +142,10 @@ def life(robot, wires, angles: np.ndarray, names: list[str], strand: float) -> l
         if not moves & {joint["name"] for body in bodies for joint in check.chain(bodies[0], body)}:
             continue  # nothing moves it
         change, at = bends(wire, items, poses, moved)
-        strict, mild = worn(change, strand)
+        one = THIN if wire.gauge == "29 AWG" else strand
+        strict, mild = worn(change, one)
         k = int(strict.argmax())
-        told.append((wire.id, strict[k], mild.max(), strand / 4 * np.ptp(change[:, k], axis=0).max(), at[k]))
+        told.append((wire.id, strict[k], mild.max(), one / 4 * np.ptp(change[:, k], axis=0).max(), at[k]))
     return sorted(told, key=lambda one: -one[1])
 
 

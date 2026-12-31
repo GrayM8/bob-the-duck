@@ -13,7 +13,20 @@ Hours of walking until the first strand of a cable breaks, in the worst of nine 
 | To the knee, its loop at the thigh | about 17 | 125 | 1,501 |
 | To the knee, its loop at the hip | about 1 | 836 | 3,410 |
 
-The first column is one case, not the worst of nine. The goal is 300 hours, better 1,000. These are the careful numbers: by a second, milder curve the cables last several times as long. In the tray that lets the head turn, the wires last 27,000 to 65,000 looks to both sides with thin strands. The goal there is 100,000, so the tray gets wider. The wires in it stay round: we decided against a flat cable.
+The first column is one case, not the worst of nine. The goal is 300 hours, better 1,000. These are the careful numbers: by a second, milder curve the cables last several times as long.
+
+**In the tray that lets the head turn** they last this many looks to both sides, 60 degrees each, again by the careful curve. The goal is 100,000. Until wiring v5.4 the tray was 8 mm narrower on the left, and the first cable there lasted 27,000.
+
+| Wire | Looks |
+|---|---|
+| Second ground wire | 119,000 |
+| Regulator, plus | 120,000 |
+| To the turn servo | 131,000 |
+| Servo board to the computer, 3 thin wires | 139,000 |
+| Regulator, minus | 150,000 |
+| Motion sensor, 4 thin wires | 166,000 |
+
+The seven thin wires are the 29 AWG wire below, with strands of 0.04 mm. All the others are the 22 AWG wire with strands of 0.05 mm. The wires in the tray stay round: we decided against a flat cable.
 
 **Chosen:** Slot Car Corner SW-10300 for the thick wire. The cables take 10.2 m of it and the bend test 1.2 m, so we buy five packs, 15.2 m. Four would come out exactly full, because a pack is two pieces of 5 ft, and one spoiled cable would mean a second order. For the seven thin wires up the neck McMaster 9564T2, about 5 m.
 

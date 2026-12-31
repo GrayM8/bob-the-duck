@@ -951,7 +951,8 @@
      "got": "169 of 200, 10.2 s at worst, with the head as heavy as a slicer counted",
      "measured": false,
      "passed": false,
-     "from": "training/README.md#how-the-get-up-was-judged"
+     "from": "training/README.md#how-the-get-up-was-judged",
+     "commit": "ccc41e0"
     }
    ]
   },
@@ -2072,7 +2073,8 @@
      "got": "1.87",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "8086f93"
     }
    ]
   },
@@ -3078,6 +3080,16 @@
      "measured": false,
      "passed": true,
      "note": "They touch by less than 0.1 mm, mostly where they lie on a part or are tied to it."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v6"
+     ],
+     "got": "none, and 13 of 56 touch one",
+     "measured": false,
+     "passed": true,
+     "note": "In 163 poses. They touch by less than 0.1 mm, mostly where they lie on a part or are tied to it."
     }
    ]
   },
@@ -3107,6 +3119,16 @@
      "measured": false,
      "passed": false,
      "note": "The regulator's two pairs, where the head tilts beside the turn tray. Before there were 18."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v6"
+     ],
+     "got": "none of 56",
+     "measured": false,
+     "passed": true,
+     "note": "The regulator's two pairs, the last ones that were too sharp, bend at 6.2 mm or more now, where 5.6 are needed."
     }
    ]
   },
@@ -4459,7 +4481,8 @@
      "got": "8 to 43 of 100 falls",
      "measured": false,
      "note": "The first number with the filament maker's strengths, the second with careful ones.",
-     "from": "hardware/model/LOADS.md#the-new-head"
+     "from": "hardware/model/LOADS.md#the-new-head",
+     "commit": "8086f93"
     }
    ]
   },
@@ -4542,6 +4565,18 @@
      "note": "The cable to the turn servo, with thin strands of 0.05 mm. The seven thin wires that still come in there would last shorter. A flat cable is being looked at.",
      "from": "hardware/model/bending_wire.md",
      "commit": "ac271ef"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v6",
+      "neck links v2.5"
+     ],
+     "got": "119,812 looks",
+     "measured": false,
+     "passed": true,
+     "note": "The second ground wire, with thin strands of 0.05 mm, 26,167 with ordinary wire. The seven thin wires are in there too and last 139,603 or more.",
+     "from": "hardware/model/bending_wire.md"
     }
    ]
   },
@@ -4590,6 +4625,47 @@
      "measured": false,
      "passed": false,
      "note": "All in the neck and the head, where a wider turn tray is on its way. None in the body and the legs."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v6"
+     ],
+     "got": "none",
+     "measured": false,
+     "passed": true,
+     "note": "In 163 poses. Eight pairs lean on each other, by 0.7 mm at most."
+    }
+   ]
+  },
+  "wires-small-steps": {
+   "group": "wires and clashes",
+   "name": "The neck's and the head's wires in small steps",
+   "what": "The loose loops, looked at in 660 leans and nods of the neck, and at every degree of the head's tilt, also with the head turned. The 99 poses of the other tests are far apart, and a loop could go through a part between them.",
+   "goal": "none goes through a part, and the four cables at the tilt joint don't touch each other",
+   "run": "cd hardware/model && uv run pytest test_wire_check.py",
+   "from": "hardware/model/test_wire_check.py",
+   "results": [
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v5.7"
+     ],
+     "got": "all wires up the neck go through the collar in at least 32 of 2,577 leans and nods",
+     "measured": false,
+     "passed": false,
+     "note": "When he leans his neck back by 26 degrees or more with the head level. Found with this test."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "wiring v6",
+      "neck links v2.5"
+     ],
+     "got": "none, and at least 0.1 mm of air at the tilt joint",
+     "measured": false,
+     "passed": true,
+     "note": "0.2 to 0.3 mm of air between most of them."
     }
    ]
   }

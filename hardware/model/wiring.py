@@ -43,6 +43,7 @@ import numpy as np
 
 import board_cables
 import connections
+import head_cables
 import hip_cables
 import joints
 import neck_cables
@@ -105,6 +106,8 @@ NECK = "Lies in the flat bundle up the neck. Both pairs share one locking plug a
 TAIL = "On the tail's locking plug."
 KEY = "On the tail's locking plug. It only carries a few thousandths of an ampere. Solder it to the little board behind the key."
 
+SIGNAL = "The wire with 51 thin strands (bending_wire.md), side by side and flat all the way through the neck. Not twisted: that would be too thick for the tray. Tie them with thread every 2 cm, loosely, so that they can slide a little."
+
 
 def wires() -> list[Wire]:
     def wire(id, name, start, end, carries="11.1 V", note="", gauge="22 AWG", long=None, way=None):
@@ -139,6 +142,11 @@ def wires() -> list[Wire]:
         # A second ground wire for the neck: with one alone its ground rises by up to 0.56 V
         wire("neck_ground", "Neck, second ground wire", "power_board.neck ground", "neck_blank_plug.ground", minus, "Soldered to the board. At the other end one contact in the blank plug, held by a drop of hot glue.",
              way=(*board_cables.way("neck_ground"), *neck_cables.way("neck_ground"))),
+        # The two thin cables up the neck
+        Wire("servo_link", "Servo board to the computer", "servo_adapter.serial", "pin_guard.servo link", (*board_cables.way("servo_link"), *neck_cables.way("servo_link"), *head_cables.way("servo_link")), flat=(2.4, 0.8), color=connections.color("servo_link"),
+             carries="what the computer sends, ground and what the servos answer", gauge="29 AWG", decided=False, note=SIGNAL + " In the turn tray they are tied to the regulator's plus wires. If one breaks, the servos lose their power within 0.7 s and he falls."),
+        Wire("sensor_cable", "Motion sensor to the computer", "motion_sensor.qwiic b", "computer.sensor pins", (*board_cables.way("sensor_cable"), *neck_cables.way("sensor_cable"), *head_cables.way("sensor_cable")), flat=(3.2, 0.8), color=connections.color("sensor_cable"),
+             carries="clock, 3.3 V, data and ground", gauge="29 AWG", decided=False, note=SIGNAL + " In this order, so that the two signals don't touch, and with ground beside the 11.1 V wires. In the turn tray they are tied to the regulator's ground wires. The first plug is cut off a ready-made cable, PRT-17258."),
         # The servo adapter's two cables
         Wire("adapter_data", "Servo board, data", "servo_adapter.servo 1", "power_board.servo data", board_cables.way("adapter_data"), flat=(4.6, 1.5), color=connections.color("adapter_data"), carries="11.1 V, ground and servo data", gauge="22 AWG",
              decided=False, note="Plug with four wires for the power board (Adafruit 3955), the fourth cut short, and a servo plug crimped onto the other end. Its 11.1 V only feeds the servo board: at most 0.1 A, and only while the servos have power."),
@@ -214,7 +222,7 @@ def cable_list() -> str:
 
     lines = ["# Every cable of Bob", "", "Written by `uv run wiring.py` from the 3D model, so don't change it by hand. Nothing here is built yet: cut a wire only after laying a string along its real way.", "",
              f"Color of the real wires: {connections.UNDECIDED}. The lengths have room for the bends and 12 mm to strip at each end.", "",
-             "**22 AWG fine** is the wire with 168 thin strands, for everything that bends as he moves: [which one and why](bending_wire.md). By our calculation ordinary wire of the same thickness breaks there several times sooner. All the others can be ordinary silicone wire.", "",
+             "**22 AWG fine** is the wire with 168 thin strands, for everything that bends as he moves: [which one and why](bending_wire.md). By our calculation ordinary wire of the same thickness breaks there several times sooner. **29 AWG** is a thin one with 51 strands, for the signals up the neck. All the others can be ordinary silicone wire.", "",
              "## To cut and crimp", "", "| Cable | From | To | Wires | Cut to | First end | Second end |", "|---|---|---|---|---|---|---|"]  # fmt: skip
     notes = []
     for one in connections.ALL:

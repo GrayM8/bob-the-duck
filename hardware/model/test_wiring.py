@@ -2,7 +2,7 @@
 
 import re
 import sys
-from itertools import combinations
+from itertools import combinations, product
 from pathlib import Path
 
 import numpy as np
@@ -123,9 +123,22 @@ def test_a_loose_loop_bends_softly_and_reaches_as_far_as_its_joints(cables, name
         assert np.allclose((angles[0], angles[-1]), ends[joint], atol=0.1), joint
     poses = np.stack(np.meshgrid(*one["angles"], indexing="ij"), -1).reshape(-1, len(one["joints"]))
     shapes = [np.array(shape) for shape, pose in zip(one["points"], poses) if joints.may(dict(zip(one["joints"], pose.tolist())))]
-    thin, soft = name.endswith(("servo_link", "sensor_cable")), "regulator" in name
-    assert min(map(tightest, shapes)) > (5.0 if thin else 5.4 if soft else 5.9)  # mm. Silicone wires bend easier than a servo cable
+    thin = name.endswith(("servo_link", "sensor_cable"))
+    assert min(map(tightest, shapes)) > (5.0 if thin else 5.6)  # mm. 4 times the thickness of the fine wire, and the thin ones take more care than they need
     assert np.ptp([length(shape) for shape in shapes]) < (5.5 if name in neck_cables.RIDES else 2.0)  # mm. Those that ride along slide a little in their ties
+
+
+@pytest.mark.parametrize("cables, name", [(cables, name) for cables in (hip_cables, neck_cables) for name in cables.LOOPS])
+def test_a_loose_loop_begins_and_ends_where_it_is_held(cables, name):
+    """At every angle. Else the drawn wire would jump there."""
+    from check import between
+
+    one, known = cables.LOOPS[name], hip_cables.read(cables.FILE)[name]
+    for at, shape in zip(product(*known["angles"]), known["points"]):
+        moved = joints.pose(dict(zip(known["joints"], map(float, at))))
+        for (body, place, _), here in ((one.start, shape[0]), (one.end, shape[-1])):
+            turn, shift = between(moved[known["on"]], moved[body])
+            assert np.linalg.norm(turn @ np.array(place, float) + shift - here) < 0.05, f"at {at}"  # mm
 
 
 STILL = [(cables, name) for cables in (board_cables, head_cables) for name in cables.WAYS]
