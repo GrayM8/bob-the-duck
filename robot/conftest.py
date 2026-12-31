@@ -53,6 +53,14 @@ class PretendRobot:
     def stop(self):
         self.walk, self.held = (0, 0, 0), True
 
+    def sit(self):
+        self.stop()
+        self.be("sitting")
+
+    def let_go(self):
+        self.stop()
+        self.be("fallen")
+
     def picture(self):
         self.filming = True
         time.sleep(1 / 30)

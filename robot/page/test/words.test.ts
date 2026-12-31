@@ -21,6 +21,9 @@ test("says what matters most", () => {
   assert.match(notice({ ...fine, state: { ...state, let_go_first: true } }), /Let go/);
   const missing = { ...bad, problem: "No answer from left knee. Check the left knee plug." };
   assert.match(notice({ ...fine, state: missing }), /left knee plug/);
+  const resting = { ...state, doing: "sitting", stopped: true, problem: "The battery is almost empty, so he sat down." } as const;
+  assert.match(notice({ ...fine, state: resting }), /so he sat down/);
+  assert.match(notice({ ...fine, state: { ...resting, stopped: false, problem: "" } }), /gets up from his rest/);
   const walking = { ...state, problem: "No answer from head yaw." };
   assert.match(notice({ ...fine, state: walking }), /head yaw/);
   assert.match(notice({ ...fine, state: walking, held: "edge" }), /floor ends/);
@@ -40,7 +43,7 @@ test("says what matters most", () => {
 test("Bob is a he", () => {
   const situations = [
     { ...fine, outdated: true }, { ...fine, state: undefined }, { ...fine, lost: true },
-    ...(["fallen", "getting up"] as const).flatMap((doing) => [true, false].map((stopped) => ({
+    ...(["sitting", "fallen", "getting up"] as const).flatMap((doing) => [true, false].map((stopped) => ({
       ...fine, state: { ...state, doing, stopped },
     }))),
     ...(["edge", "unseen", "looking", "blocked"] as const).map((held) => ({ ...fine, held })),
