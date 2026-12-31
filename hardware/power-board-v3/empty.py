@@ -32,7 +32,7 @@ KEY = 0.012  # A as long as the key is in: 4 for the main switch, 5 for the time
 HEAD = 9.0  # W at 5 V: computer 5, depth camera 1.5, hearing 1.25, eyes 1
 HEARING, EYES, ANTENNAS = 1.25, 1.0, 0.25  # W that stay on when the computer is off, because they hang on the regulator
 COMPUTER_OFF, COMPUTER_HALTED = 0.12, 1.39  # W with and without POWER_OFF_ON_HALT=1, Raspberry Pi's own numbers
-WALKING, SITTING = 21.9, 7.0  # W into the servos: 2.0 A at 11.1 V with walk v3.2, and 0.6 A at 12 V. Simulated
+WALKING, SITTING = 18.4, 7.0  # W into the servos: 1.7 A with walk v3.2 at 0.25 m/s on his soft sole, 2.0 on a hard floor. And 0.6 A. Simulated
 PROTECTION = 30e-6  # A that it takes for itself. A guess
 BY_ITSELF = 0.02 * 3.4 / 30 / 24  # A, 2 % of it a month. Usual
 HARM = 0.08 * 3.35  # Ah below empty: from there on copper dissolves in a cell, by a study of similar ones: https://www.ornl.gov/publication/effects-short-term-over-discharge-cycling-performance-commercial-21700-lithium-ion

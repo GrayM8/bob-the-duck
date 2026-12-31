@@ -1146,9 +1146,9 @@ Currents, fuses, heat, and how long the battery lasts.
 
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
-| **Hours of walking.** At 0.25 m/s on one charge, with 6 W for the electronics. | none set | **0.8 hours**<br>46 minutes, until he sits down with a quarter left. Walk v3.2 takes a tenth more current than v2. | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md) |
+| **Hours of walking.** At 0.25 m/s on one charge, with 6 W for the electronics. | none set | **0.9 hours**<br>54 minutes on his soft sole, until he sits down with a quarter left, with walk v2 49. On a hard floor 46, with walk v2 52. | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md) |
 | **Hours of standing.** On one charge. | none set | **1.7 hours**<br>Until he sits down with a sixth left. With 10 W for the head instead of 6, and the measured curve of his cells. | Walk v3, get-up v4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a4c3f7b/hardware/power-board-v3/README.md) |
-| **Current while walking.** From the battery at 0.25 m/s, only the servos. | none set | **2.0 A**<br>Walk v2 takes 1.8 on the same robot. | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| **Current while walking.** From the battery at 0.25 m/s, only the servos. | none set | **1.7 A**<br>On his soft sole, walk v2 takes 1.9 there. On a hard floor v3.2 takes 2.0 and v2 1.7 to 1.8. | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
 | **Highest current.** Over 20 ms, 0.1 s and 1 s, with 2.7 A for the head. | the 7.5 A fuse holds: it carries 10.1 A for at least 0.75 s | **10.2, 9.2 and 6.5 A**<br>passes | Walk v2, get-up v3, power board v3.2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board-v3/README.md#numbers) |
 | **Ground at the third hip servo.** How far a strong current lifts it. Too far, and the servos' answers get misread. With worn plugs. | under 0.6 V | **0.45 V**<br>passes<br>0.27 V with good plugs. | Walk v2, get-up v3, wiring v3.2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board/README.md#order-of-tests) |
 | **Ground at the ankle's servo.** The same for the cable to knee and ankle. | under 0.6 V | **0.30 V**<br>passes | Walk v2, get-up v3, wiring v3.2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board/README.md#order-of-tests) |
@@ -1168,7 +1168,7 @@ Currents, fuses, heat, and how long the battery lasts.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v3.2, get-up v4 | 0.8 hours | 46 minutes, until he sits down with a quarter left. Walk v3.2 takes a tenth more current than v2. | Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md) |
+| Walk v3.2, get-up v4 | 0.9 hours | 54 minutes on his soft sole, until he sits down with a quarter left, with walk v2 49. On a hard floor 46, with walk v2 52. | Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md) |
 | Walk v3, get-up v4 | 0.9 hours | Without a break, until he sits down with a fifth left. With 10 W for the head instead of 6, and the measured curve of his cells. The servos' share is still from walk v2. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a4c3f7b/hardware/power-board-v3/README.md) |
 | Walk v2, get-up v3 | 1.5 hours |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | Walk v1.1, get-up v1.1 | 1.7 hours |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
@@ -1184,7 +1184,7 @@ Currents, fuses, heat, and how long the battery lasts.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v3.2, get-up v4 | 2.0 A | Walk v2 takes 1.8 on the same robot. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
+| Walk v3.2, get-up v4 | 1.7 A | On his soft sole, walk v2 takes 1.9 there. On a hard floor v3.2 takes 2.0 and v2 1.7 to 1.8. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
 | Walk v2, get-up v3 | 1.6 A |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 
 **A servo cable gets shorted** (goal: only the cable's fuse opens)
