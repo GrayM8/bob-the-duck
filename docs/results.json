@@ -58,7 +58,8 @@
      "got": "554 of 576",
      "measured": false,
      "note": "Two sets of 288, on the same robot as walk v3.2.",
-     "from": "training/README.md#how-the-walk-was-judged"
+     "from": "training/README.md#how-the-walk-was-judged",
+     "commit": "7b135e2"
     },
     {
      "day": "2026-12-30",
@@ -69,7 +70,8 @@
      "got": "513 of 576",
      "measured": false,
      "note": "Two sets of 288. 7 of 100 fewer than walk v2, and the price for hardly falling at edges.",
-     "from": "training/README.md#how-the-walk-was-judged"
+     "from": "training/README.md#how-the-walk-was-judged",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -150,7 +152,8 @@
      "measured": false,
      "note": "Four sets of 288. On a sole four times as stiff 523 of 576.",
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd training && uv run pick_walk.py --shoves"
+     "run": "cd training && uv run pick_walk.py --shoves",
+     "commit": "7b135e2"
     },
     {
      "day": "2026-12-30",
@@ -163,7 +166,8 @@
      "measured": false,
      "note": "Four sets of 288, 2.6 of 100 fewer than walk v2. On a sole four times as stiff 484 of 576, 6.8 of 100 fewer.",
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd training && uv run pick_walk.py --shoves"
+     "run": "cd training && uv run pick_walk.py --shoves",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -520,7 +524,8 @@
      "passed": true,
      "note": "47 in a curve, which is the worst way. Walk v2 has 499 and 405 on the same robot.",
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd training && uv run pick_walk.py --short"
+     "run": "cd training && uv run pick_walk.py --short",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -639,7 +644,8 @@
      "measured": false,
      "passed": true,
      "note": "Without any other servo or a whole plug he let go at once in 660 of 660 tries, and stood again in 656.",
-     "from": "robot/power_board.toml"
+     "from": "robot/power_board.toml",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -727,7 +733,8 @@
      "measured": false,
      "passed": true,
      "from": "robot/README.md#a-calm-head",
-     "run": "cd training && uv run level_head.py --all"
+     "run": "cd training && uv run level_head.py --all",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -1222,7 +1229,8 @@
      "measured": false,
      "passed": false,
      "note": "All after a shove, which nothing here can stop. 521 without the guard.",
-     "from": "robot/README.md#not-falling-off-things"
+     "from": "robot/README.md#not-falling-off-things",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -1307,7 +1315,8 @@
      "got": "480 of 480",
      "measured": false,
      "passed": true,
-     "from": "robot/README.md#when-something-is-in-the-way"
+     "from": "robot/README.md#when-something-is-in-the-way",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -1348,7 +1357,8 @@
      "got": "318 of 325",
      "measured": false,
      "note": "Mostly 1.2 to 1.7 s after touching.",
-     "from": "robot/README.md#when-something-is-in-the-way"
+     "from": "robot/README.md#when-something-is-in-the-way",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -1389,7 +1399,8 @@
      "got": "0, 0, 1 and 18 times",
      "measured": false,
      "note": "Over 479 edges, and 30 times at 252 hard door sills of 10 mm. Walk v2 on the same robot 0, 0, 0 and 1, and 9 at 220 sills.",
-     "from": "robot/README.md#when-something-is-in-the-way"
+     "from": "robot/README.md#when-something-is-in-the-way",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -3868,7 +3879,8 @@
      "got": "0.9 hours",
      "measured": false,
      "note": "54 minutes on his soft sole, until he sits down with a quarter left, with walk v2 49. On a hard floor 46, with walk v2 52.",
-     "from": "hardware/power-board-v3/README.md"
+     "from": "hardware/power-board-v3/README.md",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -3931,7 +3943,8 @@
      "measured": false,
      "note": "On his soft sole, walk v2 takes 1.9 there. On a hard floor v3.2 takes 2.0 and v2 1.7 to 1.8.",
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd training && uv run level_head.py --all"
+     "run": "cd training && uv run level_head.py --all",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -4421,7 +4434,8 @@
      "got": "2.2 a fall",
      "measured": false,
      "note": "11.8 when he holds himself stiff and may aim right at the end stops of his joints. On MuJoCo's plain floor.",
-     "from": "robot/README.md"
+     "from": "robot/README.md",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -4454,7 +4468,8 @@
      "measured": false,
      "passed": true,
      "note": "264 of 288 with and without.",
-     "from": "robot/README.md"
+     "from": "robot/README.md",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -4504,7 +4519,8 @@
      "passed": true,
      "note": "Without a knee plug. With one dead knee 1.2 s.",
      "from": "robot/power_board.toml",
-     "run": "cd training && uv run judge_safety.py power"
+     "run": "cd training && uv run judge_safety.py power",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -4549,7 +4565,8 @@
      "got": "24 of 24",
      "measured": false,
      "passed": true,
-     "from": "robot/power_board.toml"
+     "from": "robot/power_board.toml",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -4579,7 +4596,8 @@
      "got": "0 against 378",
      "measured": false,
      "note": "He survives 104 of 120 shoves against 105.",
-     "from": "robot/servo_settings.toml"
+     "from": "robot/servo_settings.toml",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -4654,7 +4672,8 @@
      "measured": false,
      "note": "Walk v2 on the same robot 24 and 24.",
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd training && uv run pick_walk.py --short"
+     "run": "cd training && uv run pick_walk.py --short",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -4689,7 +4708,8 @@
      "measured": false,
      "passed": true,
      "note": "He also stopped for nothing, 28 times at the rugs and 35 at the sills.",
-     "from": "robot/README.md#when-something-is-in-the-way"
+     "from": "robot/README.md#when-something-is-in-the-way",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -4747,7 +4767,8 @@
      ],
      "got": "0 of 72 at 0.25 m/s, 0 of 72 at 0.30",
      "measured": false,
-     "from": "robot/README.md"
+     "from": "robot/README.md",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -4775,7 +4796,8 @@
      ],
      "got": "5 to 8 cm",
      "measured": false,
-     "from": "robot/README.md#not-falling-off-things"
+     "from": "robot/README.md#not-falling-off-things",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -5033,7 +5055,8 @@
      "measured": false,
      "passed": true,
      "note": "To the hip swing servo, with thin strands of 0.05 mm, and 184 hours with ordinary wire. It was 2,944 with walk v2. The knee's cable at the thigh, the weakest until now, went from 1,501 to 3,743.",
-     "from": "hardware/model/bending_wire.md"
+     "from": "hardware/model/bending_wire.md",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -5226,7 +5249,8 @@
      "got": "10 / 8 / 4 / 3 falls",
      "measured": false,
      "note": "As planned, twice and four times as stiff, worn. Hung at 311 of 2866 edges.",
-     "from": "training/README.md#how-the-walk-was-judged"
+     "from": "training/README.md#how-the-walk-was-judged",
+     "commit": "7b135e2"
     },
     {
      "day": "2026-12-30",
@@ -5238,7 +5262,8 @@
      "got": "0 / 1 / 0 / 1 falls",
      "measured": false,
      "note": "As planned, twice and four times as stiff, worn. Hung at 83 of 3158 edges.",
-     "from": "training/README.md#how-the-walk-was-judged"
+     "from": "training/README.md#how-the-walk-was-judged",
+     "commit": "7b135e2"
     }
    ]
   },
@@ -5273,7 +5298,8 @@
      "measured": false,
      "passed": false,
      "note": "On the same robot as walk v3.2. Turned back at 44 of 845 edges, 4337 hard hits on the gears in 10 minutes.",
-     "from": "training/README.md#how-the-walk-was-judged"
+     "from": "training/README.md#how-the-walk-was-judged",
+     "commit": "7b135e2"
     },
     {
      "day": "2026-12-30",
@@ -5286,7 +5312,21 @@
      "measured": false,
      "passed": false,
      "note": "Both forward, with the person touching him. Turned back at 32 of 853 edges, 417 hard hits on the gears in 10 minutes, stuck 4 times in 2 homes.",
-     "from": "training/README.md#how-the-walk-was-judged"
+     "from": "training/README.md#how-the-walk-was-judged",
+     "commit": "7b135e2"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "once in 96 homes",
+     "measured": false,
+     "passed": false,
+     "note": "With everything as it is in main since December 31. He fell over the shoe of the person walking past him. Turned back at 25 of 783 edges, 402 hard hits on the gears in 10 minutes, never stuck. Another computer gives slightly other falls.",
+     "from": "robot/README.md"
     }
    ]
   },
