@@ -8,6 +8,7 @@
     uv run photo.py hero open    # only these
     uv run photo.py hero --samples 40 --out somewhere   # quicker and grainier
     uv run photo.py hip-side hip-behind --wires         # with all wires, bent as they lie in that pose
+    uv run photo.py wires --wires --no-covers --pose head_roll=-20 neck_pitch=15   # and without the covers
 
 `open` shows the back with the tail off.
 """
@@ -54,6 +55,7 @@ SHOTS = {
     "hip-side": Shot(84, 6, (-0.03, 0.1, 0.205), 0.66, 85, (1100, 1000), blur=None),  # how much cable shows at the left hip
     "hip-behind": Shot(146, 16, (-0.045, 0.095, 0.205), 0.52, 85, (1100, 1000), blur=None),
     "neck-back": Shot(212, 20, (-0.05, 0, 0.3), 0.7, 95, (1300, 1100), blur=11),
+    "wires": Shot(216, 25, (-0.02, 0, 0.243), 1.5, 88, (1300, 1600), blur=None),  # from behind on the right, where most of them show
     "neck": Shot(62, 16, (-0.02, 0, 0.305), 0.7, 85, (1300, 1100), blur=11),
 }
 
@@ -66,6 +68,7 @@ def main():
     parser.add_argument("--samples", type=int, default=160)
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--wires", action="store_true", help="draw the wires too")
+    parser.add_argument("--no-covers", action="store_true", help="take the covers off")
     parser.add_argument("--pose", nargs="*", default=[], metavar="JOINT=DEGREES", help="such as left_hip_pitch=-68 left_knee=62")
     args = parser.parse_args()
     if unknown := set(args.shots) - set(SHOTS):
@@ -78,6 +81,8 @@ def main():
         scene = start(args.samples, shot.size)
         robot = Robot(model)
         robot.stand(model, args.wires, **(LOOKING if shot.looking else {}) | pose)
+        if args.no_covers:
+            robot.take_covers_off()
         if name == "open":
             for part in TAIL:
                 robot[part].hide_render = True
