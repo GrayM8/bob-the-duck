@@ -101,6 +101,17 @@ Simulated with **walk v2** and the measured servo (`uv run judge_blocked.py`), 2
 
 **On his soft sole, edges are much harder** (`--tries 0 --minutes 16 --only rugs sills --sole v2.1`): walk v2 really hung 38 times at 269 edges of rugs and 41 times at 104 sills, and fell 5 times. On the plain floor above it was 7 times at 472 and 23 at 243, without a fall. The next walk is being trained for that.
 
+**On a harder or a worn sole** it changes again (`uv run judge_soles.py`). Falls in one hour of being driven over sills of 10 mm and rugs of 8 mm, on the robot of December 30 before its head got lighter:
+
+| Sole | Walk v2 | A state of walk v3.1 (v31p-6000) |
+|---|---|---|
+| v2.1 as planned | 12 | 0 |
+| Twice as stiff | 6 | 15 |
+| Four times as stiff | 5 | 9 |
+| Worn, ribs half as high | 2 | 4 |
+
+V2 falls forward, v3.1 sideways over the outer edge of a foot. Nobody measures the printed sole, so its stiffness stays unknown until he walks on it. That's why a new walk is judged on all four alike. How a worn sole behaves is a guess.
+
 A stop counts as "for nothing" if it would have got going again by itself within 2 s. The limits depend on how the robot steps, so run the judge again for every new walk.
 
 ## Not falling off things
@@ -162,7 +173,7 @@ How it works:
 - **At the edge of a rug or a door sill** both feet can hang when it meets it straight on. When it hasn't got 3 cm further for 0.8 s, with such an edge right under it and the way on free, it walks on turned 20 degrees to the right for 1.5 s, then to the left. Only when both didn't help does it step back. It never does that at a drop: the edge guard comes first. Whoever drives decides that himself. In 48 homes with rugs and door sills of 8 mm, 3.2 hours, a walk that is being trained turned back at 8 of 378 edges instead of 27 of 367. Walk v2 hardly ever hangs there, and it makes no difference to it: 5 of 427 instead of 5 of 391. Counted again on the newer robot, walk v2 turned back at 7 of 353. A new walk may turn back there at most half again as often as the one in use, in the same homes, and hit the gears no more often. `judge_wander.py --against` checks both.
 - When it still walks into something, it notices that it gets nowhere, like with a driver (`blocked.py`). It steps back from the side where that thing is, if it knows that the floor there is free, until it has really gone 10 cm. When it can't get away within 4 s it turns where it stands. It stays away from that spot for five minutes.
 
-In 72 homes, with a person walking about, it bumped into something other than glass 20 times in 6 hours. 14 times it was the person's shoe or leg, mostly brushed from the side, and 6 times a black bed frame just as high as its head, which the camera hardly sees. It got stuck twice, never fell, and got to 72% of the floor. Two older counts: 5 bumps in 2 hours with everything black or shiny (before it turned in curves), and 42 in 10 minutes when it is blind (with walk v1.1). Two things to know:
+In 72 homes, with a person walking about, it bumped into something other than glass 20 times in 6 hours. 14 times it was the person's shoe or leg, mostly brushed from the side, and 6 times a black bed frame just as high as its head, which the camera hardly sees. It got stuck twice, never fell, and got to 72% of the floor. That was on the simulator's plain floor. On the springs of sole v2.1, in 96 homes with rugs and door sills of 8 mm, walk v2 fell 25 times in 6.4 hours, mostly forward at a sill or a rug, and a state of walk v3.1 twice. Two older counts: 5 bumps in 2 hours with everything black or shiny (before it turned in curves), and 42 in 10 minutes when it is blind (with walk v1.1). Two things to know:
 
 - **It looks down.** The camera sits in the head 15 degrees down, and while wandering the head nods 13 more, to see what is close to its feet. Without the nod it bumped into things more often: 37 times against 25, in the same 96 homes for 8 hours each. That could still be chance, but the nod costs nothing.
 - **Glass is invisible to the camera.** A door with a frame at the bottom is no problem. Into glass that goes down to the floor it walks at walking speed, feels it, steps back and turns away. That happened 44 times in those 6 hours, in 32 of the 72 homes. With a strip of tape or stickers 12 to 30 cm above the floor it didn't happen once, in an hour in 12 homes where it had walked into the glass before.
@@ -194,7 +205,7 @@ A two-legged robot sways left and right with every step, and a head that sways w
 - `server.py`: the web server and one WebSocket per page. Messages are defined in [`shared/`](../shared/).
 - `video.py`: the camera, encoded once as H.264 and sent to everybody watching with WebRTC. Sound can go over the same connection later.
 - `nearby.py`: the map of the nearest 2 m that the next two share. `edges.py`: not falling off things, see above.
-- `wander.py`: walking around by itself, see above. `senses.py` gives it what the simulated robot senses, and `judge_wander.py` tests it in many homes. `judge_edges.py` does that for the edges, `judge_stopping.py` measures how far it walks on when told to stop and how close its toes get to an edge, and `judge_rugs.py` tries thick rugs.
+- `wander.py`: walking around by itself, see above. `senses.py` gives it what the simulated robot senses, and `judge_wander.py` tests it in many homes. `judge_edges.py` does that for the edges, `judge_stopping.py` measures how far it walks on when told to stop and how close its toes get to an edge, and `judge_rugs.py` tries thick rugs. `judge_soles.py` drives him over sills and rugs on harder and worn soles.
 - `processor_time.py`: how much of a processor all of this needs, here or on the Pi.
 - `judge_delay.py`: how old the picture is that the driver sees, and how long a key takes to reach the robot, also over a slow network.
 - `page/`: the page, in TypeScript. `main.py` builds it when it changed.

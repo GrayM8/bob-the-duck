@@ -12,9 +12,9 @@
 | [A calm head](#a-calm-head) | 5 | 2 | 0 | 3 |
 | [Getting up](#getting-up) | 5 | 2 | **1** | 2 |
 | [Falls](#falls) | 7 | 3 | 0 | 4 |
-| [Edges and rugs](#edges-and-rugs) | 11 | 2 | **3** | 6 |
+| [Edges and rugs](#edges-and-rugs) | 12 | 2 | **3** | 7 |
 | [Something in the way](#something-in-the-way) | 3 | 1 | 0 | 2 |
-| [Wandering](#wandering) | 10 | 3 | **1** | 6 |
+| [Wandering](#wandering) | 11 | 3 | **2** | 6 |
 | [Strength of the parts](#strength-of-the-parts) | 21 | 18 | **1** | 2 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 10 | 9 | **1** | 0 |
 | [Power and battery](#power-and-battery) | 15 | 11 | 0 | 4 |
@@ -40,6 +40,7 @@ On real parts: **0 of 4** tests done. [The list](#to-do-on-the-real-parts) says 
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Gap between leg and body** | 3 mm or more | 1.1 mm | Body v3.6, inner frame v1.4, battery cradle v3.2, hips v4 |
 | [Edges and rugs](#edges-and-rugs) | **Driven about over rugs and sills, on the soft sole** | no falls | 5 falls. Hung 38 times at 269 edges of rugs and 41 times at 104 sills | Walk v2, sole v2.1 |
 | [Wandering](#wandering) | **Hits on the gears while wandering** | under 50 a minute | 286 a minute | Walk v2, sole v2.1 |
+| [Wandering](#wandering) | **Falls at home on the soft sole** | never | 25 times, in 20 of 96 homes | Walk v2, sole v2.1 |
 
 ## Walking
 
@@ -408,6 +409,7 @@ Rugs and door sills he has to get over, and tables and stairs he must not fall o
 | **Driven about over rugs and sills, on the soft sole.** Somebody drives him over rugs of 8 mm and sills of 10 mm for 16 minutes each, at any angle and in slight curves. A new walk may hang at most a quarter more often than walk v2. | no falls | **5 falls. Hung 38 times at 269 edges of rugs and 41 times at 104 sills**<br>**short**<br>On MuJoCo's plain floor, in 30 minutes each, 7 at 472, 23 at 243 and no fall. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/eb7e944/robot/README.md) |
 | **Driven over the edge of a 10 mm rug.** How often he falls, 72 tries for each speed: straight ahead and in curves. | none set | **2 of 72 at 0.25 m/s, 7 of 72 at 0.30** | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1e2cf2d/robot/README.md) |
 | **How far he walks on after he's told to stop.** From full speed, 24 tries. | none set | **3 to 6 cm** | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1e2cf2d/robot/README.md) |
+| **Driven over sills and rugs on harder and worn soles.** Falls in one hour each on sole v2.1 as planned, twice as stiff, four times as stiff and worn to half its ribs. Nobody measures the printed sole, so its stiffness stays unknown until he walks. That's why a walk is judged on all four alike: a new one may not fall more often than the one in use on each, on the three hard ones together and on all four, as far as chance lets us tell. | none set | **12 / 6 / 5 / 2 falls**<br>Planned / twice / four times as stiff / worn. A state of walk v3.1, v31p-6000, had 0 / 15 / 9 / 4: by chance alone as many more in 40 of 100 cases on all four, but in 3 of 100 on the three hard ones. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](../robot/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -480,6 +482,8 @@ cd robot && uv run judge_blocked.py --tries 0 --minutes 16 --only rugs sills --s
 cd robot && uv run judge_rugs.py --drive 10
 # How far he walks on after he's told to stop
 cd robot && uv run judge_stopping.py
+# Driven over sills and rugs on harder and worn soles
+cd robot && uv run judge_soles.py
 ```
 
 </details>
@@ -535,6 +539,7 @@ He walks through furnished homes by himself.
 | **Hits on the gears while wandering.** How often a minute the gears carry more than 3 N·m, on the springs of the soft sole. | under 50 a minute | **286 a minute**<br>**short**<br>291 when he only turns on the spot. Straight ahead it is already about 270. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 | **Hangs at rugs and door sills.** 20 homes with rugs and door sills of 8 mm, 40 minutes. He stands there although nothing is in his way. | never | **never, over 85 edges**<br>passes<br>Again with the turn at edges, on the robot of December 30. | Walk v2<br>Calculated Dec 30, 2026 |
 | **Turns back at rugs and door sills.** 48 homes with rugs and door sills of 8 mm, 3.2 hours, with a person walking about. How often he doesn't get over the edge and steps back. | none set | **at 11 of 749**<br>96 homes, 6.4 hours, with head v4.6. 810 hard hits on the gears in 10 minutes. The mark for the next walk. | Walk v2<br>Calculated Dec 30, 2026 |
+| **Falls at home on the soft sole.** 96 homes with rugs and door sills of 8 mm, 6.4 hours, with a person walking about, on the springs of sole v2.1. | never | **25 times, in 20 of 96 homes**<br>**short**<br>Mostly forward at a sill or a rug. 4192 hard hits on the gears in 10 minutes, turned back at 60 of 889 edges. A state of walk v3.1, v31p-6000: 2 falls, 389 hits, 38 of 1011 edges. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](../robot/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -624,6 +629,8 @@ cd robot && uv run judge_wander.py --with depth --homes 20 --first 900 --minutes
 cd robot && uv run judge_wander.py --with depth --homes 48 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
 # Turns back at rugs and door sills, walk v2
 cd robot && uv run judge_wander.py --with depth --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
+# Falls at home on the soft sole
+cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
 ```
 
 </details>
