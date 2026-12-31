@@ -49,6 +49,7 @@ class Server:
         self.state = robot.read()
         self.running = True
         self.failed = False
+        self.empty = False  # the battery: his computer has to switch itself off
         self.pages = set()
 
         self.app = web.Application(middlewares=[self.guard])
@@ -87,7 +88,7 @@ class Server:
                 now, said = time.perf_counter(), self.robot.said()
                 orders = self.control.step(self.state, now, said)
                 self.state = replace(
-                    self.state, problem=self.state.problem or care.problem,
+                    self.state, problem=care.ending and care.problem or self.state.problem or care.problem,
                     warning=" ".join(filter(None, (self.state.warning, care.warning))),
                 )  # fmt: skip
                 if self.diary:
@@ -103,6 +104,13 @@ class Server:
                     self.robot.drive(*orders.walk)
                     self.robot.look(*orders.look)
                 self.robot.tick()
+                if care.off and not self.empty and self.robot.switch_off():
+                    self.empty, self.running = True, False
+                    self.state = replace(self.state, problem=care.problem)
+                    if self.diary:
+                        self.diary.say({"switched_off": care.why or "no servo answered"})
+                    # The pages still get to hear why
+                    self.loop.call_soon_threadsafe(self.loop.call_later, 0.5, give_up)
         except Exception:
             log.exception("The robot failed")
             self.failed = True

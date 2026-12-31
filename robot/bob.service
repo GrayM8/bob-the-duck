@@ -17,6 +17,9 @@ TimeoutStartSec=60
 WatchdogSec=1
 Restart=always
 RestartSec=1
+# When the battery is empty, the program ends with 64, and the computer switches itself off
+RestartPreventExitStatus=64
+ExecStopPost=+/bin/sh -c 'if [ "$EXIT_STATUS" = 64 ]; then systemctl poweroff; fi'
 
 [Install]
 WantedBy=multi-user.target

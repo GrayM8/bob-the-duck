@@ -253,3 +253,18 @@ def test_weak_part_is_caught(tmp_path):
 
 
 if __name__ == "__main__": sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider", *sys.argv[1:]]))
+
+
+def test_the_quick_search_finds_the_hardest_falls(tmp_path, monkeypatch):
+    """worst_falls.py tries every single event only at a few places of the part. Judging each one everywhere has to give the same."""
+    import worst_falls
+    from loads import CASES, on_part
+    name = "left_shin_plate_today"; part = frame_parts.ALL[name]; body = S.solve(name, shin(tmp_path / "shin.brep", 4.0)); rng = np.random.default_rng(3)
+    rows = on_part(part.loads, "fall"); near = lambda w, much: w * rng.normal(1, .25, 6) * much
+    events = {(f"fall {i}", way): [{k: near(w, much) for k, w in rows[rng.integers(len(rows))].items()} for _ in range(4)] for i in range(60) for way in ("as it was", "mirrored") for much in [rng.uniform(.2, 1)]}
+    monkeypatch.setattr(worst_falls, "events_on", lambda loads, case: events)
+    each = {key: body.check({"fall": dict(loads=found)})["fall"]["margin_elsewhere"] for key, found in events.items()}
+    found, short, of = worst_falls.hardest(body, part.loads, "fall", 1.0); order = sorted(each, key=each.get)
+    assert (found[0].name, found[0].way) == order[0] and found[0].result["margin_elsewhere"] == pytest.approx(each[order[0]], rel=1e-3)
+    assert [(e.name, e.way) for e in found[:4]] == order[:4]
+    assert of == 120 and short == pytest.approx(sum(m < CASES["fall"].needs for m in each.values()), abs=1)

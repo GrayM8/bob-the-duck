@@ -71,11 +71,12 @@ The page only says where the controls are. Everything that keeps the robot safe 
   | More than 6 A for 2 s: a joint is jammed or something holds him | Lets go of everything | Somebody presses **Carry on** |
   | More than 3.5 A on average for a minute | Sits down | 2 minutes later, then **Carry on** |
   | A servo at 65 °C | Sits down | 5 minutes later, then **Carry on** |
-  | Battery below 10 V for 10 s | Sits down | He is switched off and charged |
-  | Battery below 9.5 V for 10 s | Lets go | He is switched off and charged |
+  | Battery below 9.6 V for 10 s | Sits down | He is switched off and charged |
+  | Battery below 9.2 V for 10 s | Lets go, and a minute later his computer switches itself off | The key is pressed out and in again, best after charging |
+  | No answer from any servo for half an hour, so he doesn't know how full his battery is | His computer switches itself off. He says so 5 minutes before | **Carry on** in time, or the key |
   | More than 1% bad answers from one plug, a servo that restarted, a servo that gave way | Only says so | |
 
-  Sitting is a crouch, 2.5 cm lower, with the servos on. In simulation it takes as little current as standing (0.6 A), is just as steady, and nobody has to pick him up. Without force he can't sit: he tips over onto his front from nearly all of 500 poses we tried, with hits of 6 to 9 N·m on his gears. `uv run main.py --battery 5` shows it after ten seconds.
+  Sitting is a crouch, 2.5 cm lower, with the servos on. In simulation it takes as little current as standing (0.6 A), is just as steady, and nobody has to pick him up. Without force he can't sit: he tips over onto his front from nearly all of 500 poses we tried, with hits of 6 to 9 N·m on his gears. `uv run main.py --battery 3` shows it after ten seconds. [What happens to the battery after that](../hardware/power-board-v3/README.md#when-the-battery-is-empty)
 - After a fall it gets up by itself and ignores the driver until it stands and the controls have been let go.
 - Speeds, and how fast they change, stay below what the walk can do, to [spare its gears](../training/#how-the-walk-was-judged). It goes slower still over the edge of a rug and while wandering. At a rug that matters: over 10 mm it fell in 2 of 72 tries at 0.25 m/s, and in 7 of 72 at 0.30 (`uv run judge_rugs.py --drive 10`). Those numbers are together at the top of the file.
 - When several things want to drive, the order is controller, app, voice, wandering. Only the app exists so far.
@@ -221,7 +222,16 @@ Nothing is built yet, so nothing here has ever moved a real part.
 | Standing, walking, sitting, falling and getting up (`mind.py`, `hardware.py`) | Written. The same lines as in the simulator, tested against simulated hardware that only sees the bytes on the wires | That the walk works on his real legs at all. How long a round takes on the Pi 5 |
 | Starting with his computer, and again after a hang (`bob.service`) | Written, never tried | All of it |
 | Camera, depth camera, eyes, sound, lamp on the real computer | Missing. So he doesn't see edges, can't wander, and the page shows a gray picture | |
-| Switching his computer off before the battery is empty | Missing. He sits down and says so, somebody has to press the button | |
+| Switching his computer off before the battery is empty (`care.py`, `bob.service`) | Written, tested up to the point where the program ends | That systemd then really switches it off. At how many volts the battery's own protection cuts in: the shop doesn't say |
+
+### His computer, once
+
+Not tried yet. The reasons are in [pins.toml](pins.toml), [power_board.toml](power_board.toml) and the [power board's page](../hardware/power-board-v3/README.md#when-the-battery-is-empty).
+
+- In `/boot/firmware/config.txt`: `dtoverlay=uart4-pi5`, `dtparam=i2c_arm=on,i2c_arm_baudrate=400000` and `dtparam=uart0`
+- With `sudo rpi-eeprom-config --edit`: `POWER_OFF_ON_HALT=1` and `PSU_MAX_CURRENT=5000`
+- In `/etc/systemd/system.conf`: `RuntimeWatchdogSec=5`
+- [bob.service](bob.service), as it says there, but only once the first steps on the strap went well
 
 ### Walking without the simulator
 
@@ -244,7 +254,7 @@ After any doubt he is limp, wakes up again and asks the same question once more.
 - **On any doubt everything goes limp:** no news from the motion sensor for 0.06 s, a missing leg servo, a program that hung for a moment, or a goal that isn't a number. Without the head's servos he stands still and says so.
 - **He gets up only after somebody said Carry on,** when he was switched on lying down. After a fall while driving he gets up by himself, as in the simulator.
 - **The same goals for the same readings:** a test runs the simulator's robot and the real one's program side by side through a walk, a shove, a fall, getting up and sitting, and compares what arrives in all 14 servos in every round. Walking 8 s behind the pretend wires, he gets as far as in the simulator within 2 % and sways as much.
-- **A round takes 7 to 8 of the 20 ms on a PC:** 1 to 2 to think, depending on what else the PC does, and 6 for the bytes, which is calculated. **For the Pi 5 our estimate is 9 to 13 ms,** because we take it as 2.5 to 3.5 times slower than that PC (2.5 in Geekbench 6, and more to be careful). The slowest round in a hundred would take 13 to 20, which can be too long. Only the Pi itself can tell: run `round_time.py` there first. In simulation he walks just as well when every round takes 19 ms, and with a few lost bytes and wrong bits on top.
+- **A round takes 7 to 8 of the 20 ms on a PC:** 1 to 1.5 to think, depending on what else the PC does, and 6 for the bytes, which is calculated. **For the Pi 5 our estimate is 9 to 12 ms,** because we take it as 2.5 to 3.5 times slower than that PC (2.5 in Geekbench 6, and more to be careful). The slowest round in a hundred would take 11 to 16. Only the Pi itself can tell: run `round_time.py` there first. If it is too slow, the motion sensor could be read while the servos answer, which saves 1.4 ms. In simulation he walks just as well when every round takes 19 ms, and with a few lost bytes and wrong bits on top.
 
 ## The real servos
 

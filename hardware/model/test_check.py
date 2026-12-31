@@ -153,12 +153,13 @@ def test_a_screw_the_screwdriver_cannot_reach():
     roof = Item("roof", cube(10), "trunk", "body", at=(0, 0, 40))
 
     def build(items, *steps):
-        return [clash.note for clash in check.check(Robot(list(items), [], [Step("", "", adds, bench=bench) for adds, bench in steps]))]
+        return [clash.note for clash in check.check(Robot(list(items), [], [Step("", "", adds, "", *more) for adds, *more in steps]))]
 
     assert build((bolt, roof), (("roof",), ""), (("screw",), "")) == ["In the way of the screwdriver."]
     assert not build((bolt, roof), (("screw",), ""), (("roof",), ""))  # the screw goes in first
     assert not build((bolt, roof), (("roof",), "leg"), (("screw",), "body"))  # they are not together yet
     assert build((bolt, roof), (("roof",), "leg"), ((), "body"), (("screw",), ""))  # now they are
+    assert not build((bolt, roof), (("roof",), "leg"), ((), "body"), (("screw",), "", "leg"))  # but the leg isn't at its place yet
     assert not build((bolt, Item("roof", cube(10), "trunk", "body", at=(0, 0, 120))), (("roof",), ""), (("screw",), ""))
 
 

@@ -404,13 +404,14 @@ def gone(item: Item, solids: list[Solid]) -> set[str]:
 
 def on_the_bench(robot: Robot) -> dict[str, set[str]]:
     """For each item, what it is already joined to when its own step begins."""
-    built, there = {}, {}  # each separate piece so far
+    built, there, made = {}, {}, {}  # each separate piece so far, and all that was ever made on each bench
     for step in robot.steps:
         if not step.bench:  # everything made so far comes together
             built = {"": set().union(*built.values())}
         piece = built.setdefault(step.bench, set())
-        there |= {id: set(piece) for id in step.adds}
+        there |= {id: piece - (made[step.aside] if step.aside else set()) for id in step.adds}
         piece |= set(step.adds)
+        made.setdefault(step.bench, set()).update(step.adds)
     return there
 
 

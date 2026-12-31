@@ -4,7 +4,8 @@
     uv run same_runs.py compare before.pkl    after it
 
 Runs nine of the 766 runs that measure_loads.py records: standing, walks, shoves, falls and a drop, a minute or two in all. If every
-number comes out the same, the loads in hardware/model/loads.json count for the changed program too, and `compare` enters that there.
+number comes out the same, the loads in hardware/model/loads.json count for the changed program too, and `compare` enters that there. The
+same file then does for the next change.
 Otherwise `uv run measure_loads.py compare` finds out whether the loads are at least alike. Weights and shapes must be the same in
 both, because the smallest difference makes a fall go another way. Compare on the same kind of computer.
 """
@@ -61,6 +62,7 @@ def main():
             one["robot"] = robot
             loads.save(kept)
             print("The loads count for the changed program too. That's in loads.json now.")
+    args.file.write_bytes(pickle.dumps(before | dict(robot=robot)))  # so the same file does for the next change
 
 
 if __name__ == "__main__":

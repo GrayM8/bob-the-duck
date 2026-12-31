@@ -3597,6 +3597,19 @@
      "measured": false,
      "from": "docs/decisions.md",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v3",
+      "get-up v4"
+     ],
+     "got": "0.9 hours",
+     "measured": false,
+     "note": "Without a break, until he sits down with a fifth left. With 10 W for the head instead of 6, and the measured curve of his cells. The servos' share is still from walk v2.",
+     "from": "hardware/power-board-v3/README.md",
+     "run": "cd hardware/power-board-v3 && uv run empty.py",
+     "commit": "a4c3f7b"
     }
    ]
   },
@@ -3616,6 +3629,19 @@
      "measured": false,
      "from": "training/README.md#the-servo",
      "commit": "b853552"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v3",
+      "get-up v4"
+     ],
+     "got": "1.7 hours",
+     "measured": false,
+     "note": "Until he sits down with a sixth left. With 10 W for the head instead of 6, and the measured curve of his cells.",
+     "from": "hardware/power-board-v3/README.md",
+     "run": "cd hardware/power-board-v3 && uv run empty.py",
+     "commit": "a4c3f7b"
     }
    ]
   },
@@ -4846,6 +4872,19 @@
      "note": "1 to 2 ms to think, measured on a PC with a Ryzen 9 5950X, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 9 to 13, and 13 to 20 in the slowest round of 100, which can be too long. In simulation he still walks with 19 ms in every round.",
      "from": "robot/README.md",
      "commit": "8e52e0e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v3",
+      "get-up v4"
+     ],
+     "got": "7.5 ms on a PC",
+     "measured": false,
+     "passed": true,
+     "note": "1 to 1.5 ms to think, measured on a PC with a Ryzen 9 5950X, a third less than before, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 9 to 12, and 11 to 16 in the slowest round of 100. In simulation he still walks with 19 ms in every round.",
+     "from": "robot/README.md",
+     "commit": "018654f"
     }
    ]
   }

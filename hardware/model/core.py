@@ -180,6 +180,7 @@ class Step:
     adds: tuple[str, ...]  # item and wire ids
     tool: str = ""
     bench: str = ""  # a piece built on its own, such as "left leg". Without it, the step works on the robot itself
+    aside: str = ""  # such a piece that is round the robot already, but not at its place yet, so no screwdriver meets it
 
 
 @dataclass(frozen=True)

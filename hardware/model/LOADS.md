@@ -9,7 +9,7 @@ Where [FRAME.md](../body/design/FRAME.md) says something else about loads or pla
 | [`strength.py`](strength.py) | Checks a part against all of it |
 | [`quick_strength.py`](quick_strength.py) | Compares several shapes of a part quickly, in its worst moments only |
 | [`stress_pictures.py`](stress_pictures.py) | Close-ups of a part's weakest places, with the screws that cause them |
-| [`worst_falls.py`](worst_falls.py) | The hardest falls for a part, each also to the other side |
+| [`worst_falls.py`](worst_falls.py) | The hardest single falls, get-ups and walks for a part, to both sides. Every verdict comes from it |
 | [`battery_bar.py`](battery_bar.py) | Whether the bar behind the battery holds |
 | [`judge_frame.py`](judge_frame.py) | Does everything on this page for the whole frame, in one command |
 | [`head_falls.py`](head_falls.py) | How often a fall cracks the head and what goes first, see [The new head](#the-new-head) |
@@ -22,7 +22,9 @@ uv run judge_frame.py
 
 If the robot, its walk or its sole has changed, this records the loads again. Parts that changed by less than 3 mm and sections by less than 5 g don't count for that. After a small change, `uv run measure_loads.py compare` in `training/` finds out with a quarter of the runs whether the loads still hold. Then it draws every part of ours, checks it and prints a table with "passes" or "short". Stop it whenever you like, it goes on where it was. All of it takes two to three hours on 4 processors. `--minutes 10` stops by itself, `--same-loads trunk_top` checks one part with the loads we have, and `--table` shows what has been found so far.
 
-The verdict comes from the hardest moment of some 800 falls and get-ups, so one unlucky fall can make a part "short". `--count` also takes every fall, get-up and hard walk by itself and says how many are too hard for the part. That takes long: about a quarter of an hour for each part on 4 processors.
+**What it judges.** Every single walk, get-up and fall of the recording, 1,049 of them, each as it happened and mirrored: he may fall the same way to his other side, and the parts of body, neck and head aren't the same on both. For a leg, mirrored means what the other leg got. The hardest one decides, and the table names it and its side, such as "fall 150, mirrored". That is the only verdict. `loads.json` has just a selection of the hardest moments, as they happened, and by that alone the turn link seemed to pass with 1.52 while it has 1.45.
+
+The single events are in `_out/single_events.json`, which `measure_loads.py` writes. It is too large for the repo, about 37 MB. On a computer that doesn't have it, `judge_frame.py` records again, and with `--same-loads` it says "ONLY A SELECTION" and gives no verdict.
 
 On a bigger computer, `--threads 40` does the whole thing in half an hour. It needs about 1 GB of memory for each processor.
 
@@ -36,7 +38,7 @@ uv run strength.py right_shin_inner_plate --shape mine.step --material PA-CF,ASA
 uv run strength.py --today --stock --material ASA,PA-CF      every part we have now (about 40 minutes)
 ```
 
-It prints a margin for each case, the weakest spot, how far the part bends and the pull on every screw, and saves a picture. A part is good when every line says OK. `SHORT *` in a drop is allowed, because normal use doesn't need drops. If you move a screw, move it in `frame_parts.py` too. The first run needs `uv run design.py` in `hardware/body/design`.
+It prints a margin for each case, the weakest spot, how far the part bends and the pull on every screw, and saves a picture. The line "one by one, both ways" says that every single event was judged, and for each case the hardest one stands at the end of its line. `--selection` is a quicker look without them, for trying shapes. A part is good when every line says OK. `SHORT *` in a drop is allowed, because normal use doesn't need drops. If you move a screw, move it in `frame_parts.py` too. The first run needs `uv run design.py` in `hardware/body/design`.
 
 **If a part is too weak,** look first and change it after that. The true weak place often lies beside the one its coordinates make you think of.
 

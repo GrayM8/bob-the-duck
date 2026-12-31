@@ -70,7 +70,7 @@ class RealRobot(Commanded):
         self.doubt = ""
         self.angles, self.speeds = self.mind.stand.copy(), np.zeros(len(JOINTS))
         self.known = {}  # the last thing every servo said
-        self.volts = None
+        self.volts, self.amps = None, 0.0  # over 10 s
         self.steps, self.going, self.where = Steps(), np.zeros(2), np.zeros(3)
         self.speed = 0.0
         self.question = AWAKE if strap else LYING
@@ -196,13 +196,16 @@ class RealRobot(Commanded):
         said = [self.servos.readings[joint] for joint in JOINTS]
         volts = max((reading.volts for reading in said if reading), default=None)
         if volts is not None:
-            self.volts = volts if self.volts is None else self.volts + (volts - self.volts) * TICK / 10
+            amps = sum(reading.from_battery for reading in said if reading)
+            share = 1.0 if self.volts is None else TICK / 10
+            self.volts = volts if self.volts is None else self.volts + (volts - self.volts) * share
+            self.amps += (amps - self.amps) * share
         hottest = max(self.known, key=lambda joint: self.known[joint].celsius, default=LEGS[0])
         return State(
             doing=self.doing,
             speed=float(self.speed),
             tilt=float(np.arccos(np.clip(self.mind.upright, -1, 1))),
-            battery=percent_at(self.volts) if self.volts else 0.0,
+            battery=percent_at(self.volts, self.amps) if self.volts else 0.0,
             hottest=hottest.replace("_", " "),
             celsius=float(self.known[hottest].celsius) if self.known else 0.0,
             where=tuple(self.where),
@@ -230,6 +233,9 @@ class RealRobot(Commanded):
 
     def camera_off(self):
         pass
+
+    def switch_off(self):
+        return True
 
     def close(self):
         """The last thing: all servos limp, and not a word more."""

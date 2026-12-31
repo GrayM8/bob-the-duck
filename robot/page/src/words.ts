@@ -22,6 +22,7 @@ export function notice(now: Situation): string {
   const { state } = now;
   if (now.outdated) return "Bob has different software now. Reload this page.";
   if (!state) return "Looking for Bob …";
+  if (now.lost && state.problem) return `No connection any more. The last he said: ${state.problem}`;
   if (now.lost) return "No connection. Bob stops by himself. Trying again …";
   if (state.problem && (state.stopped || state.doing === "fallen")) return state.problem;
   if (state.doing === "fallen" && state.stopped) return "He fell. Carry on to let him get up.";

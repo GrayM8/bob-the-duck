@@ -60,9 +60,14 @@ instead_of = "a leak alarm: this board doesn't measure the battery's current, so
 [battery]
 volts = "register 62, the highest of all 14, mean over 10 s. One of them always holds still enough"
 over = 10.0  # s
-sit_below = 10.0  # V, 3.3 for each cell. While he walks that is about a tenth of it left. A guess
-let_go_below = 9.5  # V. He lets go before the battery's own protection cuts everything off at once, at about 9. A guess
+sit_below = 9.6  # V. Then about a fifth is left, by the cells' measured curve and an estimate of what he takes. At rest the battery would show 10.4, and the walk is trained down to 9.9
+let_go_below = 9.2  # V, about a tenth left. Enough for the computer to end in peace
+switch_off_after = 60.0  # s after he let go: the computer switches itself off, so that its card isn't cut off while it writes
+no_news = 1800.0  # s without an answer from any servo, so he doesn't know how full it is: the computer switches itself off, too
+warn_before = 300.0  # s, that long before it the page says so. Carry on starts the time again
+code = "robot/care.py, and bob.service for the last step"
 why = "The board doesn't measure the battery. Between battery and servo about 0.1 V gets lost at 2 A, so the reading is a bit low, which is the safe side."
+then = "hardware/power-board-v3/README.md#when-the-battery-is-empty says what happens after that, with hours"
 
 [too_hot]
 sit_above = 65.0  # C, of any servo. By the maker's table it lets go by itself at 70

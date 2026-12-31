@@ -102,6 +102,9 @@ class Robot(Protocol):
     def let_go(self) -> None:
         """Take the power from all servos at once, until the next drive(). It sinks down."""
 
+    def switch_off(self) -> bool:
+        """The battery is empty. Whether the program should end now, so that the computer can switch itself off."""
+
     def close(self) -> None:
         """The program ends. Nothing may move after that."""
 

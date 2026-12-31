@@ -806,7 +806,7 @@ def hardest(rows: np.ndarray, event: np.ndarray, middle=False, ways=2000) -> lis
 
 def write(out: Path):
     """Put the hardest moments of every moving section and shell part into loads.json, and those of every single
-    fall, get-up and hard walk into _out/one_by_one.json beside it."""
+    fall, get-up and hard walk into _out/single_events.json beside it."""
     before = json.loads((MODEL / "loads.json").read_text(encoding="utf-8"))
     sys.path.insert(0, str(MODEL))
     import loads
@@ -830,7 +830,7 @@ def write(out: Path):
 
     robot, body = out.name.split("-")[0], json.loads((out / "body.json").read_text(encoding="utf-8"))
     result = {"robot": robot, "also": [], "body": body, "sections": {}, "shell": {}}
-    single = {"robot": robot, "sections": {}}
+    single = {}
     for name, ends in loads.SECTIONS.items():
         for case, found in events.items():
             rows, event_of = [], []
@@ -846,11 +846,11 @@ def write(out: Path):
             local = np.hstack([np.c_[w[:, :3], w[:, 3:] - np.cross(p, w[:, :3])] for w, p in zip(np.split(rows, len(ends), 1), near)])
             result["sections"].setdefault(name, {})[case] = [short(rows[i], ends) for i in hardest(local, event_of, middle=case == "steps")]
             if case in ONE_BY_ONE:  # and every event by itself, to count how many a part survives
-                both = event_of % len(found)  # a leg part has to take what either leg gets
-                for n in range(len(found)):
-                    mine = np.flatnonzero(both == n)
-                    picked = [mine[i] for i in hardest(local[mine], np.zeros(len(mine), int), ways=200)]
-                    single["sections"].setdefault(name, {})[f"{case} {n}"] = [short(rows[i], ends) for i in picked]
+                for i in range(len(found) * (2 if name in loads.LEGS else 1)):  # first the left leg's, then the right one's
+                    mine = np.flatnonzero(event_of == i)
+                    picked = [mine[k] for k in hardest(local[mine], np.zeros(len(mine), int), ways=200)]
+                    side = ("left_", "right_")[i // len(found)] if name in loads.LEGS else ""
+                    single.setdefault(side + name, {})[f"{case} {i % len(found)}"] = [short(rows[k], ends) for k in picked]
     for b, part in enumerate(about["bodies"]):
         for case in CASES:
             rows = [e["touch"][e["touch_at"][:, 1] == b] for e in events[case]]
@@ -867,7 +867,9 @@ def write(out: Path):
     result["study"] = json.loads(study.read_text(encoding="utf-8")) if study.exists() else before.get("study", {})
     save(result)
     (MODEL / "_out").mkdir(exist_ok=True)
-    (MODEL / "_out" / "one_by_one.json").write_text(json.dumps(single, separators=(",", ":")), encoding="utf-8")
+    loads.data.cache_clear()
+    text = json.dumps({"recording": loads.recording(), "sections": single}, separators=(",", ":"))
+    (MODEL / "_out" / "single_events.json").write_text(text, encoding="utf-8")
     print(f"loads.json is written from {len(runs)} runs")
 
 

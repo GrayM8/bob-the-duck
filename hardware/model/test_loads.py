@@ -63,10 +63,37 @@ def test_a_part_with_less_reserve_than_the_loads_grew_is_named(monkeypatch):
     assert not judge_frame.too_little_reserve(["left_hip_bracket"], {"also": [{"harder": {"getting up, middle": 0.97}}]}) and not judge_frame.too_little_reserve(["left_hip_bracket"], {})
 
 
-def test_a_mirrored_fall_twice_is_the_fall_itself():
-    pytest.importorskip("ngsolve")  # worst_falls.py needs the solver
-    from worst_falls import mirrored
+def test_a_mirrored_moment_twice_is_the_moment_itself():
     row = [float(n) for n in range(24)]
-    once = mirrored({"sections": {"trunk": {"fall 0": [row]}, **{k: {} for k in ("neck_lower", "neck_upper", "neck_yaw", "head")}}})
-    assert once["sections"]["trunk"]["fall 0"][0][:6] == [6, -7, 8, -9, 10, -11]  # the right hip's load on the left one
-    assert mirrored(once)["sections"]["trunk"]["fall 0"] == [row]
+    as_it_was, mirrored = loads.moments("trunk", [row])[0], loads.moments("trunk", [row], other_way=True)[0]
+    assert set(as_it_was) == set(mirrored) and mirrored["left_hip_yaw"] == pytest.approx(loads.mirror(as_it_was["right_hip_yaw"]))
+    assert mirrored["neck_pitch"] == pytest.approx(loads.mirror(as_it_was["neck_pitch"]))
+
+
+def test_every_single_event_counts_both_ways(monkeypatch):
+    """A part of the trunk gets each fall and its mirror image, a leg what either leg got."""
+    trunk, left, right = [float(n) for n in range(24)], [1.0] * 12, [2.0] * 12
+    monkeypatch.setattr(loads, "single_events", lambda: {"trunk": {"fall 3": [trunk], "walk 0": [trunk]}, "left_shin": {"fall 3": [left]}, "right_shin": {"fall 3": [right]}})
+    neck = loads.events_on({"horn": On("neck_pitch", "parent"), "rest": REST}, "fall")
+    assert set(neck) == {("fall 3", "as it was"), ("fall 3", "mirrored")}
+    assert neck["fall 3", "mirrored"][0]["horn"] == pytest.approx(loads.mirror(neck["fall 3", "as it was"][0]["horn"]))
+    one, other = (loads.events_on({"horn": On(f"{side}_knee", "child")}, "fall") for side in ("left", "right"))
+    assert one["fall 3", "as it was"][0]["horn"][0] == 1 and one["fall 3", "mirrored"][0]["horn"][0] == 2
+    assert other["fall 3", "as it was"][0]["horn"] == pytest.approx(loads.mirror(one["fall 3", "mirrored"][0]["horn"]))
+
+
+def test_the_selection_alone_is_no_verdict(monkeypatch, capsys):
+    """Where the single falls are missing, judge_frame.py says so instead of "passes"."""
+    fine = {"stamp": "same", "worst": "fall", "singles": False, **{c: {"margin": 9.0, "needs": k.needs} for c, k in loads.CASES.items()}}
+    monkeypatch.setattr(judge_frame, "saved", lambda part: fine); monkeypatch.setattr(judge_frame, "stamp", lambda part: "same"); monkeypatch.setattr("sys.argv", ["judge_frame.py", "--table"])
+    assert judge_frame.main() == 3 and "ONLY A SELECTION" in capsys.readouterr().out
+    fine["singles"] = True
+    assert judge_frame.main() == 0
+
+
+def test_the_table_names_the_fall_that_decides(monkeypatch):
+    row = {"stamp": "same", "worst": "fall", "singles": True, **{c: {"margin": 9.0, "needs": k.needs} for c, k in loads.CASES.items()}}
+    row["fall"] = {"margin": 1.45, "needs": 1.5, "event": "fall 150, mirrored", "short": 4, "of": 882}
+    monkeypatch.setattr(judge_frame, "saved", lambda part: row); monkeypatch.setattr(judge_frame, "stamp", lambda part: "same")
+    line = judge_frame.table(["turn_link"]).splitlines()[2]
+    assert "**1.45, short**" in line and line.endswith("| fall 150, mirrored, 4 of 882 are too hard |")

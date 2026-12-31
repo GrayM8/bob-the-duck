@@ -9,13 +9,12 @@
                                                  and print_ways.py. Up to 0.6 GB each, so otherwise it goes once its row is there
     uv run judge_frame.py --threads 40           on a bigger computer: records with 40 processors, and
                                                  solves several parts at once, with 6 for each
-    uv run judge_frame.py --count                also how many of the single falls and get-ups are too hard for
-                                                 each part. Takes a quarter of an hour for each, so for big computers
 
 1. If the robot, its walk or its sole has changed, it records again what every joint has to carry: 766 walks, shoves,
    falls and drops (training/measure_loads.py). Then it writes loads.json.
 2. It draws the parts and solves each one that has changed (strength.py).
-3. It judges each of them against every load.
+3. It judges each of them in every single walk, get-up and fall, as it happened and mirrored (worst_falls.py). The table names
+   the one that decides.
 
 Stop it whenever you like. It saves the recording once a minute and every part when it is done, and starts again from
 there. With 4 processors the recording takes one to two hours, and a part two to fifteen minutes:
@@ -32,7 +31,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from loads import CASES, data
+from loads import CASES, data, recording, single_events
 
 HERE = Path(__file__).parent
 FRAME = HERE.parent / "body" / "frame"
@@ -63,7 +62,6 @@ PARTS = {
     "bearing_mount": ("ASA", "bearing.py"),
 }
 WORDS = {"steps": "ordinary steps", "walk": "hardest walking", "getup": "getting up", "stall": "blocked servo", "fall": "a fall", "drop10": "10 cm drop", "drop20": "20 cm drop"}
-NAMES = {"walk": "walks and shoves", "getup": "get-ups", "fall": "falls"}
 
 
 os.environ.pop("VIRTUAL_ENV", None)  # uv sets it for this program, and would warn all the others about it
@@ -76,7 +74,7 @@ def shape(part: str) -> Path:
 def record(threads: int, minutes: float) -> bool:
     """Brings loads.json up to date. False if there is more to record."""
     tool = ["uv", "run", "measure_loads.py"]
-    if subprocess.run([*tool, "fresh"], cwd=TRAINING).returncode == 0:
+    if subprocess.run([*tool, "fresh"], cwd=TRAINING).returncode == 0 and single_events():
         return True
     found = subprocess.run([*tool, "record", "--workers", str(threads), "--minutes", str(minutes)], cwd=TRAINING).returncode
     if found == 3:
@@ -88,8 +86,8 @@ def record(threads: int, minutes: float) -> bool:
 
 def stamp(part: str) -> str:
     """Changes with everything the verdict depends on."""
-    found = hashlib.sha256(shape(part).read_bytes().split(b"DATA;", 1)[-1] + PARTS[part][0].encode())
-    for name in ("strength.py", "frame_parts.py", "loads.py", "loads.json"):
+    found = hashlib.sha256(shape(part).read_bytes().split(b"DATA;", 1)[-1] + PARTS[part][0].encode() + recording().encode())
+    for name in ("strength.py", "worst_falls.py", "frame_parts.py", "loads.py"):
         found.update((HERE / name).read_bytes())
     return found.hexdigest()
 
@@ -103,11 +101,11 @@ def solved(part: str) -> Path:
     return HERE / "_out" / "solved" / f"{part}.pkl"
 
 
-def judge(part: str, threads: int, count: bool, keep: bool):
+def judge(part: str, threads: int, keep: bool):
     """Solve and judge one part in a process of its own, so that a crash of the mesh program costs one part only."""
     now, answer = stamp(part), OUT / f"{part}.part"
     answer.unlink(missing_ok=True)
-    command = ["uv", "run", "strength.py", part, "--shape", str(shape(part)), "--material", PARTS[part][0], "--keep", "--json", str(answer)] + ["--count"] * count
+    command = ["uv", "run", "strength.py", part, "--shape", str(shape(part)), "--material", PARTS[part][0], "--keep", "--json", str(answer)]
     done = subprocess.run(command, cwd=HERE, env=os.environ | {"THREADS": str(threads)}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
     print(done.stdout, flush=True)
     found = json.loads(answer.read_text(encoding="utf-8"))[part] if answer.exists() else {}
@@ -122,24 +120,23 @@ def number(x: float) -> str:
 
 
 def table(parts: list[str]) -> str:
-    """One line for each part, the weakest first, as in LOADS.md. Bold is the case that decides, and every one that is short. Drops stand
-    last, because normal use doesn't need them."""
-    counted = any("count" in saved(p) for p in parts)
-    head = ["Part", "Plastic"] + [f"{WORDS[c].capitalize()}, {'needs' if k.normal else 'a wish:'} {k.needs}" for c, k in CASES.items()] + ["Too hard for it, one by one"] * counted
+    """One line for each part, the weakest first, as in LOADS.md. Bold is the case that decides, and every one that is short. The last
+    column names the single event that decides, and which way he went. Drops stand last, because normal use doesn't need them."""
+    head = ["Part", "Plastic"] + [f"{WORDS[c].capitalize()}, {'needs' if k.normal else 'a wish:'} {k.needs}" for c, k in CASES.items()] + ["The one that decides"]
     lines, rest = [], []
     for part in parts:
         r = saved(part)
         if "worst" not in r:
             rest.append(f"| `{part}` | {PARTS[part][0]} | {'failed, see above' if r else 'not judged yet'} |" + " |" * (len(head) - 3))
             continue
+        doubt = "" if r.get("singles") else ", ONLY A SELECTION"
         old = "" if shape(part).exists() and r["stamp"] == stamp(part) else ", but something has changed since"
-        cells = [f"`{part}`{old}", PARTS[part][0]]
+        cells = [f"`{part}`{doubt}{old}", PARTS[part][0]]
         for c, k in CASES.items():
             short = k.normal and r[c]["margin"] < r[c]["needs"]
             cells.append(f"**{number(r[c]['margin'])}{', short' * short}**" if short or c == r["worst"] else number(r[c]["margin"]))
-        if counted:
-            cells.append("; ".join(f"{n['short']} of {n['events']} {NAMES[c]}" for c, n in r["count"].items() if n["short"]) or "none" if "count" in r else "not counted")
         w = r[r["worst"]]
+        cells.append(w.get("event", WORDS[r["worst"]]) + (f", {w['short']} of {w['of']} are too hard" if w.get("short") else ""))
         lines.append((w["margin"] / w["needs"], "| " + " | ".join(cells) + " |"))
     return "\n".join(["| " + " | ".join(head) + " |", "|---" * len(head) + "|", *(line for _, line in sorted(lines)), *rest, *too_little_reserve(parts, data())])
 
@@ -164,7 +161,6 @@ def main() -> int:
     parser.add_argument("--minutes", type=float, default=1e6, help="start nothing new after this long")
     parser.add_argument("--threads", type=int, default=4, help="how many processors it may use, 4 if not given")
     parser.add_argument("--same-loads", action="store_true", help="judge with loads.json as it is")
-    parser.add_argument("--count", action="store_true", help="also count the single falls and get-ups that are too hard for a part")
     parser.add_argument("--keep", action="store_true", help="keep the solved parts in _out/solved")
     parser.add_argument("--table", action="store_true", help="only show what has been found so far")
     args = parser.parse_args()
@@ -181,15 +177,19 @@ def main() -> int:
         for program in dict.fromkeys(PARTS[p][1] for p in parts):
             print(f"Drawing with {program}", flush=True)
             subprocess.run(["uv", "run", str(FRAME / program)], cwd=HERE, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        done = lambda r, p: r.get("stamp") == stamp(p) and "worst" in r and ("count" in r or not args.count) and (solved(p).exists() or not args.keep)
+        done = lambda r, p: r.get("stamp") == stamp(p) and "worst" in r and (solved(p).exists() or not args.keep)
         todo = [p for p in parts if not done(saved(p), p)]
         at_once = max(1, args.threads // 6)
         with ThreadPoolExecutor(at_once) as pool:
-            list(pool.map(lambda part: judge(part, args.threads // at_once, args.count, args.keep) if left() > 0 else None, todo))
+            list(pool.map(lambda part: judge(part, args.threads // at_once, args.keep) if left() > 0 else None, todo))
     print("\n" + table(parts))
     done = [saved(p) for p in parts]
     if not all("worst" in r and r["stamp"] == stamp(p) for p, r in zip(parts, done)):
         print("\nNot every part is judged. Run the same command again to go on.")
+        return 3
+    if not all(r.get("singles") for r in done):
+        print("\nNo verdict: the single falls aren't on this computer, and the selection in loads.json can be up to a tenth too kind. "
+              "First `uv run measure_loads.py record`, then `write`, in training/.")
         return 3
     return int(any(r[r["worst"]]["margin"] < r[r["worst"]]["needs"] for r in done))
 

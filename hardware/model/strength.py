@@ -435,11 +435,13 @@ class Part:
         slip = {o: float(max(np.linalg.norm(q[:3]), np.linalg.norm(q[3:]) / 30) / size) for o, q in zip(self.owners, lost)}
         return dict(f=f, on=on, move=-lam.reshape(-1, 6), lost=slip, turns=turn)
 
-    def use(self, F, k=1.0):
-        """Share of the strength that is used at every point, along and across the layers, for patch forces F (loads, patches). k: how much of the strength is left."""
-        m = self.material; along, across = [], []
+    def use(self, F, k=1.0, at=None, S=None):
+        """Share of the strength that is used at every point, along and across the layers, for patch forces F (loads, patches). k: how much of the
+        strength is left. at: only at these points, with their part of self.S."""
+        m = self.material; along, across = [], []; S = self.S if at is None else S
+        if at is not None: m = replace(m, **{n: getattr(m, n)[at] for n in ("along", "across", "shear") if np.ndim(getattr(m, n))})
         for f in np.atleast_2d(F):
-            s = self.S @ f.astype(np.float32); x, y, z, yz, xz, xy = s.T; I = x + y + z; J = ((x - y) ** 2 + (y - z) ** 2 + (z - x) ** 2) / 2 + 3 * (yz ** 2 + xz ** 2 + xy ** 2); q = m.squash
+            s = S @ f.astype(np.float32); x, y, z, yz, xz, xy = s.T; I = x + y + z; J = ((x - y) ** 2 + (y - z) ** 2 + (z - x) ** 2) / 2 + 3 * (yz ** 2 + xz ** 2 + xy ** 2); q = m.squash
             along.append(((q - 1) * I + np.sqrt((q - 1) ** 2 * I ** 2 + 4 * q * J)) / (2 * q) / (m.along * k))
             across.append(np.sqrt((np.maximum(z, 0) / m.across) ** 2 + (yz ** 2 + xz ** 2) / m.shear ** 2) / k)
         return np.array(along), np.array(across)
@@ -546,7 +548,7 @@ def refined(name, shape=None, material="ASA", temp=None, size=None, fine=None, *
     """solve(), with a fine mesh wherever the part comes near what it needs in normal use."""
     from loads import CASES
     def used(body):
-        r = judge(name, shape, material.split(",")[0], temp, picture=False, body=body); print(f"{name}: {r['worst']} {r[r['worst']]['margin']:.2f} of {r[r['worst']]['needs']} at {r[r['worst']]['at_elsewhere']}", flush=True)
+        r = judge(name, shape, material.split(",")[0], temp, picture=False, body=body, singles=False); print(f"{name}: {r['worst']} {r[r['worst']]['margin']:.2f} of {r[r['worst']]['needs']} at {r[r['worst']]['at_elsewhere']}", flush=True)
         return np.max([r[c]["used"] * k.needs for c, k in CASES.items() if k.normal], axis=0)
     return refine(lambda places: solve(name, shape, material, temp, size, fine, places, **how), used)
 
@@ -572,49 +574,28 @@ def as_judged(body, part, material, temp=None):
     return m.tired * m.left(hot - 10) / m.left(hot)   # a part is about 10 degrees cooler on an ordinary walk than at its worst
 
 
-def judge(name, shape=None, material="ASA", temp=None, size=None, fine=None, picture=True, body=None, **how):
+def judge(name, shape=None, material="ASA", temp=None, size=None, fine=None, picture=True, body=None, singles=True, **how):
     """Check one part of frame_parts.py against every load. Returns {case: result}, each with margin, needs and ok. material: a name, or
     several with commas; the part is solved in the first one, and the others only change what it can take. body: from solve(), to save time.
-    worst and score are about normal use, so without the drops."""
+    singles: also in every single walk, get-up and fall, as it happened and mirrored. Then each of those cases names its hardest event.
+    Without it the margin comes from the selection in loads.json, and a single fall can be up to a tenth harder. worst and score are
+    about normal use, so without the drops."""
     from frame_parts import ALL
-    from loads import CASES, on_part
+    from loads import CASES, ONE_BY_ONE, on_part, single_events
+    from worst_falls import hardest
     part = ALL[name]; names = material.split(","); body = body or refined(name, shape, material, temp, size, fine, **how)
-    out = {}; rows = {c: on_part(part.loads, c) for c in CASES}
+    out = {}; rows = {c: on_part(part.loads, c) for c in CASES}; singles = singles and single_events() is not None
     for n in names[::-1]:
-        often = as_judged(body, part, n, temp)
-        out[n] = r = body.check({c: dict(loads=rows[c], left=often if k.often else 1.0) for c, k in CASES.items()})
+        often = as_judged(body, part, n, temp); left = {c: often if k.often else 1.0 for c, k in CASES.items()}
+        out[n] = r = body.check({c: dict(loads=rows[c], left=left[c]) for c in CASES})
+        for c in ONE_BY_ONE if singles else ():
+            found, short, of = hardest(body, part.loads, c, left[c]); one = found[0]
+            if one.result["margin_elsewhere"] <= r[c]["margin_elsewhere"]: r[c] = {**one.result, "screws": {k: max(v, one.result["screws"][k], key=lambda x: math.hypot(*x)) for k, v in r[c]["screws"].items()}}
+            r[c].update(event=f"{one.name}, {one.way}", short=short, of=of)
         for c, k in CASES.items(): r[c]["needs"] = k.needs; r[c]["margin"] = r[c]["margin_elsewhere"]; r[c]["ok"] = r[c]["margin"] >= k.needs
         r["worst"] = min((c for c, k in CASES.items() if k.normal), key=lambda c: r[c]["margin"] / r[c]["needs"]); r["score"] = r[r["worst"]]["margin"] / r[r["worst"]]["needs"]
-    out = {**out[names[0]], "grams": body.grams(), "others": {n: out[n] for n in names[1:]}}
+    out = {**out[names[0]], "grams": body.grams(), "singles": singles, "others": {n: out[n] for n in names[1:]}}
     if picture: r = out[out["worst"]]; out["picture"] = body.picture(OUT / f"{name}.png", r["used"], f"{name}, {names[0]}, {out['worst']}: margin {r['margin']:.2f}, needs {r['needs']}", r["at_elsewhere"], r["F"])
-    return out
-
-
-def _open(name, material):
-    global _part; from loads import one_by_one
-    with open(HERE / "_out" / "solved" / f"{name}.pkl", "rb") as f: pickle.load(f); body = pickle.load(f)
-    body.material = material; _part = name, body, one_by_one()
-
-
-def _margin(case):
-    from frame_parts import ALL
-    from loads import on_part
-    name, body, among = _part; F, on = [], None
-    for w in on_part(ALL[name].loads, case, among): h = body.hold(w, on); on = h["on"]; F.append(h["f"])
-    a, c = body.use(np.array(F), 1.0); return 1 / max(body.elsewhere(np.maximum(a, c))[0], 1e-3)
-
-
-def count(name, body, processes=THREADS):
-    """judge() takes the hardest moment of hundreds of falls. This says how many of them are that bad: every fall, get-up and hard walk by
-    itself. body: from solved(), after judge(). {case: how many there are, how many get less than the part needs, the margin of 99 in 100}"""
-    from loads import CASES, SECTIONS, one_by_one
-    from multiprocessing import get_context
-    events = list(one_by_one()["sections"][next(iter(SECTIONS))])
-    with get_context("spawn").Pool(processes, _open, (name, body.material)) as pool: margins = dict(zip(events, pool.map(_margin, events, chunksize=4)))
-    out = {}
-    for c in dict.fromkeys(e.split()[0] for e in events):
-        m = np.array([x for e, x in margins.items() if e.split()[0] == c]); out[c] = dict(events=len(m), short=int((m < CASES[c].needs).sum()), most=round(float(np.percentile(m, 1)), 3))
-        print(f"one by one, {c}: {out[c]['short']} of {len(m)} are below {CASES[c].needs}, 99 of 100 above {out[c]['most']:.2f}, the hardest {m.min():.2f}")
     return out
 
 
@@ -625,8 +606,10 @@ def report(name, out):
     others = out["others"]; print(f"\n{name}: {out['grams']:.0f} g\n{'case':8}{'margin':>8}{'needs':>7}  {'':9}{'along':>6}{'across':>7}{'bends':>9}" + "".join(f"{'in ' + n:>10}" for n in others) + "   weakest spot")
     for c in CASES:
         r = out[c]; print(f"{c:8}{r['margin']:8.2f}{r['needs']:7.1f}  {'OK' if r['ok'] else 'TOO WEAK' if CASES[c].normal else 'SHORT *':9}{r['margin_along']:6.2f}{r['margin_across']:7.2f}{r['bend']:6.2f} mm" + "".join(f"{o[c]['margin']:10.2f}" for o in others.values())
-                          + f"   {r['at_elsewhere']}" + (f"   its screws and faces can't hold {r['lost']:.0%} of this load" if r["lost"] > .03 else ""))
+                          + f"   {r['at_elsewhere']}" + (f"  {r['event']}" if "event" in r else "") + (f"   its screws and faces can't hold {r['lost']:.0%} of this load" if r["lost"] > .03 else ""))
     if not all(out[c]["ok"] for c, k in CASES.items() if not k.normal): print("* not needed for normal use")
+    if out["singles"]: print("one by one, both ways: " + ", ".join(f"{r['short']} of {r['of']} {c}s too hard" for c, r in out.items() if isinstance(r, dict) and "event" in r))
+    else: print("ONLY A SELECTION OF MOMENTS. A single fall can be up to a tenth harder. For a verdict: uv run measure_loads.py record, then write, in training/")
     most = {k: max(((*out[c]["screws"][k], c) for c in CASES), key=lambda x: math.hypot(x[0], x[1])) for k in out["walk"]["screws"]}
     print("screws: " + "; ".join(f"{k} pull {a:.0f} N, sideways {b:.0f} N ({c})" for k, (a, b, c) in most.items()))
     if "picture" in out: print("picture:", out["picture"])
@@ -635,7 +618,7 @@ def report(name, out):
 def short(out):
     """The numbers of judge() that fit in a table."""
     from loads import CASES
-    return {"grams": round(out["grams"], 1), "worst": out["worst"], **{c: {"margin": round(float(out[c]["margin"]), 3), "needs": out[c]["needs"], "at": str(out[c]["at_elsewhere"])} for c in CASES}, **({"count": out["count"]} if "count" in out else {})}
+    return {"grams": round(out["grams"], 1), "worst": out["worst"], "singles": out["singles"], **{c: {"margin": round(float(out[c]["margin"]), 3), "needs": out[c]["needs"], "at": str(out[c]["at_elsewhere"]), **{k: out[c][k] for k in ("event", "short", "of") if k in out[c]}} for c in CASES}}
 
 
 def main():
@@ -645,25 +628,23 @@ def main():
     a.add_argument("--material", default="ASA", help=f"{', '.join(MATERIALS)}, or several with commas"); a.add_argument("--temp", type=float, help="degrees C, 60 for most parts"); a.add_argument("--up", help="which way the layers stack, such as 0,0,1")
     a.add_argument("--walls", type=int, help="loops of 0.45 mm, 4 if not given"); a.add_argument("--infill", type=float, help="percent, 40 if not given"); a.add_argument("--solid", action="store_true", help="printed solid all through, the same as --infill 100"); a.add_argument("--size", type=float, help="mesh, mm"); a.add_argument("--fine", type=float, help="mesh at holes, mm"); a.add_argument("--no-picture", action="store_true")
     a.add_argument("--keep", action="store_true", help="save the solved part in _out/solved, or use it if nothing has changed"); a.add_argument("--json", help="also write the margins into this file")
-    a.add_argument("--count", action="store_true", help="with --keep: also count how many of the single falls and get-ups are too hard for it. Slow")
+    a.add_argument("--selection", action="store_true", help="only a quick look with the selection in loads.json, not at every single fall")
     a = a.parse_args(); names = a.parts + [f"{n}_today" for n in TODAY if a.today] + [n for n in STOCK if a.stock]
     for n in names: assert n in ALL, f"{n}? The parts are {', '.join(ALL)}"
     assert set(a.material.split(",")) <= set(MATERIALS), f"materials: {', '.join(MATERIALS)}"
     assert names, "name a part, or say --today or --stock"; assert not a.shape or len(names) == 1, "one part for one shape"
     assert a.shape or not a.keep, "--keep goes with --shape"
-    assert a.keep or not a.count, "--count goes with --keep"
     if not a.shape: assert not set(names) & set(NEW), "that part isn't drawn yet: give its file with --shape, or add _today for the one we have now"
     how = {k: v for k, v in dict(up=a.up and tuple(float(x) for x in a.up.split(",")), walls=a.walls, infill=1.0 if a.solid else None if a.infill is None else a.infill / 100).items() if v is not None}; done = {}
     for n in names:
         body = solved(n, a.shape, a.material, temp=a.temp, size=a.size, fine=a.fine, **how) if a.keep else None
-        done[n] = judge(n, a.shape, a.material, a.temp, a.size, a.fine, not a.no_picture, body, **how); report(n, done[n])
+        done[n] = judge(n, a.shape, a.material, a.temp, a.size, a.fine, not a.no_picture, body, not a.selection, **how); report(n, done[n])
         if a.keep and not a.no_picture: import stress_pictures; print("the weakest places from near:", stress_pictures.show(n, body, a.material.split(",")[0], OUT / f"{n}-close.png"))
-        if a.count: done[n]["count"] = count(n, body)
     if a.json: Path(a.json).write_text(json.dumps({n: short(o) for n, o in done.items()}, indent=1), encoding="utf-8")
     if len(done) > 1:
         print(f"\nWeakest first. 1.00 is just enough.\n" + "".join(f"{m:>8}" for m in a.material.split(",")))
         for n, o in sorted(done.items(), key=lambda x: x[1]["score"]): print("".join(f"{x['score']:8.2f}" for x in (o, *o["others"].values())) + f"  {n}, {o['worst']}")
-    sys.exit(any(o["score"] < 1 for o in done.values()))
+    sys.exit(1 if any(o["score"] < 1 for o in done.values()) else 0 if a.selection or all(o["singles"] for o in done.values()) else 3)
 
 
 if __name__ == "__main__":

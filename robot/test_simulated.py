@@ -327,7 +327,7 @@ def test_lets_go_when_told_and_wakes_up_gently(robot):
 
 
 def test_an_almost_empty_battery():
-    robot = SimulatedRobot(percent=5)
+    robot = SimulatedRobot(percent=3)
     control = Control()
     rests = []
     for tick in range(20 * 50):

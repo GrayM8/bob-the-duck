@@ -5,6 +5,7 @@ gets how the body turns, which way is down, and where the joints are, and says w
 hard it may push. training/sim.py puts it into the simulated robot (Bob), hardware.py into the real one.
 """
 
+import math
 import tomllib
 from pathlib import Path
 
@@ -13,7 +14,7 @@ import onnxruntime as ort
 
 from falling import Falling
 from servo_watch import EASY, SLOWLY, Do, ServoWatch
-from steady import Settings, Steady
+from steady import Plain, Settings, Steady
 
 TICK = 0.02  # s
 WALK, GETUP = (Path(__file__).parent.parent / "training" / f"{name}.onnx" for name in ("walk", "getup"))
@@ -48,10 +49,14 @@ LIMITS = {joint: (MAP[joint]["least"], MAP[joint]["most"]) for joint in JOINTS} 
 TURN_AND_LEAN, TURN_AND_SWING, KNEE_AND_ANKLE = 24, 65, 104
 
 
+MOST_TURN = math.degrees(LIMITS["left_hip_yaw"][1])
+LEG = [[JOINTS.index(f"{side}_{joint}") for joint in ("hip_yaw", "hip_roll", "hip_pitch", "knee", "ankle")] for side in ("left", "right")]
+
+
 def most_turn(lean_out: float, back: float) -> tuple[float, float]:
     """How far a foot may turn in and out, in degrees, for a lean and a swing of the leg."""
-    most = float(np.clip(TURN_AND_LEAN - max(lean_out, 0), 0, np.degrees(LIMITS["left_hip_yaw"][1])))
-    return most, float(np.clip(TURN_AND_SWING - max(back, 0), 0, most))
+    most = min(max(TURN_AND_LEAN - max(lean_out, 0.0), 0.0), MOST_TURN)
+    return most, min(max(TURN_AND_SWING - max(back, 0.0), 0.0), most)
 
 
 def keep_head(neck, nod, tilt):
@@ -65,20 +70,14 @@ def keep_head(neck, nod, tilt):
 
 def rein_in(targets: np.ndarray, angles: np.ndarray | None = None) -> np.ndarray:
     """Servo targets that keep to the rules above, in rad. angles: where the joints are now."""
-    kept = targets.copy()
-    for side, sign in (("left", 1), ("right", -1)):  # the right hip's joints count the other way
-        turn, lean, swing, knee, ankle = (
-            JOINTS.index(f"{side}_{joint}")
-            for joint in ("hip_yaw", "hip_roll", "hip_pitch", "knee", "ankle")
-        )
-        toe_in, toe_out = np.radians(
-            most_turn(*np.degrees([-sign * kept[lean], -sign * kept[swing]]))
-        )
-        kept[turn] = sign * np.clip(sign * kept[turn], -toe_in, toe_out)
-        bent = kept[knee] if angles is None else max(kept[knee], angles[knee])
-        bent = min(bent, LIMITS[f"{side}_knee"][1])
-        kept[ankle] = min(kept[ankle], np.radians(KNEE_AND_ANKLE) - bent)
-    return kept
+    kept = targets.tolist()
+    for (turn, lean, swing, knee, ankle), sign in zip(LEG, (1, -1)):  # the right hip's joints count the other way
+        toe_in, toe_out = most_turn(math.degrees(-sign * kept[lean]), math.degrees(-sign * kept[swing]))
+        kept[turn] = sign * min(max(sign * kept[turn], -math.radians(toe_in)), math.radians(toe_out))
+        bent = kept[knee] if angles is None else max(kept[knee], float(angles[knee]))
+        bent = min(bent, LIMITS[JOINTS[knee]][1])
+        kept[ankle] = min(kept[ankle], math.radians(KNEE_AND_ANKLE) - bent)
+    return np.array(kept)
 
 
 def load_policy(path: Path) -> ort.InferenceSession:
@@ -205,7 +204,7 @@ class Mind:
         self.steady = 0.0  # s
         self.sunk = 0.0  # how far down it is while sitting, up to 1
         self.seen = None
-        self.leveler = Steady(self.LEVEL) if self.LEVEL else None
+        self.leveler = Steady(self.LEVEL, Plain) if self.LEVEL else None
 
     def observe(self) -> np.ndarray:
         walking = self.doing == "walking"

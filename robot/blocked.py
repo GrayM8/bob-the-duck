@@ -48,9 +48,9 @@ class Blocked:
         told: how it was told to walk until now. going: how it really went, ahead and left, or
         None if nobody knows."""
         if self.way is None and going is not None:
-            self.feel(np.array(told[:2]), np.array(going), facing)
+            self.feel((float(told[0]), float(told[1])), (float(going[0]), float(going[1])), facing)
         if self.way is not None:
-            speed = math.hypot(*wanted[:2])
+            speed = math.hypot(wanted[0], wanted[1])
             off = math.atan2(wanted[1], wanted[0]) + facing - self.way
             if speed < self.LEAST / 2 or abs(math.remainder(off, 2 * math.pi)) > self.AWAY:
                 self.forget()  # it was let go, or goes another way
@@ -58,9 +58,9 @@ class Blocked:
             return wanted
         return np.array([0.0, 0.0, wanted[2]])  # turning is how it gets another direction
 
-    def feel(self, told: np.ndarray, going: np.ndarray, facing: float):
-        speed = np.hypot(*told)
-        if speed < self.LEAST or (self.told and told @ self.told[-1] < 0.5 * speed * np.hypot(*self.told[-1])):
+    def feel(self, told: tuple[float, float], going: tuple[float, float], facing: float):
+        speed = math.hypot(*told)
+        if speed < self.LEAST or (self.told and dot(told, self.told[-1]) < 0.5 * speed * math.hypot(*self.told[-1])):
             self.start_over()
         if speed < self.LEAST:
             return
@@ -69,12 +69,21 @@ class Blocked:
         self.walking += TICK
         if self.walking < self.START:
             return
-        told, gone = np.mean(self.told, axis=0), np.mean(self.gone, axis=0)
-        share = self.SHARE + (self.SIDEWAYS - self.SHARE) * told[1] ** 2 / (told @ told)
-        self.stuck = self.stuck + TICK if gone @ told < share * (told @ told) else 0.0
+        told, gone = mean(self.told), mean(self.gone)
+        long = dot(told, told)
+        share = self.SHARE + (self.SIDEWAYS - self.SHARE) * told[1] ** 2 / long
+        self.stuck = self.stuck + TICK if dot(gone, told) < share * long else 0.0
         if self.stuck >= self.FOR:
             # What is missing is what the thing takes away: along a wall it still slides.
-            ahead, missing = math.atan2(told[1], told[0]), told - gone
-            side = math.remainder(math.atan2(missing[1], missing[0]) - ahead, 2 * math.pi)
+            ahead = math.atan2(told[1], told[0])
+            side = math.remainder(math.atan2(told[1] - gone[1], told[0] - gone[0]) - ahead, 2 * math.pi)
             self.way = facing + ahead + max(-self.AWAY / 2, min(self.AWAY / 2, side))
             self.start_over()
+
+
+def dot(one, other) -> float:
+    return one[0] * other[0] + one[1] * other[1]
+
+
+def mean(several) -> tuple[float, float]:
+    return sum(x for x, _ in several) / len(several), sum(y for _, y in several) / len(several)
