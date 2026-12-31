@@ -554,9 +554,15 @@
       {
         "version": "v3.10",
         "date": "2026-12-30 19:08",
-        "state": "in use",
+        "state": "replaced",
         "what": "Inner frame v1.7: a back cage that holds half as much again.",
         "commit": "956ddf8"
+      },
+      {
+        "version": "v3.11",
+        "date": "2026-12-31 06:57",
+        "state": "in use",
+        "what": "Inner frame v1.8 and battery cradle v3.4."
       }
     ]
   },
@@ -681,9 +687,15 @@
       {
         "version": "v1.7",
         "date": "2026-12-30 19:08",
-        "state": "in use",
+        "state": "replaced",
         "what": "Four more screws hold the back cage's feet, two on each side, from the bays of the hip servos. In the hardest fall the cage now holds 1.7 times what comes. Before it was 1.05. Its corners are rounder, and the front deck has four holes for the screws. 4 g more.",
         "commit": "956ddf8"
+      },
+      {
+        "version": "v1.8",
+        "date": "2026-12-31 06:57",
+        "state": "in use",
+        "what": "The body's covers push on the hip carrier and the back cage now, no longer on the battery, and both have brass inserts for the covers' screws. A long steel screw lies in each foot of the back cage, like a bar in concrete, because in a fall on the back the battery pulls the feet's layers apart. All four parts hold 1.5 times what comes in 99 of 100 falls and at least 1.2 times in the hardest."
       }
     ]
   },
@@ -733,9 +745,15 @@
       {
         "version": "v3.3",
         "date": "2026-12-30 16:04",
-        "state": "in use",
+        "state": "replaced",
         "what": "A strip beside the bar's slot grows out of the wall at 45 degrees now, because it would have started in the air while printing. It holds as much as before.",
         "commit": "757ba03"
+      },
+      {
+        "version": "v3.4",
+        "date": "2026-12-31 06:57",
+        "state": "in use",
+        "what": "Its back plate is lower and beveled, so that it is out of the tail's way when he lands on it. No cover touches it. It holds 1.5 times the hardest fall."
       }
     ]
   },
@@ -1340,9 +1358,15 @@
       {
         "version": "v6",
         "date": "2026-12-30 18:50",
-        "state": "in use",
+        "state": "replaced",
         "what": "All wires have a real way now, also the seven thin ones from the motion sensor and the servo board to the computer. The four cables that cross where the head tilts pass each other without touching, and those up the neck no longer go through the collar when he leans his neck far back. None bends too sharply any more. In the wider tray each lasts at least 119,000 looks to both sides, by calculation.",
         "commit": "933f0df"
+      },
+      {
+        "version": "v6.1",
+        "date": "2026-12-31 06:57",
+        "state": "in use",
+        "what": "The battery's plug leans, and the wires at the back run round the places where the body's covers push and are screwed on."
       }
     ]
   },
@@ -1448,13 +1472,15 @@
         "version": "v3.1",
         "date": "2026-12-30 23:58",
         "state": "tried, not used",
-        "what": "v3 trained on until it keeps up with v2 at rugs and sills: 45 hard gear hits a minute in the worst direction, v2 648. Not taken: on harder soles it tips sideways over a foot that has just come off an edge, 28 falls in 4 hours on the soles against 25 with v2. It made its training's mistakes at edges visible. In training/tried/."
+        "what": "v3 trained on until it keeps up with v2 at rugs and sills: 45 hard gear hits a minute in the worst direction, v2 648. Not taken: on harder soles it tips sideways over a foot that has just come off an edge, 28 falls in 4 hours on the soles against 25 with v2. It made its training's mistakes at edges visible. In training/tried/.",
+        "commit": "7b135e2"
       },
       {
         "version": "v3.2",
         "date": "2026-12-30 23:58",
         "state": "in use",
-        "what": "Hardly falls at edges and is easy on the gears: at home 2 falls in 6.4 hours (v2 14), on four soles 2 in 4 hours (v2 25), 417 hard hits in 10 minutes (v2 4337). Worse at hard shoves: 2.6 of 100 fewer survived, 6.8 on a sole four times as stiff, 7.1 on the plain floor. Up to a fifth more current when he walks slowly. The mean of five states of its training, v32j-6400 to v32k-6600."
+        "what": "Hardly falls at edges and is easy on the gears: at home 2 falls in 6.4 hours (v2 14), on four soles 2 in 4 hours (v2 25), 417 hard hits in 10 minutes (v2 4337). Worse at hard shoves: 2.6 of 100 fewer survived, 6.8 on a sole four times as stiff, 7.1 on the plain floor. Up to a fifth more current when he walks slowly. The mean of five states of its training, v32j-6400 to v32k-6600.",
+        "commit": "7b135e2"
       }
     ]
   },

@@ -39,15 +39,15 @@ Run `uv run design.py --no-pictures --no-check` once first. Millimeters. x forwa
 | Id | Part | Holes: center on the meeting face | Head to tip | Screw | Grip | Goes into |
 |---|---|---|---|---|---|---|
 | J1.1-2 | trunk_bottom to trunk_top_front | x 13, y ±17.5, z 44.79 | +z | M3 x 16 | 8.7 | Insert in trunk_top_front |
-| J1.3-4 | trunk_bottom, through trunk_top_front's floor (4.1), to trunk_top_back | x -49, y ±13, z 44.79 | +z | M3 x 16 | 4.6 + 4.1 | Insert in trunk_top_back's feet. These two hold all three parts together |
+| J1.3-4 | trunk_bottom, through trunk_top_front's floor (4.1), to trunk_top_back | x -49, y ±13, z 44.79 | +z | M3 x 16 | 5.6 + 4.1 | Insert in trunk_top_back's feet. These two hold all three parts together |
 | J2.1-2 | trunk_top_back to trunk_top_front | x -59.11, y ±12.5, z 76.5 | +x | M3 x 10 | 3 to 3.3: longer heads reach under the power board | Insert in trunk_top_front |
 | J3.1-2 | trunk_top_front's floor to trunk_top_back | x -43, y ±5, z 44.79 | +z | M3 x 10 | 4.1 | Insert in trunk_top_back. The heads hang into the hollow column of trunk_bottom. The battery hangs far below J2, so its pull in a fall is doubled at the feet: J1.3-4 and these two share it |
 | J4.1-4 | trunk_top_front's walls to trunk_top_back | x -53.5, y ±19.55, z 60 and 68.5 | toward the middle | M3 x 8 countersunk | 2.8, the head in it | Insert in trunk_top_back's feet. From inside the bays, before the hip servos go in, and level with the wall: the servo lies against it. When he falls on his side and tail at once, the battery twists the back part, and the pull at J1.3-4 was too much |
 | YL/YR-front-a, b | trunk_top_front | x -27.3, y ±(24.75, 45.25), z 48.99 | +z | PA2 x 6 | 2.2 to 2.35 | Yaw servo, drive side |
 | YL/YR-front-c, d | trunk_top_front | x -48.0, same y, z 48.99 | +z | PA2 x 6 | 2.2 to 3.0 | Yaw servo, drive side |
 | YL/YR-back-c, d | trunk_top_front | x -51.75, same y, z 80.99 | -z | PA2 x 6 | 2.0 to 3.0 | Yaw servo, rear side |
-| N-front-c, d | trunk_top_front | x 11.25 and -9.25, y 16.1, z 61.0 | -y | PA2 x 8 in front, x 6 behind | 4.2 to 5.0 in front, 2.2 to 3.0 behind | Neck servo, drive side |
-| N-back-c, d | trunk_top_front | x 11.25 and -9.25, y -15.9, z 57.25 | +y | PA2 x 8 in front, x 6 behind | 4.0 to 5.0 in front, 2.0 to 3.0 behind | Neck servo, rear side |
+| N-front-c, d | trunk_top_front | x 11.25 and -9.25, y 16.1, z 61.0 | -y | PA2 x 8 | 4.2 to 5.0, but the heads may not stand out past y 22.6: the hip servo slides in there | Neck servo, drive side |
+| N-back-c, d | trunk_top_front | x 11.25 and -9.25, y -15.9, z 57.25 | +y | PA2 x 8 | 4.0 to 5.0, and the same | Neck servo, rear side |
 | C1-4 | trunk_top_back | x -73 and -101, y ±29.5, z 47.77 | -z | M3 x 16 | 7 to 11 | Inserts in the battery cradle |
 | P1-4 | trunk_top_back | x -69 and -102, y ±21.5, z 79.5 | -z | M3 x 10 | the board, 1.6 | Inserts in trunk_top_back. For the power board, or a plate with ready-made modules |
 | sensor | trunk_top_back | x -76.94 and -97.26, y ±10.16, z 44.79 | +z | M2.5 x 6 | | Pilot holes in our part, or slots with nuts |
@@ -78,6 +78,7 @@ The three trunk parts are drawn: [`../frame/`](../frame/README.md). What they ha
 - The hip bracket swings very close to the bearing seat. `HIP_SWING` lists the free radius by height. Behind the bearing it is only 17.8 at the rim, less 0.5, so the wall is thinnest there and its rim is lower. In front there is 19.1, outboard 21, toward the middle nothing.
 - J1's screws go in from below, before the legs are swung back. It must come off on its own, without touching the servos.
 - The bearings go in by thumb, with no squeeze, so there is nothing that could creep loose. Under them is a shoulder, and the leg's own lower hip block sits right above them: once the leg is on they can't leave. To take one out, push it up from below with a finger. If one ever gets loose, one turn of thin polyimide tape round it helps.
+- When he falls backward, two ribs of the rear belly push on the foot's rear face: x -43, y ±5 to ±12.5, z -26 to -14, up to about 900 N forward. Beside it and in front of the tube is an insert for each belly's screw, from below.
 
 **trunk_top_front** holds the two hip-yaw servos and the neck servo, and everything else in the trunk hangs on it. The yaw servos push up on the **roof** of their bays (114 N walking, about 237 N falling). The neck pulls 2.9 N m, about 8.8 in a fall.
 - Yaw servo bays: floor z 48.99, roof z 80.99, case x -54.11 to -8.89 and 12.36 either side of y ±35. The servo comes in from the front with its driven horn on, so the floor needs a slot 21 wide open to the front. The free horn goes on after.
@@ -86,12 +87,15 @@ The three trunk parts are drawn: [`../frame/`](../frame/README.md). What they ha
 - The heads of the front screws (x -27.3) pass 0.5 from that cone, so they must sit at z 46.64 or higher.
 - Neck servo: case x -11.36 to 13.36, y ±16, bottom at z 54.89. It comes in from above, and `neck_plate` closes the pocket in front. Label and rear cover are proud here too. All four of its lower screws are used. The two at the back can only be reached before the hip servos are in. With the front two alone the pocket held only half as much: 0.4 of a hard fall instead of 0.9, in ASA.
 - Plugs: yaw servos on top, x -36 to -30, y ±(25 to 45). Neck servo on the robot's right side, z 73 to 78.6. Keep both open so a plug (9.9 x 5 x 9) goes in by hand.
+- When he lands on his back, the middle cover pushes on the roof's rear edge (x -59.1, y ±38 to ±44.6, z 81.6 to 85.6). It also hooks into the bays' side openings, under the roof's corners (x -54 to -49.5 and -16.5 to -12, y ±47.6 to ±49.8). Leave these places as they are.
 
 **trunk_top_back** carries the battery cradle (four screws), the power board (four posts) and the motion sensor.
 - The power board touches only its four posts, up to 7.5 wide. Between them stay 3 below it: the leg sockets' solder joints are on the same line. Two battery wires go straight down at (-102, 1.2) and (-102, -4.8).
 - **ASA only, no carbon fiber:** it conducts. A closed plate below the board keeps loose screws away from it.
 - The motion sensor hangs under the shelf. It must not rattle or bend: a loose mount gives the robot a wrong idea of down. Its cable goes up through the shelf.
 - Top of the shelf to z 47.77 is the C grip.
+- When he lands on his tail, its two ribs push on the rear ends of the beams: x -109.5, y ±17.7 to ±25, z 67 to 76.4. Both ends are solid for that, and a bar ties them together, because the tail also pushes them sideways. The right one holds the insert for the tail's screw.
+- **Nothing from outside may push on the battery cradle.** It carries the battery and nothing else, so belly and tail stay at least 3 mm away from it.
 
 **The shin plates** tie the knee horns, the spacer and the ankle servo together on both sides of the lower leg.
 - The inner plate takes the knee's whole twist, the outer one steadies and carries the ankle's cable.

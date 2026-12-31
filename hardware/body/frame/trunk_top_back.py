@@ -4,6 +4,7 @@ A box, open at the back: a shelf below, two side walls, and a thin plate on top.
 power board: nothing that falls down there can reach the board from below. The side walls run straight on into the
 hollow middle of trunk_top_front. There the rear J1 screws clamp their feet to the floor, two more on each side hold the
 foot against the deck's wall, and two hold the top. So the shock of the battery in a fall goes straight along the walls.
+A long steel screw lies in each foot and helps the plastic there, because the battery pulls its layers apart.
 It prints standing on its back end, without supports. Print it in ASA only: carbon fiber conducts, and the power board sits on it.
 """
 from trunk_shapes import *
@@ -16,7 +17,7 @@ TIP, INSIDE, TUBE = -42.5, 17.05, 19.45   # how far the side walls reach into tr
 ROOT, HIGH = 7.0, 72.2              # how far in the feet reach, and their top
 RIM = 7.5                           # how much thicker the shelf is round the hole for the motion sensor's cable
 TOE, TIE = -39.0, 58.5              # front end of the feet, and the top of the block that joins the two. It holds J3
-LIP, SLOPE = -62.5, 34              # up to here the shelf is cut back below, and from there it slopes down at this many degrees. Steeper, the corner at its foot is where the cage would break
+CURVE = -58.0, 14.0                 # the feet's lower edges are beveled to clear the deck's floor. From this x on the bevel runs out backward in a curve of this radius: where it ended at once, the cage would break in a fall
 WEDGE = -90.0, 58.0, 72.0           # where the wedge between rail and foot begins, and its top outside and beside the wall
 FLOOR = 48.89                       # trunk_top_front's floor
 SHIELD = 71.6, 73.2                 # the plate under the power board, whose lowest parts end at 77.3
@@ -32,6 +33,10 @@ J3 = [(-43, 5), (-43, -5)]          # two more from below through trunk_top_fron
 J4 = [(-53.5, 60.0), (-53.5, 68.5)] # x, z of two on each side, from the bay of the hip servo through the deck's wall. When he falls on his side and tail at once, the battery twists the cage, and out there they hold that best. Both at the rear edge: one farther in front would carry little
 PAD = .1                            # round J4 the foot is this much wider, so that tightening it hardly bends the deck's wall
 HOLLOW = 5.0, -57.9                 # radius, and where it leaves the foot: the corner between foot and rail. The deck's wall starts right in front of it, so it is cut backward into the rail
+SOLID = -92.0                       # how far forward the solid rear ends under the beams reach
+LONG = 17.25, 52.0, -44.5, 30.0, 10.5    # a steel screw lengthwise in each foot, M2.5 x 30: y, z, x under its head, its length, how much of it holds in the plastic. In a fall on the back the battery pulls the feet's layers apart, and there it carries a part, as a bar does in concrete
+BAR = 5.5, 4.6                      # how thick the bar between the rear ends is, and how far it reaches down below the plate
+TAIL = -21.0, 63.0                  # y, z of the insert for the tail's screw, from behind. The tail's rib pushes above it, from z 67 on
 BEVEL = .6                          # of the cable slot's lower edge
 EAR = 3.2                           # plastic under J2's heads. They must stay in front of the power board, which starts at -65.5
 
@@ -70,6 +75,14 @@ def half():
     s += prism("side", [(-103.5, lo + .5), (-100.5, 44.79), (-73.7, 44.79), (-73.7, lo + .5)], 7.3, 13)
     # top: shield, and a beam beside it
     s += box(END, -62, 0, INSIDE + 1, under, over) + box(END, FACE, INSIDE, OUTSIDE, under, BEAM)
+    # The rear ends are solid from the rail up: when he lands on his tail, its two ribs push on them, and that runs straight along into trunk_top_front.
+    # The tail also pushes them sideways then, so they are beveled where they stand on the rail
+    a, b = SOLID, SOLID + OUTSIDE - TUBE
+    s += prism("top", [(END, INSIDE), (END, OUTSIDE), (a, OUTSIDE), (b, TUBE), (b, INSIDE)], hi - .1, under + .1)
+    s += prism("front", [(OUTSIDE - .1, CRADLE_SEAT - .1), (OUTSIDE + 2.5, CRADLE_SEAT - .1), (OUTSIDE - .1, CRADLE_SEAT + 2.5)], END, a)
+    # a bar ties the two ends together, for a push on one of them from the side
+    back, low = END + BAR[0], under - BAR[1]
+    s += box(END, back, 0, INSIDE + .1, low, under + .1) + prism("front", [(INSIDE + .1, low + .1), (INSIDE - 5, low + .1), (INSIDE - 5, low), (INSIDE, low - 5), (INSIDE + .1, low - 5)], END, back)
     # ears for the upper screws. They start in front of the power board, sloping up from the shield
     ear = prism("top", [(-74.5, INSIDE + 1), (-74.5, INSIDE), (-65, 7.5), (FACE, 7.5), (FACE, INSIDE + 1)], under, 80.4)
     s += ear - prism("side", [(END, BEAM), (-65.2, BEAM), (-60.4, 81.2), (END, 81.2)], 0, 30) - box(END, -65.2, INSIDE, 30, BEAM, 90)
@@ -88,6 +101,7 @@ def build():
     # its lower edge in front is beveled, because the cable bends round it right behind its plug. Not farther back: there the battery's pull runs past
     s -= Pos(-70.29, 0, SHELF[0] + BEVEL / 2) * Cone(2.79 + BEVEL, 2.79, BEVEL) & box(-68.6, -60, -9, 9, 40, 60)
     s -= prism("top", [(-65.2, -6.5, 2), (-65.2, 6.5, 2), (-50, 6.5), (-50, -6.5)], SHIELD[0] - 1, SHIELD[1] + 1)
+    s -= rod(4.2, (END - 1, *TAIL), (END + 7.2, *TAIL))
     for x, y in POWER:
         s += post(x, y)
     for x, y in CRADLE:
@@ -108,12 +122,19 @@ def build():
         s -= rod(3.4, (-64, y, z), (-50, y, z)) + rod(6.5, (-90, y, z), (FACE - EAR, y, z)) + box(-90, FACE - EAR, y - 3.25, y + 3.25, z, z + 9)
     # the feet clear the rounded corners of trunk_top_front's floor. The shelf in front of the rails is cut back below in the same line:
     # a step right behind the feet would be where they tear off in a fall
-    low, edge = FLOOR + 2.55, [(TUBE - 1.65, FLOOR - .1), (TUBE + 1, FLOOR + 2.55)]
-    s -= both(prism("front", [(TUBE + 1, FLOOR - .1), *edge], FACE - .1, TOE + 1))
-    under = prism("front", [(0, 40), (32.3, 40), (32.3, low), edge[1], edge[0], (0, FLOOR - .1)], -72, FACE) & prism("side", [(LIP - (low - 40) / math.tan(math.radians(SLOPE)), 40), (LIP, low + .01), (FACE, low + .01), (FACE, 40)], 0, 40)
-    # with round corners where the slope ends: a sharp one there is the first to tear when he falls on his side and tail
-    slope = next(f for f in under.faces() if f.normal_at().X < -.1 and f.normal_at().Z > .1)
-    s -= both(fillet([e for e in slope.edges() if min((e @ 0).Z, (e @ 1).Z) > FLOOR - .2], 4))
+    s -= both(prism("front", [(TUBE + 1, FLOOR - .1), (TUBE - 1.65, FLOOR - .1), (TUBE + 1, FLOOR + 2.55)], FACE - .1, TOE + 1))
+    (lo, hi), top, far = SHELF, FLOOR - .1, -73.6   # far: the rails for the motion sensor start behind it
+    s -= both(prism("side", [(-59.4 - (top - lo) / math.tan(math.radians(10)), lo - .1), (-59.4, top), (FACE, top), (FACE, 40), (far, 40), (far, lo - .1)], 0, 40))
+    x, r = CURVE
+    under = prism("side", [(-68.3, lo - .2), (x, lo - .2 + x + 68.3), (x, 40), (-68.3, 40)], 5, 40)
+    for back in range(0, 9):   # flat pieces of the curve, each a bit steeper than the one before
+        under &= Plane((x - back, TUBE - 1.65 + back ** 2 / 2 / r, top), x_dir=(0, 1, 1), z_dir=(back / r, 1, -1)) * Box(90, 90, 40, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    s -= both(under)
+    # the long screws go in from the front, before the cage goes into the deck. They cut their own thread. The foot is cut out round the heads, and there the deck covers them
+    y, z, x, long, grip = LONG
+    s -= both(box(x, TOE + 1, y - 2.5, TUBE + 1, FLOOR - 1, z + 2.5))
+    for k in (1, -1):
+        s -= rod(2.7, (x - long + grip, k * y, z), (x + 1, k * y, z)) + rod(2.2, (x - long - 1, k * y, z), (x, k * y, z))
     # the corner between foot and rail
     r, x = HOLLOW
     arc = [(x - r * math.sin(math.radians(q)), TUBE + r * (1 - math.cos(math.radians(q)))) for q in range(0, 91, 9)]

@@ -47,7 +47,7 @@ def cases() -> dict[str, list[tuple[str, tuple[int, ...], float]]]:
     """Which part is screwed to a servo's case, through which of its holes (0 to 3 on the driving side,
     4 to 7 on the back) and how far out the heads rest."""
     seats = {
-        "neck_pitch_servo": [("trunk_top_front", (2, 6), 3.0), ("trunk_top_front", (3, 7), 5.0)],
+        "neck_pitch_servo": [("trunk_top_front", (2, 6, 3, 7), 4.5)],
         "head_pitch_servo": [("neck_left_plate", (2, 3), 5.4), ("neck_right_plate", (6, 7), 3.9)],
         "head_yaw_servo": [("head_neck_link", (2, 3), 3.2), ("head_neck_link", (6, 7), 5.3)],
         "head_roll_servo": [("head_servo_mount", (2, 3), 2.3), ("head_servo_mount", (6, 7), 2.7)],

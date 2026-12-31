@@ -48,6 +48,7 @@ CLIP = (-23, 62.4, 12.5), (0, 0, -1)  # on the hip bracket, flat on the back of 
 LEAN_PLUG, SWING_PLUG, CLIP_PLUG = (-41.5, 30.05, 13.23), (-41.5, 39.95, 13.23), (-21.76, 68.6, 4.88)  # the mouths of the plugs behind these three
 ROOF = ((-39, 83, 20.0), (0.545, 0.839, 0)), ((-28, 101.7, 20.0), (0.766, 0.643, 0))  # on the hip bracket
 THIGH = (-33, 117.4, -42), (0.5, 0, -0.866)  # on the outer thigh plate
+COVER_BLOCK = (-66.4, 37.8, 80), (-54.5, 62, 88)  # where the middle cover pushes on the rear edge of the front deck's roof when he lands on his back
 
 
 @dataclass(frozen=True)
@@ -96,6 +97,7 @@ class Lead:
     rooms: tuple[float, ...] = (3.0, 2.5, 2.0, 1.6, 1.3, 1.0)  # mm from its middle to anything solid: what to try, one after the other
     flat: tuple | None = None  # for a flat cable in a tight place: a guess where to begin, its length, mm from its middle to its outer wires, and the way its thin side faces at the start
     beside: tuple[str, ...] = ()  # other leads it goes round
+    shut: tuple = ()  # boxes it stays out of, told by two corners each
 
 
 LOOPS = {
@@ -123,7 +125,7 @@ LOOPS = {
 
 LEADS = {
     # Along a tie the way out is along the cable
-    "turn to tie": Lead("trunk", "left_hip_yaw_servo.b", None, LEAN_TIE[0], tuple(-way for way in LEAN_TIE[1])),
+    "turn to tie": Lead("trunk", "left_hip_yaw_servo.b", None, LEAN_TIE[0], tuple(-way for way in LEAN_TIE[1]), rooms=(2.6, 2.0, 1.6, 1.3), wide=3.0, shut=(COVER_BLOCK,)),
     "tie to knee": Lead("left_thigh", *THIGH, "left_knee_servo.b", None, ((-75, 95, -80), (-5, 130, -30)), ("left_shin",), 2.0),
 }
 
@@ -208,6 +210,8 @@ def solve_lead(name: str, one: Lead, known: dict) -> dict:
 
     (start, out, _), (end, into, side) = port(one.start, one.out), port(one.end, one.into)
     room = Field(whole(), one.on, *one.box, step=0.5, count=one.count, moving=one.moving)
+    for low, high in one.shut:
+        room.shut(low, high)
     others = [(np.vstack([spread(np.array(shape), 200) for shape in known[other]["points"]]), APART) for other in one.beside]
     if one.flat:
         guess, long, half, first = one.flat

@@ -112,7 +112,7 @@ SCREWS = [
     *[Screw(f"J4.{i + 1}", (-53.5, k * 19.55, z), (0, -k, 0), "insert", "trunk_top_front", "trunk_top_back", 1, (-.02, .12), lengths=(8,), sunk=True) for i, (k, z) in enumerate(grid((1, -1), (60, 68.5)))],
     *[Screw(f"P{i + 1}", (x, y, 79.5), (0, 0, -1), "insert", None, "trunk_top_back", 6) for i, (x, y) in enumerate(grid((-69, -102), (21.5, -21.5)))],   # power board, or a plate with ready-made modules
     # neck servo: all four that lie in its pocket. The rear pair can only be reached while the hip servos are out, but without it the front pair tears out in a hard fall
-    *servo_screws("N-front-", "neck", "trunk_top_front", 2, "servo front", (2, 3), (2,)), *servo_screws("N-back-", "neck", "trunk_top_front", 2, "servo back", (2, 3), (2,)),
+    *servo_screws("N-front-", "neck", "trunk_top_front", 2, "servo front", (2, 3), (2, 3)), *servo_screws("N-back-", "neck", "trunk_top_front", 2, "servo back", (2, 3), (2, 3)),
     # yaw servos: on top only the pair at the back. The raised rear cover slides through where a and b would be, so those holes could never be whole
     *servo_screws("YL-front-", "left yaw", "trunk_top_front", 3, "servo front", (1, 2, 3)), *servo_screws("YL-back-", "left yaw", "trunk_top_front", 3, "servo back", (2, 3)),
     *servo_screws("YR-front-", "right yaw", "trunk_top_front", 3, "servo front", (0, 2, 3)), *servo_screws("YR-back-", "right yaw", "trunk_top_front", 3, "servo back", (2, 3)),

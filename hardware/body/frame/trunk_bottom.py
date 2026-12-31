@@ -9,13 +9,16 @@ from trunk_shapes import *
 UP = (0, 0, 1)
 FACE = 44.79                       # where it meets trunk_top_front
 FRONT_SCREWS, REAR_SCREWS = [(13, 17.5), (13, -17.5)], [(-49, 13), (-49, -13)]   # J1, all M3 x 16
-FRONT_EAR, REAR_EAR = 8.7, 4.6     # plastic under the heads: the rear screws also pass 4.1 mm of trunk_top_front
+FRONT_EAR, REAR_EAR = 8.7, 5.6     # plastic under the heads: the rear screws also pass 4.1 mm of trunk_top_front
+GUSSET = -45.7, -35.0, 22.0        # on each side in front of the rear screws: its rear and front end, and where it begins below. When he falls backward, the belly pushes on the foot and bends the column there
 SEAT, FOOT = -20.38, -26.9         # shoulder the bearings rest on, underside
 RIM, RIM_BACK = -15.2, -17.0       # top of the bearing rings, and at the back, where the hip bracket passes
 HALF, WALL = 13.2, 2.4             # the column: half its width, and its walls
+BELLIES, BOSS = (9, -45), (3.8, 8.2)         # x of the inserts for the bellies' screws, from below, and half the width and the height of their bosses
+PUSH = -43.0                      # when he falls backward, two ribs of the rear belly push on this face
 NOSE, TAIL = 17.8, -53.8           # its ends at the top
-SIDE = [(4, FOOT), (4, -14), (NOSE, 36), (NOSE, FACE), (TAIL, FACE), (TAIL, 40.6), (-50.2, 35), (-40, -14), (-40, FOOT)]   # seen from the side
-HOLLOW = [(4 - WALL, FOOT + WALL), (4 - WALL, -13.7), (NOSE - 2.6, 36.3), (NOSE - 2.6, FACE + 1), (TAIL + 3, FACE + 1), (TAIL + 3, 39.8), (-47.7, 34.6), (-40 + WALL, -13.7), (-40 + WALL, FOOT + WALL)]
+SIDE = [(4, FOOT), (4, -14), (NOSE, 36), (NOSE, FACE), (TAIL, FACE), (TAIL, 39.6), (-50.2, 35), (-40, -14), (-40, FOOT)]   # seen from the side
+HOLLOW = [(4 - WALL, FOOT + WALL), (4 - WALL, -13.7), (NOSE - 2.6, 36.3), (NOSE - 2.6, FACE + 1), (-47.2, FACE + 1), (-47.2, 32.2), (-40 + WALL, -13.7), (-40 + WALL, FOOT + WALL)]
 WINDOW = [(-21, 1, 3), (-15, 1, 3), (-5, 13, 4), (-5, 18, 4), (-15, 32, 2), (-21, 32, 2), (-31, 18, 4), (-31, 13, 4)]   # in both side walls: lighter, and a way through for wires
 AX = -19, 35                       # left bearing's axis
 ROUND = 19.9                       # outside radius of a bearing ring
@@ -66,6 +69,10 @@ def column():
             drop = FACE - ear - (wide - HALF)
             bracket = prism("front", [(k * 13, drop - .6), (k * HALF, drop), (k * wide, FACE - ear), (k * wide, FACE), (k * 13, FACE)], -60, 30)
             s += bracket & prism("top", [(x, k * y) for x, y in plan], -40, FACE) & prism("side", SIDE, -40, 40)
+        rear, front, low = GUSSET
+        # behind the gussets the ears start at 45 degrees from them, or a bit of each would begin in the air beside the driver's way
+        s -= prism("side", [(rear, 34.6), (rear, 20), (-60, 20), (-60, FACE - REAR_EAR), (rear - (FACE - REAR_EAR - 34.6), FACE - REAR_EAR)], *sorted((k * HALF, k * 25)))
+        s += prism("front", [(k * 13, low), (k * 20.4, FACE - REAR_EAR), (k * 20.4, FACE), (k * 13, FACE)], rear, front) & prism("top", [(x, k * y) for x, y in ((rear, 13), (rear, 20.4), (rear + 3, 20.4), (front, 13.4), (front, 13))], low, FACE)
         for x, yy in REAR_SCREWS:   # the driver runs along the column's rear corners: keep a wall round its way
             hollow -= rod(6.6 + 6.4, (x, yy, FOOT), (x, yy, FACE + 2))
     return s, hollow + prism("side", WINDOW, -30, 30) + prism("top", [(-28, -8, 3), (-28, 8, 3), (-8, 8, 3), (-8, -8, 3)], FOOT - 1, FOOT + 4)
@@ -74,6 +81,12 @@ def column():
 def build():
     s, hollow = column()
     s = s + both(foot()) - hollow
+    half, top = BOSS[0], FOOT + BOSS[1]
+    for x, wall in zip(BELLIES, (4, -40)):
+        out = 1 if x > wall else -1
+        face, thick = x + out * half, abs(x + out * half - wall)
+        s += prism("side", [(wall - out * .1, FOOT), (face, FOOT), (face, top), (wall - out * .1, top + thick + .1)], -half, half) - rod(4.2, (x, 0, FOOT - 1), (x, 0, FOOT + 7.2))   # it slopes back to the wall
+    s += prism("side", [(-39.9, FOOT), (PUSH, FOOT), (PUSH, -13), (-39.9, -9.9)], -HALF, HALF) - rod(4.2, (BELLIES[1], 0, FOOT - 1), (BELLIES[1], 0, FOOT + 7.2))
     # the ears carry the legs' sideways push into the tube: big radii there, smaller ones in the hollows
     s = round_inside(s, 4, [(-60, 20, -23, 23, 26.5, 44.7)])
     s = round_inside(s, 1.5, [(-60, 20, -26, 26, FOOT + 1, 26.4)])
