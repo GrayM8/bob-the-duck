@@ -1,10 +1,11 @@
 """Are the loads in loads.json complete, balanced and the same for both legs?"""
+import re
 import numpy as np
 import pytest
 import loads
 from frame_parts import ALL, NEW
 import judge_frame
-from judge_frame import PARTS, WORDS
+from judge_frame import PARTS, WORDS, versions
 from loads import REST, On
 
 
@@ -99,6 +100,15 @@ def test_the_table_names_the_fall_that_decides(monkeypatch):
     assert "| 1.62 | **1.16, short** |" in line and line.endswith("| fall 150, mirrored. 4 of 882 are below 1.5 |")
     row["fall"]["hardest"] = 1.25
     assert "| 1.62 | **1.25** |" in judge_frame.table(["turn_link"])
+
+
+def test_the_table_says_which_version_was_judged():
+    """The names in LOADS.md were typed by hand once, and two versions in them were wrong."""
+    assert set(judge_frame.NAMES) == set(judge_frame.PARTS)
+    found = {part: judge_frame.called(part) for part in judge_frame.PARTS}
+    assert all(re.fullmatch(rf"[A-Z][a-z ]+, `{part}`, [a-z ]+ v\d+(\.\d+)?", words) for part, words in found.items()), found
+    links = versions.in_use(versions.load()["neck links"])["version"]
+    assert found["turn_link"] == f"Turn link, `turn_link`, neck links {links}"
 
 
 def test_what_hits_a_cover_reaches_the_frame():

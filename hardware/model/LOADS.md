@@ -316,7 +316,7 @@ Printed solid, and judged in 476 walks and shoves, 732 get-ups and 856 falls for
 
 | Part | Plastic | Ordinary step, needs 1.3 | Hardest of walking, 2 | Getting up, 2 | Blocked servo, 1.5 | 99 of 100 falls, 1.5 | The hardest fall, 1.2 | 10 cm drop, a wish | The hardest one |
 |---|---|---|---|---|---|---|---|---|---|
-| Turn link v2.5, `turn_link` | PA612-CF15 | 8.80 | 8.56 | 2.50 | 3.85 | 1.56 | **1.16, short** | 2.09 | fall 366, mirrored. 6 of 856 are below 1.5 |
+| Turn link v2.6, `turn_link` | PA612-CF15 | 8.80 | 8.56 | 2.50 | 3.85 | 1.56 | **1.16, short** | 2.09 | fall 366, mirrored. 6 of 856 are below 1.5 |
 | Front deck and neck plate of inner frame v1.8, `trunk_top` | PA612-CF15 | 3.48 | 6.10 | 2.29 | 2.51 | **1.53** | 1.40 | 2.53 | fall 166, as it was. 5 of 856 are below 1.5 |
 | Back cage of inner frame v1.8, `trunk_top_back` | ASA | 8.61 | 20.6 | 2.56 | - | 1.79 | **1.29** | 5.83 | fall 54, mirrored. 3 of 856 are below 1.5 |
 | Nod link v2.2, `nod_link` | PA612-CF15 | 6.35 | 5.18 | 2.57 | 2.06 | **1.62** | 1.31 | 2.16 | fall 366, as it was. 2 of 856 are below 1.5 |
@@ -325,7 +325,7 @@ Printed solid, and judged in 476 walks and shoves, 732 get-ups and 856 falls for
 | Hip carrier of inner frame v1.8, `trunk_bottom` | PA612-CF15 | 4.54 | 7.38 | 3.43 | 4.51 | 1.67 | **1.33** | 3.10 | fall 297, mirrored. 4 of 856 are below 1.5 |
 | Battery cradle v3.4, `battery_cradle` | ASA | 13.2 | 27.9 | **2.24** | - | 1.69 | 1.51 | 8.05 | get-up 325, as it was |
 | Left neck plate v2.2, `neck_left_plate` | PA612-CF15 | 6.18 | 5.13 | **2.29** | 2.18 | 1.84 | 1.58 | 2.62 | get-up 269, mirrored |
-| Right neck plate v2.2, `neck_right_plate` | PA612-CF15 | 9.87 | 6.57 | 3.24 | 1.95 | **1.73** | 1.54 | 2.07 | fall 395, mirrored |
+| Right neck plate v2.3, `neck_right_plate` | PA612-CF15 | 9.87 | 6.57 | 3.24 | 1.95 | **1.73** | 1.54 | 2.07 | fall 395, mirrored |
 | Outer shin plate, `right_shin_plate` | PA612-CF15 | 2.46 | 3.55 | **2.43** | 3.56 | 2.61 | 1.48 | 1.81 | get-up 92, mirrored |
 | Head servo holder v2.4, `head_servo_mount` | PA612-CF15 | 16.9 | 15.4 | 3.74 | 2.99 | **1.85** | 1.57 | 2.69 | fall 419, as it was |
 | Lower hip block v2.1, `left_hip_lower` | PA612-CF15 | 3.05 | 6.37 | 3.68 | 3.82 | **1.86** | 1.69 | 1.84 | fall 240, mirrored |
