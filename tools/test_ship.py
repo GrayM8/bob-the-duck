@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import ship
 
 HERE = Path(__file__).parent
 DOCS = HERE.parent / "docs"
@@ -62,6 +63,46 @@ class Desk:
 @pytest.fixture
 def desk(tmp_path):
     return Desk(tmp_path)
+
+
+def lock_main(desk, monkeypatch, gone_after: int) -> list:
+    """Main has moved, and another worktree is just fetching: it lets go after so many waits. The waits, as they come."""
+    desk.commit({"news.txt": "news\n"}, "News")
+    desk.git("push", "-q", "origin", "HEAD:main")
+    desk.git("update-ref", "refs/remotes/origin/main", "HEAD~1")
+    lock, waits = desk.work / ".git" / "refs" / "remotes" / "origin" / "main.lock", []
+    lock.touch()
+
+    def sleep(seconds):
+        waits.append(seconds)
+        if len(waits) == gone_after:
+            lock.unlink()
+
+    monkeypatch.chdir(desk.work)
+    monkeypatch.setattr(ship.time, "sleep", sleep)
+    return waits
+
+
+def test_two_worktrees_fetch_at_the_same_moment(desk, monkeypatch):
+    waits = lock_main(desk, monkeypatch, gone_after=3)
+    ship.fetch()
+    assert len(waits) == 3 and len(set(waits)) > 1  # by chance, or both would come back at the same moment again
+    assert desk.git("rev-parse", "origin/main") == desk.git("rev-parse", "HEAD")
+
+
+def test_a_fetch_doesnt_try_forever(desk, monkeypatch):
+    waits = lock_main(desk, monkeypatch, gone_after=-1)
+    with pytest.raises(SystemExit, match="cannot lock ref"):
+        ship.fetch()
+    assert len(waits) == ship.TRIES - 1
+
+
+def test_a_fetch_that_fails_for_another_reason_stops_at_once(desk, monkeypatch):
+    waits = lock_main(desk, monkeypatch, gone_after=1)
+    desk.git("remote", "set-url", "origin", "nowhere")
+    with pytest.raises(SystemExit, match="nowhere"):
+        ship.fetch()
+    assert not waits
 
 
 def test_from_two_commits_to_one_on_main(desk):

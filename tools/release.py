@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 import ship
-from ship import MAIN, gh, git, run, say
+from ship import MAIN, fetch, gh, git, run, say
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.append(str(ROOT / "docs"))
@@ -226,7 +226,7 @@ def main():
         say(f"This is how Bob {one['version']} would look: {folder}. Nothing was sent.")
         return
 
-    git("fetch", "--quiet", "--tags", "origin", "main")
+    fetch("--tags")
     if left := git("status", "--porcelain", "--untracked-files=no"):
         sys.exit(f"Commit these changes or put them back first:\n{left}")
     repo = ship.repo()

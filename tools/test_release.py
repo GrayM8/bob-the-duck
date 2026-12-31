@@ -7,7 +7,7 @@ import sys
 import pytest
 import release
 import ship
-from test_ship import DOCS, HERE, Desk
+from test_ship import DOCS, HERE, Desk, lock_main
 
 ABOUT = {
     "parts": [
@@ -137,3 +137,10 @@ def test_the_parts_list():
     lines = release.parts_list(ABOUT).splitlines()
     assert lines[1].startswith("1,Head hood,printed,ASA,,Head v4.4,78.4")
     assert lines[2].startswith("1,Servo cable,wire") and lines[3].startswith("3,M3 x 10 screw,screw") and len(lines) == 4
+
+
+def test_it_waits_while_another_worktree_fetches(desk, monkeypatch):
+    desk.set(events=["passed"])
+    waits = lock_main(desk, monkeypatch, gone_after=2)
+    make(monkeypatch, WHAT)
+    assert len(waits) >= 2 and "v0.1.0" in desk.get("releases")

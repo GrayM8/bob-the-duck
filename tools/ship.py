@@ -17,6 +17,7 @@ has moved since your last rebase, so rebase first. --undo sends them anyway, for
 import argparse
 import json
 import os
+import random
 import re
 import shlex
 import subprocess
@@ -33,6 +34,7 @@ EVERY = float(os.environ.get("SHIP_EVERY", 15))  # seconds between two looks at 
 LONGEST = 40 * 60  # seconds that --wait waits
 CHECK = "All tests"  # the last job of .github/workflows/tests.yml
 MAIN = "origin/main"
+TRIES = 8  # for a fetch while somebody else fetches
 CREDIT = re.compile(r"co-?authored-by|generated (with|by) |claude-session|noreply@anthropic|\U0001f916", re.IGNORECASE)
 BACK = 40  # how many of main's last changes it looks at, for one that my commits undo
 LISTS = ("versions", "results")  # docs/versions.py and docs/results.py: each writes a page from a list that nearly everybody adds to
@@ -54,6 +56,19 @@ def git(*words: str, **more) -> str:
 
 def gh(*words: str, **more) -> str:
     return run([*GH, *words], **more).stdout.strip()
+
+
+def fetch(*more: str):
+    """Brings origin/main up to date. All worktrees share it, so when two fetch at the same moment, one of them can't lock it:
+    that one waits a moment and tries again. Anything else that goes wrong stops everything at once."""
+    for tries_left in reversed(range(TRIES)):
+        words = ["git", "fetch", "--quiet", *more, "origin", "main"]
+        done = run(words, fine=())
+        if not done.returncode:
+            return
+        if not tries_left or "cannot lock ref" not in done.stderr:
+            sys.exit(f"`{' '.join(words)}` didn't work:\n{done.stderr.strip()}")
+        time.sleep(random.uniform(0.2, 1.5))
 
 
 def steady_output():
@@ -309,7 +324,7 @@ def settle(sent: dict, seen: dict):
     """It is in: brings my branch to main, keeps what I did since, and removes the pull request's branch."""
     merged = seen["mergeCommit"]["oid"]
     for _ in range(10):
-        git("fetch", "--quiet", "origin", "main")
+        fetch()
         if not run(["git", "merge-base", "--is-ancestor", merged, MAIN], fine=()).returncode:
             break
         time.sleep(min(EVERY, 3))
@@ -327,7 +342,7 @@ def follow(sent: dict, wait: bool) -> bool:
     """Looks how it is doing, once or until it is in. True when it is in."""
     start, told, main = time.time(), False, git("rev-parse", MAIN)
     while True:
-        git("fetch", "--quiet", "origin", "main")
+        fetch()
         seen = look(sent)
         if seen["state"] == "OPEN" and main != git("rev-parse", MAIN):
             for line in landed(sent, main):
@@ -395,7 +410,7 @@ def main():
 
     steady_output()
     os.chdir(git("rev-parse", "--show-toplevel"))
-    git("fetch", "--quiet", "origin", "main")
+    fetch()
     sent = last()
     if sent and args.title:
         say(f"Your last pull request, {sent['number']}, comes first.")
