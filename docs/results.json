@@ -3840,6 +3840,22 @@
      "measured": false,
      "passed": false,
      "note": "The two foot covers are stopped by an ankle screw after 6 mm. They may have to be tilted: not looked at yet.",
+     "from": "hardware/model/README.md",
+     "commit": "c01e9e0"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "body v4",
+      "inner frame v1.8",
+      "battery cradle v3.4",
+      "head v4.14",
+      "feet v3.4"
+     ],
+     "got": "720 of 720",
+     "measured": false,
+     "passed": true,
+     "note": "No part has changed since 718 of 720. The program took the foot covers off before the horn screws, which go in after them.",
      "from": "hardware/model/README.md"
     }
    ]
@@ -5511,7 +5527,8 @@
      "measured": false,
      "passed": true,
      "note": "1 is where the plastic cracks. If one hand holds nothing but one side of the tail, it is 1.1.",
-     "from": "hardware/body/README.md"
+     "from": "hardware/body/README.md",
+     "commit": "c01e9e0"
     }
    ]
   },
@@ -5531,7 +5548,8 @@
      "got": "at about 500 N on the tail's face, 370 N on its corner, 430 N on the belly's back edge and 225 N on the belly's side",
      "measured": false,
      "note": "The hardest falls push harder than that, so covers can crack there. None comes off.",
-     "from": "hardware/body/README.md"
+     "from": "hardware/body/README.md",
+     "commit": "c01e9e0"
     }
    ]
   },
@@ -5554,7 +5572,8 @@
      "measured": false,
      "passed": true,
      "note": "Before, the tail, middle, collar, both bellies and the chest only lay on each other.",
-     "from": "hardware/model/README.md"
+     "from": "hardware/model/README.md",
+     "commit": "c01e9e0"
     }
    ]
   },
@@ -5576,7 +5595,8 @@
      "got": "in 521 of 525 poses",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/README.md"
+     "from": "hardware/model/README.md",
+     "commit": "c01e9e0"
     }
    ]
   }

@@ -17,6 +17,8 @@ jobs:
         include:
           - name: Check
             run: check.py
+          - name: Taking apart
+            run: pull_out.py
           - name: Wires
             run: pytest test_wire_check.py
           - name: Neck's wires

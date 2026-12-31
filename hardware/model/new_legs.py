@@ -134,12 +134,13 @@ def horn_screws(items: dict[str, Item], horn: str, holes: list[tuple[np.ndarray,
     side, _, name = horn.partition("_")
     plate, plastic, long = ON_HORNS[name]
     plate, servo, found = items[f"{side}_{plate}"], horn.replace("_free_horn", "_servo").replace("_horn", "_servo"), []
+    first = 0 if plate.on.endswith("_foot") else plate.order - 2  # the foot's go in last, when its cover and sole are on: the cover doesn't get past their heads
     for n, (at, out) in enumerate(holes, 1):
         bolt, ring = f"{horn}_screw_{n}", f"{horn}_washer_{n}"
         place = dict(on=plate.on, area=plate.area, turn=facing(out), pull=tidy(out))
         found += [
-            Item(bolt, hardware.screw("M3", long, "button"), at=tidy(at + (plastic + WASHER) * out), order=plate.order - 2, held_by=(horn,), may_touch=(plate.id, horn, servo, ring), **place),
-            Item(ring, hardware.washer("M3"), at=tidy(at + plastic * out), order=plate.order - 1, held_by=(bolt,), may_touch=(plate.id, bolt), **place),
+            Item(bolt, hardware.screw("M3", long, "button"), at=tidy(at + (plastic + WASHER) * out), order=first, held_by=(horn,), may_touch=(plate.id, horn, servo, ring), **place),
+            Item(ring, hardware.washer("M3"), at=tidy(at + plastic * out), order=first + 1, held_by=(bolt,), may_touch=(plate.id, bolt), **place),
         ]
     return found
 
