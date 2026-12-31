@@ -264,6 +264,7 @@ Not tried yet. The reasons are in [pins.toml](pins.toml), [power_board.toml](pow
 - In `/boot/firmware/config.txt`: `dtoverlay=uart4-pi5`, `dtparam=i2c_arm=on,i2c_arm_baudrate=400000`, `dtparam=uart0`, and for the [color camera](https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/12MP-IMX708/) `camera_auto_detect=0` and `dtoverlay=imx708`
 - With `sudo rpi-eeprom-config --edit`: `POWER_OFF_ON_HALT=1` and `PSU_MAX_CURRENT=5000`
 - In `/etc/systemd/system.conf`: `RuntimeWatchdogSec=5` and `CPUAffinity=0 1 2`, which keeps all other programs off [the core of his round](#an-own-core-for-his-round)
+- Its Wi-Fi must not save power, or commands arrive late: `sudo nmcli connection modify "the network's name" 802-11-wireless.powersave 2`, then restart it. `iw dev wlan0 get power_save` has to say `off`
 - `99-realsense-libusb.rules` from the depth camera maker's [SDK](https://github.com/realsenseai/librealsense/tree/master/config) into `/etc/udev/rules.d`
 - [bob.service](bob.service), as it says there, but only once the first steps on the strap went well
 

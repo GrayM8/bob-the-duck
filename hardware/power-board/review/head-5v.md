@@ -67,6 +67,32 @@ It fits even with both antennas blocked. With XL330s it would be 6.5 A and would
 1. **First hole: only the Pi**, 22 AWG, 240 mm. Each wire ends in two short, equally long pieces, one for each contact: pins 2 and 4, and pins 6 and 14. At 2.2 A it loses about 55 mV there and back.
 2. **Second hole: everything else**, 22 AWG, 270 mm, to a pair of WAGO 221-415 lever connectors, one for 5 V and one for ground. From there 24 AWG to the hearing board and 22 AWG to the head's little board.
 
+### What could sleep
+
+Worked out on December 31, 2026. Nothing is measured on our parts. The minutes are what one charge lasts longer, by [`empty.py`](../../power-board-v3/empty.py): on a mixed day with 40 % standing (about 73 minutes), and when he only stands (about 100).
+
+| Part | Takes | What could sleep | W less | Minutes: day, standing | What he loses | Do it? |
+|---|---|---|---|---|---|---|
+| Depth camera | [1.6 W](https://www.realsenseai.com/wp-content/uploads/2026/02/D421-Datasheet-v1.4.pdf) | Its infrared dots, and the work on the map, after 10 s of standing | *0.8* | 1, 6 | The first step comes 0.25 s later, simulated | **Done** |
+| | | The whole camera while he stands | *1.3* | 2, 10 | The first step comes up to 2 s later: that's what the maker's own tests allow until the first picture. On some computers [every second start fails](https://github.com/realsenseai/librealsense/issues/15424) | No |
+| Hearing board with amplifier | *1.25 W* | All of it, by leaving its plug out | *1.25* | 5, 10 | Nothing, as long as his program can't hear or speak | **Yes, until then** |
+| | | The amplifier alone while he is silent, if one of the board's pins switches it, which its maker doesn't say | *0.1* | 0.4, 0.7 | Perhaps a click | With the sound program |
+| Both eyes | *1.0 W* | Their chips at 80 instead of 240 MHz with the radio off ([data sheet](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf): at least 22 mA at rest instead of 66 busy), black around the eye, half as bright | *0.4* | 2, 3 | Nothing in a room, a paler eye in the sun | With the eyes' program |
+| Computer | *5 W* | Unused cores | *0* | 0 | They sleep by themselves | No |
+| | | A lower clock | *0.3* | 1, 2 | His round takes longer, and it is tight already | No |
+| | | Wi-Fi's power saving | *0.1* | 0.4, 0.7 | Commands arrive late, also Stop | No, it has to be off |
+| | | All of it ([preview](https://www.raspberrypi.com/news/suspend-to-ram-comes-to-ras), 0.4 W) | *4.6* while he stands | 8, 47 | Nobody watches his servos, and only his button or a set time wakes him | No |
+| Fan | [0.1 W](https://www.raspberrypi.com/news/reducing-raspberry-pis-carbon-footprint-with-the-right-low-power-modes/) | Nothing, it runs by itself when the computer gets warm | 0 | 0 | | No |
+| Color camera | | Is only on while somebody watches | | | | Done before |
+| 14 servos | 3.3 to 4.7 W | Nothing: we found no setting that makes them take less | 0 | 0 | | No |
+
+*Italic = my guess or calculated from a guess.*
+
+- **A busy core** of the computer takes about 1.8 W: Raspberry Pi [measured](https://www.raspberrypi.com/news/reducing-raspberry-pis-carbon-footprint-with-the-right-low-power-modes/) 3.1 W at rest and 10.1 with all four working. So sparing it work helps more than any setting.
+- **The servos'** 4.7 W come from 30 mA each, a [dealer's number](https://www.dfrobot.com/product-2962.html). Feetech's own sheets for [two](https://akizukidenshi.com/goodsaffix/ST-3215-C046%20SEPC.pdf) [relatives](https://akizukidenshi.com/goodsaffix/ST-3215-C044%20SEPC.pdf) say 21 mA, the same at 6 and at 7.4 V. With that he lasts 5 minutes longer on a mixed day. It is their small computer and angle sensor, which run on with the force off too.
+- **The regulator** is better than we calculate with: 93 % by [its maker's curve](https://www.pololu.com/product/4091) instead of 88. That's 2 minutes more on a mixed day, for nothing.
+- **To decide some day:** a transistor in the 5 V of the hearing board and the eyes, so that his computer can switch both off. They stay on now even when it is off.
+
 **The head's little board** holds what would otherwise hang loose in the wires: the antennas' fuse and capacitor, a diode for each eye, the lamp's resistor and transistor. [How to solder it](../../model/head_board.png). From it 22 AWG go to the antennas' servo board, three wires of 28 AWG to each eye (the thickest its plug takes) and a plug to the lamp.
 
 **The hearing board** takes 5 V only through its 4-pin JST plug or its USB-C. The green terminal wants 12 V and stays empty. So one plug carries 5 V and ground from the lever connectors, and the two data wires and ground of the Pi's USB cable. The 5 V wire of that cable is cut off: the Pi and the regulator must not feed each other there. Seeed says it needs no 5 V from USB to be found.
