@@ -17,7 +17,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `made_of.py` | What he is made of: the weight of every section, plastic and part, and every kind of screw with how many there are |
 | `joints.py` | The joints: where they turn and how far, from `training/sim.py` |
 | `shapes.py` | Turns shapes into triangles and remembers them, so only the first run is slow |
-| `export.py` | Writes `robot.json` and `robot.glb` for the viewer, and a STEP file for any CAD program |
+| `export.py` | Writes `robot.json`, `robot.glb` and `stress.json` for the viewer, and a STEP file for any CAD program |
 | `design_rules.py` | The holes, gaps and walls every printed part uses, where each number comes from, and ready-made shapes for them |
 | `fit_test.py` | One small print for each of the two hard plastics that shows which of those fit on your printer. [How to read it](FIT_TEST.md) |
 | [`PRINTING.md`](PRINTING.md) | How every printed part goes onto the printer, in one table. `uv run printing.py` writes it, and with `--files` also a STEP file for each part, turned the right way up. A test fails when it is out of date |
@@ -32,6 +32,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `print_ways.py` | Which way up makes a part strongest: `uv run print_ways.py left_hip_bracket`, after it is solved |
 | `quick_strength.py` | Which of several shapes of a part is stronger? Under a minute to two each: `uv run quick_strength.py left_hip_bracket thicker.step rounder.step`, after one shape is solved in full |
 | `stress_pictures.py` | Where is a part weakest, and which screw does it? Close-ups from outside and cut open: `uv run stress_pictures.py left_hip_bracket`, after it is solved. `judge_frame.py` draws them by itself |
+| `stress_map.py`, `stress/` | How much of its strength every spot of a frame part uses, for the viewer. `judge_frame.py` writes these files by itself: commit them with the verdict |
 | `plain_shapes.py` | How much a plain panel, a ribbed one or a bent corner holds, to choose sizes before drawing a part |
 | `aluminum.py` | The hip bracket and the inner shin plate in aluminum, checked like the printed ones. We chose against both |
 | `how_stiff.py` | How much a frame part gives when it is pushed and twisted where a servo is screwed to it |
@@ -82,6 +83,8 @@ The head is drawn in [`../body/design/new_head.py`](../body/README.md), around t
 - Put a part's origin at a point its drawing gives, usually the middle of the board's face or the shaft.
 
 ## What the viewer reads
+`stress.json` holds the maps from `stress/` with the parts they belong to, and says which of them are out of date: see `for_viewer()` in `stress_map.py`. The viewer only loads it when somebody opens its Stress tool.
+
 `robot.glb` has one node per item, named by its id, in the robot frame in millimeters with the robot at rest. The node's own place, turn and scale count: its points are stored as whole numbers to keep the file small (`KHR_mesh_quantization`, which three.js reads by itself). Items of the same part share one mesh, and each visible piece of a part has its own material. In `robot.json`, `box`, `pull` and `ports` are in the robot frame at rest too:
 
 ```jsonc
