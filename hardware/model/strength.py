@@ -582,18 +582,20 @@ def judge(name, shape=None, material="ASA", temp=None, size=None, fine=None, pic
     about normal use, so without the drops."""
     from frame_parts import ALL
     from loads import CASES, ONE_BY_ONE, on_part, single_events
-    from worst_falls import hardest
+    from worst_falls import hardest, may_miss
     part = ALL[name]; names = material.split(","); body = body or refined(name, shape, material, temp, size, fine, **how)
     out = {}; rows = {c: on_part(part.loads, c) for c in CASES}; singles = singles and single_events() is not None
     for n in names[::-1]:
         often = as_judged(body, part, n, temp); left = {c: often if k.often else 1.0 for c, k in CASES.items()}
         out[n] = r = body.check({c: dict(loads=rows[c], left=left[c]) for c in CASES})
         for c in ONE_BY_ONE if singles else ():
-            found, short, of = hardest(body, part.loads, c, left[c]); one = found[0]
+            found, short, of = hardest(body, part.loads, c, left[c]); one = found[0]; most = found[min(may_miss(c, of), len(found) - 1)]
             if one.result["margin_elsewhere"] <= r[c]["margin_elsewhere"]: r[c] = {**one.result, "screws": {k: max(v, one.result["screws"][k], key=lambda x: math.hypot(*x)) for k, v in r[c]["screws"].items()}}
-            r[c].update(event=f"{one.name}, {one.way}", short=short, of=of)
-        for c, k in CASES.items(): r[c]["needs"] = k.needs; r[c]["margin"] = r[c]["margin_elsewhere"]; r[c]["ok"] = r[c]["margin"] >= k.needs
-        r["worst"] = min((c for c, k in CASES.items() if k.normal), key=lambda c: r[c]["margin"] / r[c]["needs"]); r["score"] = r[r["worst"]]["margin"] / r[r["worst"]]["needs"]
+            r[c].update(event=f"{one.name}, {one.way}", short=short, of=of, most=most.result["margin_elsewhere"])
+        for c, k in CASES.items():   # hardest: in the one hardest event. margin: in 99 of 100, if that is what a case asks for
+            r[c]["needs"] = k.needs; r[c]["hardest"] = r[c]["margin_elsewhere"]; r[c]["margin"] = r[c].pop("most", r[c]["hardest"]) if k.hardest else r[c]["hardest"]
+            r[c]["score"] = min(r[c]["margin"] / k.needs, r[c]["hardest"] / k.hardest if k.hardest and "event" in r[c] else 9e9); r[c]["ok"] = r[c]["score"] >= 1
+        r["worst"] = min((c for c, k in CASES.items() if k.normal), key=lambda c: r[c]["score"]); r["score"] = r[r["worst"]]["score"]
     out = {**out[names[0]], "grams": body.grams(), "singles": singles, "others": {n: out[n] for n in names[1:]}}
     if picture: r = out[out["worst"]]; out["picture"] = body.picture(OUT / f"{name}.png", r["used"], f"{name}, {names[0]}, {out['worst']}: margin {r['margin']:.2f}, needs {r['needs']}", r["at_elsewhere"], r["F"])
     return out
@@ -606,9 +608,9 @@ def report(name, out):
     others = out["others"]; print(f"\n{name}: {out['grams']:.0f} g\n{'case':8}{'margin':>8}{'needs':>7}  {'':9}{'along':>6}{'across':>7}{'bends':>9}" + "".join(f"{'in ' + n:>10}" for n in others) + "   weakest spot")
     for c in CASES:
         r = out[c]; print(f"{c:8}{r['margin']:8.2f}{r['needs']:7.1f}  {'OK' if r['ok'] else 'TOO WEAK' if CASES[c].normal else 'SHORT *':9}{r['margin_along']:6.2f}{r['margin_across']:7.2f}{r['bend']:6.2f} mm" + "".join(f"{o[c]['margin']:10.2f}" for o in others.values())
-                          + f"   {r['at_elsewhere']}" + (f"  {r['event']}" if "event" in r else "") + (f"   its screws and faces can't hold {r['lost']:.0%} of this load" if r["lost"] > .03 else ""))
+                          + f"   {r['at_elsewhere']}" + (f"  {r['event']}" if "event" in r else "") + (f". {r['hardest']:.2f} in that one, needs {CASES[c].hardest}, the other number is for 99 of 100" if CASES[c].hardest and "event" in r else "") + (f"   its screws and faces can't hold {r['lost']:.0%} of this load" if r["lost"] > .03 else ""))
     if not all(out[c]["ok"] for c, k in CASES.items() if not k.normal): print("* not needed for normal use")
-    if out["singles"]: print("one by one, both ways: " + ", ".join(f"{r['short']} of {r['of']} {c}s too hard" for c, r in out.items() if isinstance(r, dict) and "event" in r))
+    if out["singles"]: print("one by one, both ways: " + ", ".join(f"{r['short']} of {r['of']} {c}s below {r['needs']}" for c, r in out.items() if isinstance(r, dict) and "event" in r))
     else: print("ONLY A SELECTION OF MOMENTS. A single fall can be up to a tenth harder. For a verdict: uv run measure_loads.py record, then write, in training/")
     most = {k: max(((*out[c]["screws"][k], c) for c in CASES), key=lambda x: math.hypot(x[0], x[1])) for k in out["walk"]["screws"]}
     print("screws: " + "; ".join(f"{k} pull {a:.0f} N, sideways {b:.0f} N ({c})" for k, (a, b, c) in most.items()))
@@ -618,7 +620,7 @@ def report(name, out):
 def short(out):
     """The numbers of judge() that fit in a table."""
     from loads import CASES
-    return {"grams": round(out["grams"], 1), "worst": out["worst"], "singles": out["singles"], **{c: {"margin": round(float(out[c]["margin"]), 3), "needs": out[c]["needs"], "at": str(out[c]["at_elsewhere"]), **{k: out[c][k] for k in ("event", "short", "of") if k in out[c]}} for c in CASES}}
+    return {"grams": round(out["grams"], 1), "worst": out["worst"], "singles": out["singles"], **{c: {"margin": round(float(out[c]["margin"]), 3), "needs": out[c]["needs"], "at": str(out[c]["at_elsewhere"]), **{k: out[c][k] for k in ("hardest", "score", "event", "short", "of") if k in out[c]}} for c in CASES}}
 
 
 def main():
