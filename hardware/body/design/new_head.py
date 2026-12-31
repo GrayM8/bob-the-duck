@@ -241,6 +241,7 @@ class Parts(dict):
     def __init__(self):
         super().__init__()
         self.screws = {}  # name -> what hardware/model needs to put a real one there
+        self.inserts, self.nuts = {}, {}  # the same for the brass inserts and nuts, by the name of the screw that goes in
 
     def put(self, name, shape, color, finish="plastic", body="head"):
         solids = sorted(shape.solids(), key=lambda s: -s.volume)
@@ -262,6 +263,17 @@ class Parts(dict):
             top = Cone(table.d / 2, table.d / 2 * 0.62, table.h) if head == "button" else Cylinder(table.d / 2, table.h)
             shape = fuse(Pos(0, 0, table.h / 2) * top, Pos(0, 0, -long / 2) * Cylinder(d / 2, long)) - Pos(0, 0, table.h * 0.4) * key
         self.put(f"screw_{name}", at(np.array(place) - out * sunk, out) * shape, STEEL, "metal", body)
+
+    def insert(self, screw, place, out, size="M3", deep=None):
+        """The pocket for the brass insert this screw goes into. `place` is on the surface, `out` points out of the plastic."""
+        out = np.array(out, float) / np.linalg.norm(out)
+        self.inserts[screw] = dict(at=[round(float(v), 3) for v in place], out=[round(float(v), 5) for v in out], size=size)
+        return at(place, out) * rules.insert_pocket(size, deep)
+
+    def nut(self, screw, place, way, size):
+        """The nut on the end of this screw. `place` is on the face it is pulled against, and `way` the way it lies from there."""
+        flat = np.array(place, float) + np.array(way, float) * rules.NUT[size][1]
+        self.nuts[screw] = dict(at=[round(float(v), 3) for v in flat], out=[-float(v) for v in way], size=size)
 
 
 # ---------------------------------------------------------------- hood, back and floor
@@ -321,7 +333,7 @@ def hood(parts):
         shape = cap(parts, shape, side, s)
         x, y = LOW_SCREWS[0][0], s * LOW_SCREWS[0][1]
         post = prism("front", [(s * a, b) for a, b in ((74.8, LOW_SOFT + SOFT), (94, LOW_SOFT + SOFT), (94, 205), (89, 205), (74.8, 192.8))], x - 4.2, x + 4.2) & HELM(-1)
-        shape = fuse(shape, post) - at((x, y, LOW_SOFT + SOFT), -Z) * rules.insert_pocket("M3")
+        shape = fuse(shape, post) - parts.insert(f"low_{side}", (x, y, LOW_SOFT + SOFT), -Z)
         parts.screw(f"low_{side}", (x, y, LOW_SEAT), -Z, 10, 0)
         parts.put(f"washer_low_{side}", Pos(x, y, LOW_SOFT + SOFT / 2) * (Cylinder(4.6, SOFT) - Cylinder(1.7, 9)), BLACK, "rubber")
     parts.put("head_hood", shape, WHITE)
@@ -367,7 +379,7 @@ def cap(parts, shape, side, s):
     for k, along in enumerate((ends[0] + inset, ends[1] - inset)):
         spot = face.middle(outline, along)
         top, seat = face.point(*spot, 1.3), face.point(*spot, -0.9)
-        shape = fuse(shape, (at(face.point(*spot, -3), face.out) * Pos(0, 0, -2.6) * Cylinder(4.1, 5.2)) & HELM(-1.3)) - at(seat, face.out) * rules.insert_pocket("M3")
+        shape = fuse(shape, (at(face.point(*spot, -3), face.out) * Pos(0, 0, -2.6) * Cylinder(4.1, 5.2)) & HELM(-1.3)) - parts.insert(f"cap_{side}_{k}", seat, face.out)
         cover = cover - at(top, face.out) * rules.screw_hole("M3", 6, "button", 0.8)
         parts.screw(f"cap_{side}_{k}", top, face.out, 6, 0.8)
     # room for a USB-C plug, 14.8 x 8.4, on the socket's own line
@@ -515,7 +527,8 @@ def tray(parts):
             place = np.array([x, s * half_width(x), z]) - out * deep
             flat = at(place, out)
             post = fuse(flat * Pos(0, 0, -4.2) * Box(8, 9.4, 8.4), flat * Pos(0, -9, -4.2) * Box(8, 10, 8.4)) & HELM(-deep)
-            floor = fuse(floor, post) - flat * rules.insert_pocket("M3")
+            side = "left" if s > 0 else "right"
+            floor = fuse(floor, post) - parts.insert(f"back_{side}" if (x, z) == BACK_SCREW else f"side_{side}_{SIDE_SCREWS.index((x, z))}", place, out)
     for x, y in FEET:
         floor = fuse(floor, Pos(x, y, 176.4) * Cylinder(5, 12) & HELM(0)) - at((x, y, 170), -Z) * rules.screw_hole("M3", 20, "socket", 9)
         parts.screw(f"foot_{'left' if y > 0 else 'right'}", (x, y, 170), -Z, 10, 9, head="socket")
@@ -617,17 +630,17 @@ def deck(parts):
     shape = shape - box(9, 17, -13, 13, 200, z0 + 2.5)
     # upper edge of the computer (M2.5) and of the hearing board (M3)
     for x in (COMPUTER[0] - 19, COMPUTER[0] + 39):
-        shape = fuse(shape, box(x - 4, x + 4, -50.4, -42, low, 232.5) - box(x - 9, x + 9, -51, -48.6, low - 1, 225.9)) - at((x, -50.4, 228.5), -Y) * rules.insert_pocket("M2.5")  # clear of the cooler's pins
+        shape = fuse(shape, box(x - 4, x + 4, -50.4, -42, low, 232.5) - box(x - 9, x + 9, -51, -48.6, low - 1, 225.9)) - parts.insert(f"computer_{round(x)}", (x, -50.4, 228.5), -Y, "M2.5")  # clear of the cooler's pins
         parts.screw(f"computer_{round(x)}", (x, -52, 228.5), -Y, 6, 0, "M2.5", "socket")
     for name, x in ((15, EARS[0] - 31.2), (77, EARS[0] + 31.2)):
         face = EARS[1] - 1.7
-        shape = fuse(shape, box(x - 4.3, x + 4.3, 42, face, low, 230.8)) - at((x, face, 226.9), Y) * rules.insert_pocket("M3")
+        shape = fuse(shape, box(x - 4.3, x + 4.3, 42, face, low, 230.8)) - parts.insert(f"ears_{name}", (x, face, 226.9), Y)
         parts.screw(f"ears_{name}", (x, EARS[1], 226.9), Y, 6, 0)
     for k, (x, y) in enumerate(MOUNT_EARS):
-        shape = shape - at((x, y, EAR_TOP), -Z) * rules.insert_pocket("M3", 6.5)
+        shape = shape - parts.insert(f"deck_{k}", (x, y, EAR_TOP), -Z, deep=6.5)
         parts.screw(f"deck_{k}", (x, y, EAR_SEAT), -Z, 8, 0)
-    for x, y in ROOF_SCREWS:
-        shape = shape - at((x, y, roof(x) - 2.6 - SOFT), Z) * rules.insert_pocket("M3")
+    for k, (x, y) in enumerate(ROOF_SCREWS):
+        shape = shape - parts.insert(f"roof_{k}", (x, y, roof(x) - 2.6 - SOFT), Z)
     for x, y, way, apart in RAIL_TIES:
         shape = shape - [Pos(x, y, 0) * Rot(0, 0, way) * slot for slot in tie_slots(0, 0, 200, low + 3.5, apart)]
     shape = shape - (box(44, 66, -46.1, -42.6, low, low + 3.5) - Pos(55, -42.6, low) * Rot(0, 90, 0) * Cylinder(3.4, 40))  # round, where those four go over the right rail's edge
@@ -650,13 +663,17 @@ def bearing_holder(parts):
 
 
 # ---------------------------------------------------------------- the carrier behind the face
-FACE_SCREWS = [(s * y, z) for s in (1, -1) for y, z in ((39.5, 187.5), (37.0, 226.6))]  # from the front into the carrier: y, z. The upper heads leave two printed lines to the cover's edges
+FACE_SCREWS = [(s * y, z) for s in (1, -1) for y, z in ((36.0, 187.5), (37.0, 226.6))]  # from the front into the carrier: y, z. The upper heads leave two printed lines to the cover's edges, and an eye's board has a corner 4 mm beside the lower ones
 EDGE_SCREWS = [(s * 81.5, 189.5) for s in (1, -1)]
 CLIPS = {1: (56, 195, 315), -1: (56, 205, 315)}  # where a screw and washer hold an eye's edge: degrees from its own x axis
 
 
 REFLECTOR_ROOM = ring("front", (0, *LAMP[1:]), [(0, REFLECTOR), (6.95, REFLECTOR), (9.3, REFLECTOR + 9.05), (0, REFLECTOR + 9.05)])
 RIB_ROOM = box(REFLECTOR, REFLECTOR + 10.3, LAMP[1] - 10.6, LAMP[1], LAMP[2] - 1.5, LAMP[2] + 1.5)
+
+
+def face_screw(y, z):
+    return f"face_{'left' if y > 0 else 'right'}_{round(abs(y))}_{round(z)}"
 
 
 def carrier(parts):
@@ -694,6 +711,7 @@ def carrier(parts):
     for side, s in SIDES:
         cut.append(at((CARRIER, cy + s * 10.5, cz - 0.1), X) * rules.screw_hole("M2", 6, "flat"))
         parts.screw(f"camera_{side}", (CARRIER, cy + s * 10.5, cz - 0.1), X, 6, 0.3, "M2", "flat")
+        parts.nut(f"camera_{side}", (CAMERA[0] - 1.12, cy + s * 10.5, cz - 0.1), -X, "M2")  # behind its board
     # lamp: a seat for its reflector, with a groove for the rib on it. The floor of the seat keeps the reflector's metal coat
     # off the LED's legs, and only the LED looks through it, so no light gets into the head
     add.append(round_(LAMP[1:], 11.9, REFLECTOR - 0.8, CARRIER))
@@ -701,18 +719,22 @@ def carrier(parts):
     for y, z in FACE_SCREWS + EDGE_SCREWS:
         add.append(round_((y, z), 4.3, 98.5, CARRIER))
         if z > DEPTH[2]:  # right in front of the depth camera's board: a flat nut pressed in from behind, instead of an insert
-            cut += [round_((y, z), rules.CLEARANCE["M2.5"] / 2, 90, 110), at((CARRIER - 2, y, z), -X) * rules.nut_pocket("M2.5", 8)]
+            cut += [round_((y, z), rules.CLEARANCE["M2.5"] / 2, 90, 110), at((98, y, z), -X) * rules.nut_pocket("M2.5", CARRIER - 2 - 98)]
+            parts.nut(face_screw(y, z), (CARRIER - 2, y, z), -X, "M2.5")
         else:
-            cut.append(at((CARRIER, y, z), X) * rules.insert_pocket("M3"))
+            cut.append(parts.insert(face_screw(y, z), (CARRIER, y, z), X, "M2.5" if (y, z) in FACE_SCREWS else "M3"))
     for s in (1, -1):
         add.append(TILTED * round_((s * 43.5, 12), 4.0, 0.1, 30) & behind)
-        cut.append(TILTED * (at((0.1, s * 43.5, 12), -X) * rules.insert_pocket("M3", 5.7)))
+        cut.append(parts.insert(f"depth_{s}", on_tilted(0.1, s * 43.5, 12), DEPTH - on_tilted(1, 0, 0), deep=5.7))
         parts.screw(f"depth_{s}", on_tilted(-3 - PLATE, s * 43.5, 12), DEPTH - on_tilted(1, 0, 0), 8, 0)
     for x, y in FEET:
         add.append(Pos(x, y, 187.1) * Cylinder(4.0, 7.6) + box(x, CARRIER, y - 4, y + 4, 183.3, 190.9))
-        cut.append(at((x, y, 183.3), -Z) * rules.insert_pocket("M3"))
+        cut.append(parts.insert(f"foot_{'left' if y > 0 else 'right'}", (x, y, 183.3), -Z))
     cut += [round_(LAMP[1:], 4.8, 80, 120), REFLECTOR_ROOM, RIB_ROOM]
     solid = fuse(*add) - cut
+    for y, z in FACE_SCREWS:
+        if z < DEPTH[2]:  # the plastic round these two inserts stands beside the eyes' plugs, and ends where the inserts end: the eyes' cables pass behind it
+            solid = fuse(solid, round_((y, z), 3.7, 99.7, CARRIER)) - parts.insert(face_screw(y, z), (CARRIER, y, z), X, "M2.5")
     solid = fuse(solid, *[round_((cy + y, cz + 12.4), 0.95, CAMERA[0] - 1.3, 104.5) for y in (10.5, -10.5)])
     parts.put("face_carrier", solid & HELM(-3) & box(80, 120, -200, 200, 183.3, 300), BLACK, "matte")
     # the small cone that guards the camera's lens
@@ -765,7 +787,7 @@ def face(parts):
     for spots, surface, sunk, long, size, head in ((FACE_SCREWS, front, 1.6, 6, "M2.5", "socket"), (EDGE_SCREWS, SKIN + 1.8, 0, 6, "M3", "button")):
         for y, z in spots:
             solid = solid - at((surface, y, z), X) * rules.screw_hole(size, 12, head, sunk)
-            parts.screw(f"face_{'left' if y > 0 else 'right'}_{round(abs(y))}_{round(z)}", (surface, y, z), X, long, sunk, size, head)
+            parts.screw(face_screw(y, z), (surface, y, z), X, long, sunk, size, head)
     parts.put("head_face", solid, WHITE)
 
 

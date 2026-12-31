@@ -140,18 +140,25 @@ HEAD = {
 
 
 def head_screws(items: dict[str, Item]) -> list[Item]:
-    """Every screw of the head where design/new_head.py puts it, and the two brass inserts in the bearing holder."""
+    """Every screw, brass insert and nut of the head where design/new_head.py puts it, and the two inserts in the bearing holder."""
     found = []
     for name, one in head_shell.about()["screws"].items():
         through, *into = next(parts for start, parts in HEAD.items() if name.startswith(start))
-        insert = (f"head_screw_insert_{name[-1]}",) if name.startswith("bearing") else ()
+        pocket = head_shell.about()["inserts"].get(name)
+        insert = (f"head_screw_insert_{name[-1]}",) if name.startswith("bearing") else (f"head_insert_{name}",) if pocket else ()
         order = min(items[id].order for id in into)
         bolt = screw(f"head_screw_{name}", hardware.screw(one["size"], one["long"], one["head"]), items[through], one["at"], one["out"], (*into, *insert), order)
         bolt = replace(bolt, on=one["on"])
         if items[through].rides:  # on the table, right before the part it holds
             bolt = replace(bolt, rides=items[through].rides, order=items[through].order - 1)
         found.append(bolt)
-        if insert:
+        if pocket:
+            holds = items[into[-1]]
+            found.append(Item(insert[0], hardware.insert(pocket["size"]), holds.on, holds.area, tidy(pocket["at"]), facing(pocket["out"]), holds.pull, holds.order + 1, (holds.id,), (holds.id, bolt.id, through, *into), rides=holds.rides))
+        if nut := head_shell.about()["nuts"].get(name):
+            last = items[into[-1]]
+            found.append(Item(f"head_nut_{name}", hardware.nut(nut["size"]), last.on, last.area, tidy(nut["at"]), facing(nut["out"]), tuple(-v for v in nut["out"]), last.order - 1, (bolt.id,), (last.id, bolt.id, through), rides=last.rides))
+        if insert and not pocket:
             x, y, _ = one["at"]
             found.append(Item(insert[0], hardware.insert("M3"), "head", "head", (x, y, head_shell.BEARING_TOP), (0, 0, 0), (0, 0, 1), 29, ("head_bearing_mount",), ("head_bearing_mount", bolt.id, "head_cowl")))
     return found

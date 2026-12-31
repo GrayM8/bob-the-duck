@@ -61,6 +61,7 @@ CLOSE: tuple[Close, ...] = (
     Close("head_face", "reflector", 0.22, "Only the small rib on the reflector's side comes this close. It sits in a groove of the carrier with the same play, so a rib that fits there fits the face too."),
     Close("head_face", "*_eye", 0.25, "A ring of soft foam lies between them. It gives way if the face comes out too thick."),
     Close("face_carrier", "headlamp", 0.35, "Only the LED's legs come this close to the floor of the reflector's seat, which is there to keep metal off them. It is plastic, so even touching does no harm."),
+    Close("head_face", "head_insert_depth_*", 0.9, "The carrier's plate lies between them, and the insert is pressed in from behind until it is level."),
     Close("head_hood", "face_carrier", 0.45, "Neither moves, and if both are 0.2 mm too big, the hood still goes over the carrier."),
     Close("head_hood", "depth_camera", 0.55, "The camera has exact sizes and is screwed to the carrier. Only the hood can come out too big."),
     Close("head_hood", "heat_plate", 0.55, "The plate is screwed down with the depth camera. Even with a hood 0.2 mm too big it may be cut 0.3 mm too long."),

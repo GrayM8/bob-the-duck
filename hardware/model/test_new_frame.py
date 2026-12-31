@@ -7,8 +7,10 @@ from types import SimpleNamespace
 import manifold3d
 import numpy as np
 import pytest
+from build123d import GeomType
 
 import check
+import design_rules as rules
 import new_neck
 import printing
 import robot
@@ -75,11 +77,27 @@ def test_every_screw_has_a_hole_and_a_whole_ring_of_plastic_under_its_head(items
 
 def test_every_insert_has_its_hole(items, solid):
     for id, item in items.items():
-        if item.part.id == "insert_m3" and item.held_by and item.held_by[0] in trunk.PARTS:
+        if item.part.id.startswith("insert_") and item.held_by and not item.held_by[0].startswith(("left_", "right_")):  # test_new_legs.py has the legs
             around = tube(item, 0.1, 5.7, 2.2, 3.6)
             part = solid(item.held_by[0])
-            assert (around ^ part).volume() > 0.95 * around.volume(), f"{id}: less than 1.5 mm of plastic round it"
+            most = 0.94 if id.startswith("head_insert_ears") else 0.95  # the hearing board's holes are only 3.1 mm above the deck's underside
+            assert (around ^ part).volume() > most * around.volume(), f"{id}: less than 1.5 mm of plastic round it"
             assert (tube(item, 0.1, 5.7, 0, 2.0) ^ part).volume() < 0.05, f"{id} has no hole"
+
+
+def test_every_hole_for_an_insert_has_one(items):
+    """An insert that isn't in the model is missing on the shopping list and in the weight. The head's 30 once were."""
+    hole = rules.INSERT["M3"].hole / 2
+    for id, item in printing.items().items():
+        axes = []
+        for face in (face for part in shapes.cad(item.part) for face in part.faces() if face.geom_type == GeomType.CYLINDER and abs(face.radius - hole) < 0.02):
+            way, middle = np.array(tuple(face.axis_of_rotation.direction)), np.array(tuple(face.center()))
+            at = np.array(tuple(face.axis_of_rotation.position))
+            at = at + (middle - at) @ way * way
+            if not any(np.linalg.norm(np.cross(at - other, way)) < 0.05 and np.linalg.norm(at - other) < 8 for other in axes):  # one hole can have several faces
+                axes.append(at)
+        there = [one for one in items.values() if one.part.id.startswith("insert_") and one.held_by[0] == item.id]
+        assert len(axes) == len(there), f"{id} has {len(axes)} holes for inserts, but {len(there)} inserts"
 
 
 def test_the_weights_match_the_shapes():

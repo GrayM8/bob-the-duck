@@ -80,13 +80,13 @@ def _bodies(name: str) -> list[Body]:
 
 @lru_cache
 def about() -> dict:
-    """How much plastic is in every printed part, in cm3, and every screw. Remembered, so only the first run draws them."""
+    """How much plastic is in every printed part, in cm3, and every screw, brass insert and nut. Remembered, so only the first run draws them."""
     file, mark = shapes.CACHE / "head.json", shapes.sources(__name__).hex()
     saved = json.loads(file.read_text()) if file.exists() else {}
     if saved.get("mark") != mark:
         drawing, parts = _drawing()
         volumes = {name: round(solid.volume / 1000, 2) for name, (solid, *_) in parts.items() if not name.startswith("screw")}
-        saved = {"mark": mark, "cm3": volumes, "screws": parts.screws}
+        saved = {"mark": mark, "cm3": volumes, "screws": parts.screws, "inserts": parts.inserts, "nuts": parts.nuts}
         shapes.CACHE.mkdir(parents=True, exist_ok=True)
         file.write_text(json.dumps(saved))
     return saved

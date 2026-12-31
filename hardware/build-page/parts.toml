@@ -906,13 +906,50 @@ group = "Screws and small metal parts"
 name = "Brass inserts M3 x 5.7, 100 pieces"
 for = "Pressed into the plastic, so that screws hold."
 model = ["insert_m3"]
+reserve = 0.05
 packs = [[100, 11.99]]
 shop = "Prusa"
 link = "https://www.prusa3d.com/product/heat-set-inserts-m3-standard-100-pcs/"
 also = { shop = "CNC Kitchen, their maker, sold out", price = 10.90, link = "https://cnckitchenus.store/products/heat-set-insert-m3-x-5-7-100-pieces" }
 read = 2026-12-30
 how = "page"
-note = "It has to be the 5.7 mm long one."
+note = "It has to be the 5.7 mm long one. The robot takes 98 and the small test piece four, so one pack is two short. Each new hood after a fall takes six more."
+
+[[part]]
+group = "Screws and small metal parts"
+name = "Brass inserts M2.5 x 5.7, 100 pieces"
+for = "Two hold the computer, two the lower edge of the face."
+model = ["insert_m2_5"]
+packs = [[100, 11.99]]
+shop = "Prusa"
+link = "https://www.prusa3d.com/product/threaded-inserts-m2-5-standard-100-pcs/"
+read = 2026-12-30
+how = "page"
+note = "It has to be the 5.7 mm long one. Prusa has no smaller pack."
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M2.5 nut"
+for = "Two behind the upper edge of the face."
+model = ["nut_m2_5"]
+packs = [[12, 2.24], [50, 5.85]]
+shop = "RTL Fasteners"
+code = "MS2025"
+link = "https://www.rtlfasteners.com/RC/ss5.html"
+read = 2026-12-30
+how = "page"
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M2 nut"
+for = "Two hold the camera."
+model = ["nut_m2"]
+packs = [[12, 2.65], [50, 5.06]]
+shop = "RTL Fasteners"
+code = "MS2020"
+link = "https://www.rtlfasteners.com/RC/ss5.html"
+read = 2026-12-30
+how = "page"
 
 [[part]]
 group = "Screws and small metal parts"
