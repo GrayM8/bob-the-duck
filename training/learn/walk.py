@@ -1181,7 +1181,7 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         ),
         "hard_steps": RewardTermCfg(
             func=hard_steps,
-            weight=-1.2,
+            weight=-1.5,
             params={"weight": model.body_subtreemass[0] * 9.81, "gentle": 1.5},
         ),
         "strained_gears": RewardTermCfg(
@@ -1478,11 +1478,11 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         cfg.rewards["strained_gears"].params["hard"] = 2.7
         cfg.rewards["squeezed_soles"] = RewardTermCfg(func=squeezed_soles, weight=-2.0, params={"most": 3.6})
         # Otherwise it hardly lifts its feet while turning, because that is the easiest way to spare the gears.
-        cfg.rewards["low_feet"] = RewardTermCfg(func=low_feet, weight=-8.0, params={"least": 0.028})
+        cfg.rewards["low_feet"] = RewardTermCfg(func=low_feet, weight=-16.0, params={"least": 0.032})
         cfg.rewards["narrow_feet"] = RewardTermCfg(func=narrow_feet, weight=-3.0, params={"least": 0.165, "asset_cfg": soles})
         cfg.rewards["lift_feet"].weight = 2.5
         cfg.rewards["leaning_back"] = RewardTermCfg(func=leaning_back, weight=-4.0, params={"free": 0.04})
-        cfg.rewards["stalling"] = RewardTermCfg(func=Stalling, weight=-10.0, params={"enough": 0.95, "seconds": 0.5})
+        cfg.rewards["stalling"] = RewardTermCfg(func=Stalling, weight=-20.0, params={"enough": 0.95, "seconds": 0.5})
         # Without this it slowly turns while it should walk straight ahead.
         cfg.rewards["follow_turn"].weight, cfg.rewards["follow_turn"].params["std"] = 4.0, 0.2
         cfg.rewards["follow_speed"].weight, cfg.rewards["follow_speed"].params["least"] = 5.0, 0.07
