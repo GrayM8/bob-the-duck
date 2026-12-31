@@ -1478,7 +1478,7 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         cfg.rewards["strained_gears"].params["hard"] = 2.7
         cfg.rewards["squeezed_soles"] = RewardTermCfg(func=squeezed_soles, weight=-2.0, params={"most": 3.6})
         # Otherwise it hardly lifts its feet while turning, because that is the easiest way to spare the gears.
-        cfg.rewards["low_feet"] = RewardTermCfg(func=low_feet, weight=-25.0, params={"least": 0.034})
+        cfg.rewards["low_feet"] = RewardTermCfg(func=low_feet, weight=-18.0, params={"least": 0.034})
         cfg.rewards["narrow_feet"] = RewardTermCfg(func=narrow_feet, weight=-3.0, params={"least": 0.165, "asset_cfg": soles})
         cfg.rewards["lift_feet"].weight = 2.5
         cfg.rewards["leaning_back"] = RewardTermCfg(func=leaning_back, weight=-4.0, params={"free": 0.04})
@@ -1490,8 +1490,8 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         cfg.observations["critic"].terms["feet_down"] = ObservationTermCfg(func=feet_down_or_not)
         cfg.events["shove"].func, cfg.events["shove"].interval_range_s = shove, (1.5, 4.5)
         cfg.rewards["fall"].weight, cfg.rewards["wobble"].weight = -400.0, -0.4
-        cfg.rewards["tips_over_foot"] = RewardTermCfg(func=tips_over_foot, weight=-4.0, params={"free": 0.2})
-        cfg.rewards["swings_too_far"] = RewardTermCfg(func=swings_too_far, weight=-6.0, params={"inside": 0.036})
+        cfg.rewards["tips_over_foot"] = RewardTermCfg(func=tips_over_foot, weight=-6.0, params={"free": 0.2})
+        cfg.rewards["swings_too_far"] = RewardTermCfg(func=swings_too_far, weight=-12.0, params={"inside": 0.044})
         # Feet this far apart make it sway more. 0.035 rad to each side are 4 degrees from end to end.
         cfg.rewards["leaning_ahead"] = RewardTermCfg(func=leaning_ahead, weight=-1.5, params={"free": 0.035})
         cfg.rewards["battery"] = RewardTermCfg(func=battery, weight=-WATT_COSTS)
