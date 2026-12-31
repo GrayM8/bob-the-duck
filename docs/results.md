@@ -12,7 +12,7 @@
 | [A calm head](#a-calm-head) | 5 | 1 | **1** | 3 |
 | [Getting up](#getting-up) | 5 | 2 | **1** | 2 |
 | [Falls](#falls) | 7 | 3 | 0 | 4 |
-| [Edges and rugs](#edges-and-rugs) | 12 | 1 | **4** | 7 |
+| [Edges and rugs](#edges-and-rugs) | 12 | 2 | **3** | 7 |
 | [Something in the way](#something-in-the-way) | 4 | 2 | 0 | 2 |
 | [Wandering](#wandering) | 11 | 3 | **2** | 6 |
 | [Strength of the parts](#strength-of-the-parts) | 21 | 17 | **2** | 2 |
@@ -41,7 +41,6 @@ On real parts: **0 of 4** tests done. [The list](#to-do-on-the-real-parts) says 
 | [Strength of the parts](#strength-of-the-parts) | **Turn and tilt link with the head yoke** | 1.5 or more in the hardest of 400 falls | 1.45 | Neck links v2.5, head v4.13, walk v2, get-up v4, sole v2.1 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Gap between leg and body** | 3 mm or more | 1.1 mm | Body v3.6, inner frame v1.4, battery cradle v3.2, hips v4 |
 | [Edges and rugs](#edges-and-rugs) | **Hangs at rugs and door sills** | no more often than walk v2, give or take 3 | rugs of 6 and 8 mm 5 and 12 times, sills of 6 and 10 mm 4 and 17 | Walk v3.2, get-up v4 |
-| [Edges and rugs](#edges-and-rugs) | **Driven about over rugs and sills, on the soft sole** | no falls | 5 falls. Hung 38 times at 269 edges of rugs and 41 times at 104 sills | Walk v2, sole v2.1 |
 | [Wandering](#wandering) | **Hits on the gears while wandering** | under 50 a minute | 286 a minute | Walk v2, sole v2.1 |
 | [Wandering](#wandering) | **Falls at home on the soft sole** | never | 2 times, in 2 of 96 homes | Walk v3.2, get-up v4, sole v2.1 |
 
@@ -476,7 +475,7 @@ Rugs and door sills he has to get over, and tables and stairs he must not fall o
 | **Stands still for nothing at home.** Driven at full speed through 27 furnished homes for 54 minutes. | never | **never**<br>passes<br>He slowed down 24 times in 10 minutes, mostly for less than 0.1 s. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/robot/README.md#not-falling-off-things) |
 | **Hangs at rugs and door sills.** 48 tries each at 0.10 to 0.25 m/s, straight and slanted: how often he gets no further for 2 s. | no more often than walk v2, give or take 3 | **rugs of 6 and 8 mm 5 and 12 times, sills of 6 and 10 mm 4 and 17**<br>**short**<br>Walk v2 on the same robot 1, 7, 1 and 16. On the soft sole, which decides, v3.2 hangs less. | Walk v3.2, get-up v4<br>Calculated Dec 30, 2026 |
 | **Hangs at rugs and door sills, on the soft sole.** The same 48 tries each on springs like the drawn sole, which is closer to the real robot: how often he gets no further for 2 s. A new walk mustn't hang more often than walk v2. | none set | **20 at a rug of 8 mm, 25 at a sill of 10 mm**<br>Walk v2 on the same robot 24 and 24. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
-| **Driven about over rugs and sills, on the soft sole.** Somebody drives him over rugs of 8 mm and sills of 10 mm for 16 minutes each, at any angle and in slight curves. A new walk may hang at most a quarter more often than walk v2. | no falls | **5 falls. Hung 38 times at 269 edges of rugs and 41 times at 104 sills**<br>**short**<br>On MuJoCo's plain floor, in 30 minutes each, 7 at 472, 23 at 243 and no fall. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/eb7e944/robot/README.md) |
+| **Driven about over rugs and sills, on the soft sole.** Somebody drives him over rugs of 8 mm and sills of 10 mm for 16 minutes each, at any angle and in slight curves. A new walk may hang at most a quarter more often than walk v2. | no falls | **no falls. Hung 6 times at 255 edges of rugs and 40 times at 137 sills**<br>passes<br>He also stopped for nothing, 28 times at the rugs and 35 at the sills. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 30, 2026](../robot/README.md#when-something-is-in-the-way) |
 | **Driven over the edge of a 10 mm rug.** How often he falls, 72 tries for each speed: straight ahead and in curves. | none set | **0 of 72 at 0.25 m/s, 0 of 72 at 0.30** | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../robot/README.md) |
 | **How far he walks on after he's told to stop.** From full speed, 24 tries. | none set | **5 to 8 cm** | Walk v3.2, get-up v4<br>Calculated [Dec 30, 2026](../robot/README.md#not-falling-off-things) |
 | **Driven over sills and rugs on harder and worn soles.** Falls in one hour each on sole v2.1 as planned, twice as stiff, four times as stiff and worn to half its ribs. Nobody measures the printed sole, so its stiffness stays unknown until he walks. That's why a walk is judged on all four alike: a new one may not fall more often than the one in use on each, on the three hard ones together and on all four, as far as chance lets us tell. | none set | **0 / 1 / 0 / 1 falls**<br>As planned, twice and four times as stiff, worn. Hung at 83 of 3158 edges. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
@@ -535,6 +534,13 @@ Rugs and door sills he has to get over, and tables and stairs he must not fall o
 |---|---|---|---|
 | Walk v3.2, get-up v4, sole v2.1 | 20 at a rug of 8 mm, 25 at a sill of 10 mm | Walk v2 on the same robot 24 and 24. | Calculated [Dec 30, 2026](../training/README.md#how-the-walk-was-judged) |
 | Walk v2, sole v2.1 | 27 at a rug of 8 mm, 35 at a sill of 10 mm | On MuJoCo's plain floor it's 8 and 14. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/eb7e944/training/README.md) |
+
+**Driven about over rugs and sills, on the soft sole** (goal: no falls)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4, sole v2.1 | no falls. Hung 6 times at 255 edges of rugs and 40 times at 137 sills | passes<br>He also stopped for nothing, 28 times at the rugs and 35 at the sills. | Calculated [Dec 30, 2026](../robot/README.md#when-something-is-in-the-way) |
+| Walk v2, sole v2.1 | 5 falls. Hung 38 times at 269 edges of rugs and 41 times at 104 sills | **short**<br>On MuJoCo's plain floor, in 30 minutes each, 7 at 472, 23 at 243 and no fall. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/eb7e944/robot/README.md) |
 
 **Driven over the edge of a 10 mm rug** (goal: none set)
 

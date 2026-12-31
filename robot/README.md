@@ -114,16 +114,16 @@ Simulated with **walk v3.2** and the measured servo (`uv run judge_blocked.py`),
 | Rugs of 8 mm, 479 edges | 18 |
 | Hard door sills of 10 mm, 252 of them | 30 |
 
-**On his soft sole, edges are much harder** (`--tries 0 --minutes 16 --only rugs sills --sole v2.1`): walk v2 really hung 38 times at 269 edges of rugs and 41 times at 104 sills, and fell 5 times. On the plain floor above it was 7 times at 472 and 23 at 243, without a fall. The next walk is being trained for that.
+**On his soft sole, edges are much harder** (`--tries 0 --minutes 16 --only rugs sills --sole v2.1`): walk v3.2 really hung 6 times at 255 edges of rugs and 40 times at 137 sills, and never fell. Walk v2 hung 38 times at 269 and 41 at 104, and fell 5 times. But v3.2 also stops for nothing there, 28 times at the rugs and 35 at the sills, because it often needs a moment longer than a second to get over.
 
-**On a harder or a worn sole** it changes again (`uv run judge_soles.py`). Falls in one hour of being driven over sills of 10 mm and rugs of 8 mm, on the robot of December 30 before its head got lighter:
+**On a harder or a worn sole** it changes again (`uv run judge_soles.py`). Falls in one hour of being driven over sills of 10 mm and rugs of 8 mm, on the robot of December 30, both walks in the same courses:
 
-| Sole | Walk v2 | A state of walk v3.1 (v31p-6000) |
+| Sole | Walk v2 | Walk v3.2 | Walk v3.1, on the robot before its head got lighter |
 |---|---|---|
-| v2.1 as planned | 12 | 0 |
-| Twice as stiff | 6 | 15 |
-| Four times as stiff | 5 | 9 |
-| Worn, ribs half as high | 2 | 4 |
+| v2.1 as planned | 10 | 0 | 0 |
+| Twice as stiff | 8 | 1 | 15 |
+| Four times as stiff | 4 | 0 | 9 |
+| Worn, ribs half as high | 3 | 1 | 4 |
 
 V2 falls forward, v3.1 sideways over the outer edge of a foot. Nobody measures the printed sole, so its stiffness stays unknown until he walks on it. That's why a new walk is judged on all four alike. How a worn sole behaves is a guess.
 

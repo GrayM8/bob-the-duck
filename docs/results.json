@@ -4677,6 +4677,19 @@
      "note": "On MuJoCo's plain floor, in 30 minutes each, 7 at 472, 23 at 243 and no fall.",
      "from": "robot/README.md",
      "commit": "eb7e944"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "no falls. Hung 6 times at 255 edges of rugs and 40 times at 137 sills",
+     "measured": false,
+     "passed": true,
+     "note": "He also stopped for nothing, 28 times at the rugs and 35 at the sills.",
+     "from": "robot/README.md#when-something-is-in-the-way"
     }
    ]
   },
