@@ -12,6 +12,7 @@ import gc
 import ipaddress
 import json
 import logging
+import os
 import shutil
 import subprocess
 import sys
@@ -27,6 +28,7 @@ PAGE = HERE / "page"
 BUILT = PAGE / "dist"
 SOURCES = [PAGE / "src", PAGE / "package-lock.json", HERE.parent / "shared" / "messages.json"]
 THIS_COMPUTER = "127.0.0.1"
+BATTERY_EMPTY = 64  # what this program ends with then: bob.service switches the computer off
 
 
 def main():
@@ -79,6 +81,8 @@ def main():
         raise SystemExit(f"Can't listen on {listen}, port {options.port}: {error.strerror}")
     if server.failed:
         raise SystemExit(1)
+    if server.empty:
+        switch_off()
 
 
 def simulated_robot(options):
@@ -96,6 +100,17 @@ def real_robot(strap: bool):
         return RealRobot(open_port(), MotionSensor(I2C()), strap)
     except (OSError, ImportError) as error:
         raise SystemExit(f"This isn't the robot's own computer, or its pins aren't set up as robot/pins.toml says: {error}")
+
+
+def switch_off():
+    """With bob.service, systemd does it as soon as this program has ended."""
+    from care import SWITCHED_OFF
+
+    print(SWITCHED_OFF, flush=True)
+    if "INVOCATION_ID" not in os.environ and shutil.which("systemctl"):  # somebody started it by hand
+        os.sync()
+        subprocess.run(["sudo", "-n", "systemctl", "poweroff"], check=False)
+    raise SystemExit(BATTERY_EMPTY)
 
 
 def keyboard(control):

@@ -15,7 +15,7 @@ from servo import Battery
 from sim import JOINTS, LIMITS, STEPS_PER_TICK, TICK, Bob, build_model, our_robot, place_on
 
 import room
-from care import volts_at
+from care import HEAD_AMPS, OHMS, volts_at
 from mind import Commanded
 from robot import X264, Reading, Said, State
 from senses import Senses
@@ -29,8 +29,8 @@ IN_FRONT = (0.5, 0.5, -0.5, -0.5)  # turns MuJoCo's cameras, which look down, to
 # servos are taken to reach 65 °C at the torque they can hold for long.
 ROOM_TEMPERATURE, WARM = 22.0, 65.0  # °C
 HEATS_UP_IN = 240.0  # s
-BATTERY = 38.9 * 3600  # J, three 3.5 Ah cells in a row
-ELECTRONICS = 6.0  # W
+BATTERY = 30.8 * 3600  # J, what he can use of three 3.5 Ah cells in a row: 2.81 Ah, see hardware/power-board-v3/empty.py
+ELECTRONICS = 10.2  # W, the head with what its regulator loses. From the same place
 FULL = 12.6  # V
 WATTS_PER_TORQUE = 2.0  # W for each (N·m)², in every servo
 WARMER = 8.0  # °C for each W of heat, only for the measured servo. Between 6 and 11 on other people's
@@ -214,7 +214,7 @@ class SimulatedRobot(Commanded):
         self.heat += (warmest - self.heat) * TICK / HEATS_UP_IN
         self.charge = max(0.0, self.charge - (ELECTRONICS + watts) * TICK)
         if duck.servos:
-            duck.servos.battery = Battery(volts_at(100 * self.charge / BATTERY))
+            duck.servos.battery = Battery(volts_at(100 * self.charge / BATTERY) - OHMS * HEAD_AMPS)
 
         self.due += TICK
         wait = self.due - time.perf_counter()
@@ -260,6 +260,9 @@ class SimulatedRobot(Commanded):
     def sights(self):
         new, self.new = self.new, []
         return new
+
+    def switch_off(self):
+        return False  # this computer isn't his
 
     def close(self):
         pass

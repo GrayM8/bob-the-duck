@@ -5,7 +5,9 @@ The numbers and the reasons are in power_board.toml. What he does, from the calm
 - **Sits down** and rests, servos on: he crouches, because that takes no more current than standing, and nobody has
   to pick him up. After he worked too hard, a hot servo, or with the battery almost empty.
 - **Lets go** of everything: when the servos take far too much current, because something is jammed, and when the
-  battery is really empty, before it switches itself off.
+  battery is really empty.
+- **Switches his computer off** a minute after that, before the battery's own protection cuts it off in the middle of
+  something. And after half an hour without news from the servos, because only they know how full the battery is.
 
 servo_watch.py looks after servos that go silent. This is only the thinking: control.py asks it in every round.
 """
@@ -21,15 +23,22 @@ from servo_watch import PLUGS, named
 
 RULES = tomllib.loads((Path(__file__).parent / "power_board.toml").read_text(encoding="utf-8"))
 CURRENT, BATTERY, HEAT, BAD = (RULES[name] for name in ("too_much_current", "battery", "too_hot", "bad_answers"))
-# What a cell gives at rest, by how full it is. Usual for lithium cells like these, not measured on his
-CELLS = {0: 3.0, 5: 3.3, 10: 3.45, 20: 3.55, 30: 3.62, 40: 3.68, 50: 3.75, 60: 3.84, 70: 3.93, 80: 4.02, 90: 4.1, 100: 4.2}
+# What a cell gives at rest, by how much is left of what he can use: from 4.1 V, where his charger stops, down to 3.2.
+# Somebody measured this kind of cell: see hardware/power-board-v3/empty.py
+CELLS = {0: 3.2, 5: 3.34, 10: 3.44, 20: 3.52, 30: 3.6, 40: 3.66, 50: 3.72, 60: 3.8, 70: 3.9, 80: 3.98, 90: 4.04, 100: 4.1}
+OHMS, HEAD_AMPS = 0.29, 1.0  # from the cells to the servos, and what the head takes. Calculated there, too
 
 JAMMED = (
     f"His servos took more than {CURRENT['stuck_above']:.0f} A for {CURRENT['stuck_for']:.0f} s, so he let go of everything. "
     "Something holds him, or a joint is jammed. Have a look, then press Carry on."
 )
 ALMOST_EMPTY = "The battery is almost empty, so he sat down. Switch him off and charge him."
-EMPTY = "The battery is empty, so he let go. Switch him off and charge him."
+EMPTY = "The battery is empty, so he let go. In a minute his computer switches itself off. Then press the key on his back, and charge him soon."
+SWITCHED_OFF = "His computer is off, and the light on his back is still on. Press the key there, and charge him soon."
+NO_NEWS = (
+    f"No servo has answered for {(BATTERY['no_news'] - BATTERY['warn_before']) / 60:.0f} minutes, so he doesn't know how full his battery is. "
+    f"In {BATTERY['warn_before'] / 60:.0f} minutes his computer switches itself off. Carry on gives him more time."
+)
 RESTED = "He has rested. Press Carry on to let him get up."
 
 
@@ -38,9 +47,9 @@ def volts_at(percent: float) -> float:
     return 3 * float(np.interp(percent, list(CELLS), list(CELLS.values())))
 
 
-def percent_at(volts: float) -> float:
-    """The other way round. Too low while he works, because the battery sags then."""
-    return float(np.interp(volts / 3, list(CELLS.values()), list(CELLS)))
+def percent_at(volts: float, amps: float = -HEAD_AMPS) -> float:
+    """The other way round. amps: what the servos take, because the battery sags under that. Without it: at rest."""
+    return float(np.interp((volts + OHMS * (amps + HEAD_AMPS)) / 3, list(CELLS.values()), list(CELLS)))
 
 
 class Care:
@@ -49,6 +58,8 @@ class Care:
         self.why, self.warning = "", ""
         self.left = 0.0  # s he still has to rest
         self.final = False  # only switching him off helps
+        self.off_in = None  # s until his computer switches itself off
+        self.silent = 0.0  # s without news from any servo
         self.over = 0.0  # s with too much current, without a break
         self.passed, self.sums = 0.0, [0.0, 0.0]
         self.amps = deque(maxlen=round(CURRENT["over"]))  # means of a second each
@@ -57,6 +68,10 @@ class Care:
 
     @property
     def problem(self) -> str:
+        if self.off:
+            return SWITCHED_OFF
+        if self.silent >= BATTERY["no_news"] - BATTERY["warn_before"]:
+            return NO_NEWS
         if not self.wants or self.final or self.wants == "let go":
             return self.why
         if self.left <= 0:
@@ -64,8 +79,19 @@ class Care:
         minutes = max(1, round(self.left / 60))
         return f"{self.why} He can get up again in {minutes} minute{'s' * (minutes > 1)}."
 
+    @property
+    def ending(self) -> bool:
+        """Whether his computer switches itself off soon. Then that's the first thing to say."""
+        return self.off_in is not None or self.silent >= BATTERY["no_news"] - BATTERY["warn_before"]
+
+    @property
+    def off(self) -> bool:
+        """Time to switch his computer off."""
+        return self.off_in is not None and self.off_in <= 0 or self.silent >= BATTERY["no_news"]
+
     def carry_on(self) -> bool:
         """Somebody wants him to go on. Whether he may."""
+        self.silent = 0.0
         if self.final or self.left > 0:
             return False
         self.wants, self.why = "", ""
@@ -75,7 +101,10 @@ class Care:
 
     def step(self, said: Said, passed: float):
         self.left = max(0.0, self.left - passed)
+        if self.off_in is not None:
+            self.off_in -= passed
         there = {joint: reading for joint, reading in said.readings.items() if reading}
+        self.silent = 0.0 if there else self.silent + passed
         if not there:
             self.volts.clear()
             self.over = 0.0
@@ -100,6 +129,7 @@ class Care:
         volts = sum(self.volts) / len(self.volts) if len(self.volts) == self.volts.maxlen else 99.0
         if volts < BATTERY["let_go_below"]:
             self.want("let go", EMPTY, final=True)
+            self.off_in = BATTERY["switch_off_after"] if self.off_in is None else self.off_in
         elif volts < BATTERY["sit_below"]:
             self.want("sit", ALMOST_EMPTY, final=True)
         hottest = max(there, key=lambda joint: there[joint].celsius)

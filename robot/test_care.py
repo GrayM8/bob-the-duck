@@ -4,7 +4,7 @@ import dataclasses
 
 import pytest
 
-from care import ALMOST_EMPTY, EMPTY, JAMMED, RESTED, Care, percent_at, volts_at
+from care import ALMOST_EMPTY, BATTERY, EMPTY, JAMMED, RESTED, SWITCHED_OFF, Care, percent_at, volts_at
 from conftest import PretendRobot, wait_for
 from control import Control
 from robot import Reading, Said, State
@@ -69,20 +69,43 @@ def test_rests_with_a_hot_servo():
 
 
 def test_sits_down_before_the_battery_is_empty():
-    care = run(Care(), 9, said(volts=9.9))
+    care = run(Care(), 9, said(volts=9.5))
     assert not care.wants  # a moment isn't enough
-    run(care, 2, said(volts=9.9))
+    run(care, 2, said(volts=9.5))
     assert care.wants == "sit" and care.problem == ALMOST_EMPTY
-    run(care, 60, said(volts=10.3))  # it recovers a bit when he rests, and he is still not fooled
+    run(care, 60, said(volts=9.8))  # it recovers a bit when he rests, and he is still not fooled
     assert care.wants == "sit" and not care.carry_on()
-    run(care, 11, said(volts=9.4))
+    run(care, 11, said(volts=9.1))
     assert care.wants == "let go" and care.problem == EMPTY and not care.carry_on()
+
+
+def test_switches_his_computer_off_when_the_battery_is_empty():
+    care = run(Care(), 11, said(volts=9.0))
+    assert care.wants == "let go" and care.ending and not care.off
+    run(care, 50, Said())  # the servos have no power any more, so nobody says anything
+    assert not care.off and care.problem == EMPTY and not care.carry_on()
+    run(care, 11, Said())
+    assert care.off and care.problem == SWITCHED_OFF
+
+
+def test_switches_his_computer_off_without_news_from_the_servos():
+    """Only they know how full the battery is."""
+    care = run(Care(), 24 * 60, Said())
+    assert not care.problem and not care.ending
+    run(care, 2 * 60, Said())
+    assert "for 25 minutes" in care.problem and "In 5 minutes" in care.problem and not care.off
+    assert care.carry_on() and not care.problem
+    run(care, 29 * 60, Said())
+    assert not care.off
+    run(care, 2 * 60, Said())
+    assert care.off
+    assert not run(Care(), 60 * 60).ending  # but not while they answer
 
 
 def test_a_sag_while_getting_up_is_no_empty_battery():
     care = Care()
     for _ in range(6):
-        run(care, 1.5, said(volts=9.3))
+        run(care, 1.5, said(volts=8.6))
         run(care, 3, said(volts=11.0))
     assert not care.wants
 
@@ -115,11 +138,13 @@ def test_warns_of_servos_that_started_again_or_gave_way():
 
 
 def test_volts_and_percent():
-    assert volts_at(100) == pytest.approx(12.6) and volts_at(0) == 9.0 and volts_at(10) == pytest.approx(10.35)
+    assert volts_at(100) == pytest.approx(12.3) and volts_at(0) == pytest.approx(9.6) and volts_at(10) == pytest.approx(10.32)
     levels = [volts_at(percent) for percent in range(101)]
     assert levels == sorted(levels)
     assert all(percent_at(volts_at(percent)) == pytest.approx(percent, abs=0.2) for percent in range(1, 100, 7))
     assert percent_at(5.0) == 0 and percent_at(14) == 100
+    walking, sitting = percent_at(BATTERY["sit_below"], 1.8), percent_at(BATTERY["let_go_below"], 0.7)
+    assert 8 < walking < 20 and 0 < sitting < 5  # what the page says when he sits down, and when he lets go
 
 
 # --- Together with the driver and the page
@@ -159,13 +184,28 @@ def test_the_robot_is_told_and_the_page_too(running):
     robot = Tired()
     server = running(robot).server
     robot.answer = said(volts=9.0)
-    server.control.care.volts.extend([9.8] * 9)
+    server.control.care.volts.extend([9.5] * 9)
     wait_for(lambda: robot.state.doing == "sitting")
     report = server.report(None)
     assert report["problem"] == ALMOST_EMPTY and report["stopped"]
     server.control.care.volts.extend([9.0] * 10)
     wait_for(lambda: robot.state.doing == "fallen")
     wait_for(lambda: server.report(None)["problem"] == EMPTY)
+    robot.answer = Said()
+    server.control.care.off_in = 0.1
+    wait_for(lambda: server.empty)
+    assert server.report(None)["problem"] == SWITCHED_OFF and robot.closed  # the servos are limp before the computer goes
+
+
+def test_the_program_ends_so_that_systemd_can_switch_off(monkeypatch):
+    import main
+
+    monkeypatch.setenv("INVOCATION_ID", "1")
+    with pytest.raises(SystemExit) as end:
+        main.switch_off()
+    service = (main.HERE / "bob.service").read_text(encoding="utf-8")
+    assert end.value.code == main.BATTERY_EMPTY and f'"$EXIT_STATUS" = {main.BATTERY_EMPTY} ]; then systemctl poweroff' in service
+    assert f"RestartPreventExitStatus={main.BATTERY_EMPTY}" in service
 
 
 def test_every_plug_can_be_named():
