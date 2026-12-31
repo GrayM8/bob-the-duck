@@ -22,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 
 from robot import Said, State
-from servo_watch import PLUGS
+from servo_watch import CALLED, PLUGS
 
 log = logging.getLogger("diary")
 
@@ -231,7 +231,7 @@ def summary(folder: Path) -> str:
             for line in minutes:
                 bad.update({plug: count for plug, (count, _) in line.get("bad_answers", {}).items()})
             worst = ", ".join(f"{plug} {count}" for plug, count in bad.most_common(2)) or "0"
-            hottest = f"{hot.replace('_', ' ')} {celsius} °C"
+            hottest = f"{CALLED[hot]} {celsius} °C"
             row += f"   {mean:4.1f} / {most:4.1f}   {least:7.1f}   {hottest:21}   {sum(line['late'] for line in minutes):11}   {worst}"
         said.append(row)
     return "\n".join(said)

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from servo_watch import PLUGS, STANDS_WITHOUT, WALKS_WITHOUT
+from servo_watch import CALLED, PLUGS, STANDS_WITHOUT, WALKS_WITHOUT
 
 sys.path.append(str(Path(__file__).parent.parent / "training"))
 from judge import TestBob
@@ -119,7 +119,7 @@ def main():
         for name in names:
             tasks = [(policies, name, doing, seed) for doing in DOING for seed in range(args.tries)]
             found = list(pool.map(one, tasks, chunksize=5))
-            label = f"{name} plug" if name in PLUGS else name.replace("_", " ")
+            label = f"{name} plug" if name in PLUGS else CALLED[name]
             drift = f"at most {100 * max(f['drift'] for f in found):.0f} cm" if name in STANDS_WITHOUT else ""
             counts = [count(found, what, args.tries) for what in ("limp", "up", "walks on", "fell then", "well again")]
             print(f"{label:16}{counts[0]:>18}{counts[1]:>20}{counts[2]:>14}{counts[3]:>16}{counts[4]:>14}   {drift}", flush=True)

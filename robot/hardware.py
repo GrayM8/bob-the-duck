@@ -25,7 +25,7 @@ from extras import Extras
 from motion_sensor import LOST, MotionSensor, Trouble
 from robot import Said, State
 from seeing import Seeing
-from servo_watch import Heard
+from servo_watch import CALLED, Heard
 from servos import Servos
 from steps import Steps
 
@@ -221,7 +221,7 @@ class RealRobot(Commanded):
             speed=float(self.speed),
             tilt=float(np.arccos(np.clip(self.mind.upright, -1, 1))),
             battery=percent_at(self.volts, self.amps) if self.volts else 0.0,
-            hottest=hottest.replace("_", " "),
+            hottest=CALLED[hottest],
             celsius=float(self.known[hottest].celsius) if self.known else 0.0,
             where=tuple(self.where),
             going=tuple(self.going),

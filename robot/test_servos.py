@@ -234,7 +234,7 @@ def test_a_silent_head_servo_is_woken_alone(robot):
     turn = robot.at["head_yaw"]
     turn.unplugged = True
     robot.run(1)
-    assert robot.do.ready and robot.do.apart and "head yaw" in robot.do.problem
+    assert robot.do.ready and robot.do.apart and "head turn" in robot.do.problem
     others = {joint: list(servo.jerks) for joint, servo in robot.at.items() if joint != "head_yaw"}
     turn.unplugged, turn.at = False, to_steps("head_yaw", -0.4)
     robot.goals = robot.goals | {"head_yaw": 0.5}

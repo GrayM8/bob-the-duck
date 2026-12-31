@@ -7,7 +7,7 @@ import random
 import pytest
 
 from servo_watch import (
-    COMPARE_OVER, EASY, FUSES, HUNG, LATE, LONGEST, NECK, PLUGS, RAISE_OVER, REST, SILENT_FOR, STANDS_WITHOUT, START_FORCE, SWITCH_ON_WITHIN,
+    CALLED, COMPARE_OVER, EASY, FUSES, HUNG, LATE, LONGEST, NECK, PLUGS, RAISE_OVER, REST, SILENT_FOR, STANDS_WITHOUT, START_FORCE, SWITCH_ON_WITHIN,
     WALKS_WITHOUT, Do, Heard, ServoWatch, explain,
 )  # fmt: skip
 
@@ -172,7 +172,7 @@ def test_lets_go_of_everything(servos, gone, through_data):
     assert let_go - pulled <= SILENT_FOR + 2 * TICK
     after = [(do, force) for now, do, force, _ in did if now > let_go]
     assert all(do.force == 0 and not do.ready and force == 0 for do, force in after)
-    assert all(missing.replace("_", " ") in do.problem for do, _ in after)
+    assert all(CALLED[missing] in do.problem for do, _ in after)
 
 
 @pytest.mark.parametrize("joint", STANDS_WITHOUT)
@@ -185,7 +185,7 @@ def test_stands_on_without_one_of_these(servos, joint):
     for now, do, *_ in did:
         assert do.force == 1 and do.ready  # the others hold him up all the time
         if now >= told:
-            assert joint.replace("_", " ") in do.problem
+            assert CALLED[joint] in do.problem
             assert do.apart.joint == joint and do.apart.force == 0
             assert do.stay == (joint not in WALKS_WITHOUT) and do.still == (tuple(NECK) if joint in NECK else ())
     assert ("Carry on" in servos.do.problem) == (joint in WALKS_WITHOUT)
@@ -215,7 +215,7 @@ def test_lets_go_after_all_if_he_tips_or_loses_another(servos):
     assert servos.run(1)[-1][1].force == 1
     servos.on_feet = False
     did = servos.run(1)
-    assert did[1][1].force == 0 and "head yaw" in servos.do.problem
+    assert did[1][1].force == 0 and "head turn" in servos.do.problem
     servos.unplugged = set()
     servos.run(4)
     servos.on_feet = True
@@ -225,7 +225,7 @@ def test_lets_go_after_all_if_he_tips_or_loses_another(servos):
     assert servos.run(1)[-1][1].force == 1
     servos.unplugged = {"left_hip_yaw", "left_hip_roll"}
     servos.run(0.3)
-    assert servos.do.force == 0 and "left hip yaw and left hip roll" in servos.do.problem
+    assert servos.do.force == 0 and "No answer from the left hip turn and left hip side servos." in servos.do.problem
 
 
 def test_lying_down_he_lets_go_of_all_even_for_the_neck(servos):
@@ -376,7 +376,7 @@ def test_a_joint_that_reads_nonsense():
     servos.angle["neck_pitch"] = 2.5
     servos.run(4)
     assert not servos.do.ready and servos.do.force == 0
-    assert "neck pitch reads 143 degrees" in servos.do.problem
+    assert "The neck servo reads 143 degrees" in servos.do.problem
 
 
 def test_all_of_them_on_the_data_wire_is_no_power(servos):
@@ -394,7 +394,7 @@ def test_one_crazy_reading_is_no_reason(servos):
 
 @pytest.mark.parametrize("low, less, look", [
     (["left_ankle"], 0.7, "check the cable from the left knee servo soon"),
-    (["right_hip_roll", "right_hip_pitch"], 0.6, "check the cable from the right hip yaw servo soon"),
+    (["right_hip_roll", "right_hip_pitch"], 0.6, "check the cable from the right hip turn servo soon"),
     (["head_pitch"], 1.5, "check the servo itself soon"),
     (PLUGS["neck"], 0.6, "check the neck plug on the power board soon"),
 ])  # fmt: skip
@@ -405,7 +405,7 @@ def test_warns_of_a_plug_that_goes_bad(servos, low, less, look):
     did = servos.run(2 * COMPARE_OVER + 0.1)
     assert all(do.ready and do.force == 1 and not do.problem for _, do, *_ in did)  # it never stops him
     assert servos.do.warning.endswith(look + ".") and f"{less} V less" in servos.do.warning
-    assert all(joint.replace("_", " ") in servos.do.warning for joint in low)
+    assert all(CALLED[joint] in servos.do.warning for joint in low)
     servos.lost = {}
     servos.run(2 * COMPARE_OVER + 0.1)
     assert not servos.do.warning
@@ -422,7 +422,7 @@ def test_says_where_to_look():
     knee = explain(["left_knee", "left_ankle"])
     assert knee.endswith("Check the left knee plug on the power board. If it sits well, its fuse F4 has blown.")
     assert set(FUSES) == set(PLUGS) and len(set(FUSES.values())) == len(PLUGS)
-    assert explain(["right_hip_pitch"]).endswith("Check the cable from the right hip roll servo.")
+    assert explain(["right_hip_pitch"]).endswith("Check the cable from the right hip side servo.")
     assert explain(["right_hip_roll"]).endswith("the ones behind it answer.")
     assert "computer" in explain(JOINTS)
     both = explain(["left_ankle", "neck_pitch", "head_pitch", "head_yaw", "head_roll"])

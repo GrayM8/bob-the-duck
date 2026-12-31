@@ -133,7 +133,7 @@ def test_a_few_bad_answers_are_normal():
 
 def test_warns_of_servos_that_started_again_or_gave_way():
     care = run(Care(), 1.1, said(forgot={"head_yaw": 1}, trouble=("let go",)))
-    assert "head yaw servo started again" in care.warning and "left knee servo pushed against something" in care.warning
+    assert "The head turn servo started again" in care.warning and "The left knee servo pushed against something" in care.warning
     assert not care.wants
 
 

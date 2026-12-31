@@ -19,7 +19,7 @@ from care import HEAD_AMPS, OHMS, volts_at
 from mind import Commanded
 from robot import X264, Reading, Said, State
 from senses import Senses
-from servo_watch import PLUGS, Do, Heard, ServoWatch
+from servo_watch import CALLED, PLUGS, Do, Heard, ServoWatch
 
 PICTURE = (960, 720)
 LAMP = (96, -14, 195.6)  # mm from the body's middle: hardware/model/parts/head_shell.py. Its reflector throws 76 degrees
@@ -189,7 +189,8 @@ class SimulatedRobot(Commanded):
                 duck.hangs, self.pull = self.HANGS, None
         elif self.pull:
             off = self.PULLED[0] < duck.clock < self.PULLED[1]
-            what = self.pull if self.pull in PLUGS else self.pull.replace(" ", "_")
+            joints = {f"{called} servo": joint for joint, called in CALLED.items()}
+            what = joints.get(self.pull, self.pull)
             self.board.battery = not (off and what == "power")
             self.board.pulled = {what} if off else set()
         duck.tick()
@@ -234,7 +235,7 @@ class SimulatedRobot(Commanded):
             speed=float(self.speed),
             tilt=math.acos(min(1.0, max(-1.0, duck.upright))),
             battery=float(100 * self.charge / BATTERY),
-            hottest=JOINTS[hottest].replace("_", " "),
+            hottest=CALLED[JOINTS[hottest]],
             celsius=float(self.heat[hottest]),
             where=tuple(self.senses.where),
             going=tuple(self.senses.going),

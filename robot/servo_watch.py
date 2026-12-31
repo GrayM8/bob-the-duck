@@ -61,7 +61,8 @@ PLUGS = {
 } | {"neck": ["neck_pitch", "head_pitch", "head_yaw", "head_roll"]}
 
 
-SERVOS = [joint.replace("_", " ") for joints in PLUGS.values() for joint in joints]
+# What the page says, as on the labels: left_hip_yaw is the "left hip turn"
+CALLED = {joint: about["called"] for joint, about in tomllib.loads((Path(__file__).parent / "joints.toml").read_text(encoding="utf-8"))["joints"].items()}
 NECK = PLUGS["neck"]
 WALKS_WITHOUT = [joint for joint in NECK if joint != "neck_pitch"]
 STANDS_WITHOUT = [*NECK, *(f"{side}_{joint}" for side in ("left", "right") for joint in ("hip_yaw", "hip_roll"))]
@@ -281,12 +282,12 @@ class ServoWatch:
         if silent:
             problem = explain(silent)
         elif beyond:
-            joint = beyond[0].replace("_", " ")
-            problem = f"The {joint} reads {math.degrees(reading[beyond[0]]):.0f} degrees, more than it can turn. Check its horn and its zero."
+            servo = named(beyond[:1]).capitalize()
+            problem = f"{servo} reads {math.degrees(reading[beyond[0]]):.0f} degrees, more than it can turn. Check its horn and its zero."
         elif now - self.since > SLOW:
             problem = "Waiting until nobody moves his joints."
             if not self.settled:
-                problem = f"No good answer about the settings from the {named(heard.unsettled) or 'servos'}. Is a plug loose?"
+                problem = f"No good answer about the settings from {named(heard.unsettled) if heard.unsettled else 'the servos'}. Is a plug loose?"
         send = ("limp", "read") if self.settled else ("limp", "settings", "read")
         return Do(send=send, problem=problem)
 
@@ -298,12 +299,15 @@ def where(plug: str, gone: list[str]) -> str:
     if gone == joints:
         return f"the {plug} plug on the power board"
     if gone == joints[first:]:
-        return f"the cable from the {joints[first - 1].replace('_', ' ')} servo"
+        return f"the cable from {named([joints[first - 1]])}"
     return "the servo itself"
 
 
 def named(joints: list[str]) -> str:
-    return " and ".join(joint.replace("_", " ") for joint in joints)
+    """the left hip turn servo, or: the left knee and left ankle servos"""
+    names = [CALLED[joint] for joint in joints]
+    several = ", ".join(names[:-1]) + " and " if names[1:] else ""
+    return f"the {several}{names[-1]} servo{'s' * bool(several)}"
 
 
 def explain(silent: list[str]) -> str:

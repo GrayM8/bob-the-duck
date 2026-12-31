@@ -4,7 +4,7 @@
 # 3 neck, 4 antennas. The second counts along the cable. No servo keeps the number 1 it comes with, so a new one can
 # never be mistaken for one of his.
 #
-# called is what the build steps and the labels on the cables say.
+# called is what the build steps, the labels on the cables and the page say.
 # least, most and stand are in rad: how far a joint turns before parts are in the way, and the pose the walk stands in.
 # The simulator, the training and the real robot all read them here. 0 is in the
 # middle of a servo's turn, at 2048 of 4096 steps. Which way each horn turns is in shared/servos.json.
