@@ -89,6 +89,7 @@ SPEEDS = [
     (1600, {"lin_vel_x": (-0.15, 0.36), "lin_vel_y": (-0.18, 0.18), "ang_vel_z": (-1.0, 1.0)}),
 ]
 SHOVES = [(0, 0.3), (500, 0.4), (900, 0.5), (1600, 0.6), (2200, 0.75)]  # m/s forward and sideways, at most
+WATT_COSTS = 0.1  # for every W the servos take from the battery
 HEAT_COUNTS = [(0, 0.05), (400, 0.15)]  # learn to walk first, then to save the servos
 # Too much of this too early, and it would rather stand still than walk.
 GEARS_COUNT = [(0, 0.1), (600, 0.3), (1200, 0.5), (1500, 1.0), (1650, 1.5), (2800, 2.5), (3100, 3.0)]
@@ -862,7 +863,7 @@ class HeatMeter:
         servo = cfg.params["servo"]
         if servo.get("model") == "measured":  # what its motor makes, which goes with the current
             real = Servo(**servo.get("measured", {}))
-            self.damping, self.rated = real.braking, real.kt * real.rated_amps
+            self.damping, self.rated, self.real = real.braking, real.kt * real.rated_amps, real
         else:
             self.damping = servo["stall_torque"] / servo["no_load_speed"]
             self.rated = servo["rated_torque"]
@@ -871,6 +872,7 @@ class HeatMeter:
         names = getattr(self.servos, "_target_names", [])
         self.legs = [i for i, name in enumerate(names) if name in LEGS]
         self.strain = torch.zeros(env.num_envs, len(LEGS), device=env.device)
+        self.watts, self.steps = torch.zeros(env.num_envs, device=env.device), 0
         env.heat_meter = self
 
     def __call__(self, env, servo):
@@ -879,9 +881,19 @@ class HeatMeter:
         heat = (torque / self.rated).square()
         self.total += heat
         self.count += 1
+        if hasattr(self, "real"):
+            self.watts += self.real.watts(torque, data.joint_vel[:, self.ids]).sum(1)
+            self.steps += 1
         if hasattr(self.servos, "load"):  # only the measured servo knows
             self.strain = self.strain.maximum(self.servos.load[:, self.legs].abs())
         return heat.sum(dim=1)
+
+    def read_watts(self):
+        """W from the battery for all servos together, without what they take for only being switched on. The average
+        since it was last read."""
+        watts = self.watts / max(self.steps, 1)
+        self.watts, self.steps = torch.zeros_like(self.watts), 0
+        return watts
 
     def read(self):
         """The average since it was last read."""
@@ -918,6 +930,16 @@ class ServoHeat:
             speed = env.command_manager.get_command("twist")[:, :2].norm(dim=1)
             total = total / (speed / easy_speed).square().clamp(min=1.0)
         return total
+
+
+def battery(env):
+    """W the servos take from the battery beyond being switched on. Not while he catches himself after a shove."""
+    watts = env.heat_meter.read_watts()
+    speed = env.command_manager.get_command("twist")[:, :2].norm(dim=1)
+    slow = speed < 0.12
+    env.extras["log"]["Metrics/watts_slow"] = watts[slow].mean() if slow.any() else watts.mean()
+    env.extras["log"]["Metrics/watts_fast"] = watts[~slow].mean() if (~slow).any() else watts.mean()
+    return watts.clamp(-10, 40) * calm(env)
 
 
 # --- Practicing left and right at once
@@ -1449,7 +1471,7 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         cfg.rewards["stalling"] = RewardTermCfg(func=Stalling, weight=-10.0, params={"enough": 0.95, "seconds": 0.5})
         # Without this it slowly turns while it should walk straight ahead.
         cfg.rewards["follow_turn"].weight, cfg.rewards["follow_turn"].params["std"] = 4.0, 0.2
-        cfg.rewards["follow_speed"].weight, cfg.rewards["follow_speed"].params["least"] = 5.0, 0.07
+        cfg.rewards["follow_speed"].weight, cfg.rewards["follow_speed"].params["least"] = 5.0, 0.05
         cfg.rewards["slipping"] = RewardTermCfg(func=slipping, weight=-1.0, params={"asset_cfg": soles})
         cfg.observations["critic"].terms["feet_down"] = ObservationTermCfg(func=feet_down_or_not)
         cfg.events["shove"].func, cfg.events["shove"].interval_range_s = shove, (1.5, 4.5)
@@ -1457,6 +1479,7 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         cfg.rewards["tips_over_foot"] = RewardTermCfg(func=tips_over_foot, weight=-4.0, params={"free": 0.2})
         cfg.rewards["swings_too_far"] = RewardTermCfg(func=swings_too_far, weight=-6.0, params={"inside": 0.036})
         # Feet this far apart make it sway more. 0.035 rad to each side are 4 degrees from end to end.
+        cfg.rewards["battery"] = RewardTermCfg(func=battery, weight=-WATT_COSTS)
         cfg.rewards["sway"] = RewardTermCfg(func=sway, weight=-3.0, params={"free": 0.035})
         cfg.events["floor_hardness"] = EventTermCfg(
             func=plain_soles,
