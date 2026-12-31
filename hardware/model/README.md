@@ -47,6 +47,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `head_board.png`, `pin_guard.png` | How to solder the head's two little boards. `board_drawings.py` draws them from `parts/head_board.py` and `parts/pin_guard.py`, and a test checks both circuits |
 | `bundle.py` | Where each wire lies in the flat bundle that goes up the neck, and its way in the tray that lets the head turn |
 | `board_cables.py` | Finds the ways of the wires that lie still inside the body, one round the other, after a change to the power board, the covers or the frame |
+| `build_order.py` | Do the building steps work in their order? Takes each one apart again: ways out, keys, plugs. `uv run build_order.py "Head deck"` for one step. `test_build_order.py` runs it on every change |
 | `one_body.py`, `lead_wire.py`, `side_by_side.py` | What these use: how a wire finds its way, what shape a loose or flat one takes, and how several share a tight place while a joint turns |
 | `cable_tries.py` | Tries several guides for one of those wires side by side, and tells which ones come close to each other. For when the way finder alone finds no good way |
 | `tape.py` | The way of a ribbon that is bent and folded by hand, such as the color camera's: only straight bits, bends and square folds |

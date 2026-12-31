@@ -75,13 +75,22 @@ def ring(r, a0, a1, step):
 
 
 def horn_holes(face, out):
-    """Four screws into a horn, with round seats for their heads, and room for the head of the horn's own screw and for a screwdriver."""
+    """Four screws into a horn, with round seats for their heads, and in the middle a hole that lets the horn's own screw through, head and
+    all: that one goes in last, because the arms can't pass over its head."""
     y, z = LEAN
     far = face + out * 16
-    cut = bar(y, z, 7.6, *sorted((face - out, face + out * 3))) + bar(y, z, 4.4, *sorted((face - out, far)))
+    cut = bar(y, z, 7.6, *sorted((face - out, far)))
     for dy, dz in ((7, 0), (-7, 0), (0, 7), (0, -7)):
         cut += bar(y + dy, z + dz, 3.2, *sorted((face - out, far))) + bar(y + dy, z + dz, 6.5, *sorted((face + out * GRIP, far)))
     return cut
+
+
+def shaft_way():
+    """The hip side servo's rear shaft, 6 mm thick, stands 0.8 mm out of its horn. This groove lets it pass while the leg goes on, from outside
+    and below at 45 degrees, right between two of the horn's screws."""
+    y, z = LEAN
+    side, long = 3.3 * cos(radians(45)), 14 * cos(radians(45))
+    return across([(y - side, z - side), (y + side, z + side), (y + side - long, z + side + long), (y - side - long, z - side + long)], REAR - 1.1, REAR + 0.1)
 
 
 def plug_way():
@@ -195,7 +204,7 @@ def bracket():
         shape -= Pos(x, y, TOP + 0.9) * Rot(0, 0, -off) * Rot(90, 0, 0) * (Cylinder(5.0, 3.2) - Cylinder(3.4, 4))
     for (x, z), grip in zip(CASE_SCREWS, CASE_GRIP):
         shape -= rod(x, z, 2.5, FACE - 1, 120) + rod(x, z, 4.0, FACE + grip, 120)
-    return shape - horn_holes(FRONT, 1) - horn_holes(REAR, -1) - plug_way() - bevel(REAR, -1, 10.6, 1.8, 1.55) - bevel(FRONT, 1, 11.8, 0.8, 2.0)
+    return shape - horn_holes(FRONT, 1) - horn_holes(REAR, -1) - shaft_way() - plug_way() - bevel(REAR, -1, 10.6, 1.8, 1.55) - bevel(FRONT, 1, 11.8, 0.8, 2.0)
 
 
 # ---------------------------------------------------------------- the lower hip block

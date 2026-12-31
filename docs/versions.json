@@ -534,7 +534,8 @@
         "version": "v3.10",
         "date": "2026-12-30 19:08",
         "state": "in use",
-        "what": "Inner frame v1.7: a back cage that holds half as much again."
+        "what": "Inner frame v1.7: a back cage that holds half as much again.",
+        "commit": "956ddf8"
       }
     ]
   },
@@ -653,7 +654,8 @@
         "version": "v1.7",
         "date": "2026-12-30 19:08",
         "state": "in use",
-        "what": "Four more screws hold the back cage's feet, two on each side, from the bays of the hip servos. In the hardest fall the cage now holds 1.7 times what comes. Before it was 1.05. Its corners are rounder, and the front deck has four holes for the screws. 4 g more."
+        "what": "Four more screws hold the back cage's feet, two on each side, from the bays of the hip servos. In the hardest fall the cage now holds 1.7 times what comes. Before it was 1.05. Its corners are rounder, and the front deck has four holes for the screws. 4 g more.",
+        "commit": "956ddf8"
       }
     ]
   },
@@ -770,9 +772,15 @@
       {
         "version": "v4.2",
         "date": "2026-12-30 10:34",
-        "state": "in use",
+        "state": "replaced",
         "what": "Hip bracket v1.4.",
         "commit": "bb36439"
+      },
+      {
+        "version": "v4.3",
+        "date": "2026-12-30 22:32",
+        "state": "in use",
+        "what": "Hip bracket v1.5."
       }
     ]
   },
@@ -821,9 +829,15 @@
       {
         "version": "v1.4",
         "date": "2026-12-30 10:34",
-        "state": "in use",
+        "state": "replaced",
         "what": "About a tenth stronger, for 0.5 g more. The weakest place was the cutout for the hip side servo's plugs, where the arm's pull goes round a hollow corner and tears at the layers. That corner is much rounder now, with more plastic beside it. The thin web beside the lower screw of the hip swing servo got a foot.",
         "commit": "bb36439"
+      },
+      {
+        "version": "v1.5",
+        "date": "2026-12-30 22:32",
+        "state": "in use",
+        "what": "The holes in the middle of both arms are as wide as the head of the horn's middle screw, and a slanted groove lets the servo's rear shaft pass: without them the leg could not be put on in any order. As strong as v1.4 in all three cases."
       }
     ]
   },
