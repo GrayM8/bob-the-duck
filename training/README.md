@@ -38,6 +38,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `conditions.py`: one walk under some twenty conditions, such as a heavier head, an empty battery or a slippery floor
 - `sole.py`: how the soft sole pushes back, up and sideways, for `judge.py --sole` and for the training. The numbers come from [`squeeze_sole.py`](../hardware/body/frame/squeeze_sole.py).
 - `judge_sheets.py`: what a sole cut from a sheet of foam or sponge rubber would do, only a trial
+- `soft_hub.py`: whether a soft cap on the antennas' hubs would spare the neck in a fall. It doesn't, so there is none. How hard such a cap pushes back is in [`squeeze_cap.py`](../hardware/body/frame/squeeze_cap.py).
 - `servo_data.py`: downloads other people's recordings of real servos and checks `servo.py` against them
 - `servo_fit.py`: finds the numbers in `servo.py` from those recordings: `uv run --with cma servo_fit.py`
 - `currents.py`: what the servos take from the battery while standing, walking, falling, getting up and pushing at a wall, and how close each of the power board's servo cables comes to its fuse and to a ground that rises too far
