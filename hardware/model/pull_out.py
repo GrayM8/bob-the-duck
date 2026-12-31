@@ -51,6 +51,8 @@ def ways(item: Item) -> list[tuple[float, tuple[np.ndarray, np.ndarray]]]:
 
 def gone_before(item: Item, items: list[Item]) -> set[str]:
     """What is already off when it is this part's turn, and what comes off together with it."""
+    if item.part.id.startswith(("insert_", "nut_")):  # pressed into the bare part before anything else goes on, and they stay in it
+        return {other.id for other in items}
     if item.rides:
         return left_behind(item, items) | {item.id} | {other.id for other in items if item.id in other.held_by}
     off = {other.id for other in items if other.area == item.area and other.order < item.order}
