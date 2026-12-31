@@ -1769,7 +1769,8 @@
      "measured": false,
      "passed": true,
      "note": "Now with the floor's hits on tail and belly.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -1884,7 +1885,8 @@
      "measured": false,
      "passed": true,
      "note": "Now with the floor's hits on tail and belly.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -2003,7 +2005,8 @@
      "measured": false,
      "passed": true,
      "note": "Now with the floor's hits on the tail. The battery pulls at its two feet, each has a long steel screw inside.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -2088,7 +2091,8 @@
      "measured": false,
      "passed": true,
      "note": "The covers go past it now.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -2202,7 +2206,8 @@
      "got": "1.62 and 1.31",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -2303,7 +2308,8 @@
      "measured": false,
      "passed": true,
      "note": "The right plate. The left one holds 1.84 and 1.58.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -2404,7 +2410,8 @@
      "measured": false,
      "passed": false,
      "note": "Short in one fall of 856, in which an antenna's hub hits the floor with 614 N.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -2485,7 +2492,8 @@
      "got": "1.85 and 1.57",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -2630,7 +2638,8 @@
      "got": "2.05",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -2791,7 +2800,8 @@
      "got": "2.79",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -2890,7 +2900,8 @@
      "measured": false,
      "passed": true,
      "note": "The hardest of 732 get-ups, half of them mirrored.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -3026,7 +3037,8 @@
      "got": "1.63 and 1.47",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -3160,7 +3172,8 @@
      ],
      "got": "1.10",
      "measured": false,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -3241,7 +3254,8 @@
      "got": "2.97 and 2.56",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -3330,7 +3344,8 @@
      "got": "1.86 and 1.69",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -3419,7 +3434,8 @@
      "got": "3.05",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -3490,7 +3506,8 @@
      "measured": false,
      "passed": true,
      "note": "The inner plate. The outer one holds 2.27 and 1.77.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -3584,7 +3601,8 @@
      "measured": false,
      "passed": true,
      "note": "Hard walking decides: 2.79 of 2.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -3676,7 +3694,8 @@
      "got": "2.61 and 1.48",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -3769,7 +3788,8 @@
      "measured": false,
      "passed": true,
      "note": "The foot plate. The arms hold 4.06 and 2.84 and more.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "433d443"
     }
    ]
   },
@@ -4149,7 +4169,8 @@
      "measured": false,
      "passed": true,
      "note": "No part has changed since 718 of 720. The program took the foot covers off before the horn screws, which go in after them.",
-     "from": "hardware/model/README.md"
+     "from": "hardware/model/README.md",
+     "commit": "e211af9"
     }
    ]
   },
@@ -5909,7 +5930,30 @@
      "got": "fell 3 times, held 9 times",
      "measured": false,
      "note": "Tried and not used: when the first side doesn't get him over an edge, he takes it for a shoe and steps back, and he stops when his nose goes down. With both he fell once and was held once, but at edges he turned back 1.4 to 1.7 times as often.",
-     "from": "robot/README.md"
+     "from": "robot/README.md",
+     "commit": "2e4b183"
+    }
+   ]
+  },
+  "soft-hub": {
+   "group": "falls",
+   "name": "A soft cap on the antennas' hubs, only a trial",
+   "what": "The largest moment in the tilt joint when he falls onto an antenna's hub, means of nine falls close to the one that loads the neck's turn link most. The cap was calculated half as hard, as planned, twice as hard and in between. The hubs stay hard.",
+   "run": "cd training && uv run soft_hub.py",
+   "from": "hardware/model/LOADS.md",
+   "results": [
+    {
+     "day": "2026-12-31",
+     "on": [
+      "head v4.14",
+      "body v4",
+      "inner frame v1.8",
+      "walk v3.2"
+     ],
+     "got": "19.2 to 19.4 N·m with every cap, 19.2 without",
+     "measured": false,
+     "note": "The nod joint at the head gets 12.1 N·m instead of 9.4 with the cap as planned, and up to 13.0 with a softer one.",
+     "from": "hardware/model/LOADS.md"
     }
    ]
   }
