@@ -64,6 +64,18 @@ The page only says where the controls are. Everything that keeps the robot safe 
 - When all servos get their power back, they stay limp until all 14 have their settings and lie still. Then they hold their place with a force that grows over 2 s, and it gets up slowly. `uv run main.py --pull "left knee"`, `--pull "head yaw"` or `--pull power` shows all this: after 15 s the plug comes off for 10 s. Without power for longer than 2 s it gives up until somebody presses Stop and Carry on. The [driver for the real servos](#the-real-servos) runs the same rules, but nobody has a real servo yet.
 - When its own program hangs for more than 0.25 s, not one more message goes to the servos. The power board takes their power away then, and a program that simply carried on would send goals to servos that have lost their settings. So it looks at the clock before every single message, says nothing for a second, and wakes them all up as above. The robot sinks down and gets up again. `--pull program` shows it. Shorter pauses change nothing.
 - Every servo tells how many volts it gets. One that gets 3 V less than the best counts as missing. With 0.5 V less, over 10 s of standing, the page warns that a plug or a joint is going bad and names the place, and the robot carries on. Both numbers are guesses until somebody has compared 14 real servos. Two cables swapped on the power board can't be noticed like this, only the fuse's name would be wrong.
+- **When it gets too much, he sits down or lets go** (`care.py`, with the numbers in `power_board.toml`), and the page says why:
+
+  | What | He | Until |
+  |---|---|---|
+  | More than 6 A for 2 s: a joint is jammed or something holds him | Lets go of everything | Somebody presses **Carry on** |
+  | More than 3.5 A on average for a minute | Sits down | 2 minutes later, then **Carry on** |
+  | A servo at 65 °C | Sits down | 5 minutes later, then **Carry on** |
+  | Battery below 10 V for 10 s | Sits down | He is switched off and charged |
+  | Battery below 9.5 V for 10 s | Lets go | He is switched off and charged |
+  | More than 1% bad answers from one plug, a servo that restarted, a servo that gave way | Only says so | |
+
+  Sitting is a crouch, 2.5 cm lower, with the servos on. In simulation it takes as little current as standing (0.6 A), is just as steady, and nobody has to pick him up. Without force he can't sit: he tips over onto his front from nearly all of 500 poses we tried, with hits of 6 to 9 N·m on his gears. `uv run main.py --battery 5` shows it after ten seconds.
 - After a fall it gets up by itself and ignores the driver until it stands and the controls have been let go.
 - Speeds, and how fast they change, stay below what the walk can do, to [spare its gears](../training/#how-the-walk-was-judged). It goes slower still over the edge of a rug and while wandering. At a rug that matters: over 10 mm it fell in 2 of 72 tries at 0.25 m/s, and in 7 of 72 at 0.30 (`uv run judge_rugs.py --drive 10`). Those numbers are together at the top of the file.
 - When several things want to drive, the order is controller, app, voice, wandering. Only the app exists so far.
@@ -192,6 +204,23 @@ A two-legged robot sways left and right with every step, and a head that sways w
 
 `Settings` says how much it counters and how far ahead of the late servos it aims. The second one depends on the real servos and on the rhythm of the walk, so check it again when either changes: `uv run level_head.py` in [`training/`](../training/) measures the head's share of the lean, its timing and whether it ever leans the other way. What it costs is in [the decisions](../docs/decisions.md).
 
+## The real robot today
+
+Nothing is built yet, so nothing here has ever moved a real part.
+
+| Part of his program | State | What nobody has proven |
+|---|---|---|
+| Talking to the 14 big servos (`servos.py`) | Written, tested with pretend servos | That all 14 answer to one question, one after the other, also when one is missing. How fast. That their count grows clockwise (two sources say so). The unit of their speed. That a motor at half voltage takes half its current from the battery |
+| Antennas (`antennas.py`) | Written, tested with pretend servos. Nothing moves them yet | The same, and which way is forward |
+| Numbers, middle and limits (`servo_numbers.py`) | Ready for the first servo | That settings under a lock are really forgotten without power. The first servo shows it |
+| Waking up and holding still (`switch_on.py`) | Ready for the first switch-on on a strap | That nothing jerks |
+| When servos go silent (`servo_watch.py`) | Written, and simulated many times | How a servo behaves that has only lost its 12 V |
+| Battery, fuse, heat (`care.py`) | Written, and simulated | All its limits: they come from data sheets and calculations |
+| What he writes down (`diary.py`) | Written | |
+| **Motion sensor** | **Missing** | |
+| **Walking and getting up without the simulator** | **Missing** | |
+| Camera, depth camera, eyes, sound, lamp on the real computer | Missing | |
+
 ## The real servos
 
 `servos.py` talks to the 14 big servos over the three thin wires to the power board. It has the same place as the simulated ones: `servo_watch.py` says what to do, and every message asks it first. `antennas.py` does it for the two small ones, on their own adapter. `joints.toml` says which number each servo has.
@@ -231,8 +260,6 @@ uv run diary.py --looked       # somebody has looked at the cables
 uv run main.py --diary FOLDER  # the simulated robot keeps one only when it is told where
 ```
 
-What only real ones can show: whether all 14 answer to one question, one after the other, and still do when one of them is missing (an open rewrite of their program does). How fast they answer. That a servo's count grows clockwise (two sources say so). The unit of its speed. Whether the adapter sends back what it is told, which would do no harm.
-
 ## What is where
 
 - `servos.py`, `antennas.py`: the drivers for the real servos, see above. `servo_bus.py` has the messages, `servo_numbers.py` gives servos their numbers, `switch_on.py` is the program for the first switch-on.
@@ -243,7 +270,7 @@ What only real ones can show: whether all 14 answer to one question, one after t
 - `falling.py`: notices a fall from the motion sensor, early enough to let go. The simulator runs the same code, and [`judge_safety.py`](../training/) tests its limits.
 - `servo_settings.toml`: what the robot has to write into its servos after every power-up, with the reason and the source for each value. The driver for the real servos and the simulator both read it.
 - `robot.py`: what the rest may ask of a robot. `simulated.py` answers it with the simulator, in the room from `room.py`.
-- `diary.py`: what he writes down while he is used, see above.
+- `diary.py`: what he writes down while he is used, see above. `care.py`: when he sits down or lets go, see above.
 - `control.py`: the rules above. It runs in the robot's own thread, together with the walking.
 - `steady.py`: keeps the head calm, see above. The simulator and the training use the same file.
 - `server.py`: the web server and one WebSocket per page. Messages are defined in [`shared/`](../shared/).
@@ -262,4 +289,4 @@ uv run pytest
 cd page && npm test
 ```
 
-`test_control.py` has the safety rules, `test_servos.py` and `test_servo_numbers.py` the real servos, `test_diary.py` what he writes down, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.
+`test_control.py` has the safety rules, `test_servos.py` and `test_servo_numbers.py` the real servos, `test_diary.py` what he writes down, `test_care.py` when he sits down or lets go, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.

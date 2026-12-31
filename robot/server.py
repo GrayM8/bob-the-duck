@@ -6,6 +6,7 @@ import math
 import threading
 import time
 from contextlib import suppress
+from dataclasses import replace
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -77,21 +78,30 @@ class Server:
     def move(self):
         """The robot's own thread. Nothing the web server does can hold it up."""
         before = time.perf_counter()
+        care = self.control.care
         try:
             while self.running:
                 self.state = self.robot.read()
-                now = time.perf_counter()
-                if self.diary:
-                    self.diary.step(self.state, self.robot.said(), now - before)
-                before = now
                 for sight in self.robot.sights():
                     self.control.see(sight)
-                orders = self.control.step(self.state, time.perf_counter())
-                if orders:
+                now, said = time.perf_counter(), self.robot.said()
+                orders = self.control.step(self.state, now, said)
+                self.state = replace(
+                    self.state, problem=self.state.problem or care.problem,
+                    warning=" ".join(filter(None, (self.state.warning, care.warning))),
+                )  # fmt: skip
+                if self.diary:
+                    self.diary.step(self.state, said, now - before)
+                before = now
+                if not orders:
+                    self.robot.stop()
+                elif orders.rest == "sit":
+                    self.robot.sit()
+                elif orders.rest == "let go":
+                    self.robot.let_go()
+                else:
                     self.robot.drive(*orders.walk)
                     self.robot.look(*orders.look)
-                else:
-                    self.robot.stop()
                 self.robot.tick()
         except Exception:
             log.exception("The robot failed")

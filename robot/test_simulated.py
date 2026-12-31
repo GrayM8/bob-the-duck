@@ -3,6 +3,7 @@ import threading
 import numpy as np
 import pytest
 
+from control import Control
 from simulated import JOINTS, PICTURE, SimulatedRobot
 
 
@@ -274,3 +275,68 @@ def test_the_camera_sees_where_the_head_looks(robot):
     robot.look(-0.5, 0)
     run(robot, 1)
     assert blue(picture()) > 0.4
+
+
+def test_sits_down_calmly_and_gets_up_again(robot):
+    robot.drive(0.25, 0, 0)
+    run(robot, 2)
+    height, spins, amps = robot.duck.position[2], [], []
+    for _ in range(300):
+        robot.sit()
+        run(robot, 0.02)
+        spins.append(np.linalg.norm(robot.duck.sense()[0]))
+        amps.append(sum(reading.from_battery for reading in robot.said().readings.values()))
+    state = robot.read()
+    assert state.doing == "sitting" and state.down and state.tilt < 0.15 and not state.problem
+    assert 0.015 < height - robot.duck.position[2] < 0.05
+    assert np.mean(amps[-50:]) < 0.4  # what the motors take, without the 0.4 A of 14 idle servos
+    assert max(spins[-150:]) < 0.5
+    robot.drive(0.25, 0, 0)
+    run(robot, 0.5)
+    assert robot.read().doing == "sitting"  # not in a hurry
+    run(robot, 4)
+    assert robot.read().doing == "walking" and robot.read().tilt < 0.3
+
+
+def test_falls_like_always_when_somebody_pushes_him_over_while_he_sits(robot):
+    robot.sit()
+    run(robot, 4)
+    robot.duck.shove(sideways=2.5)
+    for _ in range(300):
+        robot.sit()
+        run(robot, 0.02)
+    assert robot.read().doing == "fallen"
+    robot.drive(0, 0, 0)
+    run(robot, 8)
+    assert robot.read().doing == "standing"
+
+
+def test_lets_go_when_told_and_wakes_up_gently(robot):
+    for _ in range(100):
+        robot.let_go()
+        run(robot, 0.02)
+    assert robot.read().doing == "fallen" and not robot.read().problem
+    assert not robot.board.live.any() and set(robot.said().readings.values()) == {None}
+    robot.drive(0, 0, 0)
+    run(robot, 0.5)
+    for _ in range(150):
+        run(robot, 0.1)
+        if robot.read().doing == "standing":
+            break
+    assert robot.read().doing == "standing"
+
+
+def test_an_almost_empty_battery():
+    robot = SimulatedRobot(percent=5)
+    control = Control()
+    rests = []
+    for tick in range(20 * 50):
+        orders = control.step(robot.read(), tick * 0.02, robot.said())
+        rests.append(orders.rest if orders else "stopped")
+        if rests[-1] == "sit":
+            robot.sit()
+        else:
+            robot.drive(0, 0, 0)
+        run(robot, 0.02)
+    assert rests.index("sit") in range(500, 700)
+    assert robot.read().doing == "sitting" and "almost empty" in control.care.problem

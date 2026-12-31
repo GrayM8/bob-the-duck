@@ -134,6 +134,12 @@ class ServoWatch:
         """For the simulator, which starts with the robot on its feet."""
         self.go("ready", self.clock)
 
+    def give_up(self, why: str = ""):
+        """Says nothing more, so all servos lose their power, until somebody wants to go on."""
+        if self.doing != "gave up":
+            self.rest(why)
+            self.go("gave up", self.clock)
+
     def try_again(self):
         """Somebody had a look and wants to go on."""
         if self.doing == "gave up":
@@ -179,7 +185,7 @@ class ServoWatch:
         passed = now - self.since
 
         if self.doing == "gave up":
-            return Do(switch=False, problem=NO_POWER)
+            return Do(switch=False, problem=self.why)
         if self.doing == "resting":
             if passed >= REST:
                 self.go("switching on", now)
@@ -187,8 +193,7 @@ class ServoWatch:
         if self.doing == "switching on":
             if not heard.powered:
                 if passed > SWITCH_ON_WITHIN:
-                    self.said = None
-                    self.go("gave up", now)
+                    self.give_up(NO_POWER)
                     return self.think(now, heard)
                 return Do(send=("ping",))
             self.go("waking up", now)

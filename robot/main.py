@@ -41,7 +41,7 @@ def main():
         video_from += addresses
 
     print("Starting the simulated robot ...", flush=True)
-    robot = SimulatedRobot(options.table, options.pull)
+    robot = SimulatedRobot(options.table, options.pull, options.battery)
     # A simulated robot's hours don't belong in the real one's diary
     folder = options.diary or (None if robot.SIMULATED else FOLDER)
     server = Server(robot, BUILT, names, video_from, Diary(folder) if folder else None)
@@ -90,6 +90,9 @@ def arguments():
         "--pull", choices=["power", "program", *PLUGS, *SERVOS], metavar="PLUG",
         help="after 15 s this plug comes off for 10 s, to see the robot let go and wake up again: "
         f"power, {', '.join(PLUGS)}, or a single servo like left hip yaw. program: it hangs for 1 s",
+    )
+    parser.add_argument(
+        "--battery", type=float, default=90, metavar="PERCENT", help="how full it is. With 5 he soon sits down"
     )
     parser.add_argument(
         "--diary", type=Path, metavar="FOLDER", help="write down how the simulated robot is doing, see diary.py"

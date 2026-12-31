@@ -11,9 +11,11 @@ import numpy as np
 sys.path.append(str(Path(__file__).parent.parent / "training"))
 from rooms import stand_at
 from sensors import World, mount
+from servo import Battery
 from sim import JOINTS, LIMITS, STEPS_PER_TICK, TICK, Bob, build_model, our_robot, place_on
 
 import room
+from care import volts_at
 from robot import Reading, Said, State
 from senses import Senses
 from servo_watch import EASY, PLUGS, SLOWLY, Do, Heard, ServoWatch
@@ -122,7 +124,7 @@ class Wired(Bob):
 
     def mind_servos(self) -> bool:
         """One round with the servos, before thinking about where to go. False if it said nothing to them."""
-        angles, on_feet = self.data.qpos[self.qpos], self.doing == "walking"
+        angles, on_feet = self.data.qpos[self.qpos], self.doing in ("walking", "sitting")
         volts = self.servos.volts if self.servos else FULL
         standing = on_feet and np.abs(self.command).max() < 0.03
         heard = self.board.round(self.do, self.watch, self.clock, angles, volts, on_feet=on_feet, standing=standing)
@@ -167,7 +169,8 @@ class SimulatedRobot:
     PULLED = 15.0, 25.0  # s after the start, for the plug named by main.py --pull
     HANGS = 1.0  # s, his program with --pull program
 
-    def __init__(self, on_table: bool = False, pull: str | None = None):
+    def __init__(self, on_table: bool = False, pull: str | None = None, percent: float = 90.0):
+        """percent: how full its battery is."""
         robot = our_robot()
         self.on_table = on_table
         self.duck = Wired(build_model(robot, lambda spec: furnish(spec, robot, on_table)))
@@ -179,7 +182,7 @@ class SimulatedRobot:
         self.motors = [self.duck.data.actuator(joint).id for joint in JOINTS]
         self.rated = robot["servo"]["rated_torque"]
         self.heat = np.full(len(JOINTS), ROOM_TEMPERATURE)
-        self.charge = 0.9 * BATTERY
+        self.charge = percent / 100 * BATTERY
         self.speed = 0.0
         self.down_for = 0.0
         self.due = time.perf_counter()
@@ -229,6 +232,8 @@ class SimulatedRobot:
             watts = WATTS_PER_TORQUE * torque.sum()
         self.heat += (warmest - self.heat) * TICK / HEATS_UP_IN
         self.charge = max(0.0, self.charge - (ELECTRONICS + watts) * TICK)
+        if duck.servos:
+            duck.servos.battery = Battery(volts_at(100 * self.charge / BATTERY))
 
         self.due += TICK
         wait = self.due - time.perf_counter()
@@ -242,6 +247,8 @@ class SimulatedRobot:
         hottest = int(self.heat.argmax())
         if duck.doing == "getting up":
             doing = "getting up"
+        elif duck.doing == "sitting" and not duck.fallen:
+            doing = "sitting"
         elif duck.down:
             doing = "fallen"
         else:
@@ -284,7 +291,7 @@ class SimulatedRobot:
     def drive(self, forward, left, turn_left):
         if self.duck.hold:  # after a stop, so somebody had a look
             self.duck.watch.try_again()
-        self.duck.hold = False
+        self.duck.hold = self.duck.rest = False
         self.duck.drive(forward, left, turn_left)
 
     def look(self, up, left):
@@ -294,6 +301,14 @@ class SimulatedRobot:
     def stop(self):
         self.duck.drive()
         self.duck.hold = True
+
+    def sit(self):
+        self.stop()
+        self.duck.rest = True
+
+    def let_go(self):
+        self.stop()
+        self.duck.watch.give_up()
 
     def picture(self) -> np.ndarray:
         model = self.duck.model
