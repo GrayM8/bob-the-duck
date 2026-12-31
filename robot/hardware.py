@@ -21,6 +21,7 @@ import numpy as np
 import color_camera
 from care import percent_at
 from mind import JOINTS, LEGS, TICK, Commanded, Mind
+from extras import Extras
 from motion_sensor import LOST, MotionSensor, Trouble
 from robot import Said, State
 from seeing import Seeing
@@ -62,8 +63,9 @@ class RealRobot(Commanded):
     DEPTH = True
     ENCODER = None  # its camera's own program does it
 
-    def __init__(self, port, sensor: MotionSensor, strap: bool = False, clock=time.monotonic, sleep=time.sleep, seeing: Seeing | None = None):
-        """port: the servos' serial port. strap: he hangs on one, for the first times. seeing: None without a depth camera."""
+    def __init__(self, port, sensor: MotionSensor, strap: bool = False, clock=time.monotonic, sleep=time.sleep, seeing: Seeing | None = None, extras: Extras | None = None):
+        """port: the servos' serial port. strap: he hangs on one, for the first times. seeing: None without a depth camera.
+        extras: his antennas and headlamp."""
         self.clock, self.sleep = clock, sleep
         self.servos, self.sensor = Servos(port, clock), sensor
         self.watch = self.servos.watch
@@ -72,6 +74,7 @@ class RealRobot(Commanded):
         self.heard = Heard(False, dict.fromkeys(JOINTS))
         self.do = self.watch.step(clock(), self.heard)
         self.doubt = ""
+        self.extras = extras
         self.seeing, self.saw, self.gone_blind = seeing, False, False
         self.angles, self.speeds = self.mind.stand.copy(), np.zeros(len(JOINTS))
         self.known = {}  # the last thing every servo said
@@ -209,9 +212,12 @@ class RealRobot(Commanded):
             self.amps += (amps - self.amps) * share
         sees = bool(self.seeing and self.seeing.fresh())
         self.gone_blind, self.saw = (self.gone_blind or self.saw) and not sees, sees
+        doing = self.doing
+        if self.extras:
+            self.extras.doing = "fallen" if self.mind.limp else doing
         hottest = max(self.known, key=lambda joint: self.known[joint].celsius, default=LEGS[0])
         return State(
-            doing=self.doing,
+            doing=doing,
             speed=float(self.speed),
             tilt=float(np.arccos(np.clip(self.mind.upright, -1, 1))),
             battery=percent_at(self.volts, self.amps) if self.volts else 0.0,
@@ -220,7 +226,8 @@ class RealRobot(Commanded):
             where=tuple(self.where),
             going=tuple(self.going),
             problem=self.problem(),
-            warning=self.do.warning or ("" if sees else BLIND),
+            warning=self.do.warning or ("" if sees else BLIND) or (self.extras.warning if self.extras else ""),
+            lamp=bool(self.extras and self.extras.lit),
             sees=sees,
             stay=self.do.stay,
             asks=self.asked,
@@ -240,6 +247,10 @@ class RealRobot(Commanded):
     def encoded(self, bit_rate, watched):
         return color_camera.pictures(bit_rate, watched)
 
+    def light(self, on: bool):
+        if self.extras:
+            self.extras.light = on
+
     def switch_off(self):
         return True
 
@@ -248,3 +259,5 @@ class RealRobot(Commanded):
         self.servos.stop()
         if self.seeing:
             self.seeing.close()
+        if self.extras:
+            self.extras.close()

@@ -123,19 +123,27 @@ video {
   box-shadow: 0 0 7px var(--lit);
 }
 #simulated { top: 10px; right: 10px; }
-#on-table {
+.switches {
   position: absolute;
   top: 50px;
   left: 10px;
   z-index: 2; /* above the look pad */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+.switches button {
   padding: 7px 12px;
   border: 2px solid var(--shell);
   border-radius: 6px;
   background: var(--joint);
   opacity: 0.75;
+  pointer-events: auto;
 }
-#on-table[hidden] { display: none; }
-#on-table[aria-pressed="true"] {
+.switches button[hidden] { display: none; }
+.switches button[aria-pressed="true"] {
   background: var(--shell);
   color: var(--joint);
   font-weight: 700;

@@ -17,6 +17,7 @@ Open the address it prints and press **Drive**. The red book on the floor behind
 | Look around | I J K L | Right stick | Touch the picture and push, or the right pad when the phone is on its side |
 | Look ahead again | O | Press the right stick | The little robot in the corner of the picture |
 | Say that it stands on a table | T | | The button in the picture |
+| Headlamp | F | Y | The button in the picture |
 | **Stop** | Space bar | B | STOP |
 | Drive, or carry on after a stop | Enter | A | The round button |
 
@@ -212,7 +213,8 @@ Nothing is built yet, so nothing here has ever moved a real part.
 | Part of his program | State | What nobody has proven |
 |---|---|---|
 | Talking to the 14 big servos (`servos.py`) | Written, tested with pretend servos | That all 14 answer to one question, one after the other, also when one is missing. How fast. That their count grows clockwise (two sources say so). The unit of their speed. That a motor at half voltage takes half its current from the battery |
-| Antennas (`antennas.py`) | Written, tested with pretend servos. Nothing moves them yet | The same, and which way is forward |
+| Antennas (`antennas.py`, `extras.py`) | Written, tested with pretend servos. They sway a little while he stands, stand still while he walks, and hang limp in a fall and while he gets up. The simulated robot doesn't move his | The same, which way is forward, and whether it looks calm |
+| Headlamp (`extras.py`) | Written. Goes out by itself a minute after nobody drives any more | That pin 12 switches it |
 | Numbers, middle and limits (`servo_numbers.py`) | Ready for the first servo | That settings under a lock are really forgotten without power. The first servo shows it |
 | Waking up and holding still (`switch_on.py`) | Ready for the first switch-on on a strap | That nothing jerks |
 | When servos go silent (`servo_watch.py`) | Written, and simulated many times | How a servo behaves that has only lost its 12 V |
@@ -223,7 +225,7 @@ Nothing is built yet, so nothing here has ever moved a real part.
 | Starting with his computer, and again after a hang (`bob.service`) | Written, never tried | All of it |
 | Depth camera, for the edges and the wandering (`depth_camera.py`, `seeing.py`) | Written, tested with a pretend camera in a simulated room, with holes, sun and late pictures | That it works over USB 2 at all: its maker doesn't say. That it says when a picture was taken. `uv run depth_camera.py` shows both |
 | Color camera, for the page (`color_camera.py`) | Written, tested with a stand-in for Raspberry Pi's program | That the camera is found, stands upright and shows its whole width. How late the picture is |
-| Eyes, sound, lamp on the real computer | Missing | |
+| Eyes, sound | Missing | |
 | Wandering | Tested in many simulated homes, but nothing on the page starts it yet, not in the simulator either | |
 | Switching his computer off before the battery is empty (`care.py`, `bob.service`) | Written, tested up to the point where the program ends | That systemd then really switches it off. At how many volts the battery's own protection cuts in: the shop doesn't say |
 
@@ -315,6 +317,7 @@ uv run main.py --diary FOLDER  # the simulated robot keeps one only when it is t
 - `hardware.py`: the real robot, see above. `pretend_robot.py` is the simulated hardware for its tests.
 - `depth_camera.py`: the driver for the depth camera. `seeing.py`: its pictures' way into the map, in a process of its own. `pretend_camera.py` stands in for it in the tests.
 - `color_camera.py`: the color camera's pictures for the page. `pretend_rpicam.py` stands in for Raspberry Pi's program in the tests.
+- `extras.py`: what the antennas do, and the headlamp.
 - `servos.py`, `antennas.py`: the drivers for the real servos, see above. `servo_bus.py` has the messages, `servo_numbers.py` gives servos their numbers, `switch_on.py` is the program for the first switch-on.
 - `servo_watch.py`: what to do when a servo is missing, and how to wake the servos up without a jerk. `power_board.toml` has the numbers and the reasons.
 - `judge_servos.py`: pulls every servo and plug in turn, 20 times each while the simulated robot stands, walks and turns, and counts what happens.
@@ -342,4 +345,4 @@ uv run pytest
 cd page && npm test
 ```
 
-`test_control.py` has the safety rules, `test_servos.py` and `test_servo_numbers.py` the real servos, `test_motion_sensor.py` the motion sensor, `test_hardware.py` the real robot's whole loop, `test_seeing.py` the depth camera, `test_color_camera.py` the color camera, `test_diary.py` what he writes down, `test_care.py` when he sits down or lets go, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.
+`test_control.py` has the safety rules, `test_servos.py` and `test_servo_numbers.py` the real servos, `test_motion_sensor.py` the motion sensor, `test_hardware.py` the real robot's whole loop, `test_seeing.py` the depth camera, `test_color_camera.py` the color camera, `test_extras.py` antennas and lamp, `test_diary.py` what he writes down, `test_care.py` when he sits down or lets go, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.

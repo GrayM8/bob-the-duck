@@ -94,6 +94,8 @@ class Server:
                 if self.diary:
                     self.diary.step(self.state, said, now - before)
                 before = now
+                if self.control.light != self.state.lamp:
+                    self.robot.light(self.control.light)
                 if not orders:
                     self.robot.stop()
                 elif orders.rest == "sit":
@@ -198,6 +200,8 @@ class Server:
                 self.control.walk_on(page)
             case "on_table":
                 self.control.on_table(page, message["on"])
+            case "light":
+                self.control.switch_light(page, message["on"])
             case "ping":
                 await page.send_json({"type": "pong", "sent": message["sent"]})
             case "watch":  # takes a while, and a stop must not have to wait for it
@@ -228,6 +232,7 @@ class Server:
             "tilt": round(math.degrees(state.tilt), 1),
             "battery": round(state.battery, 1),
             "hottest": {"joint": state.hottest, "celsius": round(state.celsius, 1)},
+            "light": state.lamp,
             "camera": self.video.on,
             "watching": len(self.video.tracks),
             "problem": state.problem,

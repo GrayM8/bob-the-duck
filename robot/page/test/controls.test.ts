@@ -30,7 +30,7 @@ test("an Xbox controller", () => {
   const buttons = (...down: number[]) =>
     Array.from({ length: 17 }, (_, i) => ({ pressed: down.includes(i), touched: false, value: 0 }));
   const idle = fromGamepad({ axes: [0.03, -0.05, 0, 0.02], buttons: buttons() });
-  assert.deepEqual(idle, { ...LET_GO, go: false, stop: false, ahead: false });
-  const busy = fromGamepad({ axes: [0, -1, 1, 0], buttons: buttons(1, 4) }); // up is minus
-  assert.deepEqual(busy, { ...LET_GO, forward: 1, look_left: -1, left: 1, go: false, stop: true, ahead: false });
+  assert.deepEqual(idle, { ...LET_GO, go: false, stop: false, ahead: false, light: false });
+  const busy = fromGamepad({ axes: [0, -1, 1, 0], buttons: buttons(1, 3, 4) }); // up is minus
+  assert.deepEqual(busy, { ...LET_GO, forward: 1, look_left: -1, left: 1, go: false, stop: true, ahead: false, light: true });
 });

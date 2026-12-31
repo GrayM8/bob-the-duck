@@ -23,6 +23,7 @@ SOURCES = ("controller", "app", "voice", "wandering")
 SILENCE = 0.3  # s without a command until it stops walking
 PAUSE = 1.0  # s without a command until the controls have to be let go before it walks on
 LATE = 0.5  # s, commands based on older news than this are dropped
+LIGHT_ALONE = 60.0  # s that the headlamp stays on when nobody drives any more
 GIVE_UP = 5.0  # s without a command until somebody else can drive without taking over
 CENTRED = 0.05  # controls closer to the middle than this count as let go
 
@@ -82,6 +83,7 @@ class Control:
         self.stopped = False
         self.down = False
         self.problem, self.asked, self.saw = "", False, True
+        self.light, self.alone = False, 0.0  # the headlamp, and for how many s nobody has been driving
         self.walk = np.zeros(3)
         self.look = np.zeros(2)
         self.look_goal = np.zeros(2)
@@ -153,6 +155,11 @@ class Control:
             if page is self.driver and self.edges:
                 self.edges.on_table = on
 
+    def switch_light(self, page, on: bool):
+        with self.lock:
+            if page is self.driver:
+                self.light = on
+
     # --- What the robot does with it
 
     def wish(self, source: str, walk, look, now: float):
@@ -183,6 +190,8 @@ class Control:
             if self.care.wants:
                 self.stopped = True
             self.down = state.down
+            self.alone = 0.0 if self.driver is not None else self.alone + passed
+            self.light = self.light and self.alone < LIGHT_ALONE
             if self.edges and self.saw and not state.sees:
                 self.edges.forget()  # when it sees again, it looks around first
             self.saw = state.sees
