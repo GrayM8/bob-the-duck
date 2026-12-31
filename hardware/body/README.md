@@ -76,17 +76,17 @@ Trunk, neck, legs, feet and the head's bearing holder, drawn in `frame/`. The [3
 - The inner thigh plate slopes at its rear edge, because the body comes near there when the leg is swung back with the foot turned out.
 - **How strong the bracket is,** calculated, not measured ([LOADS.md](../model/LOADS.md#our-parts-weakest-first)). The numbers say how many times the load it holds; each case needs the second column:
 
-| | needs | published bracket | ours, v1 | ours, v1.3 | **ours, v1.4** |
-|---|---|---|---|---|---|
-| Ordinary steps, a million of them | 1.3 | 0.58 | 1.13 | 1.94 | **1.97** |
-| Hardest moment of walking | 2 | 1.02 | 2.02 | 2.00 | **2.41** |
-| Getting up | 2 | 1.04 | 2.52 | 1.88 | **2.15** |
-| Blocked servo | 1.5 | 1.21 | 1.82 | 2.00 | **2.10** |
-| Fall | 1.5 | 0.56 | 1.41 | 1.45 | **1.61** |
-| 10 cm drop, a wish | 1.5 | 0.54 | 1.13 | 0.97 | **1.14** |
-| 20 cm drop, a wish | 1 | 0.41 | 0.87 | 0.73 | **0.82** |
+| | needs | published bracket | ours, v1 | ours, v1.3 | ours, v1.4 | **v1.4 now** |
+|---|---|---|---|---|---|---|
+| Ordinary steps, a million of them | 1.3 | 0.58 | 1.13 | 1.94 | 1.97 | **2.97** |
+| Hardest moment of walking | 2 | 1.02 | 2.02 | 2.00 | 2.41 | **2.15** |
+| Getting up | 2 | 1.04 | 2.52 | 1.88 | 2.15 | **2.51** |
+| Blocked servo | 1.5 | 1.21 | 1.82 | 2.00 | 2.10 | **2.01** |
+| Fall | 1.5 | 0.56 | 1.41 | 1.45 | 1.61 | **1.69** |
+| 10 cm drop, a wish | 1.5 | 0.54 | 1.13 | 0.97 | 1.14 | **1.12** |
+| 20 cm drop, a wish | 1 | 0.41 | 0.87 | 0.73 | 0.82 | **0.84** |
 
-  All in carbon nylon. The first two are with older loads, walk v1 and a hard sole, and with a coarser mesh, which was up to a tenth too kind. Walk v2 on the soft sole is much kinder in ordinary steps, but getting up and drops are harder. With the older loads ours in ASA reached 0.90 in a fall, and two bent aluminum sheets of 2.5 mm 0.28: they would stay bent.
+  All in carbon nylon. The last column is with get-up v4 and every part at its true weight, the two before it are with get-up v3 and a lighter head. The first two are with older loads, walk v1 and a hard sole, and with a coarser mesh, which was up to a tenth too kind. Walk v2 on the soft sole is much kinder in ordinary steps, but getting up and drops are harder. With the older loads ours in ASA reached 0.90 in a fall, and two bent aluminum sheets of 2.5 mm 0.28: they would stay bent.
 
   In v1.3 the weakest place was the hollow corner on top of the rear arm, beside the hip side servo's plugs. In v1.4 it's the plastic at the upper rear screw of the hip swing servo, where servo, screw and horn leave only 0.6 mm. By a very rough rule it lasts some thousand hours of walking.
 - **The hip blocks** are carbon nylon too, solid, and both are ours. The upper one is a cap over the servo's upper end, so the servo's case takes the twisting and four small screws only hold it. The [frame's README](frame/README.md) has more on it. The lower one: the published one hangs on two small tabs behind the servo, so every push from the ground pries at two 2 mm screws, with up to 760 N in a drop. Ours holds the servo in front and behind, and its four screws carry 50 N at most. For the calculation, each countersunk head presses on a flat ring halfway down its cone. Needed, as above:

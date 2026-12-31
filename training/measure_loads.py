@@ -591,8 +591,10 @@ def fingerprint() -> tuple[str, dict]:
         if isinstance(value, np.ndarray) and name != "paths" and not name.startswith(("_", *FROM_SHAPES)) and name not in FROM_WEIGHTS:
             value = np.round(value, 9) + 0.0 if value.dtype.kind == "f" else value
             found.update(name.encode() + value.tobytes())
-    for path in (sim.WALK, sim.GETUP, sim.measured_servo.SETTINGS, head_springs.FILE):
+    for path in (sim.WALK, sim.GETUP, head_springs.FILE):
         found.update(path.read_bytes().replace(b"\r\n", b"\n"))
+    settings = sim.measured_servo.settings().register  # without the explanations in that file
+    found.update(repr([(name, one["value"]) for name, one in settings.items() if "value" in one]).encode())
     # our own programs without their comments, and of this one the part above that does the recording
     here = Path(__file__).resolve()
     files = {Path(m.__file__).resolve() for m in list(sys.modules.values()) if getattr(m, "__file__", None)}

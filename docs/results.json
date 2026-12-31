@@ -1574,6 +1574,20 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "38f989e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "inner frame v1.7",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.42",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1658,6 +1672,20 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "ca42f4e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "inner frame v1.7",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.83",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1745,6 +1773,21 @@
      "note": "In one of 100 falls, with every part at its true weight. The next hardest leaves 2.10.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "8549ebc"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "inner frame v1.7",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.67",
+     "measured": false,
+     "passed": true,
+     "note": "Judged for falls to both sides. The hardest of 441 falls is still the one that was short before.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1799,6 +1842,20 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "c18799d"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "battery cradle v3.3",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.71",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1883,6 +1940,20 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "ca42f4e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v2.5",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.57",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1953,6 +2024,21 @@
      "note": "Both plates.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "ca42f4e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v2.5",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.54",
+     "measured": false,
+     "passed": true,
+     "note": "The right plate. The left one holds 1.85.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2023,6 +2109,21 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "ca42f4e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v2.5",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.52",
+     "measured": false,
+     "passed": true,
+     "note": "The least reserve of all parts.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2075,6 +2176,20 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "8086f93"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "neck links v2.5",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.94",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2176,6 +2291,20 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "6678865"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.4",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.97",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2293,6 +2422,20 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "6678865"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.4",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.15",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2346,6 +2489,21 @@
      "note": "The hardest of 86 get-ups, with every part at its true weight. Get-up v3 comes to 2.11 on the same robot.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "8549ebc"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.4",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.51",
+     "measured": false,
+     "passed": true,
+     "note": "The hardest of 383 get-ups.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2438,6 +2596,20 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "6678865"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.4",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.69",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2531,6 +2703,19 @@
      "measured": false,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "6678865"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip bracket v1.4",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.12",
+     "measured": false,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2583,6 +2768,20 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "38f989e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip blocks v3.1",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "3.19",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2643,6 +2842,20 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "38f989e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip blocks v3.1",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.86",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2703,6 +2916,20 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "38f989e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "hip blocks v3.1",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "4.26",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2743,6 +2970,21 @@
      "note": "The inner plate. The outer one holds 2.46.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "38f989e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "legs v3.2",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.56",
+     "measured": false,
+     "passed": true,
+     "note": "The inner plate. The outer one holds 2.45.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2806,6 +3048,21 @@
      "note": "In a fall. Getting up decides: 3.47 of 2.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "38f989e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "shin plates v3.1",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.90",
+     "measured": false,
+     "passed": true,
+     "note": "In a fall. Hard walking decides: 3.71 of 2.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2868,6 +3125,21 @@
      "note": "In a fall.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "38f989e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "shin plates v3.1",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.59",
+     "measured": false,
+     "passed": true,
+     "note": "In a fall.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2930,6 +3202,21 @@
      "note": "The foot plate in a fall. The arms hold 3.5 and more.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "38f989e"
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "feet v3.4",
+      "head v4.13",
+      "walk v2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.79",
+     "measured": false,
+     "passed": true,
+     "note": "The foot plate in a fall. The arms hold 3.4 and more.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -4475,7 +4762,8 @@
      "got": "12 / 6 / 5 / 2 falls",
      "measured": false,
      "note": "Planned / twice / four times as stiff / worn. A state of walk v3.1, v31p-6000, had 0 / 15 / 9 / 4: by chance alone as many more in 40 of 100 cases on all four, but in 3 of 100 on the three hard ones.",
-     "from": "robot/README.md"
+     "from": "robot/README.md",
+     "commit": "b537f61"
     }
    ]
   },
@@ -4496,7 +4784,8 @@
      "measured": false,
      "passed": false,
      "note": "Mostly forward at a sill or a rug. 4192 hard hits on the gears in 10 minutes, turned back at 60 of 889 edges. A state of walk v3.1, v31p-6000: 2 falls, 389 hits, 38 of 1011 edges.",
-     "from": "robot/README.md"
+     "from": "robot/README.md",
+     "commit": "b537f61"
     }
    ]
   }
