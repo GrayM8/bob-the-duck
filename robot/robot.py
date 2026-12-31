@@ -32,6 +32,7 @@ class State:
     problem: str = ""  # with its servos, in words for whoever drives
     warning: str = ""  # the same, but it needn't stop for it
     stay: bool = False  # because of that it may stand, but not walk
+    sees: bool = True  # its depth camera sends pictures. Without them nothing keeps it from walking off an edge
     asks: bool = False  # the problem is a question, and it waits until somebody presses Carry on
 
     @property

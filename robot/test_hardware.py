@@ -6,9 +6,11 @@ import pytest
 import hardware as module
 from conftest import wait_for
 from control import Control
+from edges import Edges
 from hardware import AWAKE, IN_THE_AIR, LYING, NOT_A_NUMBER, SENSOR_LOST, TO_THE_FLOOR, RealRobot
 from motion_sensor import MotionSensor
 from pretend_robot import Hardware
+from seeing import Seeing
 from servo_watch import HUNG, NO_POWER
 from servos import JOINTS as BY_CABLE
 from servos import LIMITS, NUMBER, STEP, WALKING
@@ -20,8 +22,9 @@ class Drill:
     def __init__(self, strap=False, **hardware):
         self.hardware = Hardware(**hardware)
         self.time = self.hardware.time
-        self.robot = RealRobot(self.hardware.port, MotionSensor(self.hardware.sensor, self.time, self.time.sleep), strap, self.time, self.time.sleep)
-        self.control, self.page = Control(), object()
+        seeing = Seeing(lambda: self.hardware.camera, self.time, apart=False) if self.hardware.camera else None
+        self.robot = RealRobot(self.hardware.port, MotionSensor(self.hardware.sensor, self.time, self.time.sleep), strap, self.time, self.time.sleep, seeing)
+        self.control, self.page = Control(Edges() if seeing else None), object()
         self.wish = np.zeros(3)
 
     def round(self):
@@ -29,6 +32,8 @@ class Drill:
         control.take(self.page, True, self.time.now)
         control.wish("app", self.wish, [0, 0], self.time.now)
         self.state = robot.read()
+        for sight in robot.sights():
+            control.see(sight)
         orders = control.step(self.state, self.time.now, robot.said())
         if not orders:
             robot.stop()

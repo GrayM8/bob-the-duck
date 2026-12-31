@@ -13,10 +13,14 @@ from pathlib import Path
 import numpy as np
 
 sys.path.append(str(Path(__file__).parent.parent / "training"))
-from sim import JOINTS, SIM_DT, Bob
+from rooms import furnish, stand_at
+from sensors import mount
+from sim import JOINTS, SIM_DT, Bob, build_model, our_robot
 
+from pretend_camera import PretendCamera
 from pretend_sensor import PretendSensor
 from pretend_servos import PretendBoard, PretendPort, PretendServo, PretendTime
+from seeing import LOOKS_DOWN
 from servos import NUMBER, STEP, UP, WALKING, to_angle, to_steps
 
 
@@ -42,15 +46,18 @@ class BodyServo(PretendServo):
 
 
 class Hardware:
-    def __init__(self, lying: bool = True, hang: float | None = None):
-        """lying: on its back, like after a night on the floor. hang: m over the floor, on a strap."""
+    def __init__(self, lying: bool = True, hang: float | None = None, home=None, start=(0.0, 0.0, 0.0), high: float = 0.0):
+        """lying: on its back, like after a night on the floor. hang: m over the floor, on a strap. home: a room from
+        training/rooms.py around it, with a pretend depth camera in its head. start: x, y and facing in there. high: m, on a table."""
         self.time = PretendTime()
-        self.body = Body()
+        self.body = Body(build_model(our_robot(), lambda spec: self.furnish(spec, home)) if home else None)
         self.hang, self.done = hang, 0.0
         if hang:
             self.body.data.qpos[2] = hang
         elif lying:
             self.body.data.qpos[2:7] = 0.12, 0.7, 0.0, -0.714, 0.0
+        elif home:
+            stand_at(self.body, *start, high)
         self.servos = {joint: BodyServo(NUMBER[joint], steps=to_steps(joint, 0.0)) for joint in JOINTS}
         self.board = PretendBoard()
         self.port = PretendPort(list(self.servos.values()), self.time, self.board)
@@ -59,6 +66,12 @@ class Hardware:
         read = self.sensor.read
         self.sensor.read = lambda *what: (self.go_on(), read(*what))[1]
         self.feel()
+        self.camera = PretendCamera(self, home) if home else None
+
+    @staticmethod
+    def furnish(spec, home):
+        furnish(spec, home)
+        mount(spec, "depth camera", LOOKS_DOWN)
 
     def go_on(self):
         """The body moves on to now."""

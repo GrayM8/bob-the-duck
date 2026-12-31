@@ -20,7 +20,7 @@
 | [Power and battery](#power-and-battery) | 15 | 11 | 0 | 4 |
 | [Sole](#sole) | 1 | 1 | 0 | 0 |
 | [The servo in the simulation](#the-servo-in-the-simulation) | 1 | 0 | 0 | 1 |
-| [Seeing and hearing](#seeing-and-hearing) | 2 | 0 | 0 | 2 |
+| [Seeing and hearing](#seeing-and-hearing) | 3 | 1 | 0 | 2 |
 
 On real parts: **0 of 4** tests done. [The list](#to-do-on-the-real-parts) says in which order.
 
@@ -66,7 +66,7 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 | **How stiffly the servos hold.** Hits above 3 N·m a minute at 0.25 m/s, with the gain we use (20) and the factory's (32). | none set | **0 against 240**<br>The joints shake 38 % less with 20, and he survives 117 of 120 shoves against 113. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/servo_settings.toml) |
 | **Sets off when he is told to.** In 7 directions after standing, walking, turning and in front of a wall. The slowest start of 288. | under 1.5 s | **1.0 s**<br>passes<br>Backward in front of a wall. | Walk v2<br>Calculated Dec 30, 2026 |
 | **The program for the real robot.** It walks a simulated body that it only reaches through the bytes on the servos' and the motion sensor's wires. How much its way differs from the simulator's own over 8 s. | 15 % at most | **1.5 %**<br>passes<br>He leans as much as there, 4 degrees at most. No real part has seen this program yet. | Walk v3, get-up v4, head steadying v4.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/66c33eb/robot/README.md) |
-| **One round of his program.** He asks all servos and the motion sensor, thinks, and tells the servos where to go, 50 times a second. | under 20 ms | **7.5 ms on a PC**<br>passes<br>1 to 1.5 ms to think, measured on a PC with a Ryzen 9 5950X, a third less than before, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 9 to 12, and 11 to 16 in the slowest round of 100. In simulation he still walks with 19 ms in every round. | Walk v3, get-up v4<br>Calculated [Dec 30, 2026](../robot/README.md) |
+| **One round of his program.** He asks all servos and the motion sensor, thinks, and tells the servos where to go, 50 times a second. | under 20 ms | **7.5 ms on a PC**<br>passes<br>1 to 1.5 ms to think, measured on a PC with a Ryzen 9 5950X, a third less than before, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 9 to 12, and 11 to 16 in the slowest round of 100. In simulation he still walks with 19 ms in every round. | Walk v3, get-up v4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/018654f/robot/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -183,7 +183,7 @@ How well he walks, and what he copes with. A hit on the gears is a moment in whi
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v3, get-up v4 | 7.5 ms on a PC | passes<br>1 to 1.5 ms to think, measured on a PC with a Ryzen 9 5950X, a third less than before, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 9 to 12, and 11 to 16 in the slowest round of 100. In simulation he still walks with 19 ms in every round. | Calculated [Dec 30, 2026](../robot/README.md) |
+| Walk v3, get-up v4 | 7.5 ms on a PC | passes<br>1 to 1.5 ms to think, measured on a PC with a Ryzen 9 5950X, a third less than before, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 9 to 12, and 11 to 16 in the slowest round of 100. In simulation he still walks with 19 ms in every round. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/018654f/robot/README.md) |
 | Walk v3, get-up v4 | 8 ms on a PC | passes<br>1 to 2 ms to think, measured on a PC with a Ryzen 9 5950X, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 9 to 13, and 13 to 20 in the slowest round of 100, which can be too long. In simulation he still walks with 19 ms in every round. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/8e52e0e/robot/README.md) |
 | Walk v3, get-up v4 | ~~7 ms on a PC~~ | No longer valid: the motion sensor's own bytes were missing, 1.4 ms.<br>2 ms to think, measured on a PC with a Ryzen 9 5950X, and 5 for the bytes, calculated. For the Raspberry Pi 5 we estimate 10 to 12, and up to 19 in the slowest round of 100. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/66c33eb/robot/README.md) |
 
@@ -1005,8 +1005,8 @@ Currents, fuses, heat, and how long the battery lasts.
 
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
-| **Hours of walking.** At 0.25 m/s on one charge, with 6 W for the electronics. | none set | **0.9 hours**<br>Without a break, until he sits down with a fifth left. With 10 W for the head instead of 6, and the measured curve of his cells. The servos' share is still from walk v2. | Walk v3, get-up v4<br>Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md) |
-| **Hours of standing.** On one charge. | none set | **1.7 hours**<br>Until he sits down with a sixth left. With 10 W for the head instead of 6, and the measured curve of his cells. | Walk v3, get-up v4<br>Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md) |
+| **Hours of walking.** At 0.25 m/s on one charge, with 6 W for the electronics. | none set | **0.9 hours**<br>Without a break, until he sits down with a fifth left. With 10 W for the head instead of 6, and the measured curve of his cells. The servos' share is still from walk v2. | Walk v3, get-up v4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a4c3f7b/hardware/power-board-v3/README.md) |
+| **Hours of standing.** On one charge. | none set | **1.7 hours**<br>Until he sits down with a sixth left. With 10 W for the head instead of 6, and the measured curve of his cells. | Walk v3, get-up v4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a4c3f7b/hardware/power-board-v3/README.md) |
 | **Current while walking.** From the battery at 0.25 m/s, only the servos. | none set | **1.6 A** | Walk v2, get-up v3<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#how-the-walk-was-judged) |
 | **Highest current.** Over 20 ms, 0.1 s and 1 s, with 2.7 A for the head. | the 7.5 A fuse holds: it carries 10.1 A for at least 0.75 s | **10.2, 9.2 and 6.5 A**<br>passes | Walk v2, get-up v3, power board v3.2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board-v3/README.md#numbers) |
 | **Ground at the third hip servo.** How far a strong current lifts it. Too far, and the servos' answers get misread. With worn plugs. | under 0.6 V | **0.45 V**<br>passes<br>0.27 V with good plugs. | Walk v2, get-up v3, wiring v3.2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/hardware/power-board/README.md#order-of-tests) |
@@ -1027,7 +1027,7 @@ Currents, fuses, heat, and how long the battery lasts.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v3, get-up v4 | 0.9 hours | Without a break, until he sits down with a fifth left. With 10 W for the head instead of 6, and the measured curve of his cells. The servos' share is still from walk v2. | Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md) |
+| Walk v3, get-up v4 | 0.9 hours | Without a break, until he sits down with a fifth left. With 10 W for the head instead of 6, and the measured curve of his cells. The servos' share is still from walk v2. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a4c3f7b/hardware/power-board-v3/README.md) |
 | Walk v2, get-up v3 | 1.5 hours |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | Walk v1.1, get-up v1.1 | 1.7 hours |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 
@@ -1035,7 +1035,7 @@ Currents, fuses, heat, and how long the battery lasts.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v3, get-up v4 | 1.7 hours | Until he sits down with a sixth left. With 10 W for the head instead of 6, and the measured curve of his cells. | Calculated [Dec 30, 2026](../hardware/power-board-v3/README.md) |
+| Walk v3, get-up v4 | 1.7 hours | Until he sits down with a sixth left. With 10 W for the head instead of 6, and the measured curve of his cells. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a4c3f7b/hardware/power-board-v3/README.md) |
 | Walk v2, get-up v3 | almost 3 hours |  | Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/training/README.md#the-servo) |
 
 **A servo cable gets shorted** (goal: only the cable's fuse opens)
@@ -1141,6 +1141,7 @@ Cameras, microphones and speaker.
 |---|---|---|---|
 | **Is a second, small distance sensor worth it?.** Bumps while wandering with the depth camera alone and with the small sensor beside it, 480 minutes each. | none set | **15 bumps without it, 24 with it**<br>120 of the 480 minutes with walk v2, the rest with v1.1. Within chance of each other, so it was left out. Into glass doors: 54 and 70. | Walk v1.1, walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/b853552/docs/decisions.md) |
 | **Does nodding further help him see the floor?.** Bumps while wandering in the same 24 homes, 2 hours each. | none set | **25 bumps with the nod, 37 without**<br>Now in 96 homes, 8 hours each. That can still be chance, but the nod costs nothing, so it stays. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
+| **He knows where his depth camera was.** For every picture he works out from his servos, his motion sensor and his steps where the camera was when it was taken. How far that is off while he walks. | under 12 mm and 1 degree in 95 of 100 pictures | **1.3 mm and 0.15 degrees**<br>passes<br>The middle one. The worst was 4 mm and 1 degree. With servos and a sensor that are as exact as their data sheets say. Real horns and a real mount will add a degree or so. | Walk v3, get-up v4<br>Calculated [Dec 30, 2026](../robot/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -1158,6 +1159,8 @@ Cameras, microphones and speaker.
 cd robot && uv run judge_wander.py --homes 96 --minutes 5 --set stroll=1
 # Does nodding further help him see the floor?
 cd robot && uv run judge_wander.py --with depth --homes 24 --minutes 5 --set stroll=1
+# He knows where his depth camera was
+cd robot && uv run pytest test_seeing.py -s -k camera_was
 ```
 
 </details>
