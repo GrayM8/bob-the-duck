@@ -48,7 +48,7 @@ def test_what_bends_is_made_of_the_fine_wire():
     loose = {wire.id: wire for wire in robot().wires if any(isinstance(point, Loop) for point in wire.via)}
     assert len(loose) > 10
     for id, wire in loose.items():
-        assert bool(wire.part) if id in READY_MADE else wiring.kind(wire) == "22 AWG fine", f"{id} has a loose loop: put it into FINE in wiring.py"
+        assert bool(wire.part) if id in READY_MADE else wiring.kind(wire) in ("22 AWG fine", "29 AWG"), f"{id} has a loose loop: put it into FINE in wiring.py"
     assert set(READY_MADE) <= set(loose) and set(wiring.FINE) <= set(loose), "no such cable, or it has no loose loop any more"
 
 

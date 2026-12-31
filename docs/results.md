@@ -16,7 +16,7 @@
 | [Something in the way](#something-in-the-way) | 3 | 1 | 0 | 2 |
 | [Wandering](#wandering) | 10 | 3 | **1** | 6 |
 | [Strength of the parts](#strength-of-the-parts) | 21 | 18 | **1** | 2 |
-| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 9 | 5 | **4** | 0 |
+| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 10 | 9 | **1** | 0 |
 | [Power and battery](#power-and-battery) | 15 | 11 | 0 | 4 |
 | [Sole](#sole) | 1 | 1 | 0 | 0 |
 | [The servo in the simulation](#the-servo-in-the-simulation) | 1 | 0 | 0 | 1 |
@@ -37,12 +37,9 @@ On real parts: **0 of 27** tests done. [The list](#to-do-on-the-real-parts) says
 | [Edges and rugs](#edges-and-rugs) | **Falls off a table, a bed or a stair** | never | 2 of 240 | Walk v2 |
 | [Edges and rugs](#edges-and-rugs) | **Falls off where the camera can't see the floor below** | never | 12 of 200 | Walk v2 |
 | [Strength of the parts](#strength-of-the-parts) | **Back cage** | 1.5 or more in the hardest of 400 falls | 1.10 | Inner frame v1.6, head v4.10, walk v2, get-up v4, sole v2.1 |
-| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Wires that bend too sharply** | none | 2 of 43 | Wiring v5.3 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Gap between leg and body** | 3 mm or more | 1.1 mm | Body v3.6, inner frame v1.4, battery cradle v3.2, hips v4 |
 | [Edges and rugs](#edges-and-rugs) | **Driven about over rugs and sills, on the soft sole** | no falls | 5 falls. Hung 38 times at 269 edges of rugs and 41 times at 104 sills | Walk v2, sole v2.1 |
 | [Wandering](#wandering) | **Hits on the gears while wandering** | under 50 a minute | 286 a minute | Walk v2, sole v2.1 |
-| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **How long the wires in the head's tray last** | 100,000 looks or more | 27,587 looks | Wiring v5.2 |
-| [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | **Wires that go through each other** | none | 7 pairs | Wiring v5.3 |
 
 ## Walking
 
@@ -246,7 +243,7 @@ After a fall he gets up by himself, with his legs and his head.
 | **Gets up after a fall.** Dropped and knocked over in every way, 200 tries with other weights, weaker servos, slippery floors and late sensors. | every time | **200 of 200**<br>passes | Walk v2, get-up v4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a3130f7/training/README.md#how-the-get-up-was-judged) |
 | **How long it takes.** From lying until he stands, in the middle and at worst. | none set | **2.7 s, 8.8 s at worst** | Walk v2, get-up v4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a3130f7/training/README.md#how-the-get-up-was-judged) |
 | **Push on his head.** He props himself on his forehead. The hardest push while getting up. | none set | **196 N** | Walk v2, get-up v4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a3130f7/training/README.md#how-the-get-up-was-judged) |
-| **Gets up on a soft sole.** 100 tries on springs like the drawn sole. | every time | **169 of 200, 10.2 s at worst, with the head as heavy as a slicer counted**<br>**short** | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../training/README.md#how-the-get-up-was-judged) |
+| **Gets up on a soft sole.** 100 tries on springs like the drawn sole. | every time | **169 of 200, 10.2 s at worst, with the head as heavy as a slicer counted**<br>**short** | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/ccc41e0/training/README.md#how-the-get-up-was-judged) |
 | **Gets up with slow goals.** After the servos lost their power, his goals move at 2 rad/s at most until he stands. | every time | **24 of 24**<br>passes | Walk v2, get-up v4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a3130f7/robot/power_board.toml) |
 
 <details><summary>Older results, and how to run these tests again</summary>
@@ -282,7 +279,7 @@ After a fall he gets up by himself, with his legs and his head.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Walk v2, get-up v3, sole v2.1 | 169 of 200, 10.2 s at worst, with the head as heavy as a slicer counted | **short** | Calculated [Dec 30, 2026](../training/README.md#how-the-get-up-was-judged) |
+| Walk v2, get-up v3, sole v2.1 | 169 of 200, 10.2 s at worst, with the head as heavy as a slicer counted | **short** | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/ccc41e0/training/README.md#how-the-get-up-was-judged) |
 | Walk v2, get-up v4, sole v2.1 | 196 of 200, 10.9 s at worst, with the head as heavy as a slicer counted | **short** | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a3130f7/training/README.md#how-the-get-up-was-judged) |
 | Walk v2, get-up v4, sole v2.1, head v4.7 | 200 of 200, 9.6 s at worst | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a3130f7/training/README.md#how-the-get-up-was-judged) |
 | Walk v2, get-up v3, sole v2.1, head v4.7 | 187 of 200, 10.8 s at worst | **short** | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a3130f7/training/README.md#how-the-get-up-was-judged) |
@@ -326,7 +323,7 @@ What a fall does to him.
 | **Hardest hits on the gears in a fall.** How often a leg servo carries more than 6 N·m, in 70 falls while he walks. | none set | **2.2 a fall**<br>In 35 falls. 4.7 when he holds himself stiff and may aim right at the end stops of his joints, 3.9 when he only lets go. | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/README.md) |
 | **Shoves lost by letting go.** 288 shoves with and without letting go in a fall. How many he only survives without. | none | **none**<br>passes | Walk v2, get-up v3<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/4a4715d/robot/README.md) |
 | **A leg servo or cable loses its power.** How soon he falls at the soonest if he just walks on. He lets go of all joints after 0.2 s, so it has to take clearly longer. | 0.4 s or more | **0.62 s**<br>passes<br>Without a knee plug. With one dead knee 1.6 s. | Walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/19343b5/robot/power_board.toml) |
-| **Cracks in the head's covers.** In how many falls onto a hard floor one of the covers gets a crack of 5 mm or more. | none set | **8 to 43 of 100 falls**<br>The first number with the filament maker's strengths, the second with careful ones. | Head v4.11, walk v2, get-up v4, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#the-new-head) |
+| **Cracks in the head's covers.** In how many falls onto a hard floor one of the covers gets a crack of 5 mm or more. | none set | **8 to 43 of 100 falls**<br>The first number with the filament maker's strengths, the second with careful ones. | Head v4.11, walk v2, get-up v4, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/8086f93/hardware/model/LOADS.md#the-new-head) |
 | **The same on a rug.** In how many falls onto a rug one of the head's covers gets a crack of 5 mm or more. | none set | **0 to 9 of 100 falls** | Head v4.4, walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/c18799d/hardware/model/LOADS.md#the-new-head) |
 
 <details><summary>Older results, and how to run these tests again</summary>
@@ -363,7 +360,7 @@ What a fall does to him.
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Head v4.11, walk v2, get-up v4, sole v2.1 | 8 to 43 of 100 falls | The first number with the filament maker's strengths, the second with careful ones. | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#the-new-head) |
+| Head v4.11, walk v2, get-up v4, sole v2.1 | 8 to 43 of 100 falls | The first number with the filament maker's strengths, the second with careful ones. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/8086f93/hardware/model/LOADS.md#the-new-head) |
 | Head v4.10, walk v2, get-up v4, sole v2.1 | 13 to 56 of 100 falls | The first number with the filament maker's strengths, the second with careful ones. With every part at its true weight. Most cracks are about 1 cm long. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/8549ebc/hardware/model/LOADS.md#the-new-head) |
 | Head v4.6, walk v2, sole v2.1 | 7 to 39 of 100 falls | The first number with the filament maker's strengths, the second with careful ones. The same falls as before, on a finer mesh. Most cracks are about 1 cm long. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/54e98ae/hardware/model/LOADS.md#the-new-head) |
 | Head v4.6, walk v2, sole v2.1 | 3 to 45 of 100 falls | The first number with the filament maker's strengths, the second with careful ones. Most cracks are shorter than 1 cm. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/86eb3de/hardware/model/LOADS.md#the-new-head) |
@@ -644,7 +641,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 | **Nod and turn link with its cheek.** The whole head hangs on it. | 1.5 or more in the hardest of 400 falls | **1.59**<br>passes | Neck links v2.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/ca42f4e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | **Neck plates.** Hold the nod servo on the neck servo's horns. | 1.5 or more in the hardest of 400 falls | **1.75**<br>passes<br>Both plates. | Neck links v2.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/ca42f4e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | **Turn and tilt link with the head yoke.** Joins the servo that turns the head to the one that tilts it. | 1.5 or more in the hardest of 400 falls | **1.65**<br>passes | Neck links v2.2, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/ca42f4e/hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Head servo holder.** The cap on the tilt servo that carries the head. | 1.5 or more in the hardest of 400 falls | **1.87**<br>passes | Neck links v2.4, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Head servo holder.** The cap on the tilt servo that carries the head. | 1.5 or more in the hardest of 400 falls | **1.87**<br>passes | Neck links v2.4, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/8086f93/hardware/model/LOADS.md#our-parts-weakest-first) |
 | **Hip bracket, ordinary steps.** A million of them. The whole leg hangs on this part. | 1.3 or more | **1.97**<br>passes | Hip bracket v1.4, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/6678865/hardware/model/LOADS.md#our-parts-weakest-first) |
 | **Hip bracket, hardest moment of walking.** It comes back thousands of times, so the reserve is larger. | 2 or more | **2.41**<br>passes | Hip bracket v1.4, walk v2, get-up v3, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/6678865/hardware/model/LOADS.md#our-parts-weakest-first) |
 | **Hip bracket, getting up.** The hardest of 381 times he gets up after a fall. It comes back often, so the reserve is larger. | 2 or more | **2.23**<br>passes<br>The hardest of 86 get-ups, with every part at its true weight. Get-up v3 comes to 2.11 on the same robot. | Hip bracket v1.4, head v4.10, walk v2, get-up v4, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/8549ebc/hardware/model/LOADS.md#our-parts-weakest-first) |
@@ -730,7 +727,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Neck links v2.4, walk v2, get-up v3, sole v2.1 | 1.87 | passes | Calculated [Dec 30, 2026](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Neck links v2.4, walk v2, get-up v3, sole v2.1 | 1.87 | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/8086f93/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Neck links v2, walk v2, get-up v3, sole v2.1 | 2.17 | passes | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/38f989e/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Neck links v2, walk v2, get-up v3, sole v2.1 | ~~2.70~~ | No longer valid: calculated with too coarse a look at the stress. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/c18799d/hardware/model/LOADS.md#our-parts-weakest-first) |
 
@@ -875,14 +872,15 @@ Checked on the 3D model, with all joints moving.
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
 | **Parts that go into each other.** Every part against its neighbors, at rest and with every joint through its whole range. | none | **none**<br>passes<br>With the wider wire tray on its four arms. No two parts come closer than allowed either. | Head v4.10, neck v4.3, neck links v2.3, body v3.9, inner frame v1.6, battery cradle v3.3, hips v4.2, legs v3.2, feet v3.4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/757ba03/hardware/model/README.md) |
-| **Wires that go through a part.** All 24 wires that are drawn, in 98 poses. | none | **none, and 11 of 43 touch one**<br>passes<br>They touch by less than 0.1 mm, mostly where they lie on a part or are tied to it. | Wiring v5.3<br>Calculated Dec 30, 2026 |
-| **Wires that bend too sharply.** Each has a smallest radius that doesn't hurt it. | none | **2 of 43**<br>**short**<br>The regulator's two pairs, where the head tilts beside the turn tray. Before there were 18. | Wiring v5.3<br>Calculated Dec 30, 2026 |
+| **Wires that go through a part.** All 24 wires that are drawn, in 98 poses. | none | **none, and 13 of 56 touch one**<br>passes<br>In 163 poses. They touch by less than 0.1 mm, mostly where they lie on a part or are tied to it. | Wiring v6<br>Calculated Dec 30, 2026 |
+| **Wires that bend too sharply.** Each has a smallest radius that doesn't hurt it. | none | **none of 56**<br>passes<br>The regulator's two pairs, the last ones that were too sharp, bend at 6.2 mm or more now, where 5.6 are needed. | Wiring v6<br>Calculated Dec 30, 2026 |
 | **Gap between leg and body.** Every hip, knee and ankle angle the rules allow, combined. | 3 mm or more | **1.1 mm**<br>**short**<br>Between hip carrier and hip bracket, in 56 of 102,564 poses, worst with the hip leaned in by 20 degrees. 1.9 mm at the battery cradle. All else keeps 3 mm. Run on main at ec3c47b. | Body v3.6, inner frame v1.4, battery cradle v3.2, hips v4<br>Calculated Dec 30, 2026 |
 | **Head against neck and body.** 8,000 random poses inside the rule for how far the head may move. | nothing touches | **nothing touched**<br>passes | Head v2<br>Calculated [Dec 29, 2026](https://github.com/GrayM8/bob-the-duck/blob/1ab609a/hardware/body/README.md) |
 | **Every part comes off.** Slides each part out the way the building steps say. | all of them | **659 of 659**<br>passes<br>All of them, with the wider wire tray. | Head v4.10, neck v4.3, neck links v2.3, body v3.9, inner frame v1.6, battery cradle v3.3, hips v4.2, legs v3.2, feet v3.4<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/757ba03/hardware/model/README.md) |
 | **How long the hips' cables last.** Hours of walking until the first strand breaks in a cable at the hips or to the knees, by the stricter of two curves for copper. The worst of nine cases for each loop: three lengths, and springy, half soft or fully soft. | 300 hours or more | **1,501 hours**<br>passes<br>The knee's cable at the thigh, with thin strands of 0.05 mm, and 125 hours with ordinary wire. The hip swing servo's cable went from 2,262 to 2,944. | Wiring v5.3, hip bracket v1.4, hip blocks v3.1, walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a654ce0/hardware/model/bending_wire.md) |
-| **How long the wires in the head's tray last.** Looks to both sides, 60 degrees each, until the first strand breaks in a wire of the tray that lets the head turn. | 100,000 looks or more | **27,587 looks**<br>**short**<br>The cable to the turn servo, with thin strands of 0.05 mm. The seven thin wires that still come in there would last shorter. A flat cable is being looked at. | Wiring v5.2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/ac271ef/hardware/model/bending_wire.md) |
-| **Wires that go through each other.** Pairs of cables that are deeper in each other than half a wire, in 99 poses. Soft cables may lean on each other. | none | **7 pairs**<br>**short**<br>All in the neck and the head, where a wider turn tray is on its way. None in the body and the legs. | Wiring v5.3<br>Calculated Dec 30, 2026 |
+| **How long the wires in the head's tray last.** Looks to both sides, 60 degrees each, until the first strand breaks in a wire of the tray that lets the head turn. | 100,000 looks or more | **119,812 looks**<br>passes<br>The second ground wire, with thin strands of 0.05 mm, 26,167 with ordinary wire. The seven thin wires are in there too and last 139,603 or more. | Wiring v6, neck links v2.5<br>Calculated [Dec 30, 2026](../hardware/model/bending_wire.md) |
+| **Wires that go through each other.** Pairs of cables that are deeper in each other than half a wire, in 99 poses. Soft cables may lean on each other. | none | **none**<br>passes<br>In 163 poses. Eight pairs lean on each other, by 0.7 mm at most. | Wiring v6<br>Calculated Dec 30, 2026 |
+| **The neck's and the head's wires in small steps.** The loose loops, looked at in 660 leans and nods of the neck, and at every degree of the head's tilt, also with the head turned. The 99 poses of the other tests are far apart, and a loop could go through a part between them. | none goes through a part, and the four cables at the tilt joint don't touch each other | **none, and at least 0.1 mm of air at the tilt joint**<br>passes<br>0.2 to 0.3 mm of air between most of them. | Wiring v6, neck links v2.5<br>Calculated Dec 30, 2026 |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -899,6 +897,7 @@ Checked on the 3D model, with all joints moving.
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Wiring v6 | none, and 13 of 56 touch one | passes<br>In 163 poses. They touch by less than 0.1 mm, mostly where they lie on a part or are tied to it. | Calculated Dec 30, 2026 |
 | Wiring v5.3 | none, and 11 of 43 touch one | passes<br>They touch by less than 0.1 mm, mostly where they lie on a part or are tied to it. | Calculated Dec 30, 2026 |
 | Wiring v5.2, hip bracket v1.3, hip blocks v3.1 | none, and 13 of 43 touch one | passes<br>They touch by less than 0.1 mm, mostly where they lie on a part or are tied to it. | Calculated Dec 30, 2026 |
 | Wiring v4 | 4 go through a part, 6 more graze one | **short**<br>The battery's two through the battery bar, the jack's signal wire and the motion sensor's cable near the power board. Run on main at b853552. | Calculated Dec 30, 2026 |
@@ -907,6 +906,7 @@ Checked on the 3D model, with all joints moving.
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Wiring v6 | none of 56 | passes<br>The regulator's two pairs, the last ones that were too sharp, bend at 6.2 mm or more now, where 5.6 are needed. | Calculated Dec 30, 2026 |
 | Wiring v5.3 | 2 of 43 | **short**<br>The regulator's two pairs, where the head tilts beside the turn tray. Before there were 18. | Calculated Dec 30, 2026 |
 | Wiring v4 | 11 of 24 are a little too sharp | **short**<br>The worst are the regulator's wires, with 4 mm where 7 are needed. Run on main at b853552. | Calculated Dec 30, 2026 |
 
@@ -934,6 +934,27 @@ Checked on the 3D model, with all joints moving.
 | Wiring v5.3, hip bracket v1.4, hip blocks v3.1, walk v2 | 1,501 hours | passes<br>The knee's cable at the thigh, with thin strands of 0.05 mm, and 125 hours with ordinary wire. The hip swing servo's cable went from 2,262 to 2,944. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/a654ce0/hardware/model/bending_wire.md) |
 | Wiring v5.2, hip bracket v1.3, hip blocks v3.1, walk v2 | 1,501 hours | passes<br>The knee's cable at the thigh, with thin strands of 0.05 mm. With ordinary wire 125 hours. The first strand broke after about 2 with the loops of wiring v5 and ordinary wire. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/ac271ef/hardware/model/bending_wire.md) |
 
+**How long the wires in the head's tray last** (goal: 100,000 looks or more)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Wiring v6, neck links v2.5 | 119,812 looks | passes<br>The second ground wire, with thin strands of 0.05 mm, 26,167 with ordinary wire. The seven thin wires are in there too and last 139,603 or more. | Calculated [Dec 30, 2026](../hardware/model/bending_wire.md) |
+| Wiring v5.2 | 27,587 looks | **short**<br>The cable to the turn servo, with thin strands of 0.05 mm. The seven thin wires that still come in there would last shorter. A flat cable is being looked at. | Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/ac271ef/hardware/model/bending_wire.md) |
+
+**Wires that go through each other** (goal: none)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Wiring v6 | none | passes<br>In 163 poses. Eight pairs lean on each other, by 0.7 mm at most. | Calculated Dec 30, 2026 |
+| Wiring v5.3 | 7 pairs | **short**<br>All in the neck and the head, where a wider turn tray is on its way. None in the body and the legs. | Calculated Dec 30, 2026 |
+
+**The neck's and the head's wires in small steps** (goal: none goes through a part, and the four cables at the tilt joint don't touch each other)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Wiring v6, neck links v2.5 | none, and at least 0.1 mm of air at the tilt joint | passes<br>0.2 to 0.3 mm of air between most of them. | Calculated Dec 30, 2026 |
+| Wiring v5.7 | all wires up the neck go through the collar in at least 32 of 2,577 leans and nods | **short**<br>When he leans his neck back by 26 degrees or more with the head level. Found with this test. | Calculated Dec 30, 2026 |
+
 **To run them again,** from the top folder:
 
 ```
@@ -951,6 +972,8 @@ cd hardware/model && uv run pull_out.py
 cd hardware/model && uv run hip_cables.py --worst
 # How long the wires in the head's tray last
 cd hardware/model && uv run wire_life.py
+# The neck's and the head's wires in small steps
+cd hardware/model && uv run pytest test_wire_check.py
 ```
 
 </details>

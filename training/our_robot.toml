@@ -564,7 +564,7 @@ at = [-3.1, -0.4, 181.3]
 [section.neck_yaw_assembly]
 name = "neck yaw"
 grams = 118.6
-at = [15.3, 0.6, 196.4]
+at = [15.2, 0.6, 196.5]
 
 [section.head_assembly]
 name = "head"
