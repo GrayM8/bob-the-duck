@@ -95,7 +95,8 @@ KEYS = {  # screw, as its part's id says it: the tool in the build step
     r"m2x\d+_socket": "1.5 mm",
     r"m2x\d+_flat": "1.3 mm",
     r"m3x\d+_flat": "2 mm",
-    r"servo_case|3x5_wide": "Phillips",
+    r"servo_case_screw_2x8": "1.3 mm",  # bought, with a hex socket
+    r"servo_case_screw_2x6|3x5_wide": "Phillips",
 }
 
 
@@ -214,3 +215,11 @@ def test_the_plugs_and_boards_in_the_head_come_out_again():
     import pull_out
 
     assert not pull_out.stuck(("usb_camera", "usb_antennas", "usb_ears", "usb_camera_end", "usb_antennas_end", "left_antenna_plug", "right_antenna_plug", "pin_guard", "pin_plug", "computer", "ears_board", "antenna_adapter"))
+
+
+def test_the_steps_name_the_longer_servo_screws(model):
+    """A short one where a long one belongs hardly holds, and a long one anywhere else reaches the servo's gears."""
+    parts = {item.id: item.part.id for item in model.items}
+    for step in model.steps:
+        long = sum(parts.get(id) == "servo_case_screw_2x8" for id in step.adds)
+        assert bool(long) == ("M2 x 8" in step.text), f"{step.title}: {long} of the longer screws"

@@ -54,7 +54,7 @@ Carbon nylon is PA612-CF. **Never print the back cage, the cradle, the servo boa
 | M3 x 6, round head | 16 | The neck servo's free horn on the right 4, the nod servo's free horn, through the cheek, 4, upper hip blocks 4 each |
 | M3 x 8, countersunk | 4 | From the bays of the hip servos into the cage's feet, two on each side. Their heads lie level with the wall, for the servo slides in right in front of them |
 | M3 x 5, round head | 4 | The nod servo's driving horn, on the left |
-| 2 x 8 self-tapping, round head | 10 | Neck servo 4, both neck plates to the nod servo 2 each, from below into the turn servo 2 |
+| M2 x 8 self-tapping, round head with a hex socket | 10 | Neck servo 4, both neck plates to the nod servo 2 each, from below into the turn servo 2 |
 | 2 x 6 self-tapping, from the servos' boxes | 37 | Each hip turn servo 5, neck plate 6, servo board's holder 3, from above into the turn servo 2, wire tray 4, tilt servo 4, upper hip blocks 4 each |
 | M2.5 x 6, socket head | 8 | Motion sensor 4, servo board 4 |
 | M2.5 x 30, socket head | 2 | Lengthwise inside the back cage's feet, one in each. They join nothing: in a fall on the back the battery pulls the feet's layers apart, and there they carry a part, as a steel bar does in concrete |
