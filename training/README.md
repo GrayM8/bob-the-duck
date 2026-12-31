@@ -135,6 +135,16 @@ Most of those he falls after come straight from behind or from the side at 0.6 m
 
 The ones in bold are in walk v3.2.
 
+It went on from v3.1 at step 6,000, the last 350 steps with a KL of 0.003 and a noise of 0.16. The five states are 6,400, 6,450 and 6,500 of run v32j, and 6,550 and 6,600 of v32k, which only counts hard steps differently. `uv run export.py` makes the mean.
+
+**Tried and not used,** all in `tried/`:
+
+| State | Falls in 4 hours on the four soles, walk v2 25 | Falls in 6.4 hours at home, walk v2 14 | Why not |
+|---|---|---|---|
+| Walk v3.1 (v31p-6000) | 28 | 2, on the robot before its head got lighter | Tips sideways over his foot at edges, on harder soles more than v2 falls |
+| v32d-6250 | 5 | 0 in the first 64 homes, v2 7 | Survives only 248 of 288 shoves, v2 264. Lands with 93 N |
+| v32j-6500 | 1 | 1 | 61 hits in curves and 91 N, both a little over the goal. One of the five states of v3.2 |
+
 **How v3.1 was trained:** on from walk v3 in steps, with these changes along the way.
 
 | Changed | What came of it |
