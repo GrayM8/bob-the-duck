@@ -14,9 +14,6 @@ from servos import JOINTS as BY_CABLE
 from servos import LIMITS, NUMBER, STEP, WALKING
 from sim import JOINTS, TICK, Bob
 
-MIDDLE = 2048
-
-
 class Drill:
     """The robot, its hardware, what control.py makes of it, and somebody at the page."""
 
@@ -107,7 +104,7 @@ def test_walks_like_the_simulated_robot(drill):
 
 
 def test_walks_on_a_slow_computer_with_bad_wires(drill):
-    """13 ms to think leave hardly 2 of the 20. One byte in 1000 gets lost, and one answer in 50 has a wrong bit."""
+    """13 ms to think leave less than 1 of the 20. One byte in 1000 gets lost, and one answer in 50 has a wrong bit."""
     drill.hardware.port.lose, drill.hardware.port.garble, drill.hardware.sensor.garbage = 0.001, 0.02, 0.02
     think = drill.robot.mind.think
     drill.robot.mind.think = lambda: (drill.time.sleep(0.013), think())
@@ -309,6 +306,16 @@ def test_a_program_that_hung(drill):
     assert drill.hardware.port.messages == before and drill.state.problem == HUNG
     drill.carry_on()
     assert drill.run(20, lambda drill: drill.state.doing == "standing")
+
+
+def test_never_hurries_after_a_late_round(drill):
+    times = []
+    for k in range(20):
+        if k == 5:
+            drill.time.sleep(0.05)
+        drill.round()
+        times.append(drill.time.now)
+    assert np.diff(times).min() > TICK - 1e-6 and drill.state.doing == "standing"
 
 
 def test_a_walk_that_says_nonsense(drill):
