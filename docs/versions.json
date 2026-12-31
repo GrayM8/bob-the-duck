@@ -1651,7 +1651,7 @@
       {
         "version": "v0.1.0",
         "date": "2026-12-30 08:41",
-        "state": "in use",
+        "state": "replaced",
         "what": "The first whole robot worth keeping: every printed part is our own and strong enough on paper. Some of the head's wires are still missing.",
         "parts": {
           "head": "v4.6",
@@ -1678,6 +1678,36 @@
           "power button": "v1.1"
         },
         "commit": "e319900"
+      },
+      {
+        "version": "v0.2.0",
+        "date": "2026-12-31 08:28",
+        "state": "in use",
+        "what": "The frame holds the covers of his body now, so a fall no longer pushes on the battery, and with walk v3.2 he fell once in 96 simulated homes instead of 14 times.",
+        "parts": {
+          "head": "v4.14",
+          "face": "v6.2",
+          "neck": "v4.6",
+          "neck links": "v2.7",
+          "body": "v4",
+          "tail cover": "v5",
+          "inner frame": "v1.8",
+          "battery cradle": "v3.4",
+          "hips": "v4.3",
+          "hip bracket": "v1.5",
+          "hip blocks": "v3.1",
+          "legs": "v3.2",
+          "thigh cover": "v4.2",
+          "shin plates": "v3.1",
+          "feet": "v3.4",
+          "sole": "v2.1",
+          "wiring": "v6.1",
+          "power board": "v3.3",
+          "walk": "v3.2",
+          "get-up": "v4",
+          "head steadying": "v4.1",
+          "power button": "v1.2"
+        }
       }
     ]
   }

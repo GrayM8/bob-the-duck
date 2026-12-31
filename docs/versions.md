@@ -12,7 +12,8 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 
 | Version | Made | What it is | Changed since the one before |
 |---|---|---|---|
-| **[v0.1.0](https://github.com/GrayM8/bob-the-duck/releases/tag/v0.1.0)** | Dec 30, 2026, 08:41, [`e319900`](https://github.com/GrayM8/bob-the-duck/commit/e319900) | The first whole robot worth keeping: every printed part is our own and strong enough on paper. Some of the head's wires are still missing. | the first one |
+| **[v0.2.0](https://github.com/GrayM8/bob-the-duck/releases/tag/v0.2.0)** | Dec 31, 2026, 08:28 | The frame holds the covers of his body now, so a fall no longer pushes on the battery, and with walk v3.2 he fell once in 96 simulated homes instead of 14 times. | head v4.6 to v4.14, face v6.1 to v6.2, neck v4.1 to v4.6, neck links v2.1 to v2.7, body v3.6 to v4, tail cover v4.1 to v5, inner frame v1.5 to v1.8, battery cradle v3.2 to v3.4, hips v4.1 to v4.3, hip bracket v1.3 to v1.5, wiring v5.2 to v6.1, walk v2 to v3.2, get-up v3 to v4, power button v1.1 to v1.2 |
+| [v0.1.0](https://github.com/GrayM8/bob-the-duck/releases/tag/v0.1.0) | Dec 30, 2026, 08:41, [`e319900`](https://github.com/GrayM8/bob-the-duck/commit/e319900) | The first whole robot worth keeping: every printed part is our own and strong enough on paper. Some of the head's wires are still missing. | the first one |
 
 ## In use now
 
