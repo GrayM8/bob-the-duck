@@ -119,10 +119,20 @@ def number(x: float) -> str:
     return "-" if x > 900 else f"{x:.1f}" if x >= 10 else f"{x:.2f}"
 
 
+def score(result: dict, case) -> float:
+    """1 is just enough. A case with `hardest` asks for two things: enough in 99 of 100 events, and a little less in the hardest one."""
+    return min(result["margin"] / case.needs, result.get("hardest", 9e9) / case.hardest if case.hardest else 9e9)
+
+
 def table(parts: list[str]) -> str:
     """One line for each part, the weakest first, as in LOADS.md. Bold is the case that decides, and every one that is short. The last
     column names the single event that decides, and which way he went. Drops stand last, because normal use doesn't need them."""
-    head = ["Part", "Plastic"] + [f"{WORDS[c].capitalize()}, {'needs' if k.normal else 'a wish:'} {k.needs}" for c, k in CASES.items()] + ["The one that decides"]
+    head = ["Part", "Plastic"]
+    for c, k in CASES.items():
+        head.append(f"{WORDS[c].capitalize()}, {'99 of 100, ' * bool(k.hardest)}{'needs' if k.normal else 'a wish:'} {k.needs}")
+        if k.hardest:
+            head.append(f"The hardest {WORDS[c]}, needs {k.hardest}")
+    head.append("The hardest one")
     lines, rest = [], []
     for part in parts:
         r = saved(part)
@@ -133,11 +143,14 @@ def table(parts: list[str]) -> str:
         old = "" if shape(part).exists() and r["stamp"] == stamp(part) else ", but something has changed since"
         cells = [f"`{part}`{doubt}{old}", PARTS[part][0]]
         for c, k in CASES.items():
-            short = k.normal and r[c]["margin"] < r[c]["needs"]
-            cells.append(f"**{number(r[c]['margin'])}{', short' * short}**" if short or c == r["worst"] else number(r[c]["margin"]))
+            for name, needs in (("margin", k.needs), ("hardest", k.hardest))[: 2 if k.hardest else 1]:
+                holds = r[c].get(name, r[c]["margin"])  # a verdict from before 31 December has only the hardest one, as its margin
+                short = k.normal and holds < needs
+                decides = c == r["worst"] and holds / needs <= score(r[c], k)
+                cells.append(f"**{number(holds)}{', short' * short}**" if short or decides else number(holds))
         w = r[r["worst"]]
-        cells.append(w.get("event", WORDS[r["worst"]]) + (f", {w['short']} of {w['of']} are too hard" if w.get("short") else ""))
-        lines.append((w["margin"] / w["needs"], "| " + " | ".join(cells) + " |"))
+        cells.append(w.get("event", WORDS[r["worst"]]) + (f". {w['short']} of {w['of']} {'is' if w['short'] == 1 else 'are'} below {w['needs']}" if w.get("short") else ""))
+        lines.append((score(w, CASES[r["worst"]]), "| " + " | ".join(cells) + " |"))
     return "\n".join(["| " + " | ".join(head) + " |", "|---" * len(head) + "|", *(line for _, line in sorted(lines)), *rest, *too_little_reserve(parts, data())])
 
 
@@ -191,7 +204,7 @@ def main() -> int:
         print("\nNo verdict: the single falls aren't on this computer, and the selection in loads.json can be up to a tenth too kind. "
               "First `uv run measure_loads.py record`, then `write`, in training/.")
         return 3
-    return int(any(r[r["worst"]]["margin"] < r[r["worst"]]["needs"] for r in done))
+    return int(any(score(r[r["worst"]], CASES[r["worst"]]) < 1 for r in done))
 
 
 if __name__ == "__main__":

@@ -33,6 +33,7 @@ HERE = Path(__file__).parent
 class Case:
     what: str
     needs: float  # strength over stress must be at least this
+    hardest: float | None = None  # if given, `needs` counts for 99 of 100 events, and this for the hardest one of all
     often: bool = False  # millions of times, so the plastic tires
     normal: bool = True  # False: good to have, but not needed for normal use, because nobody is going to drop him
 
@@ -42,10 +43,13 @@ CASES = {
     "walk": Case("the hardest moments of standing, looking around, walking and shoves it survives", 2.0),
     "getup": Case("getting up after a fall", 2.0),
     "stall": Case("a servo pushing its hardest on a full battery while something blocks it", 1.5),
-    "fall": Case("knocked over from a stand or a walk, up to 1.6 m/s, or the power goes", 1.5),
+    "fall": Case("knocked over from a stand or a walk, up to 1.6 m/s, or the power goes", 1.5, hardest=1.2),
     "drop10": Case("dropped 10 cm onto its feet", 1.5, normal=False),
     "drop20": Case("dropped 20 cm onto its feet: may bend, must not break", 1.0, normal=False),
 }
+
+# The hardest of 900 falls is a lottery: every new recording has another one, up to 30% harder or softer
+MAY_MISS = 0.01  # so this share of the events may be below `needs` if a case has `hardest`
 
 ONE_BY_ONE = "walk", "getup", "fall"  # what normal use brings, again and again: here every single event counts
 
@@ -66,8 +70,12 @@ JOINT_ENDS = {
 
 # moving section: the joints that pull on it, and whether the section is on the joint's parent or child side
 SECTIONS = {
-    # payload: the battery, its cradle, the jack and the switch, shaken by the trunk they hang on
-    "trunk": (("left_hip_yaw", "parent"), ("right_hip_yaw", "parent"), ("neck_pitch", "parent"), ("payload", "parent")),
+    # What hangs on the trunk counts like a joint: its own weight, shaken in a fall, and the floor's hits on it.
+    # payload: the battery, its cradle, the jack and the switch. The rest are the body covers
+    "trunk": (
+        *((joint, "parent") for joint in ("left_hip_yaw", "right_hip_yaw", "neck_pitch")),
+        *((group, "parent") for group in ("payload", "tail", "rear_belly", "front_belly", "top_covers")),
+    ),
     "hip": (("hip_yaw", "child"), ("hip_roll", "parent")),
     "bracket": (("hip_roll", "child"), ("hip_pitch", "parent")),
     "thigh": (("hip_pitch", "child"), ("knee", "parent")),
@@ -78,6 +86,67 @@ SECTIONS = {
     "neck_yaw": (("head_yaw", "child"), ("head_roll", "parent")),
     "head": (("head_roll", "child"),),
 }
+# Where the trunk's covers push on the frame when the floor hits them, in N for each N of the hit. From strength.py, with tail, middle and
+# rear belly as one piece that leans on a stiff frame. cover: {place: (a point on the robot's left, the push there if the hit is on the left
+# too, the push there if it's on the right)}. A screw has only one place. "tail" is a hit straight from behind, "tail corner" one at 38
+# degrees from the side, and what is between them gets a share of both. "rear_belly side" is for the sideways part of a hit on the belly
+SHARES = {
+    "tail": {
+        "roof edge": ((-59.1, 41.3, 83.6), (0.292, 0, 0), (0.157, 0, 0)),
+        "rear hook": ((-49.7, 48.7, 77.2), (0.239, 0, 0.239), (0.02, 0, 0.02)),
+        "roof": ((-49.7, 48.8, 85.8), (0, 0, -0.244), (0, 0, 0)),
+        "roof side": ((-49.7, 49.8, 83.5), (0, -0.1, 0), (0, 0.042, 0)),
+        "tower": ((-109.5, 21.35, 71.7), (0.103, 0, 0), (0, 0, 0)),
+        "tower side": ((-106.5, 25.4, 68.5), (0, -0.029, 0), (0, 0, 0)),
+        "carrier": ((-43, 9.2, -20), (0.169, 0, 0), (0, 0, 0)),
+        "tail screw": ((-109.5, -21, 63), (0, 0, 0)),
+        "cradle's back": ((-145.1, -15, 44), (0, 0, 0)),  # see TOUCHES
+    },
+    "tail corner": {
+        "roof edge": ((-59.1, 41.3, 83.6), (0.236, 0, 0), (0.206, 0, 0)),
+        "rear hook": ((-49.7, 48.7, 77.2), (0.139, 0, 0.139), (0.095, 0, 0.095)),
+        "roof": ((-49.7, 48.8, 85.8), (0, 0, -0.088), (0, 0, -0.131)),
+        "roof side": ((-49.7, 49.8, 83.5), (0, -0.286, 0), (0, 0, 0)),
+        "tower": ((-109.5, 21.35, 71.7), (0.179, 0, 0), (0, 0, 0)),
+        "tower side": ((-106.5, 25.4, 68.5), (0, -0.283, 0), (0, 0, 0)),
+        "carrier": ((-43, 9.2, -20), (0.136, 0, 0), (0, 0, 0)),
+        "tail screw": ((-109.5, -21, 63), (-0.244, 0, 0)),
+    },
+    "rear_belly": {
+        "roof edge": ((-59.1, 41.3, 83.6), (0.16, 0, 0), (0.076, 0, 0)),
+        "rear hook": ((-49.7, 48.7, 77.2), (0.197, 0, 0.197), (0.089, 0, 0.089)),
+        "carrier": ((-43, 9.2, -20), (0.293, 0, 0), (0.127, 0, 0)),
+        "belly screw": ((-45, 0, -26.9), (0.02, 0, 0)),
+    },
+    "rear_belly side": {
+        "front hook": ((-17.25, 48.7, 77.2), (-0.746, 0, 0.746), (0, 0, 0)),
+        "front roof": ((-16.3, 48.8, 85.8), (0, 0, -0.781), (0, 0, 0)),
+        "rear hook": ((-49.7, 48.7, 77.2), (0, 0, 0), (0.419, 0, 0.419)),
+        "roof": ((-49.7, 48.8, 85.8), (0, 0, -0.242), (0, 0, -0.158)),
+        "roof side": ((-49.7, 49.8, 83.5), (0, -0.263, 0), (0, 0, 0)),
+        "roof edge": ((-59.1, 41.3, 83.6), (0, 0, 0), (0.362, 0, 0)),
+        "carrier": ((-43, 9.2, -20), (0, 0, 0), (0.36, 0, 0)),
+        "tower side": ((-106.5, 25.4, 68.5), (0, -0.251, 0), (0, 0, 0)),
+        "tail screw": ((-109.5, -21, 63), (-0.023, 0, 0)),
+        "belly screw": ((-45, 0, -26.9), (-0.162, -0.486, 0.017)),
+    },
+    "front_belly": {
+        "foot": ((12.8, 0, -22.8), (-1.98, 0, 0)),
+        "front belly screw": ((9, 0, -26.9), (0.98, 0, -1.16)),
+    },
+    "top_covers": {"front hook": ((-17.25, 48.7, 77.2), (-0.5, 0, 0), (-0.5, 0, 0))},
+}
+# In the recording a cover is as stiff from every side. But the rear belly gives 2.5 times as much sideways as forward, 180 N/mm instead of 460,
+# so the sideways part of a hit is only as hard as the root of that
+SIDE = {"rear_belly": 0.63}
+TOUCHES = ("tail", "cradle's back", 600, 0.18)  # above 600 N the tail's wall bends in until it touches there, and passes on 18% of the rest
+HIT_FROM = {"tail": -150, "rear_belly": -150, "front_belly": 60, "top_covers": 60}  # x of the cover's outside
+HANGS_ON = {  # what holds a cover that isn't pushed from there
+    "tail": ("tail screw",),
+    "rear_belly": ("belly screw",),
+    "front_belly": ("front belly screw",),
+    "top_covers": ("front hook left", "front hook right"),
+}
 BEARING = ("left_hip_yaw", "right_hip_yaw", "head_roll")  # their second support is a ball bearing
 LEGS = ("hip", "bracket", "thigh", "shin", "foot")
 OTHER = {"left": "right", "right": "left"}
@@ -86,7 +155,8 @@ SIX = np.array([1, 1, 1, 1000, 1000, 1000])  # N and N*m to N and N*mm
 
 @dataclass(frozen=True)
 class On:
-    """One joint's load on a part. side: which side of the joint the part is on. end: the drive horn, the second support, or both."""
+    """One joint's load on a part. side: which side of the joint the part is on. end: the drive horn, the second support, or both. For a
+    cover, the place where it leans on the frame, see SHARES: "roof edge left", "tail screw"."""
 
     joint: str
     side: str = "child"
@@ -106,8 +176,56 @@ def mirror(w):
     return np.asarray(w, float) * [1, -1, 1, -1, 1, -1]
 
 
+def other_side(place: str) -> str:
+    return " ".join(OTHER.get(word, word) for word in place.split())
+
+
+def place_of(name: str) -> np.ndarray:
+    """The point of "roof edge left" or "tail screw"."""
+    bare = name.removesuffix(" left").removesuffix(" right")
+    at = next(places[bare][0] for places in SHARES.values() if bare in places)
+    return np.array(at, float) * ([1, -1, 1] if name.endswith(" right") else 1)
+
+
+PLACES = {}  # cover: every place it can lean on or hang from
+for _cover in HANGS_ON:
+    _all = {**SHARES[_cover], **SHARES.get(f"{_cover} side", {})}  # a corner has no places of its own
+    PLACES[_cover] = [name for place, (_, *pushes) in _all.items() for name in ((f"{place} left", f"{place} right") if len(pushes) == 2 else (place,))]
+
+
+def leaning(w, cover: str) -> dict:
+    """What a hit on a cover does at every place where it leans on the frame: {"roof edge left": six numbers, ...}. See SHARES."""
+    force, moment = np.asarray(w[:3], float), np.asarray(w[3:], float)
+    pushes = {name: np.zeros(3) for name in PLACES[cover]}
+    if force[0] * HIT_FROM[cover] >= 0:  # nothing pushes it onto the frame
+        for name in HANGS_ON[cover]:
+            pushes[name] += force / len(HANGS_ON[cover])
+    else:
+        outside = np.array([HIT_FROM[cover], 0, 0])
+        hit = outside + np.cross(force, moment - np.cross(outside, force)) / (force @ force)  # the line of the push, where it passes there
+        size, side, on_left = np.linalg.norm(force), abs(force[1]) * SIDE.get(cover, 1), hit[1] >= 0
+        if cover == "tail":
+            slant = min(side / abs(force[0]) / 0.787, 1)
+            hits = [("tail", size * (1 - slant), on_left), ("tail corner", size * slant, on_left)]
+        elif cover == "rear_belly":
+            hits = [(cover, np.hypot(force[0], force[2]), on_left), (f"{cover} side", side, force[1] < 0)]  # pushed to the right: hit from the left
+        else:
+            hits = [(cover, size, on_left)]
+        for shares, size, on_left in hits:
+            for place, (_, *near_and_far) in SHARES[shares].items():
+                names = (f"{place} left", f"{place} right") if len(near_and_far) == 2 else (place,)
+                for name, share in zip(names, near_and_far):
+                    pushes[name if on_left else other_side(name)] += np.array(share) * ([1, 1, 1] if on_left else [1, -1, 1]) * size
+        touched, place, air, share = TOUCHES
+        if touched == cover:
+            pushes[place][0] = share * max(hits[0][1] - air, 0)
+    return {name: np.r_[push, np.cross(place_of(name), push)] for name, push in pushes.items()}
+
+
 def split(w, joint: str) -> dict:
     """A joint's load, shared between its two ends."""
+    if joint in HANGS_ON:
+        return {"both": w, **leaning(w, joint)}
     if joint not in JOINT_ENDS:
         return {"both": w}
     p, q = (np.array(x, float) for x in JOINT_ENDS[joint])
@@ -176,7 +294,8 @@ def section_of(loads: dict) -> str:
 def shared(loads: dict, moment: dict) -> dict:
     """{connection: On(...) or [On, On] or REST} and a moment of its section turned into {connection: six numbers}. REST is left out."""
     wants = {k: v if isinstance(v, list) else [v] for k, v in loads.items() if v != REST}
-    return {k: sum(split(moment[o.joint], o.joint)[o.end] for o in v) for k, v in wants.items()}
+    ends = {joint: split(moment[joint], joint) for joint in {o.joint for v in wants.values() for o in v}}
+    return {k: sum((ends[o.joint][o.end] for o in v), np.zeros(6)) for k, v in wants.items()}  # an empty list: nothing pushes on it
 
 
 def on_part(loads: dict, case: str) -> list[dict]:

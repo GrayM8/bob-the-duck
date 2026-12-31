@@ -64,6 +64,7 @@ class Setup:
     friction: float = 0.6
     flex: float | None = None  # N·m/rad between servo gears and the part on the horn
     tilt: float | None = None  # N·m/rad when a joint is bent sideways: plates, screws, servo case
+    covers: float = 1.0  # how many times as stiff as in COVERS the trunk's covers are
 
 
 REPO = Setup("repo")
@@ -72,7 +73,10 @@ REPO = Setup("repo")
 # joint and a pair of plates with 400 to 980 sideways, there is a pair on both sides of every joint, and the gears
 # give as well. LOADS.md has the study of what these numbers do to the loads.
 SPRINGS = {"sole": 1.0, "toe": 1.0e5, "head": 1.0, "shell": 3.0e5}
-PHYSICAL = Setup("physical", dt=2e-4, spring=SPRINGS, flex=100.0, tilt=300.0)
+# N/m of the trunk's covers on their mounts, each at the place that is hit hardest, from strength.py. The real ones may be half or twice as
+# stiff: cover_falls.py compares that. The catch sits behind the tail's face, so the floor never gets to it
+COVERS = {"battery_latch": 6.3e5, "trunk_tail": 3.5e5, "pan_rear": 4.6e5, "trunk_front": 2.4e5, "pan_front": 2.0e4}
+PHYSICAL = Setup("physical", dt=2e-4, spring=SPRINGS, flex=100.0, tilt=300.0, covers=2.0)  # stiffer covers hit harder
 
 
 def the_robot() -> dict:
@@ -172,7 +176,8 @@ class Recorder:
         # how stiff every shape is, except the soles and the head
         spring = setup.spring or {"shell": 0.0, "toe": 0.0, "head": 1.0}
         names = [m.body(b).name for b in m.geom_bodyid]
-        self.kn = np.array([spring["toe" if "toe_cap" in name else "shell"] for name in names])
+        covers = {name: k * setup.covers for name, k in COVERS.items()} if setup.spring else {}
+        self.kn = np.array([covers.get(name, spring["toe" if "toe_cap" in name else "shell"]) for name in names])
         self.head = self.link[m.body("head_hood").id]
         self.shell = np.array([head_springs.SHELLS.get(name, "") for name in names])  # the head's outside
         assert set(head_springs.SHELLS) <= set(names), "the head has other parts now: see head_springs.py"
@@ -401,8 +406,8 @@ def walk(r: Recorder, command, seconds=6.0, look=0, shove=None):
     return r.history()
 
 
-def fall(r: Recorder, command, wait, shove, limp=False):
-    """Knock it over, let it get up, and stop shortly after."""
+def fall(r: Recorder, command, wait, shove, limp=False, seconds=9.0):
+    """Knock it over, let it get up, and stop shortly after, or after so many seconds."""
     r.robot.reset()
     r.clear()
     for i in range(int(wait / TICK)):
@@ -415,7 +420,7 @@ def fall(r: Recorder, command, wait, shove, limp=False):
         r.robot.push()
     r.robot.shove(*shove)
     after = 0
-    for i in range(int((1.5 if limp else 9.0) / TICK)):
+    for i in range(int((1.5 if limp else seconds) / TICK)):
         r.tick()
         after = after + 1 if i * TICK > 0.8 and not r.robot.down else 0
         if after > 25:
@@ -781,7 +786,15 @@ def settings(out: Path, workers: int):
 
 
 MODEL = Path(__file__).parents[1] / "hardware" / "model"
-PAYLOAD = ("battery", "battery_cradle", "battery_bar", "charging jack", "power button")
+# What hangs on the trunk, group by group: the parts of each, and about where they are fastened, in mm. loads.py treats a group like
+# a joint. The force that holds such a part has the floor's hits on it in it, and a hit on the tail can be five times what the battery does
+HANGS = {
+    "payload": (("battery", "battery_cradle", "battery_bar", "charging jack", "power button", "button_key", "button_housing"), (-92, 0, 30)),
+    "tail": (("trunk_tail", "battery_latch"), (-145, 0, 40)),
+    "rear_belly": (("pan_rear",), (-100, 0, 0)),
+    "front_belly": (("pan_front",), (10, 0, -25)),
+    "top_covers": (("trunk_front", "trunk_mid", "neck_collar"), (-10, 0, 60)),
+}
 KEEP = 8  # rows kept besides the largest of every number
 ONE_BY_ONE = "walk", "getup", "fall"  # what normal use brings, again and again
 
@@ -813,15 +826,15 @@ def write(out: Path):
 
     about, runs = saved(PHYSICAL, out / "runs")
     joints, anchor = about["joints"], about["anchor"]
-    payload = [about["parts"].index(p) for p in PAYLOAD]
+    hangs = {group: [about["parts"].index(p) for p in parts] for group, (parts, _) in HANGS.items()}
     three = lambda v: [float(f"{x:.3g}") for x in v]
     still = {side: np.array([s[side] for s in about["stall"]]) for side in ("child", "parent")}
     events = {case: pick(runs, case) for case in CASES} | {"stall": [still]}
 
     def wrench(event, joint, side):
         """On one side of a joint, about the base point."""
-        if joint == "payload":
-            return -event["part"][:, payload].sum(1).astype(float) if "part" in event else np.zeros((len(event["child"]), 6))
+        if joint in HANGS:
+            return -event["part"][:, hangs[joint]].sum(1).astype(float) if "part" in event else np.zeros((len(event["child"]), 6))
         w = event[side][:, joints.index(joint)].astype(float)
         return np.c_[w[:, :3], w[:, 3:] + np.cross(anchor[joints.index(joint)], w[:, :3])]
 
@@ -842,7 +855,7 @@ def write(out: Path):
                     event_of.append(np.full(len(rows[-1]), len(event_of)))
             rows, event_of = np.concatenate(rows), np.concatenate(event_of)
             # moments about the first joint, not the far-off base point, decide which rows matter
-            near = [anchor[joints.index(j if j in joints else f"left_{j}")] if j != "payload" else [-92, 0, 30] for j, _ in ends]
+            near = [HANGS[j][1] if j in HANGS else anchor[joints.index(j if j in joints else f"left_{j}")] for j, _ in ends]
             local = np.hstack([np.c_[w[:, :3], w[:, 3:] - np.cross(p, w[:, :3])] for w, p in zip(np.split(rows, len(ends), 1), near)])
             result["sections"].setdefault(name, {})[case] = [short(rows[i], ends) for i in hardest(local, event_of, middle=case == "steps")]
             if case in ONE_BY_ONE:  # and every event by itself, to count how many a part survives
