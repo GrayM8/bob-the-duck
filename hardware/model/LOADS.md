@@ -14,6 +14,7 @@ Where [FRAME.md](../body/design/FRAME.md) says something else about loads or pla
 | [`soft_hub.py`](../../training/soft_hub.py) | What the neck gets in a fall if the antennas' hubs had a soft cap. Tried, not used |
 | [`battery_bar.py`](battery_bar.py) | Whether the bar behind the battery holds |
 | [`judge_frame.py`](judge_frame.py) | Does everything on this page for the whole frame, in one command |
+| [`fetch_falls.py`](fetch_falls.py) | Gets the falls that every part is judged on. `judge_frame.py` does it by itself |
 | [`head_falls.py`](head_falls.py) | How often a fall cracks the head and what goes first, see [The new head](#the-new-head) |
 | [`test_strength.py`](test_strength.py), [`test_loads.py`](test_loads.py) | Check the checker |
 
@@ -30,7 +31,7 @@ The single events are in `_out/single_events.json`, which `measure_loads.py` wri
 
 **The 859 falls of 31 December are the fixed set** that every change of a frame part is judged on, each to both sides. There will be a new recording only when walk or get-up change, or his weight by more than that, and then it's added to them. Every new draw finds a new hardest fall, so otherwise the parts would never be finished.
 
-The file with the single events is too large for the repo, about 50 MB. On a computer that doesn't have it, `judge_frame.py` records again, and with `--same-loads` it says "ONLY A SELECTION" and gives no verdict.
+They are too large for the repo, twice 50 MB, so they lie in the release [falls-1](https://github.com/GrayM8/bob-the-duck/releases/tag/falls-1). `judge_frame.py` gets them from there when they are missing, and so does [`fetch_falls.py`](fetch_falls.py), which also checks that they are the right ones. Without them `--same-loads` says "ONLY A SELECTION" and gives no verdict.
 
 On a bigger computer, `--threads 40` does the whole thing in half an hour. It needs about 1 GB of memory for each processor.
 
@@ -118,7 +119,7 @@ Until 31 December the floor's hits on tail, latch and belly were missing from th
 
 - **How a hit on the back spreads:** tail, middle and rear belly lean on each other and on the frame at 21 places. `SHARES` in `loads.py` has what each place gets, from `strength.py` with the covers as one piece. Most goes into the roof of the front deck, in carbon nylon. Almost nothing goes into the battery cradle: only in hits of more than 600 N does the tail's back wall bend in until it touches the cradle's back plate, and then with less than a fifth of the rest. The battery keeps its room: in the falls of 30 December, floor and roof of the cradle came at most 0.23 mm closer, and it has 1.48 mm of air.
 - **The covers' softness decides how hard the floor hits,** and it's only calculated. So the covers of the trunk are twice as stiff in the recording as `strength.py` says. With half the stiffness the hits on them are about 45% smaller (`uv run cover_falls.py --times 0.5` in `training/`). A stiffer catch had made things worse that evening: 1,690 N became 2,260, and then it moved behind the tail's face.
-- **The covers themselves crack at 400 to 500 N,** so in the hardest falls. That keeps the real push on the frame lower, but we don't count on it.
+- **The covers themselves crack at 400 to 500 N,** so in the hardest falls. **That doesn't spare the frame.** Worked out with cracks and the plastic at its strongest, the push on the tail's corner goes on rising past 1,960 N: the wall behind it bends in by 3 mm and then lies against the cradle's back plate.
 
 ### How sure
 The loads depend on how much things give, and that is partly assumed. The same falls and walks again with other guesses, compared with each other. That was the older robot of 29 December:
@@ -310,7 +311,7 @@ Holes, bosses and gaps are in [`design_rules.py`](design_rules.py). What they ho
 Largest pulls, in falls: `trunk_bottom`'s two rear screws up to 422 N and 221 N sideways each, its front ones half of that, `bearing_mount`'s two up to 100 N and 130 N. The insert for the tail's screw in the back cage gets up to 346 N when he lands hard on a rear corner. That's more than the 300 we plan with, and about half of what such an insert held in the tests. The left knee's horn screws take up to 630 N sideways each in a 20 cm drop, the two into the leg spacer 570 N.
 
 ## Our parts, weakest first
-**The front deck and the back cage are too weak for one fall and get stronger. Don't print these two yet.** The turn link and the hip bracket miss the limit by a hair, each in one single event, and we accept that. The hip carrier has only been judged with the night's falls so far, and there it holds. The other 15 hold. Judged on 31 December, with the parts of `c01e9e0`: head v4.13, inner frame v1.8, walk v3.2, get-up v4, and every way a force gets into him, also the floor's hits on tail and belly. Neck and head together weigh 1,099 g.
+**The front deck, the hip carrier and the back cage are too weak for one fall and get stronger. Don't print these three yet, and not the battery cradle either.** The turn link and the hip bracket miss the limit by a hair, each in one single event, and we accept that. The hip carrier's row is still from the night's falls. By first numbers it holds about 1.14 in the new one, because more of a hit on the tail's corner goes into it than we thought. The other 15 hold, but the cradle gets more air behind the tail's wall. All four will be judged again on every fall. Judged on 31 December, with the parts of `c01e9e0`: head v4.13, inner frame v1.8, walk v3.2, get-up v4, and every way a force gets into him, also the floor's hits on tail and belly. Neck and head together weigh 1,099 g.
 
 The first table of 30 December was wrong: the program averaged the stress over too much plastic where its mesh was coarse, and next to screws its answer depended on the mesh. The corrected one found five parts too weak: hip bracket v1.3, both links and the left plate of the neck, and the front deck. They have become stronger since. [How far to trust it](#how-far-to-trust-strengthpy) says how the program is tested now.
 

@@ -1771,6 +1771,21 @@
      "note": "Now with the floor's hits on tail and belly.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "inner frame v1.8",
+      "head v4.13",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "about 1.14 in the hardest one",
+     "measured": false,
+     "passed": false,
+     "note": "A first number for fall 141, onto the tail's rear right corner: more of it goes into the hip carrier than we thought. It gets stronger, don't print it from this version.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -1901,7 +1916,8 @@
      "measured": false,
      "passed": false,
      "note": "Too weak for one new fall, onto the tail's rear right corner with 1,960 N. It gets stronger, don't print it from this version. The number for 99 of 100 falls isn't there yet.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "b554634"
     }
    ]
   },
@@ -2036,7 +2052,8 @@
      "measured": false,
      "passed": false,
      "note": "Too weak for the same fall. It gets stronger, don't print it from this version.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "b554634"
     }
    ]
   },
@@ -2456,7 +2473,8 @@
      "measured": false,
      "passed": false,
      "note": "Short in one fall of 859, in which an antenna's hub hits the floor with 614 N. Accepted, because it doesn't break in that one either.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "b554634"
     }
    ]
   },
@@ -2961,7 +2979,8 @@
      "measured": false,
      "passed": false,
      "note": "In one get-up of 749. Accepted: 2.0 is there for loads that come back thousands of times.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "b554634"
     }
    ]
   },

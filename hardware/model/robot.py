@@ -257,8 +257,8 @@ def button() -> list[Item]:
 
 
 # Parts that shouldn't be printed yet, because something about them will still change, and what that is, as a sentence
-NOT_YET: tuple[str, ...] = ()
-WHY_NOT = ""
+NOT_YET: tuple[str, ...] = ("trunk_top_front", "trunk_bottom", "trunk_top_back", "battery_cradle")
+WHY_NOT = "Too weak for one of the hard falls, or in the way of the tail's cover when he lands on it: [our parts, weakest first](LOADS.md#our-parts-weakest-first). New versions are being drawn."
 
 
 def not_yet(items: list[Item]) -> str:

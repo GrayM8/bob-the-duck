@@ -37,6 +37,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `how_stiff.py` | How much a frame part gives when it is pushed and twisted where a servo is screwed to it |
 | `judge_frame.py` | Is every frame part strong enough for the robot as it is now? One command |
 | `worst_falls.py` | Which falls are the hardest for a part, and does it also hold them to the other side? `uv run worst_falls.py trunk_top_back`, after it is solved |
+| `fetch_falls.py` | Where are the falls that every frame part is judged on? Gets them from the release falls-1 |
 | `battery_bar.py` | Does the bar behind the battery hold when a fall throws the battery against it? |
 | `head_falls.py`, `head_parts.py` | How often a fall cracks the head, and which cover goes first. With `--map` also where its plastic is never used, so where it could be lighter |
 | `cover_shapes.py` | Writes the body's covers as STEP files, one by one and as a front and a back half, for `cover_strength.py` |
