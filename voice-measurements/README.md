@@ -15,6 +15,7 @@ Then each one alone. On Linux put `nice -n 19` in front:
 | `stt.py NAME`, `tail.py NAME` | Speech to text: 60 read sentences (`stt.py NAME 1 20` for 20), and 60 short questions. Names: moonshine-tiny, moonshine-base, parakeet-110m, parakeet-600m, kroko, nemotron |
 | `tts.py NAME`, `pocket.py english_7m_refl_2026-10` | Voices: how long until the first sound and until all of it. Names: lessac32 (Piper), lessac8, kitten, kokoro, supertonic, pocket |
 | `clear.py say NAME`, `clear.py hear` | How well another model understands them |
+| `voices.py FOLDER --check` | Three voices for Bob to choose from, made of Pocket TTS and simple effects, and whether two models understand them. Needs ffmpeg |
 | `llm.py qwen9` or `gemma12` | An answer model on the graphics card, only on this computer |
 | `chain.py` | Question, text, answer and voice in one go |
 | `calib.py` | The file somebody else timed on a processor like the Pi's |
