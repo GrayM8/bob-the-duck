@@ -4,6 +4,10 @@ A small walking robot, based on the look of [Open Duck Mini v2](https://github.c
 
 **Status:** planning. No parts or layouts are final and nothing has been built yet. The simulated robot can already be [driven from a phone or laptop](robot/README.md).
 
+<img src="docs/bob.jpg" width="420" alt="Bob from the front, white and black, with two dark round eyes and two antennas">
+
+A picture of the 3D model, taken with `hardware/body/pictures/photo.py`.
+
 ## How it is wired
 
 ![Bob's wiring: battery, power board, legs, neck and head](hardware/model/wiring.png)

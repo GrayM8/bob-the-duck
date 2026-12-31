@@ -166,7 +166,8 @@
         "version": "v4.14",
         "date": "2026-12-31 06:58",
         "state": "in use",
-        "what": "The springs that hold the two lever connectors have a bent end, so the connectors can't slide out."
+        "what": "The springs that hold the two lever connectors have a bent end, so the connectors can't slide out.",
+        "commit": "c01e9e0"
       }
     ]
   },
@@ -568,13 +569,16 @@
         "version": "v3.11",
         "date": "2026-12-31 06:57",
         "state": "replaced",
-        "what": "Inner frame v1.8 and battery cradle v3.4."
+        "what": "Inner frame v1.8 and battery cradle v3.4.",
+        "commit": "cb51a43"
       },
       {
         "version": "v4",
         "date": "2026-12-31 06:58",
         "state": "in use",
-        "what": "Every cover is screwed or hooked on. Before, they only lay on each other. A hit on his back now goes into the front deck and the hip carrier, not into the battery's cradle."
+        "what": "Every cover is screwed or hooked on. Before, they only lay on each other. A hit on his back now goes into the front deck and the hip carrier, not into the battery's cradle.",
+        "picture": "body-v4.jpg",
+        "commit": "c01e9e0"
       }
     ]
   },
@@ -632,7 +636,8 @@
         "date": "2026-12-31 06:58",
         "state": "in use",
         "what": "One screw holds it now. It stays in the cover, and the key goes through a small hole in the black catch. The cover goes on and off along a slope of 45 degrees, because the power button's key stands out there. The catch lies 2.5 mm behind the white face, so that the wide face lands first when he falls on his back.",
-        "picture": "tail-cover-v5.jpg"
+        "picture": "tail-cover-v5.jpg",
+        "commit": "c01e9e0"
       }
     ]
   },
@@ -714,7 +719,8 @@
         "version": "v1.8",
         "date": "2026-12-31 06:57",
         "state": "in use",
-        "what": "The body's covers push on the hip carrier and the back cage now, no longer on the battery, and both have brass inserts for the covers' screws. A long steel screw lies in each foot of the back cage, like a bar in concrete, because in a fall on the back the battery pulls the feet's layers apart. All four parts hold 1.5 times what comes in 99 of 100 falls and at least 1.2 times in the hardest."
+        "what": "The body's covers push on the hip carrier and the back cage now, no longer on the battery, and both have brass inserts for the covers' screws. A long steel screw lies in each foot of the back cage, like a bar in concrete, because in a fall on the back the battery pulls the feet's layers apart. All four parts hold 1.5 times what comes in 99 of 100 falls and at least 1.2 times in the hardest.",
+        "commit": "cb51a43"
       }
     ]
   },
@@ -772,7 +778,8 @@
         "version": "v3.4",
         "date": "2026-12-31 06:57",
         "state": "in use",
-        "what": "Its back plate is lower and beveled, so that it is out of the tail's way when he lands on it. No cover touches it. It holds 1.5 times the hardest fall."
+        "what": "Its back plate is lower and beveled, so that it is out of the tail's way when he lands on it. No cover touches it. It holds 1.5 times the hardest fall.",
+        "commit": "cb51a43"
       }
     ]
   },
@@ -1385,7 +1392,8 @@
         "version": "v6.1",
         "date": "2026-12-31 06:57",
         "state": "in use",
-        "what": "The battery's plug leans, and the wires at the back run round the places where the body's covers push and are screwed on."
+        "what": "The battery's plug leans, and the wires at the back run round the places where the body's covers push and are screwed on.",
+        "commit": "cb51a43"
       }
     ]
   },
@@ -1633,7 +1641,8 @@
         "version": "v1.2",
         "date": "2026-12-31 06:58",
         "state": "in use",
-        "what": "Its housing is 1.5 mm shorter in front, so that the tail's wall can bend in without touching it."
+        "what": "Its housing is 1.5 mm shorter in front, so that the tail's wall can bend in without touching it.",
+        "commit": "c01e9e0"
       }
     ]
   },
