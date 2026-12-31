@@ -243,6 +243,15 @@ dt { color: var(--quiet); }
 .link { text-align: left; text-decoration: underline; text-underline-offset: 3px; padding: 0; }
 .wire-color { display: inline-block; width: 26px; height: 6px; margin-right: 9px; vertical-align: middle; border-radius: 3px; background: var(--color); box-shadow: 0 0 0 1px light-dark(#0002, #fff4); }
 .more { display: none; }
+.strength { margin-top: 10px; }
+.strength table { width: 100%; margin: 8px 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.strength :is(th, td) { padding: 4px 0; text-align: left; border-top: 1px solid var(--line); }
+.strength tr:first-child th { border: 0; color: var(--quiet); font-weight: 400; }
+.strength .now { margin: 0; color: inherit; font-weight: 700; }
+.strength .short { color: var(--bad); }
+.strength small { display: block; color: var(--quiet); font-size: 12px; }
+.old { display: flex; gap: 10px; margin-bottom: 8px; }
+.old .stripes { width: 6px; flex: none; }
 
 /* --- Tools */
 
@@ -310,6 +319,12 @@ input[type="range"].off { opacity: 0.4; }
 .clashes small { grid-column: 2; color: var(--quiet); }
 .clashes [aria-pressed="true"] { background: var(--press); box-shadow: inset 3px 0 var(--bad); }
 
+.scale { display: grid; grid-template-columns: 1fr auto 1fr; margin-top: 10px; font-size: 12.5px; }
+.scale i { grid-column: 1 / -1; height: 14px; margin-bottom: 3px; border-radius: 2px; }
+.scale span:last-child { text-align: right; }
+.stress .pair { align-items: center; }
+.stress .now .stripes { display: inline-block; width: 16px; height: 12px; margin-right: 7px; vertical-align: -1px; }
+
 .bars { display: flex; gap: 4px; }
 .bars button { flex: 1; height: 24px; padding: 0; background: linear-gradient(var(--line), var(--line)) center / 100% 4px no-repeat; }
 .bars .done { background-image: linear-gradient(var(--ink), var(--ink)); }
@@ -333,6 +348,11 @@ input[type="range"].off { opacity: 0.4; }
 .tag.turned::before { left: auto; right: -17px; }
 .tag.bad { width: auto; margin: -34px 0 0 14px; background: #c4211a; }
 .tag.bad::before { left: -20px; top: 28px; background: #ff3b30; box-shadow: 0 0 0 5px #ff3b3055; }
+/* A ring, so that the color in it can be seen */
+.tag.spot { margin-left: 18px; }
+.tag.spot::before { left: -29px; top: 2px; width: 22px; height: 22px; background: none; border: 2.5px solid #fff; box-shadow: 0 0 0 1.5px var(--joint), inset 0 0 0 1.5px var(--joint); }
+.tag.spot.turned { transform: translateX(calc(-100% - 36px)); }
+.tag.spot.turned::before { left: auto; right: -29px; }
 .tag.dot { margin: 0; padding: 0; }
 .tag.dot::before { left: -7px; top: -7px; background: var(--bill); }
 .tag.far { margin: -14px 0 0 -26px; background: var(--bill); color: #17181a; }
@@ -344,6 +364,9 @@ input[type="range"].off { opacity: 0.4; }
 #help h2 { font-size: 21px; margin-bottom: 12px; }
 #help dt { color: inherit; font-weight: 700; }
 #help dl { gap: 7px 20px; }
+
+/* The tray reaches under the card */
+@media (max-width: 1540px) { .busy #card { max-height: calc(100dvh - var(--bottom) - 82px); } }
 
 /* --- A small window or a phone */
 
@@ -362,7 +385,7 @@ input[type="range"].off { opacity: 0.4; }
   #sample { grid-row: 2; grid-column: 1 / -1; font-size: 12.5px; max-width: none; }
   #bottom, #list[hidden] ~ #bottom { left: var(--edge); right: var(--edge); gap: 6px; }
   #dock { width: 100%; }
-  #dock button { flex: 1; min-width: 0; padding: 0; font-size: 11.5px; }
+  #dock button { flex: 1 1 auto; min-width: 0; padding: 0 2px; font-size: 11.5px; }
   #tray { width: 100%; max-height: 38dvh; padding: 10px 12px; }
   #list { top: auto; width: auto; right: var(--edge); bottom: calc(env(safe-area-inset-bottom) + 78px); height: 62dvh; z-index: 2; }
   #list li > button:last-child, summary > button { opacity: 0.7; width: 44px; height: 42px; }
@@ -374,9 +397,11 @@ input[type="range"].off { opacity: 0.4; }
   .more { display: block; margin-top: 8px; min-height: 36px; font-weight: 700; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
   #card:not(.wide) .rest { display: none; }
   .busy #card:not(.wide) :is(.purpose, .more) { display: none; }
+  #card:has(.strength):not(.wide) .more { display: block; }
+  .about, #card:not([hidden]) ~ #bottom .stress :is(.now, .one-slider) { display: none; }
   .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 0 12px; scrollbar-width: none; }
   .chips button { flex: none; }
-  .split { display: grid; }
+  .split:not(.stress *) { display: grid; }
   .cut-row { grid-template-columns: 116px 1fr 40px; gap: 8px; }
   .joint { grid-template-columns: 116px 1fr 40px; font-size: 13px; }
   .clashes button { grid-template-columns: 1fr; }

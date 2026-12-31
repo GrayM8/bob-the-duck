@@ -4,9 +4,18 @@ import {
   AlwaysStencilFunc, Color, DoubleSide, FrontSide, InvertStencilOp, Matrix4, NotEqualStencilFunc,
   ShaderMaterial, Vector3, Vector4, ZeroStencilOp,
 } from "three";
-import type { DepthTexture, IUniform, Side } from "three";
+import type { Data3DTexture, DepthTexture, IUniform, Side } from "three";
+import { NIGHT_SCALE, SCALE } from "./stress.ts";
+import type { Stressed } from "./stress.ts";
 
 const u = <Type>(value: Type): IUniform<Type> => ({ value });
+
+const vectors = (colors: readonly string[]) => colors.map((color) => new Vector3(...[1, 3, 5].map((k) => parseInt(color.slice(k, k + 2), 16) / 255)));
+/** The light or the dark look. */
+export function setNight(night: boolean) {
+  light.night.value = night ? 1 : 0;
+  light.scale.value = vectors(night ? NIGHT_SCALE : SCALE);
+}
 
 /** Shared by every material. */
 export const light = {
@@ -26,6 +35,11 @@ export const light = {
   night: u(0),
   cuts: u([new Vector4(), new Vector4(), new Vector4()]),
   time: u(0),
+  /** How strong ghosts are. */
+  ghosts: u(1),
+  /** The Stress tool: its colors, and which kinds of moments count. */
+  scale: u(vectors(SCALE)),
+  kinds: u(new Vector4(1, 1, 1, 1)),
 };
 
 /** What differs between parts. Set just before each one is drawn. */
@@ -33,7 +47,29 @@ const own = {
   stripes: u(0), // 1 for an estimate, 2 for a placeholder
   fade: u(1),
   glow: u(new Vector4()), // color and strength
+  // In the Stress tool: 1 for a part with numbers, 2 for one in the mirror. And the space around it, in mm
+  stressed: u(0),
+  shares: u<Data3DTexture | null>(null),
+  low: u(new Vector3()),
+  wide: u(new Vector3(1, 1, 1)),
 };
+
+/** The color for how much of its strength a spot of the robot at rest uses. */
+const stressing = /* glsl */ `
+  uniform highp sampler3D shares;
+  uniform vec3 low, wide;
+  uniform float stressed;
+  uniform vec4 kinds;
+  uniform vec3 scale[${SCALE.length}];
+  vec3 stressAt(vec3 at) {
+    if (stressed > 1.5) at.y = -at.y;
+    vec4 all = texture(shares, (at - low) / wide) * kinds;
+    float share = max(max(all.x, all.y), max(all.z, all.w)) * ${(SCALE.length - 1).toFixed(1)};
+    int k = min(int(share), ${SCALE.length - 2});
+    vec3 color = mix(scale[k], scale[k + 1], share - float(k));
+    return mix(color / 12.92, pow((color + 0.055) / 1.055, vec3(2.4)), step(0.04045, color));
+  }
+`;
 
 const cutting = /* glsl */ `
   uniform vec4 cuts[3];
@@ -148,9 +184,29 @@ const partFragment = /* glsl */ `
   }
 `;
 
+/** Dull and evenly lit, so that the colors on the part are the ones of the scale. */
+const stressFragment = /* glsl */ `
+  ${lighting}
+  ${cutting}
+  ${stressing}
+  uniform float stripes;
+  varying vec3 vAt, vRest, vNormal;
+  void main() {
+    if (cutAway(vAt) || (fade < 1.0 && speckle(gl_FragCoord.xy) >= fade)) discard;
+    vec3 normal = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0);
+    vec3 paint = stressed > 0.5 ? stressAt(vRest) : mix(vec3(0.6), vec3(0.3), night);
+    if (stripes > 0.5) {
+      float along = (vRest.x + vRest.y * 0.94 + vRest.z * 1.06) / 6.0, soft = fwidth(along);
+      float band = smoothstep(-soft, soft, 0.15 - abs(fract(along) - 0.5));
+      paint = mix(paint, vec3(0.45), 0.75 * mix(band, 0.3, smoothstep(0.35, 0.8, soft)));
+    }
+    gl_FragColor = vec4(paint * (0.38 + 0.46 * key(vAt, normal) + 0.3 * sky(vAt, normal)), 1.0);
+  }
+`;
+
 const ghostFragment = /* glsl */ `
   ${cutting}
-  uniform float night;
+  uniform float night, ghosts;
   uniform vec4 glow;
   varying vec3 vAt, vRest, vNormal;
   varying vec4 vPaint;
@@ -159,7 +215,7 @@ const ghostFragment = /* glsl */ `
     vec3 toEye = normalize(cameraPosition - vAt);
     float rim = pow(1.0 - abs(dot(normalize(vNormal), toEye)), 2.2);
     vec3 tone = mix(mix(vPaint.rgb, vec3(0.2, 0.23, 0.25), 0.7), vec3(0.62, 0.68, 0.72), night);
-    gl_FragColor = vec4(mix(tone, glow.rgb, glow.a), mix(0.035 + 0.3 * rim, 0.014 + 0.15 * rim, night) * fade);
+    gl_FragColor = vec4(mix(tone, glow.rgb, glow.a), mix(0.035 + 0.3 * rim, 0.014 + 0.15 * rim, night) * fade * ghosts);
   }
 `;
 
@@ -170,6 +226,8 @@ const material = (vertexShader: string, fragmentShader: string, side: Side, more
 export const solid = material(partVertex, partFragment, FrontSide);
 /** For when the robot is cut open, and thin parts show their inside. */
 export const solidCut = material(partVertex, partFragment, DoubleSide);
+/** How much of its strength each spot uses. */
+export const stress = material(partVertex, stressFragment, DoubleSide);
 export const ghost = material(partVertex, ghostFragment, FrontSide, { transparent: true, depthWrite: false });
 
 const flatVertex = /* glsl */ `
@@ -238,18 +296,21 @@ export const cutMask = (cut: IUniform<Vector4>) =>
 /** `mine` is which of the three cuts this face belongs to: only the other two can cut it. */
 export const cutFace = (mine: number) =>
   new ShaderMaterial({
-    uniforms: { ...shared, mine: u(mine), color: u(new Color()) }, // the color is set just before each face is drawn
+    // The color is set just before each face is drawn, and in the Stress tool the way back to where the part is at rest
+    uniforms: { ...shared, mine: u(mine), color: u(new Color()), back: u(new Matrix4()) },
     vertexShader: flatVertex,
     fragmentShader: /* glsl */ `
       uniform vec4 cuts[3];
       uniform int mine;
       uniform vec3 color;
       uniform float night;
+      uniform mat4 back;
+      ${stressing}
       varying vec3 vAt;
       void main() {
         for (int k = 0; k < 3; k++)
           if (k != mine && cuts[k].xyz != vec3(0.0) && dot(cuts[k].xyz, vAt) > cuts[k].w) discard;
-        gl_FragColor = vec4(color * mix(1.0, 0.85, night), 1.0);
+        gl_FragColor = vec4(stressed > 0.5 ? stressAt((back * vec4(vAt, 1.0)).xyz) : color * mix(1.0, 0.85, night), 1.0);
       }
     `,
     side: DoubleSide,
@@ -273,6 +334,19 @@ export const overlap = new ShaderMaterial({
   `,
   side: DoubleSide, transparent: true, depthTest: false, depthWrite: false,
 });
+
+/** Call just before a part is drawn with `stress`, or its cut face. Without `one` it has no numbers. */
+export function setStress(material: ShaderMaterial, one: Stressed | undefined, stripes = 0, fade = 1) {
+  own.stressed.value = one ? (one.mirrored ? 2 : 1) : 0;
+  own.stripes.value = stripes;
+  own.fade.value = fade;
+  if (one) {
+    own.shares.value = one.shares;
+    own.low.value.copy(one.low);
+    own.wide.value.copy(one.wide);
+  }
+  material.uniformsNeedUpdate = true;
+}
 
 const last = new WeakMap<ShaderMaterial, number[]>();
 /** Call just before a part is drawn with `material`. */

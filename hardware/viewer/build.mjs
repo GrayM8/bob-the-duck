@@ -39,5 +39,9 @@ for (const name of names) {
   await writeFile(new URL(name, out), bytes);
   packed.push((await promisify(gzip)(bytes, { level: 9 })).toString("base64"));
 }
+// How loaded every spot of the frame is. Only fetched when somebody opens the Stress tool, and always as a script.
+const stress = await readFile(new URL("stress.json", data), "utf8").catch(() => null);
+if (stress) await writeFile(new URL("stress.js", out), `window.stressFile = ${stress};\n`);
+else console.warn("There is no stress.json, so the Stress tool will be empty. export.py writes it.");
 // A page opened from a folder can't fetch files, so this holds the same two again.
 await writeFile(new URL("robot.js", out), `window.robotFiles = { json: "${packed[0]}", glb: "${packed[1]}" };\n`);

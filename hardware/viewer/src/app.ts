@@ -16,7 +16,7 @@ async function begin() {
     look.light.stage.value.setStyle(backgroundColor);
     viewer.stage.accent.setStyle(color);
     viewer.stage.hover.setStyle(color);
-    look.light.night.value = look.light.stage.value.g < 0.15 ? 1 : 0;
+    look.setNight(look.light.stage.value.g < 0.15);
     viewer.wake();
   };
   paint();

@@ -37,5 +37,13 @@ await check("it comes apart and goes back together", async () => {
   await page.evaluate(() => bob.putBack());
   await picture(page, "real-back");
 });
+await check("shows how loaded the frame is", async () => {
+  await page.getByRole("button", { name: "Stress" }).click();
+  await page.waitForFunction(() => bob.stress);
+  assert.deepEqual(await page.evaluate(() => [...bob.stress.parts.keys(), ...bob.stress.without].filter((id) => !bob.robot.things.has(id))), []);
+  await picture(page, "real-stress");
+  await page.getByRole("button", { name: "The next weakest part" }).click();
+  await picture(page, "real-stress-weakest");
+});
 await check("no errors, and nothing asked from other sites", () => assert.deepEqual(problems, []));
 await close();

@@ -11,6 +11,7 @@ import { inOrder, pose, standing } from "./pose.ts";
 import type { Angles } from "./pose.ts";
 import { CASTS, PICKED, POINTED, SEEN } from "./stage.ts";
 import type { Cut, Showing, State } from "./state.ts";
+import type { Stress } from "./stress.ts";
 import { corners } from "./view.ts";
 import { Tube, blend } from "./wire.ts";
 
@@ -63,6 +64,8 @@ export class Robot {
   readonly rest: Angles;
   calm = false;
   building: Building | null = null;
+  /** While the Stress tool is open: how loaded every spot of the frame is. */
+  stress: Stress | null = null;
 
   private readonly bodies;
   private readonly angles: Angles;
@@ -121,6 +124,10 @@ export class Robot {
       const shader = material as typeof look.solid;
       if (shader === look.mark) look.setOwn(shader, 0, view.shown, this.picked.has(view.id) ? RED : GREEN, 1);
       else if (shader === look.shade) look.setOwn(shader, 0, view.shown);
+      else if (shader === look.stress) {
+        const one = this.stress?.parts.get(view.id);
+        look.setStress(shader, one, one?.map.old.length ? 1 : 0, view.shown);
+      }
       else if (view.arriving) look.setOwn(shader, view.stripes, view.shown, flash, view.arriving * 0.35);
       else look.setOwn(shader, view.stripes, view.shown);
     };
@@ -159,7 +166,7 @@ export class Robot {
     if (state.hidden.has(id) || state.layers[layer] === "hidden") return "hidden";
     if (state.focus && !state.focus.ids.has(id)) return state.focus.rest;
     if (state.guesses && !(thing.part && isGuess(thing.part))) return "ghost";
-    if (state.focus) return "solid";
+    if (state.focus) return state.focus.most?.has(id) === false ? "ghost" : "solid";
     return state.ghosts.has(id) || state.layers[layer] === "ghost" ? "ghost" : "solid";
   }
 
@@ -193,7 +200,7 @@ export class Robot {
       if (showing !== "hidden") view.showing = showing;
       const { mesh } = view;
       mesh.visible = view.shown > 0.01;
-      mesh.material = view.showing === "ghost" ? look.ghost : state.cuts.some((cut) => cut.on) ? look.solidCut : look.solid;
+      mesh.material = view.showing === "ghost" ? look.ghost : this.stress?.has(view.id) ? look.stress : state.cuts.some((cut) => cut.on) ? look.solidCut : look.solid;
       mesh.renderOrder = view.showing === "ghost" ? 5000 : 0;
       mesh.layers.set(SEEN);
       if (view.showing === "solid" && view.layer !== "screw") mesh.layers.enable(CASTS); // a screw's own shadow is too small to miss

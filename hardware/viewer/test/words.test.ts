@@ -47,6 +47,19 @@ test("undo goes back one change, and a slider's whole drag counts as one", () =>
   assert.equal(history.now.spread, 0.7);
 });
 
+test("says how strong a part is", () => {
+  assert.equal(words.strength("getup", { holds: 3.27, needs: 2, at: [0, 0, 0], on: "" }), "It holds 3.27 times what comes when he gets up, and needs 2.00 times.");
+  assert.match(words.strength("fall", { holds: 1.68, needs: 1.5, hardest: 1.26, hardest_needs: 1.2, at: [0, 0, 0], on: "" }), /1\.68 times what comes in 99 of 100 falls.*hardest one it holds 1\.26 times/);
+  assert.match(words.strength("fall", { holds: 1.6, needs: 1.5, hardest: 0.8, hardest_needs: 1.2, at: [0, 0, 0], on: "" }), /^Too weak\. .*0\.80 times/, "also when only the hardest fall is too much");
+  assert.match(words.strength("walk", { holds: 1.996, needs: 2, at: [0, 0, 0], on: "" }), /^Too weak\./, "even if it looks like enough when rounded");
+  assert.match(words.strength("stall", { holds: 1000, needs: 1.5, at: [0, 0, 0], on: "" }), /Hardly anything/);
+});
+
+test("never passes off old numbers as today's", () => {
+  assert.equal(words.outOfDate({ old: [], version: "back cage v1.8" }), "");
+  assert.equal(words.outOfDate({ old: ["shape", "loads"], version: "back cage v1.8" }), "The part has changed since back cage v1.8, and he pulls and pushes on it differently by now.");
+});
+
 test("tells apart what is wrong in a clash", () => {
   assert.equal(words.clashKind({ gap: -4.9, note: "In the room kept for: plug a." }), "way");
   assert.equal(words.clash({ gap: -4.9, ok: false, note: "In the room kept for: plug a." }), "4.9 mm in the way");

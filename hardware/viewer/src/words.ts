@@ -1,6 +1,6 @@
 // The words and numbers on the page.
 
-import type { Clash, Part, Wire } from "./format.ts";
+import type { Clash, Kind, Part, Strength, StressMap, Wire } from "./format.ts";
 
 export const LAYER_NAMES = {
   shell: "Shell", frame: "Frame", servo: "Servos", electronics: "Electronics", wire: "Wires", screw: "Screws",
@@ -65,6 +65,35 @@ export function clash({ gap, ok, note = "" }: Pick<Clash, "gap" | "ok"> & { note
   if (gap > 0) return `Only ${mm(gap)} apart`;
   return clashKind({ gap, note }) === "way" ? `${mm(-gap)} in the way` : `${mm(-gap)} overlap`;
 }
+
+/** The kinds of moments that load the frame: on a button, and in a sentence. */
+export const KINDS: Record<Kind, { name: string; when: string; about: string }> = {
+  walk: { name: "Walking", when: "he walks", about: "Walking, turning, looking around, and every shove that he survives." },
+  getup: { name: "Getting up", when: "he gets up", about: "Getting up after a fall." },
+  fall: { name: "Falling", when: "he falls", about: "Falling over, pushed or by himself, and when the power goes." },
+  stall: { name: "Blocked servo", when: "a servo is blocked", about: "A servo pushes its hardest while something holds it." },
+};
+export const ANY_KIND = "The hardest moment of each spot: walking, getting up, falling or a blocked servo.";
+
+export const times = (value: number) => (value >= 100 ? "far more" : `${value >= 10 ? Math.round(value) : value.toFixed(2)} times`);
+
+/** How strong a part is in one kind of moment, in a sentence. */
+export function strength(kind: Kind, { holds, needs, hardest, hardest_needs }: Strength): string {
+  const { when } = KINDS[kind];
+  if (holds >= 100) return `Hardly anything reaches it when ${when}.`;
+  const short = holds < needs || (hardest && hardest_needs && hardest < hardest_needs) ? "Too weak. " : "";
+  if (!hardest || !hardest_needs) return `${short}It holds ${times(holds)} what comes when ${when}, and needs ${times(needs)}.`;
+  return `${short}It holds ${times(holds)} what comes in 99 of 100 falls, and needs ${times(needs)}. In the hardest one it holds ${times(hardest)}, and needs ${times(hardest_needs)}.`;
+}
+
+/** Why the numbers of a part are out of date, or nothing. */
+export function outOfDate({ old, version }: Pick<StressMap, "old" | "version">): string {
+  if (!old.length) return "";
+  const why = [old.includes("shape") && `the part has changed since ${version}`, old.includes("loads") && "he pulls and pushes on it differently by now"].filter(Boolean);
+  return `${upper(why.join(", and "))}.`;
+}
+
+export const day = (when: string) => new Date(`${when}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
 /** The pose in which they clash, such as "Left knee at 30°". */
 export const poseText = (pose: Record<string, number> = {}) =>

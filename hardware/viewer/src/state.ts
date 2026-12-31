@@ -11,8 +11,8 @@ export type State = {
   hidden: ReadonlySet<string>;
   ghosts: ReadonlySet<string>;
   layers: Readonly<Partial<Record<Layer, "ghost" | "hidden">>>;
-  /** Show only these. The rest is a ghost or gone. */
-  focus: { ids: ReadonlySet<string>; rest: "ghost" | "hidden" } | null;
+  /** Show only these. The rest is a ghost or gone. With `most`, only those are solid, and the others of these are ghosts too. */
+  focus: { ids: ReadonlySet<string>; rest: "ghost" | "hidden"; most?: ReadonlySet<string> } | null;
   /** Show only shapes that are guesses. */
   guesses: boolean;
   /** Parts pulled off by hand, in the frame of the body they sit on. */

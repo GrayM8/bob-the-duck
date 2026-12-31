@@ -75,7 +75,13 @@ export class View {
     if (this.whole) this.frame(points);
   }
   turn(name: ViewName) {
-    const [around, up] = VIEWS[name];
+    this.turnTo(...(VIEWS[name] as unknown as [number, number]));
+  }
+  /** Where one looks from: degrees around and up, and how far away. */
+  get from() {
+    return { around: this.goal.around, up: this.goal.up, far: this.goal.far };
+  }
+  turnTo(around: number, up: number) {
     // The short way around
     this.goal.around = this.now.around + ((((around - this.now.around) % 360) + 540) % 360) - 180;
     this.goal.up = up;

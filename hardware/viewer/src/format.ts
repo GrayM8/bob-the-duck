@@ -94,6 +94,42 @@ export type RobotFile = {
   steps: Step[];
 };
 
+/** The kinds of moments that load the frame, in the order of the numbers in stress.json. */
+export const KINDS = ["walk", "getup", "fall", "stall"] as const;
+export type Kind = (typeof KINDS)[number];
+/** How many times it holds what a kind of moment brings, how many times it should, and its weakest spot: where, and on which of the
+ *  parts that were calculated in one piece. In falls `holds` counts
+ *  for 99 of 100, and the hardest one has a number of its own. */
+export type Strength = { holds: number; needs: number; at: Vec; on: string; hardest?: number; hardest_needs?: number };
+/** One frame part as it was calculated. Its numbers are for boxes of space, `size` of them from number `first` on. */
+export type StressMap = {
+  first: Vec;
+  size: Vec;
+  version: string;
+  when: string;
+  commit: string;
+  kinds: Record<Kind, Strength>;
+  /** The kind that decides. */
+  worst: Kind;
+  /** Which recording of his falls, such as falls-2. */
+  falls?: string;
+  /** Why its numbers are out of date: the part has another shape now, or has to carry something else. */
+  old: ("shape" | "loads")[];
+};
+/** What stress.json holds. hardware/model/stress_map.py writes it. */
+export type StressFile = {
+  /** How wide a box is, in mm. */
+  box: number;
+  /** A box holds 1 for nothing and 1 + fine where the plastic cracks. 0 is outside of the part. */
+  fine: number;
+  maps: StressMap[];
+  parts: Record<string, { map: number; mirrored: boolean }>;
+  /** Frame parts without any numbers so far. */
+  without: string[];
+  /** All boxes, one byte each, zipped, in base64: x runs fastest, then y, z, the kind and the map. */
+  data: string;
+};
+
 /** A shape nobody has checked against the real part or its drawing. */
 export const isGuess = (part: Part) =>
   part.shape.truth === "estimated" || part.shape.truth === "placeholder";

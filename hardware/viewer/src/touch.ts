@@ -24,8 +24,8 @@ const at = new Vector3();
 const cutAway = (point: Vector3, cuts: Vector4[]) =>
   cuts.some((cut) => (cut.x || cut.y || cut.z) && cut.x * point.x + cut.y * point.y + cut.z * point.z > cut.w + 0.001);
 
-/** The first solid thing on the way from the camera through a spot on the screen (-1 to 1). */
-export function hit(robot: Robot, camera: Camera, x: number, y: number, ghosts = false): Hit | null {
+/** The first solid thing on the way from the camera through a spot on the screen (-1 to 1). ghosts: which see-through things count too. */
+export function hit(robot: Robot, camera: Camera, x: number, y: number, ghosts: (id: string) => boolean = () => false): Hit | null {
   caster.setFromCamera(at.set(x, y, 0) as never, camera);
   const { ray } = caster;
   const cuts = look.light.cuts.value;
@@ -48,7 +48,7 @@ export function hit(robot: Robot, camera: Camera, x: number, y: number, ghosts =
     if (!best || far < best.far) best = { thing, at: spot.clone(), far };
   };
   for (const thing of robot.things.values()) {
-    if (!thing.mesh.visible || thing.shown < 0.5 || (thing.showing === "ghost" && !ghosts)) continue;
+    if (!thing.mesh.visible || thing.shown < 0.5 || (thing.showing === "ghost" && !ghosts(thing.id))) continue;
     const { mesh } = thing;
     back.copy(mesh.matrixWorld).invert();
     local.copy(ray).applyMatrix4(back);
@@ -77,6 +77,30 @@ function near(thing: Thing & { tube: { points: Vector3[]; spot(share: number, in
     a.copy(b);
   }
 }
+
+/** From where a spot on a part can be seen best: degrees around and up, as near to where one looks from now as there is room. */
+export function bestView({ mesh }: PartView, spot: Vector3, around: number, up: number): { around: number; up: number } {
+  const shape = tree(mesh.geometry), way = new Vector3(), free: [number, number][] = [];
+  back.copy(mesh.matrixWorld).invert();
+  // The spot may lie a little inside the part
+  const skin = shape.closestPointToPoint(spot.clone().applyMatrix4(back))!.point;
+  const open = (turn: number, lift: number) => {
+    const flat = Math.cos(lift * RAD);
+    way.set(Math.cos(turn * RAD) * flat, Math.sin(turn * RAD) * flat, Math.sin(lift * RAD));
+    local.direction.copy(way.transformDirection(back));
+    local.origin.copy(skin).addScaledVector(way, 0.5);
+    return !shape.raycastFirst(local, DoubleSide);
+  };
+  for (let lift = -60; lift <= 80; lift += 20) for (let turn = -180; turn < 180; turn += 20) if (open(around + turn, lift)) free.push([around + turn, lift]);
+  const apart = ([a, b]: [number, number], [c, d]: [number, number]) =>
+    Math.acos(Math.min(1, Math.sin(b * RAD) * Math.sin(d * RAD) + Math.cos(b * RAD) * Math.cos(d * RAD) * Math.cos((a - c) * RAD))) / RAD;
+  // Much room all around counts most: from the edge of what is free, one looks along the surface
+  const room = ([turn, lift]: [number, number]) => free.reduce((sum, other) => sum + (apart([turn, lift], other) < 60 ? Math.cos(other[1] * RAD) : 0), 0);
+  const worth = (one: [number, number]) => room(one) * 6 - apart(one, [around, up]);
+  const [best] = free.map((one) => ({ one, worth: worth(one) })).sort((a, b) => b.worth - a.worth);
+  return best ? { around: best.one[0], up: best.one[1] } : { around, up };
+}
+const RAD = Math.PI / 180;
 
 /** The shortest line between two parts as they are now, or null where they overlap. */
 export function gap(one: PartView, two: PartView): { from: Vector3; to: Vector3; far: number } | null {
