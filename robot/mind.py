@@ -13,6 +13,7 @@ import numpy as np
 import onnxruntime as ort
 
 from course import Course
+from dozing import Dozing
 from falling import Falling
 from servo_watch import EASY, SLOWLY, Do, ServoWatch
 from steady import Plain, Settings, Steady
@@ -99,6 +100,7 @@ class Mind:
     ROOM = np.radians(3)  # it aims no nearer than this to a joint's end stop
     HOLD_COURSE = True  # keeps to the direction it is told, see course.py
     LET_GO = True  # takes the force out of its servos in a fall, see falling.py
+    DOZES = True  # his legs hold still while nobody wants anything, see dozing.py
     ACTION_SCALE = 0.25
     STEP_PERIOD = STEP_PERIOD
     MEMORY = 4  # how many past ticks the policies see, now included
@@ -208,6 +210,7 @@ class Mind:
         self.seen = None
         self.leveler = Steady(self.LEVEL, Plain) if self.LEVEL else None
         self.course = Course()
+        self.dozing = Dozing()
 
     def observe(self) -> np.ndarray:
         walking = self.doing == "walking"
@@ -242,10 +245,15 @@ class Mind:
         before = self.targets
         if self.doing == "walking":
             self.slowly = np.inf
-            self.action = self.policy.run(None, {"obs": self.observe()[None]})[0][0]
+            seen = self.observe()
+            still = self.doze() if self.DOZES else None
+            if still is None:
+                self.action = self.policy.run(None, {"obs": seen[None]})[0][0]
             self.targets = self.stand.copy()
             self.targets[self.legs] += self.ACTION_SCALE * self.action
             self.targets = self.keep_off_the_stops(self.targets)
+            if still is not None:
+                self.targets[self.legs] = still
             self.targets[self.head] = self.head_pose
             if self.leveler:
                 turning, down = self.seen[-1][:2]
@@ -273,6 +281,13 @@ class Mind:
         for joint, goal in self.instead.items():
             self.targets[joint] = goal
         self.time += TICK
+
+    def doze(self) -> np.ndarray | None:
+        """Goals for his legs while they hold still. None: the walk has them."""
+        wanted = np.abs(self.command).max() > 0 or self.rest
+        well = not self.instead and not self.easy and np.min(self.strength) >= 1
+        turning, down, angles, _ = self.sense()
+        return self.dozing.step(well and not wanted, down, turning, angles[self.legs], self.head_pose, self.targets[self.legs])
 
     def choose(self):
         """In a fall: let go until it has come to rest, hold still, get up, then walk on."""

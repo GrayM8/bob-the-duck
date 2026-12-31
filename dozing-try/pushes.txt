@@ -1,0 +1,17 @@
+4 robots, 6 directions, sole x1, look (0.0, 0.0, 0.0, 0.0), 1172 s; {'awake': [('awake', 'walking')], 'frozen': [('asleep', 'walking')]}
+falls of 24                awake    frozen
+trunk 2 N 0.5 s                0         0   woke after 0.00 0.57
+trunk 3 N 0.5 s                1         1   woke after 0.00 0.08
+trunk 5 N 0.5 s                3         3   woke after 0.00 0.05
+trunk 8 N 0.5 s                8        10   woke after 0.00 0.04
+head 2 N 0.5 s                 1         1   woke after 0.00 0.08
+head 3 N 0.5 s                 4         3   woke after 0.00 0.06
+head 5 N 0.5 s                14        12   woke after 0.00 0.04
+trunk 2 N 3 s                  0         0   woke after 0.00 3.07
+trunk 3 N 3 s                  1         4   woke after 0.00 0.08
+head 2 N 3 s                   6         5   woke after 0.00 0.08
+shove 0.2 m/s                  0         0   woke after 0.00 0.02
+shove 0.3 m/s                  0         0   woke after 0.00 0.02
+shove 0.4 m/s                  1         0   woke after 0.00 0.02
+shove 0.5 m/s                  2         1   woke after 0.00 0.02
+all                           41        40   woke after 0.00 0.04
