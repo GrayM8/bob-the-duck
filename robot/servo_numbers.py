@@ -5,6 +5,7 @@
     uv run servo_numbers.py COM5 --from "neck"         # carry on where you stopped
     uv run servo_numbers.py COM5 --move "neck"         # move one that has its number slowly both ways
     uv run servo_numbers.py COM5 --antennas            # the two small ones, on their own adapter with 5 V
+    uv run servo_numbers.py COM5 --only "right antenna"
 
 COM5 stands for the adapter's port, on the robot's own computer /dev/ttyACM0. Leave it out if there is only one adapter.
 
@@ -36,6 +37,7 @@ P = 21
 OUR_P = dict(CHUNKS)[P][0]  # not the 32 that is stored in new ones
 LOCK = {STS3215: 55, SCS0009: 48}
 CALLED = {about["called"]: joint for joint, about in MAP["joints"].items()}
+ANTENNAS = {about["called"]: name for name, about in antennas.SERVOS.items()}
 CAPS = "at both yellow caps, which belong on B, and at the charger"
 
 
@@ -244,10 +246,10 @@ class Bench:
         self.say(f"Good. The {about['called']} can turn 60 degrees both ways from there, and no further.")
 
 
-def run(bench: Bench, jobs: list, please) -> int:
+def run(bench: Bench, jobs: dict, please: str) -> int:
     """One after the other, each as often as it takes. How many are done."""
     done = 0
-    for k, (called, job) in enumerate(jobs):
+    for k, (called, job) in enumerate(jobs.items()):
         while True:
             bench.say(f"\n{k + 1} of {len(jobs)}: {called}")
             if bench.ask(f"{please} Then press Enter, or q to stop. ").strip().lower() == "q":
@@ -259,7 +261,7 @@ def run(bench: Bench, jobs: list, please) -> int:
             except Wrong as why:
                 bench.say(f"STOP. {why}")
             except NoAnswer as why:
-                bench.say(f"STOP. {why} Is its plug loose?")
+                bench.say(f"STOP. {why} Is its plug loose, or did its volts sag? Then it starts anew.")
     return done
 
 
@@ -279,28 +281,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("port", nargs="?", help="the adapter's port, such as COM5 or /dev/ttyACM0")
     which = parser.add_mutually_exclusive_group()
-    which.add_argument("--only", choices=CALLED, metavar="SERVO", help="number a single one, whatever number it has now")
-    which.add_argument("--from", dest="start", choices=CALLED, metavar="SERVO", help="begin with this one")
+    which.add_argument("--only", choices=[*CALLED, *ANTENNAS], metavar="SERVO", help="number a single one, whatever number it has now")
+    which.add_argument("--from", dest="start", choices=[*CALLED, *ANTENNAS], metavar="SERVO", help="begin with this one")
     which.add_argument("--move", choices=CALLED, metavar="SERVO", help="move one slowly both ways, to test it")
     which.add_argument("--antennas", action="store_true", help="the two small ones, on their own adapter with 5 V")
     options = parser.parse_args()
+    small = options.antennas or (options.only or options.start or options.move) in ANTENNAS
 
-    bench = Bench(the_port(options.port), small=options.antennas)
+    bench = Bench(the_port(options.port), small)
     please = "Pull the charger's round plug. Plug in one new servo and nothing else. Put the charger back in."
-    if options.antennas:
+    if small:
         please = "Switch the 5 V off. Plug in this antenna servo and nothing else. Switch the 5 V back on."
-        jobs = [(about["called"], lambda name=name: bench.antenna(name)) for name, about in antennas.SERVOS.items()]
-    elif options.move:
-        please = "Plug in only this servo, with the charger pulled. Put the charger back in."
-        jobs = [(options.move, lambda: bench.move(CALLED[options.move]))]
-    elif options.only:
-        jobs = [(options.only, lambda: bench.one(CALLED[options.only], again=True))]
+        jobs = {called: lambda name=name: bench.antenna(name) for called, name in ANTENNAS.items()}
     else:
-        names = list(CALLED)
-        names = names[names.index(options.start) if options.start else 0 :]
-        jobs = [(name, lambda name=name: bench.one(CALLED[name], first=name == list(CALLED)[0])) for name in names]
+        first = None if options.only else next(iter(CALLED))
+        jobs = {name: lambda name=name: bench.one(CALLED[name], again=name == options.only, first=name == first) for name in CALLED}
+    if options.move:
+        please = "Plug in only this servo, with the charger pulled. Put the charger back in."
+        jobs = {options.move: lambda: bench.move(CALLED[options.move])}
+    elif options.only:
+        jobs = {options.only: jobs[options.only]}
+    elif options.start:
+        jobs = dict(list(jobs.items())[list(jobs).index(options.start) :])
     done = run(bench, jobs, please)
-    print(f"\n{done} of {len(jobs)} done." + (" Pull the charger now." if not options.antennas else ""))
+    print(f"\n{done} of {len(jobs)} done." + ("" if small else " Pull the charger now."))
 
 
 if __name__ == "__main__":

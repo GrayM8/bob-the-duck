@@ -6,6 +6,7 @@ import random
 import pytest
 
 import antennas
+import servo_numbers
 from pretend_servos import PretendPort, PretendServo, PretendTime
 from servo_bus import NoAnswer
 from servo_numbers import CALLED, MARGIN, NEAR, Bench, Wrong, run
@@ -69,10 +70,37 @@ def test_all_14_in_a_row():
         person.port.servos[:] = [todo.pop(0)]
 
     person.does["new servo"] = next_one
-    jobs = [(name, lambda name=name: person.bench.one(CALLED[name])) for name in CALLED]
+    jobs = {name: lambda name=name: person.bench.one(CALLED[name]) for name in CALLED}
     assert run(person.bench, jobs, "Plug in a new servo.") == 14
     assert [servo.stored[5] for servo in done] == list(NUMBER.values())
     assert not any("STOP" in line for line in person.heard)
+
+
+@pytest.mark.parametrize(
+    "words, small, numbers",
+    [
+        (["--from", "head turn"], False, [33, 34]),
+        (["--only", "left knee"], False, [14]),
+        (["--only", "right antenna"], True, [42]),
+        (["--from", "left antenna"], True, [41, 42]),
+        (["--antennas"], True, [41, 42]),
+    ],
+)
+def test_the_options(monkeypatch, capsys, words, small, numbers):
+    done, servos = [], [new(kind="SCS0009" if small else "STS3215", volts=5.0 if small else 12.4) for _ in numbers]
+    person = Person()
+
+    def next_one():
+        done.append(servos.pop(0))
+        person.port.servos[:] = done[-1:]
+
+    person.does["nothing else"] = next_one
+    monkeypatch.setattr(servo_numbers, "the_port", lambda name: person.port)
+    monkeypatch.setattr(servo_numbers, "Bench", lambda port, small: Bench(port, small, person.ask, person.heard.append, person.time, person.time.sleep))
+    monkeypatch.setattr("sys.argv", ["servo_numbers.py", "COM5", *words])
+    servo_numbers.main()
+    assert [servo.stored[5] for servo in done] == numbers
+    assert f"{len(numbers)} of {len(numbers)} done." in capsys.readouterr().out
 
 
 def test_two_new_ones_at_once():

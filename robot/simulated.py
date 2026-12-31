@@ -14,7 +14,7 @@ from sensors import World, mount
 from sim import JOINTS, LIMITS, STEPS_PER_TICK, TICK, Bob, build_model, our_robot, place_on
 
 import room
-from robot import State
+from robot import Reading, Said, State
 from senses import Senses
 from servo_watch import EASY, PLUGS, SLOWLY, Do, Heard, ServoWatch
 
@@ -260,6 +260,22 @@ class SimulatedRobot:
             warning=duck.do.warning,
             stay=duck.do.stay,
         )
+
+    def said(self) -> Said:
+        """Like the real ones, but none of them ever says anything wrong. They only go silent."""
+        duck, servos = self.duck, self.duck.servos
+        if not servos:
+            return Said()
+        amps = servos.servo.amps(servos.motor()[self.motors])
+        speeds = duck.data.qvel[duck.qvel]
+        load = np.abs(amps * servos.servo.ohms + servos.servo.kt * speeds) / servos.volts
+        return Said({
+            joint: None if duck.silent[i] else Reading(
+                angle=float(duck.data.qpos[duck.qpos][i]), speed=float(speeds[i]), load=float(load[i]),
+                volts=round(float(servos.volts), 1), celsius=float(self.heat[i]), amps=abs(float(amps[i])),
+            )
+            for i, joint in enumerate(JOINTS)
+        })
 
     def sights(self):
         new, self.new = self.new, []

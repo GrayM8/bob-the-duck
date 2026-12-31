@@ -204,6 +204,7 @@ A two-legged robot sways left and right with every step, and a head that sways w
 uv run servo_numbers.py COM5                       # the 14 big ones, and it says what to plug in next
 uv run servo_numbers.py COM5 --move "neck"         # moves one that has its number slowly both ways
 uv run servo_numbers.py COM5 --antennas            # the two small ones, later, on their own adapter with 5 V
+uv run servo_numbers.py COM5 --only "left knee"    # a single one. --from "neck" carries on there
 ```
 
 - It writes the number and what stays in the servo for good (`[stored]` in `servo_settings.toml`): most force, both ends of its joint and 5 degrees more, no waiting before it answers. Then it reads all of it back, moves the servo 15 degrees both ways, and leaves it in the middle for its horn.
@@ -222,6 +223,14 @@ uv run switch_on.py --stand    # then they move slowly into the pose he stands i
 - **A servo whose volts dipped starts again without its settings.** He looks at one servo per round, notices that within 0.3 s, and writes them again.
 - **A wrong bit** shows in the checksum, but one in 256 slips through. A joint that seems to turn faster than 20 rad/s is not believed.
 
+**He writes down how he is doing** (`diary.py`), in place of tests: once a minute the current, volts and heat of every servo, wrong answers for each plug, late rounds and how long he walked, and at once every fall and every problem. No pictures, no sound, not where he was, and nothing leaves the robot. The files are in `bob-diary` in his home folder and never take more than 5 MB, which is about 140 hours. Then the oldest day goes. After every 20 hours of walking the page asks somebody to look at his cables.
+
+```
+uv run diary.py                # what is in there
+uv run diary.py --looked       # somebody has looked at the cables
+uv run main.py --diary FOLDER  # the simulated robot keeps one only when it is told where
+```
+
 What only real ones can show: whether all 14 answer to one question, one after the other, and still do when one of them is missing (an open rewrite of their program does). How fast they answer. That a servo's count grows clockwise (two sources say so). The unit of its speed. Whether the adapter sends back what it is told, which would do no harm.
 
 ## What is where
@@ -234,6 +243,7 @@ What only real ones can show: whether all 14 answer to one question, one after t
 - `falling.py`: notices a fall from the motion sensor, early enough to let go. The simulator runs the same code, and [`judge_safety.py`](../training/) tests its limits.
 - `servo_settings.toml`: what the robot has to write into its servos after every power-up, with the reason and the source for each value. The driver for the real servos and the simulator both read it.
 - `robot.py`: what the rest may ask of a robot. `simulated.py` answers it with the simulator, in the room from `room.py`.
+- `diary.py`: what he writes down while he is used, see above.
 - `control.py`: the rules above. It runs in the robot's own thread, together with the walking.
 - `steady.py`: keeps the head calm, see above. The simulator and the training use the same file.
 - `server.py`: the web server and one WebSocket per page. Messages are defined in [`shared/`](../shared/).
@@ -252,4 +262,4 @@ uv run pytest
 cd page && npm test
 ```
 
-`test_control.py` has the safety rules, `test_servos.py` and `test_servo_numbers.py` the real servos, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.
+`test_control.py` has the safety rules, `test_servos.py` and `test_servo_numbers.py` the real servos, `test_diary.py` what he writes down, `test_blocked.py` and `test_steps.py` noticing that something is in the way, `test_edges.py` the edges, `test_wander.py` the wandering, `test_steady.py` the calm head, `test_server.py` talks to the server like a page would or shouldn't, and `test_page.py` drives in a real browser. Windows may ask about that browser's network access. It doesn't need any.

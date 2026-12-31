@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from aiohttp import WSMsgType, web
 
 from control import Control
+from diary import Diary
 from edges import Edges
 from messages import VERSION, BadMessage, read
 from robot import Robot
@@ -34,10 +35,12 @@ HEADERS = {
 
 
 class Server:
-    def __init__(self, robot: Robot, built: Path, names: set[str], addresses: list[str]):
+    def __init__(
+        self, robot: Robot, built: Path, names: set[str], addresses: list[str], diary: Diary | None = None
+    ):
         """built: the folder with the page. names: the hosts this may be reached under.
         addresses: this computer's own, that the video may leave from."""
-        self.robot = robot
+        self.robot, self.diary = robot, diary
         self.built = built
         self.names = names
         self.control = Control(Edges() if robot.DEPTH else None)
@@ -73,9 +76,14 @@ class Server:
 
     def move(self):
         """The robot's own thread. Nothing the web server does can hold it up."""
+        before = time.perf_counter()
         try:
             while self.running:
                 self.state = self.robot.read()
+                now = time.perf_counter()
+                if self.diary:
+                    self.diary.step(self.state, self.robot.said(), now - before)
+                before = now
                 for sight in self.robot.sights():
                     self.control.see(sight)
                 orders = self.control.step(self.state, time.perf_counter())
@@ -91,6 +99,8 @@ class Server:
             self.loop.call_soon_threadsafe(give_up)
         finally:
             self.robot.stop()
+            if self.diary:
+                self.diary.close(self.robot.said())
 
     # --- Who may talk to it
 
@@ -202,7 +212,7 @@ class Server:
             "camera": self.video.on,
             "watching": len(self.video.tracks),
             "problem": state.problem,
-            "warning": state.warning,
+            "warning": state.warning or (self.diary.warning if self.diary else ""),
             **self.control.report(page, now),
         }
 

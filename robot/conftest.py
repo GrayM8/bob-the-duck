@@ -10,7 +10,7 @@ import pytest
 from aiohttp import web
 
 sys.path.insert(0, str(Path(__file__).parent))
-from robot import State
+from robot import Said, State
 from server import Server, new_loop
 
 PAGE = Path(__file__).parent / "page" / "dist"
@@ -37,6 +37,9 @@ class PretendRobot:
 
     def read(self):
         return self.state
+
+    def said(self):
+        return Said()
 
     def sights(self):
         return []
