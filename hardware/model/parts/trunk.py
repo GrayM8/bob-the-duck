@@ -65,7 +65,7 @@ PARTS = {
     "battery_cradle": _printed("battery_cradle", "Battery cradle", "Holds the battery, the charging jack and the power button, so the tail comes off without wires.", ASA, 48.7),
     "battery_bar": _printed("battery_bar", "Battery bar", "A fork that goes across behind the battery, past its wires, and keeps it in.", NYLON, 6.3),
     "button_key": _printed("button_key", "Power button", "The small black key on the back. Push it in and he is on, push it again and he is off. It is flush while he is on.", ASA, 0.72),
-    "button_housing": _printed("button_housing", "Power button's housing", "Guides the key, holds the little board with the switch, and leads the light to its slit.", ASA, 4.0),
+    "button_housing": _printed("button_housing", "Power button's housing", "Guides the key, holds the little board with the switch, and leads the light to its slit.", ASA, 3.6),
     "light_bar": _printed("light_bar", "Light bead", "The clear bead in the slit over the power button. It shines while he is on.", CLEAR, 0.0335),
     "neck_head_link": _printed("neck_head_link", "Nod and turn link", "Joins the servo that nods the head to the one that turns it. The whole head hangs on its post.", NYLON, 37.8),
     "nod_cheek": _printed("nod_cheek", "Nod cheek", "The right side of the nod and turn link. Take it off to get at the nod servo.", NYLON, 4.0),

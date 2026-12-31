@@ -161,7 +161,7 @@ def put(name, body, shape, color, finish="plastic"):
 def build(fn):
     global P_
     here = OUT / "parts"; here.mkdir(parents=True, exist_ok=True)
-    key = hashlib.md5((LIB_SRC + repr([(np.round(n, 6).tolist(), round(float(k), 5)) for n, k in TRUNK.pl]) + repr((STEP, XF, XT)) + inspect.getsource(fn) + (inspect.getsource(leg) if "leg" in fn.__name__ else "") + (FRAME_SRC if fn.__name__ in ("trunk", "power") else "")).encode()).hexdigest()[:16]; name = fn.__name__; f = here / f"{name}_{key}.pkl"
+    key = hashlib.md5((LIB_SRC + repr([(np.round(n, 6).tolist(), round(float(k), 5)) for n, k in TRUNK.pl]) + repr((STEP, XF, XT)) + inspect.getsource(fn) + (inspect.getsource(leg) if "leg" in fn.__name__ else "") + (inspect.getsource(mounts) + inspect.getsource(collar_holds) + repr((HEAD, WAY, BRASS, DEEP, BITE)) if fn.__name__ == "trunk" else "") + (FRAME_SRC if fn.__name__ in ("trunk", "power") else "")).encode()).hexdigest()[:16]; name = fn.__name__; f = here / f"{name}_{key}.pkl"
     if f.exists(): return pickle.load(open(f, "rb"))
     t = time.time(); P_ = []; fn(); print(f"built {name}: {len(P_)} parts, {time.time() - t:.1f} s", flush=True)
     for o in here.glob(f"{name}_{'?' * 16}.pkl"): o.unlink()
@@ -204,7 +204,91 @@ def cable_notch(s):
     cut = fuse(prism("side", way, *sorted((s * 30, s * 75))), flare(way, 0, -1))
     # outside, the wall has three levels: the plain one, the lip along its lower edge, and the raised cover of the hip block
     return fuse(cut, flare([(x0, 24), *way[1:3], (-48.4, top), (-48.4, 24)], 2.41, 1), flare([(x0, -40), (x0, 27), (-50, 27), (-50, -40)], 3.6, 1), flare([(-50, -40), (-50, top), *way[3:5], (x1, -40)], 5.9, 1))
-LATCH_SCREWS, LATCH_TOP = ((-20.5, 64.5), (20.5, 64.5)), -146.4   # y and z of the tail catch's two screws, and x of their flat heads' tops
+SIDE = Vector(0, 124, -10).normalized(), Vector(24, 60 - 6 * 10 / 124, 84)   # the chest's left wall: its way out, and where its screw goes through its outside
+FRONT = Vector(103, 0, -103 * T15).normalized(), lambda y: Vector(70 - (92 - 53) * T15, y, 53)   # the same for the chest's lower two front screws
+COLLAR_HOOK = 15, 24   # y of the collar's hook behind. There is none on the right, because the turn servo's cable swings there
+AIR, KEY_Z = 1.2, 63.0   # mm between the tail's ribs and the cage's towers, and how high the tail's screw sits
+HEAD, WAY, BRASS, DEEP, BITE = 3.0, 1.7, 2.1, 7.2, 1.45   # M3: radius of the room for a button head, of a screw's way through, and of an insert's hole, how deep that hole is, and the radius of a hole that a screw cuts its thread into
+def mounts(front, mid, tail, pan, rear):
+    """What holds the covers. Middle: four hooks under the edges of the front deck's roof. Chest: two screws into the middle and two into the
+    front belly. Bellies: one screw each from below into the hip carrier. Tail: four tongues under the middle's edge, and one screw into the
+    back cage that stays in the tail. Collar: a hook on the left under the middle, and two tongues that the chest lies on."""
+    def bar(o, d, r, lo, hi): return rod(o + d * lo, o + d * hi, r)
+    def drop(o, d, r, lo, hi, up, root, far):   # a round post that prints lying down: pointed toward the bed, and with a rib under it from the wall at root to its free end
+        a = o + d * lo; k = r / math.sqrt(2); side = d.cross(up).normalized(); high = side.cross(d).normalized()
+        rib = [o + d * u + high * v - side for u, v in ((far, 0), (far, -2 * k + 1), (root, -2 * k + 1 - abs(far - root)), (root, 0))]
+        return fuse(rod(a, o + d * hi, r), extrude(make_face(Polyline(*[a + side * i + high * j for i, j in ((-k, -k), (0, -2 * k), (k, -k), (0, 0))], close=True)), hi - lo, dir=d), extrude(make_face(Polyline(*rib, close=True)), 2, dir=side))
+    for s in (1, -1):
+        m = (lambda v: v) if s > 0 else (lambda v: Vector(v.X, -v.Y, v.Z)); R = lambda pts: Region("side", pts, *sorted((s * 20, s * 90)))
+        # chest to the middle: the screw recess at the side is a real one
+        d, o = m(SIDE[0]), m(SIDE[1])
+        front = fuse(front, TRUNK.skin(R(cut45(21.8, 29.4, 78.6, 96, 2)), -3.4, -2)) - bar(o, d, HEAD, -1.3, 6) - bar(o, d, WAY, -9, 6)
+        mid = fuse(mid, TRUNK.skin(R(cut45(12, 29.2, 78.8, 88.8, 2)), -5.7, -3.7) - TRUNK.skin(R(rectp(21.2, 40, 60, 100)), -3.7, 0), drop(o, d, BRASS + 1.8, -11.7, -3.7, Vector(0, 0, -1), -5.6, -11.7) & TRUNK(-3.7)) - bar(o, d, BRASS, -3.7 - DEEP, -3)
+        # chest to the front belly
+        d, o = FRONT[0], FRONT[1](s * 35); lo, hi = sorted((s * 29.5, s * 40.5)); a, b = sorted((s * 34, s * 36)); up = Vector(0, 0, 1)
+        front = front - bar(o, d, HEAD, .2, 6) - bar(o, d, WAY, -9, 6)
+        pan = fuse(pan, TRUNK.skin(Region("front", cut45(lo, hi, 34, 58, 3, "0011"), 20, 100), -7.7, -5.6), TRUNK.skin(Region("front", rectp(a, b, 1, 56), 20, 100), -11.5, -7) & box(27, 100, -90, 90, 1, 90), drop(o, d, BRASS + 1.8, -10.6, -2.6, up, -5.7, -2.6)) - bar(o, d, BRASS, -2.6 - DEEP, -1)
+        # the chest's upper two recesses are empty, but an M3 x 6 can cut its thread there: a thin skin closes the hole until then
+        o = Vector(70 - (92 - 77) * T15, s * 29.5, 77)
+        front = fuse(front - bar(o, d, HEAD, .2, 6), drop(o, d, 3, -6.8, -2, Vector(0, 0, -1), -2.2, -6.8)) - bar(o, d, BITE, -9, -.2)
+        # middle onto the deck: a rib on top of the roof's edge and a hook under it, where the deck's outer wall is cut out at 45 degrees
+        for x0, x1, top in ((-54, -45.5, lambda x: 26.9 - x), (-20.6, -12, lambda x: 91.9 + x)):
+            low = min(top(x0), top(x1)) - 1.5
+            fin = prism("front", [(s * 47.6, 85.9), (s * 47.6, 89), (s * 60, 101.4), (s * 60, low - 4), (s * 52.5, low - 4), (s * 48, low), (s * 48, 85.9)], x0, x1) & TRUNK(-3)
+            fin = fin - prism("side", [(x0 - 1, top(x0 - 1)), (x1 + 1, top(x1 + 1)), (x1 + 1, 85.9), (x0 - 1, 85.9)], *sorted((s * 40, s * 49.95)))
+            mid = fuse(mid, fin)
+        # a block on each side pushes on the rear edge of the deck's roof when the tail pushes the middle forward in a fall, so that the hooks don't have to: the rear ones have 0.3 mm of air there
+        # low enough for the hip servo's cable to pass over it. It needs a small support in the print
+        stop = prism("top", [(-59.15, s * 38), (-59.15, s * 44.6), (-54.6, s * 50.2), (-54.6, s * 60), (-66.2, s * 60), (-66.2, s * 45), (-63.6, s * 42.4), (-61.8, s * 42.4), (-61.8, s * 38)], 81.6, 120)
+        mid = fuse(mid, stop & prism("front", [(s * 37, 81.6), (s * 60, 81.6), (s * 60, 102), (s * 50, 92), (s * 50, 88), (s * 37, 88)], -70, -50) & TRUNK(-3))
+        # tail to the middle: it goes on and off along a slope of 45 degrees, because the power button's key stands out there. So the upper tongues lie under a slanted end of the
+        # middle's edge, along that way, and the lower ones only keep the sides from spreading
+        lo, hi = sorted((s * 23.5, s * 36.5)); mid = mid - prism("side", [(-66.5, 106.1), (-64.2, 103.8), (-64.2, 95), (-72, 95), (-72, 106.1)], lo, hi)
+        lo, hi = sorted((s * 24, s * 36)); tail = fuse(tail, prism("side", [(-71, 108), (-66.8, 108), (-66.8, 106), (-63.8, 103), (-63.8, 101.9), (-66.9, 101.9), (-71, 106)], lo, hi) & TRUNK(-1.5))
+        down_there = R([(-70.5, 50), (-66.9, 50), (-62.3, 45.4), (-62.3, 36), (-70.5, 36)])
+        behind = box(-71, -66.9, -90, 90, 0, 140)
+        tail = fuse(tail, *[fuse(TRUNK.skin(q, -6.9, -4.9), TRUNK.skin(q, -6.9, -2) & behind) for q in (down_there,)], prism("front", [(s * 49.3, 49.9), (s * 57, 49.9), (s * 57, 57.6)], -70.5, -66.9) & TRUNK(-1.5))
+        # the collar's places: a slanted edge for its hook, a notch for each of its tongues, and a slanted edge of the chest over it
+        if s > 0: mid = mid - prism("side", [(-43.6, 105.4), (-42, 107), (-40, 107), (-40, 100), (-43.6, 100)], COLLAR_HOOK[0] - .4, COLLAR_HOOK[1] + .4)
+        lo, hi = sorted((s * 30, s * 37.4)); mid = mid - box(8.7, 30, lo, hi, 100, 110); front = front - prism("side", [(13.9, 109.3), (15.7, 107.5), (13.9, 107.5)], lo, hi)
+    # front belly to the hip carrier: the wall behind its screw leans on the carrier's foot, for a hit from the front
+    pan = fuse(pan, prism("top", cut45(4, 28, -8, 8, 3), -30, -27), *[prism("side", [(5.4, -27.2), (26, -27.2), (26, -14), (5.4, -19)], y - 1.1, y + 1.1) for y in (-5.2, 5.2)], box(13.1, 15.1, -5, 5, -27.2, -18.9)) - rod((9, 0, -40), (9, 0, -20), WAY)
+    # rear belly: like the front one it hangs on the hip carrier with one screw, and a hit on its back goes through its floor and two feet into the carrier's rear face. Behind it lies in the
+    # tail's lower edge, which takes hits from below and from the side. It keeps 3 mm off the battery cradle everywhere: there is no lip behind, and the seam lies 2 mm lower there
+    keels = [prism("side", [(-149, 2.4), (-125, 2.4), (-100, -8), (-64, -17), (-58, -14), (-43.3, -14), (-43.3, -26.6), (-61, -29), (-136, -15), (-149, -1)], y - .8, y + .8) & TRUNK(-.3) for y in (-9.6, 9.6)]
+    feet = [box(-45.5, -43.3, *sorted((s * 5.2, s * 12.8)), -26.4, -14) for s in (1, -1)]
+    edge = [box(-149, -143.6, -40, 40, .8, 2.4) & TRUNK(-.3), *[prism("side", [(-149, 1), (-134, 1), (-122, -13), (-134, -17), (-149, -2)], y - .8, y + .8) & TRUNK(-.3) for y in (-25, 25)]]   # so that the back edge doesn't bend in as far as the cradle
+    rear = fuse(rear, prism("top", cut45(-76, -40.5, -10.4, 10.4, 3), -30, -26) & prism("side", [(-76, -26), (-62, -29.8), (-40.5, -29.8), (-40.5, -27), (-61, -27), (-61, -26)], -11, 11), *keels, *feet, *edge) - rod((-45, 0, -40), (-45, 0, -20), WAY + .2)
+    lip = box(-147.3, -145.7, -36, 36, 1, 5.4)   # behind the tail's lower edge, so that it can't swing in against the cradle
+    low = prism("front", [(-42, 4.5), (-39, 1.6 + .9), (39, 1.6 + .9), (42, 4.5), (42, 12), (-42, 12)], -152, -143); rear = fuse(rear - low - box(-152, -134, -60, 60, 4.6, 12), lip)
+    tail = fuse(tail, TRUNK.layer(-2.4, 0) & prism("front", [(-41.5, 6.2), (-38.2, 2.9), (38.2, 2.9), (41.5, 6.2)], -152, -146))
+    for s in (1, -1): tail = fuse(tail, prism("side", [(-132, 9.8), (-112, 9.8), (-112, 11.5), (-114, 13.5), (-130, 13.5), (-132, 11.5)], *sorted((s * 40, s * 60))) & TRUNK.layer(-4.4, -2))
+    # tail to the cage: a rib hangs from its roof in front of each of the cage's two towers. A hit on the back first bends the tail over, and only after AIR do the ribs' ends push on
+    # the towers. They don't touch the back wall, or the hit would go straight through them. Each reaches round its tower's outer face for a hit from the side.
+    # In the right one a screw with a washer stays in a room of its own: both go in from below, the washer through a slot of its own, and the screw's head only passes the opening with a click. The key gets there through the catch and a tube.
+    # The room's inner corner is cut at 45 degrees, because the power button's seat passes there. The screw pulls the tail's edge against the middle's
+    for s in (1, -1):
+        y, z, mid_y = s * 21, KEY_Z, sorted((s * 20, s * 22)); face = lambda pts, x0, x1: prism("front", [(s * a, b) for a, b in pts], x0, x1)
+        end = face([(17.7, 67), (25, 67), (25, 76.4), (22.4, 79), (20, 79), (17.7, 76.7)], -114, -109.5 - AIR)
+        if s < 0: end = fuse(end, face([(17.7, z - 5.5), (26.6, z - 5.5), (26.6, 74.5), (22.3, 79), (20, 79), (17.7, 76.7)], -130.5, -110 - AIR), face([(15.4, 62), (26.6, 62), (26.6, 74.5), (22.3, 79), (20, 79), (15.4, 74.4)], -120.4, -110 - AIR))
+        brace = face([(22, 64), (28.2, 64), (60, 95.8), (60, 120), (22, 120)], -113, -111.4) - face([(26, 72), (30, 72), (45, 87), (45, 88), (40, 90.5), (26, 90.5)], -114, -110)
+        reach = prism("side", [(-112, 64), (-103.5, 64), (-103.5, 70.3), (-112, 78.8)], *sorted((s * 25.7, s * 28.2)))
+        beam = prism("side", [(-140, z), (-111.5, z), (-111.5, 110), (-137, 110), (-137, 83), (-134, 81), (-140, 75)] if s < 0 else [(-122, 67), (-111.5, 67), (-111.5, 110), (-131, 110), (-131, 76)], *mid_y)
+        beam = beam - prism("side", [(-125, 110), (-125, 88.5), (-120.5, 84), (-116, 88.5), (-116, 110)], *mid_y)
+        rib = fuse(beam, end, brace, reach, *([disc("front", (y, z), 3.3, -140, -115)] if s < 0 else [])) & TRUNK(-1.5)
+        if s < 0:
+            rib = rib - disc("front", (y, z), 1.9, -160, -115.8) - disc("front", (y, z), 2.5, -118, -100)   # 1 mm of play all round, so that the screw only holds the tail back
+            rib = rib - box(-129.3, -115.8, -24.65, -17.35, z - 3.65, z + 3.65) - box(-129.3, -123.5, -23.75, -18.25, z - 6, z) - box(-123.6, -115.8, -22.7, -19.3, z - 6, z) - box(-116.7, -115.8, -24.65, -17.35, z - 6, z)
+            rib = rib - box(-131, -120.4, -18.6, -17, z - 3.65, z + 3.65) - prism("side", [(-135, 87.5), (-108, 60.5), (-108, 50), (-135, 50)], -17.5, -10) - box(-120, -105, -18.8, -17, 50, z + 1.5)
+        tail = fuse(tail, rib)
+    return front, mid, tail, pan, rear
+def collar_holds(collar):
+    """The collar goes down 4 mm too far forward and slides back: a hook on the left goes under the middle's rear edge. The chest keeps it there, and lies over its two tongues."""
+    collar = fuse(collar, prism("side", [(-41.8, 111.5), (-41.2, 111.5), (-39.9, 110.2), (-39.9, 102.4), (-45.4, 102.4), (-45.4, 103.4), (-41.8, 107)], *COLLAR_HOOK))
+    for s in (1, -1):
+        collar = fuse(collar, prism("side", [(9, 109.5), (13.8, 109.5), (13.8, 109.2), (17.2, 105.8), (17.2, 105.4), (9, 105.4)], *sorted((s * 31.6, s * 37))))
+    return collar
+LATCH_SCREWS, LATCH_TOP = ((-12.5, 64.5), (12.5, 64.5)), -140.9   # y and z of the tail catch's two screws, and x of their flat heads' tops
 def trunk():
     """Leaves 3 mm of room for the legs at every hip angle that the rules in training/sim.py allow."""
     front_x, arch_x, lean, flat = 25.5, 7, 24, 35.5   # front edge of the hip opening, front end of its flat top, how far the rear belly leans in, half the width of its flat floor
@@ -223,14 +307,13 @@ def trunk():
     pan = fuse(pan(TRUNK) & box(front_x, 300, -90, 90, -90, 90), wall(front_x, front_x + 2.2, 4.6))
     # chest: one raised cover; under it the dark pan climbs into the armour as the air intake for the hip drives
     CP = Region("front", [(-29, 86), (29, 86), (39, 76), (45, 53), (36, 44), (-36, 44), (-45, 53), (-39, 76)], 20, 100)
-    front = fuse(front, TRUNK.skin(CP, -1, 1.8)); front = screws(TRUNK, front, "front", [(-35, 53), (35, 53), (-29.5, 77), (29.5, 77)], 20, 100, depth=-.5)
+    front = fuse(front, TRUNK.skin(CP, -1, 1.8));
     IN = Region("front", [(-60, 6.8), (-60, 0), (60, 0), (60, 6.8), (46, 6.8), (30, 36), (-30, 36), (-46, 6.8)], front_x, 100)
     front = front - TRUNK.skin(IN, -5, 5); lv = fuse(TRUNK.skin(IN, -2.8, 0, -.8), TRUNK.skin(IN, -4.4, -2.7, 3) & box(26.6, 300, -46, 46, 8, 60))
     for k in range(3):   # slots that rise by 45 degrees toward the inside, so that they print without support and nobody sees in
         at = lambda z, x: (70 - (92 - z) * T15 + x, z - x)   # x mm out from the wall's outside, along the slope
         lv = lv - Region("side", [at(29.4 - k * 8, 9), at(29.4 - k * 8, -9), at(26 - k * 8, -9), at(26 - k * 8, 9)], -25 - k * 4, 25 + k * 4)(0)
     pan = fuse(pan, lv, TRUNK.skin(Region("front", rectp(-50, 50, 1, 38), 26, 100), -7.6, -5.8) & box(front_x + 2, 100, -50, 50, 1, 60), box(front_x + 2, 100, -50, 50, 1, 3) & TRUNK(-1))
-    put("pan_front", "trunk", pan, DARK); put("pan_rear", "trunk", rear, DARK)
     for s in (1, -1):
         lo, hi = sorted((s * 20, s * 90)); R = lambda pts: Region("side", pts, lo, hi)
         mid = fuse(mid, TRUNK.skin(R(cut45(-57, 9, 42, 81, 7)), -STEP - 3.3, -STEP - 2)) - TRUNK.skin(R(cut45(-54, 6, 44, 78, 7)), -STEP - .9, 5)
@@ -240,16 +323,22 @@ def trunk():
         mid = mid - cable_notch(s)
         # grips to pull the tail off by
         for k in range(4): tail = fuse(tail, TRUNK.skin(R(rectp(-124 + k * 7, -120.6 + k * 7, 34, 62)), -1, 1.4))
-        front = screws(TRUNK, front, "side", [(24, 84)], lo, hi)
     LT = Region("front", cut45(-24, 24, 57, 73, 5), -200, -118)
-    put("battery_latch", "trunk", TRUNK.skin(LT, -1.4, 3.4, -.5) - TRUNK.skin(Region("front", rectp(-18, 18, 59, 62.5), -200, -118), 1.6, 5) - fuse(*[disc("front", c, .9, -152.5, -140) for c in LATCH_SCREWS]), ACCENT); tail = fuse(tail, TRUNK.skin(LT, -3.6, -2.3, 2)) - TRUNK.skin(LT, -1.5, 5)
-    for y, z in LATCH_SCREWS: tail = tail - disc("front", (y, z), 1.25, -160, -140) - ring("front", (LATCH_TOP, y, z), [(0, 2), (2.0, 2), (2.0, 0), (1.25, -.75), (0, -.75)])   # two small screws from inside hold it, because the whole tail is pulled off by it
+    # the catch lies 2.5 mm behind the tail's face, so that in a fall the wide face lands first. Beside the button the wall over it is thicker. Behind its middle there is no wall, only the power button's housing and the battery cradle's edge
+    catch = TRUNK.skin(LT, -5.4, -2.5, -.4) - TRUNK.skin(Region("front", rectp(-16, 16, 59, 62.5), -200, -118), -4.2, 5) - box(-145.4, -140, -11.5, 11.5, 67, 80) - box(-145.6, -140, -12.5, 12.5, 50, 59)
+    put("battery_latch", "trunk", catch - fuse(*[disc("front", c, .9, -146.9, -140) for c in LATCH_SCREWS], disc("front", (-21, KEY_Z), 1.4, -160, -140)), ACCENT)
+    seat = TRUNK.skin(LT, -6.8, -2, 2) - box(-160, -130, -13, 13, 50, 90)
+    for s in (1, -1): seat = fuse(seat, prism("side", [(-147.8, 74.5), (-143.2, 74.5), (-147.8, 79.1)], *sorted((s * 13, s * 22))), prism("side", [(-143.5, 60.4), (-140.9, 60.4), (-140.9, 68.6), (-143.5, 71.2)], *sorted((s * 9.9, s * 16))))
+    tail = fuse(tail, seat & TRUNK(-2), *[TRUNK.skin(Region("front", [(s * 11, 73), (s * 27, 73), (s * 24, 78), (s * 11, 78)], -200, -118), -4.4, -2) for s in (1, -1)]) - TRUNK.skin(LT, -5.5, 5) - disc("front", (-21, KEY_Z), 1.9, -160, -138)
+    for y, z in LATCH_SCREWS: tail = tail - disc("front", (y, z), 1.25, -160, -135) - ring("front", (LATCH_TOP, y, z), [(0, 2), (4.0, 2), (4.0, 0), (1.25, -.75), (0, -.75)])   # two small screws from inside hold it
     tail = tail - power_button.opening()   # the power button and its light look out here
     tail = fuse(tail, slab("front", cut45(JACK[0] - 11.5, JACK[0] + 11.5, JACK[1] - 10.5, JACK[1] + 12.5, 6), -149, -151.4, 1.2)) - disc("front", (JACK[0], JACK[1] + 1), 8.7, -160, -140)   # raised rim round the charging port, open wide enough for a 14 mm plug
     mark = extrude(Plane((-170, 30, 47), x_dir=(0, -1, 0), z_dir=(-1, 0, 0)) * Text("02", font_size=15, font_path="C:/Windows/Fonts/bahnschrift.ttf"), amount=40, dir=(1, 0, 0))   # unit marking, engraved
     tail = tail - (TRUNK.layer(-1, 5) & mark)
+    front, mid, tail, pan, rear = mounts(front, mid, tail, pan, rear)
+    put("pan_front", "trunk", pan, DARK); put("pan_rear", "trunk", rear, DARK)
     put("trunk_front", "trunk", front, WHITE); put("trunk_mid", "trunk", mid, DARK); put("trunk_tail", "trunk", tail, WHITE)
-    put("neck_collar", "trunk", slab("top", cut45(-48, 51, -37.5, 37.5, 12), 106, 114.5, 2) - NECK(-.6) - (TRUNK(0) & box(XF, 300, -90, 90, 0, 200)) - TRUNK(-STEP) - collar_notch(), DARK)
+    put("neck_collar", "trunk", collar_holds(slab("top", cut45(-48, 51, -37.5, 37.5, 12), 106, 114.5, 2) - NECK(-.6) - (TRUNK(0) & box(XF, 300, -90, 90, 0, 200)) - TRUNK(-STEP) - collar_notch()), DARK)
 
 def collar_notch(edge=-41.4, top=114.5, deep=.8, r=1.2):
     """Room for two thin cables at the neck collar's rear edge when he leans forward: 16 mm wide, rounded on top, and it starts and ends softly."""

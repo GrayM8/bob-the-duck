@@ -520,7 +520,7 @@ def tray(parts):
         (HELM(0) - Pos(-6, 0, 0) * HELM(-1)) & low(94, 300, SPLIT - 0.8),
     )  # fmt: skip
     # 2 mm are enough in the middle of the chin and behind the neck, where no fall asks much of it (LOADS.md)
-    floor = floor - [HELM.layer(-2.5, -2.0) & box(50, 112, -62, 62, 100, 177), FLAT.layer(-STEP - 2.5, -STEP - 2.0) & box(-92, -54, -58, 58, 100, 177)]
+    floor = floor - [HELM.layer(-2.5, -2.0) & box(50, 112, -62, 62, 100, 177), FLAT.layer(-STEP - 2.5, -STEP - 2.0) & box(-92, -54.5, -58, 58, 100, 177)]  # it stops 0.5 mm behind the hole for the neck: two edges that only touch make a mesh that the simulation refuses
     for s in (1, -1):
         out = side_out(s)
         for x, z, deep in [(x, z, 2.6 + SOFT) for x, z in SIDE_SCREWS] + [(*BACK_SCREW, STEP + 2.7)]:
@@ -546,7 +546,7 @@ def tray(parts):
         for s in (1, -1):
             a = y + s * 15.1
             spring = [(a, 171), (a + s * 1.2, 171), (a + s * 1.2, z + 9.6), (a, z + 9.6), (a - s * 0.5, z + 8.9), (a, z + 8.4)]
-            floor = fuse(floor, prism("front", spring, x - 7, x + 7))
+            floor = fuse(floor, prism("front", spring, x - 7, x + 10.7), box(x + 9.5, x + 10.7, *sorted((a - s * 1, a + s * 1.2)), 171, z + 8))  # the spring's end is bent in, so that it can't slide out to the front
         # a small bridge in front of it, each wire before its own hole: a cable tie goes under it from side to side and round all of them
         floor = fuse(floor, box(x + 21.5, x + 27.5, y - 11.9, y + 11.9, 171, z + 3)) - box(x + 23, x + 26, y - 13, y + 13, z - 0.7, z + 1.2)
     x, y, z = ADAPTER  # two posts behind the antennas' adapter: a screw in each of its lower corners, and nothing behind its solder pins

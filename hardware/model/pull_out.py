@@ -28,6 +28,8 @@ TURNED = {"nod_cheek": {"head_yaw": -100.0}}  # what only comes off with a joint
 TILTED = [(0, 0, 0), (-2.5, -1, -6), (-5.5, -2.5, -12), (-8.5, -4.5, -18), (-11.5, -7.5, -24), (-14.5, -10.5, -30), (-17.5, -13.5, -36), (-20.5, -16.5, -42), (-23.5, -19.5, -48), (-25, -34, -60)]
 CASE = np.array([-15.0, 90.0, 0.0])  # the middle of the left one's case
 ON_THE_SERVO = "hip_pitch_horn", "hip_pitch_free_horn", "thigh_inner_plate", "thigh_spacer"  # screwed to it before it goes in, so they come out with it. test_hips.py moves them too
+FIRST = {"neck_collar": (4.0, 0, 0)}  # mm a part goes before it follows its `pull`: here until its hook is free
+SNAPS = {"trunk_mid": 2.2}  # mm its hooks spring aside
 TILTED_RUB = 0.6  # mm. The bracket holds the servo without play, so on this way it may rub
 
 
@@ -46,7 +48,10 @@ def ways(item: Item) -> list[tuple[float, tuple[np.ndarray, np.ndarray]]]:
         return [(float(np.hypot(x, z)), tilted(x, z, tilt, side)) for x, z, tilt in spots]
     way = np.array(item.pull, float)
     way /= np.linalg.norm(way)
-    return [(far, (np.eye(3), way * far)) for far in range(1, PLUGS.get(item.id, FAR) + 1)]
+    first = np.array(FIRST.get(item.id, (0, 0, 0)), float)
+    long = round(float(np.linalg.norm(first)))
+    begin = [(far, (np.eye(3), first * far / long)) for far in range(1, long + 1)]
+    return begin + [(long + far, (np.eye(3), first + way * far)) for far in range(1, PLUGS.get(item.id, FAR) + 1)]
 
 
 def gone_before(item: Item, items: list[Item]) -> set[str]:
@@ -72,7 +77,7 @@ def gone_before(item: Item, items: list[Item]) -> set[str]:
 def stopped_by(solid: check.Solid, others: list[check.Solid]) -> tuple[check.Solid, float, float] | None:
     """The first part in the way: which one, after how many mm, and how deep it would have to go through."""
     rubs, moved = {}, joints.pose(TURNED.get(solid.id, {}))
-    may_rub = TILTED_RUB if solid.id.endswith("_hip_pitch_servo") else check.PRESS
+    may_rub = TILTED_RUB if solid.id.endswith("_hip_pitch_servo") else SNAPS.get(solid.id, check.PRESS)
     for far, (turned, gone) in ways(solid.item):
         for other in others:
             turn, shift = check.between(moved[other.item.on], moved[solid.item.on])

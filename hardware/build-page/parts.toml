@@ -871,7 +871,7 @@ link = "https://www.prusa3d.com/product/heat-set-inserts-m3-standard-100-pcs/"
 also = { shop = "CNC Kitchen, their maker, sold out", price = 10.90, link = "https://cnckitchenus.store/products/heat-set-insert-m3-x-5-7-100-pieces" }
 read = 2026-12-30
 how = "page"
-note = "It has to be the 5.7 mm long one. The robot takes 105 and the two small fit tests eight, so one pack is 13 short. Each new hood after a fall takes six more."
+note = "It has to be the 5.7 mm long one. The robot takes 109 and the two small fit tests eight, so one pack is 17 short. Each new hood after a fall takes six more."
 
 [[part]]
 group = "Screws and small metal parts"
@@ -940,7 +940,7 @@ note = "Black."
 [[part]]
 group = "Screws and small metal parts"
 name = "M3 x 12 round-head screw"
-for = "Legs and feet."
+for = "Legs and feet, and one holds the tail."
 model = ["screw_m3x12_button"]
 reserve = 0.1
 packs = [[12, 3.34], [50, 9.09]]
@@ -1032,7 +1032,7 @@ how = "page"
 [[part]]
 group = "Screws and small metal parts"
 name = "M3 washer"
-for = "Under the screws of thigh, shin and foot."
+for = "Under the screws of thigh, shin and foot, and under the tail's."
 model = ["washer_m3"]
 reserve = 0.1
 packs = [[50, 2.82]]
@@ -1189,7 +1189,7 @@ how = "page"
 [[part]]
 group = "Screws and small metal parts"
 name = "Black foam tape, 0.5 and 1.5 mm thick"
-for = "Round the eyes, the depth camera, the speaker and the battery."
+for = "Round the eyes, the depth camera, the speaker and the battery, and thin strips between the body's covers, so that they don't rattle."
 model = ["*_foam"]
 once = true
 packs = [[1, 8.00]]

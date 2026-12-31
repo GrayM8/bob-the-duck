@@ -3826,6 +3826,22 @@
      "note": "All of them, with the wider wire tray.",
      "from": "hardware/model/README.md",
      "commit": "757ba03"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "body v4",
+      "inner frame v1.8",
+      "battery cradle v3.4",
+      "head v4.14",
+      "feet v3.4"
+     ],
+     "got": "718 of 720",
+     "measured": false,
+     "passed": false,
+     "note": "The two foot covers are stopped by an ankle screw after 6 mm. They may have to be tilted: not looked at yet.",
+     "from": "hardware/model/README.md",
+     "commit": "c01e9e0"
     }
    ]
   },
@@ -5475,6 +5491,97 @@
      "note": "The printed sole has 32. With a straight force line 8, and 212 when it grips like rubber. He fell on none of them.",
      "from": "training/README.md#a-sole-cut-from-a-sheet-only-as-a-trial",
      "commit": "b1b9b48"
+    }
+   ]
+  },
+  "covers-lifted": {
+   "group": "strength",
+   "name": "The body's covers, lifted by them",
+   "what": "Three times his weight in two hands, one at the front half of the body and one at the back.",
+   "goal": "1.2 or more",
+   "run": "cd hardware/model && uv run cover_shapes.py _out/covers && uv run cover_strength.py _out/covers",
+   "from": "hardware/body/README.md",
+   "results": [
+    {
+     "day": "2026-12-31",
+     "on": [
+      "body v4",
+      "tail cover v5"
+     ],
+     "got": "2.8",
+     "measured": false,
+     "passed": true,
+     "note": "1 is where the plastic cracks. If one hand holds nothing but one side of the tail, it is 1.1.",
+     "from": "hardware/body/README.md",
+     "commit": "c01e9e0"
+    }
+   ]
+  },
+  "covers-hit": {
+   "group": "strength",
+   "name": "Hit at which the back's covers begin to crack",
+   "what": "The floor hits the tail or the rear belly. They may crack, the frame behind them may not.",
+   "run": "cd hardware/model && uv run cover_shapes.py _out/covers && uv run cover_strength.py _out/covers --hits",
+   "from": "hardware/body/README.md",
+   "results": [
+    {
+     "day": "2026-12-31",
+     "on": [
+      "body v4",
+      "tail cover v5"
+     ],
+     "got": "at about 500 N on the tail's face, 370 N on its corner, 430 N on the belly's back edge and 225 N on the belly's side",
+     "measured": false,
+     "note": "The hardest falls push harder than that, so covers can crack there. None comes off.",
+     "from": "hardware/body/README.md",
+     "commit": "c01e9e0"
+    }
+   ]
+  },
+  "held": {
+   "group": "wires and clashes",
+   "name": "Something real holds every part",
+   "what": "A screw, glue, a snap, or its neighbors on all sides. \"Lies on\" is not enough.",
+   "goal": "all of them",
+   "run": "cd hardware/model && uv run held.py",
+   "from": "hardware/model/README.md",
+   "results": [
+    {
+     "day": "2026-12-31",
+     "on": [
+      "body v4",
+      "tail cover v5",
+      "head v4.14"
+     ],
+     "got": "all of them",
+     "measured": false,
+     "passed": true,
+     "note": "Before, the tail, middle, collar, both bellies and the chest only lay on each other.",
+     "from": "hardware/model/README.md",
+     "commit": "c01e9e0"
+    }
+   ]
+  },
+  "tail-key": {
+   "group": "wires and clashes",
+   "name": "A key reaches the tail's screw",
+   "what": "However the head hangs over his back.",
+   "goal": "nearly always. Otherwise the head is turned a bit",
+   "run": "cd hardware/model && uv run pytest test_covers.py",
+   "from": "hardware/model/README.md",
+   "results": [
+    {
+     "day": "2026-12-31",
+     "on": [
+      "body v4",
+      "tail cover v5",
+      "head v4.13"
+     ],
+     "got": "in 521 of 525 poses",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/README.md",
+     "commit": "c01e9e0"
     }
    ]
   },

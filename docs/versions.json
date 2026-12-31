@@ -158,9 +158,15 @@
       {
         "version": "v4.13",
         "date": "2026-12-30 18:50",
-        "state": "in use",
+        "state": "replaced",
         "what": "Looks the same as v4.12. The small pad inside on the head's floor, where the thin wires from the neck are tied down, sits 3 mm farther forward, so that they pass the regulator's wires.",
         "commit": "933f0df"
+      },
+      {
+        "version": "v4.14",
+        "date": "2026-12-31 06:58",
+        "state": "in use",
+        "what": "The springs that hold the two lever connectors have a bent end, so the connectors can't slide out."
       }
     ]
   },
@@ -561,8 +567,14 @@
       {
         "version": "v3.11",
         "date": "2026-12-31 06:57",
-        "state": "in use",
+        "state": "replaced",
         "what": "Inner frame v1.8 and battery cradle v3.4."
+      },
+      {
+        "version": "v4",
+        "date": "2026-12-31 06:58",
+        "state": "in use",
+        "what": "Every cover is screwed or hooked on. Before, they only lay on each other. A hit on his back now goes into the front deck and the hip carrier, not into the battery's cradle."
       }
     ]
   },
@@ -611,9 +623,16 @@
       {
         "version": "v4.2",
         "date": "2026-12-31 00:11",
-        "state": "in use",
+        "state": "replaced",
         "what": "The black catch is screwed on from inside with two M2 x 6. Before, nothing held it.",
         "commit": "9797e55"
+      },
+      {
+        "version": "v5",
+        "date": "2026-12-31 06:58",
+        "state": "in use",
+        "what": "One screw holds it now. It stays in the cover, and the key goes through a small hole in the black catch. The cover goes on and off along a slope of 45 degrees, because the power button's key stands out there. The catch lies 2.5 mm behind the white face, so that the wide face lands first when he falls on his back.",
+        "picture": "tail-cover-v5.jpg"
       }
     ]
   },
@@ -1606,9 +1625,15 @@
       {
         "version": "v1.1",
         "date": "2026-12-30 04:28",
-        "state": "in use",
+        "state": "replaced",
         "what": "The housing sits 0.2 mm further in and the LED has more room in its hole, so that parts that come out a little too big still fit.",
         "commit": "3b7956f"
+      },
+      {
+        "version": "v1.2",
+        "date": "2026-12-31 06:58",
+        "state": "in use",
+        "what": "Its housing is 1.5 mm shorter in front, so that the tail's wall can bend in without touching it."
       }
     ]
   },

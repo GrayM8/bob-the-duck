@@ -25,7 +25,7 @@ def test_every_step_works_in_its_order(building):
 
 def test_a_ring_that_should_have_been_on_the_neck_before_the_head(building, monkeypatch):
     monkeypatch.setattr(build_order, "EARLY", {})
-    assert any(line.startswith("neck_collar: up: head_tray") for line in wrong(building, "Body covers")["Body covers"])
+    assert any(line.startswith("neck_collar: up: head_tray") for line in wrong(building, "Middle and collar")["Middle and collar"])
 
 
 def test_middle_screws_that_are_in_too_early(building, monkeypatch):
