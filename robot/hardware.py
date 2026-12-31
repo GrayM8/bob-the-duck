@@ -244,6 +244,7 @@ class RealRobot(Commanded):
             lamp=bool(self.extras and self.extras.lit),
             online=not self.network or self.network.online,
             sees=sees,
+            rests=bool(self.seeing and self.seeing.rests),
             lifted=len(self.knees) == self.knees.maxlen and sum(self.knees) < CARRIED[0] * len(self.knees),
             stay=self.do.stay,
             asks=self.asked,
@@ -259,6 +260,10 @@ class RealRobot(Commanded):
 
     def sights(self) -> list:
         return self.seeing.new() if self.seeing else []
+
+    def rest_camera(self, on: bool):
+        if self.seeing:
+            self.seeing.rest(on)
 
     def encoded(self, bit_rate, watched):
         return color_camera.pictures(bit_rate, watched)

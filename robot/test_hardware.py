@@ -35,6 +35,7 @@ class Drill:
         for sight in robot.sights():
             control.see(sight)
         orders = control.step(self.state, self.time.now, robot.said())
+        robot.rest_camera(control.camera_rests)
         if not orders:
             robot.stop()
         elif orders.rest:

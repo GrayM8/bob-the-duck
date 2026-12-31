@@ -9,6 +9,8 @@ The camera and the map live in a process of their own, with a lower priority. A 
 So the round itself only copies the map, 15 times a second. When the camera is silent, or the process dies, it is started
 again, and meanwhile fresh() says no: then he stops, and doesn't wander.
 
+While he stands and nobody wants anything, the camera rests: it throws no dots, and nothing goes into the map.
+
 Lengths are in m, angles in rad, times by time.monotonic().
 """
 
@@ -32,6 +34,9 @@ log = logging.getLogger("seeing")
 SILENT = 0.5  # s without a new picture. At his top speed he walks 15 cm in that time
 OLDEST = 0.4  # s. A picture older than this is no use any more: he has moved on
 AGAIN = 5.0  # s between two tries to start the process
+GLANCES = 0.2  # s between two pictures while the camera rests. They only show that it is still there
+AS_FULL, AT_MOST = 0.8, 1.0  # after a rest, pictures count again when they have this share of the spots they had before, or after so many s
+ENOUGH = 2  # new pictures that have to be in the map before he walks. It takes two to believe that something is there
 
 # From the body to the camera, all joints at 0: where each joint of the neck is, and which axis it turns around, seen
 # from the body's middle. test_seeing.py compares them with the 3D model.
@@ -133,11 +138,14 @@ class Seeing:
         self.asked = None  # the mark of the map that is over there
         self.trouble = ""  # what the camera said last
         self.count = Counter()  # for the log
+        self.resting = False  # whether the camera should rest
+        self.told = False  # whether the process knows
+        self.since = ENOUGH  # pictures in the map since the last rest
         self.process, self.tried = None, -math.inf
         self.start()
 
     def start(self):
-        self.tried, self.asked, self.offered = self.clock(), None, False
+        self.tried, self.asked, self.offered, self.told = self.clock(), None, False, False
         shape = Nearby.LAYERS_SHAPE
         if not self.apart:
             self.there = np.zeros(shape)
@@ -159,6 +167,20 @@ class Seeing:
 
     def fresh(self) -> bool:
         return self.clock() - self.taken < SILENT
+
+    def rest(self, on: bool):
+        """Lets the camera rest, or wakes it."""
+        if on and not self.resting:
+            self.since = 0
+        self.resting = on
+        if self.told and not on:
+            self.told = False
+            self.answer("wake")
+
+    @property
+    def rests(self) -> bool:
+        """Until its new pictures are in the map, he must not walk by the old ones."""
+        return self.fresh() and (self.resting or self.since < ENOUGH)
 
     def remember(self, neck, legs, down, at):
         self.poses.append(Pose(self.clock(), np.array(neck), np.array(legs), np.array(down), np.array(at)))
@@ -193,6 +215,10 @@ class Seeing:
     def picture(self, taken: float):
         self.taken, self.trouble = max(self.taken, taken), ""
         self.count["pictures"] += 1
+        if self.resting:
+            self.told = True
+            self.answer("rest")
+            return None
         if pose := self.pose(taken):
             self.offered = True
             return Glance(*pose.camera(), pose.at, self)
@@ -201,9 +227,15 @@ class Seeing:
 
     def mapped(self, rest: dict):
         mark, self.asked = self.asked, None
+        self.since += not self.resting
         return Mapped(self.there.copy(), rest, mark)
 
+    def alive(self, taken: float):
+        """A picture that isn't for the map."""
+        self.taken = max(self.taken, taken)
+
     def silent(self, why: str):
+        self.told = False  # it starts anew, awake
         if why != self.trouble:
             log.warning("The depth camera: %s", why)
         self.trouble = why
@@ -242,6 +274,32 @@ class Mapmaker:
         return nearby.save(self.there)
 
 
+class Eye:
+    """The camera, awake or at rest."""
+
+    def __init__(self, camera):
+        self.camera, self.resting = camera, False
+        self.good = False  # whether the last picture is for the map
+        self.full, self.woke = 0.0, None  # share of the spots with an answer in the last good one, and when it was woken
+
+    def rest(self, on: bool):
+        self.camera.project(not on)
+        self.resting, self.woke = on, None if on else math.inf
+
+    def read(self) -> Small | None:
+        """A picture, or None if there is none yet. Just after a rest it isn't good before it is as full as those until then."""
+        small = self.camera.read()
+        self.good = bool(small) and not self.resting
+        if self.good:
+            full = np.isfinite(small.reach).mean()
+            if self.woke is not None:
+                self.woke = min(self.woke, small.taken)
+                self.good = full >= AS_FULL * self.full or small.taken - self.woke >= AT_MOST
+            if self.good:
+                self.full, self.woke = full, None
+        return small
+
+
 def work(line, memory, camera):
     """The process: runs until the robot's program ends."""
     if hasattr(os, "nice"):
@@ -250,11 +308,20 @@ def work(line, memory, camera):
     try:
         while True:
             try:
-                eye = camera()
+                eye = Eye(camera())
                 while True:
                     small = eye.read()
-                    line.send(("picture", small.taken))
-                    if asked := line.recv():
+                    line.send(("picture" if eye.good else "alive", small.taken))
+                    if not eye.good:
+                        if eye.resting and line.poll(GLANCES):
+                            line.recv()
+                            eye.rest(False)
+                        continue
+                    while (asked := line.recv()) == "wake":
+                        pass  # it is awake already
+                    if asked == "rest":
+                        eye.rest(True)
+                    elif asked:
                         line.send(("mapped", mapmaker.add(small, *asked)))
             except CameraTrouble as trouble:
                 line.send(("silent", str(trouble)))
@@ -267,15 +334,15 @@ class Inline:
     """Looks like the line to the process, but does its work right here."""
 
     def __init__(self, camera, there: np.ndarray):
-        self.eye, self.mapmaker, self.coming, self.small = camera(), Mapmaker(there), deque(), None
+        self.eye, self.mapmaker, self.coming, self.small = Eye(camera()), Mapmaker(there), deque(), None
         self.trouble = ""
 
     def poll(self) -> bool:
         if not self.coming and not self.small:
             try:
                 if small := self.eye.read():
-                    self.small, self.trouble = small, ""
-                    self.coming.append(("picture", small.taken))
+                    self.small, self.trouble = small if self.eye.good else None, ""
+                    self.coming.append(("picture" if self.eye.good else "alive", small.taken))
             except CameraTrouble as trouble:
                 if str(trouble) != self.trouble:
                     self.trouble = str(trouble)
@@ -287,5 +354,7 @@ class Inline:
 
     def send(self, asked):
         small, self.small = self.small, None
-        if asked:
+        if asked in ("rest", "wake"):
+            self.eye.rest(asked == "rest")
+        elif asked:
             self.coming.append(("mapped", self.mapmaker.add(small, *asked)))

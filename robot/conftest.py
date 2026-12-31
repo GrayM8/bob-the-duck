@@ -61,6 +61,9 @@ class PretendRobot:
         self.stop()
         self.be("fallen")
 
+    def rest_camera(self, on):
+        pass
+
     def light(self, on):
         self.state = dataclasses.replace(self.state, lamp=on)
 

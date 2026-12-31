@@ -23,6 +23,7 @@ class PretendCamera:
         self.gone = False  # its plug is off
         self.sun = 0.0  # share of the picture where the sun drowns its pattern, in patches
         self.holes = 0.1  # share of single dots that are missing
+        self.dots = True  # it throws its pattern of dots ahead
 
     def read(self):
         """A picture if one has arrived, and None if not. The real one waits instead."""
@@ -36,6 +37,9 @@ class PretendCamera:
         if self.waiting and self.waiting[0][0] <= now:
             _, taken, picture = self.waiting.pop(0)
             return self.blocks(picture, UNIT, taken)
+
+    def project(self, on: bool):
+        self.dots = on
 
     def picture(self) -> np.ndarray:
         self.hardware.go_on()
@@ -51,5 +55,5 @@ class PretendCamera:
             ahead[lit & (self.rng.random(ahead.shape) < 0.95)] = 0
         whole = np.zeros((PIXELS[1], PIXELS[0]))
         whole[: len(ahead) * BLOCK] = np.kron(ahead, np.ones((BLOCK, BLOCK)))
-        whole *= self.rng.normal(1, 0.002, whole.shape) * (self.rng.random(whole.shape) > self.holes)
+        whole *= self.rng.normal(1, 0.002, whole.shape) * (self.rng.random(whole.shape) > (self.holes if self.dots else 0.8))
         return np.round(whole / UNIT).astype(np.uint16)

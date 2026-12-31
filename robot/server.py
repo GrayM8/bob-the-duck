@@ -98,6 +98,7 @@ class Server:
                 if self.diary:
                     self.diary.step(self.state, said, now - before)
                 before = now
+                self.robot.rest_camera(self.control.camera_rests)
                 if self.control.light != self.state.lamp:
                     self.robot.light(self.control.light)
                 if not orders:
