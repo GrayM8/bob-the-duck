@@ -1,9 +1,9 @@
 """The lowest layer: what the rest of the code may ask of a robot, real or simulated.
 
-simulated.py is the only one so far. The real one will talk to the servos (servos.py has
-their driver), the motion sensor and the camera, and run the same walking policies.
+simulated.py has the simulated one, hardware.py the real one. Both think with mind.py.
 """
 
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -72,7 +72,7 @@ class Said:
 class Robot(Protocol):
     SIMULATED: bool
     VIEW: float  # how wide the camera sees, in degrees
-    ENCODER: tuple[str, dict]  # ffmpeg's name for the H.264 encoder to use, and its options
+    ENCODER: tuple[str, dict] | None  # ffmpeg's name for the H.264 encoder to use, and its options. None: see encoded()
     DEPTH: bool  # whether it has a depth camera
 
     # One thread calls these, over and over, about 50 times a second.
@@ -115,3 +115,7 @@ class Robot(Protocol):
         """Wait for the next camera picture, as rows of RGB pixels."""
 
     def camera_off(self) -> None: ...
+
+    # Instead of these two, when ENCODER is None
+    def encoded(self, bit_rate: Callable[[], float], watched: Callable[[], bool]) -> Iterator:
+        """Pictures that are H.264 already, for as long as watched() says so: Encoded in color_camera.py."""

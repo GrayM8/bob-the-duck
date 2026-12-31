@@ -14,6 +14,10 @@ export class Camera {
 
   constructor(video: HTMLVideoElement, send: (message: ToRobot) => void) {
     this.video = video;
+    // His camera's picture is wide, the simulated one's isn't.
+    video.addEventListener("resize", () => {
+      if (video.videoWidth) video.parentElement!.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+    });
     this.send = send;
   }
 

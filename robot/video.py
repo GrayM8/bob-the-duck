@@ -109,6 +109,13 @@ class Video:
 
     def film(self, loop):
         """Runs in its own thread for as long as somebody is watching."""
+        if self.robot.ENCODER is None:  # his camera's own program makes the video
+            for one in self.robot.encoded(self.bit_rate, lambda: bool(self.tracks)):
+                packet = av.Packet(one.data)
+                packet.pts = packet.dts = round(one.taken / CLOCK)
+                packet.time_base, packet.is_keyframe = CLOCK, one.whole
+                loop.call_soon_threadsafe(self.hand_out, packet)
+            return
         encoder = None
         try:
             while self.tracks:
