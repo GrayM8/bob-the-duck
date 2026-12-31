@@ -4541,6 +4541,19 @@
      "measured": false,
      "passed": true,
      "note": "2 ms to think, measured on a PC with a Ryzen 9 5950X, and 5 for the bytes, calculated. For the Raspberry Pi 5 we estimate 10 to 12, and up to 19 in the slowest round of 100.",
+     "from": "robot/README.md",
+     "void": "The motion sensor's own bytes were missing, 1.4 ms."
+    },
+    {
+     "day": "2026-12-30",
+     "on": [
+      "walk v3",
+      "get-up v4"
+     ],
+     "got": "8 ms on a PC",
+     "measured": false,
+     "passed": true,
+     "note": "1 to 2 ms to think, measured on a PC with a Ryzen 9 5950X, and 6 for the bytes, calculated. For the Raspberry Pi 5 we estimate 9 to 13, and 13 to 20 in the slowest round of 100, which can be too long. In simulation he still walks with 19 ms in every round.",
      "from": "robot/README.md"
     }
    ]

@@ -167,12 +167,14 @@ Hang him on a strap so that his feet touch nothing, with a hand at the key on hi
 - [ ] **They let go when the program is frozen:** from a second window `kill -STOP` and the number the program shows, 2 seconds later `kill -CONT`. The light goes out in between, and nothing jerks when it comes back.
 - [ ] **Nothing gets hot.** After five minutes, feel each servo and hold a finger close to the power board.
 
+Then `uv run motion_sensor.py`, which has somebody tilt him by hand, and [`uv run main.py --real --strap`](../../robot/README.md#walking-without-the-simulator). It asks before each step: standing in the air, steps in the air, and down onto the floor.
+
 Everything else he shows in use. What to do then:
 
 | He shows | Then |
 |---|---|
 | Many wrong answers from the servos | Only while the neck moves: other wires there. All the time: more adapters, one for each leg. From one leg: an extra ground wire for it, into the neck's ground pad, J10 |
-| Wrong readings from the motion sensor | It changes to its other way of talking, SPI, with two more wires |
+| Wrong readings from the motion sensor | Slower first, 100 kHz instead of 400. If that isn't enough, its other way of talking, SPI, with two more wires. The program for that isn't written yet |
 | The main fuse F1 opens while he walks or gets up | A 10 A one, and a lower limit in the program |
 | He gets hot at the back while charging | A charger with 12.6 V and only 1 A |
 

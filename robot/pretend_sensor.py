@@ -7,6 +7,8 @@ import numpy as np
 
 import motion_sensor as real
 
+BYTE = 9 / 400_000  # s on the wire
+
 
 class PretendSensor:
     def __init__(self, time):
@@ -42,6 +44,7 @@ class PretendSensor:
 
     def write(self, register: int, value: int):
         self.there()
+        self.time.sleep(3 * BYTE)
         if register == real.CTRL_COMMON and value & 1:
             self.power_on()
         elif self.now.get(real.FUNCTIONS) and register != real.FUNCTIONS:
@@ -51,6 +54,7 @@ class PretendSensor:
 
     def read(self, register: int, count: int) -> bytes:
         self.there()
+        self.time.sleep((3 + count) * BYTE)  # its address twice, and the register
         if self.now.get(real.FUNCTIONS):
             answer = bytes(self.behind.get(register + k, 0) for k in range(count))
         elif register == real.FIFO_COUNT:

@@ -103,8 +103,8 @@ class RealRobot(Commanded):
         self.due += TICK
         if (wait := self.due - self.clock()) > 0:
             self.sleep(wait)
-        elif wait < -0.2:
-            self.due = self.clock()  # too far behind to catch up
+        else:
+            self.due = self.clock()  # late. It doesn't catch up, because his joints can't either
 
     def think(self) -> tuple[dict, float] | None:
         """Where every joint should go now, and how hard it may push. None: let go of everything."""
