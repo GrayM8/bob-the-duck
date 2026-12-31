@@ -23,7 +23,7 @@ The delays are calculated, not tried on him. So that the wait doesn't feel long,
 5. Without internet he says a recorded "I can't reach the internet", and sit, stand, lie down, stop and battery still work.
 6. By himself he speaks only when something needs you, and between 22:00 and 8:00 not at all: he shows it instead. The hours can be changed on the page.
 
-**The walk always goes first.** Hearing and speaking run as programs of their own, on processor cores that his 20 ms round doesn't use. If his rounds still get late, he stops hearing before he walks worse. Whether that is enough can only be measured on his real computer, and it is the first thing to try there.
+**The walk always goes first.** Hearing and speaking run as programs of their own, off the processor core that his 20 ms round has for itself. If his rounds still get late, he stops hearing before he walks worse. Whether that is enough can only be measured on his real computer, and it is the first thing to try there.
 
 **The home computer comes later, if you want it.** The same program can ask a model at home in place of Claude, so nothing is lost by starting with the cloud.
 
@@ -64,11 +64,11 @@ For comparison, map, edge guard and wandering take a quarter to half of a core b
 
 **How the walk keeps the right of way:**
 
-- Hearing and speaking are programs of their own, with one thread each and the lowest priority, kept to two cores that the round and the depth camera don't use.
-- His round needs a fixed core and a real-time priority for that. Today [`bob.service`](../robot/bob.service) sets neither.
+- Hearing and speaking are programs of their own, with one thread each and the lowest priority, kept off the core of his round. The other three they share with the cameras.
+- His round has [a core of its own and a priority that nothing else gets](../robot/README.md#an-own-core-for-his-round).
 - They get a memory limit of 1 GB. If memory runs short, they are ended, never the walk.
 - He already counts late rounds. When they rise while he walks, writing down speech waits until he stands. The wake word and "stop" stay on.
-- Cores share one memory bus, and no priority helps with that. So the first test on his real computer is `round_time.py` with hearing and speaking running. If it fails, speech to text moves to the computer at home or into the cloud.
+- Cores share one memory bus, and no priority helps with that. So the first test on his real computer is [the one for his round](../robot/README.md#an-own-core-for-his-round), with hearing and speaking running. If it fails, speech to text moves to the computer at home or into the cloud.
 
 ## The hearing board
 

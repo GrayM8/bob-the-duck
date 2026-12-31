@@ -37,6 +37,7 @@ def main():
 
     # Imported late, so a wrong option doesn't have to wait for them.
     from diary import FOLDER, Diary
+    from own_core import take
     from server import Server, new_loop
 
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
@@ -52,7 +53,7 @@ def main():
     robot = real_robot(options.strap) if options.real else simulated_robot(options)
     # A simulated robot's hours don't belong in the real one's diary
     folder = options.diary or (None if robot.SIMULATED else FOLDER)
-    server = Server(robot, BUILT, names, video_from, Diary(folder) if folder else None)
+    server = Server(robot, BUILT, names, video_from, Diary(folder) if folder else None, first=take if options.real else lambda: None)
 
     if options.real:
         sys.setswitchinterval(0.001)  # so that the page never holds up his round for long

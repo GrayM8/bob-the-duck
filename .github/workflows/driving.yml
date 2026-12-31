@@ -25,4 +25,4 @@ jobs:
         working-directory: robot/page
       - run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1-mesa-dri
       - run: uv run --locked playwright install --with-deps chromium
-      - run: uv run --locked pytest
+      - run: sudo prlimit --pid $$ --rtprio=40 && uv run --locked pytest # test_own_core.py tries the priority of his round

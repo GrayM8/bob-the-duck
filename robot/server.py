@@ -37,11 +37,13 @@ HEADERS = {
 
 class Server:
     def __init__(
-        self, robot: Robot, built: Path, names: set[str], addresses: list[str], diary: Diary | None = None
-    ):
+        self, robot: Robot, built: Path, names: set[str], addresses: list[str], diary: Diary | None = None,
+        first=lambda: None,
+    ):  # fmt: skip
         """built: the folder with the page. names: the hosts this may be reached under.
-        addresses: this computer's own, that the video may leave from."""
-        self.robot, self.diary = robot, diary
+        addresses: this computer's own, that the video may leave from.
+        first: what the robot's own thread does before its first round."""
+        self.robot, self.diary, self.first = robot, diary, first
         self.built = built
         self.names = names
         self.control = Control(Edges() if robot.DEPTH else None)
@@ -80,6 +82,7 @@ class Server:
         """The robot's own thread. Nothing the web server does can hold it up."""
         before = time.perf_counter()
         care = self.control.care
+        self.first()
         try:
             while self.running:
                 self.state = self.robot.read()

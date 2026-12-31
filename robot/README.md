@@ -233,7 +233,7 @@ Nothing is built yet, so nothing here has ever moved a real part.
 | What he writes down (`diary.py`) | Written | |
 | Motion sensor (`motion_sensor.py`) | Written, tested with a pretend one | Whether 60 cm of thin cable carry it without errors. How well it knows what is down while he walks: the walk was trained with 3 degrees of error. `uv run motion_sensor.py` checks by hand that it sits the right way round |
 | Standing, walking, sitting, falling and getting up (`mind.py`, `hardware.py`) | Written. The same lines as in the simulator, tested against simulated hardware that only sees the bytes on the wires | That the walk works on his real legs at all. How long a round takes on the Pi 5 |
-| Starting with his computer, and again after a hang (`bob.service`) | Written, never tried | All of it |
+| Starting with his computer, and again after a hang (`bob.service`), with [an own core for his round](#an-own-core-for-his-round) | Written. The core and the priority work on GitHub's Linux | All of it on his own computer |
 | Depth camera, for the edges and the wandering (`depth_camera.py`, `seeing.py`) | Written, tested with a pretend camera in a simulated room, with holes, sun and late pictures | That it works over USB 2 at all: its maker doesn't say. That it says when a picture was taken. `uv run depth_camera.py` shows both |
 | Color camera, for the page (`color_camera.py`) | Written, tested with a stand-in for Raspberry Pi's program | That the camera is found, stands upright and shows its whole width. How late the picture is |
 | Eyes, sound | Missing | |
@@ -256,9 +256,33 @@ Not tried yet. The reasons are in [pins.toml](pins.toml), [power_board.toml](pow
 
 - In `/boot/firmware/config.txt`: `dtoverlay=uart4-pi5`, `dtparam=i2c_arm=on,i2c_arm_baudrate=400000`, `dtparam=uart0`, and for the [color camera](https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/12MP-IMX708/) `camera_auto_detect=0` and `dtoverlay=imx708`
 - With `sudo rpi-eeprom-config --edit`: `POWER_OFF_ON_HALT=1` and `PSU_MAX_CURRENT=5000`
-- In `/etc/systemd/system.conf`: `RuntimeWatchdogSec=5`
+- In `/etc/systemd/system.conf`: `RuntimeWatchdogSec=5` and `CPUAffinity=0 1 2`, which keeps all other programs off [the core of his round](#an-own-core-for-his-round)
 - `99-realsense-libusb.rules` from the depth camera maker's [SDK](https://github.com/realsenseai/librealsense/tree/master/config) into `/etc/udev/rules.d`
 - [bob.service](bob.service), as it says there, but only once the first steps on the strap went well
+
+### An own core for his round
+
+His round has to be done every 20 ms, whatever else his computer does. So it has the last of the four cores for itself, and a priority that no other program gets. The page, the cameras and whatever comes later, such as [hearing and speaking](../docs/hearing-and-speaking.md), share the other three. `own_core.py` takes both, [bob.service](bob.service) allows it, and the line in `system.conf` above keeps everything else off that core. Started by hand he runs without the priority, and says so.
+
+**Check on the bench,** before he walks for the first time. Nobody has done it on his computer yet. Neither needs a servo:
+
+1. **Is it in time beside other work?** The first line allows the priority in this window only.
+
+   ```
+   sudo prlimit --pid $$ --rtprio=40
+   uv run round_time.py --wander --busy
+   ```
+
+   It takes a minute or two, while three other programs work as hard as they can. Good is `0 of ... rounds took longer than 20 ms`, and no line that says his round couldn't get its own core. Otherwise he doesn't wander yet, and we first make the round shorter.
+2. **Does his real program have it?** With him switched on by `bob.service`:
+
+   ```
+   ps -eLo psr,cls,rtprio,args | grep "[m]ain.py"
+   ```
+
+   Exactly one line begins with `3  FF     40`: his round. All others begin with 0, 1 or 2 and say `TS`.
+
+After that his diary counts every late round (`diary.py`), also with everything running.
 
 ### Walking without the simulator
 
