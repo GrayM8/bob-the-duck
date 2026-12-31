@@ -39,6 +39,8 @@ TIPS = [(233.1, 203, 210, 22.4, 30.8), (216.6, 185, 191.2, 22.4, 34.0)]     # th
 CHANNEL = 7.0, 177.2                        # how wide the way for the tilt servo's cable is under the box, and how far up it goes
 SIDE, WALL = 12.56, 3.4                     # inside of the box's side walls, and how thick they are
 YOKE = 28.2, 36.2, 191.0, 202.9             # from radius to radius, and heights. The wires pass under it
+YOKE_WALL, HOLLOW = 1.8, (23, 126)          # its ring is hollow with walls this thick, on both sides from here to here, in degrees from straight back. As stiff as a full one, nearly, and 3 g lighter
+PIN = 19.95, -44.0, 11.0                    # the head's bearing sits on it: how thick, where it ends behind, and the hole through it
 ARMS = 27.0                                 # how far out the yoke's arms reach to each side
 YOKE_SCREWS = [(k * 21, x) for k in (1, -1) for x in (25.6, 32.3)]   # y, x: M3 x 10 from above
 FINS = 57, -50, 131, -111                   # degrees from straight back, where the tray hangs. With only the first two its long arms would swing into the boards in a knock
@@ -270,8 +272,17 @@ def head_yoke():
         s -= box(24, 60, y, y + k * (SIDE + WALL + .15), lo - 1, hi + 1)
     s -= rod(2 * r0, (x, y, lo - 1), (x, y, hi + 1))
     # pin of the head's bearing, with a shoulder for its inner ring. Flat on top, where it lies on the printer. The topmost wire in the tray passes under the shoulder
-    s += (rod(19.95, (-30, y, TILT), (-46.9, y, TILT)) & box(-46.9, -39.3, -20, 20, 100, hi)) + (rod(21.8, (-30, y, TILT), (-39.9, y, TILT)) & (box(-60, -38.6, -20, 20, 188, hi) + box(-60, 0, -20, 20, 190.3, hi))) - rod(2 * r0, (x, y, lo - 1), (x, y, hi + 1))
+    thick, end, bore = PIN
+    s += (rod(thick, (-30, y, TILT), (end, y, TILT)) & box(end, -39.3, -20, 20, 100, hi)) + (rod(21.8, (-30, y, TILT), (-39.9, y, TILT)) & (box(-60, -38.6, -20, 20, 188, hi) + box(-60, 0, -20, 20, 190.3, hi))) - rod(2 * r0, (x, y, lo - 1), (x, y, hi + 1))
     s &= nose()
+    s -= lying(bore, (end - 9, y, TILT), (-33.4, y, TILT), (0, 0, -1))
+    # the hollow in the ring. Below it ends in a roof of 45 degrees, because it prints upside down: over a flat one the lines would hang free along the ring
+    inner, outer, below = r0 + YOKE_WALL, r1 - YOKE_WALL, lo + YOKE_WALL
+    middle, tall = (inner + outer) / 2, (outer - inner) / 2
+    roof = [Pos(x, y, below + tall / 2) * Cone(middle, side, tall) for side in (inner, outer)]
+    for k in (1, -1):
+        turn = sorted(k * q for q in HOLLOW)
+        s -= ring(inner, outer, below + tall, hi - YOKE_WALL, *turn) + ((ring(inner, outer, below, below + tall, *turn) & roof[1]) - roof[0])
     for a in FINS:
         arm = prism("top", [around(r1 - 1, a - 5.5), around(r1 - 1, a + 5.5), around(lip(a) - .1, a + 4), around(lip(a) - .1, a - 4)], lo + 1, hi)
         s += chamfer(max(arm.edges().group_by(Axis.Z)[-1], key=lambda e: math.hypot(e.center().X - x, e.center().Y - y)), 2)   # two USB cables pass close by when the head tilts
