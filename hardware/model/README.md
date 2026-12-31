@@ -19,7 +19,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `shapes.py` | Turns shapes into triangles and remembers them, so only the first run is slow |
 | `export.py` | Writes `robot.json` and `robot.glb` for the viewer, and a STEP file for any CAD program |
 | `design_rules.py` | The holes, gaps and walls every printed part uses, where each number comes from, and ready-made shapes for them |
-| `fit_test.py` | One small print that shows which of those fit on your printer. [How to read it](FIT_TEST.md) |
+| `fit_test.py` | One small print for each of the two hard plastics that shows which of those fit on your printer. [How to read it](FIT_TEST.md) |
 | [`PRINTING.md`](PRINTING.md) | How every printed part goes onto the printer, in one table. `uv run printing.py` writes it, and with `--files` also a STEP file for each part, turned the right way up. A test fails when it is out of date |
 | `thin_walls.py` | Walls and edges too thin to print: `uv run thin_walls.py nod_cheek`, or a STEP file with `--up 0,0,1` |
 | `overhangs.py` | What hangs in the air while a part is printed, and which way up is best: `uv run overhangs.py head_tray --ways` |

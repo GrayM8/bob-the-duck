@@ -19,7 +19,7 @@ joint between our own parts, or a shift for a board. "change" in it gives a scre
 {"hold": "trunk_top_back", "middle": "trunk_top_front", "thick": 4.1}}}. --swap battery_cradle=new.step checks against a new shape
 of a part we don't check here. --supports allows printed supports. Ends with exit code 1 if anything fails.
 """
-import ast, json, math, pickle, sys
+import json, math, pickle, sys, tomllib
 from fnmatch import fnmatch
 from functools import cached_property
 from itertools import product
@@ -64,10 +64,10 @@ def swept(q, way):
 
 
 # ------------------------------------------------------------------ how the robot moves
-def constant(name):
-    """A table from training/sim.py, without loading the simulator."""
-    tree = ast.parse((HERE.parents[2] / "training" / "sim.py").read_text(encoding="utf-8"))
-    return next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and n.targets[0].id == name)
+def joint_limits():
+    """How far each joint turns, in rad."""
+    joints = tomllib.loads((HERE.parents[2] / "robot" / "joints.toml").read_text(encoding="utf-8"))["joints"]
+    return {name: (joint["least"], joint["most"]) for name, joint in joints.items()}
 TREE = {"neck_lower": ("trunk", "neck_pitch"), "neck_upper": ("neck_lower", "head_pitch"), "neck_yaw": ("neck_upper", "head_yaw"), "head": ("neck_yaw", "head_roll")}
 for s in ("left", "right"): TREE |= {f"{s}_{b}": (f"{s}_{p}".replace(f"{s}_trunk", "trunk"), f"{s}_{j}") for b, p, j in (("hip", "trunk", "hip_yaw"), ("bracket", "hip", "hip_roll"), ("thigh", "bracket", "hip_pitch"), ("shin", "thigh", "knee"), ("foot", "shin", "ankle"))}
 SWEEPS = {   # body the part is on: joints to turn, with how many stops each. Joints further away can't bring anything closer to it
@@ -84,7 +84,7 @@ class Robot:
         model = HERE.parents[1] / "model"; drawn_by = HERE / "design.py", HERE / "kit.py", model / "robot.py", model / "parts" / "head.py", model / "parts" / "head_shell.py"
         newer = [f.name for f in drawn_by if f.exists() and f.stat().st_mtime > file.stat().st_mtime]
         if newer: print(f"WATCH OUT: the robot around the parts is older than {', '.join(newer)}. Run `uv run design.py --no-pictures --no-check` to place it anew.")
-        d = pickle.load(open(file, "rb")); s.limits = constant("LIMITS"); s.zero = {b: frame(*f) for b, f in d["base"]["zero"].items()}
+        d = pickle.load(open(file, "rb")); s.limits = joint_limits(); s.zero = {b: frame(*f) for b, f in d["base"]["zero"].items()}
         s.pieces = {n: (p["body"], np.asarray(p["v"], float), np.asarray(p["f"], int), p["kind"]) for n, p in d["pieces"].items()}
         s.mirror_left_leg()
         s.geo = {n: bvh(v, f) for n, (_, v, f, _) in s.pieces.items()}

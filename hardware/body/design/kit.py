@@ -107,7 +107,7 @@ def _build_base():
 
 
 def base():
-    made_from = [Path(__file__), *(Path(TRAINING) / n for n in ("sim.py", "walk.onnx", "our_robot.toml")), HERE.parent / "body.toml"]
+    made_from = [Path(__file__), *(Path(TRAINING) / n for n in ("sim.py", "../robot/mind.py", "../robot/joints.toml", "walk.onnx", "our_robot.toml")), HERE.parent / "body.toml"]
     if not CACHE.exists() or CACHE.stat().st_mtime < max(f.stat().st_mtime for f in made_from): OUT.mkdir(exist_ok=True); _build_base()
     return pickle.load(open(CACHE, "rb"))
 

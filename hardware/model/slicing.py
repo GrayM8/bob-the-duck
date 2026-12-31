@@ -46,6 +46,7 @@ PRINTER = "Bambu Lab P1S 0.4 nozzle"
 FILAMENT = {ASA: "Bob ASA", NYLON: "Bob carbon nylon", SOFT_TPU: "Bob TPU 85A", TPU: "Bob TPU 95A", CLEAR: "Bob clear PETG"}
 MIDDLE = 128  # mm, of the bed
 OURS = ("Outer wall", "Inner wall", "Overhang wall", "Gap infill", "Sparse infill", "Internal solid infill", "Top surface", "Bottom surface", "Bridge", "Internal Bridge")
+WALLS = ("Outer wall", "Inner wall", "Overhang wall")
 
 
 # ---------------------------------------------------------------- the program and its profiles
@@ -145,19 +146,22 @@ NUMBER = re.compile(r"([XYZEF])(-?[\d.]+)")
 
 
 def read(gcode: str) -> tuple[dict, dict]:
-    """Every line it lays, by layer: rows of x0, y0, x1, y1, width. And how many mm of filament each kind of line takes."""
+    """Every line it lays, by layer: rows of x0, y0, x1, y1, width, and the number of the stretch that it lays without a stop. And how many mm
+    of filament each kind of line takes."""
     aside, back = (float(x) for x in re.search(r"^; extruder_offset = (\S+)x(\S+)$", gcode, re.M).groups())  # where the nozzle sits in the printer's head
     lines: dict[int, dict[str, list]] = {}
     used: dict[str, float] = {}
     x = y = 0.0
-    layer, kind, wide = -1, "", 0.42
+    layer, kind, wide, stretch = -1, "", 0.42, 0
     for line in gcode.splitlines():
         if line.startswith("G1 "):
             words = dict(NUMBER.findall(line.partition(";")[0]))
             nx, ny, e = float(words.get("X", x)), float(words.get("Y", y)), float(words.get("E", 0))
             if e > 0 and layer >= 0 and (nx != x or ny != y):
-                lines[layer].setdefault(kind, []).append((x + aside, y + back, nx + aside, ny + back, wide))
+                lines[layer].setdefault(kind, []).append((x + aside, y + back, nx + aside, ny + back, wide, stretch))
                 used[kind] = used.get(kind, 0) + e
+            elif nx != x or ny != y:
+                stretch += 1
             x, y = nx, ny
         elif line.startswith("; FEATURE: "):
             kind = line[11:].strip()
@@ -219,6 +223,27 @@ def compare(part: Layers, lines: dict) -> tuple[list, list]:
     return found[0], found[1]
 
 
+def hanging(part: Layers, lines: dict) -> list:
+    """Rings round a hole of a screw's size that it lays into the air: over a pocket that is open to the bed the first layer has nothing to lie on,
+    and as a ring it drops. Then the screw's head gets a rough seat. printing.py closes such a hole with a skin, so that the lines go straight across."""
+    walls = {i: [row for kind, some in mine.items() if kind in OURS for row in some] for i, mine in lines.items()}
+    beside = [np.subtract(drawn(walls[i]).bounds(), cut.bounds()) for i, cut in enumerate(part.cuts) if i and walls.get(i)]
+    shift, found = tuple(np.median(beside, axis=0).reshape(2, 2).mean(0)), []
+    for i, cut in enumerate(part.cuts[1:], 1):
+        if not walls.get(i) or (cut - part.cuts[i - 1].offset(HEIGHT, ROUND, 2, 24)).area() < 1:
+            continue
+        below = drawn([row for k in (i - 1, i - 2) for some in lines.get(k, {}).values() for row in some])  # supports keep a layer's distance
+        stretches: dict[int, list] = {}
+        for kind in WALLS:
+            for row in lines[i].get(kind, []):
+                stretches.setdefault(row[5], []).append(row)
+        for one in stretches.values():
+            long = sum(math.hypot(x1 - x0, y1 - y0) for x0, y0, x1, y1, *_ in one)
+            if 6 < long < 20 and math.hypot(one[0][0] - one[-1][2], one[0][1] - one[-1][3]) < 1 and ((laid := drawn(one)) ^ below).area() < 0.1 * laid.area():
+                found.append({"at": part.on_robot([[*(middle(laid) - shift), (i + 0.5) * HEIGHT]])[0].round(1).tolist(), "long": round(long, 1)})
+    return found
+
+
 def look(item: Item) -> dict:
     part = printing.lying(item)
     folder, mark = prepare(item, part)
@@ -243,6 +268,7 @@ def look(item: Item) -> dict:
         "warns": warns,
         "missing": empty,
         "in_air": air,
+        "rings": hanging(part, lines),
     }
     (folder / "found.json").write_text(json.dumps({"mark": mark, "found": found}), encoding="utf-8")
     return found

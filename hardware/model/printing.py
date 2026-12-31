@@ -22,11 +22,12 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
+import manifold3d
 import numpy as np
 
 import check
 import shapes
-from core import Item
+from core import Item, turned
 from layers import HEIGHT, NOZZLE, Layers, solid_of, turn_up
 from overhangs import overhangs
 from parts.plastics import ASA, CLEAR, NYLON, SOFT_TPU, TPU, sliced
@@ -101,7 +102,7 @@ WAY = {
     "neck_yoke_right": Way(Y, "its outer face"),
     "neck_collar": Way(down(Z), "its top"),
     # ---- body
-    "trunk_bottom": Way(Z, "its foot, bearing rings down", "In its file a skin of one layer closes the four screw holes, so that the seats for the heads come out flat. Each screw breaks its own", brim=True),
+    "trunk_bottom": Way(Z, "its foot, bearing rings down", "The slicer warns that something hangs over. It means the ceilings of the four pockets for the screws' heads, bridges of 7 mm: go on", brim=True),
     "trunk_top_front": Way(X, "its back face", "Tall on narrow walls", brim=True),
     "neck_plate": Way(down(X), "its front face"),
     "adapter_holder": Way(X, "its back"),
@@ -127,7 +128,7 @@ WAY = {
     "thigh_shell": Way(down(Z), "its top, upside down", support="Small ones inside, under the bosses for the caps' screws", brim=True),
     "hip_cap": Way(Y, "its inner face"),
     "knee_cap": Way(Y, "its inner face"),
-    "shin_plate": Way(down(Y), "its outer face", "In its file a skin of one layer closes the four horn holes, so that their seats come out clean. Break it with a screw"),
+    "shin_plate": Way(down(Y), "its outer face"),
     "shin_inner_plate": Way(Y, "its outer face"),
     "shin_spacer": Way(Z, "its large flat face"),
     "shin_guard": Way(down(Y), "its outer face", brim=True),
@@ -176,23 +177,21 @@ def settings(item: Item) -> tuple[int, float]:
 def special(item: Item):
     """The solid as it goes to the printer, if that isn't the part as it sits on the robot."""
     name = item.part.id.removeprefix("new_")
-    if name not in ("head_neck_link", "left_shin_plate", "right_shin_plate", "soft_pad", "trunk_bottom"):
+    if name not in ("head_neck_link", "soft_pad"):
         return None
     from parts.trunk import FRAME
 
     sys.path += [str(FRAME)] * (str(FRAME) not in sys.path)
     import legs
     import neck_links
-    import trunk_bottom
 
-    if name == "trunk_bottom":
-        return trunk_bottom.build(for_printing=True)
     if name == "head_neck_link":
         return neck_links.head_neck_link_to_print()
-    return legs.knee_pad() if name == "soft_pad" else legs.spare()[f"{name}_for_printing"]
+    return legs.knee_pad()
 
 
-def lying(item: Item) -> Layers:
+def drawn(item: Item) -> Layers:
+    """As it lies on the printer, but with every hole still open."""
     solid = special(item)
     if solid is None:
         return Layers(check.Solid(item.id, shapes.build(item.part).bodies, item).whole, way_up(item))
@@ -200,9 +199,73 @@ def lying(item: Item) -> Layers:
     return Layers(solid_of(mesh.corners, mesh.sides), way_up(item))
 
 
+def lying(item: Item) -> Layers:
+    """As it lies on the printer, with its skins."""
+    part = drawn(item)
+    discs = [manifold3d.Manifold.cylinder(one.high - one.low, one.wide / 2 + 0.2, circular_segments=48).translate((*one.spot, one.low)) for one in skins(item, part)]
+    return Layers(manifold3d.Manifold.batch_boolean([part.solid.transform(back(part)), *(disc.transform(back(part)) for disc in discs)], manifold3d.OpType.Add), way_up(item)) if discs else part
+
+
+# ---------------------------------------------------------------- skins over screw holes
+
+
+@dataclass(frozen=True)
+class Hole:
+    """The hole in the ceiling of a pocket that is open to the bed."""
+
+    at: tuple  # its middle, in robot coordinates
+    wide: float
+    spot: tuple  # the same on the bed
+    low: float  # where a skin has to begin and end, mm above the bed
+    high: float
+    screw: str  # the one whose head sits on its rim, or ""
+
+
+def back(part: Layers) -> np.ndarray:
+    """From the bed to where it sits on the robot."""
+    return np.c_[part.turn.T, -part.turn.T @ part.shift]
+
+
+def pockets(item: Item, part: Layers) -> list[Hole]:
+    """Round holes whose rim has nothing under it, because a wider pocket lies below."""
+    screws, found = [other for other in robot().items if check.is_screw(other)], []
+    for i, cut in enumerate(part.cuts[1:-1], 1):
+        for ring in cut.to_polygons():
+            area = np.sum(np.roll(ring[:, 0], -1) * ring[:, 1] - ring[:, 0] * np.roll(ring[:, 1], -1)) / 2  # more than 0 for a hole
+            if not 2.5 < area < 20 or np.linalg.norm(ring - np.roll(ring, 1, 0), axis=1).sum() ** 2 > 1.1 * 4 * np.pi * area:
+                continue
+            hole = manifold3d.CrossSection([ring[::-1]])
+            rim = hole.offset(0.6, manifold3d.JoinType.Round, 2, 24) - hole
+            if (rim ^ part.cuts[i - 1]).area() > 0.4 * rim.area() or (hole ^ part.cuts[i + 1]).area() > 0.2 * area:
+                continue
+            spot, wide = (ring.min(0) + ring.max(0)) / 2, 2 * float(np.sqrt(area / np.pi))
+            heights = part.solid.to_mesh().vert_properties[:, 2]
+            middle = (i + 0.5) * HEIGHT  # of the layer, where the slicer looks whether there is plastic
+            ceiling = next((float(z) for z in np.unique(heights[(heights > middle - HEIGHT - 1e-4) & (heights < middle + 1e-4)]) if (rim ^ part.solid.slice(z + 1e-3)).area() > 0.6 * rim.area()), middle)
+            low, high = i * HEIGHT, (i + 1) * HEIGHT
+            for k in (i - 1, i):
+                if abs(ceiling - (k + 0.5) * HEIGHT) < 1e-3:  # it begins in the very middle of a layer, and nobody knows if the slicer prints it with this one or the next
+                    low, high = ceiling, (k + 2) * HEIGHT
+            at = part.on_robot([[*spot, (low + high) / 2]])[0]
+            through = ""
+            for screw in screws:
+                way, far = turned(screw.turn)[:, 2], np.array(screw.at) - at
+                if abs(far @ way) < 1 and np.linalg.norm(far - far @ way * way) < 0.6:
+                    through = screw.id
+            found.append(Hole(tuple(at.round(2).tolist()), wide, tuple(spot.tolist()), low, high, through))
+    return found
+
+
+def skins(item: Item, part: Layers | None = None) -> list[Hole]:
+    """The screw holes that its print file closes with a skin of one layer. Over a pocket the first layer would be laid as rings round the
+    hole, and they drop: then the screw's head gets a rough seat. Closed, the lines go straight from side to side, and the screw breaks the skin.
+    Only under a screw's head: a hole for a wire, an insert, a shaft or the head itself stays open."""
+    return [hole for hole in pockets(item, part or drawn(item)) if hole.screw]
+
+
 def print_file(item: Item):
     """The exact solid, turned the way it lies on the printer and standing on z = 0."""
-    from build123d import Location, Plane, Pos
+    from build123d import Cylinder, Location, Plane, Pos
 
     solid = special(item)
     if solid is None:
@@ -211,8 +274,11 @@ def print_file(item: Item):
         solid = Pos(*item.at) * turn * shapes.cad(item.part)[0]
     rows = turn_up(way_up(item))
     solid = Plane((0, 0, 0), x_dir=tuple(rows[0]), z_dir=tuple(rows[2])).location.inverse() * solid
-    box = solid.bounding_box()
-    return Pos(-(box.min.X + box.max.X) / 2, -(box.min.Y + box.max.Y) / 2, -box.min.Z) * solid
+    box, part = solid.bounding_box(), drawn(item)
+    solid = Pos(-box.min.X, -box.min.Y, -box.min.Z) * solid
+    for one in skins(item, part):
+        solid += Pos(*one.spot, (one.low + one.high) / 2) * Cylinder(one.wide / 2 + 0.2, one.high - one.low)
+    return Pos(-part.size[0] / 2, -part.size[1] / 2, 0) * solid
 
 
 # ---------------------------------------------------------------- one part
@@ -249,7 +315,8 @@ def look(item: Item) -> dict:
         "holes": [one.at.round(1).tolist() for one in walls if one.kind == "wall" and one.above_bed[1] - one.above_bed[0] > 1.1],  # a lower one is where a round hole comes out of a slope
         "unprintable": [str(one) for one in walls],
         "thin": [str(one) for one in thin_walls(part, plastic.least)],
-        "skins": [str(one) for one in thin_skins(part)],
+        "skins": [str(one) for one in thin_skins(drawn(item))],
+        "closed": [round(hole.wide, 1) for hole in skins(item)],
     }  # fmt: skip
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(json.dumps(found, indent=1), encoding="utf-8")
@@ -348,6 +415,14 @@ def filament(item: Item) -> str:
     return short[0].upper() + short[1:] if item.part.material in (NYLON, CLEAR) else f"{short}, {color(item)}"
 
 
+def closed(sizes: list[float]) -> list[str]:
+    """What to say about the skins in a part, by the width of its closed holes."""
+    if not sizes:
+        return []
+    key = "2 mm" if min(sizes) > 2.9 else "1.5 mm"
+    return [f"{len(sizes) if len(sizes) > 1 else 'One'} of its screw holes {'are' if len(sizes) > 1 else 'is'} closed by a thin skin: push a {key} hex key through"]
+
+
 def page(found: dict[str, dict]) -> str:
     every = rows(found)
     lines = [HEAD.format(bed=BED, height=HEIGHT, nozzle=NOZZLE, heat_up=HEAT_UP)]
@@ -369,7 +444,7 @@ def page(found: dict[str, dict]) -> str:
             real = row.sliced or {}
             support = how.support + (f", {weight(real['support'])}" if real else "") if how.support else ""
             across, deep, tall = (round(x) for x in one["size"])
-            note = ". ".join(words.rstrip(".") for words in (["Use a brim"] if how.brim else []) + ([how.note] if how.note else []))
+            note = ". ".join(words.rstrip(".") for words in (["Use a brim"] if how.brim else []) + closed(row.found["closed"]) + ([how.note] if how.note else []))
             lines.append(f"| {row.name} | {row.many} | {filament(item)} | {'solid' if settings(item)[1] == 1 else 'cover'} | {how.stands_on[0].upper() + how.stands_on[1:]} | {support} | {across} x {deep}, {tall} tall | {clock(real['minutes']) if real else '?'} | {weight(real['grams']) if real else '?'} | {note} |")
         lines.append("")
     lines += ["## Not right yet", ""]
@@ -416,7 +491,9 @@ It is worked out for a bed of {bed} x {bed} mm, like that of a Bambu Lab P1S, a 
 """
 LEGEND = """**Walls:** parts marked solid get 5 loops and 100% infill, because their strength was calculated that way. Covers get 4 loops, 40% infill and 6 solid layers at the top and bottom.
 
-**First print the small test piece** ([FIT_TEST.md](FIT_TEST.md)) in both hard plastics. Then the turn and tilt link, because it is the only part that stands tilted and nobody has tried it yet. More on the order and on fitting the bearings is in the [frame's README](../body/frame/README.md#printing).
+**Closed screw holes:** where a screw's head sits in a pocket that faces the bed, the first layer over the pocket would have to be laid as rings in the air, and the head would get a rough seat. So the print files close these holes with a skin of one layer, 0.2 mm, and the lines go straight across. The table says how many a part has. Push each one open from the side of the head before you screw anything in. No hole for an insert, a bearing, a shaft or a wire is ever closed.
+
+**First print the two small fit tests,** one in each hard plastic: [FIT_TEST.md](FIT_TEST.md). Together 9 g and half an hour. Then the turn and tilt link, because it is the only part that stands tilted and nobody has tried it yet. More on the order and on fitting the bearings is in the [frame's README](../body/frame/README.md#printing).
 """
 MARK = "<!-- cm3 of every part, so that a test can tell when this page is out of date: "
 

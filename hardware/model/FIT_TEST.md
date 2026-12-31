@@ -1,38 +1,34 @@
-# How to read the fit-test print
+# How to read the fit test
 
-One small print shows which holes and gaps fit on your printer, in your plastic. Do it before printing any real part, and again when you change the plastic.
+Two small prints, one in each hard plastic, show which holes and gaps fit on your printer. Do them before the big parts, and again when you change the plastic. They are the only thing to print first.
 
 ## Print it
-1. Run `uv run python fit_test.py` in this folder and open `_out/fit_test.stl` in the slicer. Leave it lying as it is.
-2. Use the plastic the robot will be made of, a 0.4 mm nozzle, 0.2 mm layers and 3 walls. Set hole compensation to 0 and shrinkage to 100%. No supports. For ASA: dry filament, closed printer, 5 mm brim.
-3. It takes about 18 g. My rough estimate is 50 minutes on a fast modern printer; the slicer will tell you the real time.
-4. Let it cool for half an hour before you test it.
 
-You also need calipers, a few M2, M2.5 and M3 screws, four M3 x 5.7 inserts, an M3 nut, one 6804ZZ bearing and one servo.
+1. Run `uv run python fit_test.py` in this folder. It writes `fit_test_nylon.step` and `fit_test_asa.step` into `_out/`.
+2. Print each one as it lies, with our settings for solid parts from [`slicer/`](slicer) and the same filament settings as the robot's parts. No supports.
+3. The one in carbon nylon takes 5 g and 20 minutes, the one in ASA 4 g and 15 minutes. Let them cool for half an hour.
+
+You also need eight M3 x 5.7 inserts, an M3 x 10 screw, a servo with two of its small screws, a 6804ZZ and a 6704ZZ bearing, a 2 mm hex key and calipers. Bearings, servo and screws go into the robot afterward.
 
 ## Read it
+
 The numbers on the print are sizes as drawn. The printed holes are a little smaller, and that's fine: the number is what counts.
 
-| Where | Try this | Best one | Now in `design_rules.py` |
+| Where | Try this | Right if | Now in use |
 |---|---|---|---|
-| Long edge of the plate | Measure it | 100.0 mm | nothing: see below |
-| A, holes 3.3 to 3.5 / 2.9, 3.0 / 2.4, 2.5 | Drop in an M3 / M2.5 / M2 screw | The smallest it falls through by itself | `CLEARANCE` 3.4 / 3.0 / 2.5 |
-| B, holes 2.6 to 2.8 / 2.1 to 2.3 / 1.8 | Drive in an M3 / M2.5 / M2 screw, take it out, five times | The biggest that still grips the fifth time. A split or white post is too tight | `PILOT` 2.7 / 2.2 / 1.8 |
-| C, holes 4.0 to 4.3 | Melt in an M3 insert, let it cool, then pull on a screw in it | Sits straight and level, with no ring of plastic pushed up and no bulge outside | `INSERT` 4.2, wall 1.6 |
-| C, six-sided 5.6 to 5.8 | Push in an M3 nut | Goes in by thumb and can't turn | `NUT_ROOM` 0.2 (that is 5.7) |
-| D, slots .1 to .3 | Push in the loose tab | Snug: by hand, no rattle. Slide: moves easily. Free: falls through | `SNUG` 0.15, `SLIDE` 0.2, `FREE` 0.3 |
-| Long block, holes on their side | Screws as in A and B, an insert as in C | 3.4 lets an M3 through; 4.2 takes an insert; an M2.5 grips in 2.3 or 2.5 | `CLEARANCE`, `INSERT`, `PILOT_SIDEWAYS` 2.5 |
-| Ring marked 32 | Press the bearing in from the open top by hand | It has three widths, 2 mm deep each: 32.3, 32.15, 32.0. It should go in 4 mm, so 3 mm stands out | `BEARING_ROOM` 0.15 |
-| Pin marked 20 | Press the bearing over it | Widths 19.7, 19.85, 20.0. It should go down 4 mm | `BEARING_ROOM` 0.15 |
-| Channel marked .1 .15 .2 | Slide a servo in, its narrow way across, from the .2 end | Goes past .15 by hand and doesn't rattle there | `SNUG` 0.15 |
-| Clip S and its frame | Click it in and out 20 times | No crack and no white line where the arms start | `PLASTIC` stretch for ASA |
-| All the numbers | Read them | You can read them all | `TEXT` |
+| Long strip | Measure its length | 100.0 mm. See below if it isn't | |
+| Posts 4.1, 4.2, 4.3 | Melt in an insert, let it cool, then pull on a screw in it | 4.2 sits straight and level, with no ring of plastic pushed up and no bulge outside | `INSERT` 4.2 |
+| Small posts, in carbon nylon .65, .75, .85 (that is 1.65 and so on), in ASA 1.7, 1.8, 1.9 | Turn one of the servo's small screws in and out, five times | The middle one still grips the fifth time and hasn't split | `PILOT_TAPPING` 1.75, `PILOT` 1.8 |
+| Flat round post S | Look at it from below. In its pocket a skin closes the hole. Push it open with the 2 mm hex key, then put the M3 screw in from below | The bottom of the pocket is flat, with no threads hanging down. The skin breaks out clean, the screw falls through, and its head sits level | 3.4 mm hole, 6.4 mm pocket |
+| Block | An insert in the big hole, a servo's screw in the small one. Both holes lie on their side | As in the posts | 4.2, and 2.0 in carbon nylon or 2.1 in ASA |
+| Ring | Press the bearing in from above by hand: 6804ZZ in carbon nylon, 6704ZZ in ASA | It has three widths, each 1.6 mm deep. The bearing goes through the first two and stops at the third, so 3.2 mm deep | `BEARING_ROOM` 0.15 |
+| Thick ring inside it, carbon nylon only | Press the 6804ZZ over it | It goes down 3.2 mm, over the first two of three widths | 19.95 mm |
+| Channel .2 to .1, carbon nylon only | Slide a servo in, its narrow way across, from the .2 end | It goes 10 mm deep by hand, over the first two of three widths, and doesn't rattle there | `SNUG` 0.15 |
 
-**If the plate isn't 100 mm long,** the plastic shrank as it cooled. For 99.5 mm, set the filament's shrinkage to 99.5% in the slicer, print again, and only then read the holes and the bearing ring. Don't put shrinkage into a drawing.
+**If the strip isn't 100 mm long,** the plastic shrank as it cooled. For 99.5 mm, set the filament's shrinkage to 99.5% in the slicer, print again, and only then read the holes. Don't put shrinkage into a drawing.
+
+**If another size is the right one in all rows,** such as 4.3 instead of 4.2, the printer makes holes too tight: set its hole compensation, 0.05 mm for each 0.1, and print again. If only one row is off, change that number in `design_rules.py` and run `uv run pytest`. One test compares it with the frame's own table in `hardware/body/design/frame_spec.py` and tells you if that needs the same change.
 
 ## Then
-Change the numbers in `design_rules.py` to the best ones and run `uv run pytest`. Every part takes its sizes from there. One test compares them with the frame's own table in `hardware/body/design/frame_spec.py`, so it will tell you if that needs the same change.
 
-This print shows what fits. It doesn't show how much load a part can take.
-
-Print the turn and tilt link next, from `head_neck_link_to_print.step` (see `hardware/body/frame/README.md`). It's the one part that stands tilted on a foot of its own, and that is best tried while a failed print costs little.
+Print the turn and tilt link next (see `hardware/body/frame/README.md`). It's the one part that stands tilted on a foot of its own, and that is best tried while a failed print costs little.
