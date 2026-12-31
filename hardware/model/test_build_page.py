@@ -150,6 +150,8 @@ def test_prices_find_a_size_in_a_table():
     assert prices.in_table(table, "F2004") == 3.97
     assert prices.in_table(table, "F2004-50") == 11.21
     assert prices.in_table(table, "F2008") is None
+    assert prices.together(table, "F2004") == 3.97 and prices.together(table, "F2004, F2004-50") == 15.18
+    assert prices.together(table, "F2004, F2008") is None  # not a sum with something missing
 
 
 def test_a_new_price_is_written_with_its_day():

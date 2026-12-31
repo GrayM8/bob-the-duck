@@ -52,6 +52,7 @@ FLAT = ("rug", "sill", "cable", "sunlight", "ground")
 AGAIN = 3.0  # s without touching before the same kind of thing counts as a new bump
 STUCK = 20.0, 0.15  # s in which it got no further than this many m
 HARD_HIT = 3.0  # N·m on a leg servo's gears, which wears them out
+HELD = math.radians(7), 1.0, 0.3  # its nose is down by more than this for longer than so many s, with gaps of up to so many
 MORE = 1.5  # times as often as with the walk in use, a new one may turn back at an edge
 
 
@@ -67,6 +68,7 @@ class Trial:
     tape: bool = False  # across the glass door
     dark: bool = False  # everything black or shiny
     stroll: bool = False  # the person walks about
+    busy: bool = False  # and keeps walking past its feet
     sun: bool = False  # bright patches on the floor in which the camera sees nothing
     rugs: float = 0.0  # mm that rugs are thick, 0 for all kinds
     sills: float = 0.0  # mm that the sill in the doorway is high, 0 for none
@@ -101,8 +103,8 @@ class Wandering:
             trial.home, trial.tape, trial.dark, trial.sun, trial.rugs / 1000, trial.sills / 1000
         )
         self.person = None
-        if trial.stroll and self.home.standing:
-            self.person = rooms.Stroll(self.home, trial.home)
+        if (trial.stroll or trial.busy) and self.home.standing:
+            self.person = (rooms.Busy if trial.busy else rooms.Stroll)(self.home, trial.home)
         names = SETS[trial.sensors]
 
         def furnish(spec):
@@ -145,6 +147,7 @@ class Wandering:
         self.crossed, self.on_it = 0, False  # how often it stepped onto a rug or a sill
         self.gave_up, self.was_doing = 0, ""  # how often it stepped back from one it hung at
         self.over = False  # which of its gears carry more than HARD_HIT
+        self.held, self.leaning = [], None  # s that somebody's shoe held it with its nose down
 
     def tick(self):
         bob = self.bob
@@ -288,8 +291,22 @@ class Wandering:
         x, y = self.bob.position[:2]
         return min(self.home.things, key=lambda t: distance_to(t, x, y)).kind
 
+    def count_held(self):
+        down, longer, gap = HELD
+        if self.bob.nose > down and not self.bob.fallen:
+            began, _, touched = self.leaning or (self.now, 0, False)
+            self.leaning = began, self.now, touched
+        if self.leaning:
+            began, last, touched = self.leaning
+            self.leaning = began, last, touched or "person" in self.touching
+            if self.bob.fallen or self.now - last > gap:
+                if self.leaning[2] and last - began > longer:
+                    self.held.append(last - began)
+                self.leaning = None
+
     def keep_track(self):
         bob = self.bob
+        self.count_held()
         self.down_for = self.down_for + TICK if bob.down else 0.0
         if self.down_for > bob.PATIENCE:
             self.rescues += 1
@@ -370,6 +387,7 @@ def run(trial: Trial) -> dict:
             for bump in one.bumps
         ],
         "falls": one.falls,
+        "held": one.held,
         "rescues": one.rescues,
         "stuck": one.stuck,
         "hangs": one.hangs,
@@ -418,6 +436,7 @@ def report(name: str, results: list[dict]):
     show("bumps in 100 m, without glass", rate(results, bumps(lambda b: not glass(b)), "walked"))
     show("bumps into the glass door in 10 min", rate(results, bumps(glass)))
     show("falls in 10 min", rate(results, lambda one: len(one["falls"])))
+    show("held by a shoe in 10 min", rate(results, lambda one: len(one["held"])))
     show("times stuck in 10 min", rate(results, lambda one: one["stuck"]))
     show("hangs in 10 min, touching nothing", rate(results, lambda one: len(one["hangs"])))
     pushes = [bump["push"] for one in results for bump in one["bumps"]] or [0]

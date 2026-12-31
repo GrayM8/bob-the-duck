@@ -17,7 +17,8 @@
 # flag               what somebody should know before buying it. "No price yet" goes with a price of 0, and the page says so
 # once               one is enough, however many places use it
 # optional           nice to have. It stays out of the sums
-# shop, code         where, and the code to type in where one page sells many sizes. The shops themselves are listed below
+# shop, code         where, and the code to type in where one page sells many sizes, or several codes with a comma and a space
+#                    between them. The shops themselves are listed below
 # link, also         the page for exactly this part, and at most one other shop
 # read, how          the day of the price, and from where: "page" the shop's own page, "search" as a web search showed it that day
 #                    (it can be older), "ours" from our earlier list because the shop doesn't let programs read it, "guess"
@@ -71,6 +72,10 @@ ships = 7.00
 name = "Avid RC"
 ships = 7.00
 free_from = 100
+[[shop]]
+name = "RC4WD"
+ships = 7.00
+note = "Only for two kinds of small screws no other shop here has."
 [[shop]]
 name = "TH3D Studio"
 ships = 7.00
@@ -962,7 +967,7 @@ shop = "GetFPV"
 link = "https://www.getfpv.com/m3x5-button-head-steel-screw-set-50pcs.html"
 read = 2026-12-30
 how = "page"
-note = "Sold out on that day, and a length few shops have."
+note = "Sold out on that day, and a length few shops have. If it still is: McMaster-Carr 92095A177, 100 pieces in stainless steel, where the thin wire comes from anyway."
 
 [[part]]
 group = "Screws and small metal parts"
@@ -1148,23 +1153,31 @@ how = "page"
 
 [[part]]
 group = "Screws and small metal parts"
-name = "M2 x 6 countersunk screw, 12 pieces"
+name = "M2 x 6 countersunk screw"
 for = "Where a round head would rub on the part behind it, and for the tail catch."
 model = ["screw_m2x6_flat"]
 reserve = 0.1
-packs = [[12, 4.00]]
-how = "guess"
-note = "We found no shop on this list that has it."
+packs = [[10, 2.99]]
+shop = "RC4WD"
+code = "Z-S1518"
+link = "https://store.rc4wd.com/Steel-Flat-Head-Cap-Screw-M2-X-6mm-10_p_4576.html"
+read = 2026-12-31
+how = "search"
+note = "Black. RTL Fasteners has 4 and 8 mm, but not this length. The shop's page said both that it's in stock and that there is a waiting list, so look before you order."
 
 [[part]]
 group = "Screws and small metal parts"
-name = "2 x 8 self-tapping screw for plastic, 50 pieces"
+name = "M2 x 8 self-tapping screw, round head"
 for = "Ten servo screws that go through thicker plastic: four each at the neck servo and the nod servo, two at the turn servo."
 model = ["servo_case_screw_2x8"]
 reserve = 0.1
-packs = [[50, 5.00]]
-how = "guess"
-note = "We found no shop on this list that has it. Any with a round head about 3.7 mm wide will do. McMaster-Carr may have it: look under metric thread-forming screws for plastic, M2, 8 mm."
+packs = [[10, 2.99]]
+shop = "RC4WD"
+code = "Z-S1580"
+link = "https://store.rc4wd.com/Button-Head-Self-Tapping-Screws-M2-X-8mm-Silver_p_4843.html"
+read = 2026-12-31
+how = "search"
+note = "Self-tapping, not a machine screw: it cuts its own thread into the servo's case. It has a hex socket, unlike the 2 x 6 from the servos' boxes. The shop only says steel. Measure one when they arrive: 8 mm long under the head, and the head 3.5 to 4.2 mm wide, or it doesn't fit its pocket."
 
 [[part]]
 group = "Screws and small metal parts"
@@ -1399,12 +1412,26 @@ note = "The price and the link are from Zoro. In a store near you it saves the s
 
 [[part]]
 group = "Tools"
-name = "Hex keys 1.3, 1.5, 2 and 2.5 mm, small Phillips screwdriver, hot glue gun"
-for = "For every step."
+name = "Hex keys with a long arm: 1.27, 1.5, 2 and 2.5 mm"
+for = "For nearly every step. Three screws in the head need the ball end, and the hip carrier's two rear ones an arm of at least 65 mm."
 count = 1
-packs = [[1, 25.00]]
+packs = [[1, 13.92]]
+shop = "RTL Fasteners"
+code = "9406, 941, 942, 943"
+link = "https://www.rtlfasteners.com/RC/hex.html"
+read = 2026-12-31
+how = "page"
+note = "Bondhus, sold one by one. All but the smallest have a ball end. 1.27 mm is the same as 1.3. The shop doesn't say how long they are: by another shop the maker's long 2.5 mm key measures 88 mm."
+
+[[part]]
+group = "Tools"
+name = "Small Phillips screwdriver and hot glue gun"
+for = "The screws from the servos' boxes, and a drop of glue on every plug that could shake loose."
+count = 1
+packs = [[1, 15.00]]
 shop = "Any hardware store"
 how = "guess"
+note = "The screwdriver's blade may be 3.6 mm thick at most and has to be 10 cm long."
 
 [[part]]
 group = "Tools"

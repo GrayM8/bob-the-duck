@@ -509,6 +509,29 @@ class Stroll:
             data.mocap_quat[body] = np.cos(turn / 2), 0, 0, np.sin(turn / 2)
 
 
+class Busy(Stroll):
+    """The same person, but they keep walking past the robot's feet, about six times as often."""
+
+    def tick(self, passed: float, robot: np.ndarray):
+        self.robot = np.array(robot[:2])
+        if not self.steps and not self.swing:
+            self.pause = min(self.pause, self.rng.uniform(0.3, 1.5))
+        super().tick(passed, robot)
+
+    def go_somewhere(self):
+        self.at = (self.feet[0] + self.feet[1])[:2] / 2
+        for _ in range(30):
+            to = self.robot + self.rng.normal(0, 0.25, 2) - self.at
+            turn = np.arctan2(to[1], to[0])
+            far = max(float(np.hypot(*to)) + self.rng.uniform(-0.2, 0.8), 0.4)
+            ahead = np.array([np.cos(turn), np.sin(turn)])
+            if all(self.home.free(*(self.at + a * ahead), 0.18, 0.18, turn) for a in np.arange(0.2, far, 0.15)):
+                stops = [*np.arange(self.STEP, far, self.STEP), far, far]
+                self.steps = [(i % 2, self.beside(self.at + a * ahead, turn, i % 2)) for i, a in enumerate(stops)]
+                return
+        super().go_somewhere()
+
+
 def stand_at(bob, x: float, y: float, facing: float, high: float = 0.0):
     """Puts the robot on its feet at this place, a little above the floor for the rug."""
     bob.reset()
