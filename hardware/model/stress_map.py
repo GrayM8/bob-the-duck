@@ -51,6 +51,8 @@ SHOWS = {
     "bearing_mount": ("head_bearing_mount",),
 }
 ALSO = {"trunk_top": ("trunk_top_back",)}  # what else is in its shape
+# What the viewer says beside all numbers, as long as they may be wrong. Empty it together with the maps that are right again
+DOUBT = "**All 20 parts are being checked once more,** because right beside screws these numbers still depend on how finely the program calculates."
 OFF, MANY = 0.6, 0.03  # another shape: more than this share of the points on its skin are farther off than this, in mm
 
 
@@ -236,7 +238,7 @@ def for_viewer(robot, folder: Path = MAPS) -> dict:
             parts[id] = {"map": len(maps), "mirrored": mirrored}
         maps.append({"first": (saved["first"] - 2).tolist(), "size": list(steps.shape[1:]), "old": old, **{k: v for k, v in about.items() if k not in ("part", "carries")}})
         data.append(steps.transpose(0, 3, 2, 1).tobytes())
-    return {"box": BOX, "fine": FINE, "maps": maps, "parts": parts, "without": [id for part in PARTS for id, _ in shown_by(part, items) if id not in parts], "data": base64.b64encode(gzip.compress(b"".join(data), 9, mtime=0)).decode()}
+    return {"box": BOX, "fine": FINE, "doubt": DOUBT, "maps": maps, "parts": parts, "without": [id for part in PARTS for id, _ in shown_by(part, items) if id not in parts], "data": base64.b64encode(gzip.compress(b"".join(data), 9, mtime=0)).decode()}
 
 
 def main():

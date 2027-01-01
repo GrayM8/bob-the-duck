@@ -366,6 +366,7 @@ export class Panels {
     return [h("div", { class: "strength" },
       old ? h("p", { class: "old" }, h("i", { class: "stripes" }), h("span", {}, h("b", {}, "Old numbers. "), old)) : null,
       h("p", {}, words.strength(now, map.kinds[now]), others.length ? ` Calculated in one piece with the ${others.map((other) => this.nameOf(other).toLowerCase()).join(" and the ")}${on === id ? "" : ", where the weakest spot is"}.` : null),
+      stress.doubt ? h("p", { class: "doubt" }, ...said(stress.doubt)) : null,
       h("div", { class: "rest" }, h("table", {},
         h("tr", {}, h("th", {}, "When"), h("th", {}, "Holds"), h("th", {}, "Needs")),
         ...KINDS.map((kind) => {
@@ -672,6 +673,7 @@ export class Panels {
         h("span", {}, "Hardly loaded"), h("span", {}, "Half its strength"), h("span", {}, "It cracks")),
       text,
       old || none ? h("p", { class: "now" }, old ? h("i", { class: "stripes" }) : null, old ? `${many(old, "striped part has", "striped parts have")} old numbers. ` : null, none ? `${many(none, "gray part has", "gray parts have")} no map yet.` : null) : null,
+      viewer.stress.doubt ? h("p", { class: "now" }, ...said(viewer.stress.doubt)) : null,
       row,
       h("div", { class: "split" }, rest, h("div", { class: "pair" },
         h("span", {}, "Weakest"), button("before", "The part before", () => viewer.weakest(-1)), button("next", "The next weakest part", () => viewer.weakest(1)))),

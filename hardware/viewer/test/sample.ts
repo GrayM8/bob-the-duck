@@ -177,7 +177,7 @@ const maps = [
   stressed("left_shin", (z) => [1 - z, 0.2, (1 - z) / 2, 0.1], [{ holds: 2.2, needs: 1.3, at: [8, 60, -118], on: "left_shin" }, { holds: 5, needs: 2, at: [8, 60, -118], on: "left_shin" }, { holds: 2, needs: 1.5, at: [8, 69, -118], on: "left_shin" }, { holds: 10, needs: 1.5, at: [8, 60, -118], on: "left_shin" }], { old: ["loads"] }),
 ];
 const stress: StressFile = {
-  box: BOX, fine: 100, maps, without: ["deck"], data: gzipSync(Uint8Array.from(loaded)).toString("base64"),
+  box: BOX, fine: 100, doubt: "**Made up:** every number of it.", maps, without: ["deck"], data: gzipSync(Uint8Array.from(loaded)).toString("base64"),
   parts: { neck_link: { map: 0, mirrored: false }, left_shin: { map: 1, mirrored: false }, right_shin: { map: 1, mirrored: true } },
 };
 

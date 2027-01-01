@@ -255,6 +255,7 @@ dt { color: var(--quiet); }
 .strength tr:first-child th { border: 0; color: var(--quiet); font-weight: 400; }
 .strength .now { margin: 0; color: inherit; font-weight: 700; }
 .strength .short { color: var(--bad); }
+.strength .doubt { margin-top: 6px; }
 .strength small { display: block; color: var(--quiet); font-size: 12px; }
 .old { display: flex; gap: 10px; margin-bottom: 8px; }
 .old .stripes { width: 6px; flex: none; }

@@ -3,7 +3,7 @@
 import { Data3DTexture, LinearFilter, Vector3 } from "three";
 import { run } from "./dom.ts";
 import { KINDS } from "./format.ts";
-import type { Kind, StressFile, StressMap, Vec } from "./format.ts";
+import type { Kind, StressFile, StressMap, Text, Vec } from "./format.ts";
 import { unpack } from "./load.ts";
 
 /** The colors from 0, nothing, to 1, where it cracks. Color-blind people can tell them apart too. */
@@ -36,9 +36,12 @@ export function score({ kinds }: StressMap, kind: Kind): number {
 export class Stress {
   readonly parts = new Map<string, Stressed>();
   readonly without: ReadonlySet<string>;
+  /** Why all numbers may be wrong, or nothing. */
+  readonly doubt: Text;
 
-  constructor({ box, fine, maps, parts, without }: StressFile, bytes: Uint8Array) {
+  constructor({ box, fine, doubt, maps, parts, without }: StressFile, bytes: Uint8Array) {
     this.without = new Set(without);
+    this.doubt = doubt;
     let start = 0;
     const shares = maps.map(({ size }) => {
       const count = size[0] * size[1] * size[2];
