@@ -10,7 +10,7 @@ It is worked out for a bed of 256 x 256 mm, like that of a Bambu Lab P1S, a nozz
 
 **Our settings are in [`slicer/`](slicer),** one file for solid parts, one for covers and one for each plastic. OrcaSlicer takes them with File, Import, Import Configs. Turn supports and the brim on where the table has them. It will ask to open the printer's door for ASA, because the bed is as warm as ASA softens: leave it closed, or the part warps.
 
-**Don't print these yet:** front deck and hip bracket. Both are a little too weak and get stronger, the deck for the hardest fall and the bracket for walking backward at full speed: [our parts, weakest first](LOADS.md#our-parts-weakest-first).
+**Don't print these yet:** front deck, head yoke, nod cheek, nod and turn link, turn and tilt link and hip bracket. Front deck and hip bracket are a little too weak and get stronger. The two neck links have little to spare and are being judged once more: [our parts, weakest first](LOADS.md#our-parts-weakest-first).
 
 | Filament | Parts | Grams, with supports and brims | Hours | How |
 |---|---|---|---|---|
@@ -54,11 +54,11 @@ It is worked out for a bed of 256 x 256 mm, like that of a Bambu Lab P1S, a nozz
 | Right half of the neck cover | 1 | ASA, black | cover | Its outer face |  | 71 x 79, 28 tall | 35 min | 11 g | One of its screw holes is closed by a thin skin: push a 2 mm hex key through |
 | Left neck plate | 1 | Carbon nylon | solid | Its outer face |  | 32 x 60, 11 tall | 35 min | 12 g | 2 of its screw holes are closed by a thin skin: push a 1.5 mm hex key through |
 | Right neck plate | 1 | Carbon nylon | solid | Its outer face |  | 32 x 60, 9 tall | 25 min | 7.8 g | 6 of its screw holes are closed by a thin skin: push a 1.5 mm hex key through |
-| Head yoke | 1 | Carbon nylon | solid | Its flat top |  | 82 x 88, 19 tall | 1 h | 18 g |  |
+| Head yoke | 1 | Carbon nylon | solid | Its flat top |  | 82 x 88, 19 tall | 1 h | 18 g | **Don't print it yet** |
 | Wire tray | 1 | ASA, black | solid | Its floor | In the wide window, or the strip above it sags, 1.3 g | 87 x 99, 29 tall | 35 min | 8.5 g |  |
-| Nod cheek | 1 | Carbon nylon | solid | Its outer face |  | 53 x 28, 5 tall | 15 min | 4.0 g | 7 of its screw holes are closed by a thin skin: push a 2 mm hex key through |
-| Nod and turn link | 1 | Carbon nylon | solid | Its left cheek, on its side | Under the post and both arms, which hang beside the cheek, 3.3 g | 56 x 83, 41 tall | 2.5 h | 37 g | 4 of its screw holes are closed by a thin skin: push a 2 mm hex key through |
-| Turn and tilt link | 1 | Carbon nylon | solid | A foot of its own, tilted by 45 degrees |  | 34 x 59, 55 tall | 1 h | 17 g | **Leave it as it lies in its file,** without supports or a brim: flat on its round face it would be too weak. Afterward cut the two little walls off at their teeth with side cutters, then the thin sheet round the edge it stood on |
+| Nod cheek | 1 | Carbon nylon | solid | Its outer face |  | 53 x 28, 5 tall | 15 min | 4.0 g | 7 of its screw holes are closed by a thin skin: push a 2 mm hex key through. **Don't print it yet** |
+| Nod and turn link | 1 | Carbon nylon | solid | Its left cheek, on its side | Under the post and both arms, which hang beside the cheek, 3.3 g | 56 x 83, 41 tall | 2.5 h | 37 g | 4 of its screw holes are closed by a thin skin: push a 2 mm hex key through. **Don't print it yet** |
+| Turn and tilt link | 1 | Carbon nylon | solid | A foot of its own, tilted by 45 degrees |  | 34 x 59, 55 tall | 1 h | 17 g | **Leave it as it lies in its file,** without supports or a brim: flat on its round face it would be too weak. Afterward cut the two little walls off at their teeth with side cutters, then the thin sheet round the edge it stood on. **Don't print it yet** |
 
 ## Body
 
