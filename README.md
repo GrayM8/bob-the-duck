@@ -46,6 +46,8 @@ Every change comes to `main` through a pull request, which goes in by itself onc
 
 It opens the pull request, waits for the tests, which takes up to six minutes, says what failed if something did, and brings your branch up to date afterward. `main` gets each one as a single commit. It refuses commits that would undo what others brought to `main`, so bring your branch up with `git rebase origin/main`, never with `git reset`. [`tools/which_tests.py`](tools/which_tests.py) says which tests a change starts, and the check "All tests" sums them up.
 
+**Long calculations on several computers:** [`tools/spread.py`](tools/spread.py) spreads a list of jobs over this computer and others, Linux or Windows, and brings the results back. It can be stopped and goes on later, gives work to whoever has run dry, and deletes everything there at the end. Which computers there are stays in a file on yours: see [`computers.example.toml`](tools/computers.example.toml).
+
 Before you clear a temp folder or a borrowed computer, `python tools/not_in_git.py <folder>` lists the files in it whose contents aren't in git yet, also over ssh. [`tools/guest.sh`](tools/guest.sh) keeps everything you do on a borrowed Linux computer in one folder and deletes it at a set time.
 
 ## Layout
@@ -57,7 +59,7 @@ Before you clear a temp folder or a borrowed computer, `python tools/not_in_git.
 | `shared/` | What both sides must agree on: messages, joint names, limits, robot model |
 | `training/` | Simulation and walking policies |
 | `hardware/` | 3D files, wiring, parts list, and the page that shows all of it |
-| `tools/` | Getting changes into `main`, releases, setup, calibration, deploying to the robot |
+| `tools/` | Getting changes into `main`, releases, jobs on several computers, setup, calibration, deploying to the robot |
 | `docs/` | Decisions, versions, test results and notes |
 
 A folder appears once something goes in it.

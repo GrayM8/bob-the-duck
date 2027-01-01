@@ -27,6 +27,9 @@ hardware/power-board-v3/_out/
 # What the next version of the robot would look like
 tools/_out/
 
+# Our computers: tools/computers.example.toml says what goes in
+tools/computers.toml
+
 # KiCad's own notes to itself
 *.kicad_prl
 *.lck

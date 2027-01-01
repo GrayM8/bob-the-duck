@@ -1,0 +1,18 @@
+# The computers that tools/spread.py may use. Copy this to computers.toml, which git ignores, and put in yours: names,
+# addresses and folders of real computers don't belong in the repo. In a worktree, spread.py takes the main folder's file.
+
+[here]                      # this computer. Without a line for ssh the jobs run right here
+folder = "C:/Temp/spread"   # everything goes in here, a folder for each run. Nothing else is touched
+jobs = 4                    # how many processors it may use
+
+[big]
+ssh = "big"                 # what you would type after ssh. It has to work without a password
+folder = "/home/me/spread"  # in full, with forward slashes, and without spaces
+jobs = 48
+# All of these can be left out:
+python = "python3"          # any Python from 3.8 on. It doesn't have to be installed: C:/somewhere/python.exe is fine
+path = ["/home/me/bin"]     # where else programs are, such as uv
+priority = "normal"         # or "low", which it is otherwise: then others who use the computer hardly notice
+least_free_gb = 16          # GB of memory to leave alone. Below that it starts nothing, and a bit lower it stops its newest job. Otherwise 4
+until = 2027-01-31T08:30:00 # starts nothing after this, by that computer's clock. Fetch and clean up in time
+env = { SOMETHING = "1" }   # more for the surroundings of every job
