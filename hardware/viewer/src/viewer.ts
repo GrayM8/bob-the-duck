@@ -2,7 +2,7 @@
 
 import { Box3, Matrix4, Mesh, Vector3 } from "three";
 import { Cuts } from "./cut.ts";
-import type { Clash, Kind, Sheet, Step, Vec } from "./format.ts";
+import type { Clash, Kind, Sheet, SheetStep, Vec } from "./format.ts";
 import { plain, to } from "./links.ts";
 import type { Goal } from "./links.ts";
 import type { Loaded } from "./load.ts";
@@ -39,7 +39,7 @@ export class Viewer {
   /** The list and the steps, if the page has them. */
   readonly sheet: Sheet | undefined;
   /** How he goes together. */
-  readonly steps: Step[];
+  readonly steps: SheetStep[];
   picked = "";
   lit: Lit | null = null;
   tool: Tool | null = null;
@@ -78,7 +78,7 @@ export class Viewer {
   constructor(canvas: HTMLCanvasElement, loaded: Loaded, sheet?: Sheet) {
     this.canvas = canvas;
     this.sheet = sheet;
-    this.steps = sheet?.steps.list.map(({ title, start, more, tool, adds }) => ({ title, text: `${start} ${more}`.trim(), tool, adds })) ?? loaded.file.steps;
+    this.steps = sheet?.steps.list ?? [];
     const small = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820;
     this.stage = new Stage(canvas, small);
     this.robot = new Robot(loaded);
@@ -169,7 +169,7 @@ export class Viewer {
       return this.zoomTo([one]);
     }
     if (kind === "step") {
-      const step = this.sheet?.steps.list.findIndex((one) => one.id === id) ?? -1;
+      const step = this.steps.findIndex((one) => one.id === id);
       if (step < 0) return;
       this.step = step + 1;
       return this.open("steps");

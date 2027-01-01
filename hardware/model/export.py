@@ -172,8 +172,6 @@ def part_entry(item: Item) -> dict:
         "version": versions.of(item.id, trial=part.id.endswith("_new")),  # such as "Head v4.1, face v6", or nothing
         "maker": part.maker,
         "grams": part.grams,
-        "price": part.price,
-        "link": part.link,
         "shape": {
             "truth": part.shape.truth,
             "link": part.shape.link,
@@ -216,8 +214,6 @@ def wire_entry(wire: Wire, items: dict[str, Item]) -> dict:
         "gauge": wire.gauge,
         "version": versions.of("wire"),
         "length": round(wire.long or needed),
-        "price": wire.part.price if wire.part else None,
-        "link": wire.part.link if wire.part else "",
         "decided": wire.decided,
     }
 
@@ -294,7 +290,6 @@ def main(folder: Path = shapes.OUT):
         "wires": [wire_entry(wire, {item.id: item for item in model.items}) for wire in model.wires],
         "clashes": found["clashes"],
         "questions": found["questions"],
-        "steps": [{"title": s.title, "text": s.text, "tool": s.tool, "adds": list(s.adds)} for s in model.steps],
     }
     (folder / "robot.json").write_text(json.dumps(about, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (folder / "stress.json").write_text(json.dumps(stress_map.for_viewer(model), separators=(",", ":")), encoding="utf-8")

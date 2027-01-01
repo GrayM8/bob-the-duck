@@ -18,7 +18,7 @@ Drawn from the robot's own model by `hardware/model/wiring_picture.py`, so it st
 
 ## What to buy
 
-Nothing yet. The [build sheet](hardware/build-page/) lists every part with its price, shop and the day of the price, and has the build steps and the [four checks](docs/results.md#to-do-on-the-real-parts) that come with them. It is made from the 3D model, so it fits the robot as he is drawn now.
+Nothing yet. [Bob's page](hardware/viewer/) shows him in 3D and lists every part with its price, shop and the day of the price. It also has the build steps and the [four checks](docs/results.md#to-do-on-the-real-parts) that come with them. All of it is made from the 3D model, so it fits the robot as he is drawn now.
 
 ## Versions
 
@@ -56,7 +56,7 @@ Before you clear a temp folder or a borrowed computer, `python tools/not_in_git.
 | `server/` | Runs off the robot: agent, speech, music, navigation planning, memory |
 | `shared/` | What both sides must agree on: messages, joint names, limits, robot model |
 | `training/` | Simulation and walking policies |
-| `hardware/` | 3D files, wiring, parts list, build sheet |
+| `hardware/` | 3D files, wiring, parts list, and the page that shows all of it |
 | `tools/` | Getting changes into `main`, releases, setup, calibration, deploying to the robot |
 | `docs/` | Decisions, versions, test results and notes |
 

@@ -94,15 +94,14 @@ The head is drawn in [`../body/design/new_head.py`](../body/README.md), around t
   "bodies": [{"id": "head", "parent": "neck_yaw", "joint": {"name": "head_roll", "at": [0, 0, 0], "axis": [1, 0, 0], "min": -30, "max": 30, "stand": 0}}],  // joint is null for the trunk
   "parts": [{
     "id": "left_eye", "name": "Eye screen", "area": "head", "body": "head", "layer": "electronics", "kind": "bought",
-    "purpose": "...", "material": "", "version": "Head v4.1", "maker": "...", "grams": 8, "price": 18.99, "link": "...",
+    "purpose": "...", "material": "", "version": "Head v4.1", "maker": "...", "grams": 8,
     "shape": {"truth": "maker file", "link": "...", "tolerance": 0.2, "note": "..."},
     "box": [[0, 0, 0], [1, 1, 1]], "pull": [1, 0, 0], "order": 3, "held_by": ["..."], "decided": true,
     "ports": [{"name": "power", "at": [0, 0, 0], "out": [1, 0, 0], "plug": "SH1.0 12-pin", "pins": ["GND", "5 V"]}]
   }],
-  "wires": [{"id": "...", "name": "...", "from": "left_eye.power", "to": "regulator.out", "path": [["head", 0, 0, 0]], "d": 1.5, "flat": null, "color": "#222222", "carries": "5 V", "gauge": "22 AWG", "length": 140, "price": null, "link": "", "decided": true}],
+  "wires": [{"id": "...", "name": "...", "from": "left_eye.power", "to": "regulator.out", "path": [["head", 0, 0, 0]], "d": 1.5, "flat": null, "color": "#222222", "carries": "5 V", "gauge": "22 AWG", "length": 140, "decided": true}],
   "clashes": [{"a": "camera", "b": "head_roll_servo", "gap": -1.2, "at": [0, 0, 0], "ok": false, "note": "", "pose": {"head_roll": 30}}],  // worst first; below 0 they overlap; "pose" is left out if they clash at rest
-  "questions": [{"ask": "...", "why": "...", "part": "free_horn", "pairs": [["left_foot_shell", "left_ankle_free_horn", 0.7, "..."]]}],  // what only a real part can tell, and the pairs that depend on it, with their gap as drawn and a note
-  "steps": [{"title": "...", "text": "...", "tool": "...", "adds": ["..."]}]
+  "questions": [{"ask": "...", "why": "...", "part": "free_horn", "pairs": [["left_foot_shell", "left_ankle_free_horn", 0.7, "..."]]}]  // what only a real part can tell, and the pairs that depend on it, with their gap as drawn and a note
 }
 ```
 **`sheet.json` is the build sheet:** what to buy and from whom, the checks, the labels, the wiring picture and how he goes together. [`facts.py`](../build-page/facts.py) writes it. Texts in it may hold `[words](link)` and `**bold**`, nothing else, and links to `#labels`, `#shops` and so on stay on the page. `wiring.webp` is its picture.

@@ -9,6 +9,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 
 const here = fileURLToPath(new URL("./", import.meta.url));
 const page = resolve(process.argv[2] ?? join(here, "../_out"));
@@ -35,17 +36,18 @@ function names() {
   return [...new Set([...words, hostname()].map((word) => word.toLowerCase()).filter((word) => word.length > 5 && word !== "runner"))];
 }
 
-/** What can be read in a file. Of the 3D model that's the list of what is in it, of a picture what is noted beside it. */
+/** What can be read in a file. Of the 3D model that's robot.json and the list of what is in robot.glb, of a picture what is noted beside it. */
 function readable(file) {
   const bytes = readFileSync(join(page, file));
-  if (file.endsWith(".glb")) return bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString("utf8");
   if (file.endsWith(".webp")) {
     for (const note of ["EXIF", "XMP "]) assert.ok(!bytes.includes(note), `${file} has notes of the program that made it`);
     return "";
   }
   if (file.endsWith(".woff2")) return "";
-  // The same model again, for opening the page from a folder
-  return bytes.toString("utf8").replace(/[A-Za-z0-9+/=]{2000,}/g, "");
+  const text = bytes.toString("utf8");
+  if (file !== "robot.js") return text;
+  const [json, glb] = Object.values(JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1))).map((packed) => gunzipSync(Buffer.from(packed, "base64")));
+  return json.toString("utf8") + glb.subarray(20, 20 + glb.readUInt32LE(12)).toString("utf8");
 }
 
 const found = [], looked = readdirSync(page), who = names();
@@ -60,6 +62,6 @@ for (const file of looked) {
     if (at >= 0 && file !== "licenses.txt") found.push(`${file}: a name: ...${around(at)}...`);
   }
 }
-assert.ok(["index.html", "page.js", "sheet.js", "app.js", "robot.json"].every((file) => looked.includes(file)), `${page} is not the finished page`);
+assert.ok(["index.html", "page.js", "sheet.js", "app.js", "robot.js"].every((file) => looked.includes(file)), `${page} is not the finished page`);
 assert.deepEqual(found, []);
 console.log(`ok    nothing private in ${looked.length} files (looked for ${Object.keys(LOOKS_PRIVATE).join(", ")} and ${who.length} names)`);

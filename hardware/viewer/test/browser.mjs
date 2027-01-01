@@ -4,6 +4,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { check, out, picture, slow, start, still } from "./chrome.mjs";
@@ -225,7 +226,7 @@ await check("shows how loaded the frame is, taken apart as well", async () => {
   await page.keyboard.press("3"); // from the back, where nothing is in the way
   await still(page);
   assert.deepEqual(await get(page, () => bob.robot.parts.filter((part) => part.mesh.visible).map((part) => part.id).sort()), ["deck", "left_shin", "neck_link", "right_shin"]);
-  assert.match(await text(page, "#tray"), /2 striped parts have old numbers. 1 gray part has no map yet.\s*Made up: every number of it/);
+  assert.match(await text(page, "#tray"), /2 striped parts have old numbers\. 1 gray part has no map yet\.\s*Made up: every number of it/);
   await page.waitForFunction(() => bob.stage.done, null, { timeout: 120000 });
   const [top, bottom] = [await colorAt("neck_link", [-8, 0, 126]), await colorAt("neck_link", [-8, 0, 103])];
   assert.ok(top.r > top.b + 60 && bottom.b > bottom.r + 60, JSON.stringify({ top, bottom }));
@@ -403,6 +404,29 @@ await check("on a phone: nothing sticks out, and buttons are big enough", async 
     assert.ok(await get(phone, () => document.documentElement.scrollWidth <= innerWidth));
     await phone.screenshot({ path: join(out, `phone-${tool.toLowerCase().replace(" ", "-")}.png`) });
   }
+});
+await check("on a low screen the Stress panel leaves him most of it", async () => {
+  const low = await open({ viewport: { width: 1280, height: 717 } });
+  await low.getByRole("button", { name: "Stress" }).click();
+  await low.waitForFunction(() => bob.stress);
+  const { tray, bottom } = await get(low, () => ({ tray: document.querySelector("#tray").offsetHeight, bottom: innerHeight - document.querySelector("#tray").getBoundingClientRect().top }));
+  assert.ok(tray < 215 && bottom < 717 * 0.4, `the panel is ${tray} high and everything below him ${Math.round(bottom)}`);
+  await low.close();
+});
+await check("shows him without robot.glb, and where nothing can be fetched", async () => {
+  assert.deepEqual(readdirSync(folder).filter((file) => /\.glb$|^robot\.json$/.test(file)), [], "both are in robot.js");
+  const context = (await open({ viewport: { width: 900, height: 700 } }, "#wiring")).context(), page = await context.newPage(), asked = [];
+  await context.route(/./, (route) => {
+    const { pathname } = new URL(route.request().url()), kind = route.request().resourceType();
+    if (/robot/.test(pathname)) asked.push(`${kind} ${pathname}`);
+    return kind === "fetch" || pathname.endsWith(".glb") ? route.abort() : route.continue();
+  });
+  const before = problems.length;
+  await page.goto(new URL("#3d", context.pages()[0].url()).href);
+  await page.waitForFunction(() => window.bob?.robot.parts.length > 20);
+  assert.deepEqual(asked, ["fetch /robot.js", "script /robot.js"]);
+  problems.splice(before); // that the browser tells about the refused one is fine
+  await context.close();
 });
 await check("opens from a folder, without a web server", async () => {
   const local = await open({ viewport: { width: 900, height: 700 }, reducedMotion: "reduce" }, pathToFileURL(join(folder, "index.html")).href);

@@ -27,6 +27,7 @@ import base64
 import gzip
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import time
@@ -110,6 +111,12 @@ def skin(body, count: int = 500) -> np.ndarray:
     return a[which] + s * (b - a)[which] + t * (c - a)[which]
 
 
+def short(text: str) -> str:
+    """A mark that changes with the text, but not with the last digits of a number: Linux and Windows calculate sine and cosine differently there."""
+    even = re.sub(r"-?\d+(?:\.\d+)?(?:e[-+]?\d+)?", lambda found: str(round(float(found[0]), 6) + 0.0) if set(found[0]) & set(".e") else found[0], text)
+    return hashlib.sha256(even.encode()).hexdigest()[:12]
+
+
 @cache
 def carries(part: str) -> str:
     """Changes with everything that a part has to carry, and with what holds it and what it's made of."""
@@ -121,8 +128,7 @@ def carries(part: str) -> str:
     one, plastic = ALL[part], PARTS[part][0]
     loads = [[case, name, *np.round(np.asarray(load), 1).tolist()] for case in CASES for moment in on_part(one.loads, case) for name, load in moment.items()]
     needs = [(case.needs, case.hardest) for case in CASES.values()]
-    found = (loads, needs, one.holds, one.how, one.temp, one.second, strength.MATERIALS[plastic], fetch_falls.FALLS)
-    return hashlib.sha256(repr(found).encode()).hexdigest()[:12]
+    return short(repr((loads, needs, one.holds, one.how, one.temp, one.second, strength.MATERIALS[plastic], fetch_falls.FALLS)))
 
 
 def told(verdict: dict) -> dict:

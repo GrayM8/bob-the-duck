@@ -30,8 +30,6 @@ export type Part = {
   version?: string;
   maker: string;
   grams: number;
-  price: number | null;
-  link: string;
   shape: { truth: Truth; link: string; tolerance: number | null; note: string };
   box: [Vec, Vec];
   pull: Vec;
@@ -60,8 +58,6 @@ export type Wire = {
   gauge: string;
   version?: string;
   length: number;
-  price: number | null;
-  link: string;
   /** False while its way is only an idea. */
   decided?: boolean;
 };
@@ -80,7 +76,6 @@ export type Clash = {
 };
 /** Something only a real part can tell, and the pairs of parts that depend on it: both ids, the gap as drawn, a note. */
 export type Question = { ask: string; why: string; pairs: [string, string, number, string][] };
-export type Step = { title: string; text: string; tool: string; adds: string[] };
 
 export type RobotFile = {
   units: "mm";
@@ -91,7 +86,6 @@ export type RobotFile = {
   wires: Wire[];
   clashes: Clash[];
   questions?: Question[];
-  steps: Step[];
 };
 
 /** The kinds of moments that load the frame, in the order of the numbers in stress.json. */

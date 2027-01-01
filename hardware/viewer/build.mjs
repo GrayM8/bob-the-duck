@@ -4,7 +4,7 @@
 
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
-import { access, copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
@@ -18,10 +18,20 @@ const out = folder(process.argv[3], "_out/");
 if (!process.argv[2]) execFileSync("uv", ["run", "--locked", "export.py"], { cwd: fileURLToPath(new URL("../model/", here)), stdio: "inherit" });
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
+// The robot: both files in one script, so that it also opens from a folder, and from hosts that don't hand out .glb
+const zipped = async (name) => (await promisify(gzip)(await readFile(new URL(name, data)), { level: 9 })).toString("base64");
+const robot = await Promise.all(["robot.json", "robot.glb"].map(zipped)).catch(() => {
+  console.error(`No robot.json and robot.glb in ${data.pathname}. Run hardware/model/export.py first, or name their folder: node build.mjs <folder>`);
+  process.exit(1);
+});
+const script = `window.robotFiles = ${JSON.stringify({ json: robot[0], glb: robot[1] })};\n`;
+await writeFile(new URL("robot.js", out), script);
+
 await build({
   absWorkingDir: fileURLToPath(here),
   entryPoints: ["src/page.ts", "src/app.ts", "src/style.css"],
   bundle: true, minify: true, format: "iife", target: "es2022",
+  define: { ROBOT_BYTES: String(script.length) },
   loader: { ".woff2": "file" }, assetNames: "[name]",
   outdir: fileURLToPath(out),
 });
@@ -29,19 +39,6 @@ for (const name of ["index.html", "icon.svg"]) await copyFile(new URL(`src/${nam
 const licenses = ["three", "three-mesh-bvh", "@fontsource/b612"].map(async (name) => `${name}\n\n${await readFile(new URL(`node_modules/${name}/LICENSE`, here), "utf8")}`);
 await writeFile(new URL("licenses.txt", out), (await Promise.all(licenses)).join("\n\n"));
 
-const names = ["robot.json", "robot.glb"];
-try {
-  await Promise.all(names.map((name) => access(new URL(name, data))));
-} catch {
-  console.error(`No robot.json and robot.glb in ${data.pathname}. Run hardware/model/export.py first, or name their folder: node build.mjs <folder>`);
-  process.exit(1);
-}
-const packed = [];
-for (const name of names) {
-  const bytes = await readFile(new URL(name, data));
-  await writeFile(new URL(name, out), bytes);
-  packed.push((await promisify(gzip)(bytes, { level: 9 })).toString("base64"));
-}
 // How loaded every spot of the frame is. Only fetched when somebody opens the Stress tool, and always as a script.
 const stress = await readFile(new URL("stress.json", data), "utf8").catch(() => null);
 if (stress) await writeFile(new URL("stress.js", out), `window.stressFile = ${stress};\n`);
@@ -51,5 +48,3 @@ const sheet = await readFile(new URL("sheet.json", data), "utf8").catch(() => nu
 if (sheet) await writeFile(new URL("sheet.js", out), `window.sheet = ${sheet};\n`);
 else console.warn("There is no sheet.json, so there will only be the 3D tab. export.py writes it.");
 await copyFile(new URL("wiring.webp", data), new URL("wiring.webp", out)).catch(() => console.warn("There is no wiring.webp, the picture of the wiring."));
-// A page opened from a folder can't fetch files, so this holds the same two again.
-await writeFile(new URL("robot.js", out), `window.robotFiles = { json: "${packed[0]}", glb: "${packed[1]}" };\n`);

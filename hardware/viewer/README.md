@@ -14,9 +14,9 @@ Everything about building him, in one web page with four tabs:
 
 `npm run build` does the same without serving it. Both need [uv](https://docs.astral.sh/uv/) for [export.py](../model/export.py), which writes `robot.json`, `robot.glb`, `stress.json`, `sheet.json` and `wiring.webp`. What they hold is in [hardware/model/README.md](../model/README.md). For files that are there already: `node build.mjs <folder>`, then `node serve.mjs`.
 
-The finished page is the folder `_out`: plain files that work from any web server, or by opening `index.html` in the folder. It asks nothing from any other site. `robot.js` holds the same data again for opening it from a folder, and a web server doesn't need it.
+The finished page is the folder `_out`: plain files that work from any web server, or by opening `index.html` in the folder. It asks nothing from any other site. `robot.js` holds `robot.json` and `robot.glb`, zipped: a page in a folder may run a script but not fetch a file, and some hosts don't hand out `.glb` files.
 
-- **Fast:** list, steps and wiring are there at once. The 3D part, `app.js` and the robot's 10 MB, only loads when somebody opens 3D.
+- **Fast:** list, steps and wiring are there at once. The 3D part, `app.js` and the robot's 6 MB, only loads when somebody opens 3D.
 - **Links:** `#3d`, `#shopping`, `#build` and `#wiring` open a tab, `#buy-...`, `#step-...` and `#part-...` one thing on it. Only letters, digits and hyphens, because the host lets nothing else through.
 - **Ticks:** they stay in the browser. On claude.ai they're also kept with the page, for each person alone, so that phone and computer show the same. `ticks.ts` says how.
 - **On paper:** printing takes the open tab, with every step unfolded.
