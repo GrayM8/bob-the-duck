@@ -58,7 +58,7 @@ def our_screws(items):
 
 
 def test_only_eight_kinds_of_screws(items):
-    assert Counter(item.part.name for item in our_screws(items)) == {"M3 x 16 screw": 8, "M3 x 10 screw": 15, "M3 x 10 round-head screw": 3, "M3 x 8 countersunk screw": 4, "Servo case screw 2 x 6": 22, "Servo case screw 2 x 8": 6, "M2.5 x 6 screw": 4, "M2.5 x 30 screw": 2}
+    assert Counter(item.part.name for item in our_screws(items)) == {"M3 x 16 screw": 8, "M3 x 10 screw": 15, "M3 x 10 round-head screw": 3, "M3 x 8 countersunk screw": 4, "Servo case screw 2 x 6": 18, "Servo case screw 2 x 8": 10, "M2.5 x 6 screw": 4, "M2.5 x 30 screw": 2}
 
 
 def test_every_screw_has_a_hole_and_a_whole_ring_of_plastic_under_its_head(items, solid):

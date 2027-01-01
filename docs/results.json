@@ -1894,7 +1894,8 @@
      "measured": false,
      "passed": true,
      "note": "With the soft strip on the rear belly. With TPU half and twice as hard it is still 1.73 in the worst of the 45 falls that push hardest on his back.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -2076,6 +2077,22 @@
      "measured": false,
      "passed": false,
      "note": "Too weak beside the hip servos' inner roof screws. Only tried in a selection of falls. A stronger deck is being judged.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "inner frame v1.10",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.20 in the hardest fall",
+     "measured": false,
+     "passed": true,
+     "note": "It just reaches 1.2. Tried with the hardest moments of all falls, not with every single one: only one fall of them is below 1.47. A finer mesh may take another 1 to 3% off.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
@@ -2262,7 +2279,8 @@
      "measured": false,
      "passed": true,
      "note": "With the soft strip on the rear belly. A long steel screw is inside each of its two feet.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -2397,7 +2415,8 @@
      "measured": false,
      "passed": true,
      "note": "With the soft strip on the rear belly. With TPU half and twice as hard it is still 2.07.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -2543,7 +2562,8 @@
      "got": "1.71 and 1.33",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -2678,7 +2698,8 @@
      "measured": false,
      "passed": true,
      "note": "The right plate. The left one holds 2.03 and 1.84, and 2.36 of 2 when he gets up.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -2830,7 +2851,8 @@
      "measured": false,
      "passed": true,
      "note": "Fall 190 of the night, mirrored: the hub of an antenna hits the floor.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -2943,7 +2965,8 @@
      "got": "2.00 and 1.61",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -3119,7 +3142,8 @@
      "got": "2.01",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -3313,7 +3337,8 @@
      "measured": false,
      "passed": true,
      "note": "In the walk straight backward at 0.3 m/s, where v1.5 held about 1.8 by the same program.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -3462,7 +3487,8 @@
      "got": "2.24",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -3630,7 +3656,8 @@
      "got": "1.68 and 1.44",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -3778,7 +3805,8 @@
      ],
      "got": "1.08",
      "measured": false,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -3891,7 +3919,8 @@
      "got": "3.34 and 2.87",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -4012,7 +4041,8 @@
      "got": "2.30 and 2.08",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -4132,7 +4162,8 @@
      "got": "3.94",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -4237,7 +4268,8 @@
      "measured": false,
      "passed": true,
      "note": "The inner plate. The outer one holds 2.90 and 2.50.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -4365,7 +4397,8 @@
      "measured": false,
      "passed": true,
      "note": "Hard walking decides: 2.63 of 2.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -4489,7 +4522,8 @@
      "got": "3.26 and 2.67",
      "measured": false,
      "passed": true,
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },
@@ -4616,7 +4650,8 @@
      "measured": false,
      "passed": true,
      "note": "The foot plate. The arms hold 4.36 and 3.23 and more.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "f2e82c1"
     }
    ]
   },

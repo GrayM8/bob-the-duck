@@ -54,7 +54,7 @@ def cases() -> dict[str, list[tuple[str, tuple[int, ...], float]]]:
     }
     for side, near in (("left", 1), ("right", 0)):  # near: which of the two front holes is the one toward the robot's middle
         seats |= {
-            f"{side}_hip_yaw_servo": [("trunk_top_front", (1 - near,), 2.23), ("trunk_top_front", (2, 3), 2.69), ("trunk_top_front", (6, 7), 2.76)],
+            f"{side}_hip_yaw_servo": [("trunk_top_front", (1 - near,), 2.23), ("trunk_top_front", (2, 3), 2.69), ("trunk_top_front", (6, 7), 4.81)],
             f"{side}_hip_roll_servo": [(f"{side}_hip_upper", (2, 3, 6, 7), 3.0), (f"{side}_hip_lower", (4, 5), 1.3), (f"{side}_hip_lower", (0, 1), 2.25)],
             f"{side}_hip_pitch_servo": [(f"{side}_hip_bracket", (near,), 2.2), (f"{side}_hip_bracket", (2, 3), 2.6)],  # the fourth is behind the thigh
             f"{side}_knee_servo": [(f"{side}_thigh_inner_plate", (2, 3), 2.65), (f"{side}_thigh_outer_plate", (6, 7), 2.65)],

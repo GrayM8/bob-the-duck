@@ -599,7 +599,8 @@
         "version": "v4.3",
         "date": "2027-01-01 01:40",
         "state": "in use",
-        "what": "The middle cover's two rear ribs have a small notch, which makes room for screw heads on top of the front deck's roof."
+        "what": "The middle cover's two rear ribs have a small notch, which makes room for screw heads on top of the front deck's roof.",
+        "commit": "2970467"
       }
     ]
   },
@@ -746,9 +747,15 @@
       {
         "version": "v1.9",
         "date": "2026-12-31 16:17",
-        "state": "in use",
+        "state": "replaced",
         "what": "The hip carrier has rounder corners at its two rear screws, where it breaks first when he falls backward.",
         "commit": "97ba840"
+      },
+      {
+        "version": "v1.10",
+        "date": "2027-01-01 01:31",
+        "state": "in use",
+        "what": "The front deck is stronger where it used to break first. The two upper screws of each hip turn servo are longer, and their heads sit on top of the roof instead of in pockets, so nearly 5 mm of plastic lie under them instead of 2.7. The edge at the middle cover's front hook is closed all round."
       }
     ]
   },

@@ -81,7 +81,7 @@
  "trunk_mid": {"volume": 49.73, "minutes": 188.8, "grams": 48.02, "support": 8.06, "brim": 0.45, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
  "trunk_tail": {"volume": 84.5, "minutes": 255.2, "grams": 83.16, "support": 8.59, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
  "trunk_top_back": {"volume": 56.22, "minutes": 154.5, "grams": 57.01, "support": 0, "brim": 0.32, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
- "trunk_top_front": {"volume": 65.04, "minutes": 207.3, "grams": 63.38, "support": 0, "brim": 0.53, "warnings": [], "warns": false, "missing": [], "in_air": [], "rings": []},
+ "trunk_top_front": {"volume": 65.87, "minutes": 208.7, "grams": 64.19, "support": 0, "brim": 0.53, "warnings": [], "warns": false, "missing": [], "in_air": [], "rings": []},
  "washer_back_left": {"volume": 0.11, "minutes": 2.7, "grams": 0.13, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
  "washer_back_right": {"volume": 0.11, "minutes": 2.7, "grams": 0.13, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
  "washer_low_left": {"volume": 0.11, "minutes": 2.7, "grams": 0.13, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},

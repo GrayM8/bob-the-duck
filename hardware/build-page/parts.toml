@@ -1289,7 +1289,7 @@ note = "Black. RTL Fasteners has 4 and 8 mm, but not this length. The shop's pag
 [[part]]
 group = "Screws and small metal parts"
 name = "M2 x 8 self-tapping screw, round head"
-for = "Ten servo screws that go through thicker plastic: four each at the neck servo and the nod servo, two at the turn servo."
+for = "Fourteen servo screws that go through thicker plastic: four each at the neck servo and the nod servo, and two each at the turn servo and both hip turn servos."
 model = ["servo_case_screw_2x8"]
 reserve = 0.1
 packs = [[10, 2.99]]
