@@ -13,7 +13,7 @@ uv run ../build-page/build_page.py        # writes hardware/build-page/_out/inde
 | `shopping.py` | Works out how many of each, the cheapest packs, shipping and the sums. On its own it prints them as text |
 | `prices.py` | `python prices.py` looks at the shops' pages again and says what has changed, `--write` puts that into `parts.toml`. Some shops don't let programs read their prices. Those keep their old day |
 | `build_page.py`, `page.css`, `page.js` | The page |
-| `sheet.py` | The same list as a table for a spreadsheet, with the power board's parts one by one. `--old` keeps what is ticked as bought |
+| `sheet.py` | The same list as a table for a spreadsheet, with the power board's parts one by one. Each release has it as `shopping-list.csv` |
 | `labels.py`, `cable_labels.pdf` | A label for both ends of every cable, to print at actual size. A test fails when the sheet is out of date |
 | `check.py` | `uv run check.py` tries the finished page on small and big screens and takes pictures. Run it after changing how the page looks |
 | `fonts.py`, `fonts.css` | The page's two fonts, cut down to the letters it uses. `check.py` says when one is missing |

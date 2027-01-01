@@ -16,7 +16,6 @@ import argparse
 import csv
 import io
 import json
-import re
 import shutil
 import sys
 import time
