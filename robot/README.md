@@ -226,6 +226,27 @@ Every walk turns a little by itself, and differently on every floor. V3.1, for o
 
 It is off whenever he is told to turn, and when somebody turns him by hand. Then he goes on from wherever he looks. Only when he is turned very slowly, less than 23 degrees a second, he turns back afterwards, by 11 degrees at most.
 
+## What has to be right on the real robot
+
+The real one will differ from the simulated one. So that nobody measures what doesn't matter, one thing about the simulated one was off at a time, and it wandered through the same furnished homes as before, with rugs and door sills of 8 mm. **Nothing in this table has to be measured before he walks.** Two things clearly cost him something: a very smooth floor and worn gears. What counts is how often he falls, leans over by more than 9 degrees, turns back at the edge of a rug or a door sill, gets stuck, bumps into something hard, and hits the gears hard.
+
+| What | Doesn't matter up to | What comes beyond that | On the real robot |
+|---|---|---|---|
+| **Grip of the floor.** 0.6 in the simulator | A grip of 0.4 | **Has to be right.** At 0.3 he fell 6 times in 9.5 hours, and the usual one never. He turned back at 6.1 % of the edges instead of 3.4 %, and leaned over nearly twice as often | Nothing to measure. On a floor where his feet slide while he walks he'll fall more often, so keep him off it |
+| **Play in the leg joints:** how far one moves while its servo holds still | 0.5 degrees. That is the most [the maker](https://docs.waveshare.com/ST3215_Servo) allows, and [somebody who pushed three such servos by hand](https://github.com/chrisking1981/so101-bam-pendulum/tree/main/measurements/STS3215-12V/20261124-backlash-id3-id2-id6) found less than about that | **Has to be right.** At 2 degrees 65 % more hard hits on the gears, and he leaned over nearly twice as often. 4 falls in 9.5 hours instead of none, which can still be chance. First look only: at 1 degree 32 % more hard hits | Nothing to measure on new servos. Gears wear, though. 1 degree is 2 mm at the end of a part 12 cm long. When a leg wiggles that much, its servo is worn |
+| **Motion sensor sits straight** | Not known. 1 degree was only tried in 9 homes each, too few to say | First look only. With 2 degrees ahead, back or left he turned back at 4.0 to 5.8 % of the edges instead of 3.0 %, and had 16 to 21 hard bumps instead of 7. With 2 degrees back he fell 3 times in 6.4 hours, left twice, ahead never | Nothing to measure: he finds it out by himself once, in simulation to 0.8 degrees or better (`level.py`, see [The real robot today](#the-real-robot-today)) |
+| **Force of the servos** | 8 % less already shows | First look only. With 8 % less he turned back at 5.9 % of the edges instead of 3.0 %. With 15 % less, about what motors 40 degrees warmer have, at 7.1 %, with 21 hard bumps instead of 7 and 17 % more hard hits. He never fell | Nothing. When they are warm he turns back more often |
+| **How late he feels something** | 10 ms later | First look only. 20 ms later he leaned over nearly twice as often, and nothing else showed | `round_time.py` on his own computer says whether he keeps up. That has to run anyway |
+| **Depth camera sits straight,** on top of the small error it has in every simulated home | 2 degrees to the side | First look only. 2 degrees too far down he turned back at 4.9 % of the edges instead of 3.0 %, 2 degrees too far up he had 19 hard bumps instead of 7. He never fell | Nothing |
+| **Several at once** | | First look only. A grip of 0.4 with servos 15 % weaker: he turned back at 9.8 % of the edges instead of 3.6 %, got stuck 9 times instead of never, and didn't fall. With 1 degree of play and 10 ms later on top he fell 6 times in 6.4 hours | A smooth floor and hot servos together are his worst case. When he keeps turning back there, give him a break |
+
+- **Has to be right** means that it showed in 96 homes and then again in 142 others that it hadn't seen, and that it's big, such as more falls or a quarter more hard hits. **First look only** means that the second part is missing. Out of so many comparisons a few come out by chance, and the sizes are probably a little too big.
+- **Doesn't matter** means that nothing showed in 96 homes, 6.4 hours. A change has to cause about 6 more falls in that time, one an hour, to be seen for sure. So something smaller can hide in every line.
+- **The usual robot's own numbers differ a little from line to line,** because every change was compared with it in the same homes and on the same computer.
+- **Not tried while wandering:** his weight and where it sits, a full or nearly empty battery, other soles, more grip and stronger servos. [Shoves](../training/README.md#how-the-walk-was-judged) were tried with some of them.
+
+All of it is simulated, on the night to January 1, 2027, with walk v3.2, get-up v4 and sole v2.1, before he could find his level and forget shoes. `uv run judge_unlike.py run FOLDER --only usual "grip 0.3"` tries one, and `table` instead of `run` compares it. `--first 1096 --homes 144` takes the second homes.
+
 ## The real robot today
 
 Nothing is built yet, so nothing here has ever moved a real part.
