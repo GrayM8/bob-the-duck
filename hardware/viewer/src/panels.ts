@@ -20,7 +20,7 @@ const TOOLS: [Tool, string, Icon][] = [
   ["measure", "Measure", "measure"],
   ["clash", "Clashes", "clash"],
   ["stress", "Stress", "stress"],
-  ["steps", "Build", "steps"],
+  ["steps", "Steps", "steps"],
 ];
 
 const button = (name: Icon, label: string, onclick: () => void, more: Record<string, unknown> = {}) =>
@@ -378,16 +378,16 @@ export class Panels {
     const { sheet, steps } = this.viewer;
     if (!sheet) return [];
     const rows = rowsFor(sheet.rows, id), step = steps.findIndex((one) => one.adds.includes(id));
-    const line = (row: Row) => {
-      const way = h("a", { href: to.row(row.id) }, row.name);
-      if (kind === "printed") return h("p", {}, "Printed from ", way);
-      if (kind === "wire") return h("p", {}, "For it: ", way);
-      if (!row.parts.includes(id)) return h("p", {}, "Comes with ", way);
-      return h("p", {}, h("b", {}, row.cost ? `${dollars(row.each ?? row.cost)}${row.each ? " each" : ""}, ` : "", `${row.many} needed`), h("br"), way,
-        row.link ? h("a", { class: "shop", href: row.link, target: "_blank", rel: "noopener" }, row.shop || "Its own list") : null);
+    const list = (row: Row) => h("a", { href: to.row(row.id) }, "On the list");
+    const line = (row: Row, ...ways: Node[]) => {
+      const pays = row.parts.includes(id) && kind !== "printed" && kind !== "wire";
+      const words = kind === "printed" ? "Printed from" : kind === "wire" ? "Made with" : "Comes with";
+      const cost = row.each ? `, ${dollars(row.each)} each` : row.cost ? `, ${dollars(row.cost)}${row.many === "1" ? "" : " in all"}` : "";
+      return h("div", {}, pays ? h("p", {}, h("b", {}, `${row.many} needed${cost}`)) : null, h("p", {}, pays ? row.name : `${words}: ${row.name}`),
+        h("p", { class: "ways" }, list(row), pays && row.link ? h("a", { href: row.link, target: "_blank", rel: "noopener" }, row.shop ? `At ${row.shop}` : "Its own list") : null, ...ways));
     };
-    return [h("div", { class: "bought" }, ...rows.map(line),
-      step < 0 ? null : h("p", {}, "Goes in at ", h("a", { href: to.step(sheet.steps.list[step]!.id) }, `step ${step + 1}: ${steps[step]!.title}`)))];
+    const ways = step < 0 ? [] : [h("a", { href: to.step(sheet.steps.list[step]!.id), title: steps[step]!.title }, `Step ${step + 1}`)];
+    return [h("div", { class: "bought" }, ...rows.map((row, k) => line(row, ...(k === rows.length - 1 ? ways : []))), rows.length ? null : h("p", { class: "ways" }, ...ways))];
   }
 
   private wireCard(view: WireView): Node[] {
@@ -429,10 +429,10 @@ export class Panels {
 
   private refreshTray() {
     const { viewer, tray } = this;
-    const key = `${viewer.tool} ${viewer.measuring} ${this.limb} ${this.area} ${this.clashes} ${viewer.tool === "stress" && `${!!viewer.stress} ${viewer.trouble}`} ${viewer.lit?.back}`;
+    const key = `${viewer.tool} ${viewer.measuring} ${this.limb} ${this.area} ${this.clashes} ${viewer.tool === "stress" && `${!!viewer.stress} ${viewer.trouble}`} ${viewer.lit?.line?.back}`;
     if (key !== this.trayFor) {
       this.trayFor = key;
-      tray.hidden = !viewer.tool && !viewer.lit;
+      tray.hidden = !viewer.tool && !viewer.lit?.line;
       this.update = null;
       const make = { apart: () => this.apartTray(), cut: () => this.cutTray(), move: () => this.moveTray(), measure: () => this.measureTray(), clash: () => this.clashTray(), stress: () => this.stressTray(), steps: () => this.stepsTray() };
       tray.className = viewer.tool ?? "lit";
@@ -444,10 +444,13 @@ export class Panels {
   }
 
   /** What a line of the list lights up, and the way back. */
-  private litTray({ ids, title, text, back }: Lit): Node[] {
+  private litTray({ ids, line }: Lit): Node[] {
+    if (!line) return [];
+    const { title, text, count, back } = line, more = ids.size - count;
+    const lit = count ? `${many(count, "piece")} in him${more ? `, and ${many(more, "small part")} that come${more === 1 ? "s" : ""} along` : ""}` : `${many(more, "piece")} in him`;
     return [
       h("h2", {}, title), h("p", { class: "now" }, text),
-      h("div", { class: "split" }, h("p", { class: "now" }, ids.size ? `${many(ids.size, "piece")} in him, lit up` : "He has none of it in the model yet"),
+      h("div", { class: "split" }, h("p", { class: "now" }, lit),
         h("div", { class: "chips" }, h("a", { href: back }, "Back to the list"), h("button", { type: "button", onclick: () => this.viewer.putOut() }, "All of him"))),
     ];
   }
@@ -702,7 +705,7 @@ export class Panels {
     };
     return [
       h("div", { class: "bars" }, ...bars),
-      h("div", { class: "step" }, before, h("div", { "aria-live": "polite" }, number, title, text, tool), play, next),
+      h("div", { class: "step" }, before, h("div", { class: "title" }, number, title), play, next, h("div", { class: "text", "aria-live": "polite" }, text, tool)),
     ];
   }
 
@@ -720,7 +723,7 @@ export class Panels {
       ["H, G, O", "Hide, see through, only this one"],
       ["F", "Closer to the picked part, or all of it"],
       ["1 to 6", "Front, left, back, right, top, below"],
-      ["A, C, M, D, X, S, B", "Take apart, cut, move, measure, clashes, stress, build"],
+      ["A, C, M, D, X, S, B", "Take apart, cut, move, measure, clashes, stress, building steps"],
       ["Ctrl+Z, Ctrl+Shift+Z", "Undo, redo"],
       ["P", "Put it all back"],
       ["/", "Find a part"],

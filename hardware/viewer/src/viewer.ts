@@ -23,8 +23,8 @@ import type { ViewName } from "./view.ts";
 import { clash, mm, times } from "./words.ts";
 
 export type Tool = "apart" | "cut" | "move" | "measure" | "clash" | "stress" | "steps";
-/** Pieces that a line of the list wants to show, and the way back to it. */
-export type Lit = { ids: ReadonlySet<string>; title: string; text: string; back: string };
+/** What a link wants to show: these pieces. From the list also its words, how many of the pieces it pays for, and the way back. */
+export type Lit = { ids: ReadonlySet<string>; line?: { title: string; text: string; count: number; back: string } };
 type Measured = { points: { id: string; at: Vector3 }[]; parts: string[] };
 
 const BEATS = Math.PI; // seconds
@@ -148,6 +148,7 @@ export class Viewer {
     this.clash = null;
     if (!id) this.goBack();
     this.close = 0;
+    if (!this.lit?.line && !this.lit?.ids.has(id)) this.lit = null; // it was only about that part
     this.refresh();
   }
 
@@ -158,6 +159,8 @@ export class Viewer {
       const one = [...this.robot.things.keys()].find((thing) => plain(thing) === id);
       if (!one) return;
       this.open(null);
+      this.lit = { ids: new Set([one]) };
+      this.picked = "";
       this.pick(one);
       return this.zoomTo([one]);
     }
@@ -172,7 +175,8 @@ export class Viewer {
     const ids = [...new Set([...row.parts, ...row.wires, ...row.with])].filter((one) => this.robot.things.has(one));
     this.open(null);
     this.picked = "";
-    this.lit = { ids: new Set(ids), title: row.name, text: row.why, back: to.row(row.id) };
+    const count = row.parts.filter((one) => this.robot.things.has(one)).length;
+    this.lit = { ids: new Set(ids), line: { title: row.name, text: row.why, count, back: to.row(row.id) } };
     this.refresh();
     this.robot.preview(this.shown);
     const { around, up } = clearest(ids.map((one) => this.robot.cornersOf([one])));

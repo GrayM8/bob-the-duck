@@ -4,7 +4,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import type { Joint, Layer, Part, Port, RobotFile, Strength, StressFile, StressMap, Truth, Vec } from "../src/format.ts";
+import type { Joint, Layer, Part, Port, RobotFile, Row, Sheet, Strength, StressFile, StressMap, Truth, Vec } from "../src/format.ts";
 
 type Solid = { points: number[]; normals: number[]; faces: number[]; color: string; metal?: boolean; glows?: boolean };
 
@@ -120,6 +120,38 @@ const file: RobotFile = {
   ],
 };
 
+// --- sheet.json: a short list, the same three steps, and a cable
+
+const row = (id: string, name: string, group: string, more: Partial<Row>): Row => ({
+  id, name, group, why: `Made up: ${name.toLowerCase()}.`, note: "", flag: "", optional: false, many: "1", buy: "", cost: 0, each: null, how: "page", shop: "Shop A", shops: [], code: "",
+  link: `https://example.com/${id}`, read: "2026-12-30", also: null, copy: `1 x ${name}`, parts: [], wires: [], with: [], ...more,
+});
+const named = (...ids: string[]) => ids.map((id) => parts.find(({ part }) => part.id === id)!.part.name);
+const sheet: Sheet = {
+  state: "Bob v0.0.0", notes: ["Made up, every number of it. **Mind this:** [the rules](https://example.com/rules)."],
+  sums: { robot: 190, tools: 12, ships: 14, shops: 2, all: 216, guessed: 12, optional: 5 }, sums_notes: { ships: "Mostly a guess", all: "Without tax." }, prices: "Prices in US dollars.",
+  rows: [
+    row("hip-servo", "Hip servo", "Servos", { many: "2", buy: "one pack of 2", cost: 30, parts: ["left_hip_servo", "right_hip_servo"], with: ["chest_screw_1"], copy: "2 x Hip servo", also: { shop: "Shop C", link: "https://example.com/other", price: 17 } }),
+    row("battery", "Battery", "Electronics", { cost: 100, each: 50, many: "2", shop: "Shop B", parts: ["battery"], note: "Only this one.", flag: "You may have this" }),
+    row("computer", "Computer", "Electronics", { cost: 60, each: 60, parts: ["computer"] }),
+    row("camera-cable", "Camera cable", "Wires", { flag: "No price yet", shop: "", how: "", read: null, link: "", wires: ["camera_cable"] }),
+    row("iron", "Soldering iron", "Tools", { cost: 12, how: "guess", read: null }),
+    row("spare", "Spare servo", "Spares", { cost: 5, optional: true }),
+  ],
+  groups: [{ name: "Servos", cost: 30 }, { name: "Electronics", cost: 160 }, { name: "Wires", cost: 0 }, { name: "Tools", cost: 12 }, { name: "Spares", cost: 5 }],
+  shops: [{ name: "Shop B", spent: 100, unknown: false, ships: 7, words: "$7.00", guess: true, notes: [] }, { name: "Shop A", spent: 102, unknown: false, ships: 7, words: "$7.00", guess: false, notes: ["Order here last."] }],
+  shops_note: "Few on purpose.",
+  safety: [{ title: "Only this charger", text: "Made up. [Read more](https://example.com/battery)." }],
+  checks: { note: "One is enough.", list: [{ name: "Does it fit?", how: "Try it.", goal: "it fits", link: "https://example.com/fit" }] },
+  wiring: { note: "Made up.", alt: "Two boxes and a wire", width: 320, height: 200, full: "https://example.com/wiring" },
+  labels: { note: "Before a cable goes in.", missing: "", list: [{ number: 1, cable: "Camera cable", ends: ["Computer, camera", "Camera, data"], cut: 230, own: null, wire: "camera_cable" }] },
+  steps: { note: "First [label the cables](#labels).", list: file.steps.map(({ title, text, tool, adds }, k) => ({
+    id: title.toLowerCase().replaceAll(" ", "-"), title, bench: k ? "All together" : "The body, on the bench", start: text, more: k ? "" : "Mind the plugs.", tool, alone: "", versions: "Sample v1",
+    parts: [...new Set(named(...adds.filter((id) => !/wire|cable/.test(id))))], adds,
+  })) },
+  questions: [{ ask: "Is it heavy?", why: "Nobody knows." }],
+};
+
 // --- stress.json: two frame parts, each more loaded toward one end. The other shin is the mirror image, and the deck has no numbers
 
 const BOX = 2;
@@ -188,5 +220,7 @@ if (folder) {
   writeFileSync(join(folder, "robot.json"), JSON.stringify(file));
   writeFileSync(join(folder, "robot.glb"), glb);
   writeFileSync(join(folder, "stress.json"), JSON.stringify(stress));
+  writeFileSync(join(folder, "sheet.json"), JSON.stringify(sheet));
+  writeFileSync(join(folder, "wiring.webp"), Buffer.from("UklGRhYAAABXRUJQVlA4TAoAAAAvAAAAAEX/I/of", "base64"));
 }
 export { file };

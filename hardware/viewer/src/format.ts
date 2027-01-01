@@ -171,7 +171,7 @@ export type Row = {
   wires: string[];
   with: string[];
 };
-export type Shop = { name: string; spent: number; unknown: boolean; ships: number; words: string; guess: boolean; notes: string };
+export type Shop = { name: string; spent: number; unknown: boolean; ships: number; words: string; guess: boolean; notes: string[] };
 /** One step of building him. Left and right are told together. */
 export type SheetStep = {
   id: string;

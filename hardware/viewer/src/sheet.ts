@@ -120,7 +120,7 @@ export function shopping(sheet: Sheet, ticks: Ticks): Node[] {
     panel("shops", "The shops", note(sheet.shops_note),
       h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Shop"), h("th", {}, "You spend"), h("th", {}, "Shipping"))),
         h("tbody", {}, ...sheet.shops.map((shop) => h("tr", {},
-          h("td", {}, h("b", {}, shop.name), shop.notes ? h("small", {}, shop.notes) : null),
+          h("td", {}, h("b", {}, shop.name), shop.notes.length ? h("small", {}, shop.notes.join(" ")) : null),
           h("td", {}, shop.spent ? dollars(shop.spent) : shop.unknown ? "no price yet" : "see board"),
           h("td", {}, shop.words, shop.guess ? h("span", { class: "tag guess" }, "guess") : null)))))),
   ];
@@ -152,9 +152,9 @@ export function build(sheet: Sheet): Node[] {
   return [
     jumps([["safety", "Battery first"], ["checks", all], ["steps", `${steps.list.length} steps`], ...(questions.length ? [["open", "Not known yet"] as [string, string]] : [])]),
     panel("safety", "The battery, before it comes near him", h("div", { class: "cards" }, ...safety.map(({ title, text }) => h("div", { class: "danger" }, h("h3", {}, title), h("p", {}, ...said(text)))))),
-    panel("checks", all, note(checks.note), h("ol", { class: "steps" }, ...checks.list.map((one, k) => h("li", {}, h("span", { class: "number" }, String(k + 1)),
+    panel("checks", all, note(checks.note), h("ol", { class: "order" }, ...checks.list.map((one, k) => h("li", {}, h("span", { class: "number" }, String(k + 1)),
       h("div", {}, h("h4", {}, one.name), h("p", {}, one.how), h("p", { class: "note" }, `It passes when ${one.goal}. `, away(one.link, "How to do it"))))))),
-    panel("steps", "How he goes together", note(steps.note), ...benches.flatMap(({ name, list }) => [h("h3", {}, name), h("ol", { class: "steps" }, ...list)])),
+    panel("steps", "How he goes together", note(steps.note), ...benches.flatMap(({ name, list }) => [h("h3", {}, name), h("ol", { class: "order" }, ...list)])),
     questions.length ? panel("open", "Not known yet", h("ul", { class: "plain" }, ...questions.map(({ ask, why }) => h("li", {}, h("b", {}, ask), ` ${why}`)))) : null,
   ].filter((node) => node !== null);
 }
