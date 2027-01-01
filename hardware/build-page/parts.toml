@@ -768,7 +768,7 @@ shop = "Slot Car Corner"
 link = "https://slotcarcorner.com/products/sw-10300-slot-car-corner"
 read = 2026-12-30
 how = "search"
-note = "Half of each pack is black, half yellow. The shop doesn't say how thin the strands are, so look at the hip and knee cables about every 20 hours of walking. Other wire we found, and why this one: hardware/model/bending_wire.md in the repo."
+note = "Half of each pack is black, half yellow. The shop doesn't say how thin the strands are, so look at the hip and knee cables about every 20 hours of walking. [Other wire we found, and why this one](https://github.com/GrayM8/bob-the-duck/blob/main/hardware/model/bending_wire.md)."
 
 [[part]]
 group = "Wires and plugs"

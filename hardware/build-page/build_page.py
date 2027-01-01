@@ -58,7 +58,7 @@ def list_row(row: dict) -> str:
     id, tags = row["id"], [tag for tag in (row["flag"], "optional" if row["optional"] else "") if tag]
     shop = row["shop"] or ("Several shops" if row["shops"] else "No shop yet")
     marks = "".join(f' <span class="tag">{escape(tag)}</span>' for tag in tags)
-    note = f'<span class="note">{escape(row["note"])}</span>' if row["note"] else ""
+    note = f'<span class="note">{rich(row["note"])}</span>' if row["note"] else ""
     buy = f'<span class="note">buy {row["buy"]}</span>' if row["buy"] else ""
     return (
         f'<tr class="one" data-id="{id}" data-cost="{row["cost"]}" data-group="{escape(row["group"])}" data-shop="{escape(shop)}" data-buy="{escape(row["copy"])}"{" data-optional=1" if row["optional"] else ""}>'
@@ -88,8 +88,8 @@ def shop_row(shop: dict) -> str:
 
 def check(number: int, one: dict) -> str:
     return (
-        f'<li><span class="no">{number}</span><div><h3>{escape(one["name"])}</h3><p>{escape(one["how"])}</p>'
-        f'<p class="meta">It passes when {escape(one["goal"])}. {link(one["link"], "How to do it")}</p></div></li>'
+        f'<li><span class="no">{number}</span><div><h3>{escape(one["name"])}</h3><p>{rich(one["how"])}</p>'
+        f'<p class="meta">It passes when {rich(one["goal"])}. {link(one["link"], "How to do it")}</p></div></li>'
     )
 
 
@@ -101,9 +101,9 @@ def the_steps(steps: list[dict]) -> str:
             bench = step["bench"]
             said.append(f'<p class="bench">{escape(bench)}</p><ol class="build">')
         meta = " · ".join(filter(None, [step["alone"], f"Tool: {escape(step['tool'])}" if step["tool"] else "", escape(step["versions"])]))
-        inside = (f"<p>{escape(step['more'])}</p>" if step["more"] else "") + (f'<p class="meta">Parts: {escape(", ".join(step["parts"]))}</p>' if step["parts"] else "")
+        inside = (f"<p>{rich(step['more'])}</p>" if step["more"] else "") + (f'<p class="meta">Parts: {escape(", ".join(step["parts"]))}</p>' if step["parts"] else "")
         details = f"<details><summary>{'The rest of it' if step['more'] else 'The parts'}</summary>{inside}</details>" if inside else ""
-        said.append(f'<li><span class="no">{number}</span><div><h3>{escape(step["title"])}</h3><p>{escape(step["start"])}</p>{f"""<p class="meta">{meta}</p>""" if meta else ""}{details}</div></li>')
+        said.append(f'<li><span class="no">{number}</span><div><h3>{escape(step["title"])}</h3><p>{rich(step["start"])}</p>{f"""<p class="meta">{meta}</p>""" if meta else ""}{details}</div></li>')
     return "\n".join([*said, "</ol>"])
 
 

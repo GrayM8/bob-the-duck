@@ -1834,7 +1834,8 @@
      "measured": false,
      "passed": true,
      "note": "With the soft strip on the rear belly. With TPU half and twice as hard it is still 1.87 in the 45 falls that push hardest on his back.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "7c0ae97"
     }
    ]
   },
@@ -6022,7 +6023,7 @@
    "group": "bench",
    "name": "The small fit test, before the big parts",
    "what": "Which holes, inserts and gaps really fit, in each plastic. A wrong hole would spoil a part that takes hours to print.",
-   "goal": "the sizes in design_rules.py fit, or get changed to the ones that do",
+   "goal": "[our sizes for holes and gaps](https://github.com/GrayM8/bob-the-duck/blob/main/hardware/model/design_rules.py) fit, or get changed to the ones that do",
    "how": "Print the one for each hard plastic, together 9 g and half an hour, and try inserts, screws, the bearings and a servo in it. It also has a screw hole that a thin skin closes, as many big parts do.",
    "run": "cd hardware/model && uv run python fit_test.py",
    "from": "hardware/model/FIT_TEST.md",
@@ -6042,7 +6043,7 @@
    "name": "The power board, before the battery goes on",
    "what": "Whether it has a short, cuts the servos' power when the messages stop, blocks a wrong charger, and keeps 12 V away from the computer's pins.",
    "goal": "all four points of its checklist are right",
-   "how": "One sitting with a meter, a 9 V block and a car bulb in the battery's place, by the checklist on the board's page.",
+   "how": "One sitting with a meter, a 9 V block and a car bulb in the battery's place, by [the checklist on the board's page](https://github.com/GrayM8/bob-the-duck/blob/main/hardware/power-board-v3/README.md#before-the-battery-goes-on).",
    "from": "hardware/power-board-v3/README.md#before-the-battery-goes-on",
    "results": []
   },
