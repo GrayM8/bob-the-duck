@@ -6052,7 +6052,8 @@
      "measured": false,
      "note": "240 new homes, 16 hours, with the simulated sole corrected at heel and toe. Without the rule that stops him when his nose goes down at 74 of 2119 in the same homes, so it costs him no edges there. With somebody always at his feet, 120 homes, at 42 of 800 and without the rule at 32 of 850.",
      "from": "robot/README.md",
-     "run": "cd robot && uv run judge_unlike.py run out --only usual \"no nose rule\" --homes 240"
+     "run": "cd robot && uv run judge_unlike.py run out --only usual \"no nose rule\" --homes 240",
+     "commit": "ce4d071"
     }
    ]
   },
@@ -6301,7 +6302,8 @@
      "passed": true,
      "note": "16 hours in new homes, so less than about once in 4 hours in 95 of 100 cases. Never stuck, 283 hard hits on the gears in 10 minutes. With somebody always at his feet, in 120 homes for 8 hours, he fell once.",
      "from": "robot/README.md",
-     "run": "cd robot && uv run judge_unlike.py run out --only usual --homes 240"
+     "run": "cd robot && uv run judge_unlike.py run out --only usual --homes 240",
+     "commit": "ce4d071"
     }
    ]
   },
@@ -6586,7 +6588,8 @@
      "measured": false,
      "note": "120 new homes, 8 hours, with the simulated sole corrected at heel and toe. Without the rule that stops him when his nose goes down, in the same homes: fell twice, held 12 times. Held that much less often comes by chance in under 1 of 1000 cases.",
      "from": "robot/README.md",
-     "run": "cd robot && uv run judge_unlike.py run out --only usual \"no nose rule\" --homes 120 --busy"
+     "run": "cd robot && uv run judge_unlike.py run out --only usual \"no nose rule\" --homes 120 --busy",
+     "commit": "ce4d071"
     }
    ]
   },
@@ -6684,6 +6687,44 @@
      "note": "All falls again, with the strip as a part of its own and the corrected force of sole v2.1. Two falls onto an edge of the tail are the hardest now, where the strip does not help. With TPU half or twice as hard it stays within 25 N.",
      "from": "hardware/body/README.md",
      "commit": "97ba840"
+    }
+   ]
+  },
+  "hand-speeds": {
+   "group": "walking",
+   "name": "A hand at his head, by how fast he walks",
+   "what": "Falls of 144 pushes at the head with 3 N for half a second, from 8 sides, at 18 moments of a step. He is told to walk at 0.25, 0.15, 0.10 and 0.05 m/s, and to stand.",
+   "run": "cd robot && uv run judge_push.py --newtons 3 --every 3 --speed 0.1",
+   "results": [
+    {
+     "day": "2027-01-01",
+     "on": [
+      "walk v3.2",
+      "sole v2.1"
+     ],
+     "got": "52, 36, 31, 45 and 6",
+     "measured": false,
+     "note": "With 5 N 133 at 0.25 m/s, 135 at 0.10 and 72 standing. Stopping or slowing down when people are near was considered and isn't wanted. The command makes the first 72 of each.",
+     "from": "training/README.md#staying-up-when-a-hand-pushes-him-only-as-a-trial"
+    }
+   ]
+  },
+  "hand-training": {
+   "group": "walking",
+   "name": "Trained with a hand that pushes him, only a trial",
+   "what": "Six more hours of training from walk v3.2, with a hand that pushes him for half a second now and then. The best of its states, next to the walk in use.",
+   "run": "cd robot && uv run judge_push.py --walk new.onnx --newtons 3 --every 3",
+   "results": [
+    {
+     "day": "2027-01-01",
+     "on": [
+      "walk v3.2",
+      "sole v2.1"
+     ],
+     "got": "9 falls of 72 instead of 25, but 253 hangs at 3176 edges instead of 98 at 3161",
+     "measured": false,
+     "note": "3 N at the head while he walks, and four hours over sills and rugs on four soles. Shoves 992 of 1152 instead of 1008, which may be chance. Walk v3.2 stays. Two gates were eased after its first numbers were known. The more he learned to stay up under a hand, the fewer sudden shoves he survived: the README has that curve, and why he hangs.",
+     "from": "training/README.md#staying-up-when-a-hand-pushes-him-only-as-a-trial"
     }
    ]
   }
