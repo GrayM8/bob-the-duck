@@ -14,7 +14,7 @@
   corner-shape: round bevel;
 }
 /* What scrolls goes under it */
-:root:not([data-tab="3d"]) #bar::before { content: ""; position: fixed; z-index: -1; inset: 0 0 auto; height: calc(var(--top) + 6px); background: var(--stage); }
+:root:not([data-tab="3d"]) body::before { content: ""; position: fixed; z-index: 3; inset: 0 0 auto; height: calc(var(--top) + 6px); background: var(--stage); }
 #bar strong { padding-left: 16px; font-size: 24px; line-height: 1; }
 #tabs { display: flex; height: 100%; }
 #tabs a { display: grid; place-items: center; min-width: 74px; padding: 0 14px; font-weight: 700; text-decoration: none; }
@@ -40,7 +40,7 @@
 .sheet h3 { font-size: 18px; }
 .sheet h4 { font-size: 16px; line-height: 1.3; }
 .sheet p { max-width: 74ch; }
-.sheet small { display: block; color: var(--quiet); font-size: 13px; }
+.sheet small { display: block; color: var(--quiet); font-size: 13px; font-weight: 400; }
 .sheet .note { color: var(--quiet); margin-top: 4px; }
 .sheet h2 + .note { margin-bottom: 14px; }
 .mark { display: inline-block; margin: 0 0 0 8px; padding: 1px 7px; border-radius: 3px; background: var(--ink); color: var(--panel); font-size: 12px; font-weight: 700; }
@@ -83,8 +83,10 @@
 .list input { width: 24px; height: 24px; accent-color: var(--ink); cursor: pointer; }
 .list label { font-size: 16px; font-weight: 700; cursor: pointer; }
 .list .many b, .list .cost b { font-size: 16px; font-variant-numeric: tabular-nums; }
-.list .what { grid-row: 1 / 3; }
-.list .cost { text-align: right; }
+.list .what { grid-area: 1 / 2 / 3 / 3; }
+.list .many { grid-column: 3; }
+.list .cost { grid-column: 4; text-align: right; }
+.list .from { grid-column: 5; }
 .list .from > * { margin-right: 6px; }
 .list .shop { margin: 0; }
 .list .show { grid-column: 5; justify-self: start; }
@@ -117,6 +119,7 @@
 @media (max-width: 859px) {
   #bar { right: max(var(--edge), env(safe-area-inset-right)); gap: 0; }
   :root:not([data-tab="3d"]) #bar { border-radius: 0; box-shadow: 0 1px 0 var(--line); }
+  :root:not([data-tab="3d"]) body::before { height: var(--top); background: var(--panel); }
   #bar strong { display: none; }
   #tabs { width: 100%; }
   #tabs a { flex: 1; min-width: 0; padding: 0 4px; font-size: 14.5px; }
@@ -135,6 +138,8 @@
   .list input { width: 30px; height: 30px; grid-row: 1 / 4; }
   .list .what { grid-area: 1 / 2 / 2 / -1; }
   .list label { font-size: 18px; }
+  .list .many { grid-column: 2; }
+  .list .cost { grid-column: 3; }
   .list :is(.many, .cost) b { font-size: 20px; }
   .list .from { grid-column: 2; align-self: center; }
   .list .shop { display: inline-block; padding: 9px 0; font-size: 17px; }
@@ -157,7 +162,7 @@
 
 @media print {
   :root { color-scheme: light; --stage: #fff; --panel: #fff; }
-  #bar, .jumps, .bar, .show { display: none !important; }
+  #bar, .jumps, .bar, .show, body::before { display: none !important; }
   .sheet { padding: 0; font-size: 10.5pt; }
   .panel { padding: 0 0 12pt; }
   .left { position: static; margin: 0; padding: 0; }

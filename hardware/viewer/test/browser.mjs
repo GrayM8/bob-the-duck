@@ -304,8 +304,8 @@ await check("the list, the steps and the wiring are there without the 3D part", 
   await list.getByRole("link", { name: "Build", exact: true }).click();
   assert.match(await text(list, "#build"), /Only this charger[^]*One check[^]*3 steps|3 steps[^]*Only this charger[^]*One check/);
   await list.getByRole("link", { name: "label the cables" }).click();
+  await list.waitForFunction(() => document.documentElement.dataset.tab === "wiring");
   assert.match(await text(list, "#labels"), /Camera cable[^]*Cut it 230 mm long[^]*Computer, camera/);
-  assert.equal(await get(list, () => document.documentElement.dataset.tab), "wiring");
   assert.equal(await get(list, () => window.bob ?? null), null, "nobody asked for him");
   await list.evaluate(() => (location.hash = ""));
   await list.reload();
@@ -315,6 +315,11 @@ await check("the list, the steps and the wiring are there without the 3D part", 
 await check("ticks stay, bought ones hide, and it sorts by shop", async () => {
   const list = await open({ viewport: { width: 1200, height: 800 }, permissions: ["clipboard-read", "clipboard-write"] }, "#shopping");
   const shown = () => list.locator(".list li:visible label").allInnerTexts();
+  const places = (row) => get(list, `["input", ".what", ".many", ".cost", ".from"].map((one) => document.querySelector("#buy-${row} " + one).getBoundingClientRect()).map(({ left, right }) => [left, right])`);
+  for (const row of ["hip-servo", "iron"]) {
+    const columns = await places(row);
+    assert.ok(columns.every(([start], k) => !k || start >= columns[k - 1][1]) && columns[1][1] - columns[1][0] > 300, `the columns stand side by side, with room for the name: ${JSON.stringify(columns)}`);
+  }
   await list.getByLabel("Bought: Battery").check();
   await list.reload();
   assert.ok(await list.getByLabel("Bought: Battery").isChecked());

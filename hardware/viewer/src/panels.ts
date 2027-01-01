@@ -114,13 +114,18 @@ export class Panels {
     return innerWidth < 860;
   }
 
+  /** The card tells about something that has to stay in sight. */
+  private get tells() {
+    return !!this.viewer.robot.stress || !!this.viewer.lit;
+  }
+
   /** Tells the camera which part of the page is free. */
   fit() {
     const { narrow, viewer } = this;
     let bottom = innerHeight - at("bottom").getBoundingClientRect().top;
     document.body.style.setProperty("--bottom", `${bottom}px`);
     // On a phone the card would cover the spot that it tells about
-    if (narrow && viewer.robot.stress && !this.card.hidden) bottom += this.card.offsetHeight + 6;
+    if (narrow && this.tells && !this.card.hidden) bottom += this.card.offsetHeight + 6;
     document.body.classList.toggle("busy", !!viewer.tool);
     viewer.view.inset(narrow
       ? { left: 0, right: 0, top: at("sample").hidden ? 146 : 190, bottom }
@@ -271,13 +276,13 @@ export class Panels {
     const { scrollTop } = card;
     this.cardFor = key;
     card.hidden = !thing;
-    if (!thing) return this.narrow && viewer.tool === "stress" ? this.fit() : undefined;
+    if (!thing) return this.narrow && this.tells ? this.fit() : undefined;
     if (this.narrow) this.list.hidden = true;
     card.classList.toggle("wide", this.wide);
     card.replaceChildren(
       button("close", "Close", () => viewer.pick(""), { class: "close" }),
       ...(thing.part ? this.partCard(thing) : this.wireCard(thing)));
-    if (this.narrow && viewer.tool === "stress") this.fit();
+    if (this.narrow && this.tells) this.fit();
     if (same) card.scrollTop = scrollTop;
     if (!same && !this.narrow) {
       const row = this.rows.get(thing.id)!;
