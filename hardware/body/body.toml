@@ -175,7 +175,7 @@ grams = 50.3
 file = "shell/pan_rear.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 48.1
+grams = 48.2
 
 [part.battery_latch]
 file = "shell/battery_latch.obj"

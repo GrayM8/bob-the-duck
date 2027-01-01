@@ -69,7 +69,7 @@
  "nod_cheek": {"volume": 4.04, "minutes": 14.3, "grams": 4.0, "support": 0, "brim": 0, "warnings": [], "warns": false, "missing": [], "in_air": [], "rings": []},
  "pan_edge": {"volume": 10.51, "minutes": 61.4, "grams": 12.84, "support": 0, "brim": 0.4, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
  "pan_front": {"volume": 42.52, "minutes": 115.3, "grams": 41.84, "support": 0, "brim": 0.39, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
- "pan_rear": {"volume": 40.37, "minutes": 113.1, "grams": 39.97, "support": 0, "brim": 0.37, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
+ "pan_rear": {"volume": 40.61, "minutes": 113.6, "grams": 40.22, "support": 0, "brim": 0.37, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
  "right_hip_cap": {"volume": 15.58, "minutes": 33.9, "grams": 12.24, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},
  "right_hip_upper": {"volume": 9.41, "minutes": 33.6, "grams": 9.26, "support": 0, "brim": 0, "warnings": [], "warns": false, "missing": [], "in_air": [], "rings": []},
  "right_knee_cap": {"volume": 4.56, "minutes": 12.2, "grams": 3.8, "support": 0, "brim": 0, "warnings": ["bed_temperature_too_high_than_filament"], "warns": false, "missing": [], "in_air": [], "rings": []},

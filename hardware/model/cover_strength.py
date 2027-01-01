@@ -66,7 +66,7 @@ FRONT_HALF = {  # chest and front belly, held together by the chest's two lower 
     "hand": [*both(lambda s: Spot(tuple(m((27.5, 48, -28), s)), DOWN, 9))],
 }  # fmt: skip
 REAR = {
-    "frame": [loose(Screw((-45, 0, -29.8), DOWN, 1.9, 2.85), 0.4), *both(lambda s: flat((-43.3, s * 9, -20.2), BACK, (3, 3.8, 6.2), 0.1)), *both(lambda s: flat((-122, s * 45.4, 9.5), DOWN, (10, 3, 1), 0.3)), *both(lambda s: flat((-148.8, s * 19, 2.5), DOWN, (1.3, 18, 1), 0.4)),
+    "frame": [loose(Screw((-45, 0, -30.4), DOWN, 1.9, 2.85), 0.4), *both(lambda s: flat((-43.3, s * 9, -20.2), BACK, (3, 3.8, 6.2), 0.1)), *both(lambda s: flat((-122, s * 45.4, 9.5), DOWN, (10, 3, 1), 0.3)), *both(lambda s: flat((-148.8, s * 19, 2.5), DOWN, (1.3, 18, 1), 0.4)),
               *both(lambda s: flat((-102, s * 47.7, 7.2), (0.062, -s * 0.9948, 0.08), (30, 9, 2.4), 0.4))],
     "hand": [Spot((-90, 0, -23.2), DOWN, 9)],
 }  # fmt: skip
