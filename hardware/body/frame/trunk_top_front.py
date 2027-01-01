@@ -15,6 +15,7 @@ BACK, NOSE = -59.11, 17.6             # NOSE: front face of the floor and of the
 FLOOR, BAY_FLOOR = 44.79, 48.89      # the underside is the joint with trunk_bottom
 BAY_ROOF, ROOF, BAY_TOP = 81.09, 84.2, 85.8   # the roof is thicker over the bays: the servo's raised cover slides in under it
 IN, OUTSIDE = 22.44, 47.6            # sides of a bay; the servo is 22.64 to 47.36
+WINDOW = 65, 68, -12, -9.5           # round the middle cover's front hook: the bar below it, from z to z, and the post in front of it, from x to x
 WALL, SHELL = 2.8, 2.2               # wall between bay and middle, and the outer one
 YAW, SHAFT = 35, -19
 NECK_BACK, NECK_SIDE, NECK_FRONT, NECK_FLOOR, NECK_TOP = -11.56, 16.0, 13.56, 54.69, 72.5   # the pocket: 16.2 on the left, 16.0 on the right
@@ -58,6 +59,10 @@ def bay():
     lo, hi, half = BAY_FLOOR, BAY_ROOF, (BAY_ROOF - BAY_FLOOR) / 2
     s += prism("side", [(BACK + 5.5, lo - 1), (BACK + 5.5, lo), (BACK + 5.5 + half - 3, lo + half - 3), (BACK + 5.5 + half - 3, hi - half + 3), (BACK + 5.5, hi), (BACK + 5.5, hi + 1),
                         (-12, hi + 1), (-12, hi - 1), (-12 - half + 7, lo + half + 6), (-12 - half + 7, lo + half - 6), (-12, lo + 1), (-12, lo - 1)], OUTSIDE, end)
+    # When he lands on an edge of his tail, the covers push the roof forward and up, and its rim would break at the front hook. So the wall closes round the hook
+    low, top, hook, front = WINDOW
+    s += box(-24, hook - .8, OUTSIDE, end, FLOOR, top)                      # the wall goes up to right below the hook. In front of it the neck servo's screwdriver passes
+    s += box(hook - 1, front, OUTSIDE, end, low, top) + box(hook + .3, front, OUTSIDE, end, top - 1, BAY_TOP) + box(hook - 1, front, OUTSIDE, end, hi, BAY_TOP)
     return s
 
 
@@ -88,7 +93,7 @@ def openings(k):
         for x, seat in ((-27.3, 46.76), (-48, 46.3)):
             if x > -30 and d * k < 0: continue   # the inner front screw stays out: only a thin web would be left between it and the horn, and that broke first in a fall
             s += [rod(2.5, (x, y + d, FLOOR - 1), (x, y + d, BAY_FLOOR + 1)), rod(4.8, (x, y + d, FLOOR - 1), (x, y + d, seat))]
-        s += [rod(2.5, (-51.75, y + d, BAY_ROOF - 1), (-51.75, y + d, BAY_TOP + 1)), rod(4.8, (-51.75, y + d, 83.75), (-51.75, y + d, BAY_TOP + 1))]
+        s.append(rod(2.5, (-51.75, y + d, BAY_ROOF - 1), (-51.75, y + d, BAY_TOP + 1)))   # 2 x 8, with their heads on top of the roof. They hold the servo when he falls: in a pocket they had too little plastic under them
     return s
 
 

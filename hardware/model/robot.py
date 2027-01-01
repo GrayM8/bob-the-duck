@@ -259,9 +259,8 @@ def button() -> list[Item]:
 
 
 # Parts that shouldn't be printed yet, because something about them will still change, and what that is, as a sentence
-NOT_YET: tuple[str, ...] = ("trunk_top_front",)
-WHY_NOT = ("In the hardest fall it's a little too weak beside the hip servos' upper screws, and it's being made "
-           "stronger there: [our parts, weakest first](LOADS.md#our-parts-weakest-first).")
+NOT_YET: tuple[str, ...] = ()
+WHY_NOT = ""
 
 
 ON_GITHUB = "https://github.com/GrayM8/bob-the-duck/blob/main/hardware/model/"
@@ -462,8 +461,8 @@ STEPS = [
          ("trunk_top_front", "deck_screw_*"), "2 and 2.5 mm hex keys", "body"),
     Step("Neck servo", "Push it down into its pocket from above. Two of its screws go in from the left and two from the right, through the still empty bays of the hip servos. All four are the longer ones, M2 x 8 with a hex socket: the 2 x 6 from its box would hardly reach into the servo here. Then the neck plate, with six 2 x 6, and both horns. "
          "Test it now, on the same servo board and charger: **uv run servo_numbers.py --move neck** turns it slowly both ways. Once the hip servos are in, its two rear screws can't be reached, and changing it takes 38 screws: 12 at the neck, 4 at the hip carrier, 8 at the hip blocks, 10 at the hip servos and its own 4.", ("neck_pitch_servo", "neck_pitch_horn", "neck_pitch_free_horn", "neck_pitch_*center_screw", "neck_pitch_servo_screw_*", "neck_plate", "neck_plate_screw_*"), "Small Phillips screwdriver, 1.3 mm hex key", "body"),
-    Step("Hip turn servos", "Put on only the driven horn, the toothed one. Slide each servo in from the front. Four of its own screws go in from below and two from above, at the back. Plug in the cables through the window in the roof. From here on, every servo cable you made gets the multimeter first: ground beeps to ground, plus to plus, data to data, and no two of them together. Plus on the data wire kills servos. "
-         "The second, free horn from the box stays off: nothing hangs on it.", ("*_hip_yaw_servo", "*_hip_yaw_horn", "*_hip_yaw_*center_screw", "*_hip_yaw_servo_screw_*"), "Small Phillips screwdriver", "body"),
+    Step("Hip turn servos", "Put on only the driven horn, the toothed one. Slide each servo in from the front. Three of its own screws go in from below. Two longer ones, M2 x 8 with a hex socket, go in from above, at the back: their heads sit on top of the roof. Never put an M2 x 8 in from below: there it would reach the servo's gears. Plug in the cables through the window in the roof. From here on, every servo cable you made gets the multimeter first: ground beeps to ground, plus to plus, data to data, and no two of them together. Plus on the data wire kills servos. "
+         "The second, free horn from the box stays off: nothing hangs on it.", ("*_hip_yaw_servo", "*_hip_yaw_horn", "*_hip_yaw_*center_screw", "*_hip_yaw_servo_screw_*"), "Small Phillips screwdriver, 1.3 mm hex key", "body"),
     Step("Upper hip blocks", "Screw them to the horns of the hip turn servos, from below, with the servos' own M3 x 6.", ("*_hip_upper", "*_hip_yaw_horn_screw_*"), "Phillips screwdriver", "body"),
     Step("Hip side servos", "Slide each servo up into its upper hip block and screw it in. Plug in both of its cables and tie each one flat onto its pad on the block's finger, with waxed cord and the knot between the pads. Push the lower hip block onto it from below and put in its four countersunk screws, two in front and two behind. The horns go on after that: they are in the way of the block. Leave out their middle screws and keep them for the legs: with those in, the leg can't get past.", ("*_hip_lower", "*_hip_roll_servo", "*_hip_roll_servo_cable", "*_hip_roll_servo_screw_*", "*_hip_roll_horn", "*_hip_roll_free_horn"), "Small Phillips screwdriver, 1.3 mm hex key", "body"),
     Step("Hip carrier", "Push the two bearings into it by thumb. Bring it up from below, so the lower hip blocks go into the bearings, and put in its four long screws from below. The rear two end in the feet of the back cage and hold all three parts together: until the head touches, then an eighth of a turn more. Check these two again after his first two hours of walking.",

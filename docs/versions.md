@@ -25,7 +25,7 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 | [Neck links](#neck-links) | **v2.7** | Dec 31, 2026, 00:11 | One corner of the wire tray is cut off, so that the post slides onto the turn link straight. |
 | [Body](#body) | **v4.3** | Jan 1, 2027, 01:40 | The middle cover's two rear ribs have a small notch, which makes room for screw heads on top of the front deck's roof. |
 | [Tail cover](#tail-cover) | **v5** | Dec 31, 2026, 06:58 | One screw holds it now. It stays in the cover, and the key goes through a small hole in the black catch. The cover goes on and off along a slope of 45 degrees, because the power button's key stands out there. The catch lies 2.5 mm behind the white face, so that the wide face lands first when he falls on his back. |
-| [Inner frame](#inner-frame) | **v1.9** | Dec 31, 2026, 16:17 | The hip carrier has rounder corners at its two rear screws, where it breaks first when he falls backward. |
+| [Inner frame](#inner-frame) | **v1.10** | Jan 1, 2027, 01:31 | The front deck is stronger where it used to break first. The two upper screws of each hip turn servo are longer, and their heads sit on top of the roof instead of in pockets, so nearly 5 mm of plastic lie under them instead of 2.7. The edge at the middle cover's front hook is closed all round. |
 | [Battery cradle](#battery-cradle) | **v3.5** | Dec 31, 2026, 16:18 | A small bevel at the front upper edge, which gives the round bend in the back of hip carrier v1.9 more air. |
 | [Hips](#hips) | **v4.4** | Dec 31, 2026, 19:21 | Hip bracket v1.6. |
 | [Hip bracket](#hip-bracket) | **v1.6** | Dec 31, 2026, 19:21 | The rear arm is stronger where it joins the wall: v1.5 held only about 1.8 times what it gets when he walks straight backward at full speed, and 2.0 is the least. v1.6 holds 2.18. The bevel for the hip carrier's bearing ring is only as large as that ring needs, the arm is up to 4 mm thicker on the outside, below the knee's cable, and the corner inside is fuller. 1 g more, same screws. |
@@ -143,7 +143,7 @@ The covers of the body: chest, middle, belly, tail and neck collar.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4.3 | Jan 1, 2027, 01:40 | **in use** | The middle cover's two rear ribs have a small notch, which makes room for screw heads on top of the front deck's roof. |
+| v4.3 | Jan 1, 2027, 01:40, [`2970467`](https://github.com/GrayM8/bob-the-duck/commit/2970467) | **in use** | The middle cover's two rear ribs have a small notch, which makes room for screw heads on top of the front deck's roof. |
 | v4.2 | Dec 31, 2026, 21:20, [`8e9f52a`](https://github.com/GrayM8/bob-the-duck/commit/8e9f52a) | replaced | The belly's floor is 3.4 mm thick at its rear screw, not 2.8, so the hole has more to spare when he falls on his back. |
 | v4.1 | Dec 31, 2026, 14:28, [`97ba840`](https://github.com/GrayM8/bob-the-duck/commit/97ba840) | replaced | The back edge of the belly is a soft black strip that lands first when he falls on his back, and the chest has all four of its screws. |
 | v4 | Dec 31, 2026, 06:58, [`c01e9e0`](https://github.com/GrayM8/bob-the-duck/commit/c01e9e0) | replaced | Every cover is screwed or hooked on. Before, they only lay on each other. A hit on his back now goes into the front deck and the hip carrier, not into the battery's cradle. |
@@ -187,7 +187,8 @@ The black frame inside the body that holds the servos of hips and neck and carri
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.9 | Dec 31, 2026, 16:17, [`97ba840`](https://github.com/GrayM8/bob-the-duck/commit/97ba840) | **in use** | The hip carrier has rounder corners at its two rear screws, where it breaks first when he falls backward. |
+| v1.10 | Jan 1, 2027, 01:31 | **in use** | The front deck is stronger where it used to break first. The two upper screws of each hip turn servo are longer, and their heads sit on top of the roof instead of in pockets, so nearly 5 mm of plastic lie under them instead of 2.7. The edge at the middle cover's front hook is closed all round. |
+| v1.9 | Dec 31, 2026, 16:17, [`97ba840`](https://github.com/GrayM8/bob-the-duck/commit/97ba840) | replaced | The hip carrier has rounder corners at its two rear screws, where it breaks first when he falls backward. |
 | v1.8 | Dec 31, 2026, 06:57, [`cb51a43`](https://github.com/GrayM8/bob-the-duck/commit/cb51a43) | replaced | The body's covers push on the hip carrier and the back cage now, no longer on the battery, and both have brass inserts for the covers' screws. A long steel screw lies in each foot of the back cage, like a bar in concrete, because in a fall on the back the battery pulls the feet's layers apart. All four parts hold 1.5 times what comes in 99 of 100 falls and at least 1.2 times in the hardest. |
 | v1.7 | Dec 30, 2026, 19:08, [`956ddf8`](https://github.com/GrayM8/bob-the-duck/commit/956ddf8) | replaced | Four more screws hold the back cage's feet, two on each side, from the bays of the hip servos. In the hardest fall the cage now holds 1.7 times what comes. Before it was 1.05. Its corners are rounder, and the front deck has four holes for the screws. 4 g more. |
 | v1.6 | Dec 30, 2026, 12:16, [`88e0f14`](https://github.com/GrayM8/bob-the-duck/commit/88e0f14) | replaced | The front deck holds the hardest fall 1.7 times over instead of 1.5, with two longer screws at the neck servo. The neck plate has no walls left that are too thin to print. |

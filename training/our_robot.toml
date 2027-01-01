@@ -142,7 +142,7 @@ color = "#17181a"
 [[printed]]
 name = "trunk_top_front"
 on = "trunk_assembly"
-grams = 64.1
+grams = 65.0
 layer = "frame"
 color = "#2a2c30"
 
@@ -491,17 +491,17 @@ color = "#17181a"
 
 [section.trunk_assembly]
 name = "trunk"
-grams = 1064.8
+grams = 1066.1
 at = [-51.4, -0.1, 46.1]
 
 [section.hip_roll_assembly]
 name = "left hip"
-grams = 83.7
+grams = 83.8
 at = [-20.1, 35.5, 15.3]
 
 [section.hip_roll_assembly_2]
 name = "right hip"
-grams = 83.7
+grams = 83.8
 at = [-20.1, -35.5, 15.3]
 
 [section.left_roll_to_pitch_assembly]
@@ -551,7 +551,7 @@ at = [1.4, 0.6, 129.3]
 
 [section.head_pitch_to_yaw]
 name = "neck upper"
-grams = 64.6
+grams = 64.7
 at = [-3.1, -0.4, 181.3]
 
 [section.neck_yaw_assembly]
