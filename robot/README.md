@@ -306,10 +306,12 @@ On the strap he asks before each step, on the page and in the window where the p
 1. He wakes up limp, and holds still where his joints are.
 2. He moves slowly into the pose he stands in, at most 30 degrees a second.
 3. He takes steps in the air for 5 seconds.
-4. Somebody lets him down onto the floor. From the next yes on he can be driven.
+4. Somebody lets him down onto the floor.
+5. The first time he then finds his level, see below. From then on he can be driven.
 
 After any doubt he is limp, wakes up again and asks the same question once more. On the strap he never tries to get up, because he would only kick.
 
+- **He finds his level once** (`level.py`), because two screws easily put the motion sensor two degrees askew, and that costs him falls and the edges of rugs. He stands still on a flat floor for 10 to 25 seconds with nobody touching him, compares what the sensor says with how his legs say he stands over his flat feet, and stores the difference in `.bob/level.toml`. In simulation 24 robots had it up to 3 degrees askew, with servo zeros and the sensor's own trembling half a degree off: 0.5 degrees were left over in the middle and 0.8 at most. Above 5 degrees he refuses and says to look at the screws. After the sensor was unscrewed: `uv run main.py --real --level`. A floor that leans goes in as well, so take a flat one.
 - **Only `hardware.py` holds the servos.** 50 times a second it asks them and the motion sensor, lets `mind.py` think, and tells them where to go. `servo_watch.py` decides whether they may move at all, `control.py` what the driver may do.
 - **On any doubt everything goes limp:** no news from the motion sensor for 0.06 s, a missing leg servo, a program that hung for a moment, or a goal that isn't a number. Without the head's servos he stands still and says so.
 - **He gets up only after somebody said Carry on,** when he was switched on lying down. After a fall while driving he gets up by himself, as in the simulator.

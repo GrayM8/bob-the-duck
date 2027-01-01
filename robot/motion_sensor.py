@@ -25,6 +25,8 @@ from pathlib import Path
 
 import numpy as np
 
+from level import MOST, correct
+
 PINS = tomllib.loads((Path(__file__).parent / "pins.toml").read_text(encoding="utf-8"))["motion_sensor"]
 LOST = PINS["lost"]  # s
 PORT, ADDRESS = 1, 0x6B
@@ -115,7 +117,7 @@ class MotionSensor:
     def __init__(self, wire, clock=time.monotonic, sleep=time.sleep):
         """wire: I2C(), or something else with read(), write() and free()."""
         self.wire, self.clock, self.sleep = wire, clock, sleep
-        self.axes = axes()
+        self.sits = self.axes = axes()  # as it is screwed on, and with what level.py found
         self.turning, self.down = np.zeros(3), np.array([0.0, 0.0, -1.0])
         self.when = self.asked = -math.inf  # the last good reading, and the last try
         self.sign = 0.0  # its "gravity" may point up or down. Compared with what it weighs
@@ -123,6 +125,10 @@ class MotionSensor:
         self.strange = 0  # readings in a row that can't be true
         self.broken = "never started"
         self.count = Counter()  # what went wrong, for the diary
+
+    def correct(self, askew):
+        """askew: rad that it leans ahead and left, by level.py."""
+        self.axes = correct(askew) @ self.sits
 
     # --- Starting it
 
@@ -251,7 +257,7 @@ def try_it(sensor: MotionSensor, ask=input, say=print) -> bool:
         say(f"{'Right' if fits else 'WRONG'}: down is {motion.down.round(2).tolist()} ahead, left and up. {name if fits else 'I expected something else'}.")
         if name == "He is upright" and fits:
             ahead, left = np.degrees(np.arcsin(np.clip(motion.down[:2], -1, 1)))
-            say(f"He leans {ahead:.1f} degrees forward and {left:.1f} to the left. Up to 2 is fine.")
+            say(f"He leans {ahead:.1f} degrees forward and {left:.1f} to the left. Up to {math.degrees(MOST):.0f} is fine, he puts that right himself.")
     ask("Put him upright again. Press Enter, and then turn him a quarter turn to his left within 4 seconds. ")
     _, turned = settle(sensor, 4)
     fits = math.radians(45) < turned[2] < math.radians(135)

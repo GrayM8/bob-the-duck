@@ -130,7 +130,7 @@ class Wandering:
         rooms.stand_at(bob, *self.home.start)
         self.world = World(self.home)
         self.senses = Senses(bob, self.world, names, trial.home, trial.options)
-        trial.unlike.fool(self.senses)
+        trial.unlike.fool(self.senses, trial.home)
         self.edges = Edges()
         guard = trial.guard and "depth camera" in names  # it needs to see the floor
         self.control = Control(self.edges if guard else None)
@@ -154,6 +154,7 @@ class Wandering:
         self.hangs, self.hanging = [], False  # when it got nowhere although it touched nothing
         self.crossed, self.on_it = 0, False  # how often it stepped onto a rug or a sill
         self.gave_up, self.was_doing = 0, ""  # how often it stepped back from one it hung at
+        self.by_nose = 0  # and how often of these because its nose went down twice there
         self.over = False  # which of its gears carry more than HARD_HIT
         self.held, self.leaning = [], None  # s that somebody's shoe held it with its nose down
         self.tips, self.tip = [], 0.0  # degrees, the most of every time it leaned more than TIP
@@ -344,6 +345,7 @@ class Wandering:
         doing, before = self.wander.doing, self.was_doing
         if doing == "backing off" != before and abs(beyond) < 0.2 and not self.touching:
             self.gave_up += 1
+            self.by_nose += self.wander.now - self.wander.tipped[2] < 0.1
         self.was_doing = doing
         self.crossed += (beyond < 0) and not self.on_it
         self.on_it = beyond < 0
@@ -416,6 +418,7 @@ def run(trial: Trial) -> dict:
         "hangs": one.hangs,
         "crossed": int(one.crossed),
         "gave up": one.gave_up,
+        "by nose": int(one.by_nose),
         "spent": one.spent,
         "hits": one.hits,
         "walked": float(np.hypot(*np.diff(np.array(one.path)[::25, :2], axis=0).T).sum()),
@@ -473,7 +476,8 @@ def report(name: str, results: list[dict]):
     spots = Counter(near for one in results for _, near in one["hangs"])
     print("  what it hung near:", ", ".join(f"{k} {n}" for k, n in spots.most_common()) or "-")
     print("  rugs and sills it stepped onto:", sum(one["crossed"] for one in results),
-          "and where it turned back:", sum(one["gave up"] for one in results))
+          "and where it turned back:", sum(one["gave up"] for one in results),
+          "of these because its nose went down:", sum(one.get("by nose", 0) for one in results))
     show("hard hits on the gears in 10 min", rate(results, lambda one: sum(one["hits"].values())))
     spent = sum((Counter(one["spent"]) for one in results), Counter())
     hits = sum((Counter(one["hits"]) for one in results), Counter())

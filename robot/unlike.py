@@ -10,6 +10,7 @@ import numpy as np
 
 import senses  # noqa: F401  finds the training folder
 from judge import TestBob
+from level import turned
 from servo import Battery, Servo
 from sim import JOINTS, LEGS, SIM_DT, Bob
 from sole import SOLES, SoftSoles
@@ -29,6 +30,8 @@ class Unlike:
     camera: tuple[float, float] = (0.0, 0.0)  # degrees the depth camera looks further down and leans left, without him knowing
     volts: float = Battery.volts  # of the battery at rest
     sole: float = 1.0  # times as stiff
+    zeros: float = 0.0  # degrees that each leg servo's zero is off, as a standard deviation: other ones in every home
+    slope: tuple[float, float] = (0.0, 0.0)  # degrees that the floor leans, ahead and left. Only for judge_level.py
     nose_rule: bool = True  # whether he stops when his nose goes down
 
     def robot(self, robot: dict):
@@ -69,8 +72,10 @@ class Unlike:
         bob = OtherBob(model, robot=robot)
         mujoco.mj_setConst(model, bob.data)
         bob.LATE = round(self.delay / 1000 / SIM_DT)
-        nose, left = np.radians(self.leans)
-        bob.TILT = turned(nose, left)
+        bob.TILT = turned(*np.radians(self.leans))
+        if any(self.slope):  # the floor stays, and what pulls him down leans the other way
+            model.opt.gravity[:] = 9.81 * turned(*np.radians(self.slope)) @ [0, 0, -1]
+            bob.sloping = model.opt.gravity / np.linalg.norm(model.opt.gravity)
         if self.play:
             bob.loose = np.array([[model.joint(f"{name} play").qposadr[0], model.joint(f"{name} play").dofadr[0]] for name in LEGS]).T
             bob.servos.loose = np.full(model.nu, -1)
@@ -80,8 +85,10 @@ class Unlike:
     def soles(self, bob: TestBob, version: str, forward: float, floor) -> SoftSoles:
         return SoftSoles(bob, SOLES[version], forward, floor, stiffness=self.sole)
 
-    def fool(self, his):
-        """What he gets wrong about where his sensors look."""
+    def fool(self, his, home: int = 0):
+        """What he gets wrong about where his sensors look, and how his legs stand."""
+        if self.zeros:
+            his.bob.zeros[his.bob.LOOSE] = np.radians(np.random.default_rng([home, 21]).normal(0, self.zeros, len(LEGS)))
         for name, off in his.head_off.items():
             off += np.radians([self.leans[0], -self.leans[1]])
             if name == CAMERA:
@@ -92,12 +99,26 @@ class OtherBob(TestBob):
     TILT = np.eye(3)  # of the motion sensor
     LOOSE = [JOINTS.index(joint) for joint in LEGS]
     loose = None  # where the play of each leg joint stands in qpos and qvel
+    sloping = None  # which way is down for the whole world, if not straight
+
+    def __init__(self, *args, **more):
+        self.zeros = np.zeros(len(JOINTS))  # rad that every servo says too much
+        super().__init__(*args, **more)
+
+    def think(self):
+        super().think()
+        if self.zeros.any():
+            self.data.ctrl[self.ctrl] = self.targets - self.zeros
 
     def now(self) -> list[np.ndarray]:
         turning, down, angles, speeds = Bob.sense(self)
         if self.loose is not None:  # the servo measures behind its gears, so it sees the play
             angles[self.LOOSE] += self.data.qpos[self.loose[0]]
             speeds[self.LOOSE] += self.data.qvel[self.loose[1]]
+        if self.zeros.any():
+            angles += self.zeros
+        if self.sloping is not None:
+            down = self.data.body("base").xmat.reshape(3, 3).T @ self.sloping
         return [self.TILT @ turning, self.TILT @ down, angles, speeds]
 
     def step(self):
@@ -111,12 +132,6 @@ class OtherBob(TestBob):
     def surely(self) -> tuple[np.ndarray, np.ndarray]:
         turning, _, angles, _ = self.now()
         return turning, angles
-
-
-def turned(nose: float, left: float) -> np.ndarray:
-    """What a motion sensor makes of a direction when it is screwed on leaning ahead and to the left by so many rad."""
-    cn, sn, cl, sl = math.cos(nose), math.sin(nose), math.cos(left), math.sin(left)
-    return np.array([[cn, 0, -sn], [0, 1, 0], [sn, 0, cn]]) @ np.array([[1, 0, 0], [0, cl, -sl], [0, sl, cl]])
 
 
 def shift(model: mujoco.MjModel, by: np.ndarray):

@@ -7,7 +7,8 @@ import hardware as module
 from conftest import wait_for
 from control import Control
 from edges import Edges
-from hardware import AWAKE, IN_THE_AIR, LYING, NOT_A_NUMBER, SENSOR_LOST, TO_THE_FLOOR, RealRobot
+from hardware import ASK, ASKEW, AWAKE, IN_THE_AIR, LYING, MOVED, NOT_A_NUMBER, SENSOR_LOST, TO_THE_FLOOR, RealRobot
+from level import load, turned
 from motion_sensor import MotionSensor
 from pretend_robot import Hardware
 from seeing import Seeing
@@ -19,11 +20,11 @@ from sim import JOINTS, TICK, Bob
 class Drill:
     """The robot, its hardware, what control.py makes of it, and somebody at the page."""
 
-    def __init__(self, strap=False, **hardware):
+    def __init__(self, strap=False, level=None, **hardware):
         self.hardware = Hardware(**hardware)
         self.time = self.hardware.time
         seeing = Seeing(lambda: self.hardware.camera, self.time, apart=False) if self.hardware.camera else None
-        self.robot = RealRobot(self.hardware.port, MotionSensor(self.hardware.sensor, self.time, self.time.sleep), strap, self.time, self.time.sleep, seeing)
+        self.robot = RealRobot(self.hardware.port, MotionSensor(self.hardware.sensor, self.time, self.time.sleep), strap, self.time, self.time.sleep, seeing, level=level)
         self.control, self.page = Control(Edges() if seeing else None), object()
         self.wish = np.zeros(3)
 
@@ -263,6 +264,65 @@ def test_on_the_strap_he_asks_again_after_a_doubt():
     assert drill.run(10, lambda drill: drill.state.problem == AWAKE)
     drill.run(3)
     assert drill.robot.mind.doing == "lying" and drill.control.stopped
+
+
+# --- Finding his level
+
+
+@pytest.fixture
+def file(tmp_path):
+    return tmp_path / "level.toml"
+
+
+def test_he_finds_his_level_once(file):
+    drill = Drill(level=file, askew=(2.0, -1.5)).up()
+    assert drill.run(3, lambda drill: drill.state.problem == ASK)
+    drill.wish[0] = 1.0
+    drill.run(1)
+    assert drill.state.doing == "standing"  # first his level, then he may be driven
+    drill.wish[0] = 0.0
+    drill.carry_on()
+    assert drill.run(30, lambda drill: file.exists())
+    assert np.degrees(load(file)) == pytest.approx([2.0, -1.5], abs=0.5)
+    turning, down, *_ = drill.hardware.body.sense()
+    assert np.degrees(np.arcsin(drill.robot.sensor.down - down)[:2]) == pytest.approx([0, 0], abs=0.5)
+    drill.wish[0] = 1.0
+    drill.run(1)
+    assert drill.state.doing == "walking" and not drill.state.problem
+
+    again = Drill(level=file, askew=(2.0, -1.5)).up()
+    again.run(3)
+    assert not again.state.problem  # he still knows it
+
+
+def test_on_the_strap_he_finds_his_level_last(file):
+    drill = Drill(strap=True, level=file, hang=0.4)
+    for question in (AWAKE, IN_THE_AIR, TO_THE_FLOOR):
+        assert drill.run(10, lambda drill: drill.state.problem == question)
+        drill.carry_on()
+        drill.run(0.5)
+    assert drill.run(10, lambda drill: drill.state.problem == ASK) and not drill.robot.mind.hung
+
+
+def test_he_refuses_what_is_too_far_off_or_moves(file):
+    drill = Drill(level=file).up()
+    assert drill.run(3, lambda drill: drill.state.problem == ASK)
+    drill.hardware.askew = turned(0.0, np.radians(5.6))
+    drill.carry_on()
+    assert drill.run(30, lambda drill: drill.state.problem == ASKEW) and not file.exists()
+    drill.hardware.askew = np.eye(3)  # somebody screwed it on properly, but now he gets pushed
+    drill.carry_on()
+    drill.run(2.5)
+    drill.hardware.body.shove(0.3, 0.0)
+    assert drill.run(30, lambda drill: drill.state.problem == MOVED) and not file.exists()
+    drill.carry_on()
+    assert drill.run(30, lambda drill: file.exists())
+
+
+def test_a_broken_file_means_he_asks(file):
+    for text in ("", "ahead = 1", "ahead = nan\nleft = 0", "ahead = 20\nleft = 0", "ahead = 'x'\nleft = 1"):
+        file.write_text(text)
+        assert load(file) is None
 
 
 # --- On any doubt he goes limp

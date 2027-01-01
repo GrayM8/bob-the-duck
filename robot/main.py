@@ -50,7 +50,7 @@ def main():
         video_from += addresses
 
     print(f"Starting the {'real' if options.real else 'simulated'} robot ...", flush=True)
-    robot = real_robot(options.strap) if options.real else simulated_robot(options)
+    robot = real_robot(options.strap, options.level) if options.real else simulated_robot(options)
     # A simulated robot's hours don't belong in the real one's diary
     folder = options.diary or (None if robot.SIMULATED else FOLDER)
     server = Server(robot, BUILT, names, video_from, Diary(folder) if folder else None, first=take if options.real else lambda: None)
@@ -92,18 +92,21 @@ def simulated_robot(options):
     return SimulatedRobot(options.table, options.pull, options.battery)
 
 
-def real_robot(strap: bool):
+def real_robot(strap: bool, level: bool = False):
     from depth_camera import D421
     from extras import Extras
     from hardware import RealRobot
+    from level import FILE
     from motion_sensor import I2C, MotionSensor
     from network import Network
     from seeing import Seeing
     from servos import open_port
 
+    if level:
+        FILE.unlink(missing_ok=True)
     try:
         port, sensor = open_port(), I2C()
-        return RealRobot(port, MotionSensor(sensor), strap, seeing=Seeing(D421), extras=Extras().start(), network=Network().start())
+        return RealRobot(port, MotionSensor(sensor), strap, seeing=Seeing(D421), extras=Extras().start(), network=Network().start(), level=FILE)
     except (OSError, ImportError) as error:
         raise SystemExit(f"This isn't the robot's own computer, or its pins aren't set up as robot/pins.toml says: {error}")
 
@@ -148,6 +151,7 @@ def arguments():
     )
     parser.add_argument("--real", action="store_true", help="the real robot, on its own computer")
     parser.add_argument("--strap", action="store_true", help="with --real: he hangs on a strap and asks before every new step")
+    parser.add_argument("--level", action="store_true", help="with --real: he finds out anew how his motion sensor sits, on a flat floor")
     parser.add_argument(
         "--battery", type=float, default=90, metavar="PERCENT", help="how full it is. With 5 he soon sits down"
     )
@@ -155,8 +159,8 @@ def arguments():
         "--diary", type=Path, metavar="FOLDER", help="write down how the simulated robot is doing, see diary.py"
     )
     options = parser.parse_args()
-    if options.strap and not options.real:
-        parser.error("--strap is only for the real robot, together with --real")
+    if (options.strap or options.level) and not options.real:
+        parser.error("--strap and --level are only for the real robot, together with --real")
     return options
 
 
