@@ -133,7 +133,7 @@ Largest single moment in our simulation (`LOADS`). The simulated floor is hard, 
 | Drive horn | 19.95 wide, 4 x M3 on a 14 circle, 2.5 of thread | A |
 | Free horn | 19.95 wide, 4 x M3 on a 14 circle, 2.1 of thread, about 1.1 from the case behind it | A |
 | Horn faces from the middle of the case | Drive 19.05 ± 0.25, free 17.8 ± 0.25 | C |
-| Supplied screws | 8 PA2 x 6, 9 M3 x 6, 1 PA3 x 5 with a washer head about 7 wide | B |
+| Supplied screws | 8 PA2 x 6, 9 M3 x 6 with a pan head about 6 wide, 1 PA3 x 5 with a washer head about 7 wide | B |
 | 7.4 V and 12 V versions | Same case drawing | B |
 | 6804ZZ | 20 x 32 x 7, corner 0.3 | A |
 | 6704ZZ | 20 x 27 x 4, corner 0.2. Takes 720 N standing still | A |

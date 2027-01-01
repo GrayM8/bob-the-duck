@@ -96,6 +96,19 @@ def servo_case_screw(length=6):
 
 
 @cache
+def servo_horn_screw():
+    """One of the nine machine screws that come with an STS3215. Its head is drawn as wide as it can be by the maker's photos, to
+    see that it fits. It weighs what the standard's pan head, 5.6 wide, comes to with a real thread."""
+    wide, tall = 6.0, 2.4
+    solid = b.fillet(_rod(wide, 0, tall).edges().group_by(b.Axis.Z)[-1], 1.0) + _rod(3, -6, 0)
+    solid = b.chamfer(solid.edges().group_by(b.Axis.Z)[0], 0.36) - _box(3.2, 0.6, tall - 1.4, tall + 1) - _box(0.6, 3.2, tall - 1.4, tall + 1)
+    drawn = _part("screw_m3x6_pan", "Servo's own screw M3 x 6, pan head", "screw", "Holds a servo's horn, or a part to it.", [Body("screw", solid, STEEL, "metal")],
+                  Shape("estimated", "", 0.4, "Feetech's data sheets only say M3 x 6. Their photos show a pan head about twice as wide as the thread, silver in one sheet and yellowish in the other. 2.4 tall is the standard's (ISO 7045). The cross is a guess, because builders of other robots with this servo use Phillips screwdrivers of size 0 and 1. Measure one."),
+                  "steel", kind="screw")
+    return replace(drawn, grams=0.6)
+
+
+@cache
 def nut(size="M3"):
     flats, tall = rules.NUT[size]
     solid = _hex(flats, 0, tall) - _rod(rules.THREAD[size], -1, tall + 1)
@@ -311,7 +324,7 @@ def braided_sleeve(d=6.0, length=100, color=BLACK):
 def everything():
     """One of each, for the tests and for a picture of them all."""
     return [
-        *[screw(s, 10, h) for h, t in (("socket", rules.SOCKET), ("button", rules.BUTTON), ("flat", rules.FLAT)) for s in t], servo_case_screw(),
+        *[screw(s, 10, h) for h, t in (("socket", rules.SOCKET), ("button", rules.BUTTON), ("flat", rules.FLAT)) for s in t], servo_case_screw(), servo_horn_screw(),
         *[f(s) for f in (nut, washer, insert) for s in rules.THREAD], bearing(), bearing("6704ZZ"), bearing("608ZZ", 8, 22, 7), magnet(), *[standoff(s) for s in STANDOFF], standoff("M2.5", 10, 6),
         *[jst(f, n) for f in JST for n in (2, 4)], molex_5264(), dupont(1), dupont(4), dupont(5, 2), *[usb_c_plug(a) for a in ("straight", "flat", "side")],
         ribbon(100), ribbon(200, 15, 22, 1.0, 0.5), *[ferrule(g) for g in FERRULE], heat_shrink(), braided_sleeve(),

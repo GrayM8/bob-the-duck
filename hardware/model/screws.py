@@ -12,7 +12,7 @@ import numpy as np
 from core import Item, turn_for, turned
 from parts import hardware, head_shell, stand_ins
 
-HORN = hardware.screw("M3", 6, "button")  # nine of these come with each servo
+OWN = hardware.servo_horn_screw()  # nine of these come with each servo. They go where nobody sees them, and bought silver ones of the same length go where they show
 CASE = hardware.servo_case_screw(6)  # eight of these too
 LONG_CASE = hardware.servo_case_screw(8)  # only where the plastic under the head is thicker than 3.5 mm. Elsewhere it would reach the servo's gears
 SUNK = hardware.screw("M2", 6, "flat")  # where a round head would rub on the part that turns behind it
@@ -84,9 +84,10 @@ def servo_screws(items: dict[str, Item], legs) -> list[Item]:
     found = []
     for horn, (plate, seat, long) in horns().items():
         way, servo = turned(items[horn].turn), horn.replace("_free_horn", "_servo").replace("_horn", "_servo")
+        bolt = OWN if horn.endswith("hip_yaw_horn") else hardware.screw("M3", long, "button")
         for n, hole in enumerate(items[horn].part.holes[:4], 1):
             out = way @ hole.out
-            found.append(screw(f"{horn}_screw_{n}", hardware.screw("M3", long, "button"), items[plate], way @ hole.at + items[horn].at + seat * out, out, (horn, servo)))
+            found.append(screw(f"{horn}_screw_{n}", bolt, items[plate], way @ hole.at + items[horn].at + seat * out, out, (horn, servo)))
             found[-1] = replace(found[-1], held_by=(horn,))
     for horn in (f"{side}_{name}" for side in ("left", "right") for name in legs.ON_HORNS):
         way = turned(items[horn].turn)
@@ -103,7 +104,7 @@ def servo_screws(items: dict[str, Item], legs) -> list[Item]:
         drive, free = items[servo.replace("_servo", "_horn")], items.get(servo.replace("_servo", "_free_horn"))
         top, end = drive.part.holes[4], items[servo].part.holes[9]
         out = way @ top.out
-        found.append(replace(screw(f"{drive.id}_center_screw", HORN, drive, way @ top.at + drive.at, out, (servo,)), order=drive.order - 1, held_by=(servo,)))
+        found.append(replace(screw(f"{drive.id}_center_screw", OWN, drive, way @ top.at + drive.at, out, (servo,)), order=drive.order - 1, held_by=(servo,)))
         out = way @ end.out
         if free and free.id != CAPTIVE:
             found.append(replace(screw(f"{free.id}_center_screw", stand_ins.WIDE_SCREW, free, way @ end.at + items[servo].at, out, (servo,)), order=free.order - 1, held_by=(servo,)))
