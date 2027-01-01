@@ -1,5 +1,8 @@
 """What can be seen of a small plate behind a wall, from sides where the answer is plain."""
 
+import os
+import sys
+
 import pytest
 import trimesh
 
@@ -11,6 +14,7 @@ def box(size, at, number):
     return mesh.vertices + at, mesh.faces, number
 
 
+@pytest.mark.skipif(sys.platform == "linux" and "DISPLAY" not in os.environ, reason="drawing needs graphics, and GitHub's computers have none")
 def test_each_side_gets_a_picture_of_its_own():
     """A 10 x 6 mm plate stands 5 mm behind a wall that is higher and wider. Number 300 needs both color channels."""
     meshes = [box((1, 40, 40), (0, 0, 0), 0), box((1, 10, 6), (-5, 0, 0), 300)]
