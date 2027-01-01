@@ -14,7 +14,7 @@
 | [Falls](#falls) | 9 | 3 | 0 | 6 |
 | [Edges and rugs](#edges-and-rugs) | 12 | 2 | **3** | 7 |
 | [Something in the way](#something-in-the-way) | 4 | 2 | 0 | 2 |
-| [Wandering](#wandering) | 12 | 4 | **1** | 7 |
+| [Wandering](#wandering) | 13 | 4 | **1** | 8 |
 | [Strength of the parts](#strength-of-the-parts) | 24 | 20 | 0 | 4 |
 | [Wires, gaps and taking apart](#wires-gaps-and-taking-apart) | 12 | 11 | **1** | 0 |
 | [Power and battery](#power-and-battery) | 15 | 11 | 0 | 4 |
@@ -688,9 +688,10 @@ He walks through furnished homes by himself.
 | **Stays off thick rugs by himself.** 17 homes with a 12 mm rug. | none set | **got onto it in 1 of 21**<br>Other homes than before. | Walk v2<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/1e2cf2d/robot/README.md) |
 | **Hits on the gears while wandering.** How often a minute the gears carry more than 3 N·m, on the springs of the soft sole. | under 50 a minute | **286 a minute**<br>**short**<br>291 when he only turns on the spot. Straight ahead it is already about 270. | Walk v2, sole v2.1<br>Calculated [Dec 30, 2026](https://github.com/GrayM8/bob-the-duck/blob/67f2330/robot/README.md#wandering) |
 | **Hangs at rugs and door sills.** 20 homes with rugs and door sills of 8 mm, 40 minutes. He stands there although nothing is in his way. | never | **never, over 85 edges**<br>passes<br>Again with the turn at edges, on the robot of December 30. | Walk v2<br>Calculated Dec 30, 2026 |
-| **Turns back at rugs and door sills.** 48 homes with rugs and door sills of 8 mm, 3.2 hours, with a person walking about. How often he doesn't get over the edge and steps back. | none set | **at 72 of 2066**<br>240 new homes, 16 hours, with the simulated sole corrected at heel and toe. Without the rule that stops him when his nose goes down at 74 of 2119 in the same homes, so it costs him no edges there. With somebody always at his feet, 120 homes, at 42 of 800 and without the rule at 32 of 850. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/ce4d071/robot/README.md) |
+| **Turns back at rugs and door sills.** 48 homes with rugs and door sills of 8 mm, 3.2 hours, with a person walking about. How often he doesn't get over the edge and steps back. | none set | **at 36 of 833**<br>96 homes, 6.4 hours, with the calmer person, now that he soon forgets a shoe. Before at 28 of 776 in the same homes, and that many more come by chance in 24 of 100 cases. No fall, never stuck. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Jan 1, 2027](../robot/README.md) |
 | **Falls at home on the soft sole.** 96 homes with rugs and door sills of 8 mm, 6.4 hours, with a person walking about, on the springs of sole v2.1. | never | **none in 240 homes**<br>passes<br>16 hours in new homes, so less than about once in 4 hours in 95 of 100 cases. Never stuck, 283 hard hits on the gears in 10 minutes. With somebody always at his feet, in 120 homes for 8 hours, he fell once. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/ce4d071/robot/README.md) |
 | **Trips over somebody's shoe.** 60 homes, 4 hours on the soft sole, with somebody who keeps walking past his feet, far more than a real person would. Falls, and how often a shoe held him with his nose down for longer than a second. | none set | **fell once, held once**<br>120 new homes, 8 hours, with the simulated sole corrected at heel and toe. Without the rule that stops him when his nose goes down, in the same homes: fell twice, held 12 times. Held that much less often comes by chance in under 1 of 1000 cases. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/ce4d071/robot/README.md) |
+| **Stuck beside a way out.** 120 homes, 8 hours on the soft sole, with somebody who keeps walking past his feet, far more than a real person would. For how long he stands stuck although there is a way out between the furniture and the shoes. Waiting until there is room doesn't count. | none set | **170 s in 8 hours**<br>The same homes, now that he forgets a shoe after 15 s, and what came by itself as soon as he sees the floor behind it again. That much less comes by chance in 3.5 of 100 cases. He fell twice and not once, was held by a shoe once as before, and turned back at 42 edges as before. | Walk v3.2, get-up v4, sole v2.1<br>Calculated [Jan 1, 2027](../robot/README.md) |
 
 <details><summary>Older results, and how to run these tests again</summary>
 
@@ -760,6 +761,8 @@ He walks through furnished homes by himself.
 
 | Tested on | Result | | When |
 |---|---|---|---|
+| Walk v3.2, get-up v4, sole v2.1 | at 36 of 833 | 96 homes, 6.4 hours, with the calmer person, now that he soon forgets a shoe. Before at 28 of 776 in the same homes, and that many more come by chance in 24 of 100 cases. No fall, never stuck. | Calculated [Jan 1, 2027](../robot/README.md) |
+| Walk v3.2, get-up v4, sole v2.1 | at 42 of 800 | 120 homes, 8 hours, with somebody always at his feet. 35 times neither side helped, 6 times his nose went down twice at the edge itself, without any shoe, and once he bumped into something. Without the rule about his nose at 32 of 850, all because neither side helped. | Calculated [Jan 1, 2027](../robot/README.md) |
 | Walk v3.2, get-up v4, sole v2.1 | at 72 of 2066 | 240 new homes, 16 hours, with the simulated sole corrected at heel and toe. Without the rule that stops him when his nose goes down at 74 of 2119 in the same homes, so it costs him no edges there. With somebody always at his feet, 120 homes, at 42 of 800 and without the rule at 32 of 850. | Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/ce4d071/robot/README.md) |
 | Walk v3.2, get-up v4, sole v2.1 | at 28 of 818 | 96 homes, 6.4 hours, with the simulated sole corrected at heel and toe. On the sole before the correction at 39 of 835 in the same homes, which can be chance. | Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/6cc0ad7/training/README.md#how-the-walk-was-judged) |
 | Walk v3.2, get-up v4, sole v2.1 | at 28 of 543 | 60 homes, 4 hours on the soft sole, now that he stops when his nose goes down. Without that at 22 of 545. That many more come by chance in 8 of 100 cases, just above the 5 that were set as the limit beforehand. No fall and never stuck, with it and without. | Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/01a950f/robot/README.md) |
@@ -785,6 +788,13 @@ He walks through furnished homes by himself.
 | Walk v3.2, get-up v4, sole v2.1 | never fell, held once | He stops when his nose goes down, and the second time he steps back. Without that, on the same robot and computer, he fell twice and was held 11 times. Held that much less often comes by chance in 2 of 100 cases, the falls alone in 25. | Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/01a950f/robot/README.md) |
 | Walk v3.2, get-up v4, sole v2.1 | fell 3 times, held 9 times | Tried and not used: when the first side doesn't get him over an edge, he takes it for a shoe and steps back, and he stops when his nose goes down. With both he fell once and was held once, but at edges he turned back 1.4 to 1.7 times as often. | Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/2e4b183/robot/README.md) |
 
+**Stuck beside a way out** (goal: none set)
+
+| Tested on | Result | | When |
+|---|---|---|---|
+| Walk v3.2, get-up v4, sole v2.1 | 170 s in 8 hours | The same homes, now that he forgets a shoe after 15 s, and what came by itself as soon as he sees the floor behind it again. That much less comes by chance in 3.5 of 100 cases. He fell twice and not once, was held by a shoe once as before, and turned back at 42 edges as before. | Calculated [Jan 1, 2027](../robot/README.md) |
+| Walk v3.2, get-up v4, sole v2.1 | 377 s in 8 hours | Counted once a second when the homes were played again. He kept away for 5 minutes from where he had bumped into a shoe, and shoes stayed in his map for 40 s after they were gone. Another 396 s the person and the furniture left him no room. | Calculated [Jan 1, 2027](../robot/README.md) |
+
 **To run them again,** from the top folder:
 
 ```
@@ -808,12 +818,18 @@ cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 60 --first 9
 cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8
 # Turns back at rugs and door sills, walk v3.2, get-up v4, sole v2.1
 cd robot && uv run judge_unlike.py run out --only usual "no nose rule" --homes 240
+# Turns back at rugs and door sills, walk v3.2, get-up v4, sole v2.1
+cd robot && uv run judge_wander.py --with depth --sole v2.1 --first 1000 --minutes 4 --homes 120 --set busy=1 rugs=8 sills=8
+# Turns back at rugs and door sills, walk v3.2, get-up v4, sole v2.1
+cd robot && uv run judge_wander.py --with depth --sole v2.1 --first 1000 --minutes 4 --homes 96 --set stroll=1 rugs=8 sills=8
 # Falls at home on the soft sole, walk v3.2, get-up v4, sole v2.1
 cd robot && uv run judge_unlike.py run out --only usual --homes 240
 # Trips over somebody's shoe
 cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 60 --first 930 --minutes 4 --set busy=1 rugs=8 sills=8
 # Trips over somebody's shoe, walk v3.2, get-up v4, sole v2.1
 cd robot && uv run judge_unlike.py run out --only usual "no nose rule" --homes 120 --busy
+# Stuck beside a way out
+cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 120 --first 1000 --minutes 4 --set busy=1 rugs=8 sills=8
 ```
 
 </details>
@@ -825,7 +841,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 | What was tested | Goal | Result | Tested on |
 |---|---|---|---|
 | **Hip carrier.** Holds the two bearings the legs hang from. | 1.5 or more in 99 of 100 falls, and 1.2 or more in the hardest one | **2.03 and 1.79**<br>passes<br>With the soft strip on the rear belly. With TPU half and twice as hard it is still 1.73 in the worst of the 45 falls that push hardest on his back. | Inner frame v1.9, head v4.14, walk v3.2, get-up v4, sole v2.1<br>Calculated [Jan 1, 2027](https://github.com/GrayM8/bob-the-duck/blob/f2e82c1/hardware/model/LOADS.md#our-parts-weakest-first) |
-| **Front deck with the neck plate.** Holds the neck servo and both hip turn servos. | 1.5 or more in 99 of 100 falls, and 1.2 or more in the hardest one | **1.20 in the hardest fall**<br>passes<br>It just reaches 1.2. Tried with the hardest moments of all falls, not with every single one: only one fall of them is below 1.47. A finer mesh may take another 1 to 3% off. | Inner frame v1.10, head v4.14, walk v3.2, get-up v4, sole v2.1<br>Calculated [Jan 1, 2027](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| **Front deck with the neck plate.** Holds the neck servo and both hip turn servos. | 1.5 or more in 99 of 100 falls, and 1.2 or more in the hardest one | **1.20 in the hardest fall**<br>passes<br>It just reaches 1.2. Tried with the hardest moments of all falls, not with every single one: only one fall of them is below 1.47. A finer mesh may take another 1 to 3% off. | Inner frame v1.10, head v4.14, walk v3.2, get-up v4, sole v2.1<br>Calculated [Jan 1, 2027](https://github.com/GrayM8/bob-the-duck/blob/d9e3c2a/hardware/model/LOADS.md#our-parts-weakest-first) |
 | **Back cage.** Carries battery, motion sensor and power board. | 1.5 or more in 99 of 100 falls, and 1.2 or more in the hardest one | **3.33 and 2.25**<br>passes<br>With the soft strip on the rear belly. A long steel screw is inside each of its two feet. | Inner frame v1.9, head v4.14, walk v3.2, get-up v4, sole v2.1<br>Calculated [Jan 1, 2027](https://github.com/GrayM8/bob-the-duck/blob/f2e82c1/hardware/model/LOADS.md#our-parts-weakest-first) |
 | **Battery cradle.** Holds battery, charging jack and switch. | 1.5 or more in 99 of 100 falls, and 1.2 or more in the hardest one | **2.72 and 2.17**<br>passes<br>With the soft strip on the rear belly. With TPU half and twice as hard it is still 2.07. | Battery cradle v3.5, head v4.14, walk v3.2, get-up v4, sole v2.1<br>Calculated [Jan 1, 2027](https://github.com/GrayM8/bob-the-duck/blob/f2e82c1/hardware/model/LOADS.md#our-parts-weakest-first) |
 | **Nod and turn link with its cheek.** The whole head hangs on it. | 1.5 or more in 99 of 100 falls, and 1.2 or more in the hardest one | **1.71 and 1.33**<br>passes | Neck links v2.7, head v4.14, walk v3.2, get-up v4, sole v2.1<br>Calculated [Jan 1, 2027](https://github.com/GrayM8/bob-the-duck/blob/f2e82c1/hardware/model/LOADS.md#our-parts-weakest-first) |
@@ -870,7 +886,7 @@ How many times over a printed part holds the load. 1.0 is just enough, and the g
 
 | Tested on | Result | | When |
 |---|---|---|---|
-| Inner frame v1.10, head v4.14, walk v3.2, get-up v4, sole v2.1 | 1.20 in the hardest fall | passes<br>It just reaches 1.2. Tried with the hardest moments of all falls, not with every single one: only one fall of them is below 1.47. A finer mesh may take another 1 to 3% off. | Calculated [Jan 1, 2027](../hardware/model/LOADS.md#our-parts-weakest-first) |
+| Inner frame v1.10, head v4.14, walk v3.2, get-up v4, sole v2.1 | 1.20 in the hardest fall | passes<br>It just reaches 1.2. Tried with the hardest moments of all falls, not with every single one: only one fall of them is below 1.47. A finer mesh may take another 1 to 3% off. | Calculated [Jan 1, 2027](https://github.com/GrayM8/bob-the-duck/blob/d9e3c2a/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Inner frame v1.9, head v4.14, walk v3.2, get-up v4, sole v2.1 | 1.15 in the hardest fall | **short**<br>Too weak beside the hip servos' inner roof screws. Only tried in a selection of falls. A stronger deck is being judged. | Calculated [Jan 1, 2027](https://github.com/GrayM8/bob-the-duck/blob/f2e82c1/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Inner frame v1.9, head v4.14, walk v3.2, get-up v4, sole v2.1 | ~~1.12 in the hardest fall~~ | No longer valid: right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there.<br>With the soft strip on the rear belly. Only in the 45 falls that push hardest on his back, also with TPU half and twice as hard. The deck gets stronger, and then it is judged in full. | Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/97ba840/hardware/model/LOADS.md#our-parts-weakest-first) |
 | Inner frame v1.8, head v4.13, walk v3.2, get-up v4, sole v2.1 | about 1.6 and 0.80 | **short**<br>The hardest fall hits the rear belly from behind and below, and pulls at one hook of the deck. A soft strip on the rear belly is being drawn. | Calculated [Dec 31, 2026](https://github.com/GrayM8/bob-the-duck/blob/e2d395c/hardware/model/LOADS.md#our-parts-weakest-first) |

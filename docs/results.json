@@ -2093,7 +2093,8 @@
      "measured": false,
      "passed": true,
      "note": "It just reaches 1.2. Tried with the hardest moments of all falls, not with every single one: only one fall of them is below 1.47. A finer mesh may take another 1 to 3% off.",
-     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "d9e3c2a"
     }
    ]
   },
@@ -6397,6 +6398,32 @@
      "from": "robot/README.md",
      "run": "cd robot && uv run judge_unlike.py run out --only usual \"no nose rule\" --homes 240",
      "commit": "ce4d071"
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "at 42 of 800",
+     "measured": false,
+     "note": "120 homes, 8 hours, with somebody always at his feet. 35 times neither side helped, 6 times his nose went down twice at the edge itself, without any shoe, and once he bumped into something. Without the rule about his nose at 32 of 850, all because neither side helped.",
+     "from": "robot/README.md",
+     "run": "cd robot && uv run judge_wander.py --with depth --sole v2.1 --first 1000 --minutes 4 --homes 120 --set busy=1 rugs=8 sills=8"
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "at 36 of 833",
+     "measured": false,
+     "note": "96 homes, 6.4 hours, with the calmer person, now that he soon forgets a shoe. Before at 28 of 776 in the same homes, and that many more come by chance in 24 of 100 cases. No fall, never stuck.",
+     "from": "robot/README.md",
+     "run": "cd robot && uv run judge_wander.py --with depth --sole v2.1 --first 1000 --minutes 4 --homes 96 --set stroll=1 rugs=8 sills=8"
     }
    ]
   },
@@ -7070,6 +7097,38 @@
      "note": "3 N at the head while he walks, and four hours over sills and rugs on four soles. Shoves 992 of 1152 instead of 1008, which may be chance. Walk v3.2 stays. Two gates were eased after its first numbers were known. The more he learned to stay up under a hand, the fewer sudden shoves he survived: the README has that curve, and why he hangs.",
      "from": "training/README.md#staying-up-when-a-hand-pushes-him-only-as-a-trial",
      "commit": "ef1be7b"
+    }
+   ]
+  },
+  "wander-stuck": {
+   "group": "wandering",
+   "name": "Stuck beside a way out",
+   "what": "120 homes, 8 hours on the soft sole, with somebody who keeps walking past his feet, far more than a real person would. For how long he stands stuck although there is a way out between the furniture and the shoes. Waiting until there is room doesn't count.",
+   "run": "cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 120 --first 1000 --minutes 4 --set busy=1 rugs=8 sills=8",
+   "results": [
+    {
+     "day": "2027-01-01",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "377 s in 8 hours",
+     "measured": false,
+     "note": "Counted once a second when the homes were played again. He kept away for 5 minutes from where he had bumped into a shoe, and shoes stayed in his map for 40 s after they were gone. Another 396 s the person and the furniture left him no room.",
+     "from": "robot/README.md"
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "170 s in 8 hours",
+     "measured": false,
+     "note": "The same homes, now that he forgets a shoe after 15 s, and what came by itself as soon as he sees the floor behind it again. That much less comes by chance in 3.5 of 100 cases. He fell twice and not once, was held by a shoe once as before, and turned back at 42 edges as before.",
+     "from": "robot/README.md"
     }
    ]
   }
