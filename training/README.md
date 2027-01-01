@@ -95,9 +95,18 @@ December 30, 2026, on the robot with the weights a slicer counted (3.26 kg), the
 | Hard hits a minute, the worst of 13 ways to walk | 39 | **26** | 60 |
 | Hardest landing, with everything counted | 218 N, for 2.5 ms | **89 N** | 90 N |
 | Hangs for 2 s at a rug of 8 mm / a sill of 10 mm, of 48 | 20 / 25 | **16 / 22** | 27 / 35 |
-| Shoves survived, of 1,152 | 1022, with yesterday's robot | **1008, 9 too few** | 1017 |
+| Shoves survived, of 1,152 | 1024 | **1008, 9 too few** | 1017 |
+| Falls in four hours over sills and rugs, on four soles | 2, in a later run 0 | 2 | no more than walk v2 |
+| Hangs there | 83 of 3158 edges, later 133 of 3169 | 98 of 3161 | |
+| Falls in 6.4 hours in 96 simulated homes | 0 | 0 | none |
+| Turns back there at rugs and sills | 39 of 835 | 28 of 818 | |
+| Hard hits there in 10 minutes | 420 | **296** | |
 
-The mistake had made his steps look harder than they are. But he misses the limit for shoves: walk v2 survives 1051 of them on the corrected sole, and v3.2 may lose 34 more than that. It loses 43. Get-up v4 is up after 198 of 200 falls on it, and 8 needed a second go.
+The mistake had made his steps look harder than they are. But he misses the limit for shoves: walk v2 survives 1051 of them on the corrected sole, one less than before, and v3.2 may lose 34 more than that. It loses 43. Part of that may be chance. Get-up v4 is up after 198 of 200 falls on it, and 8 needed a second go. Walk v2 stays as hard as it was, with 628 hits in its worst way and 105 N.
+
+The homes are the same 96 both times, on one computer, and with everything else as it is in main. There he also stops when his nose goes down, which he didn't yet in the table further below.
+
+On MuJoCo's plain floor, without any sole, he hung at the rug of 8 mm 15 times of 48, and 13 are allowed. That isn't the sole's doing: the program from before the correction gives the same 15. When v3.2 was chosen, on a robot 40 g lighter, it was 12.
 
 On harder and worn soles the hits stay high. That's nothing new, but it shows how much depends on the real sole:
 
@@ -107,8 +116,10 @@ On harder and worn soles the hits stay high. That's nothing new, but it shows ho
 | Hardest landing | 76 N | 87 N | 118 N | 252 N |
 | Shoves survived, of 576 | 505 | 483 | 485 | 484 |
 | Falls when a hand pushes for half a second, of 96: 2 N / 3 N / 5 N / 8 N | 0 / 7 / 49 / 83 | 0 / 11 / 52 / 80 | 0 / 11 / 53 / 78 | 0 / 10 / 49 / 82 |
+| Falls in one hour over sills of 10 mm and rugs of 8 mm | 0 | 0 | 2 | 0 |
+| Hangs there | 52 of 751 | 21 of 859 | 12 of 772 | 13 of 779 |
 
-`robot/judge_soles.py --even` and `robot/judge_push.py` make this table. The hand pushes at trunk or head, while he stands and while he walks. All falls at 3 N were pushes at the head.
+`robot/judge_soles.py`, the same with `--even`, and `robot/judge_push.py` make this table. The hand pushes at trunk or head, while he stands and while he walks. All falls at 3 N were pushes at the head.
 
 **On four soles,** because nobody will measure the printed one before he walks on it (`robot/judge_soles.py`). Falls in one hour of being driven over sills of 10 mm and rugs of 8 mm:
 
@@ -230,7 +241,7 @@ On December 31, 2026 the training went on for six hours with a cost for every wa
 - **For the first of the four** `judge_blocked.py` says the same: in four hours on four soles he hung 242 times instead of 133 and fell twice instead of never.
 - **Where the current goes:** the servos take 4.6 W for only being switched on. Standing adds 2.3 W, walking about 11 to 14, a third or more of that in the joints that swing the legs forward and back.
 - **What would help more:** each watt less in the head is worth about 4 minutes, as much as the best of these walks.
-- **The second state is the best start for the next walk,** because it survives more shoves than v3.2 and hardly falls. It has to get softer and hang less. The recipe, the four walks and all measurements are in the branch [`less-current-try`](https://github.com/GrayM8/bob-the-duck/tree/less-current-try).
+- **The second state looked like the best start for the next walk,** because it survives more shoves than v3.2 and hardly falls. On the corrected sole it still does, 1037 of 1152 against 1008, and it didn't fall in four hours on the four soles. But it hangs twice as often there, at 201 of 3081 edges against 98 of 3161, gets 69 hard hits when it stops and goes, more than the 60 allowed, and hangs too often at each of the four low edges on the plain floor. So the next training starts from v3.2. The recipe, the four walks and all measurements are in the branch [`less-current-try`](https://github.com/GrayM8/bob-the-duck/tree/less-current-try).
 
 ### A sole cut from a sheet, only as a trial
 
