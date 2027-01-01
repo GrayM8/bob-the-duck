@@ -53,7 +53,7 @@ function add(id: string, name: string, body: string, area: string, layer: Layer,
   const { truth = "maker file", ...rest } = more;
   const part: Part = {
     id, name, area, body, layer, pull, order, kind: layer === "shell" || layer === "frame" ? "printed" : layer === "screw" ? "screw" : "bought",
-    purpose: `Made up: ${name.toLowerCase()}.`, material: "", maker: "", grams: 20, price: null, link: "",
+    purpose: `Made up: ${name.toLowerCase()}.`, material: "", maker: "", grams: 20,
     shape: { truth, link: "", tolerance: truth === "maker file" ? null : 1, note: "" },
     box: [side(Math.min), side(Math.max)], held_by: [], decided: true, ports: [], ...rest,
   };
@@ -73,16 +73,16 @@ for (const [n, y] of [[1, 20], [2, -20]] as const) {
 }
 add("deck", "Deck", "trunk", "body", "frame", [0, 0, -1], 9, [box([-40, -40, 2], [44, 40, 6], BLACK)]);
 add("deck_insert", "M3 heat-set insert", "trunk", "body", "screw", [0, 0, -1], 9, [box([20, 30, 4], [24, 34, 8], "#c9a14a", { metal: true })], { grams: 0.5, held_by: ["deck"] });
-add("battery", "Battery", "trunk", "body", "electronics", [-1, 0, 0], 4, [box([-38, -20, 8], [30, 20, 32], "#2f63c9")], { grams: 155, price: 34.5, ports: [port("power", [-38, 0, 20], [-1, 0, 0])], truth: "estimated", link: "https://example.com/battery" });
+add("battery", "Battery", "trunk", "body", "electronics", [-1, 0, 0], 4, [box([-38, -20, 8], [30, 20, 32], "#2f63c9")], { grams: 155, ports: [port("power", [-38, 0, 20], [-1, 0, 0])], truth: "estimated" });
 add("computer", "Computer", "trunk", "body", "electronics", [0, 0, 1], 3, [box([-30, -25, 50], [35, 25, 52], GREEN), box([-8, -8, 52], [8, 8, 55], BLACK), box([25, -6, 52], [37, 6, 57], "#b9bdc4", { metal: true })],
-  { price: 60, ports: [port("power", [-30, 0, 51], [-1, 0, 0]), port("camera", [35, 0, 53], [1, 0, 0])], truth: "maker drawing", decided: false });
+  { ports: [port("power", [-30, 0, 51], [-1, 0, 0]), port("camera", [35, 0, 53], [1, 0, 0])], truth: "maker drawing", decided: false });
 // The head, on a neck that nods
 add("neck_servo", "Neck servo", "trunk", "neck", "servo", [0, 0, 1], 5, [box([-10, -22, 84], [15, 22, 100], BLACK)]);
 add("neck_link", "Neck link", "head", "neck", "frame", [0, 0, 1], 4, [box([-8, -4, 101], [12, 4, 128], BLACK)]);
 add("hood", "Head hood", "head", "head", "shell", [0, 0, 1], 1, [box([-50, -50, 180], [60, 50, 184], WHITE), box([-50, 46, 136], [60, 50, 180], WHITE), box([-50, -50, 136], [60, -46, 180], WHITE)]);
 add("floor", "Head floor", "head", "head", "shell", [0, 0, -1], 4, [box([-50, -50, 130], [60, 50, 134], BLACK)]);
 add("tilt_servo", "Tilt servo", "head", "head", "servo", [0, 0, 1], 3, [box([0, -12, 136], [40, 12, 160], BLACK)], { truth: "maker drawing" });
-add("camera", "Camera", "head", "head", "electronics", [1, 0, 0], 2, [box([37, -14, 142], [48, 14, 170], "#5a2b83"), box([48, -5, 151], [56, 5, 161], BLACK)], { price: 25, ports: [port("data", [40, 0, 170], [0, 0, 1])], truth: "placeholder" });
+add("camera", "Camera", "head", "head", "electronics", [1, 0, 0], 2, [box([37, -14, 142], [48, 14, 170], "#5a2b83"), box([48, -5, 151], [56, 5, 161], BLACK)], { ports: [port("data", [40, 0, 170], [0, 0, 1])], truth: "placeholder" });
 add("eye", "Eye", "head", "head", "electronics", [1, 0, 0], 2, [box([50, 20, 148], [58, 40, 168], "#7fd4ff", { glows: true })], { truth: "placeholder" });
 add("antenna", "Left antenna", "left_antenna", "antennas", "shell", [0, 0, 1], 1, [rod([-40, 40, 185], 1.5, 90, BLACK)]);
 // Two legs
@@ -106,23 +106,24 @@ for (const [side, s] of [["left", 1], ["right", -1]] as const) {
 const file: RobotFile = {
   units: "mm", sample: true, bodies, parts: parts.map(({ part }) => part),
   wires: [
-    { id: "battery_wire", name: "Battery to computer", from: "battery.power", to: "computer.power", path: [["trunk", -38, 0, 20], ["trunk", -42, 0, 34], ["trunk", -30, 0, 51]], d: 2.4, flat: null, color: "#d92027", carries: "11.1 V", gauge: "18 AWG", length: 45, price: null, link: "" },
-    { id: "camera_cable", name: "Camera cable", from: "camera.data", to: "computer.camera", path: [["head", 40, 0, 170], ["head", 25, 0, 174], ["head", -20, 0, 150], ["trunk", -20, 0, 84], ["trunk", 38, 30, 70], ["trunk", 35, 0, 53]], d: 1, flat: [11, 0.4], color: "#c9ccd3", carries: "pictures", gauge: "", length: 230, price: 4, link: "" },
+    { id: "battery_wire", name: "Battery to computer", from: "battery.power", to: "computer.power", path: [["trunk", -38, 0, 20], ["trunk", -42, 0, 34], ["trunk", -30, 0, 51]], d: 2.4, flat: null, color: "#d92027", carries: "11.1 V", gauge: "18 AWG", length: 45 },
+    { id: "camera_cable", name: "Camera cable", from: "camera.data", to: "computer.camera", path: [["head", 40, 0, 170], ["head", 25, 0, 174], ["head", -20, 0, 150], ["trunk", -20, 0, 84], ["trunk", 38, 30, 70], ["trunk", 35, 0, 53]], d: 1, flat: [11, 0.4], color: "#c9ccd3", carries: "pictures", gauge: "", length: 230 },
   ],
   clashes: [
     { a: "camera", b: "tilt_servo", gap: -3, at: [38.5, 0, 151], ok: false, note: "Made up: the camera sits 3 mm into the servo." },
     { a: "battery", b: "deck", gap: 2, at: [0, 0, 7], ok: false, note: "" },
     { a: "chest", b: "back", gap: 0, at: [5, 43, 45], ok: true, note: "" },
   ],
-  steps: [
-    { title: "Press in the insert", text: "With a soldering iron.", tool: "soldering iron", adds: ["deck_insert"] },
-    { title: "Fill the body", text: "Battery first, then the computer.", tool: "", adds: ["deck", "battery", "computer", "battery_wire", "neck_servo"] },
-    { title: "Add the legs", text: "One on each side.", tool: "2 mm hex key", adds: parts.map(({ part }) => part.id).filter((id) => /^(left|right)_/.test(id)) },
-    { title: "Close it up", text: "Head and covers.", tool: "2 mm hex key", adds: ["neck_link", "floor", "tilt_servo", "camera", "eye", "camera_cable", "hood", "antenna", "chest", "back", "chest_screw_1", "chest_screw_2"] },
-  ],
 };
 
-// --- sheet.json: a short list, the same three steps, and a cable
+// --- sheet.json: a short list, four steps, and a cable
+
+const steps = [
+  { title: "Press in the insert", text: "With a soldering iron.", tool: "soldering iron", adds: ["deck_insert"] },
+  { title: "Fill the body", text: "Battery first, then the computer.", tool: "", adds: ["deck", "battery", "computer", "battery_wire", "neck_servo"] },
+  { title: "Add the legs", text: "One on each side.", tool: "2 mm hex key", adds: parts.map(({ part }) => part.id).filter((id) => /^(left|right)_/.test(id)) },
+  { title: "Close it up", text: "Head and covers.", tool: "2 mm hex key", adds: ["neck_link", "floor", "tilt_servo", "camera", "eye", "camera_cable", "hood", "antenna", "chest", "back", "chest_screw_1", "chest_screw_2"] },
+];
 
 const row = (id: string, name: string, group: string, more: Partial<Row>): Row => ({
   id, name, group, why: `Made up: ${name.toLowerCase()}.`, note: "", flag: "", optional: false, many: "1", buy: "", cost: 0, each: null, how: "page", shop: "Shop A", shops: [], code: "",
@@ -147,7 +148,7 @@ const sheet: Sheet = {
   checks: { note: "One is enough.", list: [{ name: "Does it fit?", how: "Try it.", goal: "it fits", link: "https://example.com/fit" }] },
   wiring: { note: "Made up.", alt: "Two boxes and a wire", width: 320, height: 200, full: "https://example.com/wiring" },
   labels: { note: "Before a cable goes in.", missing: "", list: [{ number: 1, cable: "Camera cable", ends: ["Computer, camera", "Camera, data"], cut: 230, own: null, wire: "camera_cable" }] },
-  steps: { note: "First [label the cables](#labels).", list: file.steps.map(({ title, text, tool, adds }, k) => ({
+  steps: { note: "First [label the cables](#labels).", list: steps.map(({ title, text, tool, adds }, k) => ({
     id: title.toLowerCase().replaceAll(" ", "-"), title, bench: k > 1 ? "All together" : "The body, on the bench", start: text, more: k ? "" : "Mind the plugs.", tool, alone: "", versions: "Sample v1",
     parts: [...new Set(named(...adds.filter((id) => !/wire|cable/.test(id))))], adds,
   })) },

@@ -66,12 +66,12 @@ export function clash({ gap, ok, note = "" }: Pick<Clash, "gap" | "ok"> & { note
 
 /** The kinds of moments that load the frame: on a button, and in a sentence. */
 export const KINDS: Record<Kind, { name: string; when: string; about: string }> = {
-  walk: { name: "Walking", when: "he walks", about: "Walking, turning, looking around, and every shove that he survives." },
+  walk: { name: "Walking", when: "he walks", about: "Walking, turning, looking around and being shoved." },
   getup: { name: "Getting up", when: "he gets up", about: "Getting up after a fall." },
-  fall: { name: "Falling", when: "he falls", about: "Falling over, pushed or by himself, and when the power goes." },
+  fall: { name: "Falling", when: "he falls", about: "Falling over, pushed, by himself or without power." },
   stall: { name: "Blocked servo", when: "a servo is blocked", about: "A servo pushes its hardest while something holds it." },
 };
-export const ANY_KIND = "The hardest moment of each spot: walking, getting up, falling or a blocked servo.";
+export const ANY_KIND = "The hardest moment of each spot.";
 
 export const times = (value: number) => (value >= 100 ? "far more" : `${value >= 10 ? Math.round(value) : value.toFixed(2)} times`);
 

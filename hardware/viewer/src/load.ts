@@ -1,4 +1,4 @@
-// Gets robot.json and robot.glb, and turns every part into one mesh.
+// Gets the robot, and turns every part into one mesh. robot.js holds both of its files, because some hosts don't hand out .glb.
 
 import { BufferAttribute, BufferGeometry, Color, Matrix3, Mesh, SRGBColorSpace, Vector3 } from "three";
 import type { MeshStandardMaterial, Object3D } from "three";
@@ -11,15 +11,19 @@ export type Solid = { start: number; count: number; color: Color };
 export type Shape = { geometry: BufferGeometry; solids: Solid[]; triangles: number };
 export type Loaded = { file: RobotFile; shapes: Map<string, Shape>; bytes: number };
 
+/** robot.json and robot.glb, both zipped, as text. */
+type Packed = { json: string; glb: string };
 declare global {
   interface Window {
-    /** Set by robot.js, which stands in for both files when the page is opened from a folder. */
-    robotFiles?: { json: string; glb: string };
+    robotFiles?: Packed;
   }
 }
+/** How large robot.js is. build.mjs puts it in. */
+declare const ROBOT_BYTES: number;
 
 export async function load(progress: (share: number) => void): Promise<Loaded> {
-  const [text, model] = location.protocol === "file:" ? await fromScript() : await fromServer(progress).catch(fromScript);
+  const { json, glb } = location.protocol === "file:" ? await asScript() : await fetched(progress).catch(asScript);
+  const [text, model] = await Promise.all([unpack(json).text(), unpack(glb).arrayBuffer()]);
   const file = JSON.parse(text) as RobotFile;
   const gltf = await new GLTFLoader().parseAsync(model, "");
   const shapes = new Map<string, Shape>();
@@ -35,31 +39,19 @@ export async function load(progress: (share: number) => void): Promise<Loaded> {
   return { file, shapes, bytes: text.length + model.byteLength };
 }
 
-async function fromServer(progress: (share: number) => void): Promise<[string, ArrayBuffer]> {
-  const get = async (name: string) => {
-    const answer = await fetch(name);
-    if (!answer.ok) throw new Error(`${name} is missing`);
-    return answer;
-  };
-  const [json, glb] = await Promise.all([get("robot.json"), get("robot.glb")]);
-  const size = Number(glb.headers.get("content-length")) || 0;
-  const reader = glb.body!.getReader();
-  const chunks: Uint8Array[] = [];
-  let have = 0;
-  for (;;) {
+/** Gets robot.js piece by piece, so that one sees how far it is. */
+async function fetched(progress: (share: number) => void): Promise<Packed> {
+  const answer = await fetch("robot.js");
+  if (!answer.ok) throw new Error("robot.js is missing");
+  const reader = answer.body!.pipeThrough(new TextDecoderStream()).getReader(), pieces: string[] = [];
+  for (let have = 0; ; ) {
     const { done, value } = await reader.read();
     if (done) break;
-    chunks.push(value);
-    have += value.length;
-    if (size) progress(Math.min(1, have / size));
+    pieces.push(value);
+    progress(Math.min(1, (have += value.length) / ROBOT_BYTES));
   }
-  const all = new Uint8Array(have);
-  let at = 0;
-  for (const chunk of chunks) {
-    all.set(chunk, at);
-    at += chunk.length;
-  }
-  return [await json.text(), all.buffer];
+  const text = pieces.join("");
+  return JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)) as Packed;
 }
 
 /** Zipped bytes that came as text. */
@@ -68,12 +60,12 @@ export const unpack = (packed: string) => {
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")));
 };
 
-/** A page opened straight from a folder can't fetch files, but it can run a script. Some servers also refuse .glb files. */
-async function fromScript(): Promise<[string, ArrayBuffer]> {
+/** A page opened straight from a folder can't fetch files, but it can run a script. */
+async function asScript(): Promise<Packed> {
   await run("robot.js");
-  const { json, glb } = window.robotFiles!;
+  const files = window.robotFiles!;
   delete window.robotFiles;
-  return [await unpack(json).text(), await unpack(glb).arrayBuffer()];
+  return files;
 }
 
 const spot = new Vector3();

@@ -70,6 +70,12 @@ def test_it_notices_a_part_that_looks_different():
     assert stress_map.another_shape(skin + [0, 0, 1.5], [solid])
 
 
+def test_another_computer_gets_the_same_mark():
+    """Linux and Windows differ in the last digit of a sine, and where one gets 0 the other may get almost 0."""
+    assert stress_map.short("(-5.836336673094982, 6.1e-17, 12)") == stress_map.short("(-5.836336673094983, -0.0, 12)")
+    assert len({stress_map.short(text) for text in ("(-5.8363, 0.0, 12)", "(-5.8364, 0.0, 12)", "(-5.8363, 0.0, 13)", "(1000000.1, 0.0, 12)", "(1000000.2, 0.0, 12)")}) == 5
+
+
 def test_every_part_in_the_maps_is_judged_and_in_the_robot():
     from judge_frame import PARTS
 

@@ -25,7 +25,7 @@ await check("everything that is named exists", async () => {
       ends: file.wires.flatMap((wire) => [wire.from, wire.to]).filter((end) => !ports.has(end)),
       clashes: file.clashes.flatMap((clash) => [clash.a, clash.b]).filter((id) => !things.has(id)),
       poses: file.clashes.flatMap((clash) => Object.keys(clash.pose ?? {})).filter((name) => !joints.has(name)),
-      steps: file.steps.flatMap((step) => step.adds).filter((id) => !things.has(id)),
+      steps: bob.steps.flatMap((step) => step.adds).filter((id) => !things.has(id)),
     };
   });
   assert.deepEqual(lost, { bodies: [], holders: [], ends: [], clashes: [], poses: [], steps: [] });
@@ -41,6 +41,8 @@ await check("shows how loaded the frame is", async () => {
   await page.getByRole("button", { name: "Stress" }).click();
   await page.waitForFunction(() => bob.stress);
   assert.deepEqual(await page.evaluate(() => [...bob.stress.parts.keys(), ...bob.stress.without].filter((id) => !bob.robot.things.has(id))), []);
+  const old = await page.evaluate(() => [...bob.stress.parts].filter(([, { map }]) => map.old.length).map(([id]) => id)); // no mistake, but good to know
+  console.log(`      maps of the strength that are out of date: ${old.join(", ") || "none"}`);
   await picture(page, "real-stress");
   await page.getByRole("button", { name: "The next weakest part" }).click();
   await picture(page, "real-stress-weakest");

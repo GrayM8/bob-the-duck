@@ -393,7 +393,7 @@ export class Panels {
       return h("div", {}, pays ? h("p", {}, h("b", {}, `${row.many} needed${cost}`)) : null, h("p", {}, pays ? row.name : `${words}: ${row.name}`),
         h("p", { class: "ways" }, list(row), pays && row.link ? h("a", { href: row.link, target: "_blank", rel: "noopener" }, row.shop ? `At ${row.shop}` : "Its own list") : null, ...ways));
     };
-    const ways = step < 0 ? [] : [h("a", { href: to.step(sheet.steps.list[step]!.id), title: steps[step]!.title }, `Step ${step + 1}`)];
+    const ways = step < 0 ? [] : [h("a", { href: to.step(steps[step]!.id), title: steps[step]!.title }, `Step ${step + 1}`)];
     return [h("div", { class: "bought" }, ...rows.map((row, k) => line(row, ...(k === rows.length - 1 ? ways : []))), rows.length ? null : h("p", { class: "ways" }, ...ways))];
   }
 
@@ -660,22 +660,20 @@ export class Panels {
       this.allApart(far);
     });
     const old = [...viewer.stress.parts.values()].filter(({ map }) => map.old.length).length, none = viewer.stress.without.size;
-    const text = h("p", { class: "now about", "aria-live": "polite" });
+    const text = h("span", { class: "about", "aria-live": "polite" });
     this.update = () => {
       kinds.draw();
       press(rest, viewer.rest === "hidden");
       set(viewer.history.now.spread);
-      text.textContent = viewer.kind === "all" ? words.ANY_KIND : words.KINDS[viewer.kind].about;
+      text.textContent = `${viewer.kind === "all" ? words.ANY_KIND : words.KINDS[viewer.kind].about} `;
     };
     return [
       kinds.row,
       h("div", { class: "scale" }, h("i", { style: `background: linear-gradient(90deg, ${SCALE.map((color, k) => `light-dark(${color}, ${NIGHT_SCALE[k]})`).join(", ")})` }),
         h("span", {}, "Hardly loaded"), h("span", {}, "Half its strength"), h("span", {}, "It cracks")),
-      text,
-      old || none ? h("p", { class: "now" }, old ? h("i", { class: "stripes" }) : null, old ? `${many(old, "striped part has", "striped parts have")} old numbers. ` : null, none ? `${many(none, "gray part has", "gray parts have")} no map yet.` : null) : null,
+      h("p", { class: "now" }, text, old ? h("i", { class: "stripes" }) : null, old ? `${many(old, "striped part has", "striped parts have")} old numbers. ` : null, none ? `${many(none, "gray part has", "gray parts have")} no map yet.` : null),
       viewer.stress.doubt ? h("p", { class: "now" }, ...said(viewer.stress.doubt)) : null,
-      row,
-      h("div", { class: "split" }, rest, h("div", { class: "pair" },
+      h("div", { class: "split" }, rest, row, h("div", { class: "pair" },
         h("span", {}, "Weakest"), button("before", "The part before", () => viewer.weakest(-1)), button("next", "The next weakest part", () => viewer.weakest(1)))),
     ].filter((node) => node !== null);
   }
@@ -696,10 +694,10 @@ export class Panels {
     const bars = steps.map((step, k) => h("button", { type: "button", "aria-label": `Step ${k + 1}: ${step.title}`, title: step.title, onclick: () => viewer.goTo(k + 1) }));
     this.update = () => {
       const step = steps[viewer.step - 1]!;
-      number.replaceChildren(`Step ${viewer.step} of ${steps.length}`, ...(viewer.sheet ? [" · ", all] : []));
-      all.href = to.step(viewer.sheet?.steps.list[viewer.step - 1]?.id ?? "");
+      number.replaceChildren(`Step ${viewer.step} of ${steps.length} · `, all);
+      all.href = to.step(step.id);
       title.textContent = step.title;
-      text.replaceChildren(...said(step.text));
+      text.replaceChildren(...said(`${step.start} ${step.more}`.trim()));
       tool.textContent = step.tool ? `Tool: ${step.tool}` : "";
       play.replaceChildren(icon(viewer.playing ? "pause" : "play"));
       play.setAttribute("aria-label", viewer.playing ? "Pause" : "Play all steps");
