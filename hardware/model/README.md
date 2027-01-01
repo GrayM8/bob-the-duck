@@ -62,6 +62,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `picture.py` | A picture of any parts and wires from any side, with others left out or half clear. For showing how something sits behind a cover |
 | `find_room.py` | Finds the roomiest place for a part or a box of any size, with the parts you name taken out. `--plugs` also keeps the room free that plugs, cables and lenses need |
 | `closest.py` | How close two parts come to each other over all angles of the joints between them: `uv run closest.py left_hip_bracket trunk_bottom` |
+| `air_round.py` | How much air there is round one spot of a part, to everything that ever comes by, plugs and wires too, with slices in colors. Look there before you make a part thicker: `uv run air_round.py left_hip_bracket -- -48 50 2` |
 | `swept_room.py` | Maps the room inside the body that legs and neck never reach, for designing new frame parts |
 | `new_legs.py` | Our own lower legs and feet: which part goes where, their screws and the way of the ankles' wires |
 | `feet_apart.py` | How close the two feet come to each other while he walks, is driven about and gets up in simulation |
