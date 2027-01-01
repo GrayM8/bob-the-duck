@@ -42,7 +42,7 @@ function source(row: Row): Node[] {
   const small = (...inside: (Node | string)[]) => h("small", {}, ...inside);
   const found: Node[] = [];
   if (row.how === "list") found.push(row.link ? away(row.link, "Its own list", { class: "shop" }) : h("b", {}, "Its own list"));
-  else if (row.how === "guess") found.push(row.link ? away(row.link, row.shop || "Look here", { class: "shop" }) : h("b", {}, row.shop || "No shop yet"), h("span", { class: "tag guess" }, "guess"));
+  else if (row.how === "guess") found.push(row.link ? away(row.link, row.shop || "Look here", { class: "shop" }) : h("b", {}, row.shop || "No shop yet"), h("span", { class: "mark guess" }, "guess"));
   else if (row.read && row.how) found.push(row.link ? away(row.link, row.shop, { class: "shop" }) : h("b", {}, row.shop), ...(row.code ? [h("span", {}, row.code)] : []), small(`${FROM[row.how]} ${day(row.read)}`));
   if (row.also) found.push(small("or ", away(row.also.link, row.also.shop), `, ${dollars(row.also.price)}`));
   return found;
@@ -54,7 +54,7 @@ function line(row: Row, ticks: Ticks): HTMLElement {
   return h("li", { id: to.row(row.id).slice(1), "data-row": row.id },
     box,
     h("div", { class: "what" },
-      h("label", { for: `tick-${row.id}` }, row.name), ...tags.map((tag) => h("span", { class: "tag" }, tag)),
+      h("label", { for: `tick-${row.id}` }, row.name), ...tags.map((tag) => h("span", { class: "mark" }, tag)),
       h("p", {}, row.why), row.note ? h("p", { class: "note" }, row.note) : null),
     h("div", { class: "many" }, h("b", {}, row.many), row.buy ? h("small", {}, `buy ${row.buy}`) : null),
     h("div", { class: "cost" }, row.cost ? h("b", {}, dollars(row.cost)) : row.flag === "No price yet" ? "no price yet" : "", row.each ? h("small", {}, `${dollars(row.each)} each`) : null),
@@ -116,13 +116,13 @@ export function shopping(sheet: Sheet, ticks: Ticks): Node[] {
         sum(`Shipping from ${sums.shops} shops`, sums.ships, sheet.sums_notes.ships),
         sum("In all", sums.all, sheet.sums_notes.all, true))),
     jumps([["buy", "The list"], ["shops", "The shops"]]),
-    panel("buy", "The list", note(sheet.prices), h("div", { class: "sticky" }, bar, open), list),
+    panel("buy", "The list", note(sheet.prices), bar, open, list),
     panel("shops", "The shops", note(sheet.shops_note),
       h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Shop"), h("th", {}, "You spend"), h("th", {}, "Shipping"))),
         h("tbody", {}, ...sheet.shops.map((shop) => h("tr", {},
           h("td", {}, h("b", {}, shop.name), shop.notes.length ? h("small", {}, shop.notes.join(" ")) : null),
           h("td", {}, shop.spent ? dollars(shop.spent) : shop.unknown ? "no price yet" : "see board"),
-          h("td", {}, shop.words, shop.guess ? h("span", { class: "tag guess" }, "guess") : null)))))),
+          h("td", {}, shop.words, shop.guess ? h("span", { class: "mark guess" }, "guess") : null)))))),
   ];
 }
 
