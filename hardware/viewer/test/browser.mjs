@@ -348,13 +348,13 @@ await check("a line of the list shows its parts in him, and the card leads back"
   await both.evaluate(() => bob.pick("left_hip_servo"));
   assert.match(await text(both, "#card"), /2 needed, \$30.00 in all[^]*Hip servo[^]*On the list[^]*At Shop A[^]*Step 2/);
   await both.locator("#card").getByRole("link", { name: "Step 2" }).click();
-  assert.ok(await both.locator("#step-add-the-legs").isVisible());
+  await both.locator("#step-add-the-legs").waitFor();
   await both.locator("#step-add-the-legs").getByRole("link", { name: /Show in 3D/ }).click();
   await both.waitForFunction(() => bob.tool === "steps" && bob.step === 2);
   assert.match(await text(both, "#tray"), /Step 2 of 3 · All steps[^]*Add the legs/);
   await both.getByRole("link", { name: "All steps" }).click();
   await both.goBack();
-  assert.equal(await get(both, () => document.documentElement.dataset.tab), "3d");
+  await both.waitForFunction(() => document.documentElement.dataset.tab === "3d");
   await both.evaluate(() => (location.hash = "#part-camera-cable"));
   await both.waitForFunction(() => bob.picked === "camera_cable");
   assert.match(await text(both, "#card"), /Label\s*1[^]*Cut it\s*230 mm/);
@@ -371,9 +371,9 @@ await check("on a phone: a tap picks, a finger turns, two fingers zoom", async (
   const touch = await phone.context().newCDPSession(phone);
   const fingers = (type, ...points) => touch.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
   const before = await get(phone, () => ({ ...bob.view.goal }));
-  await fingers("touchStart", [40, 150]);
-  await fingers("touchMove", [80, 150]);
-  await fingers("touchMove", [140, 160]);
+  await fingers("touchStart", [40, 230]); // below the tabs and the line about the sample
+  await fingers("touchMove", [80, 230]);
+  await fingers("touchMove", [140, 240]);
   await fingers("touchEnd");
   const turned = await get(phone, () => ({ ...bob.view.goal }));
   assert.notEqual(turned.around, before.around);
