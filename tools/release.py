@@ -1,5 +1,5 @@
 """Makes the next version of the whole robot, "Bob v0.1.0", out of everything that is in use now: with a tag and a release on
-GitHub that holds the 3D model, the parts list and what has changed.
+GitHub that holds the 3D model, the parts, the shopping list and what has changed.
 
     cd hardware/model && uv run check.py && cd ../..       # the clash check has to be as new as the model
     python tools/release.py "The first whole robot that is worth keeping." --try     # only shows it, in tools/_out
@@ -30,6 +30,7 @@ sys.path.append(str(ROOT / "docs"))
 import versions  # noqa: E402
 
 MODEL = ROOT / "hardware" / "model"
+FOR_THE_PAGE = ("robot.json", "sheet.json", "stress.json", "wiring.webp")  # export.py writes them too, but a release doesn't need them
 SHOWN = ("head", "body", "legs")  # their newest pictures, when nobody names others
 MADE_FROM = ["hardware", "robot", "shared", "training"]  # what a robot is, besides the versions in use
 
@@ -69,8 +70,18 @@ def model_files(folder: Path) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     run(["uv", "run", "--locked", "export.py", "--to", str(folder)], cwd=MODEL)
     about = json.loads((folder / "robot.json").read_text(encoding="utf-8"))
-    (folder / "robot.json").unlink()
+    about["rows"] = json.loads((folder / "sheet.json").read_text(encoding="utf-8"))["rows"]
+    for file in folder.iterdir():
+        if file.name in FOR_THE_PAGE:
+            file.unlink()
     return about
+
+
+def shopping_list(folder: Path):
+    """What to buy for him, with our prices, links and sums."""
+    run(["uv", "run", "--locked", "../build-page/sheet.py"], cwd=MODEL)
+    table = (MODEL.parent / "build-page" / "_out" / "sheet.csv").read_text(encoding="utf-8")
+    (folder / "shopping-list.csv").write_text(table, encoding="utf-8-sig", newline="")
 
 
 def print_files(folder: Path):
@@ -80,18 +91,19 @@ def print_files(folder: Path):
 
 
 def parts_list(about: dict) -> str:
-    """One line for each kind of part, for any spreadsheet."""
-    lines, wires = {}, [wire for wire in about["wires"] if wire["price"] is not None]
+    """One line for each kind of part, for any spreadsheet. What it costs is in the shopping list, under the name in the last column."""
+    buy, lines = {}, {}
+    for row in about["rows"]:
+        for words, ids in (("", row["parts"]), ("comes with ", row["with"])):
+            for id in ids:
+                buy.setdefault(id, []).append(words + row["name"])
     for part in about["parts"]:
-        what = (part["name"], part["kind"], part["material"], part["maker"], part["version"], part["grams"], part["price"], part["link"])
+        what = (part["name"], part["kind"], part["material"], part["maker"], part["version"], part["grams"], "; ".join(buy.get(part["id"], [])))
         lines[what] = lines.get(what, 0) + 1
-    for wire in wires:
-        what = (wire["name"], "wire", wire["gauge"], "", wire["version"], "", wire["price"], wire["link"])
-        lines[what] = lines.get(what, 0) + 1
-    order = {"printed": 0, "bought": 1, "wire": 2, "screw": 3}
+    order = {"printed": 0, "bought": 1, "screw": 2}
     page = io.StringIO()
     table = csv.writer(page, lineterminator="\n")
-    table.writerow(["How many", "Part", "Kind", "Material", "Maker", "Version", "Grams each", "US dollars each", "Link"])
+    table.writerow(["How many", "Part", "Kind", "Material", "Maker", "Version", "Grams each", "On the shopping list"])
     table.writerows([count, *what] for what, count in sorted(lines.items(), key=lambda line: (order.get(line[0][1], 9), line[0][0])))
     return page.getvalue()
 
@@ -131,7 +143,8 @@ def notes(data: dict, one: dict, about: dict, shown: list[str], commit: str) -> 
         f"All tests passed on [`{commit[:7]}`]({versions.REPO}/commit/{commit}). {clashes}",
         "", "## Files", "",
         "- `robot.glb`: the whole robot in 3D, for any viewer of glTF files",
-        "- `parts.csv`: every part, how many of it, its weight, price and where to buy it. It opens in any spreadsheet",
+        "- `parts.csv`: every part, how many of it, its weight, and what it is called on the shopping list. It opens in any spreadsheet",
+        "- `shopping-list.csv`: what to buy for him and where, with prices in US dollars, links and sums. Tick what you have, and it says what is left",
         f"- `print-files.zip`: a STEP file for every printed part, turned the way it goes onto the printer, in one folder for each filament, and our settings for the slicer. [PRINTING.md]({versions.REPO}/blob/{one['version']}/hardware/model/PRINTING.md) says how to print them",
         "", f"Every version and what changed in it: [docs/versions.md]({versions.REPO}/blob/{one['version']}/docs/versions.md)",
     ]  # fmt: skip
@@ -141,6 +154,7 @@ def notes(data: dict, one: dict, about: dict, shown: list[str], commit: str) -> 
 def write(folder: Path, data: dict, one: dict, named: list[str], commit: str):
     about = model_files(folder)
     print_files(folder)
+    shopping_list(folder)
     (folder / "parts.csv").write_text(parts_list(about), encoding="utf-8-sig", newline="")
     (folder / "notes.md").write_text(notes(data, one, about, pictures(data, named), commit), encoding="utf-8", newline="\n")
 
@@ -194,7 +208,7 @@ def publish(one: dict, data: dict, named: list[str], repo: str):
     else:
         git("tag", "-a", tag, commit, "-m", f"Bob {tag}: {one['what']}")
     git("push", "--quiet", "origin", f"refs/tags/{tag}")
-    url = gh("release", "create", tag, "-R", repo, "--verify-tag", "--title", f"Bob {tag}", "--notes-file", str(folder / "notes.md"), str(folder / "robot.glb"), str(folder / "parts.csv"), str(folder / "print-files.zip"))
+    url = gh("release", "create", tag, "-R", repo, "--verify-tag", "--title", f"Bob {tag}", "--notes-file", str(folder / "notes.md"), str(folder / "robot.glb"), str(folder / "parts.csv"), str(folder / "shopping-list.csv"), str(folder / "print-files.zip"))
     say(f"Bob {tag} is out: {url}")
 
 
