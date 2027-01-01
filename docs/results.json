@@ -168,6 +168,19 @@
      "from": "training/README.md#how-the-walk-was-judged",
      "run": "cd training && uv run pick_walk.py --shoves",
      "commit": "7b135e2"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1008 of 1152",
+     "measured": false,
+     "note": "With the simulated sole corrected at heel and toe. 9 too few: walk v2 survives 1051 of the same, and at most 34 fewer are allowed. On the sole before the correction v3.2 survives 1024 with the same robot. On soles twice and four times as stiff and worn 483, 485 and 484 of 576, as planned 505.",
+     "from": "training/README.md#how-the-walk-was-judged",
+     "run": "cd training && uv run pick_walk.py --shoves"
     }
    ]
   },
@@ -526,6 +539,20 @@
      "from": "training/README.md#how-the-walk-was-judged",
      "run": "cd training && uv run pick_walk.py --short",
      "commit": "7b135e2"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1 ahead, 2 backward",
+     "measured": false,
+     "passed": true,
+     "note": "With the simulated sole corrected at heel and toe. 26 in a curve, which is the worst way. On soles twice and four times as stiff 306 and 822 in the worst way, on a worn one 462.",
+     "from": "training/README.md#how-the-walk-was-judged",
+     "run": "cd training && uv run pick_walk.py --short"
     }
    ]
   },
@@ -1084,6 +1111,19 @@
      "passed": false,
      "from": "training/README.md#how-the-get-up-was-judged",
      "commit": "ccc41e0"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "198 of 200",
+     "measured": false,
+     "passed": false,
+     "note": "With the simulated sole corrected at heel and toe. 8 needed a second go.",
+     "from": "training/README.md#how-the-walk-was-judged",
+     "run": "cd training && uv run judge.py getup --hard --servo measured --sole v2.1 --tries 200"
     }
    ]
   },
@@ -5461,6 +5501,19 @@
      "passed": false,
      "note": "Walk v2 on the same robot 1, 7, 1 and 16. On the soft sole, which decides, v3.2 hangs less.",
      "run": "cd training && uv run pick_walk.py --short"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "get-up v4"
+     ],
+     "got": "rugs of 6 and 8 mm 5 and 15 times, sills of 6 and 10 mm 5 and 18",
+     "measured": false,
+     "passed": false,
+     "note": "2 too often at the rug of 8 mm. Walk v2 on the same robot 1, 7, 1 and 11. On the soft sole, which decides, v3.2 hung 16 and 22 times at 8 and 10 mm, v2 15 and 22.",
+     "from": "training/README.md#how-the-walk-was-judged",
+     "run": "cd training && uv run pick_walk.py --short"
     }
    ]
   },
@@ -5495,6 +5548,19 @@
      "from": "training/README.md#how-the-walk-was-judged",
      "run": "cd training && uv run pick_walk.py --short",
      "commit": "7b135e2"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "16 at a rug of 8 mm, 22 at a sill of 10 mm",
+     "measured": false,
+     "note": "With the simulated sole corrected at heel and toe.",
+     "from": "training/README.md#how-the-walk-was-judged",
+     "run": "cd training && uv run pick_walk.py --short"
     }
    ]
   },
@@ -5955,6 +6021,19 @@
      "from": "robot/README.md",
      "run": "cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 60 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8",
      "commit": "01a950f"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "at 28 of 818",
+     "measured": false,
+     "note": "96 homes, 6.4 hours, with the simulated sole corrected at heel and toe. On the sole before the correction at 39 of 835 in the same homes, which can be chance.",
+     "from": "training/README.md#how-the-walk-was-judged",
+     "run": "cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8"
     }
    ]
   },
@@ -6099,6 +6178,18 @@
      "note": "As planned, twice and four times as stiff, worn. Hung at 83 of 3158 edges.",
      "from": "training/README.md#how-the-walk-was-judged",
      "commit": "7b135e2"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "0 / 0 / 2 / 0 falls",
+     "measured": false,
+     "note": "As planned, twice and four times as stiff, worn, with the simulated sole corrected at heel and toe. Hung at 98 of 3161 edges. Both falls were at sills.",
+     "from": "training/README.md#how-the-walk-was-judged"
     }
    ]
   },
@@ -6163,6 +6254,19 @@
      "note": "With everything as it is in main since December 31. He fell over the shoe of the person walking past him. Turned back at 25 of 783 edges, 402 hard hits on the gears in 10 minutes, never stuck. Another computer gives slightly other falls.",
      "from": "robot/README.md",
      "commit": "30daa29"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "none in 96 homes",
+     "measured": false,
+     "passed": true,
+     "note": "With the simulated sole corrected at heel and toe, and he stops when his nose goes down. Turned back at 28 of 818 edges, 296 hard hits on the gears in 10 minutes, never stuck. The same homes on the sole before the correction: no fall either, 39 of 835 edges, 420 hits.",
+     "from": "training/README.md#how-the-walk-was-judged"
     }
    ]
   },
@@ -6478,6 +6582,27 @@
      "note": "By the plastic maker's strength, with a stiff frame behind it and nothing pushing on the belly.",
      "from": "hardware/model/README.md",
      "commit": "acfbc6e"
+    }
+   ]
+  },
+  "hand-pushes": {
+   "group": "walking",
+   "name": "A hand pushes him for half a second",
+   "what": "Falls of 96 pushes with 2, 3, 5 and 8 N, from 8 sides at the trunk and at the head, while he stands and while he walks.",
+   "goal": "none at 3 N",
+   "run": "cd robot && uv run judge_push.py --newtons 2 3 5 8",
+   "results": [
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "sole v2.1"
+     ],
+     "got": "0, 7, 49 and 83",
+     "measured": false,
+     "passed": false,
+     "note": "All 7 at 3 N were at the head while he walked. On stiffer and worn soles 10 or 11 of 96 at 3 N, all at the head. The next training practices such pushes.",
+     "from": "training/README.md#how-the-walk-was-judged"
     }
    ]
   },
