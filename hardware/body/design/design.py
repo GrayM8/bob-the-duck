@@ -255,6 +255,8 @@ def mounts(front, mid, tail, pan, rear):
             low = min(top(x0), top(x1)) - 1.5
             fin = prism("front", [(s * 47.6, 85.9), (s * 47.6, 89), (s * 60, 101.4), (s * 60, low - 4), (s * 52.5, low - 4), (s * 48, low), (s * 48, 85.9)], x0, x1) & TRUNK(-3)
             fin = fin - prism("side", [(x0 - 1, top(x0 - 1)), (x1 + 1, top(x1 + 1)), (x1 + 1, 85.9), (x0 - 1, 85.9)], *sorted((s * 40, s * 49.95)))
+            # the rear one leaves 1 mm round the head of the hip servo's screw on the roof, at (-51.75, 45.25) and up to 4.5 wide. The notch runs out through the slope, so that no thin lip stays over it
+            if x0 < -50: fin = fin - box(x0 - 1, -49.3, *sorted((s * 40, s * 48.5)), 80, 100)
             mid = fuse(mid, fin)
         # a block on each side pushes on the rear edge of the deck's roof when the tail pushes the middle forward in a fall, so that the hooks don't have to: the rear ones have 0.3 mm of air there
         # low enough for the hip servo's cable to pass over it. It needs a small support in the print

@@ -11,6 +11,7 @@
     uv run cover_strength.py FOLDER            all of them
     uv run cover_strength.py FOLDER trunk_mid  only some
     uv run cover_strength.py FOLDER --hits     how soft they are where the floor hits them, and where that push goes
+    uv run cover_strength.py FOLDER --hits back_half --round -49.7 50 85    and how much the plastic has to spare within 11 mm of a place
 
 Lifted: two hands carry three times his weight, one at the front half of the body and one at the back. Each cover also gets
 all of one hand's share alone. Falling: every cover pulls on its mounts with its own weight times FALL, in each direction.
@@ -122,11 +123,11 @@ HITS = {  # where the floor hits him in his hardest falls, how hard in N, and wh
 }
 
 
-def hit(name, holds, up, shape):
+def hit(name, holds, up, shape, place=None):
     """How the cover gives there, in N/mm, which margin it has, and how much of the push arrives where."""
     for word, (at, push) in HITS[name].items():
         frame = {"frame": holds["frame"], "floor": [Spot(at, tuple(-np.array(push) / np.linalg.norm(push)), 6)]}
-        body = S.Part(shape, frame, "ASA", Print(up=up), size=5, fine=1.0, name=f"{name}, {word}")
+        body = S.Part(shape, frame, "ASA", Print(up=up), size=5, fine=1.0, name=f"{name}, {word}", finer=[] if place is None else [place])
         for share in (0.5, 1.0):
             load = share * force(push, at)
             h = body.hold({"floor": load})
@@ -138,6 +139,9 @@ def hit(name, holds, up, shape):
             used = np.maximum(*body.use(h["f"]))
             most, spot = body.elsewhere(used)
             print(f"{name:15} {word:18} {share * np.linalg.norm(push):5.0f} N: gives {soft:.2f} mm, {share * np.linalg.norm(push) / soft:.0f} N/mm, margin {1 / most:.2f} at {spot.round(1).tolist()}, lost {max(h['lost'].values()):.2f}", flush=True)
+            if place is not None:
+                near = np.where(body.away() & (np.linalg.norm(body.P - place, axis=1) < 11), used.max(0), 0)
+                print(f"      round {place.tolist()}: margin {1 / near.max():.2f} at {body.P[near.argmax()].round(1).tolist()}")
         print("      along and across the screws:", ", ".join(f"{along:.0f} and {across:.0f} N" for along, across in body.screws(h["f"][None]).values()))
         for i, f in enumerate(holds["frame"]):
             j = [k for k, p in enumerate(body.patches) if p.owner == "frame" and p.feature == i]
@@ -155,9 +159,10 @@ PARTS = {  # holds, which way up it prints
 def main():
     folder, *names = sys.argv[1:]
     if names[:1] == ["--hits"]:
-        for name in names[1:] or HITS:
+        names, place = (names[1:-4], np.array(names[-3:], float)) if "--round" in names else (names[1:], None)
+        for name in names or HITS:
             holds, up = PARTS[name]
-            hit(name, holds, up, f"{folder}/{name}.step")
+            hit(name, holds, up, f"{folder}/{name}.step", place)
         return
     for name in names or [name for name in PARTS if not name.startswith("back_half")]:
         holds, up = PARTS[name]

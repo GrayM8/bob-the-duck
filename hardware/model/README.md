@@ -43,7 +43,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `battery_bar.py` | Does the bar behind the battery hold when a fall throws the battery against it? |
 | `head_falls.py`, `head_parts.py` | How often a fall cracks the head, and which cover goes first. With `--map` also where its plastic is never used, so where it could be lighter |
 | `cover_shapes.py` | Writes the body's covers as STEP files, one by one and as a front and a back half, for `cover_strength.py` and `cover_break.py` |
-| `cover_strength.py` | Do the mounts of the body's covers hold when he is lifted by them and when he falls? With `--hits` also how soft they are where the floor hits them, and where that push goes |
+| `cover_strength.py` | Do the mounts of the body's covers hold when he is lifted by them and when he falls? With `--hits` also how soft they are where the floor hits them, and where that push goes, and with `--round X Y Z` how much is to spare round one place |
 | `cover_break.py` | How hard can the floor push on the covers of his back until they have broken through, and which part of the frame gets how much of it on the way? It starts where `cover_strength.py --hits` ends |
 | `held.py` | Does something real hold every part: a screw, glue, a snap, or its neighbors on all sides? |
 | `wire_check.py` | Finds wires that go through a part, in many poses. The wires that still do are listed in `test_wire_check.py`, and that list may only get shorter |
