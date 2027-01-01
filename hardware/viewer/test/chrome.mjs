@@ -21,7 +21,8 @@ export async function start(robot, folder) {
     args: slow ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--enable-gpu", ...(process.platform === "win32" ? ["--use-angle=d3d11"] : [])],
   });
   const problems = [];
-  async function open(options, url = address) {
+  /** where: a place on the page such as "#build", or another address. Only the 3D tab waits for the robot. */
+  async function open(options, where = "#3d") {
     // Without a graphics card every picture takes long, so nothing glides there
     const context = await browser.newContext(slow ? { reducedMotion: "reduce", ...options, deviceScaleFactor: 1 } : options);
     const page = await context.newPage();
@@ -33,7 +34,8 @@ export async function start(robot, folder) {
     page.on("request", (request) => {
       if (!/^(http:\/\/127\.0\.0\.1|file:|data:|blob:)/.test(request.url())) problems.push(`asked for ${request.url()}`);
     });
-    await page.goto(url);
+    await page.goto(where.startsWith("#") ? address + where : where);
+    if (/^#(shopping|build|wiring|buy|step|labels)/.test(where)) return page;
     await page.waitForFunction(() => window.bob);
     if (slow) await page.evaluate(() => (bob.stage.samples = 6));
     await still(page);

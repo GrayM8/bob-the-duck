@@ -102,6 +102,35 @@ export function bestView({ mesh }: PartView, spot: Vector3, around: number, up: 
 }
 const RAD = Math.PI / 180;
 
+/** From where most of some parts can be seen past the others: degrees around and up. If several are about as
+ *  good, it's the one that is nearer to now and to the front. */
+export function past(parts: PartView[], others: PartView[], around: number, up: number): { around: number; up: number } {
+  const SPOTS = 40; // in all, spread over the parts
+  const few = parts.filter((_, k) => k % Math.ceil(parts.length / SPOTS) === 0), each = Math.max(1, Math.floor(SPOTS / few.length));
+  const spots = few.flatMap(({ mesh }) => {
+    const points = mesh.geometry.getAttribute("position");
+    return Array.from({ length: each }, (_, k) => new Vector3().fromBufferAttribute(points, Math.floor(((k + 0.5) / each) * points.count)).applyMatrix4(mesh.matrix));
+  });
+  const walls = [...parts, ...others].map(({ mesh }) => ({ mesh, box: mesh.geometry.boundingBox!.clone().applyMatrix4(mesh.matrix), back: new Matrix4().copy(mesh.matrix).invert() }));
+  const ray = new Ray(), from = new Vector3(Math.cos(around * RAD) * Math.cos(up * RAD), Math.sin(around * RAD) * Math.cos(up * RAD), Math.sin(up * RAD));
+  const free = (spot: Vector3, way: Vector3) => {
+    ray.direction.copy(way);
+    ray.origin.copy(spot).addScaledVector(way, 0.4);
+    return !walls.some(({ mesh, box, back }) => ray.intersectsBox(box) && tree(mesh.geometry).raycastFirst(local.copy(ray).applyMatrix4(back), DoubleSide));
+  };
+  let best = { around, up, worth: -1 };
+  const ways: [number, number][] = [[around, up]];
+  for (const lift of [14, 40, 65, -20, -50]) for (let turn = 8; turn < 360; turn += 30) ways.push([turn, lift]);
+  for (const [turn, lift] of ways) {
+    const way = new Vector3(Math.cos(turn * RAD) * Math.cos(lift * RAD), Math.sin(turn * RAD) * Math.cos(lift * RAD), Math.sin(lift * RAD));
+    const seen = spots.filter((spot) => free(spot, way)).length / spots.length;
+    // Rather as one looks now, rather from the front, and rather not from below
+    const worth = seen + 0.06 * way.dot(from) + 0.1 * Math.cos((turn - 38) * RAD) - (lift < -40 ? 0.2 : lift < 0 ? 0.12 : 0);
+    if (worth > best.worth + 0.02) best = { around: turn, up: lift, worth };
+  }
+  return best;
+}
+
 /** The shortest line between two parts as they are now, or null where they overlap. */
 export function gap(one: PartView, two: PartView): { from: Vector3; to: Vector3; far: number } | null {
   const between = new Matrix4().copy(one.mesh.matrix).invert().multiply(two.mesh.matrix);

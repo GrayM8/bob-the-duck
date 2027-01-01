@@ -112,7 +112,7 @@ await check("search finds parts and wires", async () => {
   assert.deepEqual(await page.locator("#list li:visible .name").allInnerTexts(), ["Battery", "Battery to computer"]);
   await page.locator("#list li:visible .name").first().click();
   assert.match(await text(page, "#card"), /Estimate|estimate/i);
-  assert.match(await text(page, "#card"), /\$34\.50[^]*Plugs into[^]*to Computer/);
+  assert.match(await text(page, "#card"), /2 needed, \$50\.00 each[^]*Plugs into[^]*to Computer/);
   await page.keyboard.press("/");
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
@@ -264,11 +264,17 @@ await check("shows how loaded the frame is, taken apart as well", async () => {
   await page.keyboard.press("s");
 });
 await check("steps build it up", async () => {
+  const visible = () => get(page, () => bob.robot.parts.filter((part) => part.mesh.visible).map((part) => part.id).sort());
+  const next = async () => {
+    await page.getByRole("button", { name: "Next step" }).click();
+    await still(page);
+  };
   await page.keyboard.press("b");
   await still(page);
-  assert.equal(await get(page, () => bob.robot.parts.filter((part) => part.mesh.visible).length), 4);
-  await page.getByRole("button", { name: "Next step" }).click();
-  await still(page);
+  assert.deepEqual(await visible(), ["deck", "deck_insert"], "the insert and the part that it goes into");
+  await next();
+  assert.deepEqual(await visible(), ["battery", "computer", "deck", "deck_insert", "neck_servo"]);
+  await next();
   assert.match(await text(page, "#tray"), /Add the legs/);
   await picture(page, "steps");
   await page.keyboard.press("b");
@@ -294,6 +300,73 @@ if (!slow) {
   });
 }
 
+// --- The other tabs
+
+/** What the 3D tab lights up, sorted. */
+const lit = (page) => get(page, () => [...(bob.shown.focus?.ids ?? [])].sort());
+await check("the list, the steps and the wiring are there without the 3D part", async () => {
+  const list = await open({ viewport: { width: 1200, height: 800 } }, "#shopping");
+  assert.match(await text(list, "#shopping"), /Bob v0.0.0[^]*In all[^]*\$216[^]*5 of 5 still to buy, \$202.00[^]*Hip servo[^]*one pack of 2[^]*\$30.00[^]*Shop A[^]*or Shop C, \$17.00/);
+  await list.getByRole("link", { name: "Build", exact: true }).click();
+  assert.match(await text(list, "#build"), /Only this charger[^]*One check[^]*4 steps|4 steps[^]*Only this charger[^]*One check/);
+  await list.getByRole("link", { name: "label the cables" }).click();
+  await list.waitForFunction(() => document.documentElement.dataset.tab === "wiring");
+  assert.match(await text(list, "#labels"), /Camera cable[^]*Cut it 230 mm long[^]*Computer, camera/);
+  assert.equal(await get(list, () => window.bob ?? null), null, "nobody asked for him");
+  await list.evaluate(() => (location.hash = ""));
+  await list.reload();
+  assert.equal(await get(list, () => document.documentElement.dataset.tab), "wiring", "the last tab is open again");
+  await list.close();
+});
+await check("ticks stay, bought ones hide, and it sorts by shop", async () => {
+  const list = await open({ viewport: { width: 1200, height: 800 }, permissions: ["clipboard-read", "clipboard-write"] }, "#shopping");
+  const shown = () => list.locator(".list li:visible label").allInnerTexts();
+  const places = (row) => get(list, `["input", ".what", ".many", ".cost", ".from"].map((one) => document.querySelector("#buy-${row} " + one).getBoundingClientRect()).map(({ left, right }) => [left, right])`);
+  for (const row of ["hip-servo", "iron"]) {
+    const columns = await places(row);
+    assert.ok(columns.every(([start], k) => !k || start >= columns[k - 1][1]) && columns[1][1] - columns[1][0] > 300, `the columns stand side by side, with room for the name: ${JSON.stringify(columns)}`);
+  }
+  await list.getByLabel("Bought: Battery").check();
+  await list.reload();
+  assert.ok(await list.getByLabel("Bought: Battery").isChecked());
+  assert.match(await text(list, ".left"), /^4 of 5 still to buy, \$102.00/);
+  await list.getByRole("button", { name: "Hide bought" }).click();
+  assert.ok(!(await shown()).includes("Battery"));
+  await list.getByRole("button", { name: "By shop" }).click();
+  assert.match(await text(list, ".list"), /^Shop A\s*\$102.00/);
+  await list.getByRole("button", { name: "Hide bought" }).click();
+  assert.equal((await shown()).length, 6);
+  await list.getByRole("button", { name: "Copy what's left" }).click();
+  await list.getByText("Copied 4 lines").waitFor();
+  assert.match(await get(list, () => navigator.clipboard.readText()), /^2 x Hip servo \| Shop A \| https:/);
+  await list.emulateMedia({ media: "print" });
+  assert.ok(await list.locator("#bar").isHidden() && await list.getByText("Hip servo", { exact: true }).isVisible(), "paper has the list and no buttons");
+  await list.close();
+});
+await check("a line of the list shows its parts in him, and the card leads back", async () => {
+  const both = await open({ viewport: slow ? { width: 1000, height: 700 } : { width: 1200, height: 800 } }, "#shopping");
+  await both.locator("#buy-hip-servo").getByRole("link", { name: /Show in 3D/ }).click();
+  await both.waitForFunction(() => window.bob?.lit);
+  await still(both);
+  assert.deepEqual(await lit(both), ["chest_screw_1", "left_hip_servo", "right_hip_servo"]);
+  assert.match(await text(both, "#tray"), /Hip servo[^]*2 pieces in him, and 1 small part that comes along/);
+  await picture(both, "lit");
+  await both.evaluate(() => bob.pick("left_hip_servo"));
+  assert.match(await text(both, "#card"), /2 needed, \$30.00 in all[^]*Hip servo[^]*On the list[^]*At Shop A[^]*Step 3/);
+  await both.locator("#card").getByRole("link", { name: "Step 3" }).click();
+  await both.locator("#step-add-the-legs").waitFor();
+  await both.locator("#step-add-the-legs").getByRole("link", { name: /Show in 3D/ }).click();
+  await both.waitForFunction(() => bob.tool === "steps" && bob.step === 3);
+  assert.match(await text(both, "#tray"), /Step 3 of 4 · All steps[^]*Add the legs/);
+  await both.getByRole("link", { name: "All steps" }).click();
+  await both.goBack();
+  await both.waitForFunction(() => document.documentElement.dataset.tab === "3d");
+  await both.evaluate(() => (location.hash = "#part-camera-cable"));
+  await both.waitForFunction(() => bob.picked === "camera_cable");
+  assert.match(await text(both, "#card"), /Label\s*1[^]*Cut it\s*230 mm/);
+  await both.close();
+});
+
 const phone = await open({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 await check("on a phone: a tap picks, a finger turns, two fingers zoom", async () => {
   const { x, y } = await spot(phone, "chest");
@@ -304,9 +377,9 @@ await check("on a phone: a tap picks, a finger turns, two fingers zoom", async (
   const touch = await phone.context().newCDPSession(phone);
   const fingers = (type, ...points) => touch.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
   const before = await get(phone, () => ({ ...bob.view.goal }));
-  await fingers("touchStart", [40, 150]);
-  await fingers("touchMove", [80, 150]);
-  await fingers("touchMove", [140, 160]);
+  await fingers("touchStart", [40, 230]); // below the tabs and the line about the sample
+  await fingers("touchMove", [80, 230]);
+  await fingers("touchMove", [140, 240]);
   await fingers("touchEnd");
   const turned = await get(phone, () => ({ ...bob.view.goal }));
   assert.notEqual(turned.around, before.around);
@@ -318,7 +391,7 @@ await check("on a phone: a tap picks, a finger turns, two fingers zoom", async (
   assert.ok(nearer < turned.far * 0.6, `${nearer} of ${turned.far}`);
 });
 await check("on a phone: nothing sticks out, and buttons are big enough", async () => {
-  for (const tool of ["Take apart", "Cut open", "Move", "Measure", "Clashes", "Stress", "Build"]) {
+  for (const tool of ["Take apart", "Cut open", "Move", "Measure", "Clashes", "Stress", "Steps"]) {
     await phone.getByRole("button", { name: tool }).tap();
     const small = await get(phone, () => [...document.querySelectorAll("button, input, summary")].filter((one) => one.checkVisibility({ visibilityProperty: true })).flatMap((one) => {
       const { width, height, left, right } = one.getBoundingClientRect();
@@ -336,6 +409,8 @@ await check("opens from a folder, without a web server", async () => {
   assert.equal(await get(local, () => bob.view.calm), true);
   await local.getByRole("button", { name: "Stress" }).click();
   await local.waitForFunction(() => bob.stress);
+  await local.getByRole("link", { name: "Shopping" }).click();
+  assert.match(await text(local, "#shopping"), /Hip servo/);
 });
 await check("no errors, and nothing asked from other sites", () => assert.deepEqual(problems, []));
 

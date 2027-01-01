@@ -17,6 +17,34 @@ export const corners = ({ min, max }: Box3, into: Vector3[] = []) => {
   return into;
 };
 
+/** From where most of several things can be seen beside each other: degrees around and up. things: the corners of each. */
+export function clearest(things: Vector3[][]): { around: number; up: number } {
+  const CELLS = 48;
+  const all = things.flat(), cells = new Uint8Array(CELLS * CELLS);
+  let best = { around: 38, up: 14, worth: -1 };
+  for (const up of [14, 40, -20]) {
+    for (let turn = 0; turn < 360; turn += 30) {
+      const around = 38 + turn, [a, b] = [around * RAD, up * RAD];
+      const side = new Vector3(-Math.sin(a), Math.cos(a), 0), high = new Vector3(-Math.cos(a) * Math.sin(b), -Math.sin(a) * Math.sin(b), Math.cos(b));
+      const xs = all.map((point) => point.dot(side)), ys = all.map((point) => point.dot(high));
+      const [left, low] = [Math.min(...xs), Math.min(...ys)];
+      const size = Math.max(Math.max(...xs) - left, Math.max(...ys) - low, 1) / CELLS;
+      cells.fill(0);
+      let from = 0, seen = 0;
+      for (const { length } of things) {
+        const x = xs.slice(from, from + length).map((one) => Math.floor((one - left) / size)), y = ys.slice(from, from + length).map((one) => Math.floor((one - low) / size));
+        from += length;
+        for (let k = Math.min(...x); k <= Math.min(CELLS - 1, Math.max(...x)); k++) for (let n = Math.min(...y); n <= Math.min(CELLS - 1, Math.max(...y)); n++) cells[k * CELLS + n] = 1;
+      }
+      for (const cell of cells) seen += cell;
+      // The area they cover, and a little for the usual view from the front
+      const worth = seen * size * size * (1 + 0.15 * Math.cos(turn * RAD)) * (up === 14 ? 1.1 : up > 0 ? 1.05 : 1);
+      if (worth > best.worth) best = { around, up, worth };
+    }
+  }
+  return best;
+}
+
 type Spot = { at: Vector3; around: number; up: number; far: number };
 
 export class View {
