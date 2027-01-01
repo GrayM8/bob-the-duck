@@ -192,7 +192,7 @@ Hang him on a strap so that his feet touch nothing, with a hand at the key on hi
 - [ ] **They let go when the program is frozen:** from a second window `kill -STOP` and the number the program shows, 2 seconds later `kill -CONT`. The light goes out in between, and nothing jerks when it comes back.
 - [ ] **Nothing gets hot.** After five minutes, feel each servo and hold a finger close to the power board.
 
-Then `uv run motion_sensor.py`, which has somebody tilt him by hand, and [`uv run main.py --real --strap`](../../robot/README.md#walking-without-the-simulator). It asks before each step: standing in the air, steps in the air, and down onto the floor.
+Then `uv run motion_sensor.py`, which has somebody tilt him by hand, and [`uv run main.py --real --strap`](../../robot/README.md#walking-without-the-simulator). It asks before each step: standing in the air, steps in the air, down onto the floor, and last his level: let go of him on a flat floor, and he stands still for up to 25 seconds and learns how crooked his motion sensor sits.
 
 Everything else he shows in use. What to do then:
 

@@ -20,6 +20,7 @@ from sim import JOINTS, SIM_DT, Bob, build_model, our_robot
 from pretend_camera import PretendCamera
 from pretend_sensor import PretendSensor
 from pretend_servos import PretendBoard, PretendPort, PretendServo, PretendTime
+from level import turned
 from seeing import LOOKS_DOWN
 from servos import NUMBER, STEP, UP, WALKING, to_angle, to_steps
 
@@ -46,9 +47,11 @@ class BodyServo(PretendServo):
 
 
 class Hardware:
-    def __init__(self, lying: bool = True, hang: float | None = None, home=None, start=(0.0, 0.0, 0.0), high: float = 0.0):
+    def __init__(self, lying: bool = True, hang: float | None = None, home=None, start=(0.0, 0.0, 0.0), high: float = 0.0, askew=(0.0, 0.0)):
         """lying: on its back, like after a night on the floor. hang: m over the floor, on a strap. home: a room from
-        training/rooms.py around it, with a pretend depth camera in its head. start: x, y and facing in there. high: m, on a table."""
+        training/rooms.py around it, with a pretend depth camera in its head. start: x, y and facing in there. high: m, on a table.
+        askew: degrees that its motion sensor leans ahead and left."""
+        self.askew = turned(*np.radians(askew))
         self.time = PretendTime()
         self.body = Body(build_model(our_robot(), lambda spec: self.furnish(spec, home)) if home else None)
         self.hang, self.done = hang, 0.0
@@ -96,7 +99,7 @@ class Hardware:
     def feel(self):
         """The body tells its servos and its sensor how it is."""
         turning, down, angles, speeds = self.body.sense()
-        self.sensor.feel(turning, down)
+        self.sensor.feel(self.askew @ turning, self.askew @ down)
         for joint, servo, angle, speed in zip(self.servos, self.ordered, angles, speeds, strict=True):
             servo.at, servo.turning = float(to_steps(joint, angle)), UP[joint] * float(speed) / STEP
             servo.volts = float(self.body.servos.volts)

@@ -17,6 +17,7 @@ import os
 import socket
 import time
 from collections import deque
+from pathlib import Path
 
 import numpy as np
 
@@ -24,6 +25,7 @@ import color_camera
 from care import percent_at
 from mind import JOINTS, LEGS, TICK, Commanded, Mind
 from extras import Extras
+from level import ASK, ASKEW, FEET, MOVED, Level, load, save, turned
 from motion_sensor import LOST, MotionSensor, Trouble
 from network import Network
 from robot import Said, State
@@ -43,6 +45,7 @@ IN_THE_AIR = "He stands in the air. Are both legs alike, and the feet flat? Pres
 TO_THE_FLOOR = "Now let his feet down to the floor, and keep the strap in your hand. When he stands, press Carry on. From then on you drive him."
 LYING = "He is awake. Clear the floor around him and press Carry on, and he gets up."
 STEPS_FOR = 5.0  # s
+LEVELS = (ASK, MOVED, FEET, ASKEW)  # after the first steps, until he knows his level
 
 # Under load a knee stays short of its goal. In simulation both together are at least 1.5 degrees short while he stands,
 # walks, starts and stops, and 0.6 at most when somebody holds him up. Only while he tries to walk up there it doesn't show.
@@ -72,9 +75,10 @@ class RealRobot(Commanded):
     DEPTH = True
     ENCODER = None  # its camera's own program does it
 
-    def __init__(self, port, sensor: MotionSensor, strap: bool = False, clock=time.monotonic, sleep=time.sleep, seeing: Seeing | None = None, extras: Extras | None = None, network: Network | None = None):
+    def __init__(self, port, sensor: MotionSensor, strap: bool = False, clock=time.monotonic, sleep=time.sleep, seeing: Seeing | None = None, extras: Extras | None = None, network: Network | None = None, level: Path | None = None):
         """port: the servos' serial port. strap: he hangs on one, for the first times. seeing: None without a depth camera.
-        extras: his antennas and headlamp. network: knows whether anybody could reach him."""
+        extras: his antennas and headlamp. network: knows whether anybody could reach him. level: the file with how his motion
+        sensor sits, see level.py. Without that file he asks to find it out. None: he takes the sensor as it is."""
         self.clock, self.sleep = clock, sleep
         self.servos, self.sensor = Servos(port, clock), sensor
         self.watch = self.servos.watch
@@ -91,6 +95,9 @@ class RealRobot(Commanded):
         self.steps, self.going, self.where = Steps(), np.zeros(2), np.zeros(3)
         self.speed = 0.0
         self.knees = deque(maxlen=round(CARRIED[1] / TICK))  # rad, how far both together are short of their goals
+        self.level, self.leveling = level, None
+        self.askew = load(level) if level else np.zeros(2)  # None: he doesn't know it yet
+        self.sensor.correct(self.askew if self.askew is not None else np.zeros(2))
         self.question = AWAKE if strap else LYING
         self.asked = False  # it waits for the answer
         self.stage_for = 0.0  # s
@@ -136,6 +143,8 @@ class RealRobot(Commanded):
                 self.speeds[i] = 0.0  # it is where it was, as far as he knows
         mind, legs = self.mind, self.mind.legs
         mind.felt = [motion.turning, motion.down, self.angles, self.speeds]
+        if self.leveling:
+            self.find_level(motion)
         self.doubt = SENSOR_LOST if motion.age > LOST else ""
         mind.obey(self.do)
         if self.doubt:
@@ -160,6 +169,22 @@ class RealRobot(Commanded):
             return None
         return dict(zip(JOINTS, mind.targets.tolist(), strict=True)), mind.effort
 
+    def find_level(self, motion):
+        """He stands still, and learns how his motion sensor sits. After a doubt or a fall he asks again."""
+        level, askew = self.leveling, None
+        if self.doubt or self.mind.doing != "walking":
+            self.leveling, self.question, askew = None, ASK, np.zeros(2)
+        else:
+            by_itself = turned(*level.askew)  # takes the correction out again
+            level.step(by_itself @ motion.turning, by_itself @ motion.down, self.angles[self.mind.legs])
+            if level.done:
+                self.leveling, self.question = None, level.trouble
+                if not level.trouble:
+                    self.askew = level.askew
+                    save(level.askew, self.level)
+            askew = np.zeros(2) if level.trouble else level.askew
+        self.sensor.correct(askew)
+
     def follow(self, turning: np.ndarray):
         """Where he is by his own steps, and how fast."""
         self.where[2] += turning[2] * TICK
@@ -179,13 +204,13 @@ class RealRobot(Commanded):
     def first_steps(self):
         """When what he was told is done, he asks the next question. After any doubt he asks the same one again."""
         mind = self.mind
-        if not self.question or not self.do.ready or self.doubt:
+        if not self.question or self.leveling or not self.do.ready or self.doubt:
             self.stage_for, self.asked = 0.0, False
             return
         if self.asked:
             return
         self.stage_for += TICK
-        if self.question == IN_THE_AIR and (mind.doing != "walking" or self.stage_for < 1.0):
+        if self.question in (IN_THE_AIR, *LEVELS) and (mind.doing != "walking" or self.stage_for < 1.0):
             return
         if self.question == TO_THE_FLOOR:
             stepping = self.stage_for < STEPS_FOR
@@ -204,9 +229,13 @@ class RealRobot(Commanded):
             self.watch.try_again()
         if self.asked:  # somebody pressed Carry on
             self.asked, self.stage_for = False, 0.0
-            self.question = {AWAKE: IN_THE_AIR, IN_THE_AIR: TO_THE_FLOOR}.get(self.question, "")
-            if not self.question:
-                self.mind.hung = False
+            if self.question in LEVELS:
+                self.leveling = Level()
+                self.sensor.correct(np.zeros(2))
+            else:
+                self.question = {AWAKE: IN_THE_AIR, IN_THE_AIR: TO_THE_FLOOR}.get(self.question, "" if self.askew is not None else ASK)
+                if self.question in ("", ASK):
+                    self.mind.hung = False
         if self.question == TO_THE_FLOOR:
             self.mind.hold = False  # and first_steps() says where to
         elif self.question in (AWAKE, LYING):

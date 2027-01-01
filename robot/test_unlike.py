@@ -6,12 +6,14 @@ import pytest
 
 import senses  # noqa: F401  finds the training folder
 from judge_unlike import chance, span
+from level import Level, flat, turned
 from senses import Senses
-from sim import build_model, our_robot
+from sim import SIM_DT, TICK, build_model, our_robot
 from unlike import CAMERA, Unlike
 
 from rooms import make_home
 from sensors import World, mount
+from sole import STEPS, fit
 
 
 def built(unlike: Unlike):
@@ -93,6 +95,33 @@ def test_late_and_with_play():
     for late, then in zip(bob.sense(), now[0], strict=True):
         assert late == pytest.approx(then)
     assert bob.surely()[1] == pytest.approx(now[-1][2])
+
+
+def test_finds_its_level_on_soft_soles_with_servo_zeros_half_a_degree_off():
+    """It stands leaning two degrees ahead by itself, and the soft soles give way. Neither may count as the sensor's fault."""
+    unlike = Unlike(leans=(-2.0, 1.5), zeros=0.5, play=0.5)
+    robot = our_robot()
+    forward = robot["feet_forward"] / 1000
+
+    def furnish(spec):
+        fit(spec, forward)
+        unlike.build(spec)
+
+    bob = unlike.bob(build_model(robot, furnish), robot)
+    bob.model.opt.timestep = SIM_DT / STEPS
+    bob.soles = unlike.soles(bob, "v2.1", forward, None)
+    bob.zeros[bob.LOOSE] = np.radians(np.random.default_rng(1).normal(0, unlike.zeros, 10))
+    bob.reset()
+    level, by_itself = Level(), bob.sense
+    bob.sense = lambda: [part @ turned(*level.askew) if i < 2 else part for i, part in enumerate(by_itself())]
+    for _ in range(round(25 / TICK)):
+        turning, down, angles, _ = by_itself()
+        level.step(turning, down, angles[bob.legs])
+        bob.tick()
+    stand = bob.stand[bob.legs]
+    by_zeros = np.mean(flat(stand + bob.zeros[bob.legs]), 0) - np.mean(flat(stand), 0)
+    assert level.done and not level.trouble and bob.upright > 0.99
+    assert np.degrees(level.askew - by_zeros[:2]) == pytest.approx([-2.0, 1.5], abs=0.7)
 
 
 def test_chance():

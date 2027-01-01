@@ -31,6 +31,7 @@ CHANGES = {
     "grip 0.8": Unlike(grip=0.8),
     "grip 1.0": Unlike(grip=1.0),
     "servos 15 % weaker": Unlike(servos=0.85),
+    "servos 8 % weaker": Unlike(servos=0.92),
     "servos 15 % stronger": Unlike(servos=1.15),
     "10 ms later": Unlike(delay=10),
     "20 ms later": Unlike(delay=20),
