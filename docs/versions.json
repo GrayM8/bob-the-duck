@@ -755,7 +755,8 @@
         "version": "v1.10",
         "date": "2027-01-01 01:31",
         "state": "in use",
-        "what": "The front deck is stronger where it used to break first. The two upper screws of each hip turn servo are longer, and their heads sit on top of the roof instead of in pockets, so nearly 5 mm of plastic lie under them instead of 2.7. The edge at the middle cover's front hook is closed all round."
+        "what": "The front deck is stronger where it used to break first. The two upper screws of each hip turn servo are longer, and their heads sit on top of the roof instead of in pockets, so nearly 5 mm of plastic lie under them instead of 2.7. The edge at the middle cover's front hook is closed all round.",
+        "commit": "d9e3c2a"
       }
     ]
   },
@@ -1738,7 +1739,7 @@
       {
         "version": "v0.2.0",
         "date": "2026-12-31 08:28",
-        "state": "in use",
+        "state": "replaced",
         "what": "The frame holds the covers of his body now, so a fall no longer pushes on the battery, and with walk v3.2 he fell once in 96 simulated homes instead of 14 times.",
         "parts": {
           "head": "v4.14",
@@ -1765,6 +1766,36 @@
           "power button": "v1.2"
         },
         "commit": "a7a674e"
+      },
+      {
+        "version": "v0.2.1",
+        "date": "2027-01-01 02:24",
+        "state": "in use",
+        "what": "The first one with no part that says don't print it yet: a soft strip and stronger plates take his falls, and one page has his 3D model, shopping list and building steps.",
+        "parts": {
+          "head": "v4.14",
+          "face": "v6.2",
+          "neck": "v4.6",
+          "neck links": "v2.7",
+          "body": "v4.3",
+          "tail cover": "v5",
+          "inner frame": "v1.10",
+          "battery cradle": "v3.5",
+          "hips": "v4.4",
+          "hip bracket": "v1.6",
+          "hip blocks": "v3.1",
+          "legs": "v3.2",
+          "thigh cover": "v4.2",
+          "shin plates": "v3.1",
+          "feet": "v3.4",
+          "sole": "v2.1",
+          "wiring": "v6.1",
+          "power board": "v3.3",
+          "walk": "v3.2",
+          "get-up": "v4",
+          "head steadying": "v4.1",
+          "power button": "v1.2"
+        }
       }
     ]
   }
