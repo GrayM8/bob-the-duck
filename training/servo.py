@@ -162,6 +162,7 @@ class Servos:
         self.p = np.array([p_of(model.joint(j).name, chosen) for j in self.joints], dtype=float)
         self.stiff = np.ones(model.nu)  # to make every servo a little different
         self.rough = np.ones(model.nu)
+        self.loose = None  # where the play of each servo's gears stands in qpos, or -1. robot/unlike.py puts some in
         self.reset()
 
     def reset(self):
@@ -185,6 +186,7 @@ class Servos:
     def step(self):
         model, data, servo = self.model, self.data, self.servo
         dt, speed = model.opt.timestep, data.qvel[self.dof]
+        play = 0 if self.loose is None else np.where(self.loose < 0, 0, data.qpos[self.loose])
 
         # The angle it aims for: what it was sent a moment ago, no faster than its top speed.
         if self.aim is None:
@@ -200,9 +202,9 @@ class Servos:
         self.supply_amps = watts / self.volts + servo.idle_amps * self.live[self.on_battery].sum()
         self.volts = max(self.battery.volts - self.battery.ohms * self.supply_amps, 5.0)
         stiffness = servo.stiffness(self.p, self.volts) * self.stiff
-        aim, extra = servo.nudge(self.aim, data.qpos[self.angle], self.volts, stiffness)
+        aim, extra = servo.nudge(self.aim, data.qpos[self.angle] + play, self.volts, stiffness)
         model.actuator_gainprm[:, 0] = stiffness
-        model.actuator_biasprm[:, 0] = stiffness * (aim - data.ctrl) + extra
+        model.actuator_biasprm[:, 0] = stiffness * (aim - play - data.ctrl) + extra
         model.actuator_biasprm[:, 1] = -stiffness
         duty = np.minimum(self.limit * self.share, servo.full_duty) * self.live
         top = servo.most(1.0, self.volts) * duty / servo.full_duty
