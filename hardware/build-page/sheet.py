@@ -10,6 +10,7 @@ its parts here, because each of them gets ordered by itself.
 import argparse
 import csv
 import io
+import re
 from pathlib import Path
 
 import facts
@@ -21,6 +22,12 @@ START = 9  # the first part's row in the sheet, below the sums and the head
 LATER = "If needed"  # the section that isn't in the total
 SITES = {"digikey.com": "DigiKey", "octopart.com": "DigiKey, by way of Octopart", "pololu.com": "Pololu", "waveshare.com": "Waveshare", "adafruit.com": "Adafruit", "jlcpcb.com": "JLCPCB", "homedepot.com": "Any hardware store"}
 SOURCE = {"page": "Price read", "search": "Price from a web search,", "ours": "Price from our note of"}
+
+
+def plain(text: str) -> str:
+    """A cell holds no [words](link), but a spreadsheet finds the address by itself."""
+    return re.sub(r"\[([^]]+)\]\(([^)]+)\)", r"\1 (\2)", text)
+
 
 
 def linked(url: str, words: str) -> str:
@@ -59,7 +66,7 @@ def lines(row: Row) -> list[list]:
         packed = f"Needed: {need}{unit}. One pack holds {size:,g}{unit}." if size > 1 else f"Needed: {need}{unit}." if n != row.need or len(row.packs) > 1 else ""
         name = row.name + ("" if len(row.packs) < 2 else f", pack of {size}" if size > 1 else ", single")
         code = f"Look for {row.code}." if row.code else ""
-        found.append(line(name, n, price, section, where, [f"{row.flag}." if row.flag else "", row.why, packed, code, row.note, source]))
+        found.append(line(name, n, price, section, where, [f"{row.flag}." if row.flag else "", row.why, packed, code, plain(row.note), source]))
     return found
 
 

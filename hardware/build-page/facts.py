@@ -22,7 +22,7 @@ import versions  # noqa: E402
 
 import connections  # noqa: E402
 import wiring  # noqa: E402
-from robot import not_yet  # noqa: E402
+from robot import full_links, not_yet  # noqa: E402
 
 REPO = "https://github.com/GrayM8/bob-the-duck"
 MAIN = REPO + "/blob/main"
@@ -199,7 +199,7 @@ def once(steps: list) -> list[tuple[str, object, list[str]]]:
 
 def first_words(text: str) -> tuple[str, str]:
     """The first sentence, and everything after it."""
-    cut = re.match(r"(.+?[.!?])\s+(?=[A-Z])(.*)", text, re.DOTALL)
+    cut = re.match(r"(.+?[.!?])\s+(?=\[?[A-Z])(.*)", text, re.DOTALL)
     return (cut[1], cut[2]) if cut else (text, "")
 
 
@@ -257,7 +257,7 @@ def notes(robot) -> list[str]:
     coming = "The head's USB cables, ribbons and small wires are still being worked out. What the list has for them is a draft and may change by a few dollars. " if any(one.open for one in connections.ALL) else ""
     said = [f"Nothing has to be bought yet. It's one order, and {NUMBERS[len(checks())].lower()} short checks come with putting him together.", f"{coming}The list and the steps come from his 3D model."]
     if waiting := not_yet(robot.items):
-        said.append("**Don't print these yet:** " + re.sub(r"\]\((?!https?:)([^)]+)\)", rf"]({MAIN}/hardware/model/\1)", waiting))  # its links are for a page in that folder
+        said.append("**Don't print these yet:** " + full_links(waiting))
     return said
 
 

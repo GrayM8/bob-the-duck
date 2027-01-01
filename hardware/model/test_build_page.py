@@ -180,6 +180,29 @@ def test_the_texts_hold_nothing_but_links_and_bold_words(said):
         assert not re.search(r"\]\(|\*\*|</?[a-z]+>", plain), text
 
 
+def test_no_text_names_a_file_without_a_link(said):
+    """Who reads the page doesn't have the repo in front of them. Only a command to type stands there as it is, in bold."""
+    told = [words for row in said["rows"] for words in (row["why"], row["note"])] + [step[key] for step in said["steps"]["list"] for key in ("start", "more")]
+    told += [one[key] for one in said["checks"]["list"] for key in ("how", "goal")] + [one["text"] for one in said["safety"]] + said["notes"]
+    for text in told:
+        rest = re.sub(r"\*\*uv run [^*]+\*\*", "", re.sub(r"\]\([^)]+\)", "]", text))
+        assert not re.search(r"`|\buv run\b|README|\b[\w/-]+\.(py|md|toml|json|png|csv|step|stl)\b", rest), text
+
+
+def test_links_into_the_repo_lead_somewhere(said):
+    """Each file is there, and each heading."""
+    repo = build_page.HERE.parents[1]
+    links = set(re.findall(rf"{facts.REPO}/(?:blob|tree)/main/([^)\"\\\s]+)", json.dumps(said, ensure_ascii=False)))
+    assert len(links) > 10
+    for name, _, heading in (link.partition("#") for link in links):
+        assert (repo / name).exists(), name
+        if heading:
+            page = repo / name / "README.md" if (repo / name).is_dir() else repo / name
+            found = re.findall(r"^#+ (.+)$", page.read_text(encoding="utf-8"), re.MULTILINE)
+            titles = {re.sub(r"[^\w\- ]", "", one.lower()).replace(" ", "-") for one in found}
+            assert heading in titles, f"{name} has no heading #{heading}"
+
+
 def test_the_lengths_are_those_of_the_cable_list(said):
     """Nobody may cut a cable that comes ready-made."""
     import wiring

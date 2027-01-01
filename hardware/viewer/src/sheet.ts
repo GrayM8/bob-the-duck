@@ -61,7 +61,7 @@ function line(row: Row, ticks: Ticks): HTMLElement {
     box,
     h("div", { class: "what" },
       h("label", { for: `tick-${row.id}` }, row.name), ...tags.map((tag) => h("span", { class: "mark" }, tag)),
-      h("p", {}, row.why), row.note ? h("p", { class: "note" }, row.note) : null),
+      h("p", {}, ...said(row.why)), note(row.note)),
     h("div", { class: "many" }, h("b", {}, row.many), row.buy ? h("small", {}, `buy ${row.buy}`) : null),
     h("div", { class: "cost" }, row.cost ? h("b", {}, dollars(row.cost)) : row.flag === "No price yet" ? "no price yet" : "", row.each ? h("small", {}, `${dollars(row.each)} each`) : null),
     h("div", { class: "from" }, ...source(row)),

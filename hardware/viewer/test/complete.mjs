@@ -34,9 +34,9 @@ const rich = (...texts) => ({ texts: texts.filter(Boolean).map(plain), links: te
 
 const FROM = { page: "read", search: "from a web search", ours: "our note of", guess: "guess", list: "Its own list" };
 function row(one) {
-  const texts = [one.name, one.why, one.note, one.flag, one.optional && "optional", one.buy && `buy ${one.buy}`, one.each && `${dollars(one.each)} each`, one.code, FROM[one.how], one.read && one.how !== "list" && day(one.read), one.how !== "list" && one.shop];
+  const texts = [one.name, plain(one.why), plain(one.note), one.flag, one.optional && "optional", one.buy && `buy ${one.buy}`, one.each && `${dollars(one.each)} each`, one.code, FROM[one.how], one.read && one.how !== "list" && day(one.read), one.how !== "list" && one.shop];
   if (one.also) texts.push(one.also.shop, dollars(one.also.price));
-  return { at: `buy-${one.id}`, tab: "shopping", name: one.name, texts: texts.filter(Boolean), values: [one.many, one.cost ? dollars(one.cost) : one.flag === "No price yet" && "no price yet"].filter(Boolean), links: [one.link, one.also?.link].filter(Boolean) };
+  return { at: `buy-${one.id}`, tab: "shopping", name: one.name, texts: texts.filter(Boolean), values: [one.many, one.cost ? dollars(one.cost) : one.flag === "No price yet" && "no price yet"].filter(Boolean), links: [one.link, one.also?.link, ...linksOf(one.why), ...linksOf(one.note)].filter(Boolean) };
 }
 const step = (one, k) => ({
   at: `step-${one.id}`, tab: "build", name: one.title, values: [String(k + 1)], links: [...linksOf(one.start), ...linksOf(one.more)],
@@ -51,7 +51,7 @@ const all = [
   ...sheet.steps.list.map(step),
   ...sheet.shops.map(shop),
   ...sheet.safety.map((one) => ({ in: "safety", name: one.title, values: [], texts: [one.title, plain(one.text)], links: linksOf(one.text) })),
-  ...sheet.checks.list.map((one, k) => ({ in: "checks", name: one.name, values: [String(k + 1)], texts: [one.name, one.how, one.goal], links: [one.link] })),
+  ...sheet.checks.list.map((one, k) => ({ in: "checks", name: one.name, values: [String(k + 1)], texts: [one.name, plain(one.how), plain(one.goal)], links: [one.link, ...linksOf(one.how), ...linksOf(one.goal)] })),
   ...sheet.labels.list.map((one) => ({ in: "labels", name: one.cable, values: [String(one.number), ...one.ends], texts: [one.cable, `${one.cut ?? one.own} mm`], links: [] })),
   ...sheet.questions.map((one) => ({ in: "open", name: one.ask, values: [], texts: [one.ask, one.why], links: [] })),
   ...[["buy", sheet.prices], ["shops", sheet.shops_note], ["checks", sheet.checks.note], ["picture", sheet.wiring.note], ["labels", sheet.labels.note], ["labels", sheet.labels.missing], ["steps", sheet.steps.note]]
