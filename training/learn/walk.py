@@ -1512,13 +1512,17 @@ if __name__ == "__main__":
 
     os.environ["WANDB_MODE"] = "disabled"
     name = "walk"
-    robot = our_robot()
+    robot, runner = our_robot(), MirrorRunner
+    if "--planned" in sys.argv:
+        import recipe
+
+        runner = recipe.checked(MirrorRunner, sys.modules["__main__"], sys.argv)
     register_mjlab_task(
         task_id=name,
         env_cfg=task(robot),
         play_env_cfg=task(robot, play=True),
         rl_cfg=learner(name),
-        runner_cls=MirrorRunner,
+        runner_cls=runner,
     )
     sys.argv = [sys.argv[0], name, *sys.argv[1:]]
     train.main()

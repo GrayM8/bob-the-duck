@@ -34,6 +34,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `judge_edges.py`: walks at rugs and door sills, straight and slanted, and sets off in every direction from standing, after walking and turning, and in front of a wall. A walk can be bad at both although its speeds, gears and shoves look fine: that kept a candidate for walk v3 out.
 - `judge_safety.py`: the limits that keep him and his gears safe were found in simulation: when a fall can't be caught any more, how soon to let go without a servo, how slowly he may get up, and the servos' gain. This tries each of them against others with a new walk, and marks one that doesn't hold any more.
 - `swing.py`: how close to the edge of his foot his swing to the side carries him, for one walk or several
+- `walk_card.py`: the same card for every new state of a walk, next to the walk in use: first whether he walks as fast and lifts his feet as high, then hits, landings, a hand's pushes and the current. Half a minute with `--quick`
 - `compare.py`: the same 576 hard shoves and 850 walks over rugs and uneven tiles for two walks, and how often only one of them made it. For differences too small for `judge.py`: `uv run compare.py new.onnx`
 - `conditions.py`: one walk under some twenty conditions, such as a heavier head, an empty battery or a slippery floor
 - `sole.py`: how the soft sole pushes back, up and sideways, for `judge.py --sole` and for the training. The numbers come from [`squeeze_sole.py`](../hardware/body/frame/squeeze_sole.py).
@@ -51,7 +52,7 @@ uv run rooms.py 5         # look at furnished home number 5
 - `clearance.py`: gaps between moving parts, exact to the real shapes. `sim_shapes.py` takes those shapes out of the simulator, for this and the tools in `hardware/body/`.
 - `rooms.py`: furnished homes to wander in, a different one for every number, with what is hard for a small robot: thin legs, gaps under the sofa and bed, cables, rugs, slippers, somebody's feet and a glass door
 - `sensors.py`: what the depth camera (RealSense D421) and the small distance sensor (ST VL53L8CX) would report in them, with their noise, gaps and blind spots. Every number has its source next to it. The wandering that uses them is in [`robot/`](../robot/).
-- `learn/`: how the walk and the get-up are trained. `over_edges.py` there drives a thousand robots at once over sills and rugs, to sort out many states in minutes, and `play_falls.py` starts the training's simulator in the moments before falls that `robot/keep_falls.py` has kept.
+- `learn/`: how the walk and the get-up are trained. `recipe.py` there reads back what a training really runs with, `over_edges.py` drives a thousand robots at once over sills and rugs, to sort out many states in minutes, and `play_falls.py` starts the training's simulator in the moments before falls that `robot/keep_falls.py` has kept.
 - `open_duck/`: files from the Open Duck Mini project, unchanged. See [IMPORTS.md](../IMPORTS.md).
 
 **The simulated robot weighs what the [3D model](../hardware/model/) says,** section by section, with every screw, wire and servo. It has the shapes of our printed parts from there too: `printed/` holds all that `hardware/body/shell/` doesn't have as it is today. After a change there, `uv run simulation.py --write` in `hardware/model/` puts the new weights, places and shapes in, and a test fails until that is done. Differences of up to 1 mm or 5% of a part's volume don't count. Only soles, servos, horns and bearings are still those of the published robot. The policies were trained with every section 10 % lighter to 22 % heavier, so a few grams don't matter. After more than that, judge them again.
@@ -180,7 +181,7 @@ Most of those he falls after come straight from behind or from the side at 0.6 m
 | **Hard steps and loads count twice when he walks backward** | The hardest landing went from 106 to 91 N |
 | **Beyond 2.3 times his weight a hard step counts six times** | No clear change, 92 to 93 N |
 | **The mean of five states, 50 steps apart** | It lands softer than each of them, with 89 N instead of 91 to 100, and the worst single robot gets 66 hits instead of 96 to 324. The worst way, 47, lies between theirs |
-| Shoves up to 0.7 m/s instead of 0.5 | No better at shoves, and landings of up to 122 N |
+| Meant as harder shoves, up to 0.7 m/s | They weren't harder, which only came out a day later: both trainings had up to 0.75. So nothing but more training brought the landings of up to 122 N |
 | Half of the shoves about as hard as he can just take, from any side | No better at shoves, but it lands softer, with 77 to 87 N |
 | Walking backward more often | 27 hits instead of 47, but 8 of 576 shoves fewer |
 
@@ -254,6 +255,57 @@ On December 31, 2026 the training went on for six hours with a cost for every wa
 - **Where the current goes:** the servos take 4.6 W for only being switched on. Standing adds 2.3 W, walking about 11 to 14, a third or more of that in the joints that swing the legs forward and back.
 - **What would help more:** each watt less in the head is worth about 4 minutes, as much as the best of these walks.
 - **The second state looked like the best start for the next walk,** because it survives more shoves than v3.2 and hardly falls. On the corrected sole it still does, 1037 of 1152 against 1008, and it didn't fall in four hours on the four soles. But it hangs twice as often there, at 201 of 3081 edges against 98 of 3161, gets 69 hard hits when it stops and goes, more than the 60 allowed, and hangs too often at each of the four low edges on the plain floor. So the next training starts from v3.2. The recipe, the four walks and all measurements are in the branch [`less-current-try`](https://github.com/GrayM8/bob-the-duck/tree/less-current-try).
+
+### Staying up when a hand pushes him, only as a trial
+
+In the night to January 1, 2027 the training went on from walk v3.2 for six hours, with a hand that pushes him for half a second now and then. The best state falls about a third as often when a hand pushes his head. But it hangs at edges more often, so walk v3.2 stays. All of this is simulated.
+
+| | Gate, set before | Best state, step 7,800 | Walk v3.2 |
+|---|---|---|---|
+| Falls of 72 when a hand pushes his head with 3 N while he walks / at 72 other moments | 12 | **9 / 10** | 25 / 27 |
+| The same at head and trunk, standing and walking, of 96: 3 N / 5 N / 8 N | no more than v3.2 | **3 / 36 / 76** | 7 / 49 / 83 |
+| Sudden shoves survived, of 1,152 | no worse beyond chance | 992, chance alone gives that 17 times in 100 | 1008 |
+| Hard hits a minute, the worst way | 60 | 34 | 26 |
+| Hardest landing | 90 N | 86 N | 89 N |
+| Current on his day | 1.17 A | 1.14 A | 1.17 A |
+| **Hangs at edges on five floors, on the graphics card** | no worse beyond chance | **1,467 of 31,026** | **1,146 of 30,922** |
+| **Hangs at edges on the four soles, driven about for four hours** | no worse beyond chance | **253 of 3,176** | **98 of 3,161** |
+| Falls at edges, on the graphics card | no more | 18 | 30 |
+| Loads on the legs (`measure_loads.py compare`) | 10 % harder at most | 14 % at the hip's side joint, in hard falls | |
+
+**Why it hangs more often: a third of it is its speed, the rest is how it sets its feet.** Told the same, it goes slower than v3.2, 0.27 instead of 0.29 m/s when told 0.25, and a slower walk hangs more often. On the graphics card it hangs 28 % more often. At the same real speed, 0.23 to 0.28 m/s, it's still 18 %: 21 % at sills and 10 % at rugs. Driven about in curves and with stops it's more than twice as often, and there nobody has split the two. So a later training needs the right speed from the start, and edges and a small hand in the same lesson. For this v3.2's hangs were worked out between the speeds it was measured at, and for the fastest pair a little beyond them.
+
+**Two of its gates were eased after its first numbers were known,** so take it with a grain of salt. It turned 7 to 12 % too fast, and lifted its feet 0.2 mm too little in curves. For that two rules were added at 23:47 on December 31: a fixed factor on the turning he is told may come with a walk, if all tests are run again with it. And a lift within 3 % of the limit may pass if his edges do. The factor, 0.83, was enough, the second rule wasn't needed. The shoves and pushes were then repeated at moments nobody had picked the state by: 498 of 576 shoves, v3.2 503.
+
+**Hand and sudden shoves pull against each other.** Each state along the way, on the same pushes and shoves:
+
+| State | 3 N at the head, falls of 72 | Shoves survived, of 576 |
+|---|---|---|
+| Walk v3.2 | 25 | **505** |
+| 7,500: a hand of up to 5.5 N every 3.5 s, shoves up to 0.5 m/s instead of 0.75 | 10 | 472 |
+| 7,900: the same for longer | 13 | 447 |
+| 8,200: shoves up to 0.75 m/s again | 14 | 457 |
+| The mean of step 7,500 and v3.2 | 20 | 483 |
+| On from that mean to 7,700: a hand of up to 4.5 N, shoves up to 0.75 m/s | **8** | 480 |
+| 7,800: 100 steps later | 10 | 493 |
+
+One more round, with shoves twice as often and the hand less often, didn't get further: 7 and 18 falls at its first two states, and it hangs at edges just as often, 1,421 times of 29,414. So 100 steps more or less make a big difference, and the best of many states always looks a little better than it is.
+
+**A layer above the walk that catches him doesn't work either.** It would notice a push by the motion sensor and tell walk v3.2 a speed for about a second. Told to go along with the push, he falls more often, 33 to 57 times of 72 instead of 25. Told to stop, he falls 13 times if that comes 0.1 s after the push begins, but 27 times after 0.3 s. And the sensor only notices it after 0.4 s. To notice even half of the pushes in time, it would give about 120 false alarms an hour at edges.
+
+**Slower is a little safer, standing much more.** Walk v3.2, falls of 144 pushes at the head, the 72 from above and 72 at other moments:
+
+| Told to go | Really goes | 3 N | 5 N |
+|---|---|---|---|
+| 0.25 m/s | 0.26 m/s | 52 | 133 |
+| 0.15 m/s | 0.21 m/s | 36 | |
+| 0.10 m/s | 0.16 m/s | 31 | 135 |
+| 0.05 m/s | 0.09 m/s | 45 | |
+| stand | 0 | 6 | 72 |
+
+Stopping or slowing down when people are near was considered and isn't wanted.
+
+**Four settings did something else than they were thought to** in that night: harder shoves that weren't, gentler costs that also eased the ones for shuffling, a weight that started 30 times too low, and a heavier recipe than the one in main. Since then [`learn/recipe.py`](learn/recipe.py) reads everything back before a training starts, and [`walk_card.py`](walk_card.py) checks speeds and feet of every state before anything else. The recipe, 15 states, all cards and the scripts are in the branch [`a-hand-try`](https://github.com/GrayM8/bob-the-duck/tree/a-hand-try).
 
 ### A sole cut from a sheet, only as a trial
 
@@ -338,6 +390,8 @@ uv run walk.py
 ```
 
 `uv run walk.py 2>&1 | tee walk.log` keeps what it prints, and `python progress.py walk.log` says how far it is, how long it still takes and how it has developed.
+
+**Change one thing at a time, and write it down first.** With `--planned plan.txt --recipe main.json`, `walk.py` reads the finished setup back and only starts if it differs from main's recipe in exactly what the plan says, see [`learn/recipe.py`](learn/recipe.py). Then look at every new state with `uv run walk_card.py new.onnx`: the numbers of a training can look better and better while he only shuffles.
 
 The result lands in `learn/logs/rsl_rl/walk/`: a state every 100 steps, and the newest one as an `.onnx` file. `uv run export.py` makes one from any other state, or from the mean of several. Let `pick_walk.py` find the best of them, copy it over `walk.onnx`, then run the tests and take it for a drive. To go on from a saved state: `uv run walk.py --agent.resume True --agent.load-run <folder> --agent.load-checkpoint model_3950.pt`.
 
