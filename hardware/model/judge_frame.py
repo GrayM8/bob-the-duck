@@ -16,10 +16,12 @@
 2. It draws the parts and solves each one that has changed (strength.py).
 3. It judges each of them in every single walk, get-up and fall, as it happened and mirrored (worst_falls.py). The table names
    the one that decides. Each part's map for the viewer goes into stress/ (stress_map.py). Commit it with the verdict.
+4. Where a part is the same on both sides, it compares left and right in the hardest fall (check_sides.py). If they differ by more than
+   5%, or if a finer mesh still changes the numbers, the table says so.
 
 Stop it whenever you like. It saves the recording once a minute and every part when it is done, and starts again from
-there. With 4 processors the recording takes one to two hours, and a part two to fifteen minutes:
-one that comes near its limit is solved again with a finer mesh there.
+there. With 4 processors the recording takes one to two hours. Each part is solved again with finer meshes at its weakest places
+until the numbers settle. That takes ten minutes to an hour or two, and several hours for the hip carrier and the front deck.
 """
 
 import argparse
@@ -90,6 +92,8 @@ NAMES = {
     "right_foot_plate": ("Foot plate",),
     "bearing_mount": ("Bearing holder in the head", "head_bearing_mount"),
 }
+SETTLED = 0.03  # a number counts as it is once the next finer mesh changes it by less than this, as in strength.py
+SAME_ON_BOTH_SIDES = "trunk_bottom", "trunk_top", "trunk_top_back", "battery_cradle", "head_servo_mount", "bearing_mount"
 WORDS = {"steps": "ordinary steps", "walk": "hardest walking", "getup": "getting up", "stall": "blocked servo", "fall": "a fall", "drop10": "10 cm drop", "drop20": "20 cm drop"}
 
 
@@ -140,8 +144,13 @@ def stamp(part: str) -> str:
 
 
 def saved(part: str) -> dict:
+    """A part's verdict, {} if it has none. If the finest mesh still changed its numbers by more than SETTLED, they count less that change."""
     file = OUT / f"{part}.json"
-    return json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+    r = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+    if r.get("change", 0) > SETTLED and "worst" in r:
+        for case in (r[c] for c in CASES):
+            case.update({k: case[k] * (1 - r["change"]) for k in ("margin", "hardest") if k in case})
+    return r
 
 
 def solved(part: str) -> Path:
@@ -154,11 +163,16 @@ def judge(part: str, threads: int, keep: bool):
     now, answer = stamp(part), OUT / f"{part}.part"
     answer.unlink(missing_ok=True)
     command = ["uv", "run", "stress_map.py", part, "--shape", str(shape(part)), "--material", PARTS[part][0], "--keep", "--json", str(answer)]
-    done = subprocess.run(command, cwd=HERE, env=os.environ | {"THREADS": str(threads)}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
-    print(done.stdout, flush=True)
+    said = OUT / f"{part}.log"  # to look at while it runs: a large part takes hours
+    with said.open("w", encoding="utf-8") as log:
+        subprocess.run(command, cwd=HERE, env=os.environ | {"THREADS": str(threads), "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1"}, stdout=log, stderr=subprocess.STDOUT)
+    print(said.read_text(encoding="utf-8", errors="replace"), flush=True)
     found = json.loads(answer.read_text(encoding="utf-8"))[part] if answer.exists() else {}
     answer.unlink(missing_ok=True)
     (OUT / f"{part}.json").write_text(json.dumps({"stamp": now, **found}, indent=1), encoding="utf-8")
+    if found.get("singles") and part in SAME_ON_BOTH_SIDES:
+        done = subprocess.run(["uv", "run", "check_sides.py", part], cwd=HERE, env=os.environ | {"THREADS": str(threads)}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+        print(done.stdout, flush=True)
     if found and not keep:
         solved(part).unlink(missing_ok=True)
 
@@ -195,6 +209,11 @@ def table(parts: list[str]) -> str:
             rest.append(f"| {called(part)} | {PARTS[part][0]} | {'failed, see above' if r else 'not judged yet'} |" + " |" * (len(head) - 3))
             continue
         doubt = "" if r.get("singles") else ", ONLY A SELECTION"
+        if r.get("change", 0) > SETTLED:
+            doubt += f", less {r['change']:.0%} because the finest mesh still changed it by that much"
+        if two := [v for v in r.get("sides", {}).values() if isinstance(v, float)]:
+            if (differ := max(two) / min(two) - 1) > 0.05:
+                doubt += f", left and right differ by {differ:.0%} (check_sides.py)"
         old = "" if shape(part).exists() and r["stamp"] == stamp(part) else ", but something has changed since"
         cells = [f"{called(part)}{doubt}{old}", PARTS[part][0]]
         for c, k in CASES.items():

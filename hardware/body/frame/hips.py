@@ -11,10 +11,13 @@ wall, open upward through a gap in the roof. The cable from the power board to t
 over the roof under two cable ties, and down round the end of the roof into the thigh.
 
 It prints upside down, lying on the roof: then the only support is a low one under the two arms.
+
+After a change run three checks in ../../model: check.py, leg_room.py, because the covers need 3 mm of air in every pose, and wire_check.py,
+because the knee's cable passes close behind the rear arm.
 """
 
 import sys
-from math import cos, radians, sin
+from math import asin, atan2, ceil, cos, degrees, hypot, radians, sin, sqrt
 from pathlib import Path
 
 from build123d import Cone, Cylinder, Plane, Polyline, Pos, Rot, export_step, extrude, make_face
@@ -38,7 +41,16 @@ HIGH = 15.3  # z of the arms' upper edge
 ARM = 7.5  # thickness of the arms at the horns
 GRIP = 5.2  # plastic under the heads of the horns' screws, M3 x 8
 WALL = 55.0, 65.0  # y of the wall's two faces
-NECK = 14.0, 50.9, 13.9  # the hollow corner between the rear arm and the roof: its radius, y of the plastic beside it, and z where the round ends
+NECK, NECK_TOP = 15.0, 13.9  # the hollow corner between the rear arm and the roof: its radius, and z where the round ends
+TIP = -44.5, 1.2, 0.3  # the small round at its lower end: x from where on outward it is large, its radius there, and farther in
+PLUGS, PLUG_AIR = [(48.33, 7.4), (50.01, 12.0)], 0.72  # y and z of the corner of the hip side servo's plug at the furthest lean, below and above, and how much air it gets
+RING = 10.75  # radius of the plastic round the free horn, above the arm
+BEHIND = [(-44.3, 41.0), (-48.0, 44.7), (-51.0, 48.9), (-51.0, 54.4), (-46.1, 59.3)]  # x and y of the rear arm's outside, thicker toward the wall. The knee's cable passes it
+BELOW = [(-44.3, 41.0), (-48.0, 44.7), (-55.0, 48.7), (-54.9, 50.2), (-53.2, 52.0), (-51.6, 54.0), (-46.1, 59.5)]  # the same farther down, where the cable is farther out. The covers get 3 mm in every pose
+CABLE = [(-40, 12.0), (-50.5, 12.0), (-55.2, 4.0), (-55.2, -20), (-40, -20)]  # x and z: the slant between the two
+SLOPE = [(REAR + 1.1, -9.35), (REAR, -11.0), (REAR - 2, -14.0), (REAR - 2, -25), (REAR + 1.1, -25)]  # x and z of what the hip carrier's bearing ring takes off the rear arm's inner edge
+CORNER = [(-0.1, 53.2), (0.3, 53.9), (1.1, 54.7), (2.2, 55.05)]  # the round inside corner between the front arm and the wall: how far off the arm, and y
+REAR_CORNER = [(-0.1, 52.3), (0.04, 52.85), (0.35, 53.45), (0.8, 53.95), (1.45, 54.4), (2.3, 54.75), (3.3, 54.95), (4.5, 55.05)]  # fuller behind, 0.5 mm from the lower hip block
 SHAFT = -27.0, -17.0, 61.6  # behind the wall, where the cable goes down to the servo's plug: x of its sides, and y of the wall there
 CLIP = -23.0, 11.0, 14.0  # x of the cable's middle in its clip, and the clip's lower and upper end. Above it the loose loop begins
 BLOCK = -16.8  # x where the solid block between the wall and the servo ends
@@ -74,11 +86,16 @@ def ring(r, a0, a1, step):
     return [(LEAN[0] + r * cos(radians(a)), LEAN[1] + r * sin(radians(a))) for a in range(a0, a1 + 1, step)]
 
 
+def bend(middle, r, a, b, n):
+    """Points on a circle from one angle to another, in radians, as (y, z)."""
+    return [(middle[0] + r * cos(a + (b - a) * k / n), middle[1] + r * sin(a + (b - a) * k / n)) for k in range(n + 1)]
+
+
 def horn_holes(face, out):
     """Four screws into a horn, with round seats for their heads, and in the middle a hole that lets the horn's own screw through, head and
     all: that one goes in last, because the arms can't pass over its head."""
     y, z = LEAN
-    far = face + out * 16
+    far = face + out * 20
     cut = bar(y, z, 7.6, *sorted((face - out, far)))
     for dy, dz in ((7, 0), (-7, 0), (0, 7), (0, -7)):
         cut += bar(y + dy, z + dz, 3.2, *sorted((face - out, far))) + bar(y + dy, z + dz, 6.5, *sorted((face + out * GRIP, far)))
@@ -93,13 +110,30 @@ def shaft_way():
     return across([(y - side, z - side), (y + side, z + side), (y + side - long, z + side + long), (y - side - long, z - side + long)], REAR - 1.1, REAR + 0.1)
 
 
+def hollow(tip):
+    """The hollow corner's outline as (y, z): a large round that passes the plug's corner as closely as it may, and a small one, tip, where it
+    meets the ring round the horn. The small one touches the large one from inside and the ring from outside."""
+    (y0, z0), (y1, z1) = PLUGS
+    half = hypot(y1 - y0, z1 - z0) / 2
+    far = sqrt((NECK - PLUG_AIR) ** 2 - half**2)
+    big = (y0 + y1) / 2 - far * (z1 - z0) / 2 / half, (z0 + z1) / 2 + far * (y1 - y0) / 2 / half  # the middle of the large round
+    away = hypot(big[0] - LEAN[0], big[1] - LEAN[1])
+    ahead = (away**2 + (RING + tip) ** 2 - (NECK - tip) ** 2) / 2 / away
+    aside = sqrt((RING + tip) ** 2 - ahead**2)
+    y, z = (big[0] - LEAN[0]) / away, (big[1] - LEAN[1]) / away
+    small = LEAN[0] + y * ahead + z * aside, LEAN[1] + z * ahead - y * aside
+    turn, end = atan2(small[1] - big[1], small[0] - big[0]), atan2(LEAN[1] - small[1], LEAN[0] - small[0])
+    corner = bend(big, NECK, asin((NECK_TOP - big[1]) / NECK), turn, 16) + bend(small, tip, turn, end, 8)[1:]
+    first = ceil(degrees(atan2(small[1] - LEAN[1], small[0] - LEAN[0]))) + 1
+    return [*ring(RING, first, 163, 2), (0, 14), (0, 40), (52.6, 40), (corner[0][0] + 1.7, NECK_TOP + 1.7), *corner]  # above it the servo's case passes
+
+
 def plug_way():
-    """Room behind the rear arm for the two plugs of the hip side servo while the leg leans, and for their cables going up. When he gets up,
-    the arm's pull goes round this hollow corner up to the roof and tears at the layers there. So the round is as large and the plastic
-    beside it as deep as the plugs let it: 0.7 mm at the furthest lean."""
-    r, end, z = NECK
-    corner = [(end - r + r * sin(radians(a)), z - r * cos(radians(a))) for a in range(90, 34, -5)]
-    return across([*ring(10.75, 17, 163, 2), (0, 14), (0, 40), (52.6, 40), (52.6, z + 1.7), *corner], -60, REAR + 0.01)  # above it the servo's case passes
+    """Room behind the rear arm for the two plugs of the hip side servo while the leg leans, and for their cables going up. When he gets up
+    or walks backward, the arm's pull goes round this hollow corner up to the roof and tears at the layers there, the most at the arm's inner
+    face. There a round at the lower end would only bring the pull closer. Behind the plugs the end would be a notch in the arm's outside."""
+    behind, tip, sharp = TIP
+    return across(hollow(sharp), behind, REAR + 0.01) + across(hollow(tip), -60, behind)
 
 
 def bevel(face, out, start, deep, lean):
@@ -117,8 +151,9 @@ def rounding(y, way, x0, x1, r=5.0):
 def arms():
     side = across([(50.5, HIGH), *ring(10.9, 110, 240, 5), (52.6, BASE), (110, BASE), (110, HIGH)], -60, 20)
     front = [(FRONT, 20), (FRONT + ARM, 20), (FRONT + ARM, 65), (FRONT, 65)]
-    rear = [(REAR, 20), (REAR - ARM, 20), (REAR - ARM, 41.0), (-48.0, 44.7), (-51.0, 48.9), (-51.0, 54.4), (-46.1, 59.3), (-46.1, 65), (REAR, 65)]  # thicker toward the wall
-    return side & (flat(front, BASE, HIGH) + flat(rear, BASE, HIGH))
+    rear = [(REAR, 20), (REAR - ARM, 20), *BEHIND, (-46.1, 65), (REAR, 65)]
+    low = [(REAR, 20), (REAR - ARM, 20), *BELOW, (-46.1, 65), (REAR, 65)]
+    return side & (flat(front, BASE, HIGH) + flat(rear, BASE, HIGH) + (flat(low, BASE, HIGH) & along(CABLE, 20, 65)))
 
 
 def wall():
@@ -129,7 +164,8 @@ def wall():
     lower = {REAR: [(-0.1, 54.7), (3.3, 57.7), (6.3, 59.7), (9.3, 61.4), (12.3, 62.4), (14.8, 63.0)], FRONT: [(-0.1, 52.2), (3.5, 56.2), (6.5, 58.8), (9.5, 60.6), (12.5, 62.0), (16.0, 63.0)]}
     for (x, corner), way in zip(lower.items(), (1, -1)):
         shape += flat([*((x + way * dx, y) for dx, y in corner), (x + way * corner[-1][0], 63.1), (x - way * 0.1, 63.1)], BASE, -1.5)
-        shape += flat([(x + way * dx, y) for dx, y in ((-0.1, 53.2), (0.3, 53.9), (1.1, 54.7), (2.2, 55.05), (-0.1, 55.1))], -4.3, HIGH)
+    shape += flat([(FRONT - dx, y) for dx, y in [*CORNER, (-0.1, 55.1)]], -4.3, HIGH)
+    shape += flat([(REAR + dx, y) for dx, y in [*REAR_CORNER, (-0.1, 55.1)]], -5, HIGH) & across([(50, HIGH), (50, -6.55), (55.05, -1.5), (55.2, -1.5), (55.2, HIGH)], -40, -30)  # it runs out where the wall slopes back
     return shape & along(RIM, 50, outer)
 
 
@@ -204,7 +240,7 @@ def bracket():
         shape -= Pos(x, y, TOP + 0.9) * Rot(0, 0, -off) * Rot(90, 0, 0) * (Cylinder(5.0, 3.2) - Cylinder(3.4, 4))
     for (x, z), grip in zip(CASE_SCREWS, CASE_GRIP):
         shape -= rod(x, z, 2.5, FACE - 1, 120) + rod(x, z, 4.0, FACE + grip, 120)
-    return shape - horn_holes(FRONT, 1) - horn_holes(REAR, -1) - shaft_way() - plug_way() - bevel(REAR, -1, 10.6, 1.8, 1.55) - bevel(FRONT, 1, 11.8, 0.8, 2.0)
+    return shape - horn_holes(FRONT, 1) - horn_holes(REAR, -1) - shaft_way() - plug_way() - (bevel(REAR, -1, 10.6, 1.8, 1.55) & along(SLOPE, 10, 60)) - bevel(FRONT, 1, 11.8, 0.8, 2.0)
 
 
 # ---------------------------------------------------------------- the lower hip block

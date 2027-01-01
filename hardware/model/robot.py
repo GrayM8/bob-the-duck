@@ -259,9 +259,9 @@ def button() -> list[Item]:
 
 
 # Parts that shouldn't be printed yet, because something about them will still change, and what that is, as a sentence
-NOT_YET: tuple[str, ...] = ("trunk_top_front", "left_hip_bracket", "right_hip_bracket", "neck_head_link", "nod_cheek", "head_neck_link", "head_yoke")
-WHY_NOT = ("Front deck and hip bracket are a little too weak and get stronger. The two neck links have little to "
-           "spare and are being judged once more: [our parts, weakest first](LOADS.md#our-parts-weakest-first).")
+NOT_YET: tuple[str, ...] = ("trunk_top_front",)
+WHY_NOT = ("In the hardest fall it's a little too weak beside the hip servos' upper screws, and it's being made "
+           "stronger there: [our parts, weakest first](LOADS.md#our-parts-weakest-first).")
 
 
 ON_GITHUB = "https://github.com/GrayM8/bob-the-duck/blob/main/hardware/model/"

@@ -237,7 +237,7 @@ def mesh_solid(path, size, spots, drill=()):
             b = F.add("Ball"); balls.append(b)
             for k, x in dict(VIn=s, VOut=size, XCenter=c[0], YCenter=c[1], ZCenter=c[2], Radius=r, Thickness=3 * size).items(): F.setNumber(b, k, x)
         if balls: m = F.add("Min"); F.setNumbers(m, "FieldsList", balls); F.setAsBackgroundMesh(m)
-        for k, x in dict(MeshSizeMax=size, MeshSizeMin=size / 8, MeshSizeFromCurvature=14, Algorithm=6, Algorithm3D=10, Optimize=1).items(): gmsh.option.setNumber(f"Mesh.{k}", x)
+        for k, x in dict(MeshSizeMax=size, MeshSizeMin=min([size / 8, *(s for _, _, s in spots)]), MeshSizeFromCurvature=14, Algorithm=6, Algorithm3D=10, Optimize=1).items(): gmsh.option.setNumber(f"Mesh.{k}", x)
         try: gmsh.model.mesh.generate(3)
         except Exception: gmsh.option.setNumber("Mesh.Algorithm3D", 1); gmsh.model.mesh.clear(); gmsh.model.mesh.generate(3)   # slower, but copes with thin gaps
         tag, xyz, _ = gmsh.model.mesh.getNodes(); at = np.zeros(int(tag.max()) + 1, int); at[tag.astype(int)] = np.arange(len(tag))
@@ -265,14 +265,16 @@ def mesh_surface(v, f, size, spots):
     raise RuntimeError(f"could not mesh it: {why}")
 
 SHARP = 1.1   # mm: with a mesh as fine as this, the stress is really averaged over 1 mm, and not over the 2 to 3 mm that a coarse mesh needs
+FINER, SETTLED = ((.6, .75), (.3, .75), (.15, .9)), .03   # mm: the next meshes where a part is weakest, at all places above this share of its highest stress. And how little its numbers may change from one mesh to the next. See settle()
 
 def boundary(T):
     f = np.vstack([T[:, i] for i in ([1, 2, 3], [0, 3, 2], [0, 1, 3], [0, 2, 1])]); _, i, n = np.unique(np.sort(f, 1), axis=0, return_index=True, return_counts=True)
     return f[i[n == 1]]
 
 def mesh(shape, holds, size=2.5, fine=.7, drill=(), finer=()):
-    """shape: a path to brep, step, stl or obj, (points, triangles), or a build123d solid. finer: more places where it has to be fine."""
-    spots = [*fine_spots(holds, fine), *((np.asarray(at, float), 3.0, SHARP) for at in finer)]
+    """shape: a path to brep, step, stl or obj, (points, triangles), or a build123d solid. finer: more places where it has to be fine, each a
+    point, or a point and how fine. Without that it's SHARP."""
+    finer = [(at[0], at[1]) if len(at) == 2 else (at, SHARP) for at in finer]; spots = [*fine_spots(holds, fine), *((np.asarray(at, float), 3.0 if s > .5 else 2.0 if s > .2 else 1.5, s) for at, s in finer)]
     if hasattr(shape, "tessellate"):
         import tempfile; from build123d import export_brep
         path = Path(tempfile.mkdtemp()) / "part.brep"; export_brep(shape, str(path)); shape = path
@@ -280,6 +282,27 @@ def mesh(shape, holds, size=2.5, fine=.7, drill=(), finer=()):
         if Path(shape).suffix.lower() in (".brep", ".step", ".stp"): return mesh_solid(shape, size, spots, drill)
         import trimesh; m = trimesh.load(shape, force="mesh"); shape = m.vertices, m.faces
     return mesh_surface(*shape, size, spots)
+
+
+def spread(a, step):
+    """Points all over the triangles, no farther apart than step. The corners alone would say that a place above the middle of a large triangle
+    is far from it, and how far depended on the mesh."""
+    n = np.maximum(np.ceil(np.linalg.norm(a - np.roll(a, 1, axis=1), axis=2).max(1) / step), 1).astype(int); out = []
+    for k in np.unique(n): i, j = np.array([(i, j) for i in range(k + 1) for j in range(k + 1 - i)]).T / k; out.append(np.einsum("pc,tcx->tpx", np.c_[i, j, 1 - i - j], a[n == k]).reshape(-1, 3))
+    return np.concatenate(out)
+
+
+def under(points, a, depth):
+    """Moves the points that lie less than `depth` under any part of the surface down to that depth. a: the surface's triangles. Without this the
+    stress was read ever closer to the surface beside an edge, and with every finer mesh in between, and so it grew with the mesh."""
+    from trimesh.triangles import closest_point
+    points = points.copy(); tree = cKDTree(a.mean(1)); k = min(16, len(a)); near = np.flatnonzero(tree.query(points, workers=THREADS)[0] < depth + 1.5 * np.linalg.norm(a - a.mean(1)[:, None], axis=2).max(1).max())
+    for _ in range(6 if depth else 0):
+        if not len(near): break
+        some = points[near]; which = tree.query(some, k=k, workers=THREADS)[1].reshape(len(some), k); on = closest_point(a[which.ravel()], np.repeat(some, k, axis=0)).reshape(len(some), k, 3)
+        away = some[:, None] - on; d = np.linalg.norm(away, axis=2); i = d.argmin(1); d, away = d[np.arange(len(d)), i], away[np.arange(len(d)), i]; short = (d < .99 * depth) & (d > 1e-6)
+        points[near[short]] += (away[short] / d[short, None]) * (depth - d[short])[:, None]; near = near[short]
+    return points
 
 
 # ------------------------------------------------------------------ the part, solved once per patch
@@ -310,7 +333,7 @@ class Part:
         self.material = m = MATERIALS[material] if isinstance(material, str) else material
         self.P, self.T = P, T = mesh(shape, holds, size, fine, drill, finer) if not (isinstance(shape, tuple) and shape[1].shape[1] == 4) else tidy(*shape)
         self.tris = boundary(T); self.patches = patches(P, self.tris, holds); self.owners = list(holds); self.second = second
-        self.solid = self.filled()
+        self.finer = finer; self.solid = self.filled()
         say(f"{name}: {len(T)} tetrahedra, {len(self.patches)} patches", end="", flush=True)
         self.solve(m); say(f", solved in {time.time() - t0:.0f} s", flush=True)
 
@@ -369,7 +392,7 @@ class Part:
             lift = np.linalg.solve(G, modes @ F.T).T   # what doesn't balance is carried by the part's own weight, spread out: F - lift @ mass
             I = ng.comp.IntegrationRuleSpace(M, order=1); at = ng.dx(intrules=I.GetIntegrationRules()); t = I.TestFunction()   # the points inside the elements where the stress is right
             def points(form): f = ng.LinearForm(I); f += form * t * at; f.Assemble(); return f.vec.FV().NumPy().copy()
-            size = points(1); gauss = np.array([points(q) for q in (ng.x, ng.y, ng.z)]).T / size[:, None]; near, weight = self.averages(gauss, I.ndof // M.ne); flex, S, moves = [], [], []
+            size = points(1); gauss = np.array([points(q) for q in (ng.x, ng.y, ng.z)]).T / size[:, None]; weight = self.averages(gauss, I.ndof // M.ne); flex, S, moves = [], [], []
             def rows(k):
                 f = ng.BilinearForm(trialspace=V, testspace=I); f += (Cc * strain(u))[k] * t * at; f.Assemble(); dof, on, much = (np.array(q) for q in f.mat.COO()); return csr_matrix((much / size[dof], (dof, on)), shape=(I.ndof, V.ndof))
             stress = [rows(k) for k in range(6)]
@@ -401,12 +424,20 @@ class Part:
         blur radius (or the nearest few). A plain mean would miss how bending grows toward the surface."""
         a = self.P[self.tris]; n = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); inward = np.zeros_like(self.P)
         for k in range(3): np.add.at(inward, self.tris[:, k], -n)
-        at = self.P + self.depth * inward / np.maximum(np.linalg.norm(inward, axis=1), 1e-9)[:, None]
-        vol = np.repeat(quality(self.P, self.T)[0] / per, per); d, i = cKDTree(gauss).query(at, k=64, workers=THREADS)
-        reach = np.maximum(self.blur, 1.2 * d[:, 11])[:, None]; self.reach = reach[:, 0]; w = vol[i] * np.maximum(1 - (d / reach) ** 2, 0); w /= w.sum(1, keepdims=True)
-        X = np.concatenate([np.ones((*i.shape, 1)), (gauss[i] - at[:, None]) / reach[..., None]], -1); N = np.einsum("nk,nka,nkb->nab", w, X, X)
-        N += np.diag([0, 2e-3, 2e-3, 2e-3]); w = w * np.einsum("nka,na->nk", X, np.linalg.solve(N, np.tile(np.eye(4)[0], (len(N), 1))[..., None])[..., 0])
-        return i, csr_matrix((w.ravel(), i.ravel(), np.arange(0, i.size + 1, i.shape[1])), shape=(len(self.P), len(gauss)))
+        at = under(self.P + self.depth * inward / np.maximum(np.linalg.norm(inward, axis=1), 1e-9)[:, None], a, self.depth)
+        vol = np.repeat(quality(self.P, self.T)[0] / per, per); tree = cKDTree(gauss); reach = self.reach = np.maximum(self.blur, 1.2 * tree.query(at, k=12, workers=THREADS)[0][:, 11]); found, left, k = [], np.arange(len(at)), 64; self.points, self.far = np.zeros(len(at), int), np.zeros(len(at))
+        while len(left):   # every point within reach has to count: where the mesh is fine that's hundreds, and with only the nearest 64 the ball would shrink with the mesh
+            k = min(k, len(gauss)); rest = []
+            for some in np.array_split(left, len(left) * k // 2_000_000 + 1):
+                d, i = tree.query(at[some], k=k, workers=THREADS); all_in = (d[:, -1] >= reach[some]) | (k == len(gauss)); rest.append(some[~all_in]); some, d, i = some[all_in], d[all_in], i[all_in]
+                r = reach[some][:, None]; self.points[some], self.far[some] = (d < r).sum(1), np.where(d < r, d, 0).max(1, initial=0); w = vol[i] * np.maximum(1 - (d / r) ** 2, 0); w /= w.sum(1, keepdims=True)
+                X = np.concatenate([np.ones((*i.shape, 1)), (gauss[i] - at[some][:, None]) / r[..., None]], -1); N = np.einsum("nk,nka,nkb->nab", w, X, X)
+                N += np.diag([0, 2e-3, 2e-3, 2e-3]); w = w * np.einsum("nka,na->nk", X, np.linalg.solve(N, np.tile(np.eye(4)[0], (len(N), 1))[..., None])[..., 0])
+                n, m = np.nonzero(w); found.append((some[n], i[n, m], w[n, m]))
+            left = np.concatenate(rest); k *= 4
+        every = tree.query_ball_point(at, reach * (1 - 1e-9), workers=THREADS, return_length=True); assert (self.points >= every).all(), f"the stress is averaged over {(self.points / every).min():.0%} of the sample points that lie within reach"
+        on, of, much = (np.concatenate(x) for x in zip(*found))
+        return csr_matrix((much, (on, of)), shape=(len(self.P), len(gauss)))
 
     # -------------------------------------------------------------- one load
     def hold(self, loads, start=None):
@@ -448,7 +479,7 @@ class Part:
 
     def away(self):
         """Which corners of the mesh are at least 1 mm away from everything that touches the part."""
-        if not hasattr(self, "gap"): self.gap = cKDTree(np.concatenate([self.P[self.tris[p.tris]].reshape(-1, 3) for p in self.patches])).query(self.P)[0]
+        if not hasattr(self, "gap"): self.gap = cKDTree(spread(self.P[self.tris[np.unique(np.concatenate([p.tris for p in self.patches]))]], .2)).query(self.P, workers=THREADS)[0]
         return self.gap >= 1.0
 
     def elsewhere(self, used):
@@ -544,13 +575,37 @@ def refine(make, used, say=print):
     return body
 
 
-def refined(name, shape=None, material="ASA", temp=None, size=None, fine=None, **how):
-    """solve(), with a fine mesh wherever the part comes near what it needs in normal use."""
+def settle(make, look, holds, more=(), say=print):
+    """refine(), and then a mesh about twice as fine wherever the part is weakest, until that changes its numbers by less than SETTLED. look(body):
+    share of the limit at every corner of the mesh, and how many times what it needs the part holds in each case. more: places that are weak
+    too. Right beside a screw the stress falls steeply: on a mesh of 1.1 mm one front deck held 1.12 on the left and 1.36 on the right, and it's
+    the same on both sides. body.fine has the places, body.change how much the last mesh still changed."""
+    coarse = [*more]; body = refine(lambda places: make([*coarse, *places]), lambda b: look(b)[0], say); coarse = [*body.finer]; fine = []
+    screws = [np.asarray(q.at, float) + k * unit(q.out) for features in holds.values() for q in features if isinstance(q, (Screw, Thread)) for k in (0, 2)]
+    for size, share_of in FINER:
+        share, before = look(body); share = np.where(body.away(), share, 0); hot = [np.asarray(at, float) for at in more]
+        for i in np.argsort(-share):
+            if share[i] < share_of * share.max() or len(hot) > 30: break
+            if all(np.linalg.norm(body.P[i] - p) > 3 for p in hot): hot.append(body.P[i])
+        hot += [at for at in screws if min(np.linalg.norm(at - p) for p in hot) < 6]   # the whole rim of a hole, and not only the side that is weak
+        fine += hot; body = make([*coarse, *((at, size) for at in hot)]); after = look(body)[1]; worst = max((c for c in before if before[c] < 1.5 * min(before.values())), key=lambda c: abs(after[c] / before[c] - 1))
+        body.change = float(abs(after[worst] / before[worst] - 1)); say(f"{body.name}: with a mesh of {size} mm at its weakest places {worst} changes from {before[worst]:.2f} to {after[worst]:.2f} times what it needs, {body.change:.1%}")
+        coarse += [(at, size) for at in hot]
+        if body.change < SETTLED: break
+    body.fine = np.array(fine); return body
+
+
+def refined(name, shape=None, material="ASA", temp=None, size=None, fine=None, more=(), **how):
+    """solve(), with a fine mesh wherever the part comes near what it needs in normal use, and finer until its numbers settle. more: places that were
+    weak in a single event."""
+    from frame_parts import ALL
     from loads import CASES
-    def used(body):
-        r = judge(name, shape, material.split(",")[0], temp, picture=False, body=body, singles=False); print(f"{name}: {r['worst']} {r[r['worst']]['margin']:.2f} of {r[r['worst']]['needs']} at {r[r['worst']]['at_elsewhere']}", flush=True)
-        return np.max([r[c]["used"] * k.needs for c, k in CASES.items() if k.normal], axis=0)
-    return refine(lambda places: solve(name, shape, material, temp, size, fine, places, **how), used)
+    def look(body):
+        if not hasattr(body, "looked"):
+            r = judge(name, shape, material.split(",")[0], temp, picture=False, body=body, singles=False); print(f"{name}: {r['worst']} {r[r['worst']]['margin']:.2f} of {r[r['worst']]['needs']} at {r[r['worst']]['at_elsewhere']}", flush=True)
+            body.looked = np.max([r[c]["used"] * k.needs for c, k in CASES.items() if k.normal], axis=0), {c: r[c]["hardest"] / k.needs for c, k in CASES.items() if k.normal}
+        return body.looked
+    return settle(lambda places: solve(name, shape, material, temp, size, fine, places, **how), look, ALL[name].holds, more)
 
 
 def solved(name, shape, material="ASA", **how):
@@ -620,11 +675,12 @@ def report(name, out):
 def short(out):
     """The numbers of judge() that fit in a table."""
     from loads import CASES
-    return {"grams": round(out["grams"], 1), "worst": out["worst"], "singles": out["singles"], **{c: {"margin": round(float(out[c]["margin"]), 3), "needs": out[c]["needs"], "at": str(out[c]["at_elsewhere"]), **{k: out[c][k] for k in ("hardest", "score", "event", "short", "of") if k in out[c]}} for c in CASES}}
+    return {"grams": round(out["grams"], 1), "worst": out["worst"], "singles": out["singles"], "change": round(out.get("change", 1), 4), **{c: {"margin": round(float(out[c]["margin"]), 3), "needs": out[c]["needs"], "at": str(out[c]["at_elsewhere"]), **{k: out[c][k] for k in ("hardest", "score", "event", "short", "of") if k in out[c]}} for c in CASES}}
 
 
 def main():
     from frame_parts import ALL, NEW, STOCK, TODAY
+    from loads import CASES
     a = argparse.ArgumentParser(description="Is a printed part strong enough?"); a.add_argument("parts", nargs="*", metavar="part", help=", ".join(ALL)); a.add_argument("--shape", help="brep, step, stl or obj in robot coordinates")
     a.add_argument("--today", action="store_true", help="the six parts we are replacing"); a.add_argument("--stock", action="store_true", help="the stock parts that carry a servo")
     a.add_argument("--material", default="ASA", help=f"{', '.join(MATERIALS)}, or several with commas"); a.add_argument("--temp", type=float, help="degrees C, 60 for most parts"); a.add_argument("--up", help="which way the layers stack, such as 0,0,1")
@@ -639,8 +695,13 @@ def main():
     if not a.shape: assert not set(names) & set(NEW), "that part isn't drawn yet: give its file with --shape, or add _today for the one we have now"
     how = {k: v for k, v in dict(up=a.up and tuple(float(x) for x in a.up.split(",")), walls=a.walls, infill=1.0 if a.solid else None if a.infill is None else a.infill / 100).items() if v is not None}; done = {}
     for n in names:
-        body = solved(n, a.shape, a.material, temp=a.temp, size=a.size, fine=a.fine, **how) if a.keep else None
-        done[n] = judge(n, a.shape, a.material, a.temp, a.size, a.fine, not a.no_picture, body, not a.selection, **how); report(n, done[n])
+        more = ()
+        while True:
+            body = (solved if a.keep else refined)(n, a.shape, a.material, temp=a.temp, size=a.size, fine=a.fine, more=more, **how); done[n] = r = judge(n, a.shape, a.material, a.temp, a.size, a.fine, not a.no_picture, body, not a.selection, **how); report(n, r)
+            far = [tuple(r[c]["at_elsewhere"]) for c, k in CASES.items() if k.normal and min(r[c]["margin"] / k.needs, r[c]["hardest"] / k.hardest if k.hardest else 9e9) < 1.5 * r["score"] and np.linalg.norm(body.fine - r[c]["at_elsewhere"], axis=1).min() > 2.5]
+            if not far or a.selection or len(more) > 8: break
+            print(f"\n{n}: it's weakest where the mesh isn't fine yet, at {far}. Once more"); more += tuple(far)
+        r["change"] = body.change
         if a.keep and not a.no_picture: import stress_pictures; print("the weakest places from near:", stress_pictures.show(n, body, a.material.split(",")[0], OUT / f"{n}-close.png"))
     if a.json: Path(a.json).write_text(json.dumps({n: short(o) for n, o in done.items()}, indent=1), encoding="utf-8")
     if len(done) > 1:

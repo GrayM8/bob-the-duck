@@ -113,6 +113,16 @@ def test_the_table_names_the_fall_that_decides(monkeypatch):
     assert "| 1.62 | **1.25** |" in judge_frame.table(["turn_link"])
 
 
+def test_a_number_that_does_not_settle_counts_less(tmp_path, monkeypatch):
+    """Where the finest mesh still changed a part's numbers by 3% or more, they count less that change, and the table says so."""
+    monkeypatch.setattr(judge_frame, "OUT", tmp_path); monkeypatch.setattr(judge_frame, "stamp", lambda part: "same")
+    for change, holds, says in ((0.08, "1.84", True), (0.02, "2.00", False)):
+        row = {"stamp": "same", "worst": "fall", "singles": True, "change": change, **{c: {"margin": 9.0, "needs": k.needs} for c, k in loads.CASES.items()}, "fall": {"margin": 2.0, "hardest": 1.9, "needs": 1.5, "event": "fall 7, mirrored"}}
+        (tmp_path / "turn_link.json").write_text(json.dumps(row), encoding="utf-8")
+        line = judge_frame.table(["turn_link"]).splitlines()[2]
+        assert f"{holds}" in line and ("less 8%" in line) == says, line
+
+
 def test_the_table_says_which_version_was_judged():
     """The names in LOADS.md were typed by hand once, and two versions in them were wrong."""
     assert set(judge_frame.NAMES) == set(judge_frame.PARTS)

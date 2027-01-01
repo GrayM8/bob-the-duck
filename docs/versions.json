@@ -592,7 +592,8 @@
         "version": "v4.2",
         "date": "2026-12-31 21:20",
         "state": "in use",
-        "what": "The belly's floor is 3.4 mm thick at its rear screw, not 2.8, so the hole has more to spare when he falls on his back."
+        "what": "The belly's floor is 3.4 mm thick at its rear screw, not 2.8, so the hole has more to spare when he falls on his back.",
+        "commit": "8e9f52a"
       }
     ]
   },
@@ -879,9 +880,15 @@
       {
         "version": "v4.3",
         "date": "2026-12-30 22:32",
-        "state": "in use",
+        "state": "replaced",
         "what": "Hip bracket v1.5.",
         "commit": "6065a67"
+      },
+      {
+        "version": "v4.4",
+        "date": "2026-12-31 19:21",
+        "state": "in use",
+        "what": "Hip bracket v1.6."
       }
     ]
   },
@@ -937,9 +944,15 @@
       {
         "version": "v1.5",
         "date": "2026-12-30 22:32",
-        "state": "in use",
+        "state": "replaced",
         "what": "The holes in the middle of both arms are as wide as the head of the horn's middle screw, and a slanted groove lets the servo's rear shaft pass: without them the leg could not be put on in any order. As strong as v1.4 in all three cases.",
         "commit": "6065a67"
+      },
+      {
+        "version": "v1.6",
+        "date": "2026-12-31 19:21",
+        "state": "in use",
+        "what": "The rear arm is stronger where it joins the wall: v1.5 held only about 1.8 times what it gets when he walks straight backward at full speed, and 2.0 is the least. v1.6 holds 2.18. The bevel for the hip carrier's bearing ring is only as large as that ring needs, the arm is up to 4 mm thicker on the outside, below the knee's cable, and the corner inside is fuller. 1 g more, same screws."
       }
     ]
   },
