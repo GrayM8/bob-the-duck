@@ -11,6 +11,7 @@ different computers: the simulation takes another way on each.
 """
 
 import argparse
+import gc
 import json
 import math
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -78,6 +79,7 @@ def one(job: tuple[Path, str, int, bool, float]) -> str:
         return ""  # somebody else was faster
     trial = Trial(home, "depth", minutes, stroll=not busy, busy=busy, rugs=8.0, sills=8.0, sole="v2.1", unlike=CHANGES[name])
     found = run(trial)
+    gc.collect()  # a home's 300 MB hang together in circles, and Python would leave several of them lying around
     begun.write_text(json.dumps(found, default=float), encoding="utf-8")
     begun.replace(path)
     return f"{name}, home {home}{' with somebody at his feet' if busy else ''}: {len(found['falls'])} falls"

@@ -180,7 +180,8 @@
      "measured": false,
      "note": "With the simulated sole corrected at heel and toe. 9 too few: walk v2 survives 1051 of the same, and at most 34 fewer are allowed. On the sole before the correction v3.2 survives 1024 with the same robot. On soles twice and four times as stiff and worn 483, 485 and 484 of 576, as planned 505.",
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd training && uv run pick_walk.py --shoves"
+     "run": "cd training && uv run pick_walk.py --shoves",
+     "commit": "6cc0ad7"
     }
    ]
   },
@@ -552,7 +553,8 @@
      "passed": true,
      "note": "With the simulated sole corrected at heel and toe. 26 in a curve, which is the worst way. On soles twice and four times as stiff 306 and 822 in the worst way, on a worn one 462.",
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd training && uv run pick_walk.py --short"
+     "run": "cd training && uv run pick_walk.py --short",
+     "commit": "6cc0ad7"
     }
    ]
   },
@@ -1123,7 +1125,8 @@
      "passed": false,
      "note": "With the simulated sole corrected at heel and toe. 8 needed a second go.",
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd training && uv run judge.py getup --hard --servo measured --sole v2.1 --tries 200"
+     "run": "cd training && uv run judge.py getup --hard --servo measured --sole v2.1 --tries 200",
+     "commit": "6cc0ad7"
     }
    ]
   },
@@ -5513,7 +5516,8 @@
      "passed": false,
      "note": "2 too often at the rug of 8 mm. Walk v2 on the same robot 1, 7, 1 and 11. On the soft sole, which decides, v3.2 hung 16 and 22 times at 8 and 10 mm, v2 15 and 22.",
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd training && uv run pick_walk.py --short"
+     "run": "cd training && uv run pick_walk.py --short",
+     "commit": "6cc0ad7"
     }
    ]
   },
@@ -5560,7 +5564,8 @@
      "measured": false,
      "note": "With the simulated sole corrected at heel and toe.",
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd training && uv run pick_walk.py --short"
+     "run": "cd training && uv run pick_walk.py --short",
+     "commit": "6cc0ad7"
     }
    ]
   },
@@ -6033,7 +6038,21 @@
      "measured": false,
      "note": "96 homes, 6.4 hours, with the simulated sole corrected at heel and toe. On the sole before the correction at 39 of 835 in the same homes, which can be chance.",
      "from": "training/README.md#how-the-walk-was-judged",
-     "run": "cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8"
+     "run": "cd robot && uv run judge_wander.py --with depth --sole v2.1 --homes 96 --first 900 --minutes 4 --set stroll=1 rugs=8 sills=8",
+     "commit": "6cc0ad7"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "at 72 of 2066",
+     "measured": false,
+     "note": "240 new homes, 16 hours, with the simulated sole corrected at heel and toe. Without the rule that stops him when his nose goes down at 74 of 2119 in the same homes, so it costs him no edges there. With somebody always at his feet, 120 homes, at 42 of 800 and without the rule at 32 of 850.",
+     "from": "robot/README.md",
+     "run": "cd robot && uv run judge_unlike.py run out --only usual \"no nose rule\" --homes 240"
     }
    ]
   },
@@ -6189,7 +6208,8 @@
      "got": "0 / 0 / 2 / 0 falls",
      "measured": false,
      "note": "As planned, twice and four times as stiff, worn, with the simulated sole corrected at heel and toe. Hung at 98 of 3161 edges. Both falls were at sills.",
-     "from": "training/README.md#how-the-walk-was-judged"
+     "from": "training/README.md#how-the-walk-was-judged",
+     "commit": "6cc0ad7"
     }
    ]
   },
@@ -6266,7 +6286,22 @@
      "measured": false,
      "passed": true,
      "note": "With the simulated sole corrected at heel and toe, and he stops when his nose goes down. Turned back at 28 of 818 edges, 296 hard hits on the gears in 10 minutes, never stuck. The same homes on the sole before the correction: no fall either, 39 of 835 edges, 420 hits.",
-     "from": "training/README.md#how-the-walk-was-judged"
+     "from": "training/README.md#how-the-walk-was-judged",
+     "commit": "6cc0ad7"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "none in 240 homes",
+     "measured": false,
+     "passed": true,
+     "note": "16 hours in new homes, so less than about once in 4 hours in 95 of 100 cases. Never stuck, 283 hard hits on the gears in 10 minutes. With somebody always at his feet, in 120 homes for 8 hours, he fell once.",
+     "from": "robot/README.md",
+     "run": "cd robot && uv run judge_unlike.py run out --only usual --homes 240"
     }
    ]
   },
@@ -6539,6 +6574,19 @@
      "note": "He stops when his nose goes down, and the second time he steps back. Without that, on the same robot and computer, he fell twice and was held 11 times. Held that much less often comes by chance in 2 of 100 cases, the falls alone in 25.",
      "from": "robot/README.md",
      "commit": "01a950f"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "fell once, held once",
+     "measured": false,
+     "note": "120 new homes, 8 hours, with the simulated sole corrected at heel and toe. Without the rule that stops him when his nose goes down, in the same homes: fell twice, held 12 times. Held that much less often comes by chance in under 1 of 1000 cases.",
+     "from": "robot/README.md",
+     "run": "cd robot && uv run judge_unlike.py run out --only usual \"no nose rule\" --homes 120 --busy"
     }
    ]
   },
@@ -6602,7 +6650,8 @@
      "measured": false,
      "passed": false,
      "note": "All 7 at 3 N were at the head while he walked. On stiffer and worn soles 10 or 11 of 96 at 3 N, all at the head. The next training practices such pushes.",
-     "from": "training/README.md#how-the-walk-was-judged"
+     "from": "training/README.md#how-the-walk-was-judged",
+     "commit": "6cc0ad7"
     }
    ]
   },
