@@ -3,6 +3,7 @@
 import { BufferAttribute, BufferGeometry, Color, Matrix3, Mesh, SRGBColorSpace, Vector3 } from "three";
 import type { MeshStandardMaterial, Object3D } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { run } from "./dom.ts";
 import type { RobotFile } from "./format.ts";
 
 /** One solid of a part, such as a board or a chip: a run of its triangles in one color. */
@@ -61,14 +62,6 @@ async function fromServer(progress: (share: number) => void): Promise<[string, A
   return [await json.text(), all.buffer];
 }
 
-/** Runs a script that lies beside the page. */
-export const run = (name: string) => new Promise<void>((done, fail) => {
-  const script = document.createElement("script");
-  script.src = name;
-  script.onload = () => done();
-  script.onerror = () => fail(new Error(`${name} is missing`));
-  document.head.append(script);
-});
 /** Zipped bytes that came as text. */
 export const unpack = (packed: string) => {
   const bytes = Uint8Array.from(atob(packed), (letter) => letter.charCodeAt(0));

@@ -17,6 +17,15 @@ export function h<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, props: Prop
 
 export const at = <Type extends HTMLElement>(id: string) => document.getElementById(id) as Type;
 
+/** Runs a script that lies beside the page. */
+export const run = (name: string) => new Promise<void>((done, fail) => {
+  const script = document.createElement("script");
+  script.src = name;
+  script.onload = () => done();
+  script.onerror = () => fail(new Error(`${name} is missing`));
+  document.head.append(script);
+});
+
 const ICONS = {
   apart: "M4 7.5 12 4l8 3.5-8 3.5zM4 12.5l8 3.5 8-3.5M4 17l8 3.5L20 17",
   cut: "M4 8l8-4 8 4v8l-8 4-8-4zM12 2.5v19M12 4.2l0 15.6",

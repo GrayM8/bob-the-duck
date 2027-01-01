@@ -2,7 +2,9 @@
 
 import { Box3, Matrix4, Mesh, Vector3 } from "three";
 import { Cuts } from "./cut.ts";
-import type { Clash, Kind, Step, Vec } from "./format.ts";
+import type { Clash, Kind, Sheet, Step, Vec } from "./format.ts";
+import { plain, to } from "./links.ts";
+import type { Goal } from "./links.ts";
 import type { Loaded } from "./load.ts";
 import * as look from "./look.ts";
 import { Robot } from "./robot.ts";
@@ -16,11 +18,13 @@ import { Tags } from "./tags.ts";
 import type { Line } from "./tags.ts";
 import { bestView, gap, hit, overlap, tree } from "./touch.ts";
 import type { Hit } from "./touch.ts";
-import { corners, View } from "./view.ts";
+import { clearest, corners, View } from "./view.ts";
 import type { ViewName } from "./view.ts";
 import { clash, mm, times } from "./words.ts";
 
 export type Tool = "apart" | "cut" | "move" | "measure" | "clash" | "stress" | "steps";
+/** Pieces that a line of the list wants to show, and the way back to it. */
+export type Lit = { ids: ReadonlySet<string>; title: string; text: string; back: string };
 type Measured = { points: { id: string; at: Vector3 }[]; parts: string[] };
 
 const BEATS = Math.PI; // seconds
@@ -32,7 +36,12 @@ export class Viewer {
   readonly view: View;
   readonly history: History;
   readonly canvas: HTMLCanvasElement;
+  /** The list and the steps, if the page has them. */
+  readonly sheet: Sheet | undefined;
+  /** How he goes together. */
+  readonly steps: Step[];
   picked = "";
+  lit: Lit | null = null;
   tool: Tool | null = null;
   clash: Clash | null = null;
   measuring: "points" | "parts" = "points";
@@ -66,8 +75,10 @@ export class Viewer {
   private glowFor = "";
   private pointer: { x: number; y: number } | null = null;
 
-  constructor(canvas: HTMLCanvasElement, loaded: Loaded) {
+  constructor(canvas: HTMLCanvasElement, loaded: Loaded, sheet?: Sheet) {
     this.canvas = canvas;
+    this.sheet = sheet;
+    this.steps = sheet?.steps.list.map(({ title, start, more, tool, adds }) => ({ title, text: `${start} ${more}`.trim(), tool, adds })) ?? loaded.file.steps;
     const small = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820;
     this.stage = new Stage(canvas, small);
     this.robot = new Robot(loaded);
@@ -99,6 +110,7 @@ export class Viewer {
     const { now } = this.history;
     if (this.tool === "steps") return { ...now, hidden: new Set(), ghosts: new Set(), layers: {}, focus: null, guesses: false, moved: {}, apart: {}, spread: 0 };
     if (this.clash) return { ...now, angles: { ...this.robot.rest, ...this.clash.pose }, cuts: start({}).cuts, focus: { ids: new Set([this.clash.a, this.clash.b]), rest: "ghost" }, guesses: false, moved: {}, apart: {}, spread: 0 };
+    if (this.lit) return { ...start(now.angles), focus: { ids: this.lit.ids, rest: "ghost" } };
     if (this.tool === "stress") {
       const { stress } = this;
       const ids = stress && new Set(this.robot.parts.flatMap(({ id }) => (stress.has(id) ? [id] : [])));
@@ -118,11 +130,13 @@ export class Viewer {
 
   refresh() {
     // A picked wire stands out by itself, since the rest fades
-    const plain = this.tool === "steps" || this.clash || this.robot.things.get(this.picked)?.wire;
+    const alone = this.clash || this.robot.things.get(this.picked)?.wire;
     this.robot.stress = this.tool === "stress" ? this.stress : null;
     look.light.ghosts.value = this.robot.stress ? 0.5 : 1;
     look.light.kinds.value.set(...chosen(this.kind));
-    this.robot.picked = new Set(this.tool === "measure" ? this.measured.parts : plain ? [] : [this.picked]);
+    // What a step adds stands out, and so does what the list wants to show
+    const several = this.tool === "steps" ? this.steps[this.step - 1]?.adds : !this.picked ? this.lit?.ids : null;
+    this.robot.picked = new Set(this.tool === "measure" ? this.measured.parts : several ?? (alone ? [] : [this.picked]));
     this.stale = true;
     this.wake();
     this.onchange();
@@ -137,8 +151,51 @@ export class Viewer {
     this.refresh();
   }
 
+  // --- From the other tabs
+
+  go({ kind, id }: Goal) {
+    if (kind === "part") {
+      const one = [...this.robot.things.keys()].find((thing) => plain(thing) === id);
+      if (!one) return;
+      this.open(null);
+      this.pick(one);
+      return this.zoomTo([one]);
+    }
+    if (kind === "step") {
+      const step = this.sheet?.steps.list.findIndex((one) => one.id === id) ?? -1;
+      if (step < 0) return;
+      this.step = step + 1;
+      return this.open("steps");
+    }
+    const row = this.sheet?.rows.find((one) => one.id === id);
+    if (!row) return;
+    const ids = [...new Set([...row.parts, ...row.wires, ...row.with])].filter((one) => this.robot.things.has(one));
+    this.open(null);
+    this.picked = "";
+    this.lit = { ids: new Set(ids), title: row.name, text: row.why, back: to.row(row.id) };
+    this.refresh();
+    this.robot.preview(this.shown);
+    const { around, up } = clearest(ids.map((one) => this.robot.cornersOf([one])));
+    this.view.turnTo(around, up);
+    this.zoomTo(ids);
+  }
+  /** Puts out what was lit, and shows all of him. */
+  putOut() {
+    if (!this.lit) return;
+    this.lit = null;
+    this.refresh();
+    this.zoomTo(null);
+  }
+  /** Nobody looks at the moment. */
+  rests() {
+    if (!this.playing) return;
+    this.playing = false;
+    this.refresh();
+  }
+
   open(tool: Tool | null) {
     this.tool = tool;
+    this.lit = null;
     this.close = 0;
     this.clash = null;
     this.playing = false;
@@ -286,9 +343,6 @@ export class Viewer {
 
   // --- Building it step by step
 
-  get steps(): Step[] {
-    return this.robot.file.steps;
-  }
   goTo(step: number, now = false) {
     this.step = Math.min(this.steps.length, Math.max(1, step));
     if (!this.robot.building) {

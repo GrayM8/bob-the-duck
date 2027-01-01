@@ -3,13 +3,15 @@
 import { at, h, icon } from "./dom.ts";
 import type { Icon } from "./dom.ts";
 import { isGuess, KINDS, LAYERS } from "./format.ts";
-import type { Clash, Kind, Layer, Part } from "./format.ts";
+import type { Clash, Kind, Layer, Part, Row } from "./format.ts";
+import { to } from "./links.ts";
 import type { PartView, Thing, WireView } from "./robot.ts";
+import { dollars, rowsFor } from "./shopping.ts";
 import type { Cut } from "./state.ts";
 import { NIGHT_SCALE, SCALE, score } from "./stress.ts";
-import type { Tool, Viewer } from "./viewer.ts";
+import type { Lit, Tool, Viewer } from "./viewer.ts";
 import * as words from "./words.ts";
-import { many, mm, price, upper, weight } from "./words.ts";
+import { many, mm, upper, weight } from "./words.ts";
 
 const TOOLS: [Tool, string, Icon][] = [
   ["apart", "Take apart", "apart"],
@@ -88,7 +90,7 @@ export class Panels {
       at("dock").append(one);
     }
     const pointer = h("div", { id: "pointer", hidden: true });
-    document.body.append(pointer);
+    at("model").append(pointer);
     viewer.onpoint = (thing, x, y) => {
       pointer.hidden = !thing;
       if (!thing) return;
@@ -121,8 +123,8 @@ export class Panels {
     if (narrow && viewer.robot.stress && !this.card.hidden) bottom += this.card.offsetHeight + 6;
     document.body.classList.toggle("busy", !!viewer.tool);
     viewer.view.inset(narrow
-      ? { left: 0, right: 0, top: at("sample").hidden ? 92 : 136, bottom }
-      : { left: this.list.hidden ? 0 : this.list.offsetWidth + 16, right: innerWidth > 1250 && viewer.tool !== "steps" ? 320 : 0, top: 50, bottom }, viewer.robot.cornersOf(undefined, viewer.shown.cuts));
+      ? { left: 0, right: 0, top: at("sample").hidden ? 146 : 190, bottom }
+      : { left: this.list.hidden ? 0 : this.list.offsetWidth + 16, right: innerWidth > 1250 && viewer.tool !== "steps" ? 320 : 0, top: 62, bottom }, viewer.robot.cornersOf(undefined, viewer.shown.cuts));
     viewer.wake();
   }
 
@@ -302,7 +304,6 @@ export class Panels {
       ["Maker", part.maker || null],
       ["Weight", weight(part.grams)],
       ["Size", words.size(part)],
-      ["Price", part.price === null ? null : `${price(part.price)}${part.kind === "printed" ? " of plastic" : ""}`],
     ];
     const plugs = part.ports.map((port) => {
       const end = `${part.id}.${port.name}`;
@@ -319,6 +320,7 @@ export class Panels {
       h("p", { class: "where" }, upper(part.area)),
       part.purpose ? h("p", { class: "purpose" }, part.purpose) : null,
       ...this.strength(part.id),
+      ...this.bought(part.id, part.kind),
       h("div", { class: "actions" },
         this.action("Hide", now.hidden.has(part.id), () => viewer.hide(part.id)),
         this.action("See through", now.ghosts.has(part.id), () => viewer.ghost(part.id)),
@@ -332,7 +334,6 @@ export class Panels {
             part.shape.note ? ` ${part.shape.note}` : "",
             part.shape.link ? h("a", { href: part.shape.link, target: "_blank", rel: "noopener" }, "Where it comes from") : null)),
         h("dl", {}, ...facts.flatMap(([name, value]) => (value ? [h("dt", {}, name), h("dd", {}, value)] : []))),
-        part.link ? h("a", { class: "shop", href: part.link, target: "_blank", rel: "noopener" }, part.kind === "bought" ? "See it at the shop" : "More about it") : null,
         ...bad.slice(0, 6).map((clash) => h("button", { type: "button", class: "bad", onclick: () => {
           this.clashes = `${words.CLASHES[words.clashKind(clash)]} ${viewer.robot.file.clashes.filter((one) => !one.ok && words.clashKind(one) === words.clashKind(clash)).length}`;
           viewer.open("clash");
@@ -372,6 +373,23 @@ export class Panels {
       h("small", {}, `1.00 means that it cracks, by our careful numbers. Calculated on ${words.day(map.when)} for ${map.version}${map.commit && `, main at ${map.commit}`}${map.falls ? `, with every fall of ${map.falls}` : ""}.`)))];
   }
 
+  /** What the list and the steps say about a part or a wire, with a way there. */
+  private bought(id: string, kind: Part["kind"]): Node[] {
+    const { sheet, steps } = this.viewer;
+    if (!sheet) return [];
+    const rows = rowsFor(sheet.rows, id), step = steps.findIndex((one) => one.adds.includes(id));
+    const line = (row: Row) => {
+      const way = h("a", { href: to.row(row.id) }, row.name);
+      if (kind === "printed") return h("p", {}, "Printed from ", way);
+      if (kind === "wire") return h("p", {}, "For it: ", way);
+      if (!row.parts.includes(id)) return h("p", {}, "Comes with ", way);
+      return h("p", {}, h("b", {}, row.cost ? `${dollars(row.each ?? row.cost)}${row.each ? " each" : ""}, ` : "", `${row.many} needed`), h("br"), way,
+        row.link ? h("a", { class: "shop", href: row.link, target: "_blank", rel: "noopener" }, row.shop || "Its own list") : null);
+    };
+    return [h("div", { class: "bought" }, ...rows.map(line),
+      step < 0 ? null : h("p", {}, "Goes in at ", h("a", { href: to.step(sheet.steps.list[step]!.id) }, `step ${step + 1}: ${steps[step]!.title}`)))];
+  }
+
   private wireCard(view: WireView): Node[] {
     const { viewer } = this;
     const { wire } = view;
@@ -383,8 +401,8 @@ export class Panels {
         part ? h("button", { type: "button", class: "link", onclick: () => viewer.pick(part.id) }, part.name) : h("span", {}, spec),
         h("small", {}, `at ${port}${this.plugOf(part?.part, port)}`));
     };
-    const facts: [string, string][] = [["Version", wire.version ?? ""], ["Carries", wire.carries], ["Length", mm(wire.length)], ["Size", words.wireKind(wire)]];
-    if (wire.price !== null) facts.push(["Price", price(wire.price)]);
+    const label = viewer.sheet?.labels.list.find((one) => one.wire === wire.id);
+    const facts: [string, string][] = [["Label", label ? String(label.number) : ""], ["Version", wire.version ?? ""], ["Carries", wire.carries], [label?.cut ? "Cut it" : "Length", mm(label?.cut ?? label?.own ?? wire.length)], ["Size", words.wireKind(wire)]];
     return [
       h("h2", {}, h("i", { class: "wire-color", style: `--color:${wire.color}` }), wire.name),
       wire.decided === false ? h("p", { class: "open" }, h("b", {}, "Not decided yet."), " Where it runs is only an idea.") : null,
@@ -393,7 +411,7 @@ export class Panels {
       h("div", { class: "actions" },
         this.action("Hide", viewer.history.now.hidden.has(wire.id), () => viewer.hide(wire.id)),
         this.action("See all of it", null, () => viewer.zoomTo([wire.id]))),
-      ...(wire.link ? [h("a", { class: "shop", href: wire.link, target: "_blank", rel: "noopener" }, "See it at the shop")] : []),
+      ...this.bought(wire.id, "wire"),
     ].filter((node) => node !== null);
   }
   private plugOf(part: Part | undefined, name: string) {
@@ -411,18 +429,27 @@ export class Panels {
 
   private refreshTray() {
     const { viewer, tray } = this;
-    const key = `${viewer.tool} ${viewer.measuring} ${this.limb} ${this.area} ${this.clashes} ${viewer.tool === "stress" && `${!!viewer.stress} ${viewer.trouble}`}`;
+    const key = `${viewer.tool} ${viewer.measuring} ${this.limb} ${this.area} ${this.clashes} ${viewer.tool === "stress" && `${!!viewer.stress} ${viewer.trouble}`} ${viewer.lit?.back}`;
     if (key !== this.trayFor) {
       this.trayFor = key;
-      tray.hidden = !viewer.tool;
+      tray.hidden = !viewer.tool && !viewer.lit;
       this.update = null;
       const make = { apart: () => this.apartTray(), cut: () => this.cutTray(), move: () => this.moveTray(), measure: () => this.measureTray(), clash: () => this.clashTray(), stress: () => this.stressTray(), steps: () => this.stepsTray() };
-      tray.className = viewer.tool ?? "";
-      tray.replaceChildren(...(viewer.tool ? make[viewer.tool]() : []));
+      tray.className = viewer.tool ?? "lit";
+      tray.replaceChildren(...(viewer.tool ? make[viewer.tool]() : viewer.lit ? this.litTray(viewer.lit) : []));
       if (viewer.tool) tray.setAttribute("aria-label", TOOLS.find(([tool]) => tool === viewer.tool)![1]);
       this.fit();
     }
     this.update?.();
+  }
+
+  /** What a line of the list lights up, and the way back. */
+  private litTray({ ids, title, text, back }: Lit): Node[] {
+    return [
+      h("h2", {}, title), h("p", { class: "now" }, text),
+      h("div", { class: "split" }, h("p", { class: "now" }, ids.size ? `${many(ids.size, "piece")} in him, lit up` : "He has none of it in the model yet"),
+        h("div", { class: "chips" }, h("a", { href: back }, "Back to the list"), h("button", { type: "button", onclick: () => this.viewer.putOut() }, "All of him"))),
+    ];
   }
 
   private slider(label: string, min: number, max: number, step: number, oninput: (value: number) => void) {
@@ -646,6 +673,7 @@ export class Panels {
     const { viewer } = this;
     const { steps } = viewer;
     if (!steps.length) return [h("p", { class: "now" }, "No build steps yet.")];
+    const all = h("a", { class: "all-steps" }, "All steps");
     const number = h("p", { class: "where" }), title = h("h2", {}), text = h("p", {}), tool = h("p", { class: "tool" });
     const play = h("button", { type: "button", onclick: () => {
       viewer.playing = !viewer.playing;
@@ -657,7 +685,8 @@ export class Panels {
     const bars = steps.map((step, k) => h("button", { type: "button", "aria-label": `Step ${k + 1}: ${step.title}`, title: step.title, onclick: () => viewer.goTo(k + 1) }));
     this.update = () => {
       const step = steps[viewer.step - 1]!;
-      number.textContent = `Step ${viewer.step} of ${steps.length}`;
+      number.replaceChildren(`Step ${viewer.step} of ${steps.length}`, ...(viewer.sheet ? [" · ", all] : []));
+      all.href = to.step(viewer.sheet?.steps.list[viewer.step - 1]?.id ?? "");
       title.textContent = step.title;
       text.textContent = step.text;
       tool.textContent = step.tool ? `Tool: ${step.tool}` : "";
@@ -710,7 +739,7 @@ export class Panels {
     const target = event.target as HTMLElement;
     const typing = target.matches("input[type=search]");
     const sliding = target.matches("input[type=range]");
-    if (at<HTMLDialogElement>("help").open) return;
+    if (at<HTMLDialogElement>("help").open || document.documentElement.dataset.tab !== "3d") return;
     if (event.key === "Escape") {
       if (typing) {
         this.search.value = "";
@@ -719,6 +748,7 @@ export class Panels {
       } else if (viewer.clash) viewer.showClash(null);
       else if (viewer.picked) viewer.pick("");
       else if (viewer.tool) viewer.open(null);
+      else if (viewer.lit) viewer.putOut();
       else if (this.narrow && !this.list.hidden) this.toggleList(false);
       return;
     }
