@@ -8,6 +8,7 @@
     uv run squeeze_sole.py whole             # squeezed flat against the floor, to 5 mm. Half an hour or more
     uv run squeeze_sole.py whole --tilt 8    # with the foot tilted 8 degrees to the side
     uv run squeeze_sole.py whole --pitch 8   # tilted 8 degrees along the foot, onto its toe. -8: onto its heel
+    uv run squeeze_sole.py whole --gone 0.8  # with so many mm worn off its bottom, which is 1.6 thick
     uv run squeeze_sole.py push              # how stiff it is against small pushes: down, to the side, along the foot
     uv run squeeze_sole.py ribs              # what happens once its ribs lie on each other, on a cross-section
 
@@ -89,13 +90,13 @@ def squeeze(a, gf, free, depth, push, solver, close, most, least, along=tuple):
             step /= 2
 
 
-def load(step, size, held=None, beyond=None):
+def load(step, size, held=None, beyond=None, gone=0.0):
     """The sole from its STEP file, cut into tetrahedra this many mm long at most. Its top and its floor side have names.
 
     With a size of 2.3 the thin ribs can't buckle, and the sole comes out up to 1.6 times as hard.
 
     For another part, held says of a triangle's corners whether something holds it there, and that is its "top" then.
-    beyond: only the part to the left of this y, in mm."""
+    beyond: only the part to the left of this y, in mm. gone: how many mm are worn off from below."""
     import gmsh
     from netgen.meshing import Element2D, Element3D, FaceDescriptor, MeshPoint, Pnt
     from netgen.meshing import Mesh as Empty
@@ -107,6 +108,10 @@ def load(step, size, held=None, beyond=None):
     if beyond is not None:
         solids = gmsh.model.occ.getEntities(3)
         gmsh.model.occ.intersect(solids, [(3, gmsh.model.occ.addBox(-500, beyond, -500, 1000, 1000, 1000))])
+    if gone:
+        gmsh.model.occ.synchronize()
+        low = gmsh.model.getBoundingBox(-1, -1)[2]
+        gmsh.model.occ.cut(gmsh.model.occ.getEntities(3), [(3, gmsh.model.occ.addBox(-500, -500, low - 10, 1000, 1000, 10 + gone))])
     gmsh.model.occ.synchronize()
     gmsh.model.mesh.generate(3)
     tags, points, _ = gmsh.model.mesh.getNodes()
@@ -135,8 +140,8 @@ def load(step, size, held=None, beyond=None):
     return Mesh(mesh), points[used]
 
 
-def whole(tilt, pitch, step, size, most):
-    mesh, points = load(step, size)
+def whole(tilt, pitch, step, size, most, gone=0.0):
+    mesh, points = load(step, size, gone=gone)
     top = points[:, 2].max()
     lean, nod = math.radians(tilt), math.radians(pitch)
     up = np.array([-math.sin(nod) * math.cos(lean), math.sin(lean), math.cos(nod) * math.cos(lean)])
@@ -239,6 +244,7 @@ if __name__ == "__main__":
     parser.add_argument("what", choices=["whole", "push", "ribs"])
     parser.add_argument("--tilt", type=float, default=0, help="degrees to the side")
     parser.add_argument("--pitch", type=float, default=0, help="degrees along the foot, only for whole. More than 0: onto the toe")
+    parser.add_argument("--gone", type=float, default=0, help="mm worn off from below, only for whole")
     parser.add_argument("--most", type=float, default=5.0, help="mm, how deep, only for whole")
     parser.add_argument("--threads", type=int, default=2)
     parser.add_argument("--size", type=float, help="mm, how fine: 1.3 for the whole sole, 0.5 for its cross-section. Halve it to see whether the numbers hold")
@@ -247,7 +253,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     SetNumThreads(args.threads)
     if args.what == "whole":
-        whole(args.tilt, args.pitch, args.step, args.size or 1.3, args.most)
+        whole(args.tilt, args.pitch, args.step, args.size or 1.3, args.most, args.gone)
     elif args.what == "push":
         push(args.step, args.size or 1.3)
     else:

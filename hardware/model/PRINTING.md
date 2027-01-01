@@ -104,7 +104,7 @@ It is worked out for a bed of 256 x 256 mm, like that of a Bambu Lab P1S, a nozz
 | Foot cover | 2 | ASA, white | cover | Its heel | A thin one under the front edge of the opening, 3.0 g | 51 x 22, 104 tall | 55 min | 13 g | Use a brim |
 | Toe cap | 2 | TPU 85A, black | solid | Its rear face |  | 51 x 14, 24 tall | 40 min | 4.7 g |  |
 | Ankle cap | 2 | ASA, black | cover | Its outer face |  | 37 x 37, 8 tall | 10 min | 3.5 g | 2 of its screw holes are closed by a thin skin: push a 1.5 mm hex key through |
-| Sole | 2 | TPU 85A, black | solid | Its flat side, upside down |  | 101 x 41, 8 tall | 45 min | 6.7 g | Its outer ribs are two lines wide, the middle one and the walls one |
+| Sole | 2 | TPU 85A, black | solid | Its flat side, upside down |  | 101 x 41, 8 tall | 45 min | 6.7 g | Its outer ribs are two lines wide, the middle one and the walls one. Print two new ones as soon as one has a hole |
 | Thigh cover | 2 | ASA, white | cover | Its top, upside down | Small ones inside, under the bosses for the caps' screws, 7.7 g | 93 x 55, 154 tall | 2.5 h | 45 g | Use a brim |
 | Hip cap | 2 | ASA, black | cover | Its inner face |  | 56 x 56, 8 tall | 35 min | 12 g |  |
 | Knee cap | 2 | ASA, black | cover | Its inner face |  | 34 x 34, 6 tall | 10 min | 3.8 g |  |

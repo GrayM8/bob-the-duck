@@ -5,7 +5,7 @@ every fall and every problem. No pictures, no sound, not where he was, and nothi
 below 5 MB: that is about 100 hours, then the oldest day goes.
 
     uv run diary.py                # what is in there
-    uv run diary.py --looked       # somebody has looked at the cables, so count 20 hours from here again
+    uv run diary.py --looked       # somebody has looked at cables and soles, so count 20 hours from here again
 
 The control loop only adds up. A thread of its own writes the files, because a memory card can take a second for that.
 """
@@ -32,8 +32,8 @@ KEEP = 5_000_000  # bytes
 LATE = 0.03  # s. A round should take 0.02
 LOOK_EVERY = 20.0  # hours of walking
 LOOK = (
-    "He has walked {:.0f} hours since somebody looked at his cables. Look where they bend, at hips and neck, for bare "
-    "or kinked spots. Then run: uv run diary.py --looked"
+    "He has walked {:.0f} hours since somebody looked at his cables and soles. Look where the cables bend, at hips and "
+    "neck, for bare or kinked spots, and change both soles if one has a hole. Then run: uv run diary.py --looked"
 )
 
 
@@ -189,7 +189,7 @@ def read_total(folder: Path) -> Counter:
 
 
 def looked_at(folder: Path) -> float:
-    """How many s he had walked when somebody last looked at his cables."""
+    """How many s he had walked when somebody last looked at his cables and soles."""
     return load(folder / "cables.json").get("walked", 0.0)
 
 
@@ -212,7 +212,7 @@ def summary(folder: Path) -> str:
     said = [
         f"On for {total['on'] / 3600:.1f} hours, walked {total['walked'] / 3600:.1f}. "
         f"Falls: {total['falls']:.0f}. Got up again: {total['got_up']:.0f}.",
-        f"{walked:.1f} hours of walking since somebody looked at the cables. Look every {LOOK_EVERY:.0f}.",
+        f"{walked:.1f} hours of walking since somebody looked at cables and soles. Look every {LOOK_EVERY:.0f}.",
         "",
         "Day          walked   falls   A mean/most   least V   hottest                 late rounds   bad answers",
     ]
@@ -243,7 +243,7 @@ def summary(folder: Path) -> str:
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--folder", type=Path, default=FOLDER)
-    parser.add_argument("--looked", action="store_true", help="somebody has just looked at the cables")
+    parser.add_argument("--looked", action="store_true", help="somebody has just looked at cables and soles")
     options = parser.parse_args()
     if options.looked:
         options.folder.mkdir(parents=True, exist_ok=True)

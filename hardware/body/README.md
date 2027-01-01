@@ -148,6 +148,8 @@ Trunk, neck, legs, feet and the head's bearing holder, drawn in `frame/`. The [3
   This is sole v2.1. Sole v2 had thinner ribs, and the first calculation for it was too coarse to let them buckle. It promised 95 N at 3 mm, but really gives about 62 N, and 32 N at 1 mm. So v2.1 was calculated a second time with twice as many pieces. That came out 5 to 7% lower at these four depths, and its numbers are in the table.
 
   The same TPU can be half or twice as stiff, depending on brand and heat, and nobody knows it before he walks. If he walks badly, print the soles softer or harder: thinner or thicker ribs (`RIBS`) and walls (`SIDE`, `END`) in `feet.py`. Too soft is the smaller mistake, because hard soles wear out the gears.
+
+  **Look at both soles every 20 hours of walking, and change them as soon as one has a hole.** They wear at the heels first. The bottom is 1.6 mm thick, and once it's through, the ribs get shorter and he lands harder and harder: [how long that takes](../../training/README.md#how-the-walk-was-judged).
 - **Horn height** is the one size nobody has measured. So put both horns on one servo and measure it with calipers before you print the legs: 36.85 to 37.1 mm from outside to outside is what they leave. The free horn slides 0.9 mm on its shaft, and that covers the sizes we found. If it doesn't, only the spacer has to be printed again, in another length, or a shim goes under the free horn's plate and arm.
 
 ### Printing

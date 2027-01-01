@@ -121,6 +121,18 @@ On harder and worn soles the hits stay high. That's nothing new, but it shows ho
 
 `robot/judge_soles.py`, the same with `--even`, and `robot/judge_push.py` make this table. The hand pushes at trunk or head, while he stands and while he walks. All falls at 3 N were pushes at the head.
 
+**"Worn" is far gone.** The sole has no grooves. Its underside is closed and 1.6 mm thick, and the ribs that soften his steps stand on it inside, 6.4 mm high. "Worn" means half as high, so 4.8 of 8 mm are gone. That's a guess at how it behaves, because nobody wore one down. He must never get there, and one look prevents it: **change both soles as soon as one has a hole.** Calculated with `uv run sole_wear.py`:
+
+| Gone at the worst spot, the heel | Hardest landing | On floors like at work | On an abrasive belt |
+|---|---|---|---|
+| nothing | 80 N | | |
+| 1.6 mm: the bottom is through, **change them** | 80 N | 580 hours of walking | 66 |
+| 2.2 mm | 88 N | 800 | 90 |
+| 2.9 mm | 103 N, the limit is 90 | 1,050 | 120 |
+| 4.8 mm, "worn" | 221 N | 1,750 | 200 |
+
+The landings are from walking in 13 ways, once each, so a little lower than further up, and in them only the ribs count. The hours are rough, they may be off by several times. Shoes that 14 people wore at work [lost about 7 mm³ in each km](https://pmc.ncbi.nlm.nih.gov/articles/PMC8167927), and how far those slid in each step is our guess, 5 mm. The belt is from [a test of five such soles](https://pmc.ncbi.nlm.nih.gov/articles/PMC10190155). Almost two thirds of his sliding happens under the rear third of the foot. While the bottom gets thinner, the sole pushes back at most a quarter harder (calculated with 0.8 and 1.2 mm gone by `squeeze_sole.py`), and that is far from the twice as stiff one above.
+
 **On four soles,** because nobody will measure the printed one before he walks on it (`robot/judge_soles.py`). Falls in one hour of being driven over sills of 10 mm and rugs of 8 mm:
 
 | Sole | Walk v2 | Walk v3.2 |

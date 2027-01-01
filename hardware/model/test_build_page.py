@@ -172,7 +172,7 @@ def test_the_texts_hold_nothing_but_links_and_bold_words(said):
             for part in one.values() if isinstance(one, dict) else one:
                 yield from texts(part)
 
-    anchors = {"buy", "shops", "safety", "checks", "wiring", "labels", "build", "open"}
+    anchors = {"buy", "shops", "safety", "checks", "wiring", "labels", "build", "care", "open"}
     for text in texts(said):
         for url in re.findall(r"\]\(([^)]*)\)", text):
             assert url.startswith("https://") or url[:1] == "#" and url[1:] in anchors, f"{url} leads nowhere from the page"
@@ -183,7 +183,7 @@ def test_the_texts_hold_nothing_but_links_and_bold_words(said):
 def test_no_text_names_a_file_without_a_link(said):
     """Who reads the page doesn't have the repo in front of them. Only a command to type stands there as it is, in bold."""
     told = [words for row in said["rows"] for words in (row["why"], row["note"])] + [step[key] for step in said["steps"]["list"] for key in ("start", "more")]
-    told += [one[key] for one in said["checks"]["list"] for key in ("how", "goal")] + [one["text"] for one in said["safety"]] + said["notes"]
+    told += [one[key] for one in said["checks"]["list"] for key in ("how", "goal")] + [one["text"] for one in said["safety"]] + [one["how"] for one in said["care"]["list"]] + said["notes"]
     for text in told:
         rest = re.sub(r"\*\*uv run [^*]+\*\*", "", re.sub(r"\]\([^)]+\)", "]", text))
         assert not re.search(r"`|\buv run\b|README|\b[\w/-]+\.(py|md|toml|json|png|csv|step|stl)\b", rest), text

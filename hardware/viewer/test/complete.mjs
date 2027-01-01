@@ -17,7 +17,7 @@ const data = resolve(process.argv[2] ?? join(here, "../../model/_out"));
 const built = join(here, "_out/complete");
 const sheet = JSON.parse(readFileSync(join(data, "sheet.json"), "utf8"));
 const SCREENS = { phone: { width: 375, height: 812 }, desktop: { width: 1280, height: 900 } };
-const TAB = { buy: "shopping", shops: "shopping", safety: "build", checks: "build", steps: "build", open: "build", picture: "wiring", labels: "wiring" };
+const TAB = { buy: "shopping", shops: "shopping", safety: "build", checks: "build", steps: "build", care: "build", open: "build", picture: "wiring", labels: "wiring" };
 
 // ---------------------------------------------------------------- what the page has to say
 // One entry for each thing that belongs together: where it is, its texts, the values that stand for themselves, and its links.
@@ -53,8 +53,9 @@ const all = [
   ...sheet.safety.map((one) => ({ in: "safety", name: one.title, values: [], texts: [one.title, plain(one.text)], links: linksOf(one.text) })),
   ...sheet.checks.list.map((one, k) => ({ in: "checks", name: one.name, values: [String(k + 1)], texts: [one.name, plain(one.how), plain(one.goal)], links: [one.link, ...linksOf(one.how), ...linksOf(one.goal)] })),
   ...sheet.labels.list.map((one) => ({ in: "labels", name: one.cable, values: [String(one.number), ...one.ends], texts: [one.cable, `${one.cut ?? one.own} mm`], links: [] })),
+  ...sheet.care.list.map((one) => ({ in: "care", name: one.name, values: [], texts: [one.name, one.when, plain(one.how)], links: linksOf(one.how) })),
   ...sheet.questions.map((one) => ({ in: "open", name: one.ask, values: [], texts: [one.ask, one.why], links: [] })),
-  ...[["buy", sheet.prices], ["shops", sheet.shops_note], ["checks", sheet.checks.note], ["picture", sheet.wiring.note], ["labels", sheet.labels.note], ["labels", sheet.labels.missing], ["steps", sheet.steps.note]]
+  ...[["buy", sheet.prices], ["shops", sheet.shops_note], ["checks", sheet.checks.note], ["picture", sheet.wiring.note], ["labels", sheet.labels.note], ["labels", sheet.labels.missing], ["steps", sheet.steps.note], ["care", sheet.care.note]]
     .filter(([, text]) => text).map(([place, text]) => ({ in: place, name: `the note of ${place}`, values: [], ...rich(text) })),
   { in: "picture", name: "the full-size wiring picture", values: [], texts: [], links: [sheet.wiring.full] },
   { in: "shopping", name: "the top", values: [sheet.state], ...rich(...sheet.notes) },
@@ -347,7 +348,7 @@ await check("links into the page lead somewhere, the old sheet's too", async () 
     const place = document.getElementById(id);
     return [document.documentElement.dataset.tab, !!place?.checkVisibility() && place.getBoundingClientRect().top < innerHeight && place.getBoundingClientRect().bottom > 0];
   }, hash.slice(1));
-  const places = { "#buy": "shopping", "#shops": "shopping", "#safety": "build", "#checks": "build", "#build": "build", "#open": "build", "#wiring": "wiring", "#labels": "wiring" };
+  const places = { "#buy": "shopping", "#shops": "shopping", "#safety": "build", "#checks": "build", "#build": "build", "#care": "build", "#open": "build", "#wiring": "wiring", "#labels": "wiring" };
   for (const [hash, name] of [...Object.entries(places), [`#buy-${sheet.rows.at(-1).id}`, "shopping"], [`#step-${sheet.steps.list.at(-1).id}`, "build"]]) {
     for (const next of [name === "shopping" ? "#build" : "#shopping", hash]) { // always from another tab
       await go(page, next);

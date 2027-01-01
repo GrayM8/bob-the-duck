@@ -146,6 +146,7 @@ const sheet: Sheet = {
   shops_note: "Few on purpose.",
   safety: [{ title: "Only this charger", text: "Made up. [Read more](https://example.com/battery)." }],
   checks: { note: "One is enough.", list: [{ name: "Does it fit?", how: "Try it.", goal: "it fits", link: "https://example.com/fit" }] },
+  care: { note: "He says when.", list: [{ name: "The soles", when: "Every 20 hours", how: "Look [for a hole](https://example.com/hole)." }] },
   wiring: { note: "Made up.", alt: "Two boxes and a wire", width: 320, height: 200, full: "https://example.com/wiring" },
   labels: { note: "Before a cable goes in.", missing: "", list: [{ number: 1, cable: "Camera cable", ends: ["Computer, camera", "Camera, data"], cut: 230, own: null, wire: "camera_cable" }] },
   steps: { note: "First [label the cables](#labels).", list: steps.map(({ title, text, tool, adds }, k) => ({
