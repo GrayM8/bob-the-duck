@@ -1,0 +1,8 @@
+told 0.25 m/s, goes 0.26, 3 N: the 72 pushes 25, 72 others 27; of 18 each pushed ahead, ahead left, left, ...: [18, 15, 8, 0, 0, 0, 4, 7]
+told 0.15 m/s, goes 0.21, 3 N: the 72 pushes 16, 72 others 20; of 18 each pushed ahead, ahead left, left, ...: [18, 6, 4, 0, 0, 0, 6, 2]
+told 0.10 m/s, goes 0.16, 3 N: the 72 pushes 14, 72 others 17; of 18 each pushed ahead, ahead left, left, ...: [18, 2, 6, 0, 0, 0, 4, 1]
+told 0.05 m/s, goes 0.09, 3 N: the 72 pushes 22, 72 others 23; of 18 each pushed ahead, ahead left, left, ...: [18, 1, 7, 0, 0, 0, 8, 11]
+told 0.00 m/s, goes -0.00, 3 N: the 72 pushes  3, 72 others  3; of 18 each pushed ahead, ahead left, left, ...: [6, 0, 0, 0, 0, 0, 0, 0]
+told 0.25 m/s, goes 0.26, 5 N: the 72 pushes 66, 72 others 67; of 18 each pushed ahead, ahead left, left, ...: [18, 18, 18, 12, 18, 13, 18, 18]
+told 0.10 m/s, goes 0.16, 5 N: the 72 pushes 67, 72 others 68; of 18 each pushed ahead, ahead left, left, ...: [18, 18, 16, 14, 18, 16, 17, 18]
+told 0.00 m/s, goes -0.00, 5 N: the 72 pushes 36, 72 others 36; of 18 each pushed ahead, ahead left, left, ...: [18, 18, 0, 0, 18, 0, 0, 18]

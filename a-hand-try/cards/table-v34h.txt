@@ -1,0 +1,27 @@
+20:37 45 C, step 7000
+== mv34h-7000.onnx
+                    asked         reached    lifts, mm  hits a minute  landing, N
+   forward 0.10      0.10     0.15 (0.16)      30 (19)        438 (0)     86 (59)
+   forward 0.25      0.25     0.25 (0.29)      35 (25)        258 (1)     75 (61)
+   forward 0.30      0.30     0.27 (0.30)      36 (26)        240 (0)     73 (55)
+   backward 0.10     0.10     0.17 (0.17)      26 (19)        234 (2)    282 (89)
+   left 0.15         0.15     0.20 (0.12)      20 (10)        582 (0)    111 (59)
+   turn left 0.5     0.50     0.47 (0.52)      24 (17)        240 (0)     94 (64)
+   OUT, it doesn't walk as well:
+      backward 0.10: reaches 0.174, not 0.090 to 0.171
+      left 0.15: reaches 0.199, not 0.110 to 0.165
+20:44 42 C, step 7100
+== mv34h-7100.onnx
+                    asked         reached    lifts, mm  hits a minute  landing, N
+   forward 0.10      0.10     0.18 (0.16)      28 (19)         48 (0)     67 (59)
+   forward 0.25      0.25     0.24 (0.29)      32 (25)         24 (1)     72 (61)
+   forward 0.30      0.30     0.25 (0.30)      32 (26)         60 (0)     66 (55)
+   backward 0.10     0.10     0.14 (0.17)      22 (19)          0 (2)    236 (89)
+   left 0.15         0.15     0.22 (0.12)      18 (10)        186 (0)    244 (59)
+   turn left 0.5     0.50     0.55 (0.52)      21 (17)        144 (0)    102 (64)
+   OUT, it doesn't walk as well:
+      forward 0.10: reaches 0.176, too fast, not 0.090 to 0.155
+      forward 0.30: reaches 0.248, too slow, not 0.269 to 0.330
+      left 0.15: reaches 0.220, too fast, not 0.110 to 0.165
+      turn left 0.5: reaches 0.552, too fast, not 0.450 to 0.550
+20:44 stopped the training: twice out

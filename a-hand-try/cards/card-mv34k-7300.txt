@@ -1,0 +1,30 @@
+== mv34k-7300.onnx
+                    asked         reached    lifts, mm  hits a minute  landing, N
+   forward 0.10      0.10     0.14 (0.15)      23 (19)          3 (0)     66 (59)
+   forward 0.25      0.25     0.26 (0.29)      31 (25)          0 (1)     73 (61)
+   forward 0.30      0.30     0.28 (0.30)      32 (26)          1 (0)     70 (55)
+   backward 0.05     0.05     0.08 (0.14)      15 (18)          0 (0)     71 (67)
+   backward 0.10     0.10     0.12 (0.17)      15 (19)          1 (2)     80 (89)
+   left 0.08         0.08     0.11 (0.09)      17 (12)          4 (0)    172 (55)
+   left 0.15         0.15     0.18 (0.13)      17 (11)          7 (0)    267 (59)
+   right 0.15        0.15     0.17 (0.13)      17 (12)         22 (0)    462 (62)
+   turn left 0.5     0.50     0.62 (0.53)      21 (17)        146 (0)    101 (64)
+   turn left 0.8     0.80     1.06 (0.90)      21 (17)        167 (0)     99 (62)
+   turn right 0.8    0.80     1.07 (0.89)      22 (17)        107 (0)    115 (66)
+   curve             0.20     0.23 (0.25)      25 (22)        87 (26)    135 (70)
+   stop and go                                 13 (11)        27 (24)    146 (61)
+   told to stand, for 10 s: moves 0 mm and takes 0 steps (the other 1 mm, 0)
+   a hand of 3 N topples him 5 of 96 (7), pushing him ahead 3 (3), ahead left 0 (2), left 0 (1), back left 0 (0), back 0 (0), back right 0 (0), right 1 (1), ahead right 1 (0)
+      until a second after it, where he stays up: 48 of 91 with a hit, 38.8 N·m and 928 N at most (45 of 89 with a hit, 40.6 N·m and 945 N at most)
+   a hand of 5 N topples him 44 of 96 (49), pushing him ahead 6 (11), ahead left 6 (9), left 4 (5), back left 5 (2), back 6 (6), back right 6 (2), right 5 (5), ahead right 6 (9)
+      until a second after it, where he stays up: 32 of 52 with a hit, 48.9 N·m and 1129 N at most (21 of 47 with a hit, 38.6 N·m and 901 N at most)
+   current on his day 1.24 A (1.17)
+   OUT, it doesn't walk as well:
+      backward 0.05: lifts 15.2 mm, not 15.8
+      backward 0.10: lifts 15.0 mm, not 17.1
+      left 0.08: reaches 0.114, too fast, not 0.072 to 0.094
+      left 0.15: reaches 0.184, too fast, not 0.113 to 0.165
+      right 0.15: reaches 0.166, too fast, not 0.116 to 0.165
+      turn left 0.5: reaches 0.617, too fast, not 0.450 to 0.550
+      turn left 0.8: reaches 1.062, too fast, not 0.720 to 0.904
+      turn right 0.8: reaches 1.073, too fast, not 0.720 to 0.890

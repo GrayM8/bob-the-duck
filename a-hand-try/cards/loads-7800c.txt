@@ -1,0 +1,26 @@
+physical: 226 runs, 41 of them saved already
+physical: 58 of 226, 80 s
+physical: 81 of 226, 146 s
+physical: 97 of 226, 208 s
+physical: 110 of 226, 270 s
+physical: 127 of 226, 335 s
+physical: 143 of 226, 409 s
+physical: 160 of 226, 470 s
+physical: 175 of 226, 530 s
+physical: 195 of 226, 592 s
+physical: 215 of 226, 653 s
+physical: 226 of 226, 695 s
+physical: 226 runs, 0 failed []
+
+Bending now / in loads.json: ordinary steps, middle (up to 1.1 is alike); getting up, middle (up to 1.1 is alike); getting up, 99% (up to 1.4 is alike); falls, 99% (up to 1.1 is alike)
+hip_yaw        1.02   1.04   1.01   1.09
+hip_roll       0.93   1.04   1.02   1.14
+hip_pitch      0.95   1.02   1.02   0.97
+knee           1.05   1.01   1.06   1.02
+ankle          1.00   1.02   1.20   0.95
+neck_pitch     0.94   0.97   0.94   1.01
+head_pitch     0.97   0.99   0.99   1.01
+head_yaw       0.94   1.00   0.97   1.09
+head_roll      0.91   1.04   1.06   1.02
+Harder, so the loads have to be recorded again: uv run measure_loads.py record
+ends with 1

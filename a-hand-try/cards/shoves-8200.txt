@@ -1,0 +1,1 @@
+mv34p-8200.onnx stands 457 of 576, v3.2 505; only this one 9, only v3.2 57; of 72 shoved ahead 57 (56), ahead left 46 (63), left 46 (61), back left 66 (69), back 72 (72), back right 65 (64), right 51 (58), ahead right 54 (62)

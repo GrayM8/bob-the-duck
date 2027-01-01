@@ -1,0 +1,3 @@
+plain, usual tries: rug 6 mm 8 against 5; rug 8 mm 14 against 14; sill 6 mm 8 against 5; sill 10 mm 16 against 18; together 46 against 42 of 192, only the new one 17, only the old one 13, by chance 58 of 100
+plain, others tries: rug 6 mm 6 against 3; rug 8 mm 14 against 12; sill 6 mm 6 against 3; sill 10 mm 18 against 15; together 44 against 33 of 192, only the new one 20, only the old one 9, by chance 6 of 100
+soft sole, usual tries: rug 8 mm 22 against 16; sill 10 mm 23 against 22; together 45 against 38 of 96, only the new one 10, only the old one 3, by chance 9 of 100

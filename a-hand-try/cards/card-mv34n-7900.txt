@@ -1,0 +1,28 @@
+== mv34n-7900.onnx
+                    asked         reached    lifts, mm  hits a minute  landing, N
+   forward 0.10      0.10     0.13 (0.15)      15 (19)          0 (0)     65 (59)
+   forward 0.25      0.25     0.27 (0.29)      27 (25)          0 (1)     58 (61)
+   forward 0.30      0.30     0.30 (0.30)      28 (26)          0 (0)     64 (55)
+   backward 0.05     0.05     0.08 (0.14)      18 (18)          0 (0)     65 (67)
+   backward 0.10     0.10     0.10 (0.17)      17 (19)          0 (2)     84 (89)
+   left 0.08         0.08     0.08 (0.09)      12 (12)          3 (0)     67 (55)
+   left 0.15         0.15     0.12 (0.13)      12 (11)          2 (0)     72 (59)
+   right 0.15        0.15     0.11 (0.13)      12 (12)          6 (0)     69 (62)
+   turn left 0.5     0.50     0.54 (0.53)      16 (17)          0 (0)     57 (64)
+   turn left 0.8     0.80     0.89 (0.90)      15 (17)          0 (0)     46 (62)
+   turn right 0.8    0.80     0.90 (0.89)      16 (17)          0 (0)     52 (66)
+   curve             0.20     0.20 (0.25)      23 (22)         6 (26)     69 (70)
+   stop and go                                 12 (11)         6 (24)     56 (61)
+   told to stand, for 10 s: moves 0 mm and takes 0 steps (the other 1 mm, 0)
+   a hand of 3 N topples him 5 of 96 (7), pushing him ahead 3 (3), ahead left 1 (2), left 0 (1), back left 0 (0), back 0 (0), back right 0 (0), right 1 (1), ahead right 0 (0)
+      until a second after it, where he stays up: 41 of 91 with a hit, 48.0 N·m and 1077 N at most (45 of 89 with a hit, 40.6 N·m and 945 N at most)
+   a hand of 5 N topples him 41 of 96 (49), pushing him ahead 6 (11), ahead left 4 (9), left 5 (5), back left 4 (2), back 7 (6), back right 5 (2), right 5 (5), ahead right 5 (9)
+      until a second after it, where he stays up: 34 of 55 with a hit, 45.7 N·m and 1142 N at most (21 of 47 with a hit, 38.6 N·m and 901 N at most)
+   current on his day 1.25 A (1.17)
+   OUT, it doesn't walk as well:
+      forward 0.10: lifts 15.4 mm, not 17.4
+      right 0.15: reaches 0.110, too slow, not 0.116 to 0.165
+      turn left 0.8: lifts 15.3 mm, not 15.5
+      turn right 0.8: reaches 0.900, too fast, not 0.720 to 0.890
+mv34n-7900.onnx 3 N, falls of 9 when pushed ahead 9, ahead left 1, left 0, back left 0, back 0, back right 0, right 1, ahead right 2 | together 13 of 72 at 0.27 m/s
+mv34n-7900.onnx 5 N, falls of 9 when pushed ahead 9, ahead left 9, left 8, back left 4, back 7, back right 6, right 9, ahead right 9 | together 61 of 72 at 0.27 m/s

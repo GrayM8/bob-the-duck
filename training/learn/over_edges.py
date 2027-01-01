@@ -112,6 +112,7 @@ def main():
     args = parser.parse_args()
 
     walk.STRIPS, walk.NO_RUGS, walk.PLAIN, walk.Walls.OFTEN = 1.0, 0.0, float(args.plain), 1e9
+    walk.Hands.OFTEN = 1e9
     walk.SOLE_STIFFNESS, walk.SOLE_DAMPING = (args.stiff, args.stiff * 1.001), (1.0, 1.0)
     walk.WORN, walk.LEFT = float(args.left < 1), (args.left, args.left)
     walk.Drive._resample_command = somebody

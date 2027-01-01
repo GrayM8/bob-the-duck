@@ -89,6 +89,7 @@ SPEEDS = [
     (1600, {"lin_vel_x": (-0.15, 0.36), "lin_vel_y": (-0.18, 0.18), "ang_vel_z": (-1.0, 1.0)}),
 ]
 SHOVES = [(0, 0.3), (500, 0.4), (900, 0.5), (1600, 0.6), (2200, 0.75)]  # m/s forward and sideways, at most
+WATT_COSTS = float(os.environ.get("WATT", 0))  # for every W the servos take from the battery
 HEAT_COUNTS = [(0, 0.05), (400, 0.15)]  # learn to walk first, then to save the servos
 # Too much of this too early, and it would rather stand still than walk.
 GEARS_COUNT = [(0, 0.1), (600, 0.3), (1200, 0.5), (1500, 1.0), (1650, 1.5), (2800, 2.5), (3100, 3.0)]
@@ -652,6 +653,65 @@ class Walls:
         self.there[env_ids] = self.against[env_ids] = 0.0
 
 
+class Hands:
+    """Somebody touches him now and then: a hand pushes steadily for about half a second, at the trunk or at the head,
+    from any side, while he stands or walks. It turns with him, as in ../../robot/judge_push.py. The shoves are sudden
+    instead. Comes after Walls, which sets what pushes on the head."""
+
+    OFTEN = float(os.environ.get("HANDS", 6.0))  # s until the next one, on average
+    LASTS, PUSHES = (0.2, 0.8), (2.0, float(os.environ.get("HARDEST", 9.0)))  # s and N
+    HEAD = float(os.environ.get("HEAD", 0.5))  # share of them at the head
+    # Share of them that push him ahead, give or take 50 degrees. While he walks, that's what topples walk v3.2 with only
+    # 3 N at the head, every time. From behind left and right it never does.
+    AHEAD = float(os.environ.get("AHEAD", 0.3))
+
+    def __init__(self, cfg, env):
+        n, device, robot = env.num_envs, env.device, env.scene["robot"]
+        self.head, self.trunk = (robot.indexing.body_ids[robot.find_bodies(name)[0]][0] for name in ("head_assembly", "trunk_assembly"))
+        self.left = torch.zeros(n, device=device)  # s
+        self.push, self.side = torch.zeros(n, device=device), torch.zeros(n, device=device)  # N and rad
+        self.at_head = torch.zeros(n, dtype=torch.bool, device=device)
+        # How often it topples him, for the log: of pushes up to 4 N and harder ones, ahead while he walks and all others.
+        self.env, self.since, self.kind = env, torch.full((n,), 9.0, device=device), torch.zeros(n, dtype=torch.long, device=device)
+        self.tries, self.fell = torch.ones(4, device=device), torch.zeros(4, device=device)
+        if not hasattr(env, "shoved_at"):
+            env.shoved_at = torch.full((n,), 10**6, device=device)
+
+    def __call__(self, env):
+        n, device = env.num_envs, env.device
+        draw = lambda low, high: low + (high - low) * torch.rand(n, device=device)
+        starts = (self.left <= 0) & ~env.held & (torch.rand(n, device=device) < env.step_dt / self.OFTEN)
+        self.left = torch.where(starts, draw(*self.LASTS), self.left - env.step_dt)
+        self.push = torch.where(starts, draw(*self.PUSHES), self.push)
+        side = torch.where(torch.rand(n, device=device) < self.AHEAD, draw(-0.9, 0.9), draw(-math.pi, math.pi))
+        self.side = torch.where(starts, side, self.side)
+        self.at_head = torch.where(starts, torch.rand(n, device=device) < self.HEAD, self.at_head)
+        ahead = (self.side.abs() < 0.9) & (env.command_manager.get_command("twist")[:, 0] > 0.08)
+        self.kind = torch.where(starts, 2 * (self.push > 4).long() + (~ahead).long(), self.kind)
+        self.since = torch.where(starts, 0.0, self.since + env.step_dt)
+        over = (self.since >= 1.5) & (self.since < 1.5 + env.step_dt)
+        self.tries, self.fell = 0.9995 * self.tries + torch.bincount(self.kind[over], minlength=4), 0.9995 * self.fell
+        for name, share in zip(("ahead_to_4n", "others_to_4n", "ahead_harder", "others_harder"), self.fell / self.tries):
+            env.extras["log"][f"Metrics/topples_{name}"] = share
+        touched = self.left > 0
+        way = env.scene["robot"].data.heading_w + self.side
+        push = (self.push * touched)[:, None] * torch.stack([way.cos(), way.sin()], 1)
+        outside = tensor(env.sim.data.xfrc_applied)
+        outside[:, self.head, :2] += push * self.at_head[:, None]
+        outside[:, self.trunk, :2] = push * ~self.at_head[:, None]
+        # He may catch himself as roughly as he has to until a second after it. See calm().
+        env.shoved_at[touched] = env.episode_length_buf[touched]
+        return touched.float()
+
+    def reset(self, env_ids):
+        down = torch.zeros_like(self.at_head)
+        down[env_ids] = True
+        down &= self.env.termination_manager.terminated & (self.since < 1.5)
+        now = torch.bincount(self.kind[down], minlength=4)
+        self.tries, self.fell = self.tries + now, self.fell + now
+        self.left[env_ids], self.since[env_ids] = 0.0, 9.0
+
+
 class Stalling:
     """How little of the way it was told to go it made lately, 0 to 1: not setting off, stepping on the spot, or
     hanging at the edge of a rug. The longer it hangs, the more that counts, up to three times as much after 2 s."""
@@ -708,7 +768,7 @@ def low_feet(env, least):
     through, up = swing(env)
     lowest = env.soles.springs.lowest.amin(-1)
     middle = up & (through > 0.3) & (through < 0.7)
-    return ((least - lowest) / least).clamp(0, 1).mul(middle).sum(dim=1) * calm(env)
+    return ((least - lowest) / least).clamp(0, 1).mul(middle).sum(dim=1) * backward(env) * calm(env)
 
 
 def narrow_feet(env, least, asset_cfg):
@@ -787,6 +847,13 @@ def leaning_back(env, free):
     return ((back - free) / free).clamp(0, 2) * at_edge * calm(env)
 
 
+def leaning_ahead(env, free):
+    """How far the body leans ahead beyond so many rad, as a share of that, 0 to 3. The hips have to hold it all the time,
+    and a push from behind topples him sooner."""
+    ahead = env.scene["robot"].data.projected_gravity_b[:, 0]
+    return ((ahead - free) / free).clamp(0, 3) * calm(env)
+
+
 def calm(env):
     """Which robots weren't shoved within the last second. While it catches itself, it may be as rough as it has to."""
     if not hasattr(env, "shoved_at"):
@@ -860,7 +927,7 @@ class HeatMeter:
         servo = cfg.params["servo"]
         if servo.get("model") == "measured":  # what its motor makes, which goes with the current
             real = Servo(**servo.get("measured", {}))
-            self.damping, self.rated = real.braking, real.kt * real.rated_amps
+            self.damping, self.rated, self.real = real.braking, real.kt * real.rated_amps, real
         else:
             self.damping = servo["stall_torque"] / servo["no_load_speed"]
             self.rated = servo["rated_torque"]
@@ -869,6 +936,7 @@ class HeatMeter:
         names = getattr(self.servos, "_target_names", [])
         self.legs = [i for i, name in enumerate(names) if name in LEGS]
         self.strain = torch.zeros(env.num_envs, len(LEGS), device=env.device)
+        self.watts, self.steps = torch.zeros(env.num_envs, device=env.device), 0
         env.heat_meter = self
 
     def __call__(self, env, servo):
@@ -877,9 +945,19 @@ class HeatMeter:
         heat = (torque / self.rated).square()
         self.total += heat
         self.count += 1
+        if hasattr(self, "real"):
+            self.watts += self.real.watts(torque, data.joint_vel[:, self.ids]).sum(1)
+            self.steps += 1
         if hasattr(self.servos, "load"):  # only the measured servo knows
             self.strain = self.strain.maximum(self.servos.load[:, self.legs].abs())
         return heat.sum(dim=1)
+
+    def read_watts(self):
+        """W from the battery for all servos together, without what they take for only being switched on. The average
+        since it was last read."""
+        watts = self.watts / max(self.steps, 1)
+        self.watts, self.steps = torch.zeros_like(self.watts), 0
+        return watts
 
     def read(self):
         """The average since it was last read."""
@@ -916,6 +994,15 @@ class ServoHeat:
             speed = env.command_manager.get_command("twist")[:, :2].norm(dim=1)
             total = total / (speed / easy_speed).square().clamp(min=1.0)
         return total
+
+
+def battery(env):
+    """W the servos take from the battery beyond being switched on. Not while he catches himself after a push, and not at
+    the edge of a rug or a sill: he has to push and lift there, whatever it takes."""
+    watts = env.heat_meter.read_watts()
+    env.extras["log"]["Metrics/watts"] = watts.mean()
+    even = ~env.climbing if hasattr(env, "climbing") else 1.0
+    return watts.clamp(-10, 40) * even * calm(env)
 
 
 # --- Practicing left and right at once
@@ -1436,7 +1523,7 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         cfg.sim.mujoco.timestep, cfg.decimation = 0.002, 10
         actuator.delay_max_lag = 10
         soles_first = {"squeezed": MetricsTermCfg(func=SoftSoles, per_substep=True)}
-        cfg.metrics = soles_first | cfg.metrics | {"at_a_wall": MetricsTermCfg(func=Walls)}
+        cfg.metrics = soles_first | cfg.metrics | {"at_a_wall": MetricsTermCfg(func=Walls), "touched": MetricsTermCfg(func=Hands)}
         cfg.rewards["strained_gears"].params["hard"] = 2.7
         cfg.rewards["squeezed_soles"] = RewardTermCfg(func=squeezed_soles, weight=-2.0, params={"most": 3.6})
         # Otherwise it hardly lifts its feet while turning, because that is the easiest way to spare the gears.
@@ -1455,6 +1542,9 @@ def task(robot: dict, play=False, springs=True) -> ManagerBasedRlEnvCfg:
         cfg.rewards["tips_over_foot"] = RewardTermCfg(func=tips_over_foot, weight=-4.0, params={"free": 0.2})
         cfg.rewards["swings_too_far"] = RewardTermCfg(func=swings_too_far, weight=-6.0, params={"inside": 0.036})
         # Feet this far apart make it sway more. 0.035 rad to each side are 4 degrees from end to end.
+        if WATT_COSTS:
+            cfg.rewards["battery"] = RewardTermCfg(func=battery, weight=-WATT_COSTS)
+        cfg.rewards["leaning_ahead"] = RewardTermCfg(func=leaning_ahead, weight=-1.5, params={"free": 0.035})
         cfg.rewards["sway"] = RewardTermCfg(func=sway, weight=-3.0, params={"free": 0.035})
         cfg.events["floor_hardness"] = EventTermCfg(
             func=plain_soles,

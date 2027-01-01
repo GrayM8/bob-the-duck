@@ -112,6 +112,9 @@ class Mind:
         self.head = np.array([JOINTS.index(joint) for joint in HEAD])
         self.low, self.high = np.array([LIMITS[joint] for joint in JOINTS]).T
         self.policy = load_policy(policy)
+        # A walk may always turn a fixed share faster than it is told. Its own file says what to ask for instead, so that
+        # the two can't get mixed up. Without that it's told as it is. See training/learn/turns.py
+        self.ask_to_turn = float(self.policy.get_modelmeta().custom_metadata_map.get("ask_to_turn", 1.0))
         self.getup = load_policy(getup) if getup else None
         self.fall = Falling()
 
@@ -228,6 +231,7 @@ class Mind:
                 command[2] = self.course.step(command[2], turning[2])
             else:
                 self.course = Course()
+            command[2] *= self.ask_to_turn
             now += [command, self.head_pose, clock]
         now = [np.array(part, dtype=np.float32) for part in now]
         self.seen = (self.seen or [now] * self.MEMORY)[1:] + [now]

@@ -1,0 +1,59 @@
+          setting                                        in use                             now
+          code.walk.Hands                                -                                  new
+          code.walk.narrow_feet                          ae6312b1                           changed
+          code.walk.task                                 9c1efcee                           changed
+          code.walk.wobble                               0134852a                           changed
+          curriculum.hard_steps.func                     -                                  reward_curriculum
+          curriculum.hard_steps.params.reward_name       -                                  hard_steps
+          curriculum.hard_steps.params.stages            -                                  [{step: 0, weight: -0.6}, {step: 176800, weight: -0.6667}, {step: 178400, weight: -0.7333}, {step: 180000, weight: -0.8}, {step: 181600, weight: -0.8667}, {step: 183200, weight: -0.9333}, {step: 184800, weight: -1}]
+          curriculum.leaning_back.func                   -                                  reward_curriculum
+          curriculum.leaning_back.params.reward_name     -                                  leaning_back
+          curriculum.leaning_back.params.stages          -                                  [{step: 0, weight: -2.4}, {step: 176800, weight: -2.667}, {step: 178400, weight: -2.933}, {step: 180000, weight: -3.2}, {step: 181600, weight: -3.467}, {step: 183200, weight: -3.733}, {step: 184800, weight: -4}]
+          curriculum.narrow_feet.func                    -                                  reward_curriculum
+          curriculum.narrow_feet.params.reward_name      -                                  narrow_feet
+          curriculum.narrow_feet.params.stages           -                                  [{step: 0, weight: -1.8}, {step: 176800, weight: -2}, {step: 178400, weight: -2.2}, {step: 180000, weight: -2.4}, {step: 181600, weight: -2.6}, {step: 183200, weight: -2.8}, {step: 184800, weight: -3}]
+          curriculum.servo_heat.params.stages            [{step: 0, weight: -0.05}, {step: 9600, weight: -0.15}] [{step: 0, weight: -0.09}, {step: 176800, weight: -0.1}, {step: 178400, weight: -0.11}, {step: 180000, weight: -0.12}, {step: 181600, weight: -0.13}, {step: 183200, weight: -0.14}, {step: 184800, weight: -0.15}]
+          curriculum.shoves.params.stages                [[0, 0.3], [12000, 0.4], [21600, 0.5], [38400, 0.6], [52800, 0.75]] [[0, 0.5]]
+          curriculum.squeezed_soles.func                 -                                  reward_curriculum
+          curriculum.squeezed_soles.params.reward_name   -                                  squeezed_soles
+          curriculum.squeezed_soles.params.stages        -                                  [{step: 0, weight: -1.2}, {step: 176800, weight: -1.333}, {step: 178400, weight: -1.467}, {step: 180000, weight: -1.6}, {step: 181600, weight: -1.733}, {step: 183200, weight: -1.867}, {step: 184800, weight: -2}]
+          curriculum.strained_gears.params.stages        [{step: 0, weight: -0.1}, {step: 14400, weight: -0.3}, {step: 28800, weight: -0.5}, {step: 36000, weight: -1}, {step: 39600, weight: -1.5}, {step: 67200, weight: -2.5}, {step: 74400, weight: -3}] [{step: 0, weight: -2.61}, {step: 176800, weight: -2.675}, {step: 178400, weight: -2.74}, {step: 180000, weight: -2.805}, {step: 181600, weight: -2.87}, {step: 183200, weight: -2.935}, {step: 184800, weight: -3}]
+          curriculum.sway.func                           -                                  reward_curriculum
+          curriculum.sway.params.reward_name             -                                  sway
+          curriculum.sway.params.stages                  -                                  [{step: 0, weight: -1.8}, {step: 176800, weight: -2}, {step: 178400, weight: -2.2}, {step: 180000, weight: -2.4}, {step: 181600, weight: -2.6}, {step: 183200, weight: -2.8}, {step: 184800, weight: -3}]
+          curriculum.swings_too_far.func                 -                                  reward_curriculum
+          curriculum.swings_too_far.params.reward_name   -                                  swings_too_far
+          curriculum.swings_too_far.params.stages        -                                  [{step: 0, weight: -3.6}, {step: 176800, weight: -4}, {step: 178400, weight: -4.4}, {step: 180000, weight: -4.8}, {step: 181600, weight: -5.2}, {step: 183200, weight: -5.6}, {step: 184800, weight: -6}]
+          curriculum.wobble.func                         -                                  reward_curriculum
+          curriculum.wobble.params.reward_name           -                                  wobble
+          curriculum.wobble.params.stages                -                                  [{step: 0, weight: -0.24}, {step: 176800, weight: -0.2667}, {step: 178400, weight: -0.2933}, {step: 180000, weight: -0.32}, {step: 181600, weight: -0.3467}, {step: 183200, weight: -0.3733}, {step: 184800, weight: -0.4}]
+          event.shove.params.velocity_range.x            [-0.75, 0.75]                      [-0.5, 0.5]
+          event.shove.params.velocity_range.y            [-0.75, 0.75]                      [-0.5, 0.5]
+          learning.from_step                             6600                               7300
+          learning.noise                                 0.144                              0.200
+          metrics.touched.func                           -                                  Hands
+          metrics.touched.params                         -                                  {}
+          metrics.touched.per_substep                    -                                  False
+          metrics.touched.reduce                         -                                  mean
+          reward.hard_steps.weight                       -1                                 -0.6
+          reward.leaning_back.weight                     -4                                 -2.4
+          reward.low_feet.weight                         -4                                 -6
+          reward.narrow_feet.weight                      -3                                 -1.8
+          reward.servo_heat.weight                       -0.15                              -0.09
+          reward.squeezed_soles.weight                   -2                                 -1.2
+          reward.strained_gears.weight                   -3                                 -2.61
+          reward.sway.weight                             -3                                 -1.8
+          reward.swings_too_far.weight                   -6                                 -3.6
+          reward.wobble.weight                           -0.4                               -0.24
+          runner.load_checkpoint                         model_1.pt                         model_7300.pt
+          runner.load_run                                2026-12-30_00-00-00_avga           2026-12-30_00-00-00_mv34k
+          runner.max_iterations                          4000                               1200
+          runner.save_interval                           100                                25
+          walk.Hands.AHEAD                               -                                  0.5
+          walk.Hands.HEAD                                -                                  0.6
+          walk.Hands.LASTS                               -                                  [0.2, 0.8]
+          walk.Hands.OFTEN                               -                                  3.5
+          walk.Hands.PUSHES                              -                                  [2, 5.5]
+          walk.MirrorRunner.QUIET                        [2300, 2600, 0.17]                 [7300, 7700, 0.15]
+comes     learning.learning_rate                         1.5e-05                            0.0001709
+All of it was planned.

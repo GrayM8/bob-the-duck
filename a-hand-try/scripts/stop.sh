@@ -1,0 +1,2 @@
+# stop.sh: stops my training by the process id that sole.sh wrote down, and says what is left
+echo 'cd ~/open-wigeon-training; [ -f mine.pid ] && p=$(cat mine.pid) && grep -qa trial_sole.py /proc/$p/cmdline 2>/dev/null && kill $p && echo "stopped $p"; for i in 1 2 3 4 5 6 7 8 9 10; do [ -d /proc/${p:-none} ] || break; sleep 1; done; pgrep -af trial_sole.py | cut -c1-90' | wsl.exe -d Ubuntu -- bash -l

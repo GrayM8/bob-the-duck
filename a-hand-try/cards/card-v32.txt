@@ -1,0 +1,22 @@
+== walk.onnx
+                    asked         reached    lifts, mm  hits a minute  landing, N
+   forward 0.10      0.10            0.15           19              0          59
+   forward 0.25      0.25            0.29           25              1          61
+   forward 0.30      0.30            0.30           26              0          55
+   backward 0.05     0.05            0.14           18              0          67
+   backward 0.10     0.10            0.17           19              2          89
+   left 0.08         0.08            0.09           12              0          55
+   left 0.15         0.15            0.13           11              0          59
+   right 0.15        0.15            0.13           12              0          62
+   turn left 0.5     0.50            0.53           17              0          64
+   turn left 0.8     0.80            0.90           17              0          62
+   turn right 0.8    0.80            0.89           17              0          66
+   curve             0.20            0.25           22             26          70
+   stop and go                                      11             24          61
+   told to stand, for 10 s: moves 1 mm and takes 0 steps
+   a hand of 3 N topples him 7 of 96, pushing him ahead 3, ahead left 2, left 1, back left 0, back 0, back right 0, right 1, ahead right 0
+      until a second after it, where he stays up: 45 of 89 with a hit, 40.6 N·m and 945 N at most
+   a hand of 5 N topples him 49 of 96, pushing him ahead 11, ahead left 9, left 5, back left 2, back 6, back right 2, right 5, ahead right 9
+      until a second after it, where he stays up: 21 of 47 with a hit, 38.6 N·m and 901 N at most
+   current on his day 1.17 A
+   Nothing to compare with.

@@ -1,0 +1,95 @@
+22:45 46 C, step 8100
+== mv34p-8100.onnx
+                    asked         reached    lifts, mm  hits a minute  landing, N
+   forward 0.10      0.10     0.13 (0.16)      20 (19)         12 (0)     54 (59)
+   forward 0.25      0.25     0.27 (0.29)      27 (25)          0 (1)     52 (61)
+   forward 0.30      0.30     0.29 (0.30)      27 (26)          0 (0)     55 (55)
+   backward 0.10     0.10     0.10 (0.17)      18 (19)          0 (2)     68 (89)
+   left 0.15         0.15     0.13 (0.12)      14 (10)          0 (0)     54 (59)
+   turn left 0.5     0.50     0.55 (0.52)      17 (17)          0 (0)     56 (64)
+   OUT, it doesn't walk as well:
+      turn left 0.5: reaches 0.552, too fast, not 0.450 to 0.550
+== mv34p-8100.onnx
+                    asked         reached    lifts, mm  hits a minute  landing, N
+   forward 0.10      0.10     0.13 (0.15)      20 (19)         19 (0)     65 (59)
+   forward 0.25      0.25     0.27 (0.29)      26 (25)          0 (1)     54 (61)
+   forward 0.30      0.30     0.29 (0.30)      28 (26)          0 (0)     58 (55)
+   backward 0.05     0.05     0.08 (0.14)      18 (18)          0 (0)     65 (67)
+   backward 0.10     0.10     0.10 (0.17)      18 (19)          0 (2)    116 (89)
+   left 0.08         0.08     0.09 (0.09)      14 (12)          4 (0)     68 (55)
+   left 0.15         0.15     0.13 (0.13)      14 (11)          1 (0)     62 (59)
+   right 0.15        0.15     0.11 (0.13)      13 (12)          9 (0)     68 (62)
+   turn left 0.5     0.50     0.54 (0.53)      16 (17)          0 (0)     56 (64)
+   turn left 0.8     0.80     0.95 (0.90)      18 (17)          0 (0)     64 (62)
+   turn right 0.8    0.80     0.94 (0.89)      18 (17)          0 (0)     60 (66)
+   curve             0.20     0.20 (0.25)      23 (22)        24 (26)    126 (70)
+   stop and go                                 12 (11)         0 (24)     59 (61)
+   told to stand, for 10 s: moves 0 mm and takes 0 steps (the other 1 mm, 0)
+   a hand of 3 N topples him 6 of 96 (7), pushing him ahead 3 (3), ahead left 1 (2), left 1 (1), back left 0 (0), back 0 (0), back right 0 (0), right 1 (1), ahead right 0 (0)
+      until a second after it, where he stays up: 43 of 90 with a hit, 41.3 N·m and 1026 N at most (45 of 89 with a hit, 40.6 N·m and 945 N at most)
+   a hand of 5 N topples him 45 of 96 (49), pushing him ahead 7 (11), ahead left 5 (9), left 4 (5), back left 5 (2), back 9 (6), back right 5 (2), right 5 (5), ahead right 5 (9)
+      until a second after it, where he stays up: 27 of 51 with a hit, 39.3 N·m and 1080 N at most (21 of 47 with a hit, 38.6 N·m and 901 N at most)
+   current on his day 1.22 A (1.17)
+   OUT, it doesn't walk as well:
+      right 0.15: reaches 0.111, too slow, not 0.116 to 0.165
+      turn left 0.8: reaches 0.949, too fast, not 0.720 to 0.904
+      turn right 0.8: reaches 0.939, too fast, not 0.720 to 0.890
+22:52 46 C, step 8200
+== mv34p-8200.onnx
+                    asked         reached    lifts, mm  hits a minute  landing, N
+   forward 0.10      0.10     0.13 (0.16)      20 (19)         30 (0)     59 (59)
+   forward 0.25      0.25     0.27 (0.29)      25 (25)          0 (1)     51 (61)
+   forward 0.30      0.30     0.30 (0.30)      27 (26)          0 (0)     57 (55)
+   backward 0.10     0.10     0.10 (0.17)      18 (19)          0 (2)     96 (89)
+   left 0.15         0.15     0.12 (0.12)      11 (10)          0 (0)     58 (59)
+   turn left 0.5     0.50     0.54 (0.52)      15 (17)          0 (0)     56 (64)
+   Speeds and feet are fine.
+== mv34p-8200.onnx
+                    asked         reached    lifts, mm  hits a minute  landing, N
+   forward 0.10      0.10     0.13 (0.15)      20 (19)         24 (0)     67 (59)
+   forward 0.25      0.25     0.27 (0.29)      26 (25)          0 (1)     53 (61)
+   forward 0.30      0.30     0.29 (0.30)      28 (26)          0 (0)     60 (55)
+   backward 0.05     0.05     0.08 (0.14)      18 (18)          0 (0)     64 (67)
+   backward 0.10     0.10     0.10 (0.17)      18 (19)          0 (2)    182 (89)
+   left 0.08         0.08     0.09 (0.09)      13 (12)          0 (0)     73 (55)
+   left 0.15         0.15     0.12 (0.13)      11 (11)          1 (0)     62 (59)
+   right 0.15        0.15     0.09 (0.13)      10 (12)          9 (0)     75 (62)
+   turn left 0.5     0.50     0.54 (0.53)      15 (17)          0 (0)     58 (64)
+   turn left 0.8     0.80     0.95 (0.90)      17 (17)          0 (0)     74 (62)
+   turn right 0.8    0.80     0.95 (0.89)      17 (17)          0 (0)     60 (66)
+   curve             0.20     0.20 (0.25)      23 (22)         8 (26)    142 (70)
+   stop and go                                 12 (11)         0 (24)     60 (61)
+   told to stand, for 10 s: moves 0 mm and takes 0 steps (the other 1 mm, 0)
+   a hand of 3 N topples him 6 of 96 (7), pushing him ahead 3 (3), ahead left 1 (2), left 1 (1), back left 0 (0), back 0 (0), back right 0 (0), right 1 (1), ahead right 0 (0)
+      until a second after it, where he stays up: 41 of 90 with a hit, 45.8 N·m and 1043 N at most (45 of 89 with a hit, 40.6 N·m and 945 N at most)
+   a hand of 5 N topples him 43 of 96 (49), pushing him ahead 6 (11), ahead left 5 (9), left 4 (5), back left 5 (2), back 9 (6), back right 5 (2), right 5 (5), ahead right 4 (9)
+      until a second after it, where he stays up: 30 of 53 with a hit, 44.4 N·m and 1194 N at most (21 of 47 with a hit, 38.6 N·m and 901 N at most)
+   current on his day 1.22 A (1.17)
+   OUT, it doesn't walk as well:
+      right 0.15: reaches 0.085, too slow, not 0.116 to 0.165
+      turn left 0.8: reaches 0.949, too fast, not 0.720 to 0.904
+      turn right 0.8: reaches 0.949, too fast, not 0.720 to 0.890
+23:00 47 C, step 8300
+== mv34p-8300.onnx
+                    asked         reached    lifts, mm  hits a minute  landing, N
+   forward 0.10      0.10     0.13 (0.16)      20 (19)         18 (0)     57 (59)
+   forward 0.25      0.25     0.28 (0.29)      26 (25)          0 (1)     51 (61)
+   forward 0.30      0.30     0.30 (0.30)      28 (26)          0 (0)     55 (55)
+   backward 0.10     0.10     0.10 (0.17)      18 (19)          0 (2)     80 (89)
+   left 0.15         0.15     0.12 (0.12)      11 (10)          0 (0)     57 (59)
+   turn left 0.5     0.50     0.52 (0.52)      14 (17)          0 (0)     58 (64)
+   OUT, it doesn't walk as well:
+      turn left 0.5: lifts 14.3 mm, not 15.1
+23:07 46 C, step 8400
+== mv34p-8400.onnx
+                    asked         reached    lifts, mm  hits a minute  landing, N
+   forward 0.10      0.10     0.13 (0.16)      19 (19)          0 (0)     58 (59)
+   forward 0.25      0.25     0.28 (0.29)      26 (25)          0 (1)     53 (61)
+   forward 0.30      0.30     0.30 (0.30)      28 (26)          0 (0)     54 (55)
+   backward 0.10     0.10     0.10 (0.17)      19 (19)          0 (2)    102 (89)
+   left 0.15         0.15     0.09 (0.12)      10 (10)          0 (0)     56 (59)
+   turn left 0.5     0.50     0.55 (0.52)      13 (17)          0 (0)     56 (64)
+   OUT, it doesn't walk as well:
+      left 0.15: reaches 0.089, too slow, not 0.110 to 0.165
+      turn left 0.5: lifts 13.4 mm, not 15.1
+23:07 stopped the training: twice out

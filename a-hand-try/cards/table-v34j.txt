@@ -1,0 +1,36 @@
+21:11 46 C, step 6700
+== mv34j-6700.onnx
+                    asked         reached    lifts, mm  hits a minute  landing, N
+   forward 0.10      0.10     0.17 (0.16)      20 (19)          6 (0)     53 (59)
+   forward 0.25      0.25     0.31 (0.29)      27 (25)         12 (1)     61 (61)
+   forward 0.30      0.30     0.31 (0.30)      29 (26)          0 (0)     58 (55)
+   backward 0.10     0.10     0.19 (0.17)      17 (19)         18 (2)     82 (89)
+   left 0.15         0.15     0.07 (0.12)       3 (10)         18 (0)     63 (59)
+   turn left 0.5     0.50     0.69 (0.52)      13 (17)          0 (0)     81 (64)
+   OUT, it doesn't walk as well:
+      forward 0.10: reaches 0.172, too fast, not 0.090 to 0.155
+      forward 0.25: reaches 0.305, too fast, not 0.225 to 0.290
+      backward 0.10: reaches 0.191, too fast, not 0.090 to 0.171
+      backward 0.10: lifts 16.6 mm, not 17.2
+      left 0.15: reaches 0.073, too slow, not 0.110 to 0.165
+      left 0.15: lifts 3.5 mm, not 9.4
+      turn left 0.5: reaches 0.690, too fast, not 0.450 to 0.550
+      turn left 0.5: lifts 12.8 mm, not 15.1
+21:17 44 C, step 6800
+== mv34j-6800.onnx
+                    asked         reached    lifts, mm  hits a minute  landing, N
+   forward 0.10      0.10     0.21 (0.16)      19 (19)          6 (0)     63 (59)
+   forward 0.25      0.25     0.31 (0.29)      27 (25)          0 (1)     54 (61)
+   forward 0.30      0.30     0.31 (0.30)      27 (26)          0 (0)     52 (55)
+   backward 0.10     0.10     0.11 (0.17)      14 (19)          0 (2)     63 (89)
+   left 0.15         0.15     0.06 (0.12)       4 (10)          0 (0)     62 (59)
+   turn left 0.5     0.50     0.63 (0.52)      12 (17)          0 (0)     59 (64)
+   OUT, it doesn't walk as well:
+      forward 0.10: reaches 0.212, too fast, not 0.090 to 0.155
+      forward 0.25: reaches 0.310, too fast, not 0.225 to 0.290
+      backward 0.10: lifts 13.8 mm, not 17.2
+      left 0.15: reaches 0.064, too slow, not 0.110 to 0.165
+      left 0.15: lifts 3.9 mm, not 9.4
+      turn left 0.5: reaches 0.627, too fast, not 0.450 to 0.550
+      turn left 0.5: lifts 12.4 mm, not 15.1
+21:18 stopped the training: twice out

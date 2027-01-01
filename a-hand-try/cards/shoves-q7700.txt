@@ -1,0 +1,1 @@
+mv34q-7700.onnx stands 480 of 576, v3.2 505; only this one 20, only v3.2 45; of 72 shoved ahead 61 (56), ahead left 56 (63), left 56 (61), back left 70 (69), back 71 (72), back right 64 (64), right 48 (58), ahead right 54 (62)

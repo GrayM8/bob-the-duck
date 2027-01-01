@@ -1,0 +1,29 @@
+          setting                                        in use                             now
+          code.walk.Hands                                -                                  new
+          code.walk.HeatMeter                            25e8d099                           changed
+          code.walk.battery                              -                                  new
+          code.walk.leaning_ahead                        -                                  new
+          code.walk.narrow_feet                          ae6312b1                           changed
+          code.walk.sideways                             -                                  new
+          code.walk.task                                 9c1efcee                           changed
+          code.walk.wobble                               0134852a                           changed
+          curriculum.shoves.params.stages                [[0, 0.3], [12000, 0.4], [21600, 0.5], [38400, 0.6], [52800, 0.75]] [[0, 0.3]]
+          event.shove.params.velocity_range.x            [-0.75, 0.75]                      [-0.3, 0.3]
+          event.shove.params.velocity_range.y            [-0.75, 0.75]                      [-0.3, 0.3]
+          learning.desired_kl                            0.01                               0.015
+          learning.noise                                 0.144                              0.400
+          metrics.touched.func                           -                                  Hands
+          metrics.touched.params                         -                                  {}
+          metrics.touched.per_substep                    -                                  False
+          metrics.touched.reduce                         -                                  mean
+          runner.algorithm.desired_kl                    0.01                               0.015
+          runner.max_iterations                          4000                               1200
+          runner.save_interval                           100                                25
+          walk.Hands.AHEAD                               -                                  0.5
+          walk.Hands.HEAD                                -                                  0.6
+          walk.Hands.LASTS                               -                                  [0.2, 0.8]
+          walk.Hands.OFTEN                               -                                  3
+          walk.Hands.PUSHES                              -                                  [2, 5]
+          walk.MirrorRunner.QUIET                        [2300, 2600, 0.17]                 [6600, 7600, 0.15]
+          walk.WATT_COSTS                                -                                  0
+All of it was planned.

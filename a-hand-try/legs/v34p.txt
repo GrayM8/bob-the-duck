@@ -1,0 +1,39 @@
+          setting                                        in use                             now
+          code.walk.Hands                                -                                  new
+          code.walk.HeatMeter                            25e8d099                           changed
+          code.walk.battery                              -                                  new
+          code.walk.leaning_ahead                        -                                  new
+          code.walk.low_feet                             d27218e8                           changed
+          code.walk.narrow_feet                          ae6312b1                           changed
+          code.walk.task                                 9c1efcee                           changed
+          code.walk.wobble                               0134852a                           changed
+          curriculum.shoves.params.stages                [[0, 0.3], [12000, 0.4], [21600, 0.5], [38400, 0.6], [52800, 0.75]] [[0, 0.75]]
+          learning.desired_kl                            0.01                               0.006
+          learning.from_step                             6600                               8000
+          learning.noise                                 0.144                              0.100
+          metrics.touched.func                           -                                  Hands
+          metrics.touched.params                         -                                  {}
+          metrics.touched.per_substep                    -                                  False
+          metrics.touched.reduce                         -                                  mean
+          reward.battery.func                            -                                  battery
+          reward.battery.params                          -                                  {}
+          reward.battery.weight                          -                                  -0.15
+          reward.follow_turn.weight                      4                                  6
+          reward.leaning_ahead.func                      -                                  leaning_ahead
+          reward.leaning_ahead.params.free               -                                  0.035
+          reward.leaning_ahead.weight                    -                                  -1.5
+          reward.low_feet.weight                         -4                                 -8
+          runner.algorithm.desired_kl                    0.01                               0.006
+          runner.load_checkpoint                         model_1.pt                         model_8000.pt
+          runner.load_run                                2026-12-30_00-00-00_avga           2026-12-30_00-00-00_mv34o
+          runner.max_iterations                          4000                               1200
+          runner.save_interval                           100                                25
+          walk.Hands.AHEAD                               -                                  0.5
+          walk.Hands.HEAD                                -                                  0.6
+          walk.Hands.LASTS                               -                                  [0.2, 0.8]
+          walk.Hands.OFTEN                               -                                  3.5
+          walk.Hands.PUSHES                              -                                  [2, 5.5]
+          walk.MirrorRunner.QUIET                        [2300, 2600, 0.17]                 [8000, 8200, 0.08]
+          walk.WATT_COSTS                                -                                  0.15
+comes     learning.learning_rate                         1.5e-05                            7.594e-05
+All of it was planned.

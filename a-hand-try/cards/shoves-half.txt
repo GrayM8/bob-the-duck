@@ -1,0 +1,2 @@
+half-7500.onnx stands 483 of 576, v3.2 505; only this one 10, only v3.2 32; of 72 shoved ahead 56 (56), ahead left 58 (63), left 57 (61), back left 70 (69), back 72 (72), back right 64 (64), right 49 (58), ahead right 57 (62)
+half-7900.onnx stands 462 of 576, v3.2 505; only this one 7, only v3.2 50; of 72 shoved ahead 54 (56), ahead left 50 (63), left 52 (61), back left 67 (69), back 72 (72), back right 65 (64), right 50 (58), ahead right 52 (62)

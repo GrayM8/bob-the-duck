@@ -1,0 +1,26 @@
+== mv34l-7500.onnx
+                    asked         reached    lifts, mm  hits a minute  landing, N
+   forward 0.10      0.10     0.12 (0.15)      21 (19)          3 (0)     68 (59)
+   forward 0.25      0.25     0.26 (0.29)      28 (25)          0 (1)     59 (61)
+   forward 0.30      0.30     0.28 (0.30)      29 (26)          0 (0)     60 (55)
+   backward 0.05     0.05     0.07 (0.14)      17 (18)          0 (0)     79 (67)
+   backward 0.10     0.10     0.10 (0.17)      16 (19)          2 (2)     93 (89)
+   left 0.08         0.08     0.09 (0.09)      15 (12)          3 (0)    135 (55)
+   left 0.15         0.15     0.16 (0.13)      16 (11)          0 (0)     89 (59)
+   right 0.15        0.15     0.16 (0.13)      15 (12)          0 (0)     65 (62)
+   turn left 0.5     0.50     0.62 (0.53)      20 (17)          1 (0)     69 (64)
+   turn left 0.8     0.80     1.04 (0.90)      21 (17)          1 (0)     94 (62)
+   turn right 0.8    0.80     1.03 (0.89)      21 (17)          0 (0)     75 (66)
+   curve             0.20     0.22 (0.25)      24 (22)         6 (26)     88 (70)
+   stop and go                                 12 (11)         0 (24)     58 (61)
+   told to stand, for 10 s: moves 0 mm and takes 0 steps (the other 1 mm, 0)
+   a hand of 3 N topples him 3 of 96 (7), pushing him ahead 2 (3), ahead left 0 (2), left 0 (1), back left 0 (0), back 0 (0), back right 0 (0), right 1 (1), ahead right 0 (0)
+      until a second after it, where he stays up: 47 of 93 with a hit, 47.6 N·m and 1090 N at most (45 of 89 with a hit, 40.6 N·m and 945 N at most)
+   a hand of 5 N topples him 35 of 96 (49), pushing him ahead 6 (11), ahead left 4 (9), left 4 (5), back left 2 (2), back 5 (6), back right 3 (2), right 5 (5), ahead right 6 (9)
+      until a second after it, where he stays up: 43 of 61 with a hit, 52.1 N·m and 1132 N at most (21 of 47 with a hit, 38.6 N·m and 901 N at most)
+   current on his day 1.24 A (1.17)
+   OUT, it doesn't walk as well:
+      backward 0.10: lifts 16.2 mm, not 17.1
+      turn left 0.5: reaches 0.620, too fast, not 0.450 to 0.550
+      turn left 0.8: reaches 1.039, too fast, not 0.720 to 0.904
+      turn right 0.8: reaches 1.035, too fast, not 0.720 to 0.890
