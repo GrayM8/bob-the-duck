@@ -133,3 +133,81 @@ export type StressFile = {
 /** A shape nobody has checked against the real part or its drawing. */
 export const isGuess = (part: Part) =>
   part.shape.truth === "estimated" || part.shape.truth === "placeholder";
+
+// --- sheet.json: what to buy, how he goes together, and his wires. hardware/build-page/facts.py writes it.
+
+/** Words that may hold [links](https://...) and **bold** ones. */
+export type Text = string;
+/** One line of the shopping list. */
+export type Row = {
+  id: string;
+  group: string;
+  name: string;
+  why: string;
+  note: string;
+  /** What to know before buying it: "No price yet". */
+  flag: string;
+  optional: boolean;
+  /** "14", "340 g" or "3.2 m". */
+  many: string;
+  /** Which packs: "1 pack of 50 and 2 single", or nothing. */
+  buy: string;
+  cost: number;
+  each: number | null;
+  /** Where the price comes from. */
+  how: "page" | "search" | "ours" | "guess" | "list" | "";
+  shop: string;
+  shops: string[];
+  /** What to look for on a page with many sizes. */
+  code: string;
+  link: string;
+  /** The day of the price: "2026-12-30". */
+  read: string | null;
+  also: { shop: string; link: string; price: number } | null;
+  /** What "Copy what's left" says for it. */
+  copy: string;
+  /** Ids in robot.json: what it pays for, the wires it's for, and what comes with it. */
+  parts: string[];
+  wires: string[];
+  with: string[];
+};
+export type Shop = { name: string; spent: number; unknown: boolean; ships: number; words: string; guess: boolean; notes: string[] };
+/** One step of building him. Left and right are told together. */
+export type SheetStep = {
+  id: string;
+  title: string;
+  /** The heading it stands under. */
+  bench: string;
+  start: Text;
+  more: Text;
+  tool: string;
+  /** "On the bench", for a step that isn't done on the robot. */
+  alone: string;
+  versions: string;
+  /** Names of the parts that come on. */
+  parts: string[];
+  adds: string[];
+};
+/** One cable: its number, where its ends go, and its id in robot.json. `cut`: how long to cut it in mm. A ready-made one stays whole
+ *  and has a length of its own. */
+export type Label = { number: number; cable: string; ends: [string, string]; cut: number | null; own: number | null; wire: string };
+export type Sheet = {
+  /** "Bob v0.2.0 with later changes". */
+  state: string;
+  notes: Text[];
+  sums: { robot: number; tools: number; ships: number; shops: number; all: number; guessed: number; optional: number };
+  /** What stands below two of the sums. */
+  sums_notes: { ships: string; all: string };
+  prices: Text;
+  rows: Row[];
+  /** What each group costs, in the order of the list. */
+  groups: { name: string; cost: number }[];
+  shops: Shop[];
+  shops_note: Text;
+  safety: { title: string; text: Text }[];
+  checks: { note: Text; list: { name: string; how: string; goal: string; link: string }[] };
+  wiring: { note: Text; alt: string; width: number; height: number; full: string };
+  labels: { note: Text; missing: string; list: Label[] };
+  steps: { note: Text; list: SheetStep[] };
+  questions: { ask: string; why: string }[];
+};

@@ -1,9 +1,10 @@
 // How much of its strength every spot of a frame part uses. Loaded when somebody opens the Stress tool, not before.
 
 import { Data3DTexture, LinearFilter, Vector3 } from "three";
+import { run } from "./dom.ts";
 import { KINDS } from "./format.ts";
 import type { Kind, StressFile, StressMap, Vec } from "./format.ts";
-import { run, unpack } from "./load.ts";
+import { unpack } from "./load.ts";
 
 /** The colors from 0, nothing, to 1, where it cracks. Color-blind people can tell them apart too. */
 export const SCALE = ["#2b3390", "#3f6fb7", "#74add1", "#b4dce6", "#f4efb4", "#fdc877", "#f58a4e", "#d8382b", "#8e0021"] as const;

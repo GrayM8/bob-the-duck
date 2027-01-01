@@ -64,6 +64,8 @@ export class Robot {
   readonly rest: Angles;
   calm = false;
   building: Building | null = null;
+  /** What sits in another part and goes wherever that goes, while inserts are pressed in. */
+  seats: ReadonlyMap<string, string> | null = null;
   /** While the Stress tool is open: how loaded every spot of the frame is. */
   stress: Stress | null = null;
 
@@ -212,8 +214,9 @@ export class Robot {
       const { matrix } = view.mesh;
       const ride = this.plan.moves.get(view.id)!.rides;
       const carrier = ride ? (this.things.get(ride) as PartView) : undefined;
-      spot.copy(view.off);
-      if (carrier) spot.add(carrier.off);
+      const host = this.seats?.get(view.id);
+      spot.copy(host ? (this.things.get(host) as PartView).off : view.off);
+      if (carrier && !host) spot.add(carrier.off);
       matrix.copy(this.places.get(view.part.body)!).multiply(shift.makeTranslation(spot.x, spot.y, spot.z));
       this.areaShift(view.area, spot);
       matrix.elements[12] += spot.x;

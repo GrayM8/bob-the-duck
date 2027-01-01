@@ -1,7 +1,9 @@
 // Builds the page into _out: plain files that any web server can serve, or that open from a folder.
-// node build.mjs [folder with robot.json and robot.glb] [folder to write to]
+// node build.mjs                      asks the 3D model for everything first (hardware/model/export.py)
+// node build.mjs <folder> [<to>]      with the files that are in a folder already, and writes the page to another one
 
 import { build } from "esbuild";
+import { execFileSync } from "node:child_process";
 import { access, copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -13,11 +15,12 @@ const folder = (given, usual) => given ? pathToFileURL(resolve(given) + sep) : n
 const data = folder(process.argv[2], "../model/_out/");
 const out = folder(process.argv[3], "_out/");
 
+if (!process.argv[2]) execFileSync("uv", ["run", "--locked", "export.py"], { cwd: fileURLToPath(new URL("../model/", here)), stdio: "inherit" });
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 await build({
   absWorkingDir: fileURLToPath(here),
-  entryPoints: [{ in: "src/app.ts", out: "app" }, { in: "src/style.css", out: "app" }],
+  entryPoints: ["src/page.ts", "src/app.ts", "src/style.css"],
   bundle: true, minify: true, format: "iife", target: "es2022",
   loader: { ".woff2": "file" }, assetNames: "[name]",
   outdir: fileURLToPath(out),
@@ -43,5 +46,10 @@ for (const name of names) {
 const stress = await readFile(new URL("stress.json", data), "utf8").catch(() => null);
 if (stress) await writeFile(new URL("stress.js", out), `window.stressFile = ${stress};\n`);
 else console.warn("There is no stress.json, so the Stress tool will be empty. export.py writes it.");
+// The list, the steps and the wiring. They are there at once, before anything in 3D.
+const sheet = await readFile(new URL("sheet.json", data), "utf8").catch(() => null);
+if (sheet) await writeFile(new URL("sheet.js", out), `window.sheet = ${sheet};\n`);
+else console.warn("There is no sheet.json, so there will only be the 3D tab. export.py writes it.");
+await copyFile(new URL("wiring.webp", data), new URL("wiring.webp", out)).catch(() => console.warn("There is no wiring.webp, the picture of the wiring."));
 // A page opened from a folder can't fetch files, so this holds the same two again.
 await writeFile(new URL("robot.js", out), `window.robotFiles = { json: "${packed[0]}", glb: "${packed[1]}" };\n`);

@@ -19,8 +19,6 @@ export function weight(grams: number): string {
 
 export const mm = (value: number) => `${Math.abs(value) >= 20 ? Math.round(value) : Number(value.toFixed(1))} mm`;
 
-export const price = (dollars: number) => `$${dollars.toFixed(2)}`;
-
 export function size({ box: [low, high] }: Pick<Part, "box">): string {
   const [x, y, z] = [0, 1, 2].map((k) => high[k]! - low[k]!).map((v) => (v >= 20 ? Math.round(v) : Number(v.toFixed(1))));
   return `${x} × ${y} × ${z} mm`;

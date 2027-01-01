@@ -40,6 +40,10 @@ jobs:
         working-directory: hardware/model
       - run: npm ci && node test/real.mjs
         working-directory: hardware/viewer
+      - run: node test/complete.mjs # is every row, step and warning on the page?
+        working-directory: hardware/viewer
+      - run: node build.mjs ../model/_out && node test/private.mjs # the page is public: nothing private in it?
+        working-directory: hardware/viewer
       - uses: actions/upload-artifact@v7.0.1
         if: always()
         with:
