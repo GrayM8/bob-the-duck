@@ -329,7 +329,7 @@ def test_a_thick_rug_is_in_the_way_but_not_when_it_stands_on_it(thick, stays_off
 def test_the_judge_counts_how_often_a_shoe_holds_it(nose, touched, held):
     one = SimpleNamespace(held=[], leaning=None, touching={"person": 0} if touched else {}, bob=SimpleNamespace(fallen=False))
     for i, down in enumerate([0] * 50 + nose + [0] * 50):
-        one.now, one.bob.nose = i * 0.02, np.radians(down)
+        one.now, one.nose = i * 0.02, lambda down=down: np.radians(down)
         Wandering.count_held(one)
     assert one.held == pytest.approx(held)
 

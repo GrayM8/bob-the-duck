@@ -33,13 +33,14 @@ from edges import Edges
 from robot import State
 from senses import Senses  # finds the training folder too
 from steady import Steady
+from unlike import Unlike
 from wander import Settings, Wander
 
 import rooms
-from judge import TestBob, strain
+from judge import strain
 from sensors import World, mount
 from sim import SIM_DT, STEPS_PER_TICK, TICK, build_model, our_robot
-from sole import SOLES, STEPS, SoftSoles, fit
+from sole import SOLES, STEPS, fit
 
 SETS = {
     "depth": ["depth camera"],
@@ -53,6 +54,7 @@ AGAIN = 3.0  # s without touching before the same kind of thing counts as a new 
 STUCK = 20.0, 0.15  # s in which it got no further than this many m
 HARD_HIT = 3.0  # N·m on a leg servo's gears, which wears them out
 HELD = math.radians(7), 1.0, 0.3  # its nose is down by more than this for longer than so many s, with gaps of up to so many
+TIP = 6.0, 4.0  # degrees it leans any way. Below the second, that lean is over
 MORE = 1.5  # times as often as with the walk in use, a new one may turn back at an edge
 
 
@@ -75,6 +77,7 @@ class Trial:
     page: bool = False  # started like from the page, through roaming.py, instead of by tick() below
     guard: bool = True  # whether edges.py keeps it from walking off things
     sole: str | None = None  # a version in training/sole.py instead of MuJoCo's floor
+    unlike: Unlike = Unlike()  # what is different about the robot
     settings: Settings = Settings()
     options: dict = field(default_factory=dict)
 
@@ -114,21 +117,26 @@ class Wandering:
             rooms.furnish(spec, self.home)
             if trial.sole:
                 fit(spec, forward)
+            trial.unlike.build(spec)
 
         robot = our_robot()
         forward = robot["feet_forward"] / 1000
         robot["servo"]["model"] = "measured" if trial.measured else "datasheet"
-        self.bob = bob = TestBob(build_model(robot, furnish), robot=robot)
+        trial.unlike.robot(robot)
+        self.bob = bob = trial.unlike.bob(build_model(robot, furnish), robot)
         if trial.sole:
             bob.model.opt.timestep = SIM_DT / STEPS
-            bob.soles = SoftSoles(bob, SOLES[trial.sole], forward, self.rug_height)
+            bob.soles = trial.unlike.soles(bob, trial.sole, forward, self.rug_height)
         rooms.stand_at(bob, *self.home.start)
         self.world = World(self.home)
         self.senses = Senses(bob, self.world, names, trial.home, trial.options)
+        trial.unlike.fool(self.senses)
         self.edges = Edges()
         guard = trial.guard and "depth camera" in names  # it needs to see the floor
         self.control = Control(self.edges if guard else None)
         self.wander = Wander(self.edges.nearby, trial.settings)
+        if not trial.unlike.nose_rule:
+            self.wander.TIPS = math.inf
         if trial.page:
             self.control.roaming.wander = self.wander
             self.control.take(self, True, 0.0)
@@ -148,6 +156,7 @@ class Wandering:
         self.gave_up, self.was_doing = 0, ""  # how often it stepped back from one it hung at
         self.over = False  # which of its gears carry more than HARD_HIT
         self.held, self.leaning = [], None  # s that somebody's shoe held it with its nose down
+        self.tips, self.tip = [], 0.0  # degrees, the most of every time it leaned more than TIP
 
     def tick(self):
         bob = self.bob
@@ -291,9 +300,21 @@ class Wandering:
         x, y = self.bob.position[:2]
         return min(self.home.things, key=lambda t: distance_to(t, x, y)).kind
 
+    def nose(self) -> float:
+        """How far it really leans ahead, in rad, whatever its motion sensor says."""
+        return math.asin(max(-1.0, min(1.0, -float(self.bob.data.body("base").xmat[6]))))
+
+    def count_tips(self):
+        lean = math.degrees(math.acos(min(self.bob.upright, 1.0)))
+        if lean > TIP[0]:
+            self.tip = max(self.tip, lean)
+        elif self.tip and lean < TIP[1]:
+            self.tips.append(self.tip)
+            self.tip = 0.0
+
     def count_held(self):
         down, longer, gap = HELD
-        if self.bob.nose > down and not self.bob.fallen:
+        if self.nose() > down and not self.bob.fallen:
             began, _, touched = self.leaning or (self.now, 0, False)
             self.leaning = began, self.now, touched
         if self.leaning:
@@ -307,6 +328,7 @@ class Wandering:
     def keep_track(self):
         bob = self.bob
         self.count_held()
+        self.count_tips()
         self.down_for = self.down_for + TICK if bob.down else 0.0
         if self.down_for > bob.PATIENCE:
             self.rescues += 1
@@ -388,6 +410,7 @@ def run(trial: Trial) -> dict:
         ],
         "falls": one.falls,
         "held": one.held,
+        "tips": one.tips,
         "rescues": one.rescues,
         "stuck": one.stuck,
         "hangs": one.hangs,
