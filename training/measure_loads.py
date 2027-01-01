@@ -76,7 +76,17 @@ SPRINGS = {"sole": 1.0, "toe": 1.0e5, "head": 1.0, "shell": 3.0e5}
 # N/m of the trunk's covers on their mounts, each at the place that is hit hardest, from strength.py. The real ones may be half or twice as
 # stiff: cover_falls.py compares that. The catch sits behind the tail's face, so the floor never gets to it
 COVERS = {"battery_latch": 6.3e5, "trunk_tail": 3.5e5, "pan_rear": 4.6e5, "trunk_front": 2.4e5, "pan_front": 2.0e4}
+# A soft edge gets stiffer the more it is squeezed: by so many mm with so many N, and straight lines between. This is the rear belly's strip
+# of TPU 95A, hit from behind and below, together with the belly behind it, which is twice as stiff here already (squeeze_edge.py)
+SOFT = {"pan_edge": ((0.51, 11), (1.06, 53), (1.66, 143), (2.32, 294), (3.06, 513), (3.88, 809), (4.80, 1193), (5.83, 1680), (8.26, 3000))}
+BEHIND = {"pan_edge": "pan_rear"}  # so where both touch the floor, only the stronger one pushes
 PHYSICAL = Setup("physical", dt=2e-4, spring=SPRINGS, flex=100.0, tilt=300.0, covers=2.0)  # stiffer covers hit harder
+
+
+def soft_edge(points) -> tuple[np.ndarray, np.ndarray]:
+    """mm and N from the first touch on. Beyond the last point it goes on as steeply."""
+    mm, N = np.array([(0, 0), *points], float).T
+    return np.append(mm, mm[-1] + 50), np.append(N, N[-1] + 50 * (N[-1] - N[-2]) / (mm[-1] - mm[-2]))
 
 
 def the_robot() -> dict:
@@ -184,6 +194,8 @@ class Recorder:
         assert set(head_springs.SHELLS) <= set(names), "the head has other parts now: see head_springs.py"
         inside = (self.link[m.geom_bodyid] == self.head) & (self.shell == "")
         self.kn[inside] = 0  # the floor never gets to what is in the head
+        self.soft = {names.index(name): soft_edge(points) for name, points in SOFT.items() if name in names and setup.spring}  # shape: mm and N
+        self.behind = [(m.body(edge).id, m.body(cover).id) for edge, cover in BEHIND.items() if edge in names]
         self.head_springs = head_springs.Springs(spring["head"])
         self.feet = np.array([m.body(name).id for name in FEET])
         self.forward = the_robot()["feet_forward"] / 1000
@@ -232,6 +244,9 @@ class Recorder:
         v = vel[:, 3:] + cross(vel[:, :3], at - d.subtree_com[2])
         f = np.empty((len(hit), 3))
         f[:, 2] = np.maximum(self.stiffness(g, at) * -dist[hit] * (1 - s.bounce_loss * v[:, 2]), 0) * self.once(g, -dist[hit])
+        for edge, cover in self.behind:
+            weaker = min(edge, cover, key=lambda one: f[b == one, 2].sum())
+            f[b == weaker, 2] *= (b == edge).any() ^ (b == cover).any()  # only if the other one touches as well
         slide = np.hypot(v[:, 0], v[:, 1])
         f[:, :2] = -v[:, :2] * np.minimum(s.friction * f[:, 2] / np.maximum(slide, 1e-9), 60)[:, None]
         return b, f, at, np.zeros_like(f)
@@ -248,6 +263,10 @@ class Recorder:
         k, head = self.kn[geom], self.shell[geom] != ""
         if head.any():
             k[head] = 1000 * self.head_springs.stiffness(self.shell[geom][head], self.in_head(at[head]), -1000 * at[head, 2])
+        for shape, (mm, N) in self.soft.items():
+            if (mine := geom == shape).any():
+                deep = -1000 * at[mine, 2].min()  # the deepest point counts, see once()
+                k[mine] = 1000 * np.interp(deep, mm, N) / deep
         return k
 
     def in_head(self, points) -> np.ndarray:
@@ -814,7 +833,7 @@ MODEL = Path(__file__).parents[1] / "hardware" / "model"
 HANGS = {
     "payload": (("battery", "battery_cradle", "battery_bar", "charging jack", "power button", "button_key", "button_housing"), (-92, 0, 30)),
     "tail": (("trunk_tail", "battery_latch"), (-145, 0, 40)),
-    "rear_belly": (("pan_rear",), (-100, 0, 0)),
+    "rear_belly": (("pan_rear", "pan_edge"), (-100, 0, 0)),
     "front_belly": (("pan_front",), (10, 0, -25)),
     "top_covers": (("trunk_front", "trunk_mid", "neck_collar"), (-10, 0, 60)),
 }

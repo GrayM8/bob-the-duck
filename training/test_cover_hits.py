@@ -2,7 +2,8 @@
 
 Until 31 December 2026 each point that touched was a spring of its own. The tail lands on its edge with four, so it was four times
 as stiff as planned, and the front deck and the hip carrier looked too weak. Here every cover falls onto the floor flat, on its longest
-edge and on a corner. With a mass m and a speed v one spring k gives a peak of sqrt(k m) v and a travel of sqrt(m / k) v.
+edge and on a corner. With a mass m and a speed v one spring k gives a peak of sqrt(k m) v and a travel of sqrt(m / k) v. A soft edge
+gets stiffer the more it is squeezed: it stops where the area below its curve is as large as the energy m v² / 2.
 """
 
 from functools import cache
@@ -78,6 +79,7 @@ def drop(cover: str, how: str) -> tuple[float, float, int]:
     r = object.__new__(L.Recorder)  # only what the floor's push needs
     r.m, r.d, r.setup, r.robot = m, d, SETUP, type("Floor", (), {"floor": m.geom("floor").id})
     r.kn, r.shell = np.array([0.0, stiff(cover)]), np.array(["", ""])
+    r.soft, r.behind = {1: L.soft_edge(L.SOFT[cover])} if cover in L.SOFT else {}, []
 
     mujoco.mj_forward(m, d)
     g = 1 - r.robot.floor
@@ -85,7 +87,7 @@ def drop(cover: str, how: str) -> tuple[float, float, int]:
     d.qpos[0] = corners[:, 2].min() - 1e-4  # just above the floor
     d.qvel[0] = SPEED
     peak, lowest, most = 0.0, 0.0, 0
-    for _ in range(int(2.5 * np.sqrt(MASS / r.kn[1]) / SETUP.dt)):  # it turns round after 1.6 times that root
+    for _ in range(int(2.5 * planned(cover)[1] / SPEED / SETUP.dt)):  # a spring turns round after 1.6 times that
         mujoco.mj_step1(m, d)
         d.xfrc_applied[:] = 0
         found = r.on_shapes()
@@ -111,16 +113,42 @@ def stiff(cover: str) -> float:
 
 
 def planned(cover: str) -> tuple[float, float]:
+    if cover in L.SOFT:
+        mm, N = L.soft_edge(L.SOFT[cover])
+        deep = np.linspace(0, mm[-1], 100_000)
+        push = np.interp(deep, mm, N)
+        k = np.searchsorted(np.cumsum(push) * deep[1] / 1000, MASS * SPEED**2 / 2)
+        return push[k], deep[k] / 1000
     k = stiff(cover)
     return np.sqrt(k * MASS) * SPEED, np.sqrt(MASS / k) * SPEED
 
 
 @pytest.mark.parametrize("how", ["flat", "edge", "corner"])
-@pytest.mark.parametrize("cover", [*L.COVERS, *LEGS])
+@pytest.mark.parametrize("cover", [*L.COVERS, *L.SOFT, *LEGS])
 def test_a_cover_hits_like_one_spring(cover, how):
     force, travel = planned(cover)
     peak, deep, _ = drop(cover, how)
     assert peak == pytest.approx(force, rel=0.15) and deep == pytest.approx(travel, rel=0.15)
+
+
+def test_strip_and_belly_push_only_once():
+    """The strip's curve has the belly behind it in it. So where both touch the floor, only the stronger one pushes."""
+    r = L.Recorder(L.PHYSICAL)
+    edge, cover = (r.m.body(name).id for name in ("pan_edge", "pan_rear"))
+    both = 0
+    for tilt in (0, -0.5, -0.8, -1.1, -1.4):  # radians backward
+        r.d.qpos[3:7] = np.cos(tilt / 2), 0, np.sin(tilt / 2), 0
+        r.d.qpos[2] = 0
+        mujoco.mj_kinematics(r.m, r.d)
+        lowest = min((r.m.mesh_vert[r.m.mesh_vertadr[i] :][: r.m.mesh_vertnum[i]] @ r.d.geom_xmat[g].reshape(3, 3).T + r.d.geom_xpos[g])[:, 2].min() for g in np.flatnonzero(r.m.geom_bodyid == cover) for i in [r.m.geom_dataid[g]])
+        r.d.qpos[2] -= lowest + 0.002  # the belly 2 mm in the floor
+        mujoco.mj_forward(r.m, r.d)
+        body, force, *_ = r.on_shapes()
+        touches = [(body == b).any() for b in (edge, cover)]
+        pushes = [force[body == b, 2].sum() > 0 for b in (edge, cover)]
+        both += all(touches)
+        assert sum(pushes) == (1 if any(touches) else 0), tilt
+    assert both
 
 
 def test_only_our_springs_push():

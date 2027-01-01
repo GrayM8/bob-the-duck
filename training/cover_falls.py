@@ -31,7 +31,7 @@ TRY = json.loads(os.environ.get("TRY_COVERS", "{}"))  # what --stiff and --deepe
 
 
 class Recorder(L.Recorder):
-    """The recorder of measure_loads.py with a cover that sits deeper or has a soft edge."""
+    """The recorder of measure_loads.py with a cover that sits deeper."""
 
     def __init__(self, setup):
         super().__init__(setup)
@@ -41,25 +41,11 @@ class Recorder(L.Recorder):
             for g in np.flatnonzero(self.m.geom_bodyid == b):
                 self.m.geom_pos[g] += forward * mm / 1000
                 self.m.geom_sameframe[g] = 0  # otherwise MuJoCo takes the body's place for it
-        self.curves = {}  # number of the shape: mm and N
-        for cover, points in TRY.get("curve", {}).items():
-            mm, N = np.array([[0, 0], *points], float).T
-            far = mm[-1] + 50, N[-1] + 50 * (N[-1] - N[-2]) / (mm[-1] - mm[-2])
-            for g in np.flatnonzero(self.m.geom_bodyid == self.m.body(cover).id):
-                self.curves[int(g)] = np.append(mm, far[0]), np.append(N, far[1])
-
-    def stiffness(self, geom, at):
-        k = super().stiffness(geom, at)
-        for g, (mm, N) in self.curves.items():
-            mine = geom == g
-            if mine.any():
-                deep = -1000 * at[mine, 2].min()  # the deepest point counts, see once()
-                k[mine] = 1000 * np.interp(deep, mm, N) / deep
-        return k
 
 
 if TRY:
     L.COVERS |= {cover: k * 1000 for cover, k in TRY.get("stiff", {}).items()}
+    L.SOFT |= TRY.get("curve", {})
     L.Recorder = Recorder
 
 

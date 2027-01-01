@@ -116,7 +116,8 @@ def cases(name, holds, grams, middle):
 
 
 HITS = {  # where the floor hits him in his hardest falls, how hard in N, and which way: training/measure_loads.py, 31 December 2026
-    "back_half": {"tail's face": ((-150, -28, 74), (1000, 58, -78)), "tail's corner": ((-144, -50, 75), (785, 618, -56)), "belly's back edge": ((-150, 14, 1), (950, -21, 310)), "belly, sideways": ((-149, 44, 1), (100, -475, 0))},
+    "back_half": {"tail's face": ((-150, -28, 74), (1000, 58, -78)), "tail's corner": ((-144, -50, 75), (785, 618, -56))},
+    "back_half_apart": {"belly's corner, under the soft strip": ((-145.7, 42, 0.65), (930, -360, 0)), "belly, sideways": ((-143, 45.6, 1), (100, -475, 0))},
     "front_half": {"chest": ((69, 32, 81), (-290, 0, 0)), "front belly": ((42, -50, -11), (-280, 0, 0))},
 }
 
@@ -147,6 +148,7 @@ def hit(name, holds, up, shape):
 
 PARTS = {  # holds, which way up it prints
     "front_half": (FRONT_HALF, (0, 0, 1)), "pan_rear": (REAR, (R2, 0, R2)), "trunk_mid": (MIDDLE, (0, 0, -1)), "trunk_tail": (TAIL, (0.2588, 0, -0.9659)), "back_half": (BACK_HALF, (0.2588, 0, -0.9659)),
+    "back_half_apart": (BACK_HALF, (0.2588, 0, -0.9659)),
 }  # fmt: skip
 
 
@@ -157,7 +159,7 @@ def main():
             holds, up = PARTS[name]
             hit(name, holds, up, f"{folder}/{name}.step")
         return
-    for name in names or [name for name in PARTS if name != "back_half"]:
+    for name in names or [name for name in PARTS if not name.startswith("back_half")]:
         holds, up = PARTS[name]
         body = S.Part(f"{folder}/{name}.step", holds, "ASA", Print(up=up), size=5, fine=1.0, name=name)
         found = {}

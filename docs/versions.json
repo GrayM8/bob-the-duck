@@ -458,6 +458,7 @@
       "battery_latch",
       "pan_front",
       "pan_rear",
+      "pan_edge",
       "neck_collar"
     ],
     "versions": [
@@ -575,10 +576,16 @@
       {
         "version": "v4",
         "date": "2026-12-31 06:58",
-        "state": "in use",
+        "state": "replaced",
         "what": "Every cover is screwed or hooked on. Before, they only lay on each other. A hit on his back now goes into the front deck and the hip carrier, not into the battery's cradle.",
         "picture": "body-v4.jpg",
         "commit": "c01e9e0"
+      },
+      {
+        "version": "v4.1",
+        "date": "2026-12-31 14:28",
+        "state": "in use",
+        "what": "The back edge of the belly is a soft black strip that lands first when he falls on his back, and the chest has all four of its screws."
       }
     ]
   },
@@ -718,9 +725,15 @@
       {
         "version": "v1.8",
         "date": "2026-12-31 06:57",
-        "state": "in use",
+        "state": "replaced",
         "what": "The body's covers push on the hip carrier and the back cage now, no longer on the battery, and both have brass inserts for the covers' screws. A long steel screw lies in each foot of the back cage, like a bar in concrete, because in a fall on the back the battery pulls the feet's layers apart. All four parts hold 1.5 times what comes in 99 of 100 falls and at least 1.2 times in the hardest.",
         "commit": "cb51a43"
+      },
+      {
+        "version": "v1.9",
+        "date": "2026-12-31 16:17",
+        "state": "in use",
+        "what": "The hip carrier has rounder corners at its two rear screws, where it breaks first when he falls backward."
       }
     ]
   },
@@ -777,9 +790,15 @@
       {
         "version": "v3.4",
         "date": "2026-12-31 06:57",
-        "state": "in use",
+        "state": "replaced",
         "what": "Its back plate is lower and beveled, so that it is out of the tail's way when he lands on it. No cover touches it. It holds 1.5 times the hardest fall.",
         "commit": "cb51a43"
+      },
+      {
+        "version": "v3.5",
+        "date": "2026-12-31 16:18",
+        "state": "in use",
+        "what": "A small bevel at the front upper edge, which gives the round bend in the back of hip carrier v1.9 more air."
       }
     ]
   },
@@ -1707,7 +1726,8 @@
           "get-up": "v4",
           "head steadying": "v4.1",
           "power button": "v1.2"
-        }
+        },
+        "commit": "a7a674e"
       }
     ]
   }

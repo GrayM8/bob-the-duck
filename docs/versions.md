@@ -12,7 +12,7 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 
 | Version | Made | What it is | Changed since the one before |
 |---|---|---|---|
-| **[v0.2.0](https://github.com/GrayM8/bob-the-duck/releases/tag/v0.2.0)** | Dec 31, 2026, 08:28 | The frame holds the covers of his body now, so a fall no longer pushes on the battery, and with walk v3.2 he fell once in 96 simulated homes instead of 14 times. | head v4.6 to v4.14, face v6.1 to v6.2, neck v4.1 to v4.6, neck links v2.1 to v2.7, body v3.6 to v4, tail cover v4.1 to v5, inner frame v1.5 to v1.8, battery cradle v3.2 to v3.4, hips v4.1 to v4.3, hip bracket v1.3 to v1.5, wiring v5.2 to v6.1, walk v2 to v3.2, get-up v3 to v4, power button v1.1 to v1.2 |
+| **[v0.2.0](https://github.com/GrayM8/bob-the-duck/releases/tag/v0.2.0)** | Dec 31, 2026, 08:28, [`a7a674e`](https://github.com/GrayM8/bob-the-duck/commit/a7a674e) | The frame holds the covers of his body now, so a fall no longer pushes on the battery, and with walk v3.2 he fell once in 96 simulated homes instead of 14 times. | head v4.6 to v4.14, face v6.1 to v6.2, neck v4.1 to v4.6, neck links v2.1 to v2.7, body v3.6 to v4, tail cover v4.1 to v5, inner frame v1.5 to v1.8, battery cradle v3.2 to v3.4, hips v4.1 to v4.3, hip bracket v1.3 to v1.5, wiring v5.2 to v6.1, walk v2 to v3.2, get-up v3 to v4, power button v1.1 to v1.2 |
 | [v0.1.0](https://github.com/GrayM8/bob-the-duck/releases/tag/v0.1.0) | Dec 30, 2026, 08:41, [`e319900`](https://github.com/GrayM8/bob-the-duck/commit/e319900) | The first whole robot worth keeping: every printed part is our own and strong enough on paper. Some of the head's wires are still missing. | the first one |
 
 ## In use now
@@ -23,10 +23,10 @@ Nothing is built yet. "In use" means: it is what the 3D model, the simulator and
 | [Face](#face) | **v6.2** | Dec 30, 2026, 12:51 | The two upper screws sit a little lower and further in, because the recess of each head left a wall of only 0.1 mm at the upper edge, too thin to print. |
 | [Neck](#neck) | **v4.6** | Dec 30, 2026, 23:20 | Neck links v2.6. |
 | [Neck links](#neck-links) | **v2.7** | Dec 31, 2026, 00:11 | One corner of the wire tray is cut off, so that the post slides onto the turn link straight. |
-| [Body](#body) | **v4** | Dec 31, 2026, 06:58 | Every cover is screwed or hooked on. Before, they only lay on each other. A hit on his back now goes into the front deck and the hip carrier, not into the battery's cradle. |
+| [Body](#body) | **v4.1** | Dec 31, 2026, 14:28 | The back edge of the belly is a soft black strip that lands first when he falls on his back, and the chest has all four of its screws. |
 | [Tail cover](#tail-cover) | **v5** | Dec 31, 2026, 06:58 | One screw holds it now. It stays in the cover, and the key goes through a small hole in the black catch. The cover goes on and off along a slope of 45 degrees, because the power button's key stands out there. The catch lies 2.5 mm behind the white face, so that the wide face lands first when he falls on his back. |
-| [Inner frame](#inner-frame) | **v1.8** | Dec 31, 2026, 06:57 | The body's covers push on the hip carrier and the back cage now, no longer on the battery, and both have brass inserts for the covers' screws. A long steel screw lies in each foot of the back cage, like a bar in concrete, because in a fall on the back the battery pulls the feet's layers apart. All four parts hold 1.5 times what comes in 99 of 100 falls and at least 1.2 times in the hardest. |
-| [Battery cradle](#battery-cradle) | **v3.4** | Dec 31, 2026, 06:57 | Its back plate is lower and beveled, so that it is out of the tail's way when he lands on it. No cover touches it. It holds 1.5 times the hardest fall. |
+| [Inner frame](#inner-frame) | **v1.9** | Dec 31, 2026, 16:17 | The hip carrier has rounder corners at its two rear screws, where it breaks first when he falls backward. |
+| [Battery cradle](#battery-cradle) | **v3.5** | Dec 31, 2026, 16:18 | A small bevel at the front upper edge, which gives the round bend in the back of hip carrier v1.9 more air. |
 | [Hips](#hips) | **v4.3** | Dec 30, 2026, 22:32 | Hip bracket v1.5. |
 | [Hip bracket](#hip-bracket) | **v1.5** | Dec 30, 2026, 22:32 | The holes in the middle of both arms are as wide as the head of the horn's middle screw, and a slanted groove lets the servo's rear shaft pass: without them the leg could not be put on in any order. As strong as v1.4 in all three cases. |
 | [Hip blocks](#hip-blocks) | **v3.1** | Dec 30, 2026, 07:30 | A finger behind each upper block holds two of the hip's cables right above their plugs, so that they twist when the leg turns and don't bend at the plug. |
@@ -143,7 +143,8 @@ The covers of the body: chest, middle, belly, tail and neck collar.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v4 | Dec 31, 2026, 06:58, [`c01e9e0`](https://github.com/GrayM8/bob-the-duck/commit/c01e9e0) | **in use** | Every cover is screwed or hooked on. Before, they only lay on each other. A hit on his back now goes into the front deck and the hip carrier, not into the battery's cradle. |
+| v4.1 | Dec 31, 2026, 14:28 | **in use** | The back edge of the belly is a soft black strip that lands first when he falls on his back, and the chest has all four of its screws. |
+| v4 | Dec 31, 2026, 06:58, [`c01e9e0`](https://github.com/GrayM8/bob-the-duck/commit/c01e9e0) | replaced | Every cover is screwed or hooked on. Before, they only lay on each other. A hit on his back now goes into the front deck and the hip carrier, not into the battery's cradle. |
 | v3.11 | Dec 31, 2026, 06:57, [`cb51a43`](https://github.com/GrayM8/bob-the-duck/commit/cb51a43) | replaced | Inner frame v1.8 and battery cradle v3.4. |
 | v3.10 | Dec 30, 2026, 19:08, [`956ddf8`](https://github.com/GrayM8/bob-the-duck/commit/956ddf8) | replaced | Inner frame v1.7: a back cage that holds half as much again. |
 | v3.9 | Dec 30, 2026, 16:04, [`757ba03`](https://github.com/GrayM8/bob-the-duck/commit/757ba03) | replaced | Battery cradle v3.3. |
@@ -184,7 +185,8 @@ The black frame inside the body that holds the servos of hips and neck and carri
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v1.8 | Dec 31, 2026, 06:57, [`cb51a43`](https://github.com/GrayM8/bob-the-duck/commit/cb51a43) | **in use** | The body's covers push on the hip carrier and the back cage now, no longer on the battery, and both have brass inserts for the covers' screws. A long steel screw lies in each foot of the back cage, like a bar in concrete, because in a fall on the back the battery pulls the feet's layers apart. All four parts hold 1.5 times what comes in 99 of 100 falls and at least 1.2 times in the hardest. |
+| v1.9 | Dec 31, 2026, 16:17 | **in use** | The hip carrier has rounder corners at its two rear screws, where it breaks first when he falls backward. |
+| v1.8 | Dec 31, 2026, 06:57, [`cb51a43`](https://github.com/GrayM8/bob-the-duck/commit/cb51a43) | replaced | The body's covers push on the hip carrier and the back cage now, no longer on the battery, and both have brass inserts for the covers' screws. A long steel screw lies in each foot of the back cage, like a bar in concrete, because in a fall on the back the battery pulls the feet's layers apart. All four parts hold 1.5 times what comes in 99 of 100 falls and at least 1.2 times in the hardest. |
 | v1.7 | Dec 30, 2026, 19:08, [`956ddf8`](https://github.com/GrayM8/bob-the-duck/commit/956ddf8) | replaced | Four more screws hold the back cage's feet, two on each side, from the bays of the hip servos. In the hardest fall the cage now holds 1.7 times what comes. Before it was 1.05. Its corners are rounder, and the front deck has four holes for the screws. 4 g more. |
 | v1.6 | Dec 30, 2026, 12:16, [`88e0f14`](https://github.com/GrayM8/bob-the-duck/commit/88e0f14) | replaced | The front deck holds the hardest fall 1.7 times over instead of 1.5, with two longer screws at the neck servo. The neck plate has no walls left that are too thin to print. |
 | v1.5 | Dec 30, 2026, 08:09, [`09e2ac3`](https://github.com/GrayM8/bob-the-duck/commit/09e2ac3) | replaced | The back cage now holds the hardest of 439 falls 1.5 times over instead of 1.1. Its two feet are one block with two more screws from below, the hip carrier's two rear screws sit in the middle of the feet, and the slot for the motion sensor's cable is narrower. The shield under the power board is closed. |
@@ -201,7 +203,8 @@ Holds the battery, the charging jack and the power button in the body.
 
 | Version | Made | State | What changed and why |
 |---|---|---|---|
-| v3.4 | Dec 31, 2026, 06:57, [`cb51a43`](https://github.com/GrayM8/bob-the-duck/commit/cb51a43) | **in use** | Its back plate is lower and beveled, so that it is out of the tail's way when he lands on it. No cover touches it. It holds 1.5 times the hardest fall. |
+| v3.5 | Dec 31, 2026, 16:18 | **in use** | A small bevel at the front upper edge, which gives the round bend in the back of hip carrier v1.9 more air. |
+| v3.4 | Dec 31, 2026, 06:57, [`cb51a43`](https://github.com/GrayM8/bob-the-duck/commit/cb51a43) | replaced | Its back plate is lower and beveled, so that it is out of the tail's way when he lands on it. No cover touches it. It holds 1.5 times the hardest fall. |
 | v3.3 | Dec 30, 2026, 16:04, [`757ba03`](https://github.com/GrayM8/bob-the-duck/commit/757ba03) | replaced | A strip beside the bar's slot grows out of the wall at 45 degrees now, because it would have started in the air while printing. It holds as much as before. |
 | v3.2 | Dec 30, 2026, 06:21, [`cfabed2`](https://github.com/GrayM8/bob-the-duck/commit/cfabed2) | replaced | The bar's grip is round behind like the bar itself, because the thicker wall of v3.1 cut into its corner. |
 | v3.1 | Dec 30, 2026, 06:11, [`529c660`](https://github.com/GrayM8/bob-the-duck/commit/529c660) | replaced | Thicker side walls behind, outside round the upper end of the bar's slot, so that it holds a hard fall on the tail. |

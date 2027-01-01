@@ -126,6 +126,7 @@ def hardest(body: S.Part, loads: dict, case: str, left: float) -> tuple[list[Eve
         if not new:
             break
     best = sorted(results, key=lambda key: results[key]["margin_elsewhere"])
+    found |= {key: 1 / results[key]["margin_elsewhere"] for key in results}  # the full answer is a little higher where the rim beside a screw decides
     return [Event(*key, results[key], events[key][results[key]["load"]]) for key in best], sum(share > 1 / needs for share in found.values()), len(events)
 
 

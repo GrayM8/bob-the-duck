@@ -24,7 +24,7 @@ from parts import button_parts, hardware, head_board, motion, pin_guard, power, 
 from parts import head as head_parts
 from parts import head_shell
 from parts import new_legs as leg_parts
-from parts.plastics import SOFT_TPU
+from parts.plastics import SOFT_TPU, TPU
 from parts.printed import ours
 from parts.stand_ins import box
 from screws import in_color, tidy, with_screws
@@ -257,13 +257,14 @@ def button() -> list[Item]:
 
 
 # Parts that shouldn't be printed yet, because something about them will still change, and what that is, as a sentence
-NOT_YET: tuple[str, ...] = ("trunk_top_front", "trunk_bottom", "trunk_top_back", "battery_cradle")
-WHY_NOT = "Too weak for one of the hard falls, or in the way of the tail's cover when he lands on it: [our parts, weakest first](LOADS.md#our-parts-weakest-first). New versions are being drawn."
+NOT_YET: tuple[str, ...] = ("trunk_top_front", "trunk_bottom", "left_hip_bracket", "right_hip_bracket")
+WHY_NOT = ("Front deck and hip bracket are a little too weak and get stronger, the deck for the hardest fall and the bracket for walking backward "
+           "at full speed. The hip carrier holds by first numbers, and its full verdict is still running: [our parts, weakest first](LOADS.md#our-parts-weakest-first).")
 
 
 def not_yet(items: list[Item]) -> str:
     """The same as a sentence, or nothing once the list above is empty."""
-    names = [item.part.name.lower() for item in items if item.id in NOT_YET]
+    names = list(dict.fromkeys(item.part.name.lower().removeprefix("left ").removeprefix("right ") for item in items if item.id in NOT_YET))
     if not names:
         return ""
     return f"{' and '.join(filter(None, (', '.join(names[:-1]), names[-1])))}. {WHY_NOT}"
@@ -301,6 +302,10 @@ def cover_screws() -> list[Item]:
         if not isinstance(face, str):
             face = tuple(round(float(v), 4) for v in face)
             items.append(Item(brass, hardware.insert("M3"), "trunk", "body", face, facing(way), way, 9, held_by=(under,), may_touch=(cover, under, id), rides=under))
+    # the chest's upper two hold nothing, they are only there for the look, and cut their thread into the chest itself
+    for name, s in (("left", 1), ("right", -1)):
+        at = np.array((70 - 15 * np.tan(np.radians(15)), s * 29.5, 77)) + 0.2 * steep
+        items.append(Item(f"chest_screw_top_{name}", hardware.screw("M3", 8, "button"), "trunk", "body", tuple(round(float(v), 4) for v in at), facing(steep), tuple(round(float(v), 4) for v in steep), 1, may_touch=("trunk_front",), rides="trunk_front"))
     # under the tail's screw, whose hole is 5 mm wide: so it holds the tail back, but passes on nothing across in a fall
     items.append(Item("tail_washer", hardware.washer("M3"), "trunk", "body", (-115.8, -21, 63.0), facing(BACK), DOWN, 2, held_by=("tail_screw",), may_touch=("trunk_tail", "tail_screw"), rides="trunk_tail"))
     return items
@@ -316,7 +321,8 @@ def body() -> list[Item]:
         Item("trunk_mid", ours("trunk_mid", "Middle of the body", "The black band over the hips that the chest and tail lap over. Four hooks hold it on the front deck."), "trunk", "body", pull=UP, order=6, held_by=("trunk_front", "trunk_tail"), may_touch=("trunk_top_front",)),
         *cover_screws(),
         Item("pan_front", ours("pan_front", "Front belly", "Closes the body from below and lets cooling air in at the front."), "trunk", "body", pull=(0.707, 0, -0.707), order=4, held_by=("belly_screw_front",), may_touch=("trunk_bottom", "front_belly_insert")),
-        Item("pan_rear", ours("pan_rear", "Rear belly", "Closes the body below the battery."), "trunk", "body", pull=DOWN, order=4, held_by=("belly_screw_rear",), may_touch=("trunk_bottom", "trunk_tail", "rear_belly_insert")),
+        Item("pan_rear", ours("pan_rear", "Rear belly", "Closes the body below the battery."), "trunk", "body", pull=DOWN, order=4, held_by=("belly_screw_rear",), may_touch=("trunk_bottom", "trunk_tail", "rear_belly_insert", "pan_edge")),
+        Item("pan_edge", ours("pan_edge", "Soft back edge", "The belly's back edge as a soft strip. In a fall on his back it lands before the hard covers do. A bulb along its inside sits in a groove, so it goes on and off without tools.", TPU), "trunk", "body", pull=(-0.707, 0, -0.707), order=1, may_touch=("pan_rear",)),
         Item("battery_bar", trunk.PARTS["battery_bar"], "trunk", "body", pull=LEFT, order=8, may_touch=("battery_cradle",)),
         Item("battery", power.battery(), "trunk", "body", (-92, 0, 20.5), pull=BACK, order=9, held_by=("battery_bar",), after=("battery_plug_male", "battery_plug_female")),
         Item("battery_cradle", trunk.PARTS["battery_cradle"], "trunk", "body", pull=DOWN, order=11, may_touch=("trunk_top_back", "battery_bar", "charging_jack", "button_housing", "button_board", "jack_washer")),
@@ -438,7 +444,7 @@ def wires(items: list[Item]) -> list[Wire]:
 STEPS = [
     Step("Open the closed screw holes", "Many parts come off the printer with a thin skin over some of their screw holes, at the bottom of the pocket for the head. hardware/model/PRINTING.md says how many each part has. Push a hex key through every one, from the side of the head.", (), "1.5 mm and 2 mm hex key", "body"),
     Step("Press in the brass inserts", "Push each insert into its hole with a soldering iron until it is level with the plastic. Let it cool before you touch it.", ("*_insert_*", "*_insert"), "Soldering iron", "body"),
-    Step("Give every servo its number", "One at a time, because they all come as number 1, and before they are built in, because it is hard to do later. Lay the servo board on the table, with both yellow caps on B, and join it to the computer with the USB cable. The battery's charger feeds it: measure its round plug first, 12.4 to 12.8 volts with plus in the middle, then push it into the board's round socket. It can't give more than 2 A, so it is gentler than the battery. Then start `uv run servo_numbers.py` in the folder robot. It says which servo is next, gives it its number and leaves it in the middle of its range: write the number on it, and don't turn it before its horn is on. Pull the charger out whenever you change the servo. Keep the two small antenna servos away from it: 12 volts kill them. Their turn comes with the back of the head. If the charger gives nothing without a battery, the power board's README says what to do, under What gets power when.", (), "Computer, servo board, charger, USB cable, multimeter"),
+    Step("Give every servo its number", "One at a time, because they all come as number 1, and before they are built in, because it is hard to do later. Lay the servo board on the table, with both yellow caps on B, and join it to the computer with the USB cable. The battery's charger feeds it: measure its round plug first, 12.4 to 12.8 volts with plus in the middle, then push it into the board's round socket. It can't give more than 2 A, so it is gentler than the battery. Then start `uv run servo_numbers.py` in the folder robot. It says which servo is next, gives it its number and leaves it in the middle of its range: write the number on it, and don't turn it before its horn is on. Pull the charger out whenever you change the servo. Keep the two small antenna servos away from it: 12 volts kill them. Their turn comes with the back of the head. If the charger gives nothing without a battery, the power board's README says what to do, under What gets power when. Keep the screws from the servos' boxes, for many of them are needed. If the round-head M3 x 6 are black, put them where nobody sees them, and take silver ones of the same length for the face, the knees and the neck. Bolt Depot, which has our other round-head screws, should have them.", (), "Computer, servo board, charger, USB cable, multimeter"),
     Step("Long screws in the back cage's feet", "Lay the back cage on the table. In the front of each foot, at its lower outer corner, is a small hole. Drive one M2.5 x 30 into each. They cut their own thread: slowly, without oil or a coat, and half a turn back whenever one gets stiff. Stop when the head touches: snug, not tight, because pulled hard they strip the plastic. They join nothing. In a fall on the back they help the plastic, as a steel bar does in concrete. Once the front deck is on, nobody can reach them.",
          ("trunk_top_back", "foot_screw_*"), "2 mm hex key", "body"),
     Step("Front deck and back cage", "Slide the cage's two feet into the hollow middle of the front deck from behind. Eight screws hold it: two from behind, above the shield, two from below through the deck's floor, and four countersunk ones from the sides, through the walls of the still empty bays of the hip servos. Turn them until the heads touch, then an eighth of a turn more. Feel that no countersunk head stands out: the servos slide in right against them. They hold the battery in a fall, so coat them the evening before, as hardware/body/frame/README.md says under Tightening the screws.",
@@ -500,7 +506,7 @@ STEPS = [
     Step("Battery", "Push the battery in from the back and put the bar across behind it. Check that the power button stands out by 1 mm, which means off, before you plug it in. Now hang him on his strap for the first switch-on, as the power board's README says, while everything can still be reached.", ("battery", "battery_bar", "battery_bar_screw"), "2.5 mm hex key"),
     Step("Tail", "Lay the black catch into its pocket from outside, with the groove for the fingers at the bottom, and screw it on from inside with two small countersunk screws. The key for the tail's screw goes through the small hole at its right end, so check that it's free. Now the tail's own screw and its washer, in the end of the right rib: push the washer up through the slot at the front of the room there, stick the screw's tip through it from below at a slant, and press its head up until it clicks. Now neither can get lost. Blacken the pocket behind the slit with a permanent marker, so that the light doesn't shine into the white plastic, and glue the clear bead in from inside with two small drops.", ("trunk_tail", "battery_latch", "latch_screw_*", "tail_screw", "tail_washer", "light_bar"), "1.3 and 2 mm hex keys", "tail"),
     Step("Middle and collar", "The middle comes from behind. First stick strips of the 0.5 mm foam tape on its front and rear lips, where chest and tail will lie over them, so that nothing rattles. Tilt its front edge well up, by about 60 degrees, push it forward over the power board and under the head until its open side is round the neck, and let the front down over the hips. The neck collar is round the neck already: hold it up under the head meanwhile. Press the middle down on both sides until all four hooks snap under the edges of the front deck's roof. Then let the collar down 4 mm too far forward and slide it back: the hook on its left goes under the middle's rear edge.", ("trunk_mid", "neck_collar")),
-    Step("Bellies and chest", "Hold each half of the belly in its place and put in its one screw from below, both into the hip carrier. Then push the chest on from the front, over the collar's two tongues: it keeps the collar where it is. Two screws go in low in front and one on each side. He can stand on his feet for all of it.", ("pan_front", "pan_rear", "trunk_front", "belly_screw_*", "chest_screw_*"), "2 mm hex key"),
+    Step("Bellies and chest", "Press the soft strip onto the back edge of the rear belly first: lay the bulb on its inside along the groove and push it in with both thumbs, from one end to the other. Then hold each half of the belly in its place and put in its one screw from below, both into the hip carrier. Then push the chest on from the front, over the collar's two tongues: it keeps the collar where it is. Two screws go in low in front and one on each side. The two above them, just as long, hold nothing and are only there for the look. They cut their own thread, so stop when the head lies on. He can stand on his feet for all of it.", ("pan_front", "pan_rear", "pan_edge", "trunk_front", "belly_screw_*", "chest_screw_*"), "2 mm hex key"),
     Step("Tail onto the body", "Bring it down from behind and above, along a slope of 45 degrees, over the power button. Its tongues go under the edge of the middle, and its two ribs onto the ends of the back cage. Then find the small hole at the right end of the black catch: 40 mm in sits the screw that holds the tail. Put a 2 mm hex key through it and turn the screw in hand-tight, no more, because it gets opened for every change of the battery. With the tail on, nobody reaches the fuse or the power board's plugs for the head and the tail: switch the robot off and take the tail off for them. The power button works from outside.", (), "2 mm hex key"),
     Step("Thigh covers", "Screw the two caps to each thigh cover from inside.", ("*_thigh_shell", "*_hip_cap", "*_knee_cap", "*_cap_screw_?"), "1.3 mm hex key", "covers"),
     Step("Leg covers", "Put on the thigh covers, with two screws each into the black posts, then the shin guards.", ("*_shin_guard", "*_shin_guard_screw_*", "*_thigh_cover_screw_*"), "2 mm hex key, small Phillips screwdriver"),
@@ -560,7 +566,7 @@ MEET = {
     "trunk_top_front": "neck_pitch_servo *_hip_yaw_servo",
     "trunk_mid": "trunk_front trunk_tail pan_front pan_rear neck_collar",
     "trunk_front": "neck_collar pan_front",
-    "trunk_tail": "pan_rear",
+    "trunk_tail": "pan_rear pan_edge",
     "neck_left_plate": "neck_pitch_horn head_pitch_servo",
     "neck_right_plate": "neck_pitch_free_horn head_pitch_servo",
     "head_servo_mount": "head_roll_servo",

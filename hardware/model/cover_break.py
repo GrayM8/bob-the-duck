@@ -9,7 +9,7 @@
     uv run cover_shapes.py FOLDER                     writes the shapes into FOLDER, and behind.npz with the frame behind them
     uv run cover_break.py FOLDER                      every case, by the maker's strength
     uv run cover_break.py FOLDER corner --print strong   one case, with a strength that is surely too high
-    uv run cover_break.py FOLDER corner --print uncracked --alone --push -150 -45 47 38 534 239 90 --push -150 -48 5 4 706 286 45 --times 0.5 1 1.3
+    uv run cover_break.py FOLDER corner --print uncracked --alone --push -150 -45 51 34 534 239 90 --push -146 -44 2.5 4 706 286 45 --times 0.5 1 1.3
         instead of a floor two pushes with these forces, and what the frame gets of them: loads.py has that in SHARES
 
 cover_strength.py says where a crack starts. This goes on from there: a flat, hard floor moves in step by step, and wherever the
@@ -50,6 +50,7 @@ BACK = [*BACK_HALF["frame"], flat((-45, 0, -27), DOWN, (4.5, 9.6, 1), 0.1), flat
 CASES = {  # shape, what holds it, where the floor comes in, which way it goes, and how far around it the mesh is fine
     "corner": ("back_half", BACK, (-150, -42, 48), CORNER, 45),
     "corner sideways": ("back_half", BACK, (-150, -42, 48), (785, 618, -56), 45),
+    "belly": ("back_half_apart", BACK, (-146, -43.5, 2.5), (930, 360, 0), 45),  # behind the soft strip, which isn't in here
 }
 
 

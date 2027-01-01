@@ -64,7 +64,7 @@ def _ours(name: str) -> list[Body]:
     return [Body(name, solid, color, finish)]
 
 
-def ours(id: str, name: str, purpose: str) -> Part:
+def ours(id: str, name: str, purpose: str, material: str = ASA) -> Part:
     """A part from hardware/body/design. Its shape is already in robot coordinates."""
     return Part(
         id=id,
@@ -75,5 +75,5 @@ def ours(id: str, name: str, purpose: str) -> Part:
         bodies=partial(_ours, id),
         shape=Shape("maker file", tolerance=0.2, note="Our own design, so this is the exact shape. Prints come out about 0.2 mm off."),
         grams=cover(id),
-        material=ASA,
+        material=material,
     )

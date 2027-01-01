@@ -89,6 +89,9 @@ ships = 7.00
 name = "Slot Car Corner"
 ships = 7.00
 [[shop]]
+name = "Bolt Depot"
+ships = 7.00
+[[shop]]
 name = "JLCPCB"
 ships = 0.00
 note = "Makes the bare power boards. Shipping is in their price."
@@ -1019,58 +1022,59 @@ how = "page"
 
 [[part]]
 group = "Screws and small metal parts"
-name = "M3 x 8 round-head screw"
+name = "M3 x 8 round-head screw, stainless, 100 pieces"
 for = "Hip brackets, legs and covers."
 model = ["screw_m3x8_button"]
 reserve = 0.1
-packs = [[12, 3.11], [50, 8.40]]
-shop = "RTL Fasteners"
-code = "BH3008"
-link = "https://www.rtlfasteners.com/RC/r1b.html"
-read = 2026-12-30
-how = "page"
-note = "Black. Our pictures show steel ones."
+packs = [[100, 4.10]]
+shop = "Bolt Depot"
+code = "7219"
+link = "https://boltdepot.com/Product-Details?product=7219"
+read = 2026-12-31
+how = "search"
+note = "Silver, like every screw that can be seen from outside. Stainless steel is strong enough: in the hardest fall one screw gets about 490 N across, at a servo's horn, and even the softest kind takes about 1,300 N to break. The black steel ones hold about twice that."
 
 [[part]]
 group = "Screws and small metal parts"
-name = "M3 x 10 round-head screw"
+name = "M3 x 10 round-head screw, stainless, 100 pieces"
 for = "Legs, feet and covers."
 model = ["screw_m3x10_button"]
 reserve = 0.1
-packs = [[12, 3.28], [50, 8.68]]
-shop = "RTL Fasteners"
-code = "BH3010"
-link = "https://www.rtlfasteners.com/RC/r1b.html"
-read = 2026-12-30
-how = "page"
-note = "Black."
+packs = [[100, 4.30]]
+shop = "Bolt Depot"
+code = "7220"
+link = "https://boltdepot.com/Product-Details?product=7220"
+read = 2026-12-31
+how = "search"
+note = "Silver: three of them can be seen at the legs."
 
 [[part]]
 group = "Screws and small metal parts"
-name = "M3 x 12 round-head screw"
+name = "M3 x 12 round-head screw, stainless"
 for = "Legs and feet, and one holds the tail."
 model = ["screw_m3x12_button"]
 reserve = 0.1
-packs = [[12, 3.34], [50, 9.09]]
-shop = "RTL Fasteners"
-code = "BH3012"
-link = "https://www.rtlfasteners.com/RC/r1b.html"
-read = 2026-12-30
-how = "page"
-note = "Black."
+packs = [[1, 0.07]]
+shop = "Bolt Depot"
+code = "7221"
+link = "https://boltdepot.com/Product-Details?product=7221"
+read = 2026-12-31
+how = "search"
+note = "Sold one by one."
 
 [[part]]
 group = "Screws and small metal parts"
-name = "M3 x 5 round-head screw, 50 pieces"
+name = "M3 x 5 round-head screw, stainless, 100 pieces"
 for = "Join thin parts to the servos' horns."
 model = ["screw_m3x5_button"]
 reserve = 0.1
-packs = [[50, 6.49]]
-shop = "GetFPV"
-link = "https://www.getfpv.com/m3x5-button-head-steel-screw-set-50pcs.html"
-read = 2026-12-30
-how = "page"
-note = "Sold out on that day, and a length few shops have. If it still is: McMaster-Carr 92095A177, 100 pieces in stainless steel, where the thin wire comes from anyway."
+packs = [[100, 3.89]]
+shop = "Bolt Depot"
+code = "18787"
+link = "https://boltdepot.com/Product-Details?product=18787"
+read = 2026-12-31
+how = "search"
+note = "A length few shops have."
 
 [[part]]
 group = "Screws and small metal parts"
@@ -1389,7 +1393,7 @@ note = "How hard a print of 85A gets differs a lot. If he walks badly, print the
 [[part]]
 group = "Plastic for printing"
 name = "Prusament TPU 95A, black, 25 g sample"
-for = "The soft stops in hip and knee. 85A would be too soft for the knee."
+for = "The soft stops in hip and knee, and the soft black edge at his back. 85A would be too soft for the knee."
 plastic = ["*95A*"]
 reserve = 0.5
 packs = [[25, 3.49]]
@@ -1397,7 +1401,7 @@ shop = "Prusa"
 link = "https://www.prusa3d.com/product/prusament-tpu-95a-jet-black-25g-sample/"
 read = 2026-12-30
 how = "page"
-note = "Enough for one set. A whole spool costs $30.99."
+note = "Enough for one set. The edge at his back alone takes 13 g, so there isn't enough to print it twice. A whole spool costs $30.99."
 
 [[part]]
 group = "Plastic for printing"

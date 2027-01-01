@@ -175,7 +175,7 @@ grams = 50.3
 file = "shell/pan_rear.obj"
 on = "trunk_assembly"
 color = "#17181a"
-grams = 49.6
+grams = 48.1
 
 [part.battery_latch]
 file = "shell/battery_latch.obj"
@@ -362,6 +362,12 @@ file = "shell/button_housing.obj"
 on = "trunk_assembly"
 color = "#17181a"
 grams = 3.7
+
+[part.pan_edge]
+file = "shell/pan_edge.obj"
+on = "trunk_assembly"
+color = "#17181a"
+grams = 10.1
 
 [part.light_bar]
 file = "shell/light_bar.obj"

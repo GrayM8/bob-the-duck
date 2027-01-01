@@ -126,6 +126,9 @@ class Hull:
             for n, k in s.pl: b = split(b, bisect_by=Plane(origin=tuple(n * (k + t)), z_dir=tuple(n)), keep=Keep.BOTTOM)
             s.c[t] = b.solids()[0]
         return s.c[t]
+    def grown(s, by):
+        """The same hull with each of its faces moved out by by(its normal) mm."""
+        g = Hull.__new__(Hull); g.mid, g.c, g.pl = s.mid, {}, [(n, k + by(n)) for n, k in s.pl]; return g
     def layer(s, lo, hi): return s(hi) - s(lo)
     def skin(s, region, lo, hi, t=0.0): return s.layer(lo, hi) & region(t)
     def poke(s, pieces, body, t):
@@ -209,6 +212,22 @@ FRONT = Vector(103, 0, -103 * T15).normalized(), lambda y: Vector(70 - (92 - 53)
 COLLAR_HOOK = 15, 24   # y of the collar's hook behind. There is none on the right, because the turn servo's cable swings there
 AIR, KEY_Z = 1.2, 63.0   # mm between the tail's ribs and the cage's towers, and how high the tail's screw sits
 HEAD, WAY, BRASS, DEEP, BITE = 3.0, 1.7, 2.1, 7.2, 1.45   # M3: radius of the room for a button head, of a screw's way through, and of an insert's hole, how deep that hole is, and the radius of a hole that a screw cuts its thread into
+SOFT_EDGE = True   # False: the rear belly keeps a hard back edge of its own, as in body v4, and there is no strip
+def soft_edge(rear, KEEL, out=3):
+    """Makes the rear belly's back edge a soft strip of its own, both corners included. When he falls on his back it lands 3 mm before the hard tail does. The belly ends on one slope at 45 degrees,
+    which it also prints on. The strip is what is missing behind it, and 3 mm more. A bulb along its inside is pushed into a groove in the belly from outside, and nothing else holds it.
+    It is solid at the corners, for he nearly always lands on one of them. Between them it has pockets, open to the inside. ../frame/squeeze_edge.py says how hard it pushes back"""
+    slope, back, k = -145.05, -147.3, 2 ** .5   # where the belly ends: x + z on its slope, and above that x, level with the back of the lip behind the tail
+    behind = lambda t: prism("side", [(-190, 40), (back + t, 40), (back + t, slope - back + (k - 1) * t), (slope + 60 + k * t, -60), (-190, -60)], -70, 70)   # everything behind its end, t mm farther in
+    at = lambda u, w: (-139.6 + (u + w) / k, slope + 139.6 + (w - u) / k); along = lambda q, lo, hi: prism("side", [at(*p) for p in q], lo, hi)   # from the groove's middle u mm down the slope and w mm in
+    top = prism("front", [(-60, -40), (60, -40), (60, 4.5), (41, 4.5), (39, 2.5), (-39, 2.5), (-41, 4.5), (-60, 4.5)], -170, -100)   # its upper edge keeps the same gap to the tail as the belly
+    bulb = lambda t: along([(-1.8 - t, -1), (-1.8 - t, .8), (-2.2 - t, 1.3), (-1.3 - t, 2.4 + t), (1.3 + t, 2.4 + t), (2.2 + t, 1.3), (1.8 + t, .8), (1.8 + t, -1)], -36 - t, 36 + t)
+    full = KEEL.grown(lambda n: out if n[0] < -.4 and n[2] < .05 else 0); strip = full(0) & top & behind(0); room = full(-2) & behind(0) & box(-170, -100, -60, 60, -40, .8)
+    for lo, hi in ((-13, -3.8), (3.8, 10.4)):   # two rows of pockets, above and below the bulb
+        for i in range(6): strip = strip - (room & along([(lo, 1), (hi, 1), (hi, -14), (lo, -14)], -33 + i * 11.3, -23.5 + i * 11.3))
+    strip = fuse(strip, bulb(0) - behind(0))
+    wall = (KEEL(0) & top & behind(2.1)) - behind(0); seat = along([(-4.4, 0), (-4.4, 2.6), (-2.6, 4.4), (2.6, 4.4), (4.4, 2.6), (4.4, 0)], -38, 38)
+    return fuse(rear - behind(0), wall, seat, (box(back, -140.6, -40, 40, .8, 2.4) & KEEL(-.3)) - behind(0)) - bulb(.15), strip
 def mounts(front, mid, tail, pan, rear):
     """What holds the covers. Middle: four hooks under the edges of the front deck's roof. Chest: two screws into the middle and two into the
     front belly. Bellies: one screw each from below into the hip carrier. Tail: four tongues under the middle's edge, and one screw into the
@@ -228,9 +247,9 @@ def mounts(front, mid, tail, pan, rear):
         d, o = FRONT[0], FRONT[1](s * 35); lo, hi = sorted((s * 29.5, s * 40.5)); a, b = sorted((s * 34, s * 36)); up = Vector(0, 0, 1)
         front = front - bar(o, d, HEAD, .2, 6) - bar(o, d, WAY, -9, 6)
         pan = fuse(pan, TRUNK.skin(Region("front", cut45(lo, hi, 34, 58, 3, "0011"), 20, 100), -7.7, -5.6), TRUNK.skin(Region("front", rectp(a, b, 1, 56), 20, 100), -11.5, -7) & box(27, 100, -90, 90, 1, 90), drop(o, d, BRASS + 1.8, -10.6, -2.6, up, -5.7, -2.6)) - bar(o, d, BRASS, -2.6 - DEEP, -1)
-        # the chest's upper two recesses are empty, but an M3 x 6 can cut its thread there: a thin skin closes the hole until then
+        # the chest's upper two screws hold nothing, they are there for the look: an M3 x 8 cuts its thread into each
         o = Vector(70 - (92 - 77) * T15, s * 29.5, 77)
-        front = fuse(front - bar(o, d, HEAD, .2, 6), drop(o, d, 3, -6.8, -2, Vector(0, 0, -1), -2.2, -6.8)) - bar(o, d, BITE, -9, -.2)
+        front = fuse(front - bar(o, d, HEAD, .2, 6), drop(o, d, 3, -6.8, -2, Vector(0, 0, -1), -2.2, -6.8)) - bar(o, d, BITE, -9, 1)
         # middle onto the deck: a rib on top of the roof's edge and a hook under it, where the deck's outer wall is cut out at 45 degrees
         for x0, x1, top in ((-54, -45.5, lambda x: 26.9 - x), (-20.6, -12, lambda x: 91.9 + x)):
             low = min(top(x0), top(x1)) - 1.5
@@ -336,6 +355,7 @@ def trunk():
     mark = extrude(Plane((-170, 30, 47), x_dir=(0, -1, 0), z_dir=(-1, 0, 0)) * Text("02", font_size=15, font_path="C:/Windows/Fonts/bahnschrift.ttf"), amount=40, dir=(1, 0, 0))   # unit marking, engraved
     tail = tail - (TRUNK.layer(-1, 5) & mark)
     front, mid, tail, pan, rear = mounts(front, mid, tail, pan, rear)
+    if SOFT_EDGE: rear, strip = soft_edge(rear, KEEL); put("pan_edge", "trunk", strip, DARK, "rubber")
     put("pan_front", "trunk", pan, DARK); put("pan_rear", "trunk", rear, DARK)
     put("trunk_front", "trunk", front, WHITE); put("trunk_mid", "trunk", mid, DARK); put("trunk_tail", "trunk", tail, WHITE)
     put("neck_collar", "trunk", collar_holds(slab("top", cut45(-48, 51, -37.5, 37.5, 12), 106, 114.5, 2) - NECK(-.6) - (TRUNK(0) & box(XF, 300, -90, 90, 0, 200)) - TRUNK(-STEP) - collar_notch()), DARK)
