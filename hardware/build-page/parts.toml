@@ -110,7 +110,7 @@ model = ["drive_horn", "free_horn", "screw_3x5_wide"]
 of = "sts3215"
 each = 1
 [[with]]
-model = ["screw_m3x6_button"]
+model = ["screw_m3x6_pan"]
 of = "sts3215"
 each = 9
 [[with]]
@@ -1032,7 +1032,7 @@ code = "7219"
 link = "https://boltdepot.com/Product-Details?product=7219"
 read = 2026-12-31
 how = "search"
-note = "Silver, like every screw that can be seen from outside. Stainless steel is strong enough: in the hardest fall one screw gets about 490 N across, at a servo's horn, and even the softest kind takes about 1,300 N to break. The black steel ones hold about twice that."
+note = "Silver, because they can be seen from outside. Stainless steel is strong enough: in the hardest fall one screw gets about 490 N across, at a servo's horn, and even the softest kind takes about 1,300 N to break. The black steel ones hold about twice that."
 
 [[part]]
 group = "Screws and small metal parts"
@@ -1075,6 +1075,20 @@ link = "https://boltdepot.com/Product-Details?product=18787"
 read = 2026-12-31
 how = "search"
 note = "A length few shops have."
+
+[[part]]
+group = "Screws and small metal parts"
+name = "M3 x 6 round-head screw, stainless"
+for = "Where they show: on the head, at the knees and at the neck."
+model = ["screw_m3x6_button"]
+reserve = 0.2
+packs = [[1, 0.07]]
+shop = "Bolt Depot"
+code = "7218"
+link = "https://boltdepot.com/Product-Details?product=7218"
+read = 2026-12-31
+how = "search"
+note = "Silver, because they can be seen from outside. Sold one by one, about five of them are spare. Six are for the face and the black corner caps, two for the hearing board, four for each knee and eight for the neck. Write \"silver M3 x 6\" on their bag, as the building steps say. The M3 x 6 from the servos' boxes have another head and go where nobody sees them."
 
 [[part]]
 group = "Screws and small metal parts"
@@ -1567,7 +1581,7 @@ link = "https://www.lowes.com/pd/TEKTON-0-High-Torque-Phillips-Screwdriver/50145
 read = 2026-12-31
 how = "search"
 flag = "You may have this"
-note = "The link is an example, from Lowe's. Its blade may be 3.6 mm thick at most and has to be 10 cm long. The page doesn't say how thick it is."
+note = "The link is an example, from Lowe's. Its blade may be 3.6 mm thick at most and has to be 10 cm long. The page doesn't say how thick it is. The servos' M3 x 6 may need size 1 as well: try one when they come."
 
 [[part]]
 group = "Tools"

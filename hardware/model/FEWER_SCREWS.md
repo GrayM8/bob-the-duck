@@ -4,7 +4,7 @@
 
 | Goes | Becomes | How many | What has to change |
 |---|---|---|---|
-| M3 x 5 round-head | M3 x 6 round-head. Nine come with each servo, 126 in all, and he needs 70 then | 12 | The plastic under the heads gets **1 mm thicker**, see below |
+| M3 x 5 round-head | M3 x 6 round-head, which we buy anyway for the places that show. Not the servos' own: their heads are taller, and there is little room | 12 | The plastic under the heads gets **1 mm thicker**, see below |
 | M3 x 10 with a tall head | M3 x 10 round-head | 17 | Only the seats |
 | M2.5 x 8 | M2.5 x 6 | 2 | The speaker's clamp, see below |
 
