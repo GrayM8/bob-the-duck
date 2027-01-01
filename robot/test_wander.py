@@ -188,6 +188,37 @@ def test_stands_when_its_nose_goes_down_and_steps_back_the_second_time():
     assert wander.touches == 1 and wander.felt
 
 
+@pytest.mark.parametrize("edge, seconds", [(2.0, 15), (0.0, 300)])
+def test_it_soon_forgets_a_shoe_but_not_an_edge(edge, seconds):
+    wander = at_an_edge(edge=edge)
+    for i in range(61):
+        wander.step(np.array([0, 0, 0]), None, 0.02, nose=np.radians(8 if i in (10, 60) else 3))
+    assert wander.doing == "backing off" and [until - wander.now for *_, until in wander.felt] == pytest.approx([seconds] * 5)
+    for _ in range(50 * 16):
+        wander.now += 0.02
+    assert (len(wander.in_the_way(0, 0)[0]) > 0) == (seconds > 16)
+
+
+@pytest.mark.parametrize("always_there", [False, True])
+def test_what_came_right_in_front_of_its_feet_goes_again(always_there):
+    """Closer than half a meter it can't see the floor. But when it sees the floor behind a shoe again, the shoe is gone."""
+    nearby = Nearby()
+    nearby.move_to(0, 0)
+
+    def look(sight, seconds):
+        for _ in range(round(15 * seconds)):
+            nearby.now += 1 / 15
+            nearby.add(sight)
+
+    if not always_there:
+        look(flat_floor(), 1)
+    look(flat_floor(wall=0.42), 1)
+    assert len(nearby.things(0, 0)[0]) > 0
+    look(flat_floor(), 2)
+    close = np.hypot(*nearby.things(0, 0)[0].T) < 0.47
+    assert close.any() == always_there
+
+
 def test_stuck_at_a_shoe_it_keeps_trying_to_get_away():
     """It leans on the shoe and can't step back at once. So it has to stand in between, or blocked.py never lets go."""
     wander = at_an_edge(edge=2.0)

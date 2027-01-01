@@ -64,12 +64,13 @@ class Wander:
     STANDS = 0.12  # what it bumps into is at least 0.17 from its middle
     AFTER = 0.3  # m that have to be free after a curve
     REMEMBER = 300.0  # s that it stays away from where it bumped into something
+    SHOE = 15.0  # and from where its nose went down, unless that was at an edge: people walk on
 
     def __init__(self, nearby: Nearby, settings: Settings = Settings()):
         self.settings = settings
         self.map = nearby
         self.visits = {}  # square: when it was last there
-        self.felt = []  # where it bumped into something it can't see: x, y, when
+        self.felt = []  # where it bumped into something it can't see: x, y, until when it stays away
         self.side = settings.side
         self.now = 0.0
         self.next_thought = 0.0
@@ -147,7 +148,7 @@ class Wander:
         self.tipped, self.standing = (x, y, self.now), self.CATCH
         if again:
             self.tries.clear()
-            self.feel(x, y, facing, 0.0)
+            self.feel(x, y, facing, 0.0, self.REMEMBER if self.at_edge(x, y, facing) else self.SHOE)
             self.touch()
 
     def touch(self):
@@ -169,6 +170,11 @@ class Wander:
             return False
         if bump is None and self.now - since <= self.HANGS:
             return False
+        return self.at_edge(x, y, facing)
+
+    def at_edge(self, x, y, facing) -> bool:
+        """Whether the edge of a rug or a sill is right under it."""
+        c, s = math.cos(facing), math.sin(facing)
         ahead, left = np.meshgrid(np.arange(-0.08, 0.05, 0.02), np.arange(-0.10, 0.11, 0.02))
         return self.map.rugs(x + c * ahead - s * left, y + s * ahead + c * left).sum() >= 12
 
@@ -212,13 +218,13 @@ class Wander:
             self.walk = np.array([self.settings.speed, 0.0, np.clip(2 * off, -0.6, 0.6)])
         return True
 
-    def feel(self, x, y, facing, bump):
-        """Something is there that it didn't see. Remember it and step back from it, if it
-        knows that the floor there is free."""
+    def feel(self, x, y, facing, bump, remember=REMEMBER):
+        """Something is there that it didn't see. Remember it for so many s and step back from it,
+        if it knows that the floor there is free."""
         way = facing + bump
         c, s = math.cos(way), math.sin(way)
         for side in (-0.2, -0.1, 0.0, 0.1, 0.2):
-            self.felt.append((x + 0.17 * c - side * s, y + 0.17 * s + side * c, self.now))
+            self.felt.append((x + 0.17 * c - side * s, y + 0.17 * s + side * c, self.now + remember))
         self.felt = self.felt[-100:]
         behind = np.abs(turn_between(way + math.pi, self.WAYS)).argmin()
         far = 0.15 + self.BACK_OFF + 0.05
@@ -340,7 +346,7 @@ class Wander:
         drops = self.map.drops(x, y)
         things = np.concatenate([things, drops])
         shy = np.append(shy, np.full(len(drops), want.shy))
-        felt = [(fx - x, fy - y) for fx, fy, when in self.felt if self.now - when < self.REMEMBER]
+        felt = [(fx - x, fy - y) for fx, fy, until in self.felt if self.now < until]
         if felt:
             things, shy = np.concatenate([things, felt]), np.append(shy, np.zeros(len(felt)))
         return things, shy

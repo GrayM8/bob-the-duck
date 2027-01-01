@@ -70,6 +70,7 @@ class Nearby:
     BEFORE = 0.55  # floor seen this close reaches back to the robot's own feet
     FEET = 0.16  # and this far around its middle it stands on it when somebody puts it down
     SOLES = 0.10  # but only this far when it is careful, or it could shuffle on over an edge
+    GUEST = 60.0  # s. What came by itself no longer ago than that, also goes again
 
     # Spots all over that circle, close enough together to hit every square in it
     UNDER = np.mgrid[-FEET : FEET + 0.01 : 0.03, -FEET : FEET + 0.01 : 0.03].reshape(2, -1)
@@ -193,7 +194,12 @@ class Nearby:
         if sight.dense:
             some = (away[near] < self.CLOSE) & (np.abs(high) < 0.03)
             self.find_rugs(square[some], high[some])
-            self.floor |= self.up_to_the_feet(sight)
+            free = self.up_to_the_feet(sight)
+            self.floor |= free
+            # Right in front of its feet it sees nothing go. So somebody's shoe that came there is
+            # gone when it sees the floor behind it again. What always stood there stays.
+            self.there[free & ~hit & (self.now - self.came < self.GUEST)] -= self.FLOOR
+            np.clip(self.there, 0, 1, out=self.there)
         if self.careful and sight.blank is not None:
             # It may be a few cm off with where it saw floor before. So when nothing comes
             # back from there now, that doesn't count any more.

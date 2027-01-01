@@ -149,6 +149,7 @@ class Wandering:
         self.bumps, self.touching = [], {}
         self.falls, self.rescues, self.down_for = [], 0, 0.0
         self.path, self.stuck, self.stuck_since = [], 0, None
+        self.stuck_for, self.waited_for = 0, 0  # s he stood stuck although there was a way out, and until there was room
         self.now, self.was_down = 0.0, False
         self.spent, self.hits = Counter(), Counter()  # s and hard hits, by what it was doing
         self.hangs, self.hanging = [], False  # when it got nowhere although it touched nothing
@@ -357,19 +358,53 @@ class Wandering:
                 self.stuck, self.stuck_since = self.stuck + 1, self.now
             elif not still:
                 self.stuck_since = None
+            if self.stuck_since is not None and still and not bob.down:
+                way_out = self.way_out() >= self.wander.settings.enough
+                self.stuck_for += way_out
+                self.waited_for += not way_out
+
+    def way_out(self) -> float:
+        """How far he could really walk on from here in the best direction, whatever he believes: between the furniture
+        and the person's shoes as they stand."""
+        x, y, _ = self.bob.position
+        things = [outline(t.at[:2], floor_half(t), t.turn) for t in self.home.things
+                  if t.kind not in (*FLAT, "person") and t.at[2] - low_half(t) < 0.44]
+        for foot in self.person.feet if self.person else []:
+            ahead = np.array([math.cos(foot[2]), math.sin(foot[2])])
+            things.append(outline(foot[:2] + 0.05 * ahead, (0.14, 0.05), foot[2]))
+        points = np.concatenate(things) - (x, y)
+        points = points[np.hypot(*points.T) < 2.2]
+        off = self.senses.where[2] - self.bob.heading  # his own compass is a little off
+        c, s = math.cos(off), math.sin(off)
+        points = points @ np.array([[c, s], [-s, c]])
+        wander, here = self.wander, self.senses.where
+        wander.in_the_way = lambda *_: (points, np.zeros(len(points)))
+        free, _ = wander.look_along(here[0], here[1])
+        del wander.in_the_way
+        return float(free.max())
 
 
 def distance_to(thing, x: float, y: float) -> float:
     c, s = math.cos(thing.turn), math.sin(thing.turn)
     dx, dy = x - thing.at[0], y - thing.at[1]
     along, beside = abs(c * dx + s * dy), abs(-s * dx + c * dy)
-    if thing.shape == rooms.BOX:
-        half = thing.half[:2]
-    elif thing.lying:
-        half = thing.half[1], thing.half[0]
-    else:
-        half = thing.half[0], thing.half[0]
+    half = floor_half(thing)
     return math.hypot(max(along - half[0], 0), max(beside - half[1], 0))
+
+
+def floor_half(thing) -> tuple:
+    """Half its length and width on the floor."""
+    if thing.shape == rooms.BOX:
+        return thing.half[:2]
+    return (thing.half[1], thing.half[0]) if thing.lying else (thing.half[0], thing.half[0])
+
+
+def outline(at, half, turn: float) -> np.ndarray:
+    """Points round a rectangle, at most 3 cm apart."""
+    x, y = (np.linspace(-1, 1, int(each / 0.015) + 2) * max(each, 0.005) for each in half)
+    sides = [np.stack([x, 0 * x + y[i]], 1) for i in (0, -1)] + [np.stack([0 * y + x[i], y], 1) for i in (0, -1)]
+    c, s = math.cos(turn), math.sin(turn)
+    return np.concatenate(sides) @ np.array([[c, s], [-s, c]]) + np.asarray(at)
 
 
 def reachable(home: rooms.Home, cell: float = 0.1) -> np.ndarray:
@@ -415,6 +450,8 @@ def run(trial: Trial) -> dict:
         "tips": one.tips,
         "rescues": one.rescues,
         "stuck": one.stuck,
+        "stuck for": int(one.stuck_for),
+        "waited for room": int(one.waited_for),
         "hangs": one.hangs,
         "crossed": int(one.crossed),
         "gave up": one.gave_up,
@@ -464,6 +501,8 @@ def report(name: str, results: list[dict]):
     show("falls in 10 min", rate(results, lambda one: len(one["falls"])))
     show("held by a shoe in 10 min", rate(results, lambda one: len(one["held"])))
     show("times stuck in 10 min", rate(results, lambda one: one["stuck"]))
+    show("  s stuck in 10 min, with a way out", rate(results, lambda one: one.get("stuck for", 0)))
+    show("  s waiting until there was room", rate(results, lambda one: one.get("waited for room", 0)))
     show("hangs in 10 min, touching nothing", rate(results, lambda one: len(one["hangs"])))
     pushes = [bump["push"] for one in results for bump in one["bumps"]] or [0]
     print(f"  how hard, middle and worst        {np.median(pushes):7.0f} N {max(pushes):.0f} N")
