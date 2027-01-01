@@ -3,7 +3,7 @@
 export const TABS = ["3d", "shopping", "build", "wiring"] as const;
 export type Tab = (typeof TABS)[number];
 /** Places inside a tab. */
-const PLACES: Record<string, Tab> = { buy: "shopping", shops: "shopping", safety: "build", checks: "build", steps: "build", open: "build", picture: "wiring", labels: "wiring" };
+const PLACES: Record<string, Tab> = { buy: "shopping", shops: "shopping", safety: "build", checks: "build", steps: "build", care: "build", open: "build", picture: "wiring", labels: "wiring" };
 
 /** What the 3D tab should show. */
 export type Goal = { kind: "part" | "row" | "step"; id: string };

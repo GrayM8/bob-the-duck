@@ -36,7 +36,7 @@ def put_on(kind: str):
     times = {"twice as stiff": 2, "four times as stiff": 4}.get(kind, 1)
     # Stiffer springs need finer steps. With twice as many, the feet land the same within 5 %.
     sole.STEPS = judge_blocked.STEPS = {PLANNED: 4, "four times as stiff": 8}.get(kind, 6)
-    if kind == "worn":  # The ribs are half as high, so half the way takes the same force. A guess: nobody wore one down
+    if kind == "worn":  # 4.8 mm gone: the whole bottom and half of the ribs, so half the way takes the same force. A guess: nobody wore one down
         sole.HARD, sole.RIM = sole.HARD / 2, sole.RIM / 2
         changed = replace(new, mm=tuple(mm / 2 for mm in new.mm), along=2 * new.along, across=2 * new.across)
     else:

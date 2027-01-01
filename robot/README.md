@@ -347,11 +347,11 @@ uv run switch_on.py --stand    # then they move slowly into the pose he stands i
 - **A servo whose volts dipped starts again without its settings.** He looks at one servo per round, notices that within 0.3 s, and writes them again.
 - **A wrong bit** shows in the checksum, but one in 256 slips through. A joint that seems to turn faster than 20 rad/s is not believed.
 
-**He writes down how he is doing** (`diary.py`), in place of tests: once a minute the current, volts and heat of every servo, wrong answers for each plug, late rounds and how long he walked, and at once every fall, every problem and every time his feet met something while he wandered. No pictures, no sound, not where he was, and nothing leaves the robot. The files are in `bob-diary` in his home folder and never take more than 5 MB, which is about 140 hours. Then the oldest day goes. After every 20 hours of walking the page asks somebody to look at his cables.
+**He writes down how he is doing** (`diary.py`), in place of tests: once a minute the current, volts and heat of every servo, wrong answers for each plug, late rounds and how long he walked, and at once every fall, every problem and every time his feet met something while he wandered. No pictures, no sound, not where he was, and nothing leaves the robot. The files are in `bob-diary` in his home folder and never take more than 5 MB, which is about 140 hours. Then the oldest day goes. After every 20 hours of walking the page asks somebody to look at his cables and soles.
 
 ```
 uv run diary.py                # what is in there
-uv run diary.py --looked       # somebody has looked at the cables
+uv run diary.py --looked       # somebody has looked at cables and soles
 uv run main.py --diary FOLDER  # the simulated robot keeps one only when it is told where
 ```
 

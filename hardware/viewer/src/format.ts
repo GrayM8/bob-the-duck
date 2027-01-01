@@ -202,6 +202,8 @@ export type Sheet = {
   shops_note: Text;
   safety: { title: string; text: Text }[];
   checks: { note: Text; list: { name: string; how: string; goal: string; link: string }[] };
+  /** What to look at now and then. */
+  care: { note: Text; list: { name: string; when: string; how: Text }[] };
   wiring: { note: Text; alt: string; width: number; height: number; full: string };
   labels: { note: Text; missing: string; list: Label[] };
   steps: { note: Text; list: SheetStep[] };

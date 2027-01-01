@@ -139,7 +139,7 @@ WAY = {
     "foot_outer_arm": Way(down(Y), "its outer face"),
     "foot_shell": Way(X, "its heel", support="A thin one under the front edge of the opening", brim=True),
     "toe_cap": Way(X, "its rear face"),
-    "sole": Way(down(Z), "its flat side, upside down", "Its outer ribs are two lines wide, the middle one and the walls one"),
+    "sole": Way(down(Z), "its flat side, upside down", "Its outer ribs are two lines wide, the middle one and the walls one. Print two new ones as soon as one has a hole"),
     "soft_pad": Way(Z, "its flat side, pegs up", brim=True),
 }
 

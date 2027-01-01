@@ -42,6 +42,12 @@ SAFETY = (
     ("Stop using the battery", f"If it smells odd, gets too hot, leaks, makes noises, or changes shape or color. If it's safe, [move it away from anything that can burn and call 911]({NFPA}). Don't charge one that was crushed, pierced or wet. Never put it in the trash: [take it to a drop-off point]({EPA})."),
     ("The first time", f"The power board alone comes first, by [its checklist]({REPO}/tree/main/hardware/power-board-v3#before-the-battery-goes-on). Until the 5 volts in the head are measured, the battery only goes on through a car bulb. Never clip anything to the battery itself. When his power goes, he collapses, so hold him."),
 )  # fmt: skip
+CARE = (  # what to look at now and then
+    ("The soles", "Every 20 hours of walking", "Change both as soon as one has a hole: below that come the ribs that soften his steps. They wear at the heels first. Two new ones take 1.5 hours to print and 13 g of TPU."),
+    ("The cables at hips and knees", "Every 20 hours of walking", f"Switch him off and take the battery out. Then look and feel for kinks, soft spots and worn covers. [Why, and how long they should last]({MAIN}/hardware/model/bending_wire.md)"),
+    ("The screws of back cage and hip carrier", "After 2 hours of walking, then every 50", "None may be loose."),
+    ("Both hip brackets", "Every 50 hours of walking", f"Look for cracks, first in the hollow corner on top of the rear arm. Take the thigh covers off for that. [Where else to look]({MAIN}/hardware/body/README.md#how-a-hip-and-a-thigh-work)"),
+)  # fmt: skip
 
 
 def money(sum: float) -> str:
@@ -292,6 +298,10 @@ def facts(robot: Robot | None = None) -> dict:
         "checks": {
             "note": "Only what is strictly necessary. Everything else he shows in use.",
             "list": [{"name": one["name"], "how": one["how"], "goal": one["goal"], "link": f"{MAIN}/{one['from']}"} for one in checks()],
+        },
+        "care": {
+            "note": "He counts his hours of walking himself, and says on his page when it is 20 again.",
+            "list": [{"name": name, "when": when, "how": how} for name, when, how in CARE],
         },
         "wiring": {
             "note": "Drawn from the same 3D model. The colors only tell the wires apart: which ones the real wires get is not decided yet.",

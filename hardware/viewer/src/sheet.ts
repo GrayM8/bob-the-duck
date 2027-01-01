@@ -150,7 +150,7 @@ function step(one: SheetStep, number: number): HTMLElement {
 }
 
 export function build(sheet: Sheet): Node[] {
-  const { safety, checks, steps, questions } = sheet;
+  const { safety, checks, steps, care, questions } = sheet;
   const benches: { name: string; list: HTMLElement[] }[] = [];
   steps.list.forEach((one, k) => {
     if (benches.at(-1)?.name !== one.bench) benches.push({ name: one.bench, list: [] });
@@ -158,11 +158,12 @@ export function build(sheet: Sheet): Node[] {
   });
   const all = `${NUMBERS[checks.list.length] ?? checks.list.length} check${checks.list.length === 1 ? "" : "s"}`;
   return [
-    jumps([["safety", "Battery first"], ["checks", all], ["steps", `${steps.list.length} steps`], ...(questions.length ? [["open", "Not known yet"] as [string, string]] : [])]),
+    jumps([["safety", "Battery first"], ["checks", all], ["steps", `${steps.list.length} steps`], ["care", "Now and then"], ...(questions.length ? [["open", "Not known yet"] as [string, string]] : [])]),
     panel("safety", "The battery, before it comes near him", h("div", { class: "cards" }, ...safety.map(({ title, text }) => h("div", { class: "danger" }, h("h3", {}, title), h("p", {}, ...said(text)))))),
     panel("checks", all, note(checks.note), h("ol", { class: "order" }, ...checks.list.map((one, k) => h("li", {}, h("span", { class: "number" }, String(k + 1)),
       h("div", {}, h("h4", {}, one.name), h("p", {}, ...said(one.how)), h("p", { class: "note" }, "It passes when ", ...said(one.goal), ". ", away(one.link, "How to do it"))))))),
     panel("steps", "How he goes together", note(steps.note), ...benches.flatMap(({ name, list }) => [h("h3", {}, name), h("ol", { class: "order" }, ...list)])),
+    panel("care", "What to look at now and then", note(care.note), h("ul", { class: "plain" }, ...care.list.map((one) => h("li", {}, h("b", {}, one.name), ` ${one.when}. `, ...said(one.how))))),
     questions.length ? panel("open", "Not known yet", h("ul", { class: "plain" }, ...questions.map(({ ask, why }) => h("li", {}, h("b", {}, ask), ` ${why}`)))) : null,
   ].filter((node) => node !== null);
 }

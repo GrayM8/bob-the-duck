@@ -6,6 +6,7 @@ import pytest
 import judge
 import sole
 from sim import WALK
+from sole_wear import Sliding
 
 DT = 0.0005  # s
 FLAT = np.array([[1.0, 0, 0], [0, 0, -1], [0, 1, 0]])  # how a foot is turned when its sole is level: its y axis is up
@@ -42,6 +43,17 @@ def test_gives_way_sideways_until_it_slips():
         pull = squeeze(springs, 1, aside=aside)[1]
     assert pull == pytest.approx(-0.6 * down, rel=0.01)
     assert springs.slid[0, 0, 1] == pytest.approx(0.005 - 0.6 * down / ours.across / 1000, rel=0.05)
+
+
+def test_rubbing_is_load_times_way():
+    """What sole_wear.py adds up. Nothing else about the sole may change by it."""
+    ours = sole.SOLES["v2.1"]
+    springs, plain = Sliding(ours), sole.Springs(ours)
+    for aside in (0, 0.001, 0.002, 0.003, 0.004, 0.005):
+        push = squeeze(springs, 1, aside=aside)
+        assert (push == squeeze(plain, 1, aside=aside)).all()
+    assert springs.rubbed[0].sum() == pytest.approx(push[2] * springs.slid[0, 0, 1], rel=0.01)
+    assert not springs.rubbed[0, 1:].any()  # flat on the floor
 
 
 def test_tips_over_its_flank():
