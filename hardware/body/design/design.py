@@ -273,11 +273,11 @@ def mounts(front, mid, tail, pan, rear):
     # front belly to the hip carrier: the wall behind its screw leans on the carrier's foot, for a hit from the front
     pan = fuse(pan, prism("top", cut45(4, 28, -8, 8, 3), -30, -27), *[prism("side", [(5.4, -27.2), (26, -27.2), (26, -14), (5.4, -19)], y - 1.1, y + 1.1) for y in (-5.2, 5.2)], box(13.1, 15.1, -5, 5, -27.2, -18.9)) - rod((9, 0, -40), (9, 0, -20), WAY)
     # rear belly: like the front one it hangs on the hip carrier with one screw, and a hit on its back goes through its floor and two feet into the carrier's rear face. Behind it lies in the
-    # tail's lower edge, which takes hits from below and from the side. It keeps 3 mm off the battery cradle everywhere: there is no lip behind, and the seam lies 2 mm lower there
+    # tail's lower edge, which takes hits from below and from the side. The floor round the screw is 3.4 mm thick, because in a fall the hole's edge pushes the screw sideways. It keeps 3 mm off the battery cradle everywhere: there is no lip behind, and the seam lies 2 mm lower there
     keels = [prism("side", [(-149, 2.4), (-125, 2.4), (-100, -8), (-64, -17), (-58, -14), (-43.3, -14), (-43.3, -26.6), (-61, -29), (-136, -15), (-149, -1)], y - .8, y + .8) & TRUNK(-.3) for y in (-9.6, 9.6)]
     feet = [box(-45.5, -43.3, *sorted((s * 5.2, s * 12.8)), -26.4, -14) for s in (1, -1)]
     edge = [box(-149, -143.6, -40, 40, .8, 2.4) & TRUNK(-.3), *[prism("side", [(-149, 1), (-134, 1), (-122, -13), (-134, -17), (-149, -2)], y - .8, y + .8) & TRUNK(-.3) for y in (-25, 25)]]   # so that the back edge doesn't bend in as far as the cradle
-    rear = fuse(rear, prism("top", cut45(-76, -40.5, -10.4, 10.4, 3), -30, -26) & prism("side", [(-76, -26), (-62, -29.8), (-40.5, -29.8), (-40.5, -27), (-61, -27), (-61, -26)], -11, 11), *keels, *feet, *edge) - rod((-45, 0, -40), (-45, 0, -20), WAY + .2)
+    rear = fuse(rear, prism("top", cut45(-76, -40.5, -10.4, 10.4, 3), -31, -26) & prism("side", [(-76, -26), (-59.8, -30.4), (-40.5, -30.4), (-40.5, -27), (-61, -27), (-61, -26)], -11, 11), *keels, *feet, *edge) - rod((-45, 0, -40), (-45, 0, -20), WAY + .2)
     lip = box(-147.3, -145.7, -36, 36, 1, 5.4)   # behind the tail's lower edge, so that it can't swing in against the cradle
     low = prism("front", [(-42, 4.5), (-39, 1.6 + .9), (39, 1.6 + .9), (42, 4.5), (42, 12), (-42, 12)], -152, -143); rear = fuse(rear - low - box(-152, -134, -60, 60, 4.6, 12), lip)
     tail = fuse(tail, TRUNK.layer(-2.4, 0) & prism("front", [(-41.5, 6.2), (-38.2, 2.9), (38.2, 2.9), (41.5, 6.2)], -152, -146))

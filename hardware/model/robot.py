@@ -301,7 +301,7 @@ def cover_screws() -> list[Item]:
                    (f"chest_screw_low_{name}", 8, steep, (low + 0.2 * steep) * m, (low - 2.6 * steep) * m, "trunk_front", "pan_front")]  # fmt: skip
     places += [
         ("belly_screw_front", 8, DOWN, (9, 0, -30), "front_belly_insert", "pan_front", "trunk_bottom"),
-        ("belly_screw_rear", 8, DOWN, (-45, 0, -29.8), "rear_belly_insert", "pan_rear", "trunk_bottom"),
+        ("belly_screw_rear", 8, DOWN, (-45, 0, -30.4), "rear_belly_insert", "pan_rear", "trunk_bottom"),
         ("tail_screw", 12, BACK, (-116.3, -21, 63.0), "tail_insert", "trunk_tail", "trunk_top_back"),
     ]
     items = []
