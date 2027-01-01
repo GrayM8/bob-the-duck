@@ -12,6 +12,7 @@
 """
 import sys
 from dataclasses import replace
+from types import SimpleNamespace
 import strength as S   # first: it limits how many threads the others use
 import frame_parts
 import numpy as np
@@ -65,6 +66,18 @@ def test_push_on_a_corner(tmp_path):
     p = S.Part(path, {"wall": [S.Glue((0, 5, 2.5), (1, 0, 0), 50)], "floor": [S.Spot((60, 5, 5), (.5, 0, 1), 4)]}, SAME, S.Print(infill=1), size=2, blur=.15, depth=0)
     at = next(q.at for q in p.patches if q.owner == "floor"); r = p.hold({"floor": np.r_[0, 0, -10, np.cross(at, (0, 0, -10))]}); x = p.P; mid = (abs(x[:, 0] - 30) < 2) & (x[:, 2] > 5 - 1e-6)
     assert (p.use(r["f"])[0][0][mid] * 50 / (at[0] - x[mid, 0])).mean() == pytest.approx(10 * 6 / 10 / 5 ** 2, rel=.05)
+
+
+@pytest.mark.parametrize("apart", (.3, .2, .1))
+def test_the_average_keeps_its_millimeter(apart):
+    """The stress that counts is averaged over a ball of 1 mm, however fine the mesh is. One that grows as x squared has to come out as 1/7 in
+    the middle. Until December 31, 2026 only the nearest 64 sample points counted, so a fine mesh made the ball smaller and the part weaker."""
+    line = np.arange(-1.6, 1.6, apart) + apart / 2; gauss = np.array(np.meshgrid(line, line, line)).reshape(3, -1).T
+    p = SimpleNamespace(P=np.vstack([np.zeros(3), np.eye(3)]), T=np.zeros((len(gauss), 4), int), tris=np.array([[1, 2, 3]]), depth=0, blur=1.0)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(S, "quality", lambda P, T: (np.full(len(T), apart ** 3), None)); weight = S.Part.averages(p, gauss, 1)
+    assert (weight @ gauss[:, 0] ** 2)[0] == pytest.approx(1 / 7, rel=.05); assert (weight @ gauss[:, 0])[0] == pytest.approx(0, abs=1e-3)
+    inside = np.linalg.norm(gauss, axis=1) < 1; assert p.points[0] == inside.sum(); assert p.far[0] == pytest.approx(np.linalg.norm(gauss[inside], axis=1).max())
 
 
 @pytest.mark.parametrize("near", (1.0, .6))   # the answer must not depend on the mesh
@@ -124,9 +137,31 @@ def test_hole_as_in_the_textbook(tmp_path, size):
     assert worst(path, holds, {"right": [2000, 0, 0, 0, 4000, 0]}, expected, size) == pytest.approx(expected, rel=.05)
 
 
+@pytest.mark.parametrize("size", (6, 2))
+def test_a_millimeter_is_a_millimeter_on_every_mesh(tmp_path, size):
+    """How far a place is from what touches the part: over the middle of a pushed face that's its height, however large the mesh's triangles are."""
+    path = solid(lambda o: o.addBox(-15, -15, 0, 30, 30, 8), tmp_path / "block.brep"); holds = {"under": [S.Contact((0, 0, 0), (0, 0, 1), 12)], "top": [S.Glue((0, 0, 8), (0, 0, -1), 50)]}
+    b = S.Part(path, holds, SAME, S.Print(infill=1), size, 1); b.away(); over = (np.hypot(b.P[:, 0], b.P[:, 1]) < 5) & (b.P[:, 2] < 4); assert over.sum() > 3
+    assert b.gap[over] == pytest.approx(b.P[over, 2], abs=.12) and b.gap[over & (b.P[:, 2] > .9)] == pytest.approx(b.P[over & (b.P[:, 2] > .9), 2], rel=.01)
+
+
+def test_a_finer_mesh_changes_nothing(tmp_path):
+    """The same plate on three meshes, each twice as fine beside the hole. What the program says has to stay within 3% and agree with the textbook,
+    and every sample point within its millimeter has to count: more of them with every mesh, out to the end of the millimeter."""
+    path = solid(lambda o: o.cut([(3, o.addBox(-40, -20, 0, 80, 40, 4))], [(3, o.addCylinder(0, 0, -1, 0, 0, 6, 5))]), tmp_path / "hole.brep"); q = 5 / 5.35; found = []
+    expected = (2 + (1 - 10 / 40) ** 3) * 2000 / 30 / 4 * (2 + q ** 2 + 3 * q ** 4) / 6
+    holds = {"left": [S.Glue((-40, 0, 2), (1, 0, 0), 50)], "right": [S.Glue((40, 0, 2), (-1, 0, 0), 50)]}
+    for size in (1.1, .6, .3):
+        b = S.Part(path, holds, SAME, S.Print(infill=1), 3.4, 1, finer=[((0, 5 * k, z), size) for k in (1, -1) for z in (0, 2, 4)]); most, at = b.elsewhere(b.use(b.hold({"right": [2000, 0, 0, 0, 4000, 0]})["f"])[0]); i = np.linalg.norm(b.P - at, axis=1).argmin()
+        found.append((most * 50, int(b.points[i]), float(b.far[i]))); print(f"mesh {size} mm: {most * 50:.1f} MPa, textbook {expected:.1f}, {b.points[i]} sample points out to {b.far[i]:.2f} mm")
+    stress, points, far = zip(*found); assert max(stress) / min(stress) < 1.03 and stress == pytest.approx([expected] * 3, rel=.05)
+    assert points[0] < points[1] / 3 < points[2] / 9 and min(far) > .9
+
+
 @MESHES
 def test_shoulder_as_in_the_textbook(tmp_path, size):
-    """A bar 30 mm wide that goes on 20 mm wide, with a radius of 4 mm, pulled by 2000 N. Peak: Peterson's formula for h/r below 2. Below it: Creager and Paris."""
+    """A bar 30 mm wide that goes on 20 mm wide, with a radius of 4 mm, pulled by 2000 N. Peak: Peterson's formula for h/r below 2. Below it: Creager and Paris.
+    The program says 5% less on every mesh from 1.1 to 0.2 mm, because it averages over 1 mm where the stress falls in a curve."""
     def draw(o):
         r, _ = o.fuse([(3, o.addBox(-40, -15, 0, 40, 30, 4))], [(3, o.addBox(-1, -10, 0, 41, 20, 4))]); o.synchronize()
         o.fillet([r[0][1]], [x[1] for x in gmsh.model.getEntities(1) if np.allclose(np.abs(o.getCenterOfMass(1, x[1])), (0, 10, 2), atol=.01)], [4])
@@ -134,20 +169,20 @@ def test_shoulder_as_in_the_textbook(tmp_path, size):
     peak = (1.006 + 1.008 * a - .044 * q) + (-.115 - .584 * a + .315 * q) * z + (.245 - 1.006 * a - .257 * q) * z ** 2 + (-.135 + .582 * a - .017 * q) * z ** 3
     expected = peak * 2000 / 20 / 4 * (x ** -.5 + x ** -1.5 / 2) / 8 ** .5
     holds = {"left": [S.Glue((-40, 0, 2), (1, 0, 0), 50)], "right": [S.Glue((40, 0, 2), (-1, 0, 0), 50)]}
-    assert worst(solid(draw, tmp_path / "step.brep"), holds, {"right": [2000, 0, 0, 0, 4000, 0]}, expected, size) == pytest.approx(expected, rel=.05)
+    assert worst(solid(draw, tmp_path / "step.brep"), holds, {"right": [2000, 0, 0, 0, 4000, 0]}, expected, size) == pytest.approx(expected, rel=.06)
 
 
 @pytest.mark.parametrize("size, fine", ((6, 1.3), (3.4, 1), (1.6, .5)))
 def test_beam_on_a_screw_as_in_the_textbook(tmp_path, size, fine):
     """A bar of 60 x 7 x 5 mm, held 10 mm from its end by a screw whose head is nearly as wide, its tip pulled up by 20 N. Halfway it bends as
     the textbook says. The worst place is right where the program begins to count, 1 mm outside the head. The textbook's 27.3 MPa don't know
-    the head's edge there. The program finds an eighth more, and has to on every mesh."""
+    the head's edge there. The program finds 7% more, and has to on every mesh."""
     path = solid(lambda o: o.cut([(3, o.addBox(0, -3.5, 0, 60, 7, 5))], [(3, o.addCylinder(10, 0, -1, 0, 0, 7, 1.7))]), tmp_path / "arm.brep")
     holds = {"ground": [S.Screw((10, 0, 0), (0, 0, 1), 1.7, 2.75), S.Contact((10, 0, 0), (0, 0, 1), (10, 3.5, 1))], "pull": [S.Glue((60, 0, 2.5), (-1, 0, 0), 50)]}
     load = {"pull": [0, 0, 20, 0, -1200, 0]}; used = lambda b: b.use(b.hold(load)["f"])[0]
     b = S.refine(lambda places: S.Part(path, holds, SAME, S.Print(infill=1), size, fine, finer=places), lambda b: used(b)[0] * 50 / 31); u = used(b); x, y, z = b.P.T
     top = (abs(x - 35) < 7) & (z > 5 - 1e-6) & (abs(y) < 3); textbook = 6 * 20 * (60 - x[top]) / 7 / 5 ** 2 * (1 - .35 / 2.5)
-    assert (u[0][top] * 50 / textbook).mean() == pytest.approx(1, rel=.05) and b.elsewhere(u)[0] * 50 == pytest.approx(30.8, rel=.03)
+    assert (u[0][top] * 50 / textbook).mean() == pytest.approx(1, rel=.05) and b.elsewhere(u)[0] * 50 == pytest.approx(29.2, rel=.03)
 
 
 def test_a_coarse_mesh_is_too_kind_to_a_sharp_corner(tmp_path):
@@ -250,6 +285,21 @@ def test_weak_part_is_caught(tmp_path):
     margin = {}
     for thick in (1.2, 10.0): body = S.solve("left_shin_plate_today", shin(tmp_path / f"shin{thick}.brep", thick)); margin[thick] = S.judge("left_shin_plate_today", picture=False, body=body)["score"]
     assert margin[1.2] < .5 and margin[10.0] > 3 * margin[1.2], margin
+
+
+def test_tight_screws(tmp_path, monkeypatch):
+    """tight_screws.py on a plate with four screws. Loose, it says the same as strength.py. Tight, every screw pulls as told, the friction takes
+    most of a small push sideways, and never more than it can."""
+    import tight_screws as T
+    path = solid(lambda o: o.cut([(3, o.addBox(-15, -15, 0, 30, 30, 4))], [(3, o.addCylinder(x, y, -1, 0, 0, 6, 1.6)) for x, y in ((7, 0), (-7, 0), (0, 7), (0, -7))]), tmp_path / "plate.brep")
+    holds = {"horn": [S.Screw((x, y, 0), (0, 0, 1), 1.6, 3.0) for x, y in ((7, 0), (-7, 0), (0, 7), (0, -7))], "edge": [S.Glue((15, 0, 2), (-1, 0, 0), 50)]}
+    make = lambda: S.Part(path, holds, SAME, S.Print(infill=1), 2.5, 1); loads = {"edge": np.array([50., 0, 30, 0, -450, 0])}; plain = make().hold(loads)["f"]
+    monkeypatch.setattr(S, "patches", T.with_rubbing(holds)); body = make(); loose, tight = T.Tight(body, 0), T.Tight(body, 300); rub = tight.rub; push = np.array([p.push for p in body.patches])
+    assert loose.hold(loads)[~rub] == pytest.approx(plain, abs=.01 * plain.max())
+    assert [tight.squeezed[heads].sum() for heads in tight.screws.values()] == pytest.approx([300] * 4, rel=.01)
+    f = tight.hold(loads); horn = np.array([p.owner == "horn" for p in body.patches]); assert f[horn] @ push[horn] == pytest.approx([-50, 0, -30], abs=.5) and f[rub] @ push[rub] @ (-1, 0, 0) > 30
+    f = tight.hold({"edge": np.array([600., 0, 0, 0, 0, 0])}); each = f[rub].reshape(-1, 2); assert (np.linalg.norm(each, axis=1) <= 1.05 * T.RUB * np.maximum(f[tight.under[rub][::2]], 0) + .5).all()
+
 
 
 if __name__ == "__main__": sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider", *sys.argv[1:]]))

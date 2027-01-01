@@ -53,7 +53,7 @@ SHOWS = {
 }
 ALSO = {"trunk_top": ("trunk_top_back",)}  # what else is in its shape
 # What the viewer says beside all numbers, as long as they may be wrong. Empty it together with the maps that are right again
-DOUBT = "**All 20 parts are being checked once more,** because right beside screws these numbers still depend on how finely the program calculates."
+DOUBT = ""
 OFF, MANY = 0.6, 0.03  # another shape: more than this share of the points on its skin are farther off than this, in mm
 
 

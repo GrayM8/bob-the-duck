@@ -1878,7 +1878,23 @@
      "passed": true,
      "note": "With the soft strip on the rear belly. With TPU half and twice as hard it is still 1.87 in the 45 falls that push hardest on his back.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "7c0ae97"
+     "commit": "7c0ae97",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "inner frame v1.9",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.03 and 1.79",
+     "measured": false,
+     "passed": true,
+     "note": "With the soft strip on the rear belly. With TPU half and twice as hard it is still 1.73 in the worst of the 45 falls that push hardest on his back.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2044,7 +2060,23 @@
      "passed": false,
      "note": "With the soft strip on the rear belly. Only in the 45 falls that push hardest on his back, also with TPU half and twice as hard. The deck gets stronger, and then it is judged in full.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "inner frame v1.9",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.15 in the hardest fall",
+     "measured": false,
+     "passed": false,
+     "note": "Too weak beside the hip servos' inner roof screws. Only tried in a selection of falls. A stronger deck is being judged.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2214,7 +2246,23 @@
      "passed": true,
      "note": "With the soft strip on the rear belly. A long steel screw is inside each of its two feet.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "inner frame v1.9",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "3.33 and 2.25",
+     "measured": false,
+     "passed": true,
+     "note": "With the soft strip on the rear belly. A long steel screw is inside each of its two feet.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2333,7 +2381,23 @@
      "passed": true,
      "note": "With the soft strip on the rear belly.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "battery cradle v3.5",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.72 and 2.17",
+     "measured": false,
+     "passed": true,
+     "note": "With the soft strip on the rear belly. With TPU half and twice as hard it is still 2.07.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2464,7 +2528,22 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "neck links v2.7",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.71 and 1.33",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2583,7 +2662,23 @@
      "passed": true,
      "note": "The right plate. The left one holds 1.94 and 1.76.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "neck links v2.7",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.98 and 1.67",
+     "measured": false,
+     "passed": true,
+     "note": "The right plate. The left one holds 2.03 and 1.84, and 2.36 of 2 when he gets up.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2719,7 +2814,23 @@
      "passed": true,
      "note": "Fall 190 of the night: he falls onto his right side, and the hub of the right antenna hits the floor.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "neck links v2.7",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.63 and 1.28",
+     "measured": false,
+     "passed": true,
+     "note": "Fall 190 of the night, mirrored: the hub of an antenna hits the floor.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2817,7 +2928,22 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "neck links v2.7",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.00 and 1.61",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2978,7 +3104,22 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "hip bracket v1.6",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.01",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3156,7 +3297,23 @@
      "passed": false,
      "note": "In one walk, straight backward at 0.3 m/s. The next hardest of 950 walks is above 2. Hip bracket v1.6 gets more plastic there.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "hip bracket v1.6",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.18",
+     "measured": false,
+     "passed": true,
+     "note": "In the walk straight backward at 0.3 m/s, where v1.5 held about 1.8 by the same program.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3290,7 +3447,22 @@
      "passed": true,
      "note": "The hardest of 1,492 get-ups, half of them mirrored.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "hip bracket v1.6",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.24",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3443,7 +3615,22 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "hip bracket v1.6",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.68 and 1.44",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3579,6 +3766,19 @@
      "measured": false,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443"
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "hip bracket v1.6",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.08",
+     "measured": false,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3676,7 +3876,22 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "hip blocks v3.1",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "3.34 and 2.87",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3782,7 +3997,22 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "hip blocks v3.1",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.30 and 2.08",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3887,7 +4117,22 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "hip blocks v3.1",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "3.94",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3976,7 +4221,23 @@
      "passed": true,
      "note": "The inner plate. The outer one holds 2.88 and 2.49.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "legs v3.2",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.03 and 1.57",
+     "measured": false,
+     "passed": true,
+     "note": "The inner plate. The outer one holds 2.90 and 2.50.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -4088,7 +4349,23 @@
      "passed": true,
      "note": "Hard walking decides: 2.61 of 2.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "shin plates v3.1",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.88 and 2.40",
+     "measured": false,
+     "passed": true,
+     "note": "Hard walking decides: 2.63 of 2.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -4197,7 +4474,22 @@
      "measured": false,
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "shin plates v3.1",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "3.26 and 2.67",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -4308,7 +4600,23 @@
      "passed": true,
      "note": "The foot plate. The arms hold 4.13 and 3.09 and more.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
-     "commit": "97ba840"
+     "commit": "97ba840",
+     "void": "Right beside screws and edges the program averaged the stress over the wrong bit of plastic, on a mesh that was too coarse there."
+    },
+    {
+     "day": "2027-01-01",
+     "on": [
+      "feet v3.4",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "3.70 and 3.08",
+     "measured": false,
+     "passed": true,
+     "note": "The foot plate. The arms hold 4.36 and 3.23 and more.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -6705,7 +7013,8 @@
      "got": "52, 36, 31, 45 and 6",
      "measured": false,
      "note": "With 5 N 133 at 0.25 m/s, 135 at 0.10 and 72 standing. Stopping or slowing down when people are near was considered and isn't wanted. The command makes the first 72 of each.",
-     "from": "training/README.md#staying-up-when-a-hand-pushes-him-only-as-a-trial"
+     "from": "training/README.md#staying-up-when-a-hand-pushes-him-only-as-a-trial",
+     "commit": "ef1be7b"
     }
    ]
   },
@@ -6724,7 +7033,8 @@
      "got": "9 falls of 72 instead of 25, but 253 hangs at 3176 edges instead of 98 at 3161",
      "measured": false,
      "note": "3 N at the head while he walks, and four hours over sills and rugs on four soles. Shoves 992 of 1152 instead of 1008, which may be chance. Walk v3.2 stays. Two gates were eased after its first numbers were known. The more he learned to stay up under a hand, the fewer sudden shoves he survived: the README has that curve, and why he hangs.",
-     "from": "training/README.md#staying-up-when-a-hand-pushes-him-only-as-a-trial"
+     "from": "training/README.md#staying-up-when-a-hand-pushes-him-only-as-a-trial",
+     "commit": "ef1be7b"
     }
    ]
   }

@@ -68,24 +68,24 @@ No hip servo has two kinds of screws, on purpose. The two holes at the front of 
 
 ## How strong
 
-Worked out with [`strength.py`](../../model/strength.py) against the loads in [LOADS.md](../../model/LOADS.md), for a solid print, warm plastic and nylon that has taken up moisture. The number is how many times over the part holds the hardest moment of all simulated falls. **It has to be 1.5 in 99 of 100 falls, and 1.2 in the very hardest.** All other cases, from ordinary steps to a drop from 20 cm, pass too. Only for the front deck and the hip carrier they are still to be worked out.
+Worked out with [`strength.py`](../../model/strength.py) against the loads in [LOADS.md](../../model/LOADS.md), for a solid print, warm plastic and nylon that has taken up moisture. The number is how many times over the part holds the hardest moment of all simulated falls. **It has to be 1.5 in 99 of 100 falls, and 1.2 in the very hardest.** All other cases, from ordinary steps to a blocked servo, pass too. Only the front deck falls short.
 
-**Don't print the front deck and the two neck links yet, and read the table with care.** Right beside screws these numbers still depend on the program's mesh, in the front deck by up to a fifth. So all parts are being judged once more.
+**Don't print the front deck yet.** It falls a little short in the hardest fall, and a stronger one is being judged.
 
-These are the numbers of the evening of December 31, 2026, from [LOADS.md](../../model/LOADS.md): 857 falls, each also to the other side, with inner frame v1.9, head v4.14, body v4.1 with its soft strip at the back, walk v3.2 and get-up v4. If the two ever differ, LOADS.md is right.
+These are the numbers of the night to January 1, 2027, from [LOADS.md](../../model/LOADS.md): 857 falls, each also to the other side, with inner frame v1.9, head v4.14, body v4.1 with its soft strip at the back, walk v3.2 and get-up v4. If the two ever differ, LOADS.md is right.
 
 | Part | 99 of 100 falls, needs 1.5 | Hardest fall, needs 1.2 | |
 |---|---|---|---|
-| Hip carrier | 2.18 | 1.87 | Weakest at its two rear screws, so its corners are rounder there |
-| Front deck and neck plate | not yet | **1.12, short** | Also from those 45 falls only. In the worst one an edge of the tail hits the floor, and a hook of the middle cover pulls at the deck's roof. It gets more plastic there. The neck servo's case screws are longer ones, with more plastic under their heads |
-| Back cage | 3.33 | 2.27 | The battery hangs below the cage's feet, so in a fall its pull comes nearly four times over at the floor of the deck, and it pulls the feet's layers apart. That's why a steel screw lies in each foot. It only pulls when the foot stretches, however tight it is. Without the two screws the cage would hold about a seventh less. Ten more screws hold the cage in the deck |
-| Battery cradle | 2.50 | 2.04 | No cover touches it, so it carries only the battery. It stays plain ASA, because nothing that conducts may lie round the battery |
+| Hip carrier | 2.03 | 1.79 | Weakest at its two rear screws, so its corners are rounder there |
+| Front deck and neck plate | not yet | **1.15, short** | In the worst fall an edge of the tail hits the floor and the covers push the deck's roof aside, and it gives beside the hip servos' inner roof screws. The next one has no pockets for these screws' heads, so that more plastic lies under them. The neck servo's case screws are longer ones, with more plastic under their heads |
+| Back cage | 3.33 | 2.25 | The battery hangs below the cage's feet, so in a fall its pull comes nearly four times over at the floor of the deck, and it pulls the feet's layers apart. That's why a steel screw lies in each foot. It only pulls when the foot stretches, however tight it is. Without the two screws the cage would hold about a seventh less. Ten more screws hold the cage in the deck |
+| Battery cradle | 2.72 | 2.17 | No cover touches it, so it carries only the battery. It stays plain ASA, because nothing that conducts may lie round the battery |
 | Battery bar | at least 3.0 | 3.0 | From `battery_bar.py`, for the battery's hardest push. If the battery pressed only on its middle, it would hold 2.2 |
-| Nod and turn link with its cheek | 1.80 | 1.44 | All that twists the head goes through the four screws of the turn servo's upper horn, for the lower one turns freely |
-| Neck plates | 1.89 on the right, 1.94 on the left | 1.58 and 1.76 | Small lips in front of and behind the nod servo's case catch it before its screws have to |
-| Head servo holder | 1.96 | 1.56 | |
-| Upper hip blocks | 3.16 | 2.76 | |
-| Turn and tilt link with the head yoke | 1.59 | 1.25 | It passes, but of these parts it has the least to spare after the front deck. In the hardest fall the hub of an antenna hits the floor, at the end of the longest lever he has. A soft cap on the hub wouldn't help, that was calculated too. All that twists the tilt servo's horn goes through four M3 screws into 4 mm of plastic, and it can't get thicker, for the turn servo sits right behind it. It holds that only if the link is printed tilted, as above. Flat on its face it holds much less, because then the horn's screws pull its layers apart. For the same reason the tilt servo's horn sits turned, so that no screw pulls straight across the layers. In a harder fall the plastic breaks first at the tilt servo's lower horn screws. The head then hangs loose on this link and has to be taken apart: a new link is 16 g of carbon nylon |
+| Nod and turn link with its cheek | 1.71 | 1.33 | All that twists the head goes through the four screws of the turn servo's upper horn, for the lower one turns freely |
+| Neck plates | 1.98 on the right, 2.03 on the left | 1.67 and 1.84 | Small lips in front of and behind the nod servo's case catch it before its screws have to. The left one is weakest when he gets up: 2.36 of 2.0 |
+| Head servo holder | 2.00 | 1.61 | |
+| Upper hip blocks | 3.34 | 2.87 | |
+| Turn and tilt link with the head yoke | 1.63 | 1.28 | It passes, but of these parts it has the least to spare after the front deck. In the hardest fall the hub of an antenna hits the floor, at the end of the longest lever he has. A soft cap on the hub wouldn't help, that was calculated too. All that twists the tilt servo's horn goes through four M3 screws into 4 mm of plastic, and it can't get thicker, for the turn servo sits right behind it. It holds that only if the link is printed tilted, as above. Flat on its face it holds much less, because then the horn's screws pull its layers apart. For the same reason the tilt servo's horn sits turned, so that no screw pulls straight across the layers. In a harder fall the plastic breaks first at the tilt servo's lower horn screws. The head then hangs loose on this link and has to be taken apart: a new link is 16 g of carbon nylon |
 
 The wire tray carries nothing but wires. In a knock of 100 times gravity from any side it holds 1.6 times what comes, and moves by 0.7 mm at most, so it can't reach the boards beside it.
 
@@ -95,7 +95,7 @@ The wire tray carries nothing but wires. In a knock of 100 times gravity from an
 |---|---|---|
 | A part breaks in a fall | See the table above | `strength.py` |
 | Layers split | Every part stands on the printer so that the big pulls run along its layers | `strength.py` counts both directions |
-| An insert pulls out | LOADS.md plans with 300 N for a hole that stands on the printer and 500 N for one that lies. In the hardest falls the two for the hip carrier's rear screws got 422 N, and their holes lie. The one for the tail's screw stands and got 346 N, more than planned. Both were worked out before he had the soft strip at his back. By published tests on other plastics it should hold about twice that. Nobody has tested our plastics, so that stays unknown | `strength.py` lists every screw |
+| An insert pulls out | LOADS.md plans with 300 N for a hole that stands on the printer and 500 N for one that lies. In the hardest falls the two for the hip carrier's rear screws get 359 N, and their holes lie. The one for the tail's screw stands and gets 120 N. By published tests on other plastics it should hold about twice that. Nobody has tested our plastics, so that stays unknown | `strength.py` lists every screw |
 | A screw reaches into a servo and shorts it | Each length is chosen for the plastic under it. Only the round-head M3 x 5, x 6, x 8 and x 10 can be mixed up, and the 2 x 6 with the 2 x 8 | `check_frame.py`, `test_new_frame.py` |
 | Carbon touches a circuit board | 5 mm to the power board, 3 mm to the boards in the head, in every pose | `test_new_frame.py` |
 | Wires get cut, or rubbed through | Every wire has a way of its own | `test_wire_check.py`, `test_neck_wires.py` |
