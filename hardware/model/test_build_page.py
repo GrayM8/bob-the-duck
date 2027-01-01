@@ -294,16 +294,14 @@ def test_a_connection_nobody_listed_shows_up(robot, monkeypatch):
 
 
 def test_the_table_for_a_spreadsheet_costs_the_same(listed):
-    bought = ["TRUE", listed[0].name + ", single", "4", "$15.99", "$63.96", "Servos", "WowRobo", ""]
-    gone = ["TRUE", "A part of an older robot", "2", "$1,000.50", "$2,001.00", "Servos", "Its shop", "Its note"]
-    rows = list(csv.reader(sheet.written(sheet.table(listed, [bought, gone])).splitlines()))
+    rows = list(csv.reader(sheet.written(sheet.table(listed)).splitlines()))
     assert all(len(row) == len(sheet.HEAD) for row in rows) and rows[sheet.START - 2] == sheet.HEAD
     parts, said = rows[sheet.START - 1 :], shopping.totals(listed)
     assert [row[4] for row in parts] == [f"=C{number}*D{number}" for number in range(sheet.START, sheet.START + len(parts))]
     cost = lambda some: pytest.approx(sum(float(row[2]) * float(row[3]) for row in some), abs=0.01)
     later = [row for row in parts if row[5] == sheet.LATER]
-    assert said["all"] == cost(row for row in parts if row not in later) and said["optional"] == cost(later[:-1])
-    assert [row[1] for row in parts if row[0] == "TRUE"] == [bought[1], gone[1]] and parts[-1][2:4] == ["2", "1000.50"]
+    assert said["all"] == cost(row for row in parts if row not in later) and said["optional"] == cost(later)
+    assert {row[0] for row in parts} == {"FALSE"}, "nothing is bought yet"
     assert f"E{sheet.START}:E{sheet.START + len(parts) - 1}" in rows[2][4], "the sum leaves out some rows"
 
 
