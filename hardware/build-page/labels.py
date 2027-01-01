@@ -69,6 +69,11 @@ def place(end: str, name: str, places: dict) -> str:
     return f"{name}, {said}" if said else name
 
 
+def wires() -> list[str]:
+    """The wires of the 3D model in the order of the labels."""
+    return [id for one in connections.ALL for id in one.wires]
+
+
 def labels(robot=None) -> list[Label]:
     """Every cable that the 3D model holds, in the order of the list of connections."""
     if robot is None:

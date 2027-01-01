@@ -17,7 +17,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `made_of.py` | What he is made of: the weight of every section, plastic and part, and every kind of screw with how many there are |
 | `joints.py` | The joints: where they turn and how far, from `training/sim.py` |
 | `shapes.py` | Turns shapes into triangles and remembers them, so only the first run is slow |
-| `export.py` | Writes `robot.json`, `robot.glb` and `stress.json` for the viewer, and a STEP file for any CAD program |
+| `export.py` | Writes `robot.json`, `robot.glb`, `stress.json` and `sheet.json` for the viewer, and a STEP file for any CAD program |
 | `design_rules.py` | The holes, gaps and walls every printed part uses, where each number comes from, and ready-made shapes for them |
 | `fit_test.py` | One small print for each of the two hard plastics that shows which of those fit on your printer. [How to read it](FIT_TEST.md) |
 | [`PRINTING.md`](PRINTING.md) | How every printed part goes onto the printer, in one table. `uv run printing.py` writes it, and with `--files` also a STEP file for each part, turned the right way up. A test fails when it is out of date |
@@ -104,4 +104,34 @@ The head is drawn in [`../body/design/new_head.py`](../body/README.md), around t
   "steps": [{"title": "...", "text": "...", "tool": "...", "adds": ["..."]}]
 }
 ```
+**`sheet.json` is the build sheet:** what to buy and from whom, the checks, the labels, the wiring picture and how he goes together. [`facts.py`](../build-page/facts.py) writes it. Texts in it may hold `[words](link)` and `**bold**`, nothing else, and links to `#labels`, `#shops` and so on stay on the page. `wiring.webp` is its picture.
+
+```jsonc
+{
+  "state": "Bob v0.2.0 with later changes",
+  "notes": ["..."],  // the lines at the top. What shouldn't be printed yet is one of them
+  "sums": {"robot": 1284.96, "tools": 179.54, "ships": 118.99, "shops": 20, "all": 1583.49, "guessed": 12, "optional": 55.04},
+  "sums_notes": {"ships": "...", "all": "..."}, "prices": "Prices in US dollars, read ...",
+  "rows": [{
+    "id": "m3-x-8-round-head-screw", "group": "Screws and small metal parts", "name": "...", "why": "...", "note": "...",
+    "flag": "No price yet", "optional": false,  // flag: what to know before buying it
+    "many": "84", "buy": "2 packs of 50", "cost": 16.8, "each": 8.4,  // buy is "" and each null where they'd only repeat something
+    "how": "page",  // where the price is from: "page", "search", "ours" (our older note), "guess", "list" (it has a list of its own), or ""
+    "shop": "...", "shops": [], "code": "BH3008", "link": "...", "read": "2026-12-30",
+    "also": {"shop": "...", "link": "...", "price": 1.5},  // a second shop, or null
+    "copy": "2 x 50 x M3 x 8 round-head screw",  // the row for somebody's own list
+    "parts": ["left_hip_bracket_screw_1"], "wires": [], "with": []  // ids from robot.json: what it pays for, what it's for, what comes with it
+  }],
+  "groups": [{"name": "Servos", "cost": 226.03}],
+  "shops": [{"name": "...", "spent": 203.86, "unknown": false, "ships": 7, "words": "$7.00", "guess": true, "notes": ["..."]}],  // unknown: something from there has no price yet
+  "shops_note": "...",
+  "safety": [{"title": "...", "text": "..."}],
+  "checks": {"note": "...", "list": [{"name": "...", "how": "...", "goal": "...", "link": "..."}]},
+  "wiring": {"note": "...", "alt": "...", "width": 2400, "height": 1600, "full": "..."},
+  "labels": {"note": "...", "missing": "", "list": [{"number": 1, "cable": "...", "ends": ["J4, left knee", "Left knee servo, rear socket"], "wire": "left_knee_cable", "cut": 460, "own": null}]},  // mm: to cut it to, or how long a ready-made one is
+  "steps": {"note": "...", "list": [{"id": "...", "title": "...", "bench": "Each leg, on the bench", "start": "...", "more": "...", "tool": "2 mm hex key", "alone": "", "versions": "Legs v3.1", "parts": ["..."], "adds": ["..."]}]},  // left and right told once
+  "questions": [{"ask": "...", "why": "..."}]  // what only a real part can tell
+}
+```
+
 Joint angles are in degrees. `stand` is a joint's angle when Bob stands (`STAND` in `training/sim.py`); the viewer opens in that pose, or straight-legged where it is missing. `"sample": true` at the top marks made-up data, and the viewer then says so in a banner. Every wire point names the body it moves with. A clash's `at` is where to look, with the joints turned as in its `pose`. `ok` clashes are meant to be, such as a screw in its thread.
