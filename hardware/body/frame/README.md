@@ -69,13 +69,13 @@ No hip servo has two kinds of screws, on purpose. The two holes at the front of 
 
 Worked out with [`strength.py`](../../model/strength.py) against the loads in [LOADS.md](../../model/LOADS.md), for a solid print, warm plastic and nylon that has taken up moisture. The number is how many times over the part holds the hardest moment of all simulated falls. **It has to be 1.5 in 99 of 100 falls, and 1.2 in the very hardest.** All other cases, from ordinary steps to a drop from 20 cm, pass too. Only for the front deck and the hip carrier they are still to be worked out.
 
-**Don't print the front deck and the hip carrier yet.** The deck is a little too weak in the hardest fall and gets stronger. The carrier is still being judged.
+**Don't print the front deck yet.** It's a little too weak in the hardest fall and gets stronger.
 
 These are the numbers of the evening of December 31, 2026, from [LOADS.md](../../model/LOADS.md): 857 falls, each also to the other side, with inner frame v1.9, head v4.14, body v4.1 with its soft strip at the back, walk v3.2 and get-up v4. If the two ever differ, LOADS.md is right.
 
 | Part | 99 of 100 falls, needs 1.5 | Hardest fall, needs 1.2 | |
 |---|---|---|---|
-| Hip carrier | not yet | 1.87 so far | Only from the 45 falls that push hardest on his back. All the others are still being worked out. Weakest at its two rear screws, so its corners are rounder there |
+| Hip carrier | 2.18 | 1.87 | Weakest at its two rear screws, so its corners are rounder there |
 | Front deck and neck plate | not yet | **1.12, short** | Also from those 45 falls only. In the worst one an edge of the tail hits the floor, and a hook of the middle cover pulls at the deck's roof. It gets more plastic there. The neck servo's case screws are longer ones, with more plastic under their heads |
 | Back cage | 3.33 | 2.27 | The battery hangs below the cage's feet, so in a fall its pull comes nearly four times over at the floor of the deck, and it pulls the feet's layers apart. That's why a steel screw lies in each foot. It only pulls when the foot stretches, however tight it is. Without the two screws the cage would hold about a seventh less. Ten more screws hold the cage in the deck |
 | Battery cradle | 2.50 | 2.04 | No cover touches it, so it carries only the battery. It stays plain ASA, because nothing that conducts may lie round the battery |
