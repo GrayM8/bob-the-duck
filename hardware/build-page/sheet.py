@@ -12,7 +12,7 @@ import csv
 import io
 from pathlib import Path
 
-import build_page
+import facts
 from shopping import HERE, Robot, Row, board_parts, rows, totals
 
 OUT = HERE / "_out" / "sheet.csv"
@@ -52,7 +52,7 @@ def lines(row: Row) -> list[list]:
         return board_lines(section if row.optional else "Power board", row.optional)
     unit = f" {row.unit}" if row.unit else ""
     need = f"{row.need:.1f}" if row.unit == "m" else f"{max(row.need, 1):.0f}" if row.unit == "g" else f"{row.need:g}"
-    source = "The price is a guess." if row.how == "guess" else f"{SOURCE[row.how]} {build_page.short_day(row.read)}." if row.read else ""
+    source = "The price is a guess." if row.how == "guess" else f"{SOURCE[row.how]} {facts.short_day(row.read)}." if row.read else ""
     where = linked(row.link, row.shop or "No shop yet")
     found = []
     for n, size, price in row.packs or [(1, 1, 0)]:
@@ -78,8 +78,8 @@ def table(listed: list[Row], old: list[list[str]] = ()) -> list[list]:
     end = START + len(parts) - 1
     cost, got, section = f"E{START}:E{end}", f"A{START}:A{end}", f"F{START}:F{end}"
     return [
-        ["", f"{build_page.state()}: parts list"],
-        ["", f"US prices {build_page.span(days).replace('between', 'read between')}, before tax. The total has the shipping in it."],
+        ["", f"{facts.state()}: parts list"],
+        ["", f"US prices {facts.span(days).replace('between', 'read between')}, before tax. The total has the shipping in it."],
         ["", "Estimated total", "", "", f'=SUMIFS({cost},{section},"<>{LATER}")'],
         ["", "Bought so far", "", "", f"=SUMIFS({cost},{got},TRUE)"],
         ["", "Still to buy", "", "", f'=SUMIFS({cost},{got},FALSE,{section},"<>{LATER}")'],

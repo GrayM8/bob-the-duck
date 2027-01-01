@@ -43,6 +43,8 @@ class Row:
     how: str = "guess"
     note: str = ""
     flag: str = ""  # what somebody should know before buying it
+    parts: list = field(default_factory=list)  # the pieces of the 3D model that this pays for, by their ids
+    wires: list = field(default_factory=list)  # and the wires it is for
 
     @property
     def count(self) -> int:
@@ -113,15 +115,29 @@ class Robot:
         for wire in self.wires:
             if wire.gauge.endswith("AWG"):
                 self.meters[wiring.kind(wire)] += wiring.many(wire) * wiring.cut_length(wire, places) / 1000
+        self.made_of = lambda thick: [wire.id for wire in self.wires if wiring.kind(wire) == thick]
 
     def matching(self, names: list[str]) -> list[str]:
         return [id for id in self.count if any(fnmatchcase(id, name) for name in names)]
 
+    def items(self, ids: list[str]) -> list[str]:
+        """Every piece of the robot that is one of these parts: "left_hip_yaw_servo" and 13 more for "sts3215"."""
+        return [item.id for item in self.model.items if item.part.id in ids]
+
+    def with_it(self, row: Row) -> list[str]:
+        """The pieces that come with what a row buys, such as a servo's horns, by the lists `with` and `paid` of parts.toml."""
+        bought = {item.part.id for item in self.model.items if item.id in row.parts}
+        found = [id for one in load()["with"] if one["of"] in bought for id in self.items(self.matching(one["model"]))]
+        return found + ([id for part in load()["part"] for id in part.get("paid", [])] if "power_board" in bought else [])
+
+    def printed(self, kinds: list[str], color: str | None) -> list:
+        """All printed pieces of these plastics and this color."""
+        some = [item for item in self.model.items if item.part.kind == "printed" and any(fnmatchcase(item.part.material, kind) for kind in kinds)]
+        return [item for item in some if color is None or self.color(item.part) == color]
+
     def grams(self, kinds: list[str], color: str | None) -> float:
-        """All printed parts of these plastics and this color, each once: nothing gets printed ahead."""
-        printed = [item for item in self.model.items if item.part.kind == "printed" and any(fnmatchcase(item.part.material, kind) for kind in kinds)]
-        fits = lambda item: color is None or self.color(item.part) == color
-        return sum(item.part.grams for item in printed if fits(item))
+        """What they weigh, each once: nothing gets printed ahead."""
+        return sum(item.part.grams for item in self.printed(kinds, color))
 
 
 def worked_out(part: dict, robot: Robot, row: Row):
@@ -143,7 +159,9 @@ def rows(robot: Robot) -> list[Row]:
     for part in load()["part"]:
         row = Row(part["group"], part["name"], part["for"], shop=part.get("shop", ""), code=part.get("code", ""), link=part.get("link", ""), also=part.get("also", {}), read=part.get("read"), how=part.get("how", ""), note=part.get("note", ""), flag=part.get("flag", ""), optional=part.get("optional", part["group"] == "Spares"))
         ids = robot.matching(part.get("model", []))
-        row.need = sum(robot.count[id] for id in ids) - part.get("paid", 0)
+        row.parts = [id for id in robot.items(ids) if id not in part.get("paid", [])]
+        row.wires = [wire for one in cables(part) for wire in one.wires]
+        row.need = sum(robot.count[id] for id in ids) - len(part.get("paid", []))
         if part.get("once"):
             row.need = min(row.need, 1)
         if "model" in part and not ids:
@@ -156,6 +174,7 @@ def rows(robot: Robot) -> list[Row]:
             row.need, row.unit = robot.meters[part["wire"]["thick"]] + part["wire"]["more"], "m"
         if "plastic" in part:
             row.need, row.unit = robot.grams(part["plastic"], part.get("color")), "g"
+            row.parts = [item.id for item in robot.printed(part["plastic"], part.get("color"))]
         if "work" in part:
             worked_out(part, robot, row)
         if not row.packs and row.need:
@@ -176,19 +195,19 @@ def missing(robot: Robot) -> list[Row]:
     for one in load()["with"]:
         need, there = sum(robot.count[id] for id in robot.matching(one["model"][:1])), one["each"] * robot.count[one["of"]]
         if need > there:
-            found.append(Row(NEW, robot.parts[robot.matching(one["model"])[0]].name, f"Only {there} come with other parts, and {need} are needed.", need - there, flag="No price yet"))
+            found.append(Row(NEW, robot.parts[robot.matching(one["model"])[0]].name, f"Only {there} come with other parts, and {need} are needed.", need - there, flag="No price yet", parts=robot.items(robot.matching(one["model"])[:1])))
         paid += one["model"]
     for id, n in sorted(robot.count.items()):
         part = robot.parts[id]
         if part.kind in ("bought", "screw") and not any(fnmatchcase(id, name) for name in paid):
             price = part.price or 0
-            found.append(Row(NEW, part.name + (f": {part.maker}" if part.maker else ""), part.purpose, n, packs=[(n, 1, price)], cost=round(n * price, 2), guessed=round(n * price, 2), link=part.link, flag="New in the 3D model" if price else "No price yet"))
+            found.append(Row(NEW, part.name + (f": {part.maker}" if part.maker else ""), part.purpose, n, packs=[(n, 1, price)], cost=round(n * price, 2), guessed=round(n * price, 2), link=part.link, flag="New in the 3D model" if price else "No price yet", parts=robot.items([id])))
     for plastic in sorted({part.material for part in robot.parts.values() if part.kind == "printed"}):
         if not any(fnmatchcase(plastic, kind) for part in load()["part"] for kind in part.get("plastic", [])):
-            found.append(Row(NEW, f"Plastic: {plastic}", "Some printed parts are made of it.", robot.grams([plastic], None), "g", flag="No price yet"))
+            found.append(Row(NEW, f"Plastic: {plastic}", "Some printed parts are made of it.", robot.grams([plastic], None), "g", flag="No price yet", parts=[item.id for item in robot.printed([plastic], None)]))
     bought = {part["wire"]["thick"] for part in load()["part"] if "wire" in part}
     for thick in sorted(robot.meters.keys() - bought):
-        found.append(Row(NEW, f"Wire, {thick}", "The 3D model has wires this thick.", robot.meters[thick], "m", flag="No price yet"))
+        found.append(Row(NEW, f"Wire, {thick}", "The 3D model has wires this thick.", robot.meters[thick], "m", flag="No price yet", wires=robot.made_of(thick)))
     known = {one.id for part in load()["part"] for one in cables(part)}
     found += [Row(NEW, f"Cable: {one.start} to {one.end}", "It's among his connections, and no row of the list is for it.", 1, flag="No price yet") for one in ALL if one.id not in known]
     return found

@@ -1,6 +1,6 @@
 """Writes the model for the viewer and for CAD programs into _out.
 
-    uv run export.py              robot.json, robot.glb and stress.json
+    uv run export.py              robot.json, robot.glb, stress.json, and the build sheet: sheet.json and wiring.webp
     uv run export.py --step       robot.step too
     uv run export.py --to folder  the three files into another folder
 """
@@ -240,6 +240,15 @@ def checked(model: Robot) -> dict:
     return {"clashes": [], "questions": []}
 
 
+def sheet(model: Robot, folder: Path):
+    """What to buy, what to check and how he goes together, from hardware/build-page/facts.py."""
+    sys.path.append(str(shapes.HERE.parent / "build-page"))  # at the end: it has a check.py too
+    import facts
+
+    (folder / "sheet.json").write_text(json.dumps(facts.facts(facts.Robot(model)), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (folder / "wiring.webp").write_bytes(facts.picture()[0])
+
+
 def step(model: Robot):
     """One STEP file with every part named and colored, for any CAD program."""
     from copy import copy
@@ -289,7 +298,8 @@ def main(folder: Path = shapes.OUT):
     }
     (folder / "robot.json").write_text(json.dumps(about, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (folder / "stress.json").write_text(json.dumps(stress_map.for_viewer(model), separators=(",", ":")), encoding="utf-8")
-    size = sum((folder / name).stat().st_size for name in ("robot.glb", "robot.json", "stress.json")) / 1e6
+    sheet(model, folder)
+    size = sum((folder / name).stat().st_size for name in ("robot.glb", "robot.json", "stress.json", "sheet.json", "wiring.webp")) / 1e6
     print(f"{len(model.items)} items, {size:.1f} MB, {time.time() - start:.1f} s -> {folder}")
     if "--step" in sys.argv:
         start = time.time()

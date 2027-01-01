@@ -4,7 +4,7 @@
 # group, name, for   what the page says
 # model              ids of parts in the 3D model that this pays for. A * stands for anything
 # count              how many, for what the model doesn't hold. With `model` too: used as long as the model doesn't have it
-# paid               how many of those in the model are in another row's price already
+# paid               those in the model that are in the power board's price already, by their own ids
 # work               how many, worked out by shopping.py: servo_plugs, servo_contacts, board, board_spares
 # wire               meters of all wires this thick in the model, each wire of a cable by itself, and `more` meters for the rest
 # cable              ids of the connections in hardware/model/connections.py that this is for. A * stands for anything. Each
@@ -175,7 +175,7 @@ group = "Servos"
 name = "Waveshare Bus Servo Adapter (A)"
 for = "Lets the computer talk to the two antenna servos."
 model = ["servo_adapter"]
-paid = 1
+paid = ["servo_adapter"] # the other one, for the big servos, is on the power board's own list
 packs = [[1, 4.99]]
 shop = "Waveshare"
 link = "https://www.waveshare.com/bus-servo-adapter-a.htm"

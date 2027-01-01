@@ -1,6 +1,7 @@
 """The build sheet: does it count right, and does it hold everything? Its look is checked by hardware/build-page/check.py."""
 
 import csv
+import json
 import re
 import sys
 from collections import Counter
@@ -13,6 +14,7 @@ import pytest
 
 sys.path.append(str(Path(__file__).resolve().parent.parent / "build-page"))  # at the end: it has a check.py too
 import build_page  # noqa: E402
+import facts  # noqa: E402
 import prices  # noqa: E402
 import sheet  # noqa: E402
 import shopping  # noqa: E402
@@ -26,6 +28,11 @@ def robot():
 @pytest.fixture(scope="module")
 def listed(robot):
     return shopping.rows(robot)
+
+
+@pytest.fixture(scope="module")
+def said(robot):
+    return json.loads(json.dumps(facts.facts(robot)))  # as the viewer gets it
 
 
 @pytest.fixture(scope="module")
@@ -124,14 +131,64 @@ def test_every_row_says_where_and_when():
 
 def test_the_page_holds_everything(robot, listed, page):
     assert "Nothing has to be bought yet" in page
-    assert build_page.checks() and all(escape(one["name"]) in page for one in build_page.checks())
+    assert facts.checks() and all(escape(one["name"]) in page for one in facts.checks())
     assert page.count('<tr class="one"') == len(listed)
     assert all(escape(f"({row.flag})") in page for row in listed if row.flag), "whoever copies the list has to see the warnings, too"
     ids = re.findall(r'\sid="([^"]+)"', page)
     assert len(ids) == len(set(ids))
-    told = [adds for _, _, some in build_page.once(robot.model.steps) for adds in some]
+    told = [adds for _, _, some in facts.once(robot.model.steps) for adds in some]
     assert sorted(told) == sorted(id for step in robot.model.steps for id in step.adds)
-    assert page.count('<span class="no">') == len(build_page.once(robot.model.steps)) + len(build_page.checks())
+    assert page.count('<span class="no">') == len(facts.once(robot.model.steps)) + len(facts.checks())
+
+
+def test_every_piece_of_him_is_paid_for(robot, said):
+    """So that the viewer can say of any piece what it costs, and show any row in 3D."""
+    pieces, wires = {item.id: item for item in robot.model.items}, {wire.id for wire in robot.model.wires}
+    pays = Counter(id for row in said["rows"] for id in row["parts"] + row["with"])
+    assert not pays.keys() - pieces.keys() and not {id for row in said["rows"] for id in row["wires"]} - wires
+    assert [id for id in pieces if id not in pays] == ["body_wiring"], "that one only stands in for the wires' weight"
+    assert {id for id, rows in pays.items() if rows > 1} == {"computer"}, "it comes in two rows, with its cooler"
+    screws = [row for row in said["rows"] if row["parts"] and all(pieces[id].part.kind == "screw" for id in row["parts"])]
+    assert len(screws) > 10 and not [row["name"] for row in screws if row["many"] != str(len(row["parts"]))]
+
+
+def test_what_links_lead_to_is_there_once(said):
+    """A link into the page names a row, a step or a wire, so no two may have the same name."""
+    for ids in ([row["id"] for row in said["rows"]], [step["id"] for step in said["steps"]["list"]]):
+        assert len(set(ids)) == len(ids) and all(re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", id) for id in ids)
+
+
+def test_all_steps_are_told(robot, said):
+    told = [id for step in said["steps"]["list"] for id in step["adds"]]
+    assert sorted(told) == sorted(id for step in robot.model.steps for id in step.adds)
+    assert said["groups"] and {row["group"] for row in said["rows"]} == {group["name"] for group in said["groups"]}
+
+
+def test_the_texts_hold_nothing_but_links_and_bold_words(said):
+    def texts(one):
+        if isinstance(one, str):
+            yield one
+        elif isinstance(one, (dict, list)):
+            for part in one.values() if isinstance(one, dict) else one:
+                yield from texts(part)
+
+    anchors = {"buy", "shops", "safety", "checks", "wiring", "labels", "build", "open"}
+    for text in texts(said):
+        for url in re.findall(r"\]\(([^)]*)\)", text):
+            assert url.startswith("https://") or url[:1] == "#" and url[1:] in anchors, f"{url} leads nowhere from the page"
+        plain = re.sub(r"\[[^]]+\]\([^)\s]+\)", "", re.sub(r"\*\*(.+?)\*\*", r"\1", text))
+        assert not re.search(r"\]\(|\*\*|</?[a-z]+>", plain), text
+
+
+def test_the_lengths_are_those_of_the_cable_list(said):
+    """Nobody may cut a cable that comes ready-made."""
+    import wiring
+
+    lines = [[cell.strip() for cell in line.split("|")[1:-1]] for line in wiring.CABLES.read_text(encoding="utf-8").splitlines() if line.startswith("|")]
+    size = {line[0]: line[4] for line in lines if len(line) == 7}
+    for one in said["labels"]["list"]:
+        assert (one["cut"] is None) != (one["own"] is None), one["cable"]
+        assert size[one["cable"]] == (f"{one['cut']} mm" if one["cut"] else "not cut, 150 mm" if size[one["cable"]].startswith("not") else f"its own, about {one['own']} mm"), one["cable"]
 
 
 def test_the_page_asks_nothing_of_other_sites(page):
@@ -145,7 +202,7 @@ def test_left_and_right_are_told_once():
             self.title, self.text, self.tool, self.adds, self.bench = title, text, "", adds, ""
 
     steps = [Step("Left foot", "Screw it on.", "a"), Step("Deck", "Lay it down.", "b"), Step("Right foot", "Screw it on.", "c")]
-    assert [(title, adds) for title, _, adds in build_page.once(steps)] == [("Foot, twice", ["a", "c"]), ("Deck", ["b"])]
+    assert [(title, adds) for title, _, adds in facts.once(steps)] == [("Foot, twice", ["a", "c"]), ("Deck", ["b"])]
 
 
 def test_prices_find_a_size_in_a_table():
