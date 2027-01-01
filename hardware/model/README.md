@@ -13,6 +13,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `wiring.png` | The whole robot's wiring on one page. `wiring_picture.py` draws it, stops if a connection is missing, and a test fails when the picture is out of date |
 | `screws.py` | Every screw in the frame, and how deep it sits. [How to get by with fewer kinds](FEWER_SCREWS.md), not done yet |
 | [`bending_wire.md`](bending_wire.md) | Which wire the shops have for the cables that bend at every step, with prices and how far to trust them |
+| `volumes.py` | Writes the volume of every printed frame part of the trunk into `parts/trunk.py`. Run it when one of their shapes has changed |
 | `simulation.py` | The weights, sizes, places and printed shapes the simulation needs. `--write` puts them into `training/our_robot.toml` and `training/printed/` |
 | `made_of.py` | What he is made of: the weight of every section, plastic and part, and every kind of screw with how many there are |
 | `joints.py` | The joints: where they turn and how far, from `training/sim.py` |
@@ -38,7 +39,7 @@ Every part of the robot in its real shape and place: printed parts, boards, serv
 | `how_stiff.py` | How much a frame part gives when it is pushed and twisted where a servo is screwed to it |
 | `judge_frame.py` | Is every frame part strong enough for the robot as it is now? One command |
 | `worst_falls.py` | Which falls are the hardest for a part, and does it also hold them to the other side? `uv run worst_falls.py trunk_top_back`, after it is solved |
-| `fetch_falls.py` | Where are the falls that every frame part is judged on? Gets them from the release falls-2 |
+| `fetch_falls.py` | Where are the falls that every frame part is judged on? Gets them from the release falls-3 |
 | `battery_bar.py` | Does the bar behind the battery hold when a fall throws the battery against it? |
 | `head_falls.py`, `head_parts.py` | How often a fall cracks the head, and which cover goes first. With `--map` also where its plastic is never used, so where it could be lighter |
 | `cover_shapes.py` | Writes the body's covers as STEP files, one by one and as a front and a back half, for `cover_strength.py` and `cover_break.py` |

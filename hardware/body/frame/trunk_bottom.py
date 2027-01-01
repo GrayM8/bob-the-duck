@@ -10,14 +10,28 @@ UP = (0, 0, 1)
 FACE = 44.79                       # where it meets trunk_top_front
 FRONT_SCREWS, REAR_SCREWS = [(13, 17.5), (13, -17.5)], [(-49, 13), (-49, -13)]   # J1, all M3 x 16
 FRONT_EAR, REAR_EAR = 8.7, 5.6     # plastic under the heads: the rear screws also pass 4.1 mm of trunk_top_front
-GUSSET = -45.7, -35.0, 22.0        # on each side in front of the rear screws: its rear and front end, and where it begins below. When he falls backward, the belly pushes on the foot and bends the column there
+LIP = 35.3                         # where the front ears begin beside the driver's way: 0.6 mm wide there. Lower down it would be a loose strand in the air
+GUSSET = -45.7, -35.0, 14.0        # on each side in front of the rear screws: its rear and front end, and where it begins below. When he falls backward, the belly pushes on the foot and bends the column there
 SEAT, FOOT = -20.38, -26.9         # shoulder the bearings rest on, underside
 RIM, RIM_BACK = -15.2, -17.0       # top of the bearing rings, and at the back, where the hip bracket passes
 HALF, WALL = 13.2, 2.4             # the column: half its width, and its walls
 BELLIES, BOSS = (9, -45), (3.8, 8.2)         # x of the inserts for the bellies' screws, from below, and half the width and the height of their bosses
+INNER = 2.0, 8.0, 40.8              # how much thicker the rear wall is inside at the top, and from where to where. J3's heads hang above it
 PUSH = -43.0                      # when he falls backward, two ribs of the rear belly push on this face
 NOSE, TAIL = 17.8, -53.8           # its ends at the top
-SIDE = [(4, FOOT), (4, -14), (NOSE, 36), (NOSE, FACE), (TAIL, FACE), (TAIL, 39.6), (-50.2, 35), (-40, -14), (-40, FOOT)]   # seen from the side
+
+
+def bend(before, corner, after, r):
+    """The points of an arc that replaces the corner of an outline. In a fall backward the column bends right there, and a sharp corner breaks first."""
+    before, corner, after = Vector(*before), Vector(*corner), Vector(*after)
+    one, two = (corner - before).normalized(), (after - corner).normalized()
+    turn = math.acos(one.dot(two))
+    side = (two - one * one.dot(two)).normalized()
+    middle = corner - one * r * math.tan(turn / 2) + side * r
+    return [((p := middle - side * r * math.cos(q) + one * r * math.sin(q)).X, p.Y) for q in (turn * k / 8 for k in range(9))]
+
+
+SIDE = [(4, FOOT), (4, -14), (NOSE, 36), (NOSE, FACE), (TAIL, FACE), (TAIL, 39.6), *bend((TAIL, 39.6), (-50.2, 35), (-40, -14), 12), (-40, -14), (-40, FOOT)]   # seen from the side
 HOLLOW = [(4 - WALL, FOOT + WALL), (4 - WALL, -13.7), (NOSE - 2.6, 36.3), (NOSE - 2.6, FACE + 1), (-47.2, FACE + 1), (-47.2, 32.2), (-40 + WALL, -13.7), (-40 + WALL, FOOT + WALL)]
 WINDOW = [(-21, 1, 3), (-15, 1, 3), (-5, 13, 4), (-5, 18, 4), (-15, 32, 2), (-21, 32, 2), (-31, 18, 4), (-31, 13, 4)]   # in both side walls: lighter, and a way through for wires
 AX = -19, 35                       # left bearing's axis
@@ -63,6 +77,11 @@ def column():
     s = prism("side", SIDE, -HALF, HALF)
     y = HALF - WALL
     hollow = prism("side", HOLLOW, -y, y)                   # open at the top: trunk_top_front closes the tube
+    # the rear wall is thicker inside at its top. It grows from the wall in a slope, or it would begin in the air
+    thick, low, high = INNER
+    (x1, z1), (x0, z0) = HOLLOW[5:7]
+    wall = lambda z: x0 + (z - z0) * (x1 - x0) / (z1 - z0)
+    hollow -= prism("side", [(-60, low), (wall(low), low), (wall(low + 2 * thick) + thick, low + 2 * thick), (x1 + thick, z1), (x1 + thick, high), (-60, high)], -y, y)
     for k in (1, -1):
         # ears, with 45 degree undersides that stay inside the column's outline
         for wide, ear, plan in ((22.2, FRONT_EAR, [(1, 13), (1, 14.5), (6.5, 22.2), (NOSE - 3.2, 22.2), (NOSE, 19), (NOSE, 13)]), (20.4, REAR_EAR, [(-38, 13), (-38, 14.5), (-43.7, 20.4), (TAIL + 2, 20.4), (TAIL, 18.4), (TAIL, 13)])):
@@ -71,7 +90,8 @@ def column():
             s += bracket & prism("top", [(x, k * y) for x, y in plan], -40, FACE) & prism("side", SIDE, -40, 40)
         rear, front, low = GUSSET
         # behind the gussets the ears start at 45 degrees from them, or a bit of each would begin in the air beside the driver's way
-        s -= prism("side", [(rear, 34.6), (rear, 20), (-60, 20), (-60, FACE - REAR_EAR), (rear - (FACE - REAR_EAR - 34.6), FACE - REAR_EAR)], *sorted((k * HALF, k * 25)))
+        ear = FACE - REAR_EAR
+        s -= prism("side", [(rear, low - 2), (-60, low - 2), (-60, ear), (rear - ear + 34.6, ear), *bend((rear - ear + 34.6, ear), (rear, 34.6), (rear, low), 8)], *sorted((k * HALF, k * 25)))
         s += prism("front", [(k * 13, low), (k * 20.4, FACE - REAR_EAR), (k * 20.4, FACE), (k * 13, FACE)], rear, front) & prism("top", [(x, k * y) for x, y in ((rear, 13), (rear, 20.4), (rear + 3, 20.4), (front, 13.4), (front, 13))], low, FACE)
         for x, yy in REAR_SCREWS:   # the driver runs along the column's rear corners: keep a wall round its way
             hollow -= rod(6.6 + 6.4, (x, yy, FOOT), (x, yy, FACE + 2))
@@ -94,9 +114,11 @@ def build():
         s = seat(s, k)
     for screws, ear in ((FRONT_SCREWS, FRONT_EAR), (REAR_SCREWS, REAR_EAR)):
         for x, y in screws:
-            s -= rod(3.4, (x, y, 20), (x, y, FACE + 1)) + rod(6.6, (x, y, FOOT - 1), (x, y, FACE - ear))
+            s -= rod(3.4, (x, y, 20), (x, y, FACE + 1)) + rod(6.6, (x, y, FOOT - 1), (x, y, FACE - ear - .45))
+            s -= Pos(x, y, FACE - ear - .45 / 2) * Cone(3.3, 3.3 - .45, .45)   # a bevel round the head's seat, where the screw pulls hardest
             if x > 0:
                 s -= box(x, x + 9, y - 3.3, y + 3.3, FOOT, FACE - ear)   # no sliver in front of the driver's way
+                s -= box(x, x + 9, *sorted((y, math.copysign(24, y))), 30, LIP)
     return s
 
 

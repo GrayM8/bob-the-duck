@@ -122,45 +122,39 @@ def test_the_table_says_which_version_was_judged():
     assert found["turn_link"] == f"Turn link, `turn_link`, neck links {links}"
 
 
-def test_tail_and_belly_hit_together_reach_the_frame():
-    """The same for both at once, with more or less on the belly. The two pushes that were worked out have to come back as they were."""
-    push = lambda size, z: np.r_[f := size * np.array([0.92, 0.385, 0.05]), np.cross((-150, -45, z), f)]
-    for on_tail, on_belly in ((900, 0), (900, 200), (986, 341), (700, 500), (592, 763), (300, 900), (0, 760)):
-        tail, belly = push(on_tail, 47), push(on_belly, 5)
-        moment = {"tail": tail, "rear_belly": belly}
-        there = [loads.split(w, cover, moment) for cover, w in moment.items() if w.any()]
-        total = sum(push[:3] for ends in there for name, push in ends.items() if name != "both")
-        assert np.linalg.norm(total - tail[:3] - belly[:3]) < 0.08 * (on_tail + on_belly), (on_tail, on_belly, total)
-        carrier = sum(ends.get("carrier left", np.zeros(6))[0] for ends in there)
-        for case, known in {(986, 341): 314, (592, 763): 350, (0, 760): 249}.items():
-            assert (on_tail, on_belly) != case or carrier == pytest.approx(known, rel=0.05)
+# Runs of cover_break.py with the soft strip on the belly. The floor's push on tail and belly, all on the robot's right or in the middle, and
+# what the frame gets of it, in N: the rear hooks right and left, both roof edges, both of the belly's feet, and the belly's screw forward and sideways
+BACK_HITS = {
+    "A, tail and belly on their edges": ((534, 239, 90), (706, 286, 45), 225, 55, 436, 458, 105, 279),
+    "B, the belly's edge": (None, (706, 286, 45), 40, 0, 206, 415, 57, 209),
+    "C, both straight": ((600, 0, 40), (759, 0, 39), 118, 118, 414, 700, 9, 0),
+    "D, the tail straight": ((986, 0, 60), None, 118, 118, 429, 319, 0, 0),
+    "E, the belly straight": (None, (987, 0, 60), 38, 38, 243, 668, 0, 0),
+    "F, the belly from below": (None, (720, 0, 231), 109, 109, 197, 317, 0, 0),
+    "G, its edge from below": (None, (680, 280, 220), 163, 27, 236, 244, 40, 170),
+    "the tail's edge": ((534, 239, 90), None, 94, 13, 352, 85, 23, 60),
+    "the tail's corner": ((775, 610, 0), None, 36, 144, 408, 225, 61, 182),
+    "H, its edge from far below": (None, (902, 270, 545), 432, 102, 282, 278, -147, 104),
+}
 
 
-def test_tail_and_belly_straight_from_behind_add_up():
-    """Worked out together, the hip carrier got 345 and 336 N, and the roof's edges with the rear hooks 679 N."""
-    push = lambda size, z: np.r_[f := np.array([size, 0, 0.06 * size]), np.cross((-150, 0, z), f)]
-    moment = {"tail": push(601, 47), "rear_belly": push(761, 5)}
-    there = [loads.split(w, cover, moment) for cover, w in moment.items()]
-    forward = lambda *places: sum(ends.get(f"{place} {side}", np.zeros(6))[0] for ends in there for place in places for side in ("left", "right"))
-    assert forward("carrier") == pytest.approx(681, rel=0.05) and forward("roof edge", "rear hook") == pytest.approx(679, rel=0.05)
-
-
-def test_a_hit_on_the_belly_from_below_and_with_air_at_its_feet():
-    """Four more runs of cover_break.py, in N: forward at both sides of the hip carrier's back, at the rear hooks, and at the belly's screw."""
-    runs = [((720, 0, 230), 0, False, 311, 205, 0), ((680, -280, 220), 48, False, 229, 176, 54), ((986, 0, 60), 0, True, 140, 60, 510), ((706, -286, 45), 48, True, 51, 56, 396)]
-    for force, y, loose, carrier, hooks, screw in runs:
-        w = np.r_[force, np.cross((-150, y, 5), force)]
-        there = loads.leaning(w, "rear_belly", loose=loose)
-        both = lambda place: there[f"{place} left"][0] + there[f"{place} right"][0]
-        assert np.linalg.norm(sum(push[:3] for push in there.values()) - force) < 0.08 * np.linalg.norm(force), force
-        assert (both("carrier"), both("rear hook"), there["belly screw"][0]) == pytest.approx((carrier, hooks, screw), abs=25), force
-
-
-def test_a_steep_hit_on_the_belly_pulls_at_one_hook():
-    """The steepest hard hit there is, 0.6 N upward for each N forward: worked out with cover_break.py at 0.7 times its force."""
-    w = np.r_[force := np.array([902, -269, 545]), np.cross((-150, 45, 3), force)]
-    there = loads.leaning(w, "rear_belly")
-    assert there["rear hook left"][:3] == pytest.approx((370, 0, 370), rel=0.1) and there["rear hook right"][0] == pytest.approx(60, abs=25)
+@pytest.mark.parametrize("run", BACK_HITS)
+def test_a_hit_on_the_back_reaches_the_frame_as_worked_out(run):
+    tail, belly, *known = BACK_HITS[run]
+    y = 0 if (tail or belly)[1] == 0 else -46
+    hits = {cover: np.r_[f, np.cross((-150, y, z), f)] for cover, f, z in (("tail", tail, 47), ("rear_belly", belly, 5)) if f}
+    everything = sum(np.array(w[:3]) for w in hits.values())
+    for feet in ("near", "far", "loose"):
+        there = [loads.leaning(w, cover, hits.get("rear_belly") if cover == "tail" else None, feet) for cover, w in hits.items()]
+        got = lambda place, k=0: sum(pushes[place][k] for pushes in there)
+        assert np.linalg.norm(sum(push[:3] for pushes in there for push in pushes.values()) - everything) < 0.08 * np.linalg.norm(everything)
+        both = got("carrier left") + got("carrier right")
+        if feet != "loose":
+            found = got("rear hook right"), got("rear hook left"), got("roof edge right") + got("roof edge left"), both, got("belly screw"), got("belly screw", 1)
+            assert found == pytest.approx(known, abs=max(30, 0.05 * np.linalg.norm(everything)))
+            harder = {"near": "right", "far": "left"}[feet] if y else "left"
+            assert got(f"carrier {harder}") == pytest.approx(both * (loads.FEET if y else 0.5), rel=0.05)
+    assert both == pytest.approx(loads.LOOSE["carrier"] * known[3], abs=30)  # with air, the last of the three
 
 
 def test_what_hits_a_cover_reaches_the_frame():

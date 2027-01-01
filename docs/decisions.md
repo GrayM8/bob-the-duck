@@ -27,7 +27,7 @@ Newest first. Parts and layouts are not final.
   | ASA, never carbon nylon | `trunk_top_back`, `battery_cradle`, `wire_tray`. Carbon fiber conducts, and electronics or wires lie on them |
   | ASA | All covers of head, body, neck, thighs, shins and feet with their caps, and the parts inside the head: deck, face carrier, bearing holder, speaker clamp, antennas |
   | TPU 85A | Soles, toe caps, and the ten washers under the screws of hood and back |
-  | TPU 95A | The six soft stops in hip and knee. 85A would let the knee's solid parts meet |
+  | TPU 95A | The six soft stops in hip and knee. 85A would let the knee's solid parts meet. And the soft strip at his back, where 85A would do too, but 95A keeps its shape better |
 
   Trunk frame and neck links get 5 walls and 100 % infill.
 - **The colors of the real wires are not decided yet.** We choose them later. In the 3D model and in the wiring picture a wire may have any color that is easy to see, which says nothing about the real one. Until then we count wire by thickness and length only.

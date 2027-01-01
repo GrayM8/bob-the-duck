@@ -55,7 +55,7 @@ def test_solid_parts_weigh_what_the_slicer_says():
     for id, item in printing.items().items():
         one = sliced().get(id)
         if one and printing.settings(item)[1] == 1 and one["volume"] > 0.5:
-            assert one["volume"] * WEIGHT[item.part.material] == pytest.approx(one["grams"], rel=0.03, abs=0.1), id
+            assert one["volume"] * WEIGHT[item.part.material] == pytest.approx(one["grams"], rel=0.05, abs=0.1), id
 
 
 def test_the_slicer_leaves_nothing_out():

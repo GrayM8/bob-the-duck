@@ -74,6 +74,8 @@ def cradle():
     for x in (-122, -89):                                                                                          # lighter, and lets heat out
         s -= prism("side", corners(x, x + 25, 13, 28, 5), -50, 50)
         s -= both(prism("top", corners(x, x + 25, 4, 22, 7), Z0 - WALL - 1, Z1 + WALL + 1))
+    front, top = X1 + WALL, Z1 + WALL                                                                              # air for the bend in the hip carrier's back
+    s -= prism("side", [(front - 1.2, top + .1), (front + .1, top + .1), (front + .1, top - 1.2)], -14, 14)
     for x, y in CRADLE:
         s -= lying(4.2, (x, y, DECK - 11), (x, y, DECK + 1), UP)
     return s - lying(4.2, (*EAR, 0), (*EAR, 20), UP)

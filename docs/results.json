@@ -855,6 +855,20 @@
      "passed": true,
      "from": "training/README.md#how-the-get-up-was-judged",
      "commit": "a3130f7"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "body v4.1",
+      "get-up v4",
+      "walk v3.2"
+     ],
+     "got": "300 of 300",
+     "measured": false,
+     "passed": true,
+     "note": "With the soft strip at his back, which touches the floor in half of the get-ups from his back. Without it also 300 of 300.",
+     "from": "hardware/body/README.md",
+     "run": "cd training && uv run judge.py getup --hard --tries 300"
     }
    ]
   },
@@ -1803,6 +1817,22 @@
      "measured": false,
      "passed": false,
      "note": "The hardest fall hits the left edge of tail and rear belly. A soft strip on the rear belly is being drawn, and a slightly stronger carrier.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "e2d395c"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "inner frame v1.9",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.87 in the hardest fall",
+     "measured": false,
+     "passed": true,
+     "note": "With the soft strip on the rear belly, also with TPU half and twice as hard. Only in the 45 falls that push hardest on his back, the full verdict is still running.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
@@ -1952,6 +1982,22 @@
      "measured": false,
      "passed": false,
      "note": "The hardest fall hits the rear belly from behind and below, and pulls at one hook of the deck. A soft strip on the rear belly is being drawn.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "e2d395c"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "inner frame v1.9",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.12 in the hardest fall",
+     "measured": false,
+     "passed": false,
+     "note": "With the soft strip on the rear belly. Only in the 45 falls that push hardest on his back, also with TPU half and twice as hard. The deck gets stronger, and then it is judged in full.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
@@ -2105,6 +2151,22 @@
      "measured": false,
      "passed": true,
      "note": "With a long steel screw inside each of its two feet.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "e2d395c"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "inner frame v1.9",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "3.33 and 2.27",
+     "measured": false,
+     "passed": true,
+     "note": "With the soft strip on the rear belly. A long steel screw is inside each of its two feet.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
@@ -2207,6 +2269,22 @@
      "measured": false,
      "passed": true,
      "note": "With a small bevel at its back that isn't in v3.4 yet. The covers go past it.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first",
+     "commit": "e2d395c"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "battery cradle v3.5",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.50 and 2.04",
+     "measured": false,
+     "passed": true,
+     "note": "With the soft strip on the rear belly.",
      "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
@@ -2324,6 +2402,20 @@
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443",
      "void": "The covers' hits on the floor were counted up to twice too hard, because every point that touched was a spring of its own."
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "neck links v2.7",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.80 and 1.44",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2427,6 +2519,21 @@
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443",
      "void": "The covers' hits on the floor were counted up to twice too hard, because every point that touched was a spring of its own."
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "neck links v2.7",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.89 and 1.58",
+     "measured": false,
+     "passed": true,
+     "note": "The right plate. The left one holds 1.94 and 1.76.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2547,6 +2654,21 @@
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "b554634",
      "void": "The covers' hits on the floor were counted up to twice too hard, because every point that touched was a spring of its own."
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "neck links v2.7",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.59 and 1.25",
+     "measured": false,
+     "passed": true,
+     "note": "Fall 190 of the night: he falls onto his right side, and the hub of the right antenna hits the floor.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2630,6 +2752,20 @@
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443",
      "void": "The covers' hits on the floor were counted up to twice too hard, because every point that touched was a spring of its own."
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "neck links v2.7",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.96 and 1.56",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2776,6 +2912,20 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "hip bracket v1.5",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.97",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -2938,13 +3088,28 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "hip bracket v1.5",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.96",
+     "measured": false,
+     "passed": false,
+     "note": "In one walk, straight backward at 0.3 m/s. The next hardest of 950 walks is above 2. Hip bracket v1.6 gets more plastic there.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
   "bracket-getup": {
    "group": "strength",
    "name": "Hip bracket, getting up",
-   "what": "The hardest of 381 times he gets up after a fall. It comes back often, so the reserve is larger.",
+   "what": "The hardest time he gets up after a fall. It comes back often, so the reserve is larger.",
    "goal": "2 or more",
    "run": "cd hardware/model && uv run judge_frame.py",
    "results": [
@@ -3056,6 +3221,21 @@
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "b554634",
      "void": "The covers' hits on the floor were counted up to twice too hard, because every point that touched was a spring of its own."
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "hip bracket v1.5",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.32",
+     "measured": false,
+     "passed": true,
+     "note": "The hardest of 1,492 get-ups, half of them mirrored.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3194,6 +3374,20 @@
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443",
      "void": "The covers' hits on the floor were counted up to twice too hard, because every point that touched was a spring of its own."
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "hip bracket v1.5",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "1.69 and 1.38",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3412,6 +3606,20 @@
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443",
      "void": "The covers' hits on the floor were counted up to twice too hard, because every point that touched was a spring of its own."
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "hip blocks v3.1",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "3.16 and 2.76",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3503,6 +3711,20 @@
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443",
      "void": "The covers' hits on the floor were counted up to twice too hard, because every point that touched was a spring of its own."
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "hip blocks v3.1",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.19 and 1.97",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3593,6 +3815,20 @@
      "passed": true,
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "hip blocks v3.1",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "3.76",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3666,6 +3902,21 @@
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443",
      "void": "The covers' hits on the floor were counted up to twice too hard, because every point that touched was a spring of its own."
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "legs v3.2",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.06 and 1.64",
+     "measured": false,
+     "passed": true,
+     "note": "The inner plate. The outer one holds 2.88 and 2.49.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3762,6 +4013,21 @@
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443",
      "void": "The covers' hits on the floor were counted up to twice too hard, because every point that touched was a spring of its own."
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "shin plates v3.1",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.79 and 2.38",
+     "measured": false,
+     "passed": true,
+     "note": "Hard walking decides: 2.61 of 2.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3856,6 +4122,20 @@
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443",
      "void": "The covers' hits on the floor were counted up to twice too hard, because every point that touched was a spring of its own."
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "shin plates v3.1",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "2.79 and 2.15",
+     "measured": false,
+     "passed": true,
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -3951,6 +4231,21 @@
      "from": "hardware/model/LOADS.md#our-parts-weakest-first",
      "commit": "433d443",
      "void": "The covers' hits on the floor were counted up to twice too hard, because every point that touched was a spring of its own."
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "feet v3.4",
+      "head v4.14",
+      "walk v3.2",
+      "get-up v4",
+      "sole v2.1"
+     ],
+     "got": "3.62 and 3.01",
+     "measured": false,
+     "passed": true,
+     "note": "The foot plate. The arms hold 4.13 and 3.09 and more.",
+     "from": "hardware/model/LOADS.md#our-parts-weakest-first"
     }
    ]
   },
@@ -6163,6 +6458,36 @@
      "note": "By the plastic maker's strength, with a stiff frame behind it and nothing pushing on the belly.",
      "from": "hardware/model/README.md",
      "commit": "acfbc6e"
+    }
+   ]
+  },
+  "back-push": {
+   "group": "falls",
+   "name": "Push of his back on the frame",
+   "what": "The hardest push of tail and rear belly together on the frame, over about 860 falls.",
+   "run": "cd training && uv run cover_falls.py",
+   "from": "hardware/body/README.md",
+   "results": [
+    {
+     "day": "2026-12-31",
+     "on": [
+      "body v4",
+      "tail cover v5"
+     ],
+     "got": "about 1,800 N in the hardest fall, 1,270 N in 99 of 100",
+     "measured": false,
+     "from": "hardware/body/README.md"
+    },
+    {
+     "day": "2026-12-31",
+     "on": [
+      "body v4.1",
+      "tail cover v5"
+     ],
+     "got": "about 1,500 N in the hardest fall, 1,140 N in 99 of 100",
+     "measured": false,
+     "note": "All falls again, with the strip as a part of its own and the corrected force of sole v2.1. Two falls onto an edge of the tail are the hardest now, where the strip does not help. With TPU half or twice as hard it stays within 25 N.",
+     "from": "hardware/body/README.md"
     }
    ]
   }

@@ -32,7 +32,7 @@ TILTED = [(0, 0, 0), (-2.5, -1, -6), (-5.5, -2.5, -12), (-8.5, -4.5, -18), (-11.
 CASE = np.array([-15.0, 90.0, 0.0])  # the middle of the left one's case
 ON_THE_SERVO = "hip_pitch_horn", "hip_pitch_free_horn", "thigh_inner_plate", "thigh_spacer"  # screwed to it before it goes in, so they come out with it. test_hips.py moves them too
 FIRST = {"neck_collar": (4.0, 0, 0)}  # mm a part goes before it follows its `pull`: here until its hook is free
-SNAPS = {"trunk_mid": 2.2}  # mm its hooks spring aside
+SNAPS = {"trunk_mid": 2.2, "pan_edge": 0.4}  # mm its hooks spring aside, or its soft bulb gets squeezed
 TILTED_RUB = 0.6  # mm. The bracket holds the servo without play, so on this way it may rub
 
 

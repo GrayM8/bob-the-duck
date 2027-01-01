@@ -149,7 +149,7 @@ color = "#2a2c30"
 [[printed]]
 name = "trunk_bottom"
 on = "trunk_assembly"
-grams = 47.9
+grams = 49.4
 layer = "frame"
 color = "#2a2c30"
 
@@ -491,8 +491,8 @@ color = "#17181a"
 
 [section.trunk_assembly]
 name = "trunk"
-grams = 1050.5
-at = [-50.6, -0.1, 46.7]
+grams = 1064.8
+at = [-51.4, -0.1, 46.1]
 
 [section.hip_roll_assembly]
 name = "left hip"
@@ -561,8 +561,8 @@ at = [15.2, 0.6, 196.5]
 
 [section.head_assembly]
 name = "head"
-grams = 761.8
-at = [32.2, -2.6, 206.1]
+grams = 762.1
+at = [32.2, -2.5, 206.1]
 
 [section.left_antenna_holder]
 name = "left antenna"

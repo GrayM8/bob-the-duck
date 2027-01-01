@@ -89,10 +89,13 @@ def squeeze(a, gf, free, depth, push, solver, close, most, least, along=tuple):
             step /= 2
 
 
-def load(step, size):
+def load(step, size, held=None, beyond=None):
     """The sole from its STEP file, cut into tetrahedra this many mm long at most. Its top and its floor side have names.
 
-    With a size of 2.3 the thin ribs can't buckle, and the sole comes out up to 1.6 times as hard."""
+    With a size of 2.3 the thin ribs can't buckle, and the sole comes out up to 1.6 times as hard.
+
+    For another part, held says of a triangle's corners whether something holds it there, and that is its "top" then.
+    beyond: only the part to the left of this y, in mm."""
     import gmsh
     from netgen.meshing import Element2D, Element3D, FaceDescriptor, MeshPoint, Pnt
     from netgen.meshing import Mesh as Empty
@@ -101,6 +104,9 @@ def load(step, size):
     for name, value in {"General.Terminal": 0, "Mesh.MeshSizeMax": size, "Mesh.MeshSizeMin": 0.35, "Mesh.MeshSizeFromCurvature": 10}.items():
         gmsh.option.setNumber(name, value)
     gmsh.model.occ.importShapes(str(step))
+    if beyond is not None:
+        solids = gmsh.model.occ.getEntities(3)
+        gmsh.model.occ.intersect(solids, [(3, gmsh.model.occ.addBox(-500, beyond, -500, 1000, 1000, 1000))])
     gmsh.model.occ.synchronize()
     gmsh.model.mesh.generate(3)
     tags, points, _ = gmsh.model.mesh.getNodes()
@@ -121,7 +127,7 @@ def load(step, size):
     low, high = points[used][:, 2].min(), points[used][:, 2].max()
     for corners in skin:
         z = points[corners][:, 2]
-        kind = 1 if (abs(z - high) < 1e-3).all() else 2 if (abs(z - low) < 1e-3).all() else 0
+        kind = int(held(points[corners])) if held else 1 if (abs(z - high) < 1e-3).all() else 2 if (abs(z - low) < 1e-3).all() else 0
         mesh.Add(Element2D(faces[kind], [ids[i] for i in corners]))
     for a, b, c, d in solid:
         inside_out = np.dot(np.cross(points[b] - points[a], points[c] - points[a]), points[d] - points[a]) > 0

@@ -41,12 +41,15 @@ All screws are M3 with a round head, for a 2 mm hex key, in brass inserts. All b
 | Middle, `trunk_mid` | Four hooks that snap under the edges of the front deck's roof |
 | Collar round the neck, `neck_collar` | A hook on the left under the middle's rear edge, and two tongues under the chest |
 | Front and rear belly, `pan_front`, `pan_rear` | One screw each from below, into the hip carrier |
+| Soft back edge, `pan_edge` | A bulb along its inside, pushed into a groove in the rear belly. No tools, and the belly stays on |
 | Chest, `trunk_front` | Two screws low in front, into the front belly, and one on each side, into the middle |
 | Tail, `trunk_tail` | Four tongues under the middle's edge, and one screw into the right tower of the back cage. The screw has a washer and 1 mm of play across, so that it only holds the tail back and doesn't pry on the cage in a fall |
 
-The chest's two upper recesses are empty. Behind a skin of 0.4 mm each has a hole that an M3x6 cuts its own thread into, if screws are wanted there later.
+The chest's two upper screws hold nothing, they are only there for the look: the same M3x8 as the lower two, which cut their own thread into the chest.
 
-**In a fall onto his back** the wide white face lands first: the catch lies 2.5 mm behind it. The push goes through the middle cover into the rear edge of the front deck's roof, and through the rear belly into the hip carrier. Next to nothing reaches the battery's cradle: the belly keeps off it, and the tail's wall touches its back plate only from a hit of about 600 N on, with 71 N at 1,000. The covers may crack in a hard fall. [`../model/cover_strength.py`](../model/cover_strength.py) calculates it, and [`../model/held.py`](../model/held.py) looks for parts that nothing real holds.
+**The rear belly's back edge is a soft black strip of its own,** in TPU 95A, 3 mm farther out than the white tail. When he falls on his back, he nearly always lands on one of its two corners, turned 10 to 40 degrees to the side. The strip gives way there by 3 mm at about 700 N, and by 4 at 1,200. In about 860 simulated falls the hardest push of tail and belly on the frame drops from about 1,800 to about 1,500 N, and it hardly matters whether the TPU comes out half or twice as hard. A fall onto the tail alone stays as hard as before. All of that is calculated, nothing is measured. The corners are solid, and between them it has pockets that are open to the inside. It prints on its slanted outside, without supports. `SOFT_EDGE = False` in [`design.py`](design/design.py) draws the belly without it. [How it is calculated](frame/squeeze_edge.py), and [what it is worth in falls](../../training/soft_back.py).
+
+**In a fall onto his back** the wide white face lands right after it: the catch lies 2.5 mm behind it. The push goes through the middle cover into the rear edge of the front deck's roof, and through the rear belly into the hip carrier. Next to nothing reaches the battery's cradle: the belly keeps off it, and the tail's wall touches its back plate only from a hit of about 600 N on, with 71 N at 1,000. The covers may crack in a hard fall. [`../model/cover_strength.py`](../model/cover_strength.py) calculates it, and [`../model/held.py`](../model/held.py) looks for parts that nothing real holds.
 
 ## The head in numbers
 

@@ -46,6 +46,7 @@ HOLDS = {  # part: what holds it, if no screw does
     "jack_nut": "nut",
     "*_hip_pad": "pressed",  # soft pads with a pin that is a little too big for its hole
     "*_knee_pad_*": "pressed",
+    "pan_edge": "pressed",  # its bulb is wider than the mouth of the groove in the rear belly
     "pin_guard": "plug",
     "pin_plug": "plug",
     "*_antenna_plug": "plug",

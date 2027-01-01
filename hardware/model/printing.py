@@ -118,6 +118,7 @@ WAY = {
     "battery_latch": Way(X, "its outer face"),
     "pan_front": Way(Z, "its floor, as it sits on the robot", brim=True),
     "pan_rear": Way((0.7071, 0, 0.7071), "its slanted back", brim=True),
+    "pan_edge": Way((0.7071, 0, 0.7071), "its slanted outside, bulb up", brim=True),
     # ---- legs
     "hip_upper": Way(down(Z), "the round face on the horn, open side up"),
     "hip_bracket": Way(down(Z), "its roof, upside down", support="Under the two arms, in the round openings for the horns, and under the foot of the outer plate", brim=True),
