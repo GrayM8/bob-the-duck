@@ -69,7 +69,7 @@ No hip servo has two kinds of screws, on purpose. The two holes at the front of 
 
 Worked out with [`strength.py`](../../model/strength.py) against the loads in [LOADS.md](../../model/LOADS.md), for a solid print, warm plastic and nylon that has taken up moisture. The number is how many times over the part holds the hardest moment of all simulated falls. **It has to be 1.5 in 99 of 100 falls, and 1.2 in the very hardest.** All other cases, from ordinary steps to a drop from 20 cm, pass too. Only for the front deck and the hip carrier they are still to be worked out.
 
-**Don't print the front deck yet.** It's a little too weak in the hardest fall and gets stronger.
+**Don't print the front deck and the two neck links yet, and read the table with care.** Right beside screws these numbers still depend on the program's mesh, in the front deck by up to a fifth. So all parts are being judged once more.
 
 These are the numbers of the evening of December 31, 2026, from [LOADS.md](../../model/LOADS.md): 857 falls, each also to the other side, with inner frame v1.9, head v4.14, body v4.1 with its soft strip at the back, walk v3.2 and get-up v4. If the two ever differ, LOADS.md is right.
 

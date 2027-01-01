@@ -311,7 +311,9 @@ Holes, bosses and gaps are in [`design_rules.py`](design_rules.py). What they ho
 Largest pulls, in falls: `trunk_bottom`'s two rear screws up to 359 N and 126 N sideways each, its front ones half of that, `bearing_mount`'s two up to 78 N and 127 N sideways each, and the turn link's four in the tilt servo's horn up to 607 N and 352 N sideways. The insert for the tail's screw in the back cage gets up to 120 N, well below the 300 we plan with. In a 20 cm drop the knee's horn screws take up to 930 N sideways each, and the two into the leg spacer 813 N.
 
 ## Our parts, weakest first
-**18 of 20 hold. The front deck and the hip bracket get stronger, so don't print these two yet.** In the hardest fall the deck holds 1.12 instead of 1.2. The bracket holds 1.96 instead of 2.0 when he walks straight backward at full speed. Judged on the evening of 31 December: head v4.14, inner frame v1.9, body v4.1 with its soft strip, walk v3.2, get-up v4, and every way a force gets into him, also the floor's hits on tail and belly. Neck and head together weigh 1,099 g.
+**All 20 parts are being judged once more, because right beside screws these numbers still depend on the program's mesh.** The stress falls steeply there. The front deck shows how much that can be: it holds 1.12 in the hardest fall on the left side and 1.36 on the right, though it's the same on both sides. **Don't print front deck, hip bracket and the two neck links yet.** They have the least to spare. The bracket holds 1.96 instead of 2.0 when he walks straight backward at full speed.
+
+The table was judged on the evening of 31 December: head v4.14, inner frame v1.9, body v4.1 with its soft strip, walk v3.2, get-up v4, and every way a force gets into him, also the floor's hits on tail and belly. Neck and head together weigh 1,099 g.
 
 The first table of 30 December was wrong: the program averaged the stress over too much plastic where its mesh was coarse, and next to screws its answer depended on the mesh. The corrected one found five parts too weak: hip bracket v1.3, both links and the left plate of the neck, and the front deck. They have become stronger since. [How far to trust it](#how-far-to-trust-strengthpy) says how the program is tested now.
 
@@ -351,7 +353,7 @@ Printed solid, and judged in 950 walks and shoves, 1,492 get-ups and 1,714 falls
 - **The battery stays in.** The bar behind it, 7 g of carbon nylon, holds 3.0 times the 169 N with which the battery pushes backward in the hardest of all falls, and 2.2 times if it pressed only on the bar's middle (`uv run battery_bar.py`). The cradle around it holds 2.04.
 - **In the neck, falls decide,** because the whole head hangs on it. Before v2.2 its parts held only 1.1 to 1.5 of the 1.5 they need. The servo's free horn turns without holding anything, so all that twists the head goes through the driving one. The calculation counts that right since v2.2.
 - Tight screws don't make the back cage much stronger: pressed together, cage and deck hold only about a quarter of the battery's pull by friction. How well the plastic holds under the heads of its four side screws was only worked out by hand.
-- Two recordings of the same robot differ by up to 30% in the hardest moment, and two meshes of the same part by up to 5%, so don't read much into the second digit.
+- Two recordings of the same robot differ by up to 30% in the hardest moment, and two meshes of the same part by up to a fifth right beside a screw, so don't read anything into the second digit.
 
 ## How far to trust strength.py
 | Test | Result |
@@ -359,7 +361,7 @@ Printed solid, and judged in 950 walks and shoves, 1,492 get-ups and 1,714 falls
 | A held beam, against the textbook | Bends and stress within 4% |
 | A plate with a hole and a bar with a shoulder, each on three meshes from 6 to 1.6 mm | Within 5% of the formulas |
 | A beam on a screw, on three meshes | Bends as the textbook says, within 5%. Right beside the screw's head all three agree within 3%, an eighth above the plain formula, which knows no head |
-| A sharp corner on a coarse mesh | Looked 24% stronger than it is. So the program now makes the mesh fine by itself wherever a part comes near its limit, and then it's within 5% of a mesh that is fine everywhere |
+| A sharp corner on a coarse mesh | Looked 24% stronger than it is. So the program now makes the mesh fine by itself wherever a part comes near its limit, and then it's within 5% of a mesh that is fine everywhere. Right beside a screw that isn't fine enough, see [our parts](#our-parts-weakest-first) |
 | An L on two screws that can lift and pry, against CalculiX, another solver | Screw pull and corner stress within 8%. The usual sum by hand gives half the pull |
 | [Polymaker's printed ASA bars](https://cdn.shopify.com/s/files/1/0603/6609/files/PolyLite_ASA_TDS_V5.1.pdf) | They broke at 73 MPa in bending and 44 in tension. The tool says broken in between, so it errs on the safe side |
 | A 1.2 mm thin shin plate | Caught |
