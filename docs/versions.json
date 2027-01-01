@@ -591,9 +591,15 @@
       {
         "version": "v4.2",
         "date": "2026-12-31 21:20",
-        "state": "in use",
+        "state": "replaced",
         "what": "The belly's floor is 3.4 mm thick at its rear screw, not 2.8, so the hole has more to spare when he falls on his back.",
         "commit": "8e9f52a"
+      },
+      {
+        "version": "v4.3",
+        "date": "2027-01-01 01:40",
+        "state": "in use",
+        "what": "The middle cover's two rear ribs have a small notch, which makes room for screw heads on top of the front deck's roof."
       }
     ]
   },
@@ -888,7 +894,8 @@
         "version": "v4.4",
         "date": "2026-12-31 19:21",
         "state": "in use",
-        "what": "Hip bracket v1.6."
+        "what": "Hip bracket v1.6.",
+        "commit": "f2e82c1"
       }
     ]
   },
@@ -952,7 +959,8 @@
         "version": "v1.6",
         "date": "2026-12-31 19:21",
         "state": "in use",
-        "what": "The rear arm is stronger where it joins the wall: v1.5 held only about 1.8 times what it gets when he walks straight backward at full speed, and 2.0 is the least. v1.6 holds 2.18. The bevel for the hip carrier's bearing ring is only as large as that ring needs, the arm is up to 4 mm thicker on the outside, below the knee's cable, and the corner inside is fuller. 1 g more, same screws."
+        "what": "The rear arm is stronger where it joins the wall: v1.5 held only about 1.8 times what it gets when he walks straight backward at full speed, and 2.0 is the least. v1.6 holds 2.18. The bevel for the hip carrier's bearing ring is only as large as that ring needs, the arm is up to 4 mm thicker on the outside, below the knee's cable, and the corner inside is fuller. 1 g more, same screws.",
+        "commit": "f2e82c1"
       }
     ]
   },

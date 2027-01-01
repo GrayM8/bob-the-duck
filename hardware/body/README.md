@@ -51,6 +51,8 @@ The chest's two upper screws hold nothing, they are only there for the look: the
 
 **In a fall onto his back** the wide white face lands right after it: the catch lies 2.5 mm behind it. The push goes through the middle cover into the rear edge of the front deck's roof, and through the rear belly into the hip carrier. Next to nothing reaches the battery's cradle: the belly keeps off it, and the tail's wall touches its back plate only from a hit of about 600 N on, with 71 N at 1,000. The covers may crack in a hard fall. [`../model/cover_strength.py`](../model/cover_strength.py) calculates it, and [`../model/held.py`](../model/held.py) looks for parts that nothing real holds.
 
+**The middle cover rests on the front deck's roof with two ribs at the back,** and each has a small notch since body v4.3, for a screw head that may stand there on the roof: middle at (-51.75, ±45.25), up to 4.5 mm wide with 1 mm of air. The notch hardly matters for the strength: in a hit of 1,000 N on the tail the plastic round the worse rib has a margin of 0.84, and 0.86 without the notch. Below 1 it starts to crack. The tail's own wall is at 0.46 then, so it cracks first. `uv run cover_strength.py FOLDER --hits back_half --round -49.7 -50 85` calculates it.
+
 ## The head in numbers
 
 227 mm long, 196 wide and 70 tall without the antennas: x from -103.8 to 123 and z from 170 to 240, in mm from the base point with the robot standing straight-legged. About 760 g without the antennas, which add 7 g each, and its middle is at (32, -3, 206). Added up from the [3D model](../model/) on December 30, 2026, with `uv run made_of.py head` there. What the simulator counts with is in [`training/our_robot.toml`](../../training/our_robot.toml):
