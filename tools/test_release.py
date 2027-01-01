@@ -11,10 +11,15 @@ from test_ship import DOCS, HERE, Desk, lock_main
 
 ABOUT = {
     "parts": [
-        {"name": "Head hood", "kind": "printed", "material": "ASA", "maker": "", "version": "Head v4.4", "grams": 78.4, "price": None, "link": ""},
-        *[{"name": "M3 x 10 screw", "kind": "screw", "material": "steel", "maker": "", "version": "", "grams": 0.9, "price": 0.05, "link": "https://example.com"}] * 3,
+        {"id": "head_hood", "name": "Head hood", "kind": "printed", "material": "ASA", "maker": "", "version": "Head v4.4", "grams": 78.4},
+        *[{"id": f"screw_{n}", "name": "M3 x 10 screw", "kind": "screw", "material": "steel", "maker": "", "version": "", "grams": 0.9} for n in range(3)],
+        {"id": "horn", "name": "Horn", "kind": "bought", "material": "", "maker": "", "version": "", "grams": 2},
     ],
-    "wires": [{"name": "Servo cable", "gauge": "22 AWG", "version": "Wiring v3.2", "price": 1.2, "link": ""}, {"name": "Ours", "gauge": "18 AWG", "version": "Wiring v3.2", "price": None, "link": ""}],
+    "rows": [
+        {"name": "ASA filament, 1 kg", "parts": ["head_hood"], "with": []},
+        {"name": "M3 x 10 round-head screw", "parts": ["screw_0", "screw_1", "screw_2"], "with": []},
+        {"name": "Big servo", "parts": [], "with": ["horn"]},
+    ],
     "clashes": [{"ok": True, "gap": -0.2}, {"ok": False, "gap": -1.5}, {"ok": False, "gap": 0.4}],
 }
 WHAT = "The first whole robot that is worth keeping."
@@ -47,6 +52,7 @@ def desk(tmp_path, monkeypatch):
         return ABOUT
 
     monkeypatch.setattr(release, "model_files", model_files)
+    monkeypatch.setattr(release, "shopping_list", lambda folder: (folder / "shopping-list.csv").write_text("Got it"))
     monkeypatch.setattr(release, "print_files", lambda folder: (folder / "print-files.zip").write_bytes(b"PK"))
     return desk
 
@@ -60,7 +66,7 @@ def test_from_what_is_in_use_to_a_release(desk, monkeypatch, capsys):
     desk.set(events=["running", "passed"], main=["in_progress", "success"])
     make(monkeypatch, WHAT)
     out = desk.get("releases")["v0.1.0"]
-    assert out["files"] == ["robot.glb", "parts.csv", "print-files.zip"]
+    assert out["files"] == ["robot.glb", "parts.csv", "shopping-list.csv", "print-files.zip"]
     head = release.versions.in_use(release.versions.load()["head"])["version"]
     assert f"| Head | {head} |" in out["notes"] and "2 open: 1 times something overlaps" in out["notes"] and "Nothing of this robot is printed" in out["notes"]
     commit = desk.git("rev-parse", "main", at=desk.get("origin"))
@@ -129,14 +135,13 @@ def test_not_with_commits_of_my_own(desk, monkeypatch):
 def test_only_showing_it_changes_nothing(desk, monkeypatch):
     make(monkeypatch, WHAT, "--try")
     folder = desk.work / "tools" / "_out" / "v0.1.0"
-    assert sorted(file.name for file in folder.iterdir()) == ["notes.md", "parts.csv", "print-files.zip", "robot.glb", "versions.md"]
+    assert sorted(file.name for file in folder.iterdir()) == ["notes.md", "parts.csv", "print-files.zip", "robot.glb", "shopping-list.csv", "versions.md"]
     assert desk.git("status", "--porcelain") == "" and desk.get("calls") == []
 
 
 def test_the_parts_list():
     lines = release.parts_list(ABOUT).splitlines()
-    assert lines[1].startswith("1,Head hood,printed,ASA,,Head v4.4,78.4")
-    assert lines[2].startswith("1,Servo cable,wire") and lines[3].startswith("3,M3 x 10 screw,screw") and len(lines) == 4
+    assert lines[1:] == ['1,Head hood,printed,ASA,,Head v4.4,78.4,"ASA filament, 1 kg"', "1,Horn,bought,,,,2,comes with Big servo", "3,M3 x 10 screw,screw,steel,,,0.9,M3 x 10 round-head screw"]
 
 
 def test_it_waits_while_another_worktree_fetches(desk, monkeypatch):
