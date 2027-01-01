@@ -122,6 +122,8 @@ export type StressFile = {
   box: number;
   /** A box holds 1 for nothing and 1 + fine where the plastic cracks. 0 is outside of the part. */
   fine: number;
+  /** Why all of these numbers may be wrong, as a sentence, or nothing. */
+  doubt: Text;
   maps: StressMap[];
   parts: Record<string, { map: number; mirrored: boolean }>;
   /** Frame parts without any numbers so far. */

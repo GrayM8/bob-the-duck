@@ -225,7 +225,7 @@ await check("shows how loaded the frame is, taken apart as well", async () => {
   await page.keyboard.press("3"); // from the back, where nothing is in the way
   await still(page);
   assert.deepEqual(await get(page, () => bob.robot.parts.filter((part) => part.mesh.visible).map((part) => part.id).sort()), ["deck", "left_shin", "neck_link", "right_shin"]);
-  assert.match(await text(page, "#tray"), /2 striped parts have old numbers. 1 gray part has no map yet/);
+  assert.match(await text(page, "#tray"), /2 striped parts have old numbers. 1 gray part has no map yet.\s*Made up: every number of it/);
   await page.waitForFunction(() => bob.stage.done, null, { timeout: 120000 });
   const [top, bottom] = [await colorAt("neck_link", [-8, 0, 126]), await colorAt("neck_link", [-8, 0, 103])];
   assert.ok(top.r > top.b + 60 && bottom.b > bottom.r + 60, JSON.stringify({ top, bottom }));
@@ -237,6 +237,7 @@ await check("shows how loaded the frame is, taken apart as well", async () => {
   await page.getByRole("button", { name: "The next weakest part" }).click();
   assert.match(await text(page, "#card"), /Neck link[^]*99 of 100 falls[^]*Falling, decides[^]*1.00 times too weak/);
   assert.match(await text(page, ".tag"), /Holds 1.00 times/);
+  assert.match(await text(page, "#card"), /Made up: every number of it/, "whoever looks at one part is warned as well");
   const visible = async () => {
     await still(page);
     return get(page, () => bob.robot.parts.filter((part) => part.mesh.visible).length);
